@@ -17,7 +17,7 @@ The scalar mutation of the product with parameter `t` is
 `x *_t y = (x y + y x) / 2 + t (x y - y x) / 2`. `Tower.mutMul t x y` is twice it,
 `(1 + t) • (x * y) + (1 - t) • (y * x)`, which needs no division; over a ring in which `2` is
 invertible the two have the same zeros. For pure `x` the symmetric part is
-`x z + z x = (2 re (x z)) • 1 + (2 re z) • x` (`Tower.mul_add_mul_of_re_eq_zero`), so
+`x z + z x = (2 re (x z)) • 1 + (2 re z) • x` (`Tower.mul_add_mul_of_re_eq_zero'`), so
 `mutMul t x z = (2 t) • (x z) + (1 - t) • ((2 re (x z)) • 1 + (2 re z) • x)`. Three consequences
 follow.
 
@@ -82,8 +82,10 @@ omit [TrivialStar R] in
 theorem re_zero' : re k (0 : Tower R k) = 0 := by
   rw [← dot_one_right, dot_zero_left]
 
-/-- The symmetric part of the product with a pure element. -/
-theorem mul_add_mul_of_re_eq_zero {x : Tower R k} (hx : re k x = 0) (z : Tower R k) :
+/-- The symmetric part of the product with a pure element, the form of
+`Tower.mul_add_mul_of_re_eq_zero` of `GororobaMath.CayleyDickson.PureDoublingTransport` with
+`re (x * z)` in place of `-dot x z`. -/
+theorem mul_add_mul_of_re_eq_zero' {x : Tower R k} (hx : re k x = 0) (z : Tower R k) :
     x * z + z * x = (2 * re k (x * z)) • (1 : Tower R k) + (2 * re k z) • x := by
   have h1 := star_eq_smul_one_sub (x * z)
   rw [star_mul, star_eq_neg_of_re_eq_zero hx, star_eq_smul_one_sub z, mul_neg, sub_mul,
@@ -96,7 +98,7 @@ theorem mutMul_of_re_eq_zero {x : Tower R k} (hx : re k x = 0) (t : R) (z : Towe
     mutMul t x z = (2 * t) • (x * z) + ((1 - t) * (2 * re k (x * z))) • (1 : Tower R k) +
       ((1 - t) * (2 * re k z)) • x := by
   have hz : z * x = (2 * re k (x * z)) • (1 : Tower R k) + (2 * re k z) • x - x * z := by
-    rw [← mul_add_mul_of_re_eq_zero hx z]; abel
+    rw [← mul_add_mul_of_re_eq_zero' hx z]; abel
   rw [mutMul, hz]
   module
 
