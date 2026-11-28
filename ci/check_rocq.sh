@@ -9,10 +9,11 @@
 # switch of ci/install_rocq.sh:
 #   0. inventory: the export holds every path of HEAD's rocq/ tree; every
 #      .v of that tree sits in theories/ or verified/ of rocq/open, in
-#      rocq/quantum, in rocq/delegation, or on one of the two name lists
+#      rocq/quantum, in rocq/delegation, on one of the two name lists
 #      below (compiled by a
 #      make target of rocq/open or by this script, which then has its .vo;
-#      held uncompiled).
+#      held uncompiled), or under rocq/k2-instances, whose sources are the
+#      lines of K2Split.order.
 #      The producer of the kernel replay evidence that gororoba-open ingests
 #      (ci/kernel_replay_evidence.py) then runs its calibration from the
 #      export (ci/check_kernel_replay_evidence.sh): known-good and known-bad
