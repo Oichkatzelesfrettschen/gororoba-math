@@ -45,6 +45,13 @@ gororoba repository shares; this file governs where the two differ.
   confine_theorems_N.v`); a rendered source changes through the generator,
   and `ci/check_delegation_sources.sh` renders them again from the checkout
   `GOROROBA_OPEN` names, on demand.
+- `rocq/k2-instances/` holds the rendered K2 cofactor certificate of the
+  fiber E8-bar to VB (65 modules, `K2Split.order` as its inventory,
+  `kernel-assumptions.txt` as its axiom ledger);
+  `ci/quantum-sources/k2_cofactor_split.py` renders it,
+  `ci/check_k2_instances.sh` is its gate (nightly, the `k2-instances`
+  workflow), and the admission gate holds its inventory and compiles none
+  of it.
 - `agda/` is an Agda library (Agda 2.8.0.2, agda-stdlib v2.4, `--safe --without-K`)
   that checks the Lean packaging of the unit-norm octonions as a Moufang loop
   against agda-stdlib's `IsMoufangLoop`. No gate reads it; `ci/check_agda.sh`
@@ -396,10 +403,11 @@ gororoba repository shares; this file governs where the two differ.
   `rocq/quantum` or `rocq/delegation` is listed in the `_RocqProject` of its tree in the commit
   that adds it; `ci/check_rocq.sh` fails on a tracked source the project
   file omits and on a listed source without a compiled object. A source
-  anywhere else under `rocq/` is named in one of the two lists at the top
-  of `ci/check_rocq.sh` (compiled by a make target of `rocq/open` or by
-  the script, or held uncompiled), and the script fails on a tracked source
-  neither names.
+  anywhere else under `rocq/` is named in one of the two lists of
+  `ci/rocq_inventory.sh` (compiled by a make target of `rocq/open` or by
+  the script, or held uncompiled) or under `rocq/k2-instances`, whose
+  sources are the lines of `K2Split.order`, and the script fails on a
+  tracked source neither names.
 - The three trees compile their project-listed sources, and `rocq/open`
   its checkpoints, plugin fixtures and `extraction/ExtractQuaternion.v`,
   with `-w all,+default`, and so does the script's compile of
@@ -609,6 +617,7 @@ merges on the quick tier and the full gates catch the rest).
   | Lean kernel replay (`ci/replay_modules.lean`) | `lean` push run | 16 min (one run) |
   | `rocq check` and the axiom ledgers, bytecode conversion | `rocq` push run | 102 min |
   | `vm_compute` certificate that only the pure kernel rejects | `rocq` nightly run | 24 h |
+  | K2 instance modules | `k2-instances` nightly run | 24 h |
   | Kernel replay evidence calibration (`ci/check_kernel_replay_evidence.sh`) | `rocq` push run | 102 min |
   | Mutation harnesses and kernel check of `check-schur-geometry` | `rocq` push run | 102 min |
   | Sources held uncompiled (CertiRocq targets) | no run compiles them | indefinitely |
