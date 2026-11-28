@@ -43,7 +43,8 @@ jobs:
     # 2026-11-27), so the script compiles and checks one module at a time. Two
     # hosted runs with the bytecode machine took 61 min 45 s and 44 min 56 s
     # without the drift step (measured 2026-11-28, runs 46118272321 and
-    # 46139474741); rocq/k2-instances/README.md holds the hosted times.
+    # 46139474741), and one with the checker's own reduction 1 h 42 min 38 s
+    # (run 46169026346); rocq/k2-instances/README.md holds the hosted times.
     timeout-minutes: 350
     env:
       OPAMROOT: ${{ github.workspace }}/.opam

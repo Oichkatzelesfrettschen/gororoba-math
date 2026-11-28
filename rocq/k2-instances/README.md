@@ -48,3 +48,8 @@ Measured on hosted runners (ubuntu-26.04, 16 GB, one compile job, all 65 modules
 - Bytecode machine, drift step skipped (2026-11-28): 61 min 45 s (run 46118272321, gate step 60 min 57 s) and
   44 min 56 s (run 46139474741, gate step 43 min 55 s), at c670e96af and cde241776, which hold the same K2 tree
   and gate script; the cause of the 17-minute spread is unseparated.
+- Bytecode machine with the fetch and the drift step (run 46170906526, a branch dispatch): 51 min 17 s; compile
+  31 min 56 s, kernel checks 18 min 6 s, drift 27 s.
+- Checker's own reduction, drift step skipped (run 46169026346, a branch dispatch): 1 h 42 min 38 s; compile
+  27 min 26 s, kernel checks 1 h 14 min 27 s. The run stays inside the 350-minute limit and the 16 GB of the
+  runner, so the weekly schedule uses this mode.
