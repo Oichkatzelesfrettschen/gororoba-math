@@ -19,12 +19,13 @@ The record tests three pool rows of the A-tower program by exhaustive enumeratio
 The doubling is that of the Rocq split tower (rocq/quantum/SplitDoublingTower.v):
 (a, b)(c, d) = (ac + g_k d* b, da + b c*) at the doubling from level k to level k + 1, with the
 identity as the star of the coefficients; g = (-1, ..., -1) is the tower of Tower.mk_mul_mk in
-Lean. Each table passes N(xy) = N(x) N(y): on every pair for the two A_2 tables over F_3, on
-3,000 seeded pairs for the two A_3 tables over F_3, and on 20,000 seeded pairs for A_2 over F_5, with N(x) the coordinate of 1 in x x*, and x x* is checked to be a scalar. Control: the
-product with da replaced by ad at the top doubling fails that check at n = 3, and the product
-with b c* replaced by b c fails it at n = 2 and n = 3; ad for da cannot fail at n = 2, since the
-halves lie in the commutative A_1. Arithmetic is
-exact over integer tables of each ring; the only random draw is the seeded pair sample.
+Lean. Each table passes N(xy) = N(x) N(y): on every pair for the two A_2 tables over F_3, on 3,000
+seeded pairs for the two A_3 tables over F_3, and on 20,000 seeded pairs for A_2 over F_5, with
+N(x) the coordinate of 1 in x x*, and x x* is checked to be a scalar. Control: the product with da
+replaced by ad at the top doubling fails that check at n = 3, and the product with b c* replaced by
+b c fails it at n = 2 and n = 3; ad for da cannot fail at n = 2, since the halves lie in the
+commutative A_1. Arithmetic is exact over integer tables of each ring; the only random draws are
+the seeded pair samples.
 """
 
 from __future__ import annotations
