@@ -15,7 +15,7 @@ modules warning-free, the axiom audit rejecting its fixture, the kernel replay a
 | codex, agy Neon | `mutMul_eq_zero_iff` is stated over a field with `2 != 0` | Fixed in 7b76e6c: every ordered domain, the integers included |
 | agy Neon | The trace section is restricted to fields | Fixed in 7b76e6c: every commutative ring |
 | codex, agy Hydrogen, agy Neon | `re_zero'` duplicates `Tower.re_zero`; the primed lemma has a library twin | Fixed in 7b76e6c: the library lemmas, and `mul_add_mul_of_re_eq_zero_re` |
-| codex | "Hilbert-Schmidt norm" names a squared norm, a trace-form quantity over a general field | Fixed in 7b76e6c: "Gram trace" |
+| codex | "Hilbert-Schmidt norm" names a squared norm, a trace-form quantity over a general field | Fixed in 7b76e6c: the theorems are named by the Gram trace, with the squared Hilbert-Schmidt norm noted over the reals |
 | codex, agy Neon (both rounds) | The classification by `t ^ 2` is stated only as necessity | Fixed in 04a9584c: `Tower.conjEquiv` and `Tower.exists_mutMul_equiv_iff` |
 | codex | The pure-kernel theorem could take a domain and a unit parameter | Boundary: the field statement stays, since the inverse of `t` enters `scaleRe`; a domain version is a later generalization |
 | codex, agy Hydrogen, agy Neon | Rows A5-684 onward lack `ci/claims/ledger.tsv` coverage | Boundary: `ci/claims/expected-sources.tsv` pins a gororoba-quantum commit, and the rows exist only on pull request 1057; they enter with the pin bump after it merges |
