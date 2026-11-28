@@ -6,7 +6,7 @@ public import GororobaMath.CayleyDickson.AnnihilatorSymmetry
 public import GororobaMath.CayleyDickson.Kaplansky
 
 /-!
-# Square-zero elements and idempotents over a domain
+# Square-zero elements and idempotents over a domain or a reduced ring
 
 Convention: `Tower F k` is the `k`-fold Cayley-Dickson double of a commutative ring `F`
 without zero divisors and with the identity as star, `Tower.re` is the coordinate of `1` and

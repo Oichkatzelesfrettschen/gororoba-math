@@ -124,7 +124,7 @@ theorem card_associator_e_e_e_ne_zero (h2 : (2 : R) ≠ 0) (k : ℕ) :
   exact card_assocPhase_true k
 
 /-- The values `x` avoiding four distinct values of `BitVec k` number `2^k - 4`. -/
-theorem card_filter_ne_of_four {k : ℕ} {a b c d : BitVec k} (hab : a ≠ b) (hac : a ≠ c)
+private theorem card_filter_ne_of_four {k : ℕ} {a b c d : BitVec k} (hab : a ≠ b) (hac : a ≠ c)
     (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     (Finset.univ.filter fun x : BitVec k => x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ x ≠ d).card = 2 ^ k - 4 := by
   have hs : (Finset.univ.filter fun x : BitVec k => x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ x ≠ d) =
