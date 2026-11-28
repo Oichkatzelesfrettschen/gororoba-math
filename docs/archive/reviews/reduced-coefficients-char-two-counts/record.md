@@ -14,7 +14,7 @@ Codex, then the Advisor last. Brief: [brief.md](brief.md); reports: [codex-repor
 | PROOF-78 | No `x` with `x^4 = 0 != x^2` in A_1 and A_2 over F_3 x F_3, Z/6 and F_2 x F_2; such `x` exist over Z/4 and Z/8 | computed | `signature_reduced_char_two_counts.py` |
 | PROOF-79 (1) | Over every reduced commutative ring of characteristic two, `Nat.card {x // x * x = 0} = Nat.card F ^ (2^k - 1)` | proved | `CharTwoSquareZero.lean`: `card_mul_self_eq_zero_of_charTwo` |
 | PROOF-79 (2) | Independent ordered triples number `(2^k - 1)(2^k - 2)(2^k - 4)`; at `D = 2^(k+3)` twice the phase-false ones, and with `2 != 0` twice the zero-associator ones, number `(D - 2)(D - 4)(D - 8)` | proved | `AssociatorPhaseNonzero.lean`: `card_independent_triples`, `card_independent_assocPhase_false`, `card_independent_associator_e_e_e_eq_zero` |
-| PROOF-77 | Over odd F_q and n >= 2, every signature gives q^(2^n - 2) square-zero elements and q^(2^n - 2) + q^(2^(n-1) - 1) nontrivial idempotents: A_3 over F_3 (8 signatures), A_2 over F_5 (16), F_7 (36) and, by agy, F_9 (64); at n = 1 the idempotent count is 1 + eta(g) | computed | `signature_reduced_char_two_counts.py`; agy-report.md claim 4 |
+| PROOF-77 | Over odd F_q and n >= 2, every signature gives q^(2^n - 2) square-zero elements and q^(2^n - 2) + q^(2^(n-1) - 1) nontrivial idempotents: A_3 over F_3 (8 signatures), A_2 over F_5 (16) and F_7 (36); at n = 1 the idempotent count is 1 + eta(g). A_2 over F_9 (64 signatures) by agy's own script, which this record does not retain | computed; the F_9 line reviewer-run and unretained | `signature_reduced_char_two_counts.py`; agy-report.md claim 4 |
 | PROOF-77 | Reason: the norm is the Pfister form of the signature, the imaginary part has odd dimension 2^n - 1 and, for n >= 2, square determinant, and odd-q quadratic forms are classified by dimension and determinant | written deduction from the classification of quadratic forms over finite fields, given by both reviewers; not formalized | codex-report.md claim 4; agy-report.md claim 4 |
 
 ## Reconciliation
@@ -30,6 +30,7 @@ Codex, then the Advisor last. Brief: [brief.md](brief.md); reports: [codex-repor
 | `product_ring` docstring describes the index as `a + r.size * b` | codex 4 | Fixed in `b9af69e27` |
 | A5-649 and A5-662 should cite the new theorems | question to both | Refuted: A5-649 states the nonzero count, which its row proves, and A5-662 concerns odd q; both reviewers agree |
 | Hosted `quick` and `build` reject `probes.py:131` (ruff S311, seeded `random.Random`); the lab-host gate runs had not checked the branch | hosted checks on `310be8e0d` | Fixed in `3e529d755`: both seeded samplers carry the repository's S311 exemption, and the gate run script is fail-closed (Validation) |
+| The lab-host gate run script of PR 154 (`iterated-squares-associator-indices`) had the same unguarded `git checkout --detach`, and its log, which named the head, is not retained | this record | Boundary: the local gate of PR 154 cannot be shown to have checked its branch; the hosted `lean` push run 46129459565 on its merge commit `cde241776` ran the full gate and passed |
 | codex reports a sandbox refusal of its report write | codex | Boundary: the report file holds the final message, as `codex exec -o` writes it; codex ran no lab command (socket refused), and agy's enumerations stand for the recount |
 
 ## Conjectures and probes
@@ -74,3 +75,8 @@ Both reviewers found no diagonal-quadric point count in Mathlib v4.35.0 (grep, "
 
 - `sh ci/check.sh` at `17ce65658` on the lab host, under the fail-closed run script (HEAD verified, clean tree): exit 0 in 608 s; 102 tracked modules built, audited and replayed, the fixture rejected.
 - Pull-request checks at `17ce65658`: `quick`, `build` (3 min 46 s), `main-gate` and `rocq-changed` pass.
+- Hosted Codex on `ce5ed3146` (requested 2026-11-28T18:25:09Z): "Didn't find any major issues"; pull-request checks at `ce5ed3146` pass, and the newest `lean` and `rocq` runs on `main` (`1da881d80`) read success.
+
+## Advisor
+
+The Advisor, last, found no blocking defect in the Lean or the gate at `17ce65658`, and asked before the merge for: the checks on `ce5ed3146` and the runs of `main` (read, above); a pull-request body that describes the reduced-ring module, the two census ledger rows and `probes.py` (rewritten); the Hosted Codex and Advisor sections (this one); the F_9 signature line relabeled as reviewer-run and unretained (Results); a reading of the `proved` rule of `ci/claims/README.md` for the "N(D) formula" row, which meets it as A5-649 does, the claim being stated for D = 2^n with n >= 1; and a Boundary line for the gate of PR 154 (Reconciliation).
