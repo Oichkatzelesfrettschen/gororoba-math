@@ -1,6 +1,6 @@
 # Review record: certificate fetch, drift verdict and weekly pure run of the K2 gate (pull request 157)
 
-Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three local reviewers, 5c7417073 after their fixes and the owner's second answer, 8bdad4990 under the Advisor.
+Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three local reviewers, 5c7417073 after their fixes and the owner's second answer, 8bdad4990 under the Advisor, c107eaf67 under the first hosted Codex round.
 
 ## Owner decisions (2026-11-28)
 - The K2 modules keep the nightly tier taken by default on 2026-11-27.
@@ -13,7 +13,7 @@ Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three loc
 - agy, gemini-4-neon-high, red team, on f4c8c42d8: five groups of findings.
 - opencode, red team, on f4c8c42d8: opencode-go/glm-5.3 was refused at 79 percent of the weekly allowance and opencode/deepseek-v4.1-flash-free answered "free usage limit reached"; opencode-go/hy4-flash-free returned the report, six findings.
 - The Advisor last.
-- Hosted Codex: requested after the Advisor.
+- Hosted Codex on c107eaf67: one finding (last row).
 
 ## Findings and resolutions
 | Finding | Reviewer | Class | Resolution |
@@ -30,6 +30,7 @@ Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three loc
 | AGENTS.md names the nightly tier and omits the weekly run with the checker's own reduction, under which a K2 certificate that only the pure kernel rejects stays on main up to 7 days | codex, agy, opencode | read from source | Boundary: the owner approved the nightly wording and did not select the weekly one; the README of the directory and the header of ci/check_k2_instances.sh (12f13732b) state the weekly tier, and the work ledger holds the wording for the owner |
 | The release is mutable: a principal with contents: write can delete or replace the asset, and an oversized replacement fills the runner disk before the digest is compared | agy, opencode | measured (isImmutable false) | Boundary: a deleted or replaced asset fails the fetch or the digest step and turns the run red with that step named in the issue; the generator compares the digest again before it parses the file. The size of the download is unchecked |
 | The 350-minute limit and 16 GB for the pure-kernel run with the drift step were unmeasured | codex, agy, opencode | hypothesis | Measured: run 46169026346 (checker reduction, no drift step) passed in 1 h 42 min 38 s on a 16 GB runner, and the drift step took 27 s in run 46170906526, so the weekly cron stays. Not run: one hosted run with both the checker reduction and the drift step |
+| The cron check matched its own command line, which holds the same string, so it passed on a file without the schedule entry | hosted Codex (P2) | read from source, probe | Fixed in b0ad9ad29: the match is the whole schedule line (grep -x -F); on a copy without that line the old pattern still matches and the new one exits 1 |
 | The weekly schedule arm of the ROCQ_CHECK_VM expression has run on no event | codex, agy | documented (github.event.schedule) | Boundary: a schedule fires on the default branch only; the gate step prints ROCQ_CHECK_VM, and the work ledger holds the reading of the first weekly run |
 
 ## Claims the reviewers confirmed
