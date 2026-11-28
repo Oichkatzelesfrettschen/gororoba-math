@@ -43,10 +43,6 @@ of two sedenions has dimension 0, 2 or 4.
   `dim Ann (a, b) ≤ 2 ^ (j + 1) - 2 + dim (Ann a n Ann b)` for a nonzero pair of level `j + 2`.
 * `CayleyDickson.Tower.finrank_ker_mulLeft_inf_sedenion`: at the sedenions, for `p` or `q`
   nonzero, the common kernel has dimension 0, 2 or 4.
-
-The generalizations beyond the reals, the field hypothesis of the determinant lemma, the indexed
-intersection and the last two corollaries were compiled first by the red team of the change
-(gororoba-math pull request 155).
 -/
 
 @[expose] public section

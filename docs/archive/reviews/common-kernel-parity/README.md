@@ -25,4 +25,11 @@ paths in the retained files read `WORKTREE`, `WORKSPACE` and `SCRATCH`.
 
 ## Advisor
 
-The Advisor reviews last, on the findings above and the fix commit.
+The Advisor reviewed last, on the findings above and the fix commit 687a35976. Its findings and their resolution in
+the commit after it:
+
+| Finding | Resolution |
+|---|---|
+| The module docstring named the red team and the pull request, a reviewer breadcrumb in source | removed; this record carries the credit, and the module rebuilds with `--wfail` and replays |
+| `ci/claims/ledger.tsv` had no row for A5-671, which the new theorems prove | a row placed in Lean as proved, citing `DoublingUnit`, `doublyPure_of_mk_mul_eq_zero` and the sedenion theorem, with its expected-source digest; `sh ci/check.sh --quick` reads 1,385 rows |
+| The `lean` job on main ran 55 minutes against its 45-minute limit before a rerun passed | reported to the owner with the merge question |
