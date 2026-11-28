@@ -49,6 +49,7 @@ public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
 public import GororobaMath.CayleyDickson.BaseChange
 public import GororobaMath.CayleyDickson.ResidueProduct
+public import GororobaMath.CayleyDickson.ValuatedTower
 public import GororobaMath.CayleyDickson.KernelCertificate
 public import GororobaMath.CayleyDickson.SparseSupport
 public import GororobaMath.CayleyDickson.NormMultiplicative
