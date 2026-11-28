@@ -1,6 +1,6 @@
 # Review record: certificate fetch, drift verdict and weekly pure run of the K2 gate (pull request 157)
 
-Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three local reviewers, 5c7417073 after their fixes and the owner's second answer, 8bdad4990 under the Advisor, c107eaf67 under the first hosted Codex round.
+Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three local reviewers, 5c7417073 after their fixes and the owner's second answer, 8bdad4990 under the Advisor, c107eaf67 under the first hosted Codex round, 5155158fd under the second.
 
 ## Owner decisions (2026-11-28)
 - The K2 modules keep the nightly tier taken by default on 2026-11-27.
@@ -13,7 +13,7 @@ Branch rocq-k2-gate-hosted-times-and-drift. Heads: f4c8c42d8 under the three loc
 - agy, gemini-4-neon-high, red team, on f4c8c42d8: five groups of findings.
 - opencode, red team, on f4c8c42d8: opencode-go/glm-5.3 was refused at 79 percent of the weekly allowance and opencode/deepseek-v4.1-flash-free answered "free usage limit reached"; opencode-go/hy4-flash-free returned the report, six findings.
 - The Advisor last.
-- Hosted Codex on c107eaf67: one finding (last row).
+- Hosted Codex on c107eaf67: one finding (the cron-check row); second round on 5155158fd: no finding.
 
 ## Findings and resolutions
 | Finding | Reviewer | Class | Resolution |
