@@ -78,6 +78,7 @@ public import GororobaMath.CayleyDickson.AssociatorClasses
 public import GororobaMath.CayleyDickson.LeftMulDeterminant
 public import GororobaMath.CayleyDickson.SingularKernel
 public import GororobaMath.CayleyDickson.SquareZero
+public import GororobaMath.CayleyDickson.CharTwoSquareZero
 public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
 public import GororobaMath.CayleyDickson.AnnihilatorBound
 public import GororobaMath.CayleyDickson.SedenionCriterion
