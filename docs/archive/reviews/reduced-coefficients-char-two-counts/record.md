@@ -22,13 +22,14 @@ Codex, then the Advisor last. Brief: [brief.md](brief.md); reports: [codex-repor
 | Finding | Source | Reply |
 |---|---|---|
 | `CharTwoSquareZero` assumes a field where a reduced commutative ring suffices | agy 1 | Fixed in `9127218ca`: the module takes `[CommRing F] [IsReduced F] [CharP F 2]`, with agy's kernel equivalence to the functions on the nonzero indices in place of the rank-nullity argument |
-| Helper lemmas of `CharTwoSquareZero` lack docstrings | agy 2 | Fixed in `9127218ca`: `coordSum_apply` carries one; `coordSum_one` and `coordSum_surjective` left with the field proof |
+| Helper lemmas of `CharTwoSquareZero` lack docstrings | agy 2 | Fixed in `9127218ca`: `coordSum_apply` carries one; `coordSum_one` and `coordSum_surjective` were removed with the field proof |
 | Ledger row "N(D) formula" of `cd_associator_defect_census.md` reads owed while `card_associator_e_e_e_ne_zero` proves it | agy 3 | Fixed in `93d3b00a8`: proved, with the proof cells of A5-649; the next row, "associating completions", reads partial through the phase-false total |
 | The docstring calls every norm check exhaustive; the F_5 check samples 20,000 pairs | codex 1 | Fixed in `b9af69e27` |
 | `SquareZero` is titled "over a domain" | codex 2 | Fixed in `9127218ca` |
 | `card_filter_ne_of_four` is a public one-use helper | codex 3 | Fixed in `9127218ca`: private |
 | `product_ring` docstring describes the index as `a + r.size * b` | codex 4 | Fixed in `b9af69e27` |
 | A5-649 and A5-662 should cite the new theorems | question to both | Refuted: A5-649 states the nonzero count, which its row proves, and A5-662 concerns odd q; both reviewers agree |
+| Hosted `quick` and `build` reject `probes.py:131` (ruff S311, seeded `random.Random`); the lab-host gate runs had not checked the branch | hosted checks on `310be8e0d` | Fixed in `3e529d755`: both seeded samplers carry the repository's S311 exemption, and the gate run script is fail-closed (Validation) |
 | codex reports a sandbox refusal of its report write | codex | Boundary: the report file holds the final message, as `codex exec -o` writes it; codex ran no lab command (socket refused), and agy's enumerations stand for the recount |
 
 ## Conjectures and probes
@@ -65,6 +66,11 @@ Both reviewers found no diagonal-quadric point count in Mathlib v4.35.0 (grep, "
 ## Validation
 
 - Lean 4.35.0, Mathlib v4.35.0, aarch64 lab host: `lake build --wfail` of the three modules, exit 0 at `c5da2b86f` and again after the fixes at `b9af69e27`; `#print axioms` of each public new or changed theorem lists propext, Classical.choice and Quot.sound; `lake env leanchecker` replays each module, one per call, exit 0; an `example` over `ℤ` and one over a field of characteristic two resolve `IsReduced`.
-- `sh ci/check.sh` at `3b5d7a96d`: exit 0 in 926 s, 101 modules built, audited and replayed, the fixture rejected. At the final head: in the hosted round section below.
+- `sh ci/check.sh` on the lab host: the two runs reported for `3b5d7a96d` (926 s) and `310be8e0d` (610 s) checked `main` (`1da881d80`), not the branch. The run script's `git checkout --detach` aborted on an untracked copy of `CharTwoSquareZero.lean` left by the module builds, and the script ran without `set -e`, so the gate ran on the base tree with the copied files reverted. The hosted `quick` check exposed the gap by rejecting `probes.py` (ruff S311), which those runs never read. The run script now runs under `set -eu`, moves untracked files to the trash, and refuses to start unless `HEAD` equals the named commit on a clean tree. The gate on the corrected head is in the hosted round section below.
 - `signature_reduced_char_two_counts.py`: 111 lines, 0 failures; `probes.py`: exit 0; `ruff check` and `ruff format --check` pass on both.
 - `sh ci/check_rocq.sh`: not run, since no Rocq path changes.
+
+## Hosted round
+
+- `sh ci/check.sh` at `17ce65658` on the lab host, under the fail-closed run script (HEAD verified, clean tree): exit 0 in 608 s; 102 tracked modules built, audited and replayed, the fixture rejected.
+- Pull-request checks at `17ce65658`: `quick`, `build` (3 min 46 s), `main-gate` and `rocq-changed` pass.
