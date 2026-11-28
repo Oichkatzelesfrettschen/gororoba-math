@@ -128,7 +128,7 @@ def main() -> int:
         )
 
     f3 = residues(3)
-    rng = random.Random(20261128)
+    rng = random.Random(20261128)  # noqa: S311 - reproducible sample, not secrets
     for g in ((2, 2, 2, 2), (1, 1, 1, 1), (1, 2, 1, 2)):
         t = Tower(f3, g)
         basis = [tuple(int(a == i) for a in range(16)) for i in range(16)]

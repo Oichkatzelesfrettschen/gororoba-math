@@ -168,7 +168,7 @@ def norm_check(t: Tower, sample: int | None, seed: int = 20261128) -> bool:
     if sample is None:
         pairs: Sequence[tuple[Elem, Elem]] = [(x, y) for x in elems for y in elems]
     else:
-        rng = random.Random(seed)
+        rng = random.Random(seed)  # noqa: S311 - reproducible sample, not secrets
         pairs = [(rng.choice(elems), rng.choice(elems)) for _ in range(sample)]
     try:
         return all(t.norm(t.mul(x, y)) == t.r.mul[t.norm(x)][t.norm(y)] for x, y in pairs)
