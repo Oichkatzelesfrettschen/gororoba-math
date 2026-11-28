@@ -51,8 +51,9 @@ two traces separate the mutations with distinct `t ^ 2`.
   `∑ p, dot (mutMul t u (e p)) (mutMul t u (e p)) = 4 (2 + (2 ^ k - 2) t ^ 2) dot u u`.
 * `Tower.sq_eq_sq_of_mutMul_equiv`: over a field with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`, at `k ≥ 2`,
   a linear automorphism that carries the mutation with parameter `s` to the one with parameter
-  `t` forces `s ^ 2 = t ^ 2`; with `Tower.star_mutMul` the mutations are classified up to
-  isomorphism by `t ^ 2`.
+  `t` forces `s ^ 2 = t ^ 2`.
+* `Tower.exists_mutMul_equiv_iff`: under the same hypotheses the mutations with parameters `s`
+  and `t` are isomorphic exactly when `s ^ 2 = t ^ 2`, through the identity or `Tower.conjEquiv`.
 
 The record `docs/evidence/a5-scalar-mutation/` of gororoba-quantum checks the same statements at
 level 5 on exact instances.
@@ -387,6 +388,35 @@ theorem sq_eq_sq_of_mutMul_equiv (h2 : (2 : K) ≠ 0) (hc : (2 : K) ^ k - 2 ≠ 
   have h' : ((2 : K) ^ k - 2) * (s ^ 2 - t ^ 2) = 0 :=
     (mul_eq_zero.1 h4).resolve_left (mul_ne_zero h2 h2)
   exact sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_left hc)
+
+/-- Conjugation as a linear automorphism of the tower. -/
+def conjEquiv : Tower K k ≃ₗ[K] Tower K k where
+  toFun := star
+  invFun := star
+  map_add' := star_add
+  map_smul' r x := star_smul' r x
+  left_inv := star_star
+  right_inv := star_star
+
+/-- The mutations with parameters `s` and `t` are isomorphic exactly when `s ^ 2 = t ^ 2`, over a
+field with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`, at every level `k ≥ 2`: the identity carries `t` to
+`t` and conjugation carries `-t` to `t`. -/
+theorem exists_mutMul_equiv_iff (h2 : (2 : K) ≠ 0) (hc : (2 : K) ^ k - 2 ≠ 0) (hk : 2 ≤ k)
+    (s t : K) :
+    (∃ φ : Tower K k ≃ₗ[K] Tower K k, ∀ x y, φ (mutMul s x y) = mutMul t (φ x) (φ y)) ↔
+      s ^ 2 = t ^ 2 := by
+  constructor
+  · rintro ⟨φ, hφ⟩
+    exact sq_eq_sq_of_mutMul_equiv h2 hc hk φ hφ
+  · intro h
+    have h' : (s - t) * (s + t) = 0 := by linear_combination h
+    rcases mul_eq_zero.1 h' with hst | hst
+    · refine ⟨LinearEquiv.refl K _, fun x y => ?_⟩
+      rw [sub_eq_zero.1 hst]
+      rfl
+    · refine ⟨conjEquiv, fun x y => ?_⟩
+      change star (mutMul s x y) = mutMul t (star x) (star y)
+      rw [star_mutMul, show -s = t by linear_combination -hst]
 
 end Field
 
