@@ -62,7 +62,8 @@ jobs:
       # The expression of ROCQ_CHECK_VM and the concurrency group name the
       # weekly cron string; a schedule edited without them fails here.
       - name: Check the weekly cron string
-        run: grep -q -F -- '- cron: "43 14 * * 0"' .github/workflows/k2-instances.yml
+        run: |
+          grep -q -F -- '- cron: "43 14 * * 0"' .github/workflows/k2-instances.yml
       # The certificate export is an asset of the release k2-certificate-v1 of
       # this repository (39,644,470 bytes). A release asset can be replaced, so
       # the step compares the digest and a mismatch or a failed download ends
