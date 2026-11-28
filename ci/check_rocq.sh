@@ -10,7 +10,7 @@
 #   0. inventory: the export holds every path of HEAD's rocq/ tree; every
 #      .v of that tree sits in theories/ or verified/ of rocq/open, in
 #      rocq/quantum, in rocq/delegation, on one of the two name lists
-#      below (compiled by a
+#      of ci/rocq_inventory.sh (compiled by a
 #      make target of rocq/open or by this script, which then has its .vo;
 #      held uncompiled), or under rocq/k2-instances, whose sources are the
 #      lines of K2Split.order.

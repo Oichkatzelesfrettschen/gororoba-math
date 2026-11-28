@@ -403,8 +403,8 @@ gororoba repository shares; this file governs where the two differ.
   `rocq/quantum` or `rocq/delegation` is listed in the `_RocqProject` of its tree in the commit
   that adds it; `ci/check_rocq.sh` fails on a tracked source the project
   file omits and on a listed source without a compiled object. A source
-  anywhere else under `rocq/` is named in one of the two lists at the top
-  of `ci/check_rocq.sh` (compiled by a make target of `rocq/open` or by
+  anywhere else under `rocq/` is named in one of the two lists of
+  `ci/rocq_inventory.sh` (compiled by a make target of `rocq/open` or by
   the script, or held uncompiled) or under `rocq/k2-instances`, whose
   sources are the lines of `K2Split.order`, and the script fails on a
   tracked source neither names.
