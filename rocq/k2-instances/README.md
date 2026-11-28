@@ -46,5 +46,5 @@ use the checker's own reduction.
 Measured on hosted runners (ubuntu-26.04, 16 GB, one compile job, all 65 modules):
 
 - Bytecode machine, drift step skipped (2026-11-28): 61 min 45 s (run 46118272321, gate step 60 min 57 s) and
-  44 min 56 s (run 46139474741, gate step 43 min 55 s) at the same commit; the cause of the 17-minute spread is
-  unseparated.
+  44 min 56 s (run 46139474741, gate step 43 min 55 s), at c670e96af and cde241776, which hold the same K2 tree
+  and gate script; the cause of the 17-minute spread is unseparated.
