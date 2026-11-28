@@ -19,8 +19,8 @@ The record tests three pool rows of the A-tower program by exhaustive enumeratio
 The doubling is that of the Rocq split tower (rocq/quantum/SplitDoublingTower.v):
 (a, b)(c, d) = (ac + g_k d* b, da + b c*) at the doubling from level k to level k + 1, with the
 identity as the star of the coefficients; g = (-1, ..., -1) is the tower of Tower.mk_mul_mk in
-Lean. Each table passes N(xy) = N(x) N(y) on every pair at n <= 2 and on 3,000 seeded pairs at
-n = 3, with N(x) the coordinate of 1 in x x*, and x x* is checked to be a scalar. Control: the
+Lean. Each table passes N(xy) = N(x) N(y): on every pair for the two A_2 tables over F_3, on
+3,000 seeded pairs for the two A_3 tables over F_3, and on 20,000 seeded pairs for A_2 over F_5, with N(x) the coordinate of 1 in x x*, and x x* is checked to be a scalar. Control: the
 product with da replaced by ad at the top doubling fails that check at n = 3, and the product
 with b c* replaced by b c fails it at n = 2 and n = 3; ad for da cannot fail at n = 2, since the
 halves lie in the commutative A_1. Arithmetic is
@@ -71,7 +71,7 @@ def residues(m: int) -> Ring:
 
 
 def product_ring(r: Ring, s: Ring) -> Ring:
-    """r x s on the index a + r.size * b, so 0 is (0, 0) and 1 is (1, 1) only after reindexing."""
+    """r x s on the indices of a pair list that starts with (0, 0) and (1, 1), so 0 is the zero and 1 the unit."""
     pairs = [(0, 0), (1, 1)] + [(a, b) for a in range(r.size) for b in range(s.size) if (a, b) not in ((0, 0), (1, 1))]
     index = {p: i for i, p in enumerate(pairs)}
 
