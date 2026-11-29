@@ -49,7 +49,8 @@ two traces separate the mutations with distinct `t ^ 2`.
   `dot (mutMul t u y) z = -dot y (mutMul t u z)`.
 * `Tower.sum_dot_mutMul_e_self`: for pure `u`,
   `∑ p, dot (mutMul t u (e p)) (mutMul t u (e p)) = 4 (2 + (2 ^ k - 2) t ^ 2) dot u u`.
-* `Tower.sq_eq_sq_of_mutMul_equiv`: over a field with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`, at `k ≥ 2`,
+* `Tower.sq_eq_sq_of_mutMul_equiv`: over a commutative domain (the integers included) with `2 ≠ 0`
+  and `2 ^ k - 2 ≠ 0`, at `k ≥ 2`,
   a linear automorphism that carries the mutation with parameter `s` to the one with parameter
   `t` forces `s ^ 2 = t ^ 2`.
 * `Tower.exists_mutMul_equiv_iff`: under the same hypotheses the mutations with parameters `s`
@@ -342,12 +343,21 @@ theorem mutMul_eq_zero_iff_mul_scaleRe_inv (h2 : (2 : K) ≠ 0) {t : K} (ht : t 
     (hx : re k x = 0) (z : Tower K k) : mutMul t x z = 0 ↔ x * scaleRe t⁻¹ z = 0 := by
   rw [mul_eq_zero_iff_mutMul_scaleRe h2 ht hx, scaleRe_scaleRe_inv ht]
 
+end Field
+
+section Classification
+
+/-! The classification cancels only the explicitly nonzero scalars `2` and `2 ^ k - 2`, so it holds
+over every commutative domain, the integers included. -/
+
+variable {K : Type u} [CommRing K] [IsDomain K] [StarRing K] [TrivialStar K] {k : ℕ}
+
 /-- Mutations with `s ^ 2 ≠ t ^ 2` are not isomorphic: a linear automorphism that carries the
 mutation with parameter `s` to the one with parameter `t` forces `s ^ 2 = t ^ 2`, at every
-level `k ≥ 2` over every field with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`. It fixes `1` (the unit of both
-products), preserves the real part (the trace of mutated left multiplication), hence the trace
-form (the square relation), and conjugates mutated left multiplications, whose squares have trace
-`-4 (2 + (2 ^ k - 2) t ^ 2) dot u u`. -/
+level `k ≥ 2` over every commutative domain with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`. It fixes `1`
+(the unit of both products), preserves the real part (the trace of mutated left multiplication),
+hence the trace form (the square relation), and conjugates mutated left multiplications, whose
+squares have trace `-4 (2 + (2 ^ k - 2) t ^ 2) dot u u`. -/
 theorem sq_eq_sq_of_mutMul_equiv (h2 : (2 : K) ≠ 0) (hc : (2 : K) ^ k - 2 ≠ 0) (hk : 2 ≤ k)
     {s t : K} (φ : Tower K k ≃ₗ[K] Tower K k)
     (hφ : ∀ x y, φ (mutMul s x y) = mutMul t (φ x) (φ y)) : s ^ 2 = t ^ 2 := by
@@ -399,8 +409,8 @@ def conjEquiv : Tower K k ≃ₗ[K] Tower K k where
   right_inv := star_star
 
 /-- The mutations with parameters `s` and `t` are isomorphic exactly when `s ^ 2 = t ^ 2`, over a
-field with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`, at every level `k ≥ 2`: the identity carries `t` to
-`t` and conjugation carries `-t` to `t`. -/
+commutative domain with `2 ≠ 0` and `2 ^ k - 2 ≠ 0`, at every level `k ≥ 2`: the identity carries
+`t` to `t` and conjugation carries `-t` to `t`. -/
 theorem exists_mutMul_equiv_iff (h2 : (2 : K) ≠ 0) (hc : (2 : K) ^ k - 2 ≠ 0) (hk : 2 ≤ k)
     (s t : K) :
     (∃ φ : Tower K k ≃ₗ[K] Tower K k, ∀ x y, φ (mutMul s x y) = mutMul t (φ x) (φ y)) ↔
@@ -418,7 +428,14 @@ theorem exists_mutMul_equiv_iff (h2 : (2 : K) ≠ 0) (hc : (2 : K) ^ k - 2 ≠ 0
       change star (mutMul s x y) = mutMul t (star x) (star y)
       rw [star_mutMul, show -s = t by linear_combination -hst]
 
-end Field
+end Classification
+
+/-- The classification at level 5 over the integers: the mutations with parameters `s` and `t`
+are isomorphic exactly when `s ^ 2 = t ^ 2`. -/
+example (s t : ℤ) :
+    (∃ φ : Pathion ℤ ≃ₗ[ℤ] Pathion ℤ, ∀ x y, φ (mutMul s x y) = mutMul t (φ x) (φ y)) ↔
+      s ^ 2 = t ^ 2 :=
+  exists_mutMul_equiv_iff two_ne_zero (by norm_num) (by norm_num) s t
 
 /-- The real instance at level 5: the mutation of the pathions with `t ≠ 0` has their zero
 products. -/
