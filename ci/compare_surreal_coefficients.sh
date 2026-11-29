@@ -187,12 +187,12 @@ def sSeries (s : Series) : String :=
 partial def loop (h : IO.FS.Stream) : IO Unit := do
   let line ← h.getLine
   if line.isEmpty then return
-  match (line.trim.splitOn " ") with
+  match (line.trimAscii.toString.splitOn " ") with
   | ["D", n1, s1, n2, s2] =>
-    let a := Dyadic.new n1.toInt! s1.toNat!
-    let b := Dyadic.new n2.toInt! s2.toNat!
-    for (op, r) in [("add", Dyadic.add a b), ("sub", Dyadic.sub a b), ("mul", Dyadic.mul a b),
-        ("neg", Dyadic.neg a)] do
+    let a := Surreal.Dyadic.new n1.toInt! s1.toNat!
+    let b := Surreal.Dyadic.new n2.toInt! s2.toNat!
+    for (op, r) in [("add", Surreal.Dyadic.add a b), ("sub", Surreal.Dyadic.sub a b),
+        ("mul", Surreal.Dyadic.mul a b), ("neg", Surreal.Dyadic.neg a)] do
       IO.println s!"D {op} {r.num} {r.shift}"
   | ["H", x, y] =>
     let a := pSeries x
@@ -244,7 +244,7 @@ lake build --no-build -q GororobaMath.Surreal.Dyadic GororobaMath.Surreal.Trunca
 run_lean() {
   lake env lean --run "$work/$1.lean" <"$work/input.txt" >"$work/$1.out" 2>"$work/$1.log" || {
     echo "compare_surreal_coefficients: $1 does not run:" >&2
-    tail -n 20 "$work/$1.log" >&2
+    tail -n 20 "$work/$1.out" "$work/$1.log" >&2
     exit 2
   }
 }
@@ -254,8 +254,8 @@ run_lean RunMutantHahn
 run_lean RunMutantDyadic
 
 lines=$(wc -l <"$work/rust.txt")
-[ "$lines" -eq 1400 ] || {
-  echo "compare_surreal_coefficients: the Rust reference printed $lines lines, expected 1400" >&2
+[ "$lines" -eq 2000 ] || {
+  echo "compare_surreal_coefficients: the Rust reference printed $lines lines, expected 2000" >&2
   exit 1
 }
 status=0
@@ -277,4 +277,4 @@ for m in RunMutantHahn RunMutantDyadic; do
   fi
 done
 [ "$status" -eq 0 ] || exit 1
-echo "compare_surreal_coefficients: 200 dyadic pairs and 300 Hahn series pairs agree, 1400 result lines, both mutants rejected"
+echo "compare_surreal_coefficients: 200 dyadic pairs and 300 Hahn series pairs agree, 2000 result lines, both mutants rejected"
