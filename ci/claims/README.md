@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 18 lean, owed; 24 lean, partial; 3 lean, proved; 3 both, owed; 1 both, partial; 195 none, no-proof-owed; 413 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
+  read: 18 lean, owed; 24 lean, partial; 3 lean, proved; 4 both, owed; 1 both, partial; 193 none, no-proof-owed; 414 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -99,18 +99,18 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (201 rows).
+`Outside the clauses` rows are considered (200 rows).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
 gororoba-math proves in Rocq keeps the Rocq proof as its home, and the note
 says that a Lean statement would be a bridge; a finite-level claim whose
 general law Lean already proves keeps the Lean proof the same way (A5-622,
-A5-658). Four rows use the placement `both`: A5-623 of the findings ledger,
+A5-658). Five rows use the placement `both`: A5-623 of the findings ledger,
 whose modular nullities are Rocq certificates and whose bound over a class
-of fields is a Lean statement, and A5-680, A5-692 and A5-695, each a finite
-certificate beside a statement over a real family (A5-692 partial through
-Lemma 9.5); the clause names the two artifacts a claim owes when its general
+of fields is a Lean statement, and A5-680, A5-690, A5-692 and A5-695, each a
+finite certificate beside a statement over a real family (A5-692 partial
+through Lemma 9.5); the clause names the two artifacts a claim owes when its general
 theorem and its certificate both apply.
 
 ## Proof files that the registry does not link
