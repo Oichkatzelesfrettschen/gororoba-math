@@ -185,8 +185,8 @@ theorem sum_sq_gram {i j : BitVec k} (hij : i ≠ j) :
   ring
 
 /-- With the nullity of left multiplication in place of the alignedPairCount. -/
-theorem sum_sq_gram_eq_finrank [TrivialStar R] [Nontrivial R] (h2 : IsLeftRegular (2 : R)) {i j : BitVec k}
-    (hij : i ≠ j) :
+theorem sum_sq_gram_eq_finrank [TrivialStar R] [Nontrivial R] (h2 : IsLeftRegular (2 : R))
+    {i j : BitVec k} (hij : i ≠ j) :
     ∑ c, ∑ d, gram (R := R) i j c d ^ 2 =
       4 * 2 ^ k +
         8 * (Module.finrank R (LinearMap.ker (mulLeft R k (e R k i + e R k j))) : R) := by
