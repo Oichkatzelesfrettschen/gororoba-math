@@ -107,5 +107,5 @@ public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic
 public import GororobaMath.Surreal.TruncatedHahn
-||||||| b49d137b4
 public import GororobaMath.CayleyDickson.ScalarMutation
+public import GororobaMath.CayleyDickson.TwoTermGramMoment
