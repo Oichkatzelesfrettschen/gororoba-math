@@ -48,6 +48,8 @@ public import GororobaMath.CayleyDickson.Kaplansky
 public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
 public import GororobaMath.CayleyDickson.BaseChange
+public import GororobaMath.CayleyDickson.ResidueProduct
+public import GororobaMath.CayleyDickson.ValuatedTower
 public import GororobaMath.CayleyDickson.KernelCertificate
 public import GororobaMath.CayleyDickson.SparseSupport
 public import GororobaMath.CayleyDickson.NormMultiplicative
@@ -103,5 +105,7 @@ public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
+public import GororobaMath.Surreal.Dyadic
+public import GororobaMath.Surreal.TruncatedHahn
 public import GororobaMath.CayleyDickson.ScalarMutation
 public import GororobaMath.CayleyDickson.TwoTermGramMoment
