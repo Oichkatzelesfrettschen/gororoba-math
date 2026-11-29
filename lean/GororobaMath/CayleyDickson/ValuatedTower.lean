@@ -4,6 +4,8 @@ module
 public import GororobaMath.CayleyDickson.Artin
 public import GororobaMath.CayleyDickson.ResidueProduct
 public import Mathlib.RingTheory.Valuation.Integers
+public import Mathlib.RingTheory.HahnSeries.Valuation
+public import Mathlib.RingTheory.HahnSeries.Summable
 
 /-!
 # Valuation jumps of products in the Cayley-Dickson tower
@@ -15,7 +17,8 @@ additive valuations reads as an upper bound on a product of multiplicative ones,
 jump "`Δv > 0`" reads as a strict inequality in the opposite direction. The valuation ring is
 `v.integer`. The residue field enters as a commutative ring `F` with the identity as star and
 a ring map `res : v.integer →+* F` whose kernel is the maximal ideal, that is
-`res a = 0 ↔ v a < 1` (the hypothesis `hres`); the residue field of `v` is one instance.
+`res a = 0 ↔ v a < 1` (the hypothesis `hres`). `Tower.residueMap v`, the quotient of the
+valuation ring by `Valuation.ltIdeal v 1`, discharges `hres` for every `v`.
 
 `Tower.nrm v n x` is the largest value of `v` on the coordinates of `x : Tower K n`
 (the minimum of the additive valuations), by recursion on the level. `Tower.leadResidue v res x`,
@@ -27,6 +30,10 @@ the leading residue `in x`, is the image under `Tower.map res n` of the integral
 * `Tower.nrm_smul`: `nrm (c • x) = v c * nrm x`.
 * `Tower.nrm_mul_le` and `Tower.nrm_mul_lt_iff`, at every level: for nonzero `x` and `y`,
   `nrm (x * y) ≤ nrm x * nrm y`, strict exactly when `leadResidue x * leadResidue y = 0`.
+  The bound needs no residue ring.
+* `Tower.residueMap_eq_zero_iff` and `Tower.nrm_mul_lt_iff_residueMap`: the hypothesis `hres`
+  holds for the quotient map of every valuation, and the jump law holds with it.
+  `Tower.nrm_mul_lt_iff_hahn` instantiates it at `HahnSeries ℚ ℚ` with its order valuation.
 * `Tower.nrm_mul_eq_of_le_three`: at levels 0 to 3, when `F` is ordered with nonnegative
   squares and no zero divisors, `nrm (x * y) = nrm x * nrm y` for nonzero `x` and `y`.
 * `Tower.nrm_associator_le` and `Tower.nrm_associator_lt_iff`, at every level:
@@ -229,6 +236,38 @@ theorem associator_smul_smul_smul {n : ℕ} (r s t : K) (x y z : Tower K n) :
   unfold associator
   rw [smul_mul_smul, smul_mul_smul, smul_mul_smul, smul_mul_smul, mul_assoc r s t, smul_sub]
 
+omit [TrivialStar K] in
+/-- A nonzero element is a scalar multiple of an integral element. -/
+theorem exists_integral_lead {n : ℕ} {x : Tower K n} (hx : x ≠ 0) :
+    ∃ z : Tower v.integer n, map (incl v) n z = (leadScalar v x)⁻¹ • x :=
+  exists_map_incl n _ (nrm_inv_smul hx).le
+
+/-- The decomposition of the product of two nonzero elements, without a residue ring. -/
+theorem mul_decomp_int {n : ℕ} {x y : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0) :
+    ∃ z w : Tower v.integer n,
+      x * y = (leadScalar v x * leadScalar v y) • map (incl v) n (z * w) := by
+  obtain ⟨z, hz⟩ := exists_integral_lead (v := v) hx
+  obtain ⟨w, hw⟩ := exists_integral_lead (v := v) hy
+  refine ⟨z, w, ?_⟩
+  calc x * y = (leadScalar v x • map (incl v) n z) * (leadScalar v y • map (incl v) n w) :=
+        congrArg₂ (· * ·) (eq_leadScalar_smul hx hz) (eq_leadScalar_smul hy hw)
+    _ = _ := smul_mul_smul_integral _ _ z w
+
+/-- The decomposition of the associator of three nonzero elements, without a residue ring. -/
+theorem associator_decomp_int {n : ℕ} {x y t : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0)
+    (ht : t ≠ 0) :
+    ∃ z w u : Tower v.integer n, associator x y t =
+      (leadScalar v x * leadScalar v y * leadScalar v t) •
+        map (incl v) n (associator z w u) := by
+  obtain ⟨z, hz⟩ := exists_integral_lead (v := v) hx
+  obtain ⟨w, hw⟩ := exists_integral_lead (v := v) hy
+  obtain ⟨u, hu⟩ := exists_integral_lead (v := v) ht
+  refine ⟨z, w, u, ?_⟩
+  calc associator x y t = associator (leadScalar v x • map (incl v) n z)
+        (leadScalar v y • map (incl v) n w) (leadScalar v t • map (incl v) n u) := by
+        rw [← eq_leadScalar_smul hx hz, ← eq_leadScalar_smul hy hw, ← eq_leadScalar_smul ht hu]
+    _ = _ := by rw [associator_smul_smul_smul, map_associator]
+
 omit [TrivialStar F] in
 /-- The leading data of two nonzero elements: integral lifts with their scalars, and the
 decomposition of the product. -/
@@ -243,13 +282,11 @@ theorem mul_decomp {n : ℕ} {x y : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0) :
         congrArg₂ (· * ·) (eq_leadScalar_smul hx hz) (eq_leadScalar_smul hy hw)
     _ = _ := smul_mul_smul_integral _ _ z w
 
-omit [TrivialStar F] in
-include res in
 /-- The jump law of a product at every level: the norm of a product is at most the product of
 the norms. -/
 theorem nrm_mul_le {n : ℕ} {x y : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0) :
     nrm v n (x * y) ≤ nrm v n x * nrm v n y := by
-  obtain ⟨z, w, -, -, h⟩ := mul_decomp res hx hy
+  obtain ⟨z, w, h⟩ := mul_decomp_int (v := v) hx hy
   rw [h, nrm_smul, _root_.map_mul, val_leadScalar, val_leadScalar]
   exact mul_le_of_le_one_right' (nrm_map_incl_le_one n _)
 
@@ -268,7 +305,7 @@ theorem nrm_mul_eq_of_le_three [PartialOrder F] [IsOrderedAddMonoid F] [NoZeroDi
     (hsq : ∀ s : F, 0 ≤ s * s) (hres : ∀ a : v.integer, res a = 0 ↔ v (a : K) < 1) {n : ℕ}
     (hn : n ≤ 3) {x y : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0) :
     nrm v n (x * y) = nrm v n x * nrm v n y := by
-  refine le_antisymm (nrm_mul_le res hx hy) (not_lt.mp fun h => ?_)
+  refine le_antisymm (nrm_mul_le hx hy) (not_lt.mp fun h => ?_)
   rcases mul_eq_zero_of_le_three hsq hn ((nrm_mul_lt_iff res hres hx hy).mp h) with h0 | h0
   · exact leadResidue_ne_zero res hres hx h0
   · exact leadResidue_ne_zero res hres hy h0
@@ -292,12 +329,10 @@ theorem associator_decomp {n : ℕ} {x y t : Tower K n} (hx : x ≠ 0) (hy : y �
         rw [← hx', ← hy', ← ht']
     _ = _ := by rw [associator_smul_smul_smul, map_associator]
 
-omit [TrivialStar F] in
-include res in
 /-- The jump law of an associator at every level. -/
 theorem nrm_associator_le {n : ℕ} {x y t : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0) (ht : t ≠ 0) :
     nrm v n (associator x y t) ≤ nrm v n x * nrm v n y * nrm v n t := by
-  obtain ⟨z, w, u, -, -, -, h⟩ := associator_decomp res hx hy ht
+  obtain ⟨z, w, u, h⟩ := associator_decomp_int (v := v) hx hy ht
   rw [h, nrm_smul, _root_.map_mul, _root_.map_mul, val_leadScalar, val_leadScalar, val_leadScalar]
   exact mul_le_of_le_one_right' (nrm_map_incl_le_one n _)
 
@@ -325,6 +360,50 @@ theorem nrm_associator_lt_of_mem_twoGenSpan
     (associator_eq_zero_of_mem_twoGenSpan hn a b hxa hya hta)
 
 end Residue
+
+section Canonical
+
+variable {K : Type u} [Field K] [StarRing K] [TrivialStar K] {Γ : Type v}
+  [LinearOrderedCommGroupWithZero Γ] (v : Valuation K Γ)
+
+local instance instStarRingQuotient {R : Type*} [CommRing R] (I : Ideal R) : StarRing (R ⧸ I) :=
+  starRingOfComm
+
+local instance instTrivialStarQuotient {R : Type*} [CommRing R] (I : Ideal R) :
+    TrivialStar (R ⧸ I) :=
+  ⟨fun _ => rfl⟩
+
+/-- The quotient of the valuation ring by the ideal of elements of value below one. -/
+abbrev residueMap : v.integer →+* v.integer ⧸ Valuation.ltIdeal v 1 :=
+  Ideal.Quotient.mk (Valuation.ltIdeal v 1)
+
+omit [StarRing K] [TrivialStar K] in
+/-- The kernel of `residueMap` is the maximal ideal, for every valuation. -/
+theorem residueMap_eq_zero_iff (a : v.integer) : residueMap v a = 0 ↔ v (a : K) < 1 := by
+  rw [Ideal.Quotient.eq_zero_iff_mem, Valuation.mem_ltIdeal_iff]
+  simp
+
+variable {v}
+
+/-- The jump law of a product with the canonical residue ring. -/
+theorem nrm_mul_lt_iff_residueMap {n : ℕ} {x y : Tower K n} (hx : x ≠ 0) (hy : y ≠ 0) :
+    nrm v n (x * y) < nrm v n x * nrm v n y ↔
+      leadResidue v (residueMap v) x * leadResidue v (residueMap v) y = 0 :=
+  nrm_mul_lt_iff (residueMap v) (residueMap_eq_zero_iff v) hx hy
+
+noncomputable local instance instStarRingHahn : StarRing (HahnSeries ℚ ℚ) := starRingOfComm
+
+local instance instTrivialStarHahn : TrivialStar (HahnSeries ℚ ℚ) := ⟨fun _ => rfl⟩
+
+/-- The jump law of a product over Mathlib's `HahnSeries ℚ ℚ` with its order valuation. -/
+theorem nrm_mul_lt_iff_hahn {n : ℕ} {x y : Tower (HahnSeries ℚ ℚ) n} (hx : x ≠ 0) (hy : y ≠ 0) :
+    nrm (HahnSeries.addVal ℚ ℚ) n (x * y) <
+        nrm (HahnSeries.addVal ℚ ℚ) n x * nrm (HahnSeries.addVal ℚ ℚ) n y ↔
+      leadResidue (HahnSeries.addVal ℚ ℚ) (residueMap (HahnSeries.addVal ℚ ℚ)) x *
+        leadResidue (HahnSeries.addVal ℚ ℚ) (residueMap (HahnSeries.addVal ℚ ℚ)) y = 0 :=
+  nrm_mul_lt_iff_residueMap hx hy
+
+end Canonical
 
 end Tower
 

@@ -24,15 +24,20 @@ addition of `WithTop ℚ` is `add_opt` of hahn.rs and its `min` is `min_opt`.
   the terms `c_1 c_2 t ^ (e_1 + e_2)` below the precision `min (N_a + ob b) (N_b + ob a)`, which is
   the sum `∑ e₁ ∈ a.supp, a.coeff e₁ * b.coeff (e - e₁)` of its coefficient at `e`.
 
+The model uses unbounded rationals: the Rust exponents and coefficients are `Ratio<i128>`, and
+the model agrees with the Rust code on every input whose intermediate numerators and
+denominators stay inside `i128`.
+
 `ci/compare_surreal_coefficients.sh` runs this model and the Rust type on the same inputs.
 
 ## Main results
 
 * `Series.coeff_mul_of_lt_lead`: every coefficient of `a * b` below `v a + v b` is `0`.
 * `Series.coeff_mul_lead`: the coefficient at `v a + v b` is `lead a * lead b`.
-* `Series.valuation_mul_eq` and `Series.lt_valuation_mul_iff`: the valuation of the product is
-  `v a + v b` exactly when the leading coefficients multiply to a nonzero rational, and exceeds
-  it exactly when they multiply to zero.
+* `Series.valuation_mul_eq` and `Series.valuation_mul`: the valuation of the product is
+  `v a + v b` exactly when the leading coefficients multiply to a nonzero rational, which
+  always holds over the field `ℚ`. The strict jump of a valuation arises only in the
+  Cayley-Dickson tower over this scalar type (`Tower.nrm_mul_lt_iff`).
 * `Series.coeff_mul_toHahn`: below the precision of the product, the coefficients of `a * b`
   are those of the product of `toHahn a` and `toHahn b` in Mathlib's `HahnSeries ℚ ℚ`.
 -/
@@ -241,31 +246,10 @@ theorem valuation_mul_eq {a b : Series} {va vb : ℚ} (ha : a.valuation = va)
   rw [← coeff_mul_lead ha hb] at h
   exact Finset.min_le (Finset.mem_filter.2 ⟨mem_supp_of_coeff_ne h, h⟩)
 
-/-- The valuation of the product exceeds `v a + v b` exactly when the leading coefficients
-multiply to zero. -/
-theorem lt_valuation_mul_iff {a b : Series} {va vb : ℚ} (ha : a.valuation = va)
-    (hb : b.valuation = vb) :
-    ((va + vb : ℚ) : WithTop ℚ) < (a * b).valuation ↔ a.coeff va * b.coeff vb = 0 := by
-  constructor
-  · intro h
-    by_contra hne
-    rw [valuation_mul_eq ha hb hne] at h
-    exact lt_irrefl _ h
-  · intro h0
-    cases hv : (a * b).valuation with
-    | top => exact WithTop.coe_lt_top _
-    | coe m =>
-      have hv' : (a * b).valuation = (m : WithTop ℚ) := hv
-      have hm : m ∈ (a * b).nzSupp := Finset.mem_of_min hv'
-      have hne : (a * b).coeff m ≠ 0 := (Finset.mem_filter.1 hm).2
-      have hge : va + vb ≤ m := by
-        have := le_valuation_mul ha hb
-        rw [hv'] at this
-        exact WithTop.coe_le_coe.1 this
-      have hneq : va + vb ≠ m := by
-        rintro rfl
-        exact hne (by rw [coeff_mul_lead ha hb, h0])
-      exact WithTop.coe_lt_coe.2 (lt_of_le_of_ne hge hneq)
+/-- Over the field `ℚ`, the valuation of a product is exactly `v a + v b`. -/
+theorem valuation_mul {a b : Series} {va vb : ℚ} (ha : a.valuation = va)
+    (hb : b.valuation = vb) : (a * b).valuation = ((va + vb : ℚ) : WithTop ℚ) :=
+  valuation_mul_eq ha hb (mul_ne_zero (coeff_valuation_ne ha) (coeff_valuation_ne hb))
 
 /-! ### Binding to Mathlib's Hahn series -/
 
