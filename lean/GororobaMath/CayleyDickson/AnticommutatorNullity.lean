@@ -45,6 +45,7 @@ universe u
 
 variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R] {k : ℕ}
 
+omit [TrivialStar R] in
 /-- The product of three basis elements, associated to the right, with its sign. -/
 theorem e_mul_e_mul_e_signed (p q c : BitVec k) :
     e R k p * (e R k q * e R k c) =
@@ -58,12 +59,16 @@ theorem e_mul_e_mul_e_signed (p q c : BitVec k) :
 noncomputable def anticommEntry (i j c d : BitVec k) : R :=
   (basis R k).repr (e R k i * (e R k j * e R k c) + e R k j * (e R k i * e R k c)) d
 
-omit [StarRing R] [TrivialStar R] in
+omit [TrivialStar R] in
 private theorem repr_signed (p r : BitVec k) (b : Bool) :
     (basis R k).repr (if b then -e R k p else e R k p) r = if r = p then bsign b else 0 := by
-  cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, map_neg, Finsupp.neg_apply, repr_e,
-    bsign] <;> by_cases hp : r = p <;> simp [hp, eq_comm]
+  by_cases hp : r = p
+  · subst hp
+    cases b <;> simp [bsign, repr_e]
+  · have hp' : ¬p = r := fun h => hp h.symm
+    cases b <;> simp [repr_e, hp, hp']
 
+omit [TrivialStar R] in
 theorem anticommEntry_eq (i j c d : BitVec k) :
     anticommEntry (R := R) i j c d =
       if d = partner i j c then
@@ -75,7 +80,7 @@ theorem anticommEntry_eq (i j c d : BitVec k) :
   unfold anticommEntry
   rw [e_mul_e_mul_e_signed, e_mul_e_mul_e_signed, h1, h2, map_add, Finsupp.add_apply, repr_signed,
     repr_signed]
-  split_ifs <;> simp
+  by_cases hd : d = partner i j c <;> simp [hd]
 
 omit [StarRing R] [TrivialStar R] in
 private theorem sq_bsign_add (a b : Bool) :
@@ -94,13 +99,17 @@ theorem xor_signs_eq_iff {i j : BitVec k} (hi : i ≠ 0#k) (hj : j ≠ 0#k) (c :
   cases negSign k i c <;> cases negSign k j c <;> cases negSign k i (j ^^^ c) <;>
     cases negSign k j (i ^^^ c) <;> decide
 
-theorem sum_sq_anticommEntry_column {i j : BitVec k} (hi : i ≠ 0#k) (hj : j ≠ 0#k) (c : BitVec k) :
-    ∑ d, anticommEntry (R := R) i j c d ^ 2 = if misaligned k i j c = false then (4 : R) else 0 := by
+omit [TrivialStar R] in
+theorem sum_sq_anticommEntry_column {i j : BitVec k} (hi : i ≠ 0#k) (hj : j ≠ 0#k)
+    (c : BitVec k) :
+    ∑ d, anticommEntry (R := R) i j c d ^ 2 =
+      if misaligned k i j c = false then (4 : R) else 0 := by
   simp_rw [anticommEntry_eq]
   rw [Fintype.sum_eq_single (partner i j c) (fun d hd => by rw [ite_eq_right hd]; ring),
-    if_pos rfl, sq_bsign_add]
+    ite_eq_left rfl, sq_bsign_add]
   exact if_congr (xor_signs_eq_iff hi hj c) rfl rfl
 
+omit [TrivialStar R] in
 /-- The squared Frobenius norm of `L_i L_j + L_j L_i` for distinct nonzero `i` and `j`. -/
 theorem sum_sq_anticommEntry {i j : BitVec k} (hij : i ≠ j) (hi : i ≠ 0#k) (hj : j ≠ 0#k) :
     ∑ c, ∑ d, anticommEntry (R := R) i j c d ^ 2 = 8 * (alignedPairCount k i j : R) := by
