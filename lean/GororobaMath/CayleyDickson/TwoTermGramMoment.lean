@@ -23,7 +23,8 @@ so
 
     ∑ c, ∑ d, twoTermGram i j s c d ^ 2 = 4 * 2 ^ k + 8 * alignedPairCount k i j.
 
-Over a nontrivial such ring in which `2` is left regular, the alignedPairCount is the nullity `N` of left multiplication
+Over a nontrivial such ring in which `2` is left regular, the alignedPairCount is the nullity `N`
+of left multiplication
 (`Tower.finrank_ker_mulLeft_e_add_e`, `Tower.finrank_ker_mulLeft_e_sub_e`). Over a field of
 characteristic zero at level 5 the normalized second moment `tr ((G / 4) ^ 2) / 32` is
 `(N + 16) / 64`, the identity `N = 64 p_2 - 16` of the two-term moment estimator; on one coset pair
