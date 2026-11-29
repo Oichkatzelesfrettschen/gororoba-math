@@ -104,3 +104,4 @@ public import GororobaMath.LinearAlgebra.BlockRank
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.CayleyDickson.ScalarMutation
+public import GororobaMath.CayleyDickson.TwoTermGramMoment
