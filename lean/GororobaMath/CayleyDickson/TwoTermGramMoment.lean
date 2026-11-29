@@ -26,7 +26,8 @@ so
 Over a nontrivial such ring in which `2` is left regular, the alignedPairCount is the nullity `N`
 of left multiplication
 (`Tower.finrank_ker_mulLeft_e_add_e`, `Tower.finrank_ker_mulLeft_e_sub_e`). Over a field of
-characteristic zero at level 5 the normalized second moment `tr ((G / 4) ^ 2) / 32` is
+characteristic zero at level 5 the normalized second moment `tr ((G / 4) ^ 2) / 32`, the mean
+`p_2` of the 16 coset-pair moments, is
 `(N + 16) / 64`, the identity `N = 64 p_2 - 16` of the two-term moment estimator; on one coset pair
 the moment `tr ((G / 4) ^ 2) / 2` is `1 / 2` aligned and `1 / 4` misaligned, the quantity the
 `pathion_gram_moment` group of gororoba-quantum measures. The normalized corollaries are arithmetic
@@ -104,14 +105,6 @@ theorem twoTermGram_eq (i j : BitVec k) (s : Bool) (c d : BitVec k) :
   simp only [add_mul, mul_add, ite_zero_mul_ite_zero, Finset.sum_add_distrib, sum_ite_and]
   abel
 
-private theorem xor_inj (i c d : BitVec k) : i ^^^ c = i ^^^ d ↔ c = d := by
-  constructor
-  · intro h
-    have := congrArg (i ^^^ ·) h
-    simpa only [xor_xor_cancel_left] using this
-  · rintro rfl
-    rfl
-
 private theorem xor_eq_xor_iff (i j c d : BitVec k) : i ^^^ c = j ^^^ d ↔ d = partner i j c := by
   rw [← xor_xor_eq_partner]
   constructor
@@ -121,16 +114,12 @@ private theorem xor_eq_xor_iff (i j c d : BitVec k) : i ^^^ c = j ^^^ d ↔ d = 
     rw [xor_xor_cancel_left]
 
 private theorem xor_eq_xor_iff' (i j c d : BitVec k) : j ^^^ c = i ^^^ d ↔ d = partner i j c := by
-  have hp : partner i j c = partner j i c := by
-    unfold partner
-    rw [BitVec.xor_assoc, BitVec.xor_comm i j, ← BitVec.xor_assoc]
-  rw [hp]
+  rw [partner_comm]
   exact xor_eq_xor_iff j i c d
 
 theorem twoTermGram_self {i j : BitVec k} (hij : i ≠ j) (s : Bool) (c : BitVec k) :
     twoTermGram (R := R) i j s c c = 2 := by
-  have h1 : ¬ i ^^^ c = j ^^^ c := fun h => hij ((xor_inj c i j).1 (by
-    rw [BitVec.xor_comm c i, BitVec.xor_comm c j]; exact h))
+  have h1 : ¬ i ^^^ c = j ^^^ c := fun h => hij ((BitVec.xor_left_inj c).1 h)
   have h2 : ¬ j ^^^ c = i ^^^ c := fun h => h1 h.symm
   rw [twoTermGram_eq, ite_eq_left rfl, ite_eq_right h1, ite_eq_right h2, ite_eq_left rfl]
   cases s <;> cases negSign k i c <;> cases negSign k j c <;> norm_num [bsign]
@@ -141,16 +130,16 @@ theorem twoTermGram_partner {i j : BitVec k} (hij : i ≠ j) (s : Bool) (c : Bit
       bsign s * (bsign (negSign k i c) * bsign (negSign k j (partner i j c)) +
         bsign (negSign k j c) * bsign (negSign k i (partner i j c))) := by
   have hne : partner i j c ≠ c := fun h => hij ((partner_eq_self_iff i j c).1 h)
-  have h1 : ¬ i ^^^ c = i ^^^ partner i j c := fun h => hne ((xor_inj i c _).1 h).symm
-  have h4 : ¬ j ^^^ c = j ^^^ partner i j c := fun h => hne ((xor_inj j c _).1 h).symm
+  have h1 : ¬ i ^^^ c = i ^^^ partner i j c := fun h => hne ((BitVec.xor_right_inj i).1 h).symm
+  have h4 : ¬ j ^^^ c = j ^^^ partner i j c := fun h => hne ((BitVec.xor_right_inj j).1 h).symm
   rw [twoTermGram_eq, ite_eq_right h1, ite_eq_left ((xor_eq_xor_iff i j c _).2 rfl),
     ite_eq_left ((xor_eq_xor_iff' i j c _).2 rfl), ite_eq_right h4]
   ring
 
 theorem twoTermGram_eq_zero (i j : BitVec k) (s : Bool) (c d : BitVec k) (hc : d ≠ c)
     (hp : d ≠ partner i j c) : twoTermGram (R := R) i j s c d = 0 := by
-  have h1 : ¬ i ^^^ c = i ^^^ d := fun h => hc ((xor_inj i c d).1 h).symm
-  have h4 : ¬ j ^^^ c = j ^^^ d := fun h => hc ((xor_inj j c d).1 h).symm
+  have h1 : ¬ i ^^^ c = i ^^^ d := fun h => hc ((BitVec.xor_right_inj i).1 h).symm
+  have h4 : ¬ j ^^^ c = j ^^^ d := fun h => hc ((BitVec.xor_right_inj j).1 h).symm
   have h2 : ¬ i ^^^ c = j ^^^ d := fun h => hp ((xor_eq_xor_iff i j c d).1 h)
   have h3 : ¬ j ^^^ c = i ^^^ d := fun h => hp ((xor_eq_xor_iff' i j c d).1 h)
   rw [twoTermGram_eq, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4]
