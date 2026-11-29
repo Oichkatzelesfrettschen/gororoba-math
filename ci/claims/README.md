@@ -66,7 +66,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 646 rows of the findings ledger
+- The 668 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads
@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 14 lean, owed; 18 lean, partial; 2 lean, proved; 1 both, owed; 195 none, no-proof-owed; 405 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
+  read: 19 lean, owed; 23 lean, partial; 4 lean, proved; 1 both, owed; 1 both, partial; 195 none, no-proof-owed; 414 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -162,8 +162,8 @@ For the findings ledger of gororoba-quantum the list is the whole file.
   (`78c780bc6`), classified against `AGENTS.md`; the topic notes
   `cd-star-lattice-tower.md` and `c5-zero-divisor-code-falsification.md` of
   the second pass were read at gororoba-quantum `b7c2b373c`, and the findings
-  ledger, whose rows A5-572 to A5-668 the earlier commits lack, at
-  gororoba-quantum `6d2cdac90`.
+  ledger, whose rows A5-572 to A5-695 the earlier commits lack, at
+  gororoba-quantum `36fa79c79` (the merge of pull request 1057).
   `expected-sources.tsv` holds the full commit of each source.
 - The check proves that each proof entry names a declaration. It does not prove
   that the declaration states the claim; that is the reading recorded under
