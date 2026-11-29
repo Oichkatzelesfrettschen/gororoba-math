@@ -105,3 +105,5 @@ public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
+public import GororobaMath.Surreal.Dyadic
+public import GororobaMath.Surreal.TruncatedHahn

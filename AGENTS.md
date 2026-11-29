@@ -622,6 +622,7 @@ merges on the quick tier and the full gates catch the rest).
   | Mutation harnesses and kernel check of `check-schur-geometry` | `rocq` push run | 102 min |
   | Sources held uncompiled (CertiRocq targets) | no run compiles them | indefinitely |
   | Generated-source drift (`ci/check_quantum_sources.sh`, `ci/check_delegation_sources.sh`, `hilbert_cell_certificate.py --check`) | no scheduled run; run them on demand | indefinitely |
+  | Lean models of the surreal_algebra coefficient types against the Rust types (`ci/compare_surreal_coefficients.sh`, needs `GOROROBA_OPEN` and cargo) | no scheduled run; run it on demand | indefinitely |
   | A stale row of `ci/rocq-warnings/allowed.tsv` after a source change | `rocq` push run | 102 min |
   | An unchanged Lean module outside the import closure of a changed one | cannot change; no run is needed | none |
 
