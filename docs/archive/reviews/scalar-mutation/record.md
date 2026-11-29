@@ -24,6 +24,12 @@ modules warning-free, the axiom audit rejecting its fixture, the kernel replay a
 | agy Neon (first round) | Conjecture: on the pure complement of the doubling unit, the alternating forms that vanish on the zero pairs are the 2 ^ k - 1 cross-product coordinates | Confirmed at level 5 by gororoba-quantum A5-692; other levels open |
 | agy Neon (first round) | A family with P of definite symmetric part and a positive form g vanishing on the zero pairs keeps the zero products | Confirmed for symmetric P and g = B (A5-690); the general case stays a hypothesis of the gororoba-quantum record |
 
+## Hosted review
+
+| Reviewer | Finding | Disposition |
+|---|---|---|
+| Codex (hosted, b498b9d4) | The classification theorems inherit `[Field K]` though their proofs cancel only nonzero scalars | Fixed in 6fe8fac9a: `sq_eq_sq_of_mutMul_equiv`, `conjEquiv` and `exists_mutMul_equiv_iff` over every commutative domain, with an integer instance at level 5; `sh ci/check.sh` passes there |
+
 ## Advisor
 
 The Advisor reviewed last, with every finding and its disposition, and confirmed each "Fixed" and "Refuted" row
