@@ -19,12 +19,17 @@ holds one entry, `σ₁ + σ₂` with `σ₁` and `σ₂` the signs of the two p
 `σ₁ = σ₂` exactly when the pair `{c, partner i j c}` is aligned (`Tower.misaligned` is `false`),
 and the entry squares to `4` on an aligned index and to `0` otherwise. Summing,
 
-    ∑ c, ∑ d, anticommEntry i j c d ^ 2 = 8 * alignedPairCount k i j,
+    ∑ c, ∑ d, anticommEntry i j c d ^ 2 = 8 * alignedPairCount k i j
 
-the squared Frobenius norm of `L_i L_j + L_j L_i` is eight times the nullity of left
-multiplication by `e i + e j`. The anticommutation relation of a Clifford algebra therefore holds
-for `L_i` and `L_j` exactly when `e i + e j` is not a zero divisor. At `i = 0` the statement
-fails: `L_0` is the identity and the norm is `4 * 2 ^ k`.
+over every commutative ring whose star is the identity: the sum of the squared entries of
+`L_i L_j + L_j L_i` is eight times the aligned-pair count. Over `ℝ` that sum is the squared
+Frobenius norm and the count is the dimension of the kernel of left multiplication by `e i + e j`
+(`Tower.sum_sq_anticommEntry_eq_finrank`), so `L_i` and `L_j` anticommute, the relation of
+distinct Clifford generators, exactly when `e i + e j` has no nonzero right factor `x` with
+`(e i + e j) * x = 0`. Over a ring in which `2` is a zero divisor the reading fails: over
+`ZMod 2` every entry of the anticommutator vanishes, while the aligned pairs still give a kernel.
+The nonzero hypotheses matter: over `ℝ` at `i = 0`, `L_0` is the identity and the sum is
+`4 * 2 ^ k`.
 
 ## Main results
 
@@ -47,7 +52,7 @@ variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R] {k : ℕ}
 
 omit [TrivialStar R] in
 /-- The product of three basis elements, associated to the right, with its sign. -/
-theorem e_mul_e_mul_e_signed (p q c : BitVec k) :
+private theorem e_mul_e_mul_e_signed (p q c : BitVec k) :
     e R k p * (e R k q * e R k c) =
       if xor (negSign k q c) (negSign k p (q ^^^ c)) then -e R k (p ^^^ (q ^^^ c))
       else e R k (p ^^^ (q ^^^ c)) := by
