@@ -34,6 +34,11 @@ the leading residue `in x`, is the image under `Tower.map res n` of the integral
 * `Tower.residueMap_eq_zero_iff` and `Tower.nrm_mul_lt_iff_residueMap`: the hypothesis `hres`
   holds for the quotient map of every valuation, and the jump law holds with it.
   `Tower.nrm_mul_lt_iff_hahn` instantiates it at `HahnSeries ℚ ℚ` with its order valuation.
+* `Tower.coeffZero`, the coefficient at exponent zero as a ring map from the valuation ring of
+  `HahnSeries ℚ ℚ` to `ℚ`, with `Tower.coeffZero_eq_zero_iff`; `Tower.nrm_mul_lt_iff_coeffZero`
+  and `Tower.nrm_mul_eq_of_le_three_hahn` (`Δv = 0` at levels 0 to 3) follow, and
+  `Tower.leadResidue_coeffZero_level_zero` ties the level-0 leading residue to
+  `HahnSeries.leadingCoeff` up to the scalar `leadScalar`.
 * `Tower.nrm_mul_eq_of_le_three`: at levels 0 to 3, when `F` is ordered with nonnegative
   squares and no zero divisors, `nrm (x * y) = nrm x * nrm y` for nonzero `x` and `y`.
 * `Tower.nrm_associator_le` and `Tower.nrm_associator_lt_iff`, at every level:
@@ -402,6 +407,111 @@ theorem nrm_mul_lt_iff_hahn {n : ℕ} {x y : Tower (HahnSeries ℚ ℚ) n} (hx :
       leadResidue (HahnSeries.addVal ℚ ℚ) (residueMap (HahnSeries.addVal ℚ ℚ)) x *
         leadResidue (HahnSeries.addVal ℚ ℚ) (residueMap (HahnSeries.addVal ℚ ℚ)) y = 0 :=
   nrm_mul_lt_iff_residueMap hx hy
+
+
+section Hahn
+
+open HahnSeries
+
+/-- An integral Hahn series has no coefficient at a negative exponent. -/
+theorem coeff_eq_zero_of_integer (a : (addVal ℚ ℚ).integer) {g : ℚ} (hg : g < 0) :
+    (a : HahnSeries ℚ ℚ).coeff g = 0 := by
+  by_contra h
+  have h1 := addVal_le_of_coeff_ne_zero h
+  have h2 := (Valuation.mem_integer_iff _ _).mp a.2
+  have h3 : (0 : WithTop ℚ) ≤ addVal ℚ ℚ (a : HahnSeries ℚ ℚ) := h2
+  exact absurd (h3.trans h1) (by exact_mod_cast not_le.mpr hg)
+
+/-- The coefficient at exponent zero is supported at zero on a pair of integral series that
+multiply to exponent zero. -/
+theorem coeff_zero_mul_integer (a b : (addVal ℚ ℚ).integer) :
+    ((a : HahnSeries ℚ ℚ) * (b : HahnSeries ℚ ℚ)).coeff 0 =
+      (a : HahnSeries ℚ ℚ).coeff 0 * (b : HahnSeries ℚ ℚ).coeff 0 := by
+  rw [HahnSeries.coeff_mul]
+  refine Finset.sum_eq_single (0, 0) (fun p hp hne => ?_) (fun h0 => ?_)
+  · rw [Finset.mem_antidiagonal] at hp
+    obtain ⟨h1, h2, h3⟩ := hp
+    have ha : 0 ≤ p.1 := not_lt.mp fun h => h1 (coeff_eq_zero_of_integer a h)
+    have hb : 0 ≤ p.2 := not_lt.mp fun h => h2 (coeff_eq_zero_of_integer b h)
+    exact absurd (Prod.ext (by linarith) (by linarith)) hne
+  · by_contra hne
+    have ha : (a : HahnSeries ℚ ℚ).coeff 0 ≠ 0 := left_ne_zero_of_mul hne
+    have hb : (b : HahnSeries ℚ ℚ).coeff 0 ≠ 0 := right_ne_zero_of_mul hne
+    exact h0 (by rw [Finset.mem_antidiagonal]; exact ⟨ha, hb, by simp⟩)
+
+/-- The coefficient at exponent zero, as a ring map from the valuation ring of
+`HahnSeries ℚ ℚ` to `ℚ`. -/
+noncomputable def coeffZero : (addVal ℚ ℚ).integer →+* ℚ where
+  toFun a := (a : HahnSeries ℚ ℚ).coeff 0
+  map_one' := by simp
+  map_mul' a b := by simpa using coeff_zero_mul_integer a b
+  map_zero' := by simp
+  map_add' a b := by simp
+
+/-- The kernel of `coeffZero` is the maximal ideal of the valuation ring. -/
+theorem coeffZero_eq_zero_iff (a : (addVal ℚ ℚ).integer) :
+    coeffZero a = 0 ↔ (addVal ℚ ℚ).toValuation (a : HahnSeries ℚ ℚ) < 1 := by
+  have h0 : (0 : WithTop ℚ) ≤ addVal ℚ ℚ (a : HahnSeries ℚ ℚ) :=
+    (Valuation.mem_integer_iff _ _).mp a.2
+  change (a : HahnSeries ℚ ℚ).coeff 0 = 0 ↔ (0 : WithTop ℚ) < addVal ℚ ℚ (a : HahnSeries ℚ ℚ)
+  constructor
+  · intro h
+    refine lt_of_le_of_ne h0 fun he => ?_
+    exact coeff_orderTop_ne (x := (a : HahnSeries ℚ ℚ)) (g := 0)
+      (by rw [← addVal_apply]; exact he.symm) h
+  · intro h
+    by_contra hc
+    exact absurd (addVal_le_of_coeff_ne_zero hc) (not_le.mpr h)
+
+/-- The jump law of a product over `HahnSeries ℚ ℚ` with the coefficient at zero as residue. -/
+theorem nrm_mul_lt_iff_coeffZero {n : ℕ} {x y : Tower (HahnSeries ℚ ℚ) n} (hx : x ≠ 0)
+    (hy : y ≠ 0) :
+    nrm (HahnSeries.addVal ℚ ℚ) n (x * y) <
+        nrm (HahnSeries.addVal ℚ ℚ) n x * nrm (HahnSeries.addVal ℚ ℚ) n y ↔
+      leadResidue (HahnSeries.addVal ℚ ℚ) coeffZero x *
+        leadResidue (HahnSeries.addVal ℚ ℚ) coeffZero y = 0 :=
+  nrm_mul_lt_iff coeffZero coeffZero_eq_zero_iff hx hy
+
+/-- At levels 0 to 3 the norm over `HahnSeries ℚ ℚ` is multiplicative: `Δv = 0`. -/
+theorem nrm_mul_eq_of_le_three_hahn {n : ℕ} (hn : n ≤ 3) {x y : Tower (HahnSeries ℚ ℚ) n}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    nrm (HahnSeries.addVal ℚ ℚ) n (x * y) =
+      nrm (HahnSeries.addVal ℚ ℚ) n x * nrm (HahnSeries.addVal ℚ ℚ) n y :=
+  nrm_mul_eq_of_le_three coeffZero (fun s => mul_self_nonneg s) coeffZero_eq_zero_iff hn hx hy
+
+/-- At level 0 the leading residue is the leading coefficient up to the scalar of
+`leadScalar`. -/
+theorem leadResidue_coeffZero_level_zero {x : Tower (HahnSeries ℚ ℚ) 0} (hx : x ≠ 0) :
+    (show ℚ from leadResidue (HahnSeries.addVal ℚ ℚ) coeffZero x) *
+        (show HahnSeries ℚ ℚ from leadScalar (HahnSeries.addVal ℚ ℚ) x).leadingCoeff =
+      (show HahnSeries ℚ ℚ from x).leadingCoeff := by
+  obtain ⟨z, hz, hl⟩ := exists_leadResidue (v := HahnSeries.addVal ℚ ℚ) coeffZero hx
+  have hc := leadScalar_ne_zero (v := HahnSeries.addVal ℚ ℚ) hx
+  have hn := nrm_inv_smul (v := HahnSeries.addVal ℚ ℚ) hx
+  have key : ∀ z0 : (addVal ℚ ℚ).integer, (z0 : HahnSeries ℚ ℚ) =
+      (leadScalar (HahnSeries.addVal ℚ ℚ) x)⁻¹ * (show HahnSeries ℚ ℚ from x) →
+      coeffZero z0 * (leadScalar (HahnSeries.addVal ℚ ℚ) x).leadingCoeff =
+        (show HahnSeries ℚ ℚ from x).leadingCoeff := by
+    intro z0 hz'
+    have hn' : addVal ℚ ℚ ((leadScalar (HahnSeries.addVal ℚ ℚ) x)⁻¹ *
+        (show HahnSeries ℚ ℚ from x)) = 0 := hn
+    have hz0 : addVal ℚ ℚ (z0 : HahnSeries ℚ ℚ) = 0 := by rw [hz']; exact hn'
+    have hzne : (z0 : HahnSeries ℚ ℚ) ≠ 0 := fun h => by simp [h] at hz0
+    have hord : (z0 : HahnSeries ℚ ℚ).order = 0 := by
+      have := addVal_apply_of_ne hzne
+      rw [hz0] at this
+      exact_mod_cast this.symm
+    have hlz : coeffZero z0 = (z0 : HahnSeries ℚ ℚ).leadingCoeff := by
+      rw [leadingCoeff_eq, hord]
+      rfl
+    have hinv : ((leadScalar (HahnSeries.addVal ℚ ℚ) x)⁻¹).leadingCoeff *
+        (leadScalar (HahnSeries.addVal ℚ ℚ) x).leadingCoeff = 1 := by
+      rw [← leadingCoeff_mul, inv_mul_cancel₀ hc, leadingCoeff_one]
+    rw [hlz, hz', leadingCoeff_mul, mul_right_comm, hinv, one_mul]
+  rw [hl]
+  exact key z hz
+
+end Hahn
 
 end Canonical
 
