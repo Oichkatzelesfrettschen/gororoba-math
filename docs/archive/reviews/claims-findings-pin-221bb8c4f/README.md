@@ -27,3 +27,27 @@ to A5-727, and the ten rows whose text changed between the two commits are re-re
 
 - A5-728, in an open pull request of gororoba-quantum.
 - A5-729 and A5-730, in gororoba-quantum PR 1109 (pool row PROOF-167).
+
+## Findings and dispositions
+
+The owner chose grok, codex (gpt-daybreak-blue-latest) and opencode (opencode-go/glm-5.3) as reviewers and agy
+gemini-4-neon-high as the red team, on one brief shared with gororoba-quantum PRs 1108 and 1109. All ran read-only at
+ff65d07a; the Advisor reviewed last.
+
+1. A5-723 was placed on both axes, but its fixed-t values instance its law for every real t and carry no separate
+   certificate (agy). Upheld: A5-723 reads lean, owed, under "Fixed algebra instancing a Lean theorem", as A5-684 to
+   A5-693. The README counts read 20 lean owed and 5 both owed.
+2. The notes of A5-724 and A5-727 omitted the source's scope: the ideal equality is checked by reduction at three
+   primes and its deduction over Q(i) is prose (agy). Upheld: both notes say so.
+3. A5-725 asserts exact identities in t, so it would owe a proof (codex). Refuted by rule: "a method or run record reads
+   no-proof-owed as software or data" (`ci/claims/README.md`, the findings placement paragraph, owner 2026-11-17). Its
+   findings kind is method, which grok, opencode and agy confirmed. A change of that rule is the owner's.
+4. C2 recounts: grok, opencode and agy recounted 701 rows. After finding 1 the counts are 20 lean owed and 5 both owed,
+   and a recount of the ledger equals the README.
+
+## Validation at the final head
+
+On the compute workstation, at 5a804b72:
+- `expected_sources.py --write` and the check: 1439 sources match.
+- `check_claims_ledger.py`: 1439 rows.
+- `sh ci/check.sh --quick`: not run locally (actionlint is not installed there); the hosted `quick` workflow runs it.
