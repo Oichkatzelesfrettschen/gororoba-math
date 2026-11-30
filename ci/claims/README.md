@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 19 lean, owed; 25 lean, partial; 3 lean, proved; 4 both, owed; 2 both, partial; 203 none, no-proof-owed; 427 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
+  read: 19 lean, owed; 25 lean, partial; 3 lean, proved; 4 both, owed; 2 both, partial; 203 none, no-proof-owed; 426 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
