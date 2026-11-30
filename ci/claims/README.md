@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 19 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 2 both, partial; 204 none, no-proof-owed; 430 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
+  read: 20 lean, owed; 25 lean, partial; 3 lean, proved; 5 both, owed; 2 both, partial; 204 none, no-proof-owed; 430 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -106,11 +106,11 @@ statement class puts them in the other prover: an every-level law that
 gororoba-math proves in Rocq keeps the Rocq proof as its home, and the note
 says that a Lean statement would be a bridge; a finite-level claim whose
 general law Lean already proves keeps the Lean proof the same way (A5-622,
-A5-658). Eight rows use the placement `both`: A5-623 of the findings ledger,
+A5-658). Seven rows use the placement `both`: A5-623 of the findings ledger,
 whose modular nullities are Rocq certificates and whose bound over a class
 of fields is a Lean statement, and A5-680, A5-690, A5-692 and A5-695, each a
 finite certificate beside a statement over a real family (A5-692 partial
-through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, and A5-723 and A5-726, each a law for every real t of the scalar mutations beside fixed-t values and sign tables; the clause names the two artifacts a claim owes when its general
+through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, and A5-726, a law for every real t of the scalar mutations beside the sign tables of retained circuits; the clause names the two artifacts a claim owes when its general
 theorem and its certificate both apply.
 
 ## Proof files that the registry does not link

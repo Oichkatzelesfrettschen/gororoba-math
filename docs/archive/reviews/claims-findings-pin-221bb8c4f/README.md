@@ -9,7 +9,7 @@ to A5-727, and the ten rows whose text changed between the two commits are re-re
 |---|---|---|---|
 | A5-721 | rocq | owed | cokernel dimensions and Smith forms decided by evaluation, as A5-715 and A5-719 |
 | A5-722 | rocq | owed | special-fiber ideals by elimination in fixed cells, as the K2 rows A5-009 and A5-022 |
-| A5-723 | both | owed | a law for every real t beside fixed-t values, as A5-720 |
+| A5-723 | lean | owed | a law for every real t of the scalar mutations whose fixed-t values instance it, as A5-684 to A5-693 |
 | A5-724 | rocq | owed | a Pfaffian substitution and an ideal equality checked at primes, a certificate |
 | A5-725 | none | no-proof-owed | a method record: the laws of a measurement design |
 | A5-726 | both | owed | the signed-monomial form and sign gauge for every real t beside the finite sign tables, as A5-720 |
