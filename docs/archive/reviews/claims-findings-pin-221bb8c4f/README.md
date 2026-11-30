@@ -48,7 +48,7 @@ ff65d07a; the Advisor reviewed last.
 
 ## Validation at the final head
 
-On the compute workstation, at 5a804b72:
+On the compute workstation, at f09cb5f7:
 - `expected_sources.py --write` and the check: 1439 sources match.
 - `check_claims_ledger.py`: 1439 rows.
 - `sh ci/check.sh --quick`: not run locally (actionlint is not installed there); the hosted `quick` workflow runs it.
