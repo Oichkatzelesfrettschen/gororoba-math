@@ -66,7 +66,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 694 rows of the findings ledger
+- The 701 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads
@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 19 lean, owed; 25 lean, partial; 3 lean, proved; 4 both, owed; 2 both, partial; 203 none, no-proof-owed; 426 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
+  read: 19 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 2 both, partial; 204 none, no-proof-owed; 430 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -99,18 +99,18 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (206 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md).
+`Outside the clauses` rows are considered (206 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), and those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
 gororoba-math proves in Rocq keeps the Rocq proof as its home, and the note
 says that a Lean statement would be a bridge; a finite-level claim whose
 general law Lean already proves keeps the Lean proof the same way (A5-622,
-A5-658). Six rows use the placement `both`: A5-623 of the findings ledger,
+A5-658). Eight rows use the placement `both`: A5-623 of the findings ledger,
 whose modular nullities are Rocq certificates and whose bound over a class
 of fields is a Lean statement, and A5-680, A5-690, A5-692 and A5-695, each a
 finite certificate beside a statement over a real family (A5-692 partial
-through Lemma 9.5), and A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates; the clause names the two artifacts a claim owes when its general
+through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, and A5-723 and A5-726, each a law for every real t of the scalar mutations beside fixed-t values and sign tables; the clause names the two artifacts a claim owes when its general
 theorem and its certificate both apply.
 
 ## Proof files that the registry does not link
