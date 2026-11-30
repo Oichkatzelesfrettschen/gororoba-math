@@ -26,7 +26,7 @@ to A5-727, and the ten rows whose text changed between the two commits are re-re
 ## Rows left for a later pin move
 
 - A5-728, in an open pull request of gororoba-quantum.
-- A5-729 and A5-730, in gororoba-quantum PR 1109 (pool row PROOF-167).
+- A5-729 and A5-730, in gororoba-quantum PR 1109 (a pool row of the formal-proofs workgroup).
 
 ## Findings and dispositions
 
@@ -41,7 +41,8 @@ ff65d07a; the Advisor reviewed last.
    primes and its deduction over Q(i) is prose (agy). Upheld: both notes say so.
 3. A5-725 asserts exact identities in t, so it would owe a proof (codex). Refuted by rule: "a method or run record reads
    no-proof-owed as software or data" (`ci/claims/README.md`, the findings placement paragraph, owner 2026-11-17). Its
-   findings kind is method, which grok, opencode and agy confirmed. A change of that rule is the owner's.
+   findings kind is method, which grok, opencode and agy confirmed. Its share law t^2 / (1 + t^2) is the law of A5-723,
+   which owes it in Lean, and the note of A5-725 now says so. A change of the rule is the owner's.
 4. C2 recounts: grok, opencode and agy recounted 701 rows. After finding 1 the counts are 20 lean owed and 5 both owed,
    and a recount of the ledger equals the README.
 
