@@ -66,7 +66,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 668 rows of the findings ledger
+- The 694 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads
@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 18 lean, owed; 24 lean, partial; 3 lean, proved; 4 both, owed; 1 both, partial; 193 none, no-proof-owed; 414 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
+  read: 19 lean, owed; 26 lean, partial; 3 lean, proved; 4 both, owed; 1 both, partial; 203 none, no-proof-owed; 427 rocq, owed; 9 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -99,7 +99,7 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (200 rows).
+`Outside the clauses` rows are considered (206 rows).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
