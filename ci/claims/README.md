@@ -99,7 +99,7 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (206 rows).
+`Outside the clauses` rows are considered (206 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
