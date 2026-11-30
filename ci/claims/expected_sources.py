@@ -66,7 +66,7 @@ QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
 # QUANTUM_LATER, the findings ledger (rows A5-001 to A5-695) at QUANTUM_FINDINGS, and the analysis
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
-QUANTUM_FINDINGS = "36fa79c79eee21a4ec67268bbf486e4ee5d61be1"
+QUANTUM_FINDINGS = "9f13e44c44ee85397f152f1936f9c54143d5abdd"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
 PINS = {
     "docs/evidence/a5-exceptional-fibers/ledger.tsv": QUANTUM_FINDINGS,
