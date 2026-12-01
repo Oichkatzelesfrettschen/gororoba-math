@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 22 lean, owed; 25 lean, partial; 3 lean, proved; 7 both, owed; 2 both, partial; 205 none, no-proof-owed; 436 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
+  read: 23 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 2 both, partial; 205 none, no-proof-owed; 436 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -106,11 +106,11 @@ statement class puts them in the other prover: an every-level law that
 gororoba-math proves in Rocq keeps the Rocq proof as its home, and the note
 says that a Lean statement would be a bridge; a finite-level claim whose
 general law Lean already proves keeps the Lean proof the same way (A5-622,
-A5-658). Nine rows use the placement `both`: A5-623 of the findings ledger,
+A5-658). Eight rows use the placement `both`: A5-623 of the findings ledger,
 whose modular nullities are Rocq certificates and whose bound over a class
 of fields is a Lean statement, and A5-680, A5-690, A5-692 and A5-695, each a
 finite certificate beside a statement over a real family (A5-692 partial
-through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, A5-726, a law for every real t of the scalar mutations beside the sign tables of retained circuits, and A5-729 and A5-730, laws over the definite twists and every real t beside fixed-level ranks and pair counts; the clause names the two artifacts a claim owes when its general
+through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, A5-726, a law for every real t of the scalar mutations beside the sign tables of retained circuits, and A5-730, a law over every real t beside pair counts (A5-729 moved to lean when A5-735 made its ranks instances of an every-level law); the clause names the two artifacts a claim owes when its general
 theorem and its certificate both apply.
 
 ## Proof files that the registry does not link
