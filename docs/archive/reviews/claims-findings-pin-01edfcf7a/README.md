@@ -35,7 +35,8 @@ Both confirmed C1 (placements), C2 (statements), C4 (counts) and C5 (no earlier 
 
 ## Validation
 
-- `ci/claims/expected_sources.py --write` and the check on the compute workstation at fc6e931d: 1444 sources match
-  the pinned commits; the later commits change notes and comments only, which the source list does not read.
-- `ci/check_claims_ledger.py` at the final head: 1444 rows match the library and the Rocq trees.
+- `ci/claims/expected_sources.py --write` on the compute workstation at fc6e931d, then the check at 6fc6717b: 1444
+  sources match the pinned commits.
+- `ci/check_claims_ledger.py` at 6fc6717b on the compute workstation and the build host: 1444 rows match the library
+  and the Rocq trees.
 - `sh ci/check.sh --quick`: the hosted `quick` workflow on the pull request.
