@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge.SchurPfaffianSix",
+  "solution_module": "GororobaMath.LinearAlgebra.PfaffianBlockSpecialization",
+  "theorem_names": [
+    "Matrix.schur_pfaffian_six_universal_fin4",
+    "Matrix.schur_pfaffian_six_universal"
+  ],
+  "definition_names": [
+    "Matrix.pfaffianFuel",
+    "Matrix.pfaffianAux",
+    "Matrix.pfaffian"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

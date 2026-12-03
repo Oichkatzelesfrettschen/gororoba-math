@@ -10,6 +10,7 @@ public import Challenge.Map
 public import Challenge.NonAssociative
 public import Challenge.QuaternionModule
 public import Challenge.ScalarAction
+public import Challenge.SchurPfaffianSix
 public import Challenge.RingLaws
 public import Challenge.SignLaws
 public import Challenge.SparseSupport
