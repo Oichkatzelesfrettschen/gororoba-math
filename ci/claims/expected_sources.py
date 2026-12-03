@@ -68,11 +68,15 @@ QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
 QUANTUM_FINDINGS = "d537198995653f73b1ee3add3816fa9d177d2a65"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
+# The Casimir-like wormhole reconciliation note, read at the commit that cites the general-omega
+# Lean successor by digest.
+QUANTUM_CASIMIR = "ecad8b2bae1d4cd8d01127f588332236e1a4a166"
 PINS = {
     "docs/evidence/a5-exceptional-fibers/ledger.tsv": QUANTUM_FINDINGS,
     "docs/notes/topics/cd-star-lattice-tower.md": QUANTUM_LATER,
     "docs/notes/topics/c5-zero-divisor-code-falsification.md": QUANTUM_LATER,
     "docs/evidence/a5-exceptional-fibers/scratch-runs/ANALYSIS.md": QUANTUM_SCRATCH,
+    "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md": QUANTUM_CASIMIR,
 }
 CLAIM = re.compile(r"^gororoba-open:(C-[0-9]+)$")
 DOCUMENT = re.compile(r"^gororoba-open:doc:([A-Za-z0-9_./-]+\.md):([1-9][0-9]*)$")
