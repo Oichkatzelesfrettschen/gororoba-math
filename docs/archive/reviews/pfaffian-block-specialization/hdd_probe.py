@@ -9,20 +9,24 @@ pfaffianAux of GororobaMath.LinearAlgebra.Pfaffian: expansion along the first in
 index with sign (-1)^k, no skewness assumed.
 
 Predictions written before the run:
-1. Both sides agree on every case with a 2-torsion diagonal of D over Z/2, Z/4, Z/8 and Z/6 (all 256 lists q).
+1. Both sides agree on every case with a 2-torsion diagonal of D over Z/2, Z/4, Z/8 and Z/6 (all 256 lists q). The
+   step counts its decisive cases (a repeated index u with D[u][u] != 0 and a nonzero side); a count near zero would
+   leave the hypothesis untested.
 2. Known-bad control: a 2-torsion nonzero diagonal of B (hBd dropped) gives some mismatch over Z/2 and Z/4.
 3. Known-bad control: the Schur correction subtracted gives a mismatch in every case modulo 97.
-4. Recorded before the first run: a diagonal of D that is not 2-torsion (D no longer skew on the diagonal) gives
-   some mismatch on lists with a repeated index over Z/4 and Z/8. The run refuted it (0 of 1392), so step 4 now
-   checks the measured outcome, agreement. Mechanism (hypothesis): pf on a list reads a[q_i][q_j] only for i < j in
-   list position, the W side reads D only through W[q_i][q_j] = det(B) D[q_i][q_j] + (X^T adj(B) X)[q_i][q_j], and the
-   T side, on the increasing list 0..5, 6 + q, reads D only at the same positions, so both sides are one polynomial
-   in those entries whatever D is; hDs and hDd would then both be removable.
-6. Known-bad control for step 4: D[u][u] + 1 on the T side alone, the W side unchanged, gives some mismatch on lists
+4. A diagonal of D that is not 2-torsion (D no longer skew on the diagonal) gives some mismatch on lists with a
+   repeated index over Z/4 and Z/8. The first run refuted it (0 of 1392), so step 4 now checks the measured
+   outcome, agreement.
+5. Known-bad control for step 4: D[u][u] + 1 on the T side alone, the W side unchanged, gives some mismatch on lists
    with a repeated index, so the probe reads the diagonal entries step 4 varies.
-5. The fixed reviewer cases agree: grok's ZMod 2 case on [0, 0, 1, 2] and opencode's ZMod 4 case on [0, 1, 3, 0].
-Prediction 1 also counts its decisive cases: a repeated index u with D[u][u] != 0 and a nonzero side; a count near
-zero would leave the hypothesis untested.
+6. The fixed reviewer cases agree: grok's ZMod 2 case on [0, 0, 1, 2] and opencode's ZMod 4 case on [0, 1, 3, 0].
+Written after a scratch run that found agreement with an arbitrary diagonal and with one non-skew entry:
+7. Both sides agree with every entry of D drawn at random (16 entries, no skewness) on all 256 lists, over Z/4, Z/5,
+   Z/8 and Z/9.
+Mechanism (hypothesis): pf on a list reads a[q_i][q_j] only for i < j in list position; the W side reads D only
+through W[q_i][q_j] = det(B) D[q_i][q_j] + (X^T adj(B) X)[q_i][q_j], and the T side, on the list 0..5 followed by
+6 + q, reads D only at the same list positions, so both sides are one polynomial in those entries whatever D is, and
+hDs and hDd would both be removable.
 The script exits 1 when a prediction fails. Usage: python3 -I hdd_probe.py [SEED [TRIALS]] (defaults 20261203, 3).
 """
 
@@ -171,7 +175,7 @@ def main() -> int:
                 lhs, rhs = sides(n, b, x, d, q)
                 cases += 1
                 fails += lhs != rhs
-    print(f"step 4: {cases} cases, {fails} mismatches (prediction refuted; now expected 0)")
+    print(f"prediction 4 (refuted, now agreement): {cases} cases, {fails} mismatches (expected 0)")
     ok &= cases > 0 and fails == 0
 
     cases = fails = 0
@@ -187,7 +191,7 @@ def main() -> int:
                 lhs, rhs = sides(n, b, x, d, q, d_t=d_t)
                 cases += 1
                 fails += lhs != rhs
-    print(f"prediction 6: {cases} cases, {fails} mismatches (predicted at least 1)")
+    print(f"prediction 5: {cases} cases, {fails} mismatches (predicted at least 1)")
     ok &= fails > 0
 
     def std(p: int, q: int, r: int) -> Matrix:
@@ -210,8 +214,21 @@ def main() -> int:
         [[2, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 0], [0, -1, 0, 0]],
         (0, 1, 3, 0),
     )
-    print(f"prediction 5: grok {grok}, opencode {opencode} (predicted equal sides)")
+    print(f"prediction 6: grok {grok}, opencode {opencode} (predicted equal sides)")
     ok &= grok[0] == grok[1] and opencode[0] == opencode[1]
+
+    cases = fails = 0
+    for n in (4, 5, 8, 9):
+        for _ in range(trials):
+            b = skew(rng, n, 6, [0])
+            d = [[rng.randrange(n) for _ in range(4)] for _ in range(4)]
+            x = [[rng.randrange(n) for _ in range(4)] for _ in range(6)]
+            for q in itertools.product(range(4), repeat=4):
+                lhs, rhs = sides(n, b, x, d, q)
+                cases += 1
+                fails += lhs != rhs
+    print(f"prediction 7: {cases} cases, {fails} mismatches (predicted 0)")
+    ok &= cases > 0 and fails == 0
 
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
