@@ -77,6 +77,7 @@ KernelMapEstimator.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
 Pfaffian.v
+QiCofactorCertificate.v
 QuantumChannelFromOpen.v
 SignBridge.v
 StiefelA5Certificate.v

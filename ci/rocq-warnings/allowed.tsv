@@ -846,6 +846,8 @@ quantum	MatrixSplittingCertificate.v	using-fallback-loc
 quantum	Pfaffian.v	bad-template-constraint
 quantum	Pfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	Pfaffian.v	using-fallback-loc
+quantum	QiCofactorCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	QiCofactorCertificate.v	disj-pattern-notation
 quantum	QuantumChannelFromOpen.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	QuantumChannelFromOpen.v	disj-pattern-notation
 quantum	SignBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
