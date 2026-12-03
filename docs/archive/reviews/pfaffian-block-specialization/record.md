@@ -21,7 +21,7 @@ hidden instance), the generic step and the specialization are sound, and `Pfaffi
 | 4 | Neon | The public PR body cited a private pool-row id and a private proof-row id, and used self-referential prose | Fixed in the PR body: plain descriptions, no private ids |
 | 5 | codex, Hydrogen, Neon | The module docstring said "Here ... is first proved" and "15 + 24 + 6 independent entries" of a ring with 100 variables, and held a double blank line | Fixed in dc9adc428: the docstring names `MvPolynomial (Idx × Idx) ℤ` and the 45 variables it reads. Boundary: the body of commit 3e9ba9259 keeps "Z[45 variables]", since pushed history is not rewritten |
 | 6 | opencode, Neon | The control docstring said its `decide` evaluates one Pfaffian and gave the time without a platform | Fixed in dc9adc428: after the rewrite by the theorem both sides are 4-Pfaffians, so it evaluates two; the platform reads x86-64 Linux (`uname -m` on the host of the measurement) |
-| 7 | Hydrogen, Neon, opencode; codex and grok for distinct indices | The brief's claim 4 called `hDd` necessary. Since `adjugate B` is alternating for alternating `B`, `W u u = det B * D u u`, and the identity is argued to hold with `hDs` alone through `pfaffianAux A (u :: u :: r) = A u u * pfaffianAux A r` | Upheld, computed: an exact probe (Python integers, seed 20261203) found both sides equal on 3072 cases, random alternating `B`, random `X`, skew `D` with a random 2-torsion diagonal, every 4-tuple of indices with repeats, over Z/2, Z/4, Z/8 and Z/6, and on grok's `ZMod 2` case `[0,0,1,2]` and opencode's `ZMod 4` case `[0,1,3,0]`. Calibration: a nonzero 2-torsion diagonal of `B` gave 48 mismatches in 144 cases, and the reversed Schur sign 5 of 5 mod 97. The necessity claim is withdrawn; it stood in the brief and plan only, and the module and PR body assert none. Boundary: the owner's scope fixes alternating blocks, and dropping `hDd` needs the pairing lemma and a repeated-index case analysis, recorded as open |
+| 7 | Hydrogen, Neon, opencode; codex and grok for distinct indices | The brief's claim 4 called `hDd` necessary. Since `adjugate B` is alternating for alternating `B`, `W u u = det B * D u u`, and the identity is argued to hold with `hDs` alone through `pfaffianAux A (u :: u :: r) = A u u * pfaffianAux A r` | Upheld and widened, computed: `hdd_probe.py` beside this file (`python3 -I hdd_probe.py`, seed 20261203, 4 s) finds both sides equal on 3072 cases with a 2-torsion diagonal of skew `D` over Z/2, Z/4, Z/8 and Z/6, 209 of them decisive (a repeated index whose diagonal entry and one side are nonzero), and on the grok `ZMod 2` and opencode `ZMod 4` cases as fixed inputs. Its prediction that a diagonal of `D` outside the 2-torsion breaks the identity was refuted (0 of 1392 lists with a repeat over Z/4 and Z/8), and a scratch run found 0 mismatches with an arbitrary diagonal over Z/4, Z/5, Z/7, Z/8 and Z/9 and with a non-skew `D` over Z/4 and Z/5. Hypothesis: `hDs` and `hDd` are both removable, since `pfaffianAux` on a list reads only the entries above the list diagonal and both sides read `D` only there. Calibration: 24 of 144 with a nonzero diagonal of `B`, 5 of 5 with the Schur sign reversed mod 97, and 600 of 1392 with the diagonal of `D` changed on the `T` side alone |
 | 8 | Neon | The singular Z example and the `ZMod 4` example read `0 = 0` | Upheld as a description, no change: the examples are the owner's acceptance instances and show that the hypotheses hold together outside a domain. They quantify over `X` and `D`, and in the `ZMod 4` case `W` can be nonzero (opencode), so the instance still carries the Schur correction |
 | 9 | codex, Hydrogen, grok, opencode | The Iso lift also needs the Pfaffian-adjugate numerator `N_H = Pf(B) D + Xᵀ A X` with `B A = Pf(B) I`, which stays on `Matrix.schur_cleared_of_mul` | Boundary: outside the owner's scope (cofactor-certificate replay). codex's counterexample, computed by hand (B = 0, A = J + J + 0 as a block sum of 2 x 2 standard blocks), refutes the form for an arbitrary `A`; the canonical Pfaffian-adjugate form stays a conjecture |
 | 10 | codex | Target 2 says "skew", which differs from "alternating" over a ring with 2-torsion | Deferred to the gororoba-quantum status-note change that cites this theorem, which writes "alternating" |
@@ -37,6 +37,26 @@ Conjectures recorded open (hypothesis): the size-general law Pf_2m(det B * D + X
 an alternating leading block of any even size, by the same generic route once det = Pf^2 holds at that size (codex,
 Hydrogen, grok, opencode); the canonical Pfaffian-adjugate form Pf_2m(Pf(B) D + X^T pfAdj(B) X) = Pf(B)^(m-1) Pf(T)
 (codex, Hydrogen); and the identity without `hDd`, supported by the probe of row 7.
+
+## After the merge
+
+PR 169 merged as 4d20c2bce; the `lean` and `rocq` push runs on main for it read success. The local
+`ci/check_rocq.sh` at 3e9ba9259 compiled the three trees and passed the warning-pair checks and was stopped in its
+pure-kernel re-check at the merge, since the change touches no path the Rocq tier reads. gororoba-quantum pull request
+1145 (merge 19d2d5b87) cites the theorem for formal target 2 of its A5 status note. Two hypotheses of this review stay open in the
+gororoba-infrastructure pool: that the theorem holds without `hDs` and `hDd` (row 7), and the canonical
+Pfaffian-adjugate form that the Iso lift needs in place of the false arbitrary-`A` statement.
+
+## Follow-up: the retained probe and the comparator limits
+
+A second pull request retains `hdd_probe.py` and adds two `lake comparator` limits to `AGENTS.md` with the owner's
+approval of 2026-12-03. The owner chose no local reviewer; the Advisor found that the first probe had no known-bad
+control on lists with a repeated index and cited the reviewer cases from a scratch run, that the record named private
+pool ids, and that the `AGENTS.md` text claimed an untested comparison and a workaround outside the owner's question.
+The probe now counts its decisive cases, runs the reviewer cases as fixed inputs and carries the `T`-side diagonal
+control; the refuted prediction 4 stays in its docstring. The `AGENTS.md` text states the measurements, their
+platform and the untested case. `ci/compare_pfaffian.sh` and the comparator against a changed Pfaffian definition
+were not run.
 
 ## Advisor
 
