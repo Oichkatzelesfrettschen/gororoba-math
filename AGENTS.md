@@ -347,7 +347,15 @@ gororoba repository shares; this file governs where the two differ.
   builds every module. `ci/check_headline_results.py` requires each Lean
   row to have a tracked configuration that names its theorem and solution
   module, permits exactly `propext`, `Quot.sound` and `Classical.choice`,
-  and names a tracked challenge module.
+  and names a tracked challenge module. A restated definition whose elaboration
+  creates an auxiliary proof that refers to a private auxiliary declaration
+  of its module (the index bound of `rest[k]` in `Matrix.pfaffianFuel`)
+  elaborates to a different constant in a challenge module, so its
+  configuration names that definition under `definition_names`
+  (`Challenge.SchurPfaffianSix`). The comparator then checks the theorem
+  statements over the solution's definition: it rejected a wrong exponent,
+  and a changed definition was not tested; `ci/compare_pfaffian.sh`
+  compares the definition with Rocq `pf` on integer cases, on demand.
 - The claims ledger `ci/claims/ledger.tsv` places each stated mathematical
   claim of gororoba-open and gororoba-quantum by the clauses above and
   records its formal status; `ci/check_claims_ledger.py`, which `ci/check.sh`
@@ -507,6 +515,13 @@ gororoba repository shares; this file governs where the two differ.
   4.35.0 and Mathlib v4.35.0 on Linux, `docs/archive/reviews/challenge-modules/record.md`),
   so a worktree that runs it holds a `packages` directory of its own, a
   copy or a hard-linked copy of the primary checkout's.
+  Its `bwrap` sandbox also stops when `lean/.lake` itself is a symbolic
+  link ("Can't bind mount ... Unable to mount source on destination";
+  Lean 4.35.0, x86-64 Linux under WSL,
+  `docs/archive/reviews/pfaffian-block-specialization/record.md`); that
+  record's run used a scratch worktree outside the primary checkout whose
+  `lean/.lake` was a directory, an exception to the link rule above for
+  the comparator alone.
 - `git worktree remove` deletes the `lean/.lake` link and leaves the tree
   it pointed at; the tree is removed with its worktree. The build-host
   record of gororoba-infrastructure names the directories.
