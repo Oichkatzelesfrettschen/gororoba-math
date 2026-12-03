@@ -9,13 +9,20 @@ public import Mathlib
 This file restates, with `sorry` as each proof, the two theorems of
 `GororobaMath.LinearAlgebra.PfaffianBlockSpecialization`, together with the definitions
 `Matrix.pfaffianFuel`, `Matrix.pfaffianAux` and `Matrix.pfaffian` of
-`GororobaMath.LinearAlgebra.Pfaffian` that the statements use, copied from that module so that
-each elaborates to the same constant. `pfaffianAux A l` is the Pfaffian on the indices of the list
-`l` in list order, by expansion along the first index with the sign `(-1) ^ k` on the `k`-th
-remaining index. A matrix is alternating when `A i j = -A j i` and `A i i = 0`.
+`GororobaMath.LinearAlgebra.Pfaffian` that the statements use, copied from that module.
+`pfaffianAux A l` is the Pfaffian on the indices of the list `l` in list order, by expansion
+along the first index with the sign `(-1) ^ k` on the `k`-th remaining index. A matrix is
+alternating when `A i j = -A j i` and `A i i = 0`.
+
 `lake comparator --config` with the JSON file beside this one checks that each named theorem of the
 solution module has the statement written here and depends only on `propext`, `Classical.choice`
-and `Quot.sound`. No library module imports this file, and the admission gate does not build it.
+and `Quot.sound`. The configuration names the three Pfaffian definitions as definition holes: the
+bound proof of `rest[k]` in `pfaffianFuel` is an auxiliary theorem that refers to a private
+auxiliary declaration of its own module, so a copy in another module elaborates to a different
+constant (`Const does not match ... 'Matrix.pfaffianFuel._proof_4'`, Lean 4.35.0). The comparator
+therefore reads the definitions of the solution in place of these copies, and
+`ci/compare_pfaffian.sh` binds `Matrix.pfaffianAux` to `pf` of `rocq/quantum/Pfaffian.v`. No
+library module imports this file, and the admission gate does not build it.
 -/
 
 @[expose] public section
