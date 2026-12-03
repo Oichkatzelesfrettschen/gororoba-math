@@ -14,11 +14,11 @@ of the list `l` in list order, and `T = fromBlocks B X (-Xᵀ) D` carries a `6 �
 its leading indices. `W = det B • D + Xᵀ * adjugate B * X` is the Schur numerator.
 
 `Matrix.schur_pfaffian_six` cancels the cleared Schur law over a domain in which `2` and `Pf B`
-are nonzero. Here the identity is first proved for the generic alternating matrix over the
-integer polynomial ring in its 15 + 24 + 6 independent entries, where `Pf B` is nonzero because it
-evaluates to `1` at three standard `2 × 2` blocks. Evaluation at the entries of any alternating
-`T` then carries the polynomial identity to every commutative ring, a singular `B` and a ring in
-which `2` is a zero divisor included.
+are nonzero. The generic alternating matrix over `MvPolynomial (Idx × Idx) ℤ` reads 15 + 24 + 6
+of its variables as independent entries, and its `Pf B` is nonzero because it evaluates to `1`
+at three standard `2 × 2` blocks, so that cancellation holds there. Evaluation at the entries of
+any alternating `T` carries the polynomial identity to every commutative ring, a singular `B`
+and a ring in which `2` is a zero divisor included.
 
 ## Main results
 
@@ -37,7 +37,6 @@ namespace Matrix
 open MvPolynomial
 
 namespace SchurUniversal
-
 
 /-- The indices of the generic matrix: six leading and four complement indices. -/
 abbrev Idx := Fin 6 ⊕ Fin 4
@@ -276,9 +275,9 @@ def ctrlX : Matrix (Fin 6) (Fin 4) ℤ :=
 /-- Known-bad control: with the Schur correction subtracted, `det B • D - Xᵀ * adjugate B * X`,
 the identity fails at the standard blocks, where `adjugate B = -B`. The tail block is nonzero,
 since `Pf_4 (-M) = Pf_4 M` hides a sign change of a correction that stands alone. The final
-`decide` evaluates one Pfaffian on four indices of an integer matrix (the whole module builds in
-3.1 s, Lean 4.35.0); with the sign kept, the same steps give `Pf_4 = -1`, and `decide` rejects the
-claim `Pf_4 = 1`. -/
+`decide` evaluates two Pfaffians on four indices of integer matrices (the whole module builds in
+3.1 s, Lean 4.35.0, x86-64 Linux); with the sign kept, the same steps give `Pf_4 = -1`, and
+`decide` rejects the claim `Pf_4 = 1`. -/
 example : pfaffianAux ((stdBlocks (1 : ℤ) 1 1).det • ctrlD -
       ctrlXᵀ * (stdBlocks (1 : ℤ) 1 1).adjugate * ctrlX) [0, 1, 2, 3] ≠
     pfaffian (stdBlocks (1 : ℤ) 1 1) ^ 3 *
