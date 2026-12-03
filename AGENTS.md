@@ -347,7 +347,14 @@ gororoba repository shares; this file governs where the two differ.
   builds every module. `ci/check_headline_results.py` requires each Lean
   row to have a tracked configuration that names its theorem and solution
   module, permits exactly `propext`, `Quot.sound` and `Classical.choice`,
-  and names a tracked challenge module.
+  and names a tracked challenge module. A restated definition whose elaboration
+  creates an auxiliary proof that refers to a private auxiliary declaration
+  of its module (the index bound of `rest[k]` in `Matrix.pfaffianFuel`)
+  elaborates to a different constant in a challenge module, so its
+  configuration names that definition under `definition_names`
+  (`Challenge.SchurPfaffianSix`). The comparator then checked the theorem
+  statements over the solution's definition and rejected a wrong
+  exponent; a changed definition was not tested.
 - The claims ledger `ci/claims/ledger.tsv` places each stated mathematical
   claim of gororoba-open and gororoba-quantum by the clauses above and
   records its formal status; `ci/check_claims_ledger.py`, which `ci/check.sh`
@@ -507,6 +514,12 @@ gororoba repository shares; this file governs where the two differ.
   4.35.0 and Mathlib v4.35.0 on Linux, `docs/archive/reviews/challenge-modules/record.md`),
   so a worktree that runs it holds a `packages` directory of its own, a
   copy or a hard-linked copy of the primary checkout's.
+  Its `bwrap` sandbox stopped when `lean/.lake` was a symbolic link
+  ("Can't bind mount ... Unable to mount source on destination"; Lean
+  4.35.0, x86-64 Linux under WSL,
+  `docs/archive/reviews/pfaffian-block-specialization/record.md`), and the
+  measured run passed from a scratch worktree whose `lean/.lake` was a
+  directory.
 - `git worktree remove` deletes the `lean/.lake` link and leaves the tree
   it pointed at; the tree is removed with its worktree. The build-host
   record of gororoba-infrastructure names the directories.
