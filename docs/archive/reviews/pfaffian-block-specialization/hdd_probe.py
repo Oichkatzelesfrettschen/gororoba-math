@@ -1,0 +1,152 @@
+"""Exact probe of the zero-diagonal hypothesis hDd of Matrix.schur_pfaffian_six_universal (review of PR 169).
+
+The theorem assumes alternating B (6 x 6) and D: skew with zero diagonal. Reviewers argued that the identity
+
+    Pf_4(det(B) D + X^T adj(B) X; q) = Pf(B)^3 Pf_10(T; 0..5, 6 + q),   T = [[B, X], [-X^T, D]],
+
+also holds for skew D whose diagonal is 2-torsion, for every index list q of length 4 with repeats. pf below is
+pfaffianAux of GororobaMath.LinearAlgebra.Pfaffian: expansion along the first index of the list, the k-th remaining
+index with sign (-1)^k, no skewness assumed.
+
+Predictions written before the run:
+1. Both sides agree on every case with a 2-torsion diagonal of D over Z/2, Z/4, Z/8 and Z/6 (all 256 lists q).
+2. Known-bad control: a 2-torsion nonzero diagonal of B (hBd dropped) gives some mismatch over Z/2 and Z/4.
+3. Known-bad control: the Schur correction subtracted gives a mismatch in every case modulo 97.
+The script exits 1 when a prediction fails. Usage: python3 -I hdd_probe.py [SEED [TRIALS]] (defaults 20261203, 3).
+"""
+
+from __future__ import annotations
+
+import itertools
+import random
+import sys
+
+Matrix = list[list[int]]
+
+
+def pf(a: Matrix, idx: list[int]) -> int:
+    """pfaffianAux over the integers on the list idx, in list order."""
+    if not idx:
+        return 1
+    first, rest = idx[0], idx[1:]
+    total = 0
+    for k, j in enumerate(rest):
+        total += (-1) ** k * a[first][j] * pf(a, rest[:k] + rest[k + 1 :])
+    return total
+
+
+def det(m: Matrix) -> int:
+    """Determinant over the integers by Bareiss elimination."""
+    n = len(m)
+    if n == 0:
+        return 1
+    a = [row[:] for row in m]
+    sign, prev = 1, 1
+    for c in range(n - 1):
+        piv = next((r for r in range(c, n) if a[r][c] != 0), None)
+        if piv is None:
+            return 0
+        if piv != c:
+            a[c], a[piv] = a[piv], a[c]
+            sign = -sign
+        for r in range(c + 1, n):
+            for k in range(c + 1, n):
+                a[r][k] = (a[r][k] * a[c][c] - a[r][c] * a[c][k]) // prev
+        prev = a[c][c]
+    return sign * a[n - 1][n - 1]
+
+
+def adjugate(m: Matrix) -> Matrix:
+    n = len(m)
+    return [
+        [(-1) ** (i + j) * det([[m[r][c] for c in range(n) if c != i] for r in range(n) if r != j]) for j in range(n)]
+        for i in range(n)
+    ]
+
+
+def sides(n: int, b: Matrix, x: Matrix, d: Matrix, q: tuple[int, ...], sign: int = 1) -> tuple[int, int]:
+    """The two sides modulo n; sign = -1 subtracts the Schur correction."""
+    k = len(d)
+    det_b, adj_b = det(b), adjugate(b)
+    w = [
+        [
+            det_b * d[r][s] + sign * sum(x[i][r] * adj_b[i][j] * x[j][s] for i in range(6) for j in range(6))
+            for s in range(k)
+        ]
+        for r in range(k)
+    ]
+    t = [[0] * (6 + k) for _ in range(6 + k)]
+    for i in range(6):
+        for j in range(6):
+            t[i][j] = b[i][j]
+        for s in range(k):
+            t[i][6 + s] = x[i][s]
+            t[6 + s][i] = -x[i][s]
+    for r in range(k):
+        for s in range(k):
+            t[6 + r][6 + s] = d[r][s]
+    lhs = pf(w, list(q)) % n
+    rhs = pf(b, list(range(6))) ** 3 * pf(t, list(range(6)) + [6 + v for v in q]) % n
+    return lhs, rhs
+
+
+def skew(rng: random.Random, n: int, size: int, diagonal: list[int]) -> Matrix:
+    m = [[0] * size for _ in range(size)]
+    for i in range(size):
+        m[i][i] = rng.choice(diagonal)
+        for j in range(i + 1, size):
+            v = rng.randrange(n)
+            m[i][j], m[j][i] = v, -v
+    return m
+
+
+def main() -> int:
+    seed = int(sys.argv[1]) if len(sys.argv) > 1 else 20261203
+    trials = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+    rng = random.Random(seed)  # noqa: S311 - a seeded sample, not a secret
+    ok = True
+
+    cases = fails = 0
+    for n in (2, 4, 8, 6):
+        torsion = [v for v in range(n) if 2 * v % n == 0]
+        for _ in range(trials):
+            b = skew(rng, n, 6, [0])
+            d = skew(rng, n, 4, torsion)
+            x = [[rng.randrange(n) for _ in range(4)] for _ in range(6)]
+            for q in itertools.product(range(4), repeat=4):
+                lhs, rhs = sides(n, b, x, d, q)
+                cases += 1
+                fails += lhs != rhs
+    print(f"prediction 1: {cases} cases, {fails} mismatches (predicted 0)")
+    ok &= cases > 0 and fails == 0
+
+    cases = fails = 0
+    for n in (2, 4):
+        for _ in range(trials):
+            b = skew(rng, n, 6, [n // 2])
+            d = skew(rng, n, 4, [0])
+            x = [[rng.randrange(n) for _ in range(4)] for _ in range(6)]
+            for q in itertools.permutations(range(4)):
+                lhs, rhs = sides(n, b, x, d, q)
+                cases += 1
+                fails += lhs != rhs
+    print(f"prediction 2: {cases} cases, {fails} mismatches (predicted at least 1)")
+    ok &= fails > 0
+
+    cases = fails = 0
+    for _ in range(5):
+        b = skew(rng, 97, 6, [0])
+        d = skew(rng, 97, 4, [0])
+        x = [[rng.randrange(97) for _ in range(4)] for _ in range(6)]
+        lhs, rhs = sides(97, b, x, d, (0, 1, 2, 3), sign=-1)
+        cases += 1
+        fails += lhs != rhs
+    print(f"prediction 3: {cases} cases, {fails} mismatches (predicted {cases})")
+    ok &= fails == cases
+
+    print("PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
