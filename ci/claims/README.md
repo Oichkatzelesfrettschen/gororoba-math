@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 23 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 2 both, partial; 205 none, no-proof-owed; 436 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
+  read: 23 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 3 both, partial; 205 none, no-proof-owed; 435 rocq, owed; 10 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -106,7 +106,9 @@ statement class puts them in the other prover: an every-level law that
 gororoba-math proves in Rocq keeps the Rocq proof as its home, and the note
 says that a Lean statement would be a bridge; a finite-level claim whose
 general law Lean already proves keeps the Lean proof the same way (A5-622,
-A5-658). Eight rows use the placement `both`: A5-623 of the findings ledger,
+A5-658). Nine rows use the placement `both`: A5-593 of the findings ledger, whose
+Schur-Pfaffian identity is a Lean theorem over every commutative ring and whose matrices
+and closed-form Pfaffian are a certificate, A5-623,
 whose modular nullities are Rocq certificates and whose bound over a class
 of fields is a Lean statement, and A5-680, A5-690, A5-692 and A5-695, each a
 finite certificate beside a statement over a real family (A5-692 partial
