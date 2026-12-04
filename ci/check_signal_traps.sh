@@ -10,9 +10,10 @@
 #      forms trap ACTION EXIT, trap 'exit 130' INT and trap 'exit 143' TERM;
 #      samples calibrate it both ways.
 #   2. Each subject script below runs from a scratch repository with stub
-#      tools first on PATH. The first call of its trigger tool, the first
-#      stubbed tool it reaches after its traps are set, waits until this
-#      script has sent the signal;
+#      tools first on PATH (the stub ruff reports the version that
+#      ci/ruff-version names, which ci/check.sh requires). The first call of
+#      its trigger tool, the first stubbed tool it reaches after its traps
+#      are set, waits until this script has sent the signal;
 #      every stub call after the signal records a later stage. The run
 #      passes when the script exits with 130 after INT and 143 after TERM,
 #      reaches no later stage, and leaves its temporary directory empty. A
@@ -153,6 +154,10 @@ if [ "$name" = opam ] && [ "${1-}" = switch ]; then
   echo rocq-9.3
   exit 0
 fi
+if [ "$name" = ruff ] && [ "${1-}" = --version ]; then
+  echo "ruff $SIGNAL_TRAPS_RUFF"
+  exit 0
+fi
 if [ "$name" = "$SIGNAL_TRAPS_TRIGGER" ]; then
   : >"$state/started"
   count=0
@@ -191,6 +196,7 @@ for kind in good mutant; do
       }
     fi
   done
+  cp ci/ruff-version "$scratch/$kind/ci/ruff-version"
   git -C "$scratch/$kind" init -q
   git -C "$scratch/$kind" add ci
   git -C "$scratch/$kind" -c user.name=check -c user.email=check@invalid commit -q -m "$kind"
@@ -202,7 +208,7 @@ stops() {
   state=$scratch/state-$kind-$script-$signal
   mkdir "$state" "$state/tmp"
   PATH=$scratch/bin:$PATH PYTHON=python3 TMPDIR=$state/tmp GOROROBA_QUANTUM=$scratch/quantum \
-    SIGNAL_TRAPS_STATE=$state SIGNAL_TRAPS_TRIGGER=$trigger \
+    SIGNAL_TRAPS_STATE=$state SIGNAL_TRAPS_TRIGGER=$trigger SIGNAL_TRAPS_RUFF=$(cat ci/ruff-version) \
     env --default-signal=INT sh "$scratch/$kind/ci/$script" </dev/null >"$state/output" 2>&1 &
   pid=$!
   count=0

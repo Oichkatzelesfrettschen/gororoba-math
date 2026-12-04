@@ -56,11 +56,13 @@
 #      proof entry to name a declaration of the library or of a project-listed
 #      Rocq source, and the ledger sources to equal those of
 #      ci/claims/expected-sources.tsv.
-# Needs git, shellcheck, ruff, actionlint, lake (elan, with the toolchain
+# Needs git, shellcheck, ruff at the version ci/ruff-version names (the
+# workflows install that version), actionlint, lake (elan, with the toolchain
 # of lean/lean-toolchain; not needed with --quick) and Python 3 (PYTHON,
 # default python3) on PATH. Exit status: 0 every check passed, 1 a check
-# failed, 2 a tool is missing or the arguments are not understood. Writes
-# only under a temporary directory it removes.
+# failed, 2 a tool is missing, ruff is not the pinned version, or the
+# arguments are not understood. Writes only under a temporary directory it
+# removes.
 set -eu
 
 quick=
@@ -93,6 +95,22 @@ for tool in git "$build_tool" shellcheck ruff actionlint "$PYTHON"; do
     exit 2
   }
 done
+
+# The lint reads one ruff version, because the rule set changes between
+# releases (a newer ruff reports I001 on ci/claims/expected_sources.py, which
+# the pinned one accepts). ci/ruff-version holds it; another version stops the
+# gate before any check runs, and the gate neither falls back nor installs.
+ruff_pin_file=$(dirname "$0")/ruff-version
+ruff_pin=$(cat "$ruff_pin_file" 2>/dev/null) || ruff_pin=
+[ -n "$ruff_pin" ] || {
+  echo "check: $ruff_pin_file does not name a ruff version" >&2
+  exit 2
+}
+ruff_found=$(ruff --version 2>/dev/null | sed -n 's/^ruff \([^ ][^ ]*\).*$/\1/p') || ruff_found=
+[ "$ruff_found" = "$ruff_pin" ] || {
+  echo "check: found ruff ${ruff_found:-(version unreadable)}, but the gate is pinned to ruff $ruff_pin (ci/ruff-version); install it with: pipx install ruff==$ruff_pin" >&2
+  exit 2
+}
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 # A signal ends the script through the EXIT cleanup: a trap action that
