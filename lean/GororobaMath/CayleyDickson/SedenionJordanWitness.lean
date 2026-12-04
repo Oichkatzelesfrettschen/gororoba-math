@@ -27,7 +27,10 @@ over a ring where `2` is invertible the identity holds for `∘` exactly when it
 
 The pair is the first failing member of the family that
 `docs/evidence/cd-derivations-jordan/cd_derivations_jordan.py` of gororoba-quantum checks with
-its functions `hermitian` and `jordan`. `X` has diagonal `(1, 2, 3)` and the units `e 1`, `e 1`,
+its functions `hermitian` and `jordan`. `ci/compare_jordan_witness.sh` evaluates `X`, `Y`, `X²` and
+the two sides of the identity in Lean and with those functions on the same matrices, compares the
+16 coordinates of each entry, and rejects a record with one unit or one coordinate changed.
+`X` has diagonal `(1, 2, 3)` and the units `e 1`, `e 1`,
 `e 12` at the positions `(0, 1)`, `(0, 2)`, `(1, 2)`; `Y` has zero diagonal and the units `e 1`,
 `e 2`, `e 3` at the same positions; the entries below the diagonal are the conjugates. The
 record finds the identity on that family at the levels up to the octonions and its failure at
