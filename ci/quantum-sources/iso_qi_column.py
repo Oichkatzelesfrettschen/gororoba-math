@@ -81,6 +81,7 @@ def load_check_column(columns: list[int], allow_unpinned: bool) -> tuple[Any, di
         if pin is not None and digest != pin:
             raise fail(f"{name} has sha256 {digest}, pinned {pin}")
         digests[name] = digest
+    sys.dont_write_bytecode = True  # the import below leaves no bytecode cache in the gororoba-quantum checkout
     sys.path.insert(0, str(CERT))
     import check_column  # noqa: PLC0415
 
