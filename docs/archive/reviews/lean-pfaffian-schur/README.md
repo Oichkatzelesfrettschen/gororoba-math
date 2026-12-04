@@ -32,6 +32,7 @@ that the zero diagonal is necessary over every ring (a counterexample over ZMod 
 | `pfaffian_transpose_mul_mul` keeps the zero diagonal where 2 is left-regular | grok | boundary: the every-ring statement needs it; `pfaffianAux_mul_mul_ofFn_of_isLeftRegular` is the form without it |
 | Longer Pfaffians lie in m^((length - 4)/2) times the ideal, a sharper statement than m times it | codex, Hydrogen, Neon | recorded: a conjecture, not needed by part U |
 | A block B on a 6-subset that is not a prefix of 1..15 needs a shuffle sign depending on q | Neon | boundary: the paper's frame conjugates C(z) into the 6 + 9 prefix form; the instance carries the reindexing |
+| Conjectures the lemmas suggest: the unit Schur law at every even size as a collapse of the minor sum at P := E, which would join the cleared-law route of pull request 175 to the summation route; the determinant of an alternating matrix of odd size vanishes over every ring | Neon, opencode, Hydrogen | recorded, not proved here; the two independent routes to the six-block law agree on its sign |
 | U3, part L and the 15 x 15 instance are absent | all five | U3: see the second round. Part L and the instance are outside the stack |
 
 ## Second round (pull request 179 at a7fde2073)
@@ -47,11 +48,11 @@ Neon read the five consensus findings as closed and raised four items.
 
 ## Validation (reported by the author, read here)
 
-At fe7603326 on the compute workstation: `sh ci/check.sh` exits 0 (118 modules built warning-free, the axiom
+At fe7603326 on the compute workstation (the commit is the author's statement; the gate log names none, and its closing lines were read for this record): `sh ci/check.sh` exits 0 (118 modules built warning-free, the axiom
 audit accepts the library and rejects its fixture, the kernel replay accepts 118 modules and rejects its fixture;
 319 s, 16.0 GB peak). `#print axioms` of `Matrix.pfaffianAux_mul_mul_eq_sum`,
 `Matrix.pfaffianAux_mul_fromBlocks_mul_sub_mem` and `Matrix.pfaffianFourClass_mul_fromBlocks_mul_congr`:
-propext, Classical.choice, Quot.sound. Hosted checks at fe7603326: quick, build, rocq-changed, main-gate pass.
+propext, Classical.choice, Quot.sound. Hosted checks pass (quick, build, rocq-changed, main-gate) at fe7603326 and at the heads of pull requests 175 (6e4da81e0), 177 (f149a3edd) and 178 (1ca0ae28b).
 Read from source at fe7603326 for this record: the statement of `pfaffianFourClass_mul_fromBlocks_mul_congr`, the
 reworded docstring, the odd-n sentences, and a text search of the four modules for `sorry`, `native_decide`,
 `axiom`, `implemented_by` and `set_option` (none).
