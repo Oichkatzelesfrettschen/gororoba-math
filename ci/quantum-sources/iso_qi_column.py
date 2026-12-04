@@ -103,13 +103,15 @@ def render() -> tuple[str, str]:
     UP = [(a, b) for a in range(9) for b in range(a + 1, 9)]
     dW = lcm(*[den(W[a][b]) for a, b in UP])
     dN = lcm(*[den(NH[a][b]) for a, b in UP])
+    if set(col["LM"]) != {(k,) for k in range(1, len(lm_ref) + 1)}:
+        raise fail("the LM records do not cover the column once each")
     lm = {}
-    for (k,), x in col["LM"].items():
-        if not (x - lm_ref[k - 1]).is_zero():
+    for k, ref in enumerate(lm_ref, start=1):
+        if not (col["LM"][(k,)] - ref).is_zero():
             raise fail("the exported lift column differs from the retained map")
-        c = items(x).get((0,) * NV)
-        if any(e != (0,) * NV for e in items(x)):
+        if any(e != (0,) * NV for e in items(ref)):
             raise fail("a non-constant lift entry")
+        c = items(ref).get((0,) * NV)
         if c and (c[0] or c[1]):
             lm[k] = c
     den_lm = lcm(*[v.denominator for c in lm.values() for v in c])
@@ -142,6 +144,9 @@ def render() -> tuple[str, str]:
 
     JG = [unit["JG"][(idx,)] for idx in range(1, 5)]
     U0 = unit["U0"][()]
+    for g in [W[a][b] for a, b in UP] + [NH[a][b] for a, b in UP] + JG + [U0]:
+        if any(e[NV - 1] for e in items(g)):
+            raise fail("a datum other than a cofactor involves v")
     VU = cc.G(cc.GENS["v"]) * U0 - cc.ONE
     rhs = cc.ZERO
     for (idx,), c in col["AJ"].items():
@@ -200,7 +205,12 @@ def render() -> tuple[str, str]:
     - [iso_NH_data]: the entries (a < b) of dN N_H, with N_H = Pf(B_H) D_H + X_H^T A_H X_H in the header
       frame FH and dN = {dN}, so gpf4 (iso_entry iso_NH_data) q_{C} = dN^2 H_{C};
     - [iso_U0]: the axis unit u0 = Pf(B)|axis Pf(B_H)|axis;
-    - [iso_JG]: s8, s7, s4 and s5^2 + 4 s3 s6 + 4 s1 s9, the retained germ J0 in another order.
+    - [iso_JG]: s8, s7, s4 and s5^2 + 4 s3 s6 + 4 s1 s9, the retained germ J0 in another order;
+    - [iso_selected] and [iso_header_{C}]: the selected_weight list of induced-im.json and the header quadruple
+      q_{C} of map-im-qi.sing;
+    - [iso_lm_{C}]: the nonzero entries of the column; the generator checks all 17 entries against the retained map.
+    None of [iso_W_data], [iso_NH_data], [iso_U0] and [iso_JG] involves v (the generator requires it), so the
+    substitution v = 1/u0 below fixes H_{C}, the PF_a and J0.
 
     [iso_gens]: the four J_g, then v u0 - 1, then s_r PF'_a for r = 1..9 and a = 1..126 at index
     5 + 126 (r - 1) + (a - 1); they generate J0 + (v u0 - 1) + m I_W with m = (s1, .., s9).
