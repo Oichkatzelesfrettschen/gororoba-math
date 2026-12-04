@@ -36,7 +36,9 @@ which lies in `m • ⊤`. The coefficient depends on `B` and `P` only modulo `m
 `Ideal.Quotient.mk m` carries `Pf B` to the Pfaffian of the reduced matrix (`map_pfaffianAux`) and
 the minor to the determinant of the reduced minor (`RingHom.map_det`), and entrywise congruent
 matrices have equal reductions. The combination of the generator classes is therefore unchanged
-when `(B, P)` in the coefficients is replaced by an entrywise congruent `(B', P')`.
+when `(B, P)` in the coefficients is replaced by an entrywise congruent `(B', P')`. Left
+multiplication by the fixed matrix `E = [[1, B⁻¹ * X], [0, 1]]` keeps entrywise congruence, so the
+class of the Pfaffian of `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` depends on `P'` only modulo `m`.
 
 ## Main results
 
@@ -56,8 +58,10 @@ when `(B, P)` in the coefficients is replaced by an entrywise congruent `(B', P'
   the class module.
 * `Matrix.pfaffianSchurCoeff_sub_mem`: the coefficients built from entrywise congruent `(B, P)`
   and `(B', P')` are congruent modulo `m`.
-* `Matrix.sum_pfaffianSchurCoeff_smul_eq`: the combination of the generator classes is unchanged
-  when `(B, P)` in the coefficients is replaced by an entrywise congruent `(B', P')`.
+* `Matrix.sum_pfaffianSchurCoeff_smul_eq`: the coefficient-weighted sums of the generator classes
+  built from entrywise congruent `(B, P)` and `(B', P')` are equal.
+* `Matrix.pfaffianFourClass_mul_fromBlocks_mul_congr`: the class of the Pfaffian of
+  `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` on `l` depends on `P'` only modulo `m`.
 -/
 
 @[expose] public section
@@ -171,9 +175,11 @@ theorem pfaffianSchurCoeff_sub_mem {n : ℕ} {κ ι : Type*} [LinearOrder κ] (m
   ext r c
   exact Ideal.Quotient.eq.mpr (hP _ _)
 
-/-- The class of the Schur reduction is unchanged when `(B, P)` in the coefficients is replaced by
-`(B', P')`, entrywise congruent modulo `m`: each pair of coefficients is congruent modulo `m`,
-and congruent scalars act equally on the class module. -/
+/-- The coefficient-weighted sums of the generator classes built from `(B, P)` and from
+`(B', P')`, entrywise congruent modulo `m`, are equal: each pair of coefficients is congruent
+modulo `m`, and congruent scalars act equally on the class module. The statement equates the two
+sums; `pfaffianFourClass_mul_fromBlocks_mul_congr` composes it with the Schur reduction into a
+statement about the class of a Pfaffian. -/
 theorem sum_pfaffianSchurCoeff_smul_eq {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
     (m : Ideal R) (S : Matrix κ κ R)
     (B B' : Matrix (Fin n) (Fin n) R) (P P' : Matrix (Fin n ⊕ κ) ι R)
@@ -228,6 +234,39 @@ theorem pfaffianFourClass_mul_fromBlocks_mul {n : ℕ} {κ ι : Type*} [Fintype 
         congrArg _ (Subtype.ext (congrArg (pfaffianAux · l)
           (transpose_mul_fromBlocks_mul_eq B X D hBs hB P')))
     _ = _ := pfaffianFourClass_mul_blockDiag_mul m B _ hBs hBd hSs hSd hSm _ l hl
+
+/-- Entrywise congruence modulo `m` passes through left multiplication by a fixed matrix: each
+entry of `E * P - E * P'` is a sum of entries of `E` times entries of `P - P'`. -/
+private theorem mul_apply_sub_mem_of_sub_mem {α β γ : Type*} [Fintype β] (m : Ideal R)
+    (E : Matrix α β R) {P P' : Matrix β γ R} (hP : ∀ b c, P b c - P' b c ∈ m) (a : α) (c : γ) :
+    (E * P) a c - (E * P') a c ∈ m := by
+  rw [← sub_apply, ← Matrix.mul_sub, mul_apply]
+  exact sum_mem fun b _ => Ideal.mul_mem_left _ _ (by rw [sub_apply]; exact hP b c)
+
+/-- The class of the Schur reduction depends on `P'` only modulo `m`: with the hypotheses of
+`pfaffianFourClass_mul_fromBlocks_mul`, `T = [[B, X], [-Xᵀ, D]]` and the Schur complement
+`S = D + Xᵀ * B⁻¹ * X`, matrices `P'` and `P''` entrywise congruent modulo `m` give the same
+class modulo `m` of the Pfaffian of `P'ᵀ * T * P'` and of `P''ᵀ * T * P''` on `l`. Both classes
+are the coefficient-weighted generator sums of `pfaffianFourClass_mul_fromBlocks_mul` at `E * P'`
+and `E * P''`, with `E = [[1, B⁻¹ * X], [0, 1]]`; left multiplication by `E` keeps the two
+entrywise congruent modulo `m`, and `sum_pfaffianSchurCoeff_smul_eq` at `B' = B` equates the
+two sums. -/
+theorem pfaffianFourClass_mul_fromBlocks_mul_congr {n : ℕ} {κ ι : Type*} [Fintype κ]
+    [LinearOrder κ] (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R)
+    (D : Matrix κ κ R) (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)
+    (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0)
+    (hSm : ∀ i j, (D + Xᵀ * B⁻¹ * X) i j ∈ m)
+    (P' P'' : Matrix (Fin n ⊕ κ) ι R) (hP : ∀ a c, P' a c - P'' a c ∈ m)
+    (l : List ι) (hl : l.length = n + 4) :
+    pfaffianFourClass m (D + Xᵀ * B⁻¹ * X) ⟨pfaffianAux (P'ᵀ * fromBlocks B X (-Xᵀ) D * P') l,
+        pfaffianAux_mul_fromBlocks_mul_mem B X D hBs hBd hB hDs hDd P' l hl⟩ =
+      pfaffianFourClass m (D + Xᵀ * B⁻¹ * X)
+        ⟨pfaffianAux (P''ᵀ * fromBlocks B X (-Xᵀ) D * P'') l,
+          pfaffianAux_mul_fromBlocks_mul_mem B X D hBs hBd hB hDs hDd P'' l hl⟩ :=
+  (pfaffianFourClass_mul_fromBlocks_mul m B X D hBs hBd hB hDs hDd hSm P' l hl).trans
+    ((sum_pfaffianSchurCoeff_smul_eq m _ B B _ _ (fun _ _ => by rw [sub_self]; exact m.zero_mem)
+      (mul_apply_sub_mem_of_sub_mem m _ hP) l hl).trans
+      (pfaffianFourClass_mul_fromBlocks_mul m B X D hBs hBd hB hDs hDd hSm P'' l hl).symm)
 
 /-- The case of a block `B` of size `6` and ten columns. -/
 example {κ ι : Type*} [Fintype κ] [LinearOrder κ]
