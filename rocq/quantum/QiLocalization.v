@@ -288,7 +288,16 @@ Proof.
       rewrite S1. cbn [dot]. ring.
 Qed.
 
-(** The localization step: a generator x_k u - 1 drops out where rho k * u = 1. *)
+(** The localization step: a generator x_k u - 1 drops out where rho k * u = 1.
+
+    Instance bridge. The general statement is the Lean theorem
+    [Ideal.map_mem_span_image_of_mem_span_insert] of
+    lean/GororobaMath/RingTheory/UnitSpecialization.lean: for a homomorphism phi : A -> S of commutative
+    rings with phi x * phi u = 1, f in span (insert (x * u - 1) G) gives phi f in span (phi '' G). Here A is
+    Z[i][x0, .., x(n-1)] in the list representation of QiCofactorCertificate.v, S is R, phi is [geval],
+    x is [gvar n k], G is the set of entries of gens1 ++ gens2, the hypothesis is the membership
+    [in_ideal_qi] with its explicit cofactor list, and the conclusion names the coefficients of the
+    combination, one for each generator. *)
 Theorem localize n k u gens1 gens2 f : (k < n)%nat -> rho k * geval u = 1 ->
   in_ideal_qi (gens1 ++ [gsub (gmul (gvar n k) u) (gone n)] ++ gens2) f ->
   exists cs : list R, length cs = length (gens1 ++ gens2) /\ geval f = dot cs (map geval (gens1 ++ gens2)).

@@ -80,6 +80,7 @@ public import GororobaMath.LinearAlgebra.PfaffianSixteen
 public import GororobaMath.FiberCone.Basic
 public import GororobaMath.FiberCone.HilbertFunction
 public import GororobaMath.FiberCone.SeparatingOrder
+public import GororobaMath.RingTheory.UnitSpecialization
 public import GororobaMath.CayleyDickson.ImaginarySquare
 public import GororobaMath.CayleyDickson.AlignedPairTotal
 public import GororobaMath.CayleyDickson.AssociatorClasses
