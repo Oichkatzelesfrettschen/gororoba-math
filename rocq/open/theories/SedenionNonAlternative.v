@@ -60,14 +60,103 @@ Qed.
 
 (** ** Left alternativity holds when the repeated operand is a basis unit. *)
 
+(** One lemma a basis unit: each closes its sixteen coordinate identities
+    under its own Qed, so the normalized products of one unit are released
+    before the next unit is expanded. *)
+Local Ltac basis_unit_left_alternative :=
+  intros y;
+  destruct y as [[[y0 y1 y2 y3] [y4 y5 y6 y7]]
+                 [[y8 y9 y10 y11] [y12 y13 y14 y15]]];
+  vm_compute;
+  apply (f_equal2 mkSed); apply (f_equal2 mkOct); apply (f_equal4 mkQuat);
+  ring.
+
+Lemma sed_basis_unit_left_alternative_0 : forall y : CDSed,
+  sed_mul (sed_e 0) (sed_mul (sed_e 0) y) =
+    sed_mul (sed_mul (sed_e 0) (sed_e 0)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_1 : forall y : CDSed,
+  sed_mul (sed_e 1) (sed_mul (sed_e 1) y) =
+    sed_mul (sed_mul (sed_e 1) (sed_e 1)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_2 : forall y : CDSed,
+  sed_mul (sed_e 2) (sed_mul (sed_e 2) y) =
+    sed_mul (sed_mul (sed_e 2) (sed_e 2)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_3 : forall y : CDSed,
+  sed_mul (sed_e 3) (sed_mul (sed_e 3) y) =
+    sed_mul (sed_mul (sed_e 3) (sed_e 3)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_4 : forall y : CDSed,
+  sed_mul (sed_e 4) (sed_mul (sed_e 4) y) =
+    sed_mul (sed_mul (sed_e 4) (sed_e 4)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_5 : forall y : CDSed,
+  sed_mul (sed_e 5) (sed_mul (sed_e 5) y) =
+    sed_mul (sed_mul (sed_e 5) (sed_e 5)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_6 : forall y : CDSed,
+  sed_mul (sed_e 6) (sed_mul (sed_e 6) y) =
+    sed_mul (sed_mul (sed_e 6) (sed_e 6)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_7 : forall y : CDSed,
+  sed_mul (sed_e 7) (sed_mul (sed_e 7) y) =
+    sed_mul (sed_mul (sed_e 7) (sed_e 7)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_8 : forall y : CDSed,
+  sed_mul (sed_e 8) (sed_mul (sed_e 8) y) =
+    sed_mul (sed_mul (sed_e 8) (sed_e 8)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_9 : forall y : CDSed,
+  sed_mul (sed_e 9) (sed_mul (sed_e 9) y) =
+    sed_mul (sed_mul (sed_e 9) (sed_e 9)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_10 : forall y : CDSed,
+  sed_mul (sed_e 10) (sed_mul (sed_e 10) y) =
+    sed_mul (sed_mul (sed_e 10) (sed_e 10)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_11 : forall y : CDSed,
+  sed_mul (sed_e 11) (sed_mul (sed_e 11) y) =
+    sed_mul (sed_mul (sed_e 11) (sed_e 11)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_12 : forall y : CDSed,
+  sed_mul (sed_e 12) (sed_mul (sed_e 12) y) =
+    sed_mul (sed_mul (sed_e 12) (sed_e 12)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_13 : forall y : CDSed,
+  sed_mul (sed_e 13) (sed_mul (sed_e 13) y) =
+    sed_mul (sed_mul (sed_e 13) (sed_e 13)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_14 : forall y : CDSed,
+  sed_mul (sed_e 14) (sed_mul (sed_e 14) y) =
+    sed_mul (sed_mul (sed_e 14) (sed_e 14)) y.
+Proof. basis_unit_left_alternative. Qed.
+
+Lemma sed_basis_unit_left_alternative_15 : forall y : CDSed,
+  sed_mul (sed_e 15) (sed_mul (sed_e 15) y) =
+    sed_mul (sed_mul (sed_e 15) (sed_e 15)) y.
+Proof. basis_unit_left_alternative. Qed.
+
 Theorem sed_basis_unit_left_alternative : forall (i : nat) (y : CDSed),
   (i < 16)%nat ->
   sed_mul (sed_e i) (sed_mul (sed_e i) y) =
     sed_mul (sed_mul (sed_e i) (sed_e i)) y.
 Proof.
   intros i y Hi.
-  destruct y as [[[y0 y1 y2 y3] [y4 y5 y6 y7]]
-                 [[y8 y9 y10 y11] [y12 y13 y14 y15]]].
   assert (Hcases :
     i = 0%nat \/ i = 1%nat \/ i = 2%nat \/ i = 3%nat \/
     i = 4%nat \/ i = 5%nat \/ i = 6%nat \/ i = 7%nat \/
@@ -75,9 +164,22 @@ Proof.
     i = 12%nat \/ i = 13%nat \/ i = 14%nat \/ i = 15%nat)
     by lia.
   destruct_nat_disjunction Hcases.
-  all: vm_compute.
-  all: apply (f_equal2 mkSed); apply (f_equal2 mkOct);
-    apply (f_equal4 mkQuat); ring.
+  - apply sed_basis_unit_left_alternative_0.
+  - apply sed_basis_unit_left_alternative_1.
+  - apply sed_basis_unit_left_alternative_2.
+  - apply sed_basis_unit_left_alternative_3.
+  - apply sed_basis_unit_left_alternative_4.
+  - apply sed_basis_unit_left_alternative_5.
+  - apply sed_basis_unit_left_alternative_6.
+  - apply sed_basis_unit_left_alternative_7.
+  - apply sed_basis_unit_left_alternative_8.
+  - apply sed_basis_unit_left_alternative_9.
+  - apply sed_basis_unit_left_alternative_10.
+  - apply sed_basis_unit_left_alternative_11.
+  - apply sed_basis_unit_left_alternative_12.
+  - apply sed_basis_unit_left_alternative_13.
+  - apply sed_basis_unit_left_alternative_14.
+  - apply sed_basis_unit_left_alternative_15.
 Qed.
 
 (** ** A witness with a two-term first operand. *)
