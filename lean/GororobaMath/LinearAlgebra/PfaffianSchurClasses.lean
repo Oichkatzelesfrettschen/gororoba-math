@@ -15,19 +15,20 @@ left indices `Sum.inl i` and `S` on the right indices `Sum.inr k`. For an ideal 
 module `PfaffianFourClasses m S` is the quotient of `pfaffianFourIdeal S`, read as an `R`-module,
 by its submodule `m • ⊤`, and `pfaffianFourClass m S` is the quotient map. A four-element subset
 `q` of `κ` names the generator `pfaffianFourGen S q`, the Pfaffian of `S` on `q` in increasing
-order. The coefficient `pfaffianSchurCoeff B P l hl q` is `Pf B` times the minor of `P` on the
-rows `Sum.inl 0, ..., Sum.inl 5`, then `Sum.inr` of the elements of `q` in increasing order, and
-the columns `l` in list order.
+order. For `B` of size `n` and a list `l` of `n + 4` columns, the coefficient
+`pfaffianSchurCoeff B P l hl q` is `Pf B` times the minor of `P` on the rows
+`Sum.inl 0, ..., Sum.inl (n - 1)`, then `Sum.inr` of the elements of `q` in increasing order,
+and the columns `l` in list order.
 
 Inside the ideal `I = pfaffianFourIdeal S`, the submodule `m • ⊤` consists of the elements of
 `m • I`, which is the ideal `m * I` (`Submodule.mem_smul_top_iff`, `Ideal.smul_eq_mul`), so two
 elements of `I` have the same class exactly when their difference lies in `m * I`.
 
-The `10`-Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P` lies in `I`: the Schur reduction
+The `(n + 4)`-Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P` lies in `I`: the Schur reduction
 `pfaffianAux_mul_blockDiag_mul_sub_mem` at `m = ⊤` puts its difference from the main term
 `Pf B * ∑ q, minor * Pf S on q` in `⊤ * I = I`, and each Pfaffian of `S` on four indices lies in
 `I`. At an ideal `m` that holds every entry of `S`, the same difference lies in `m * I`, so the
-class of the `10`-Pfaffian is the combination of the generator classes with the coefficients
+class of the `(n + 4)`-Pfaffian is the combination of the generator classes with the coefficients
 `pfaffianSchurCoeff B P l hl q`.
 
 The ideal `m` annihilates the class module: `(a - a') • [x]` is the class of `(a - a') • x`,
@@ -43,9 +44,9 @@ when `(B, P)` in the coefficients is replaced by an entrywise congruent `(B', P'
   `pfaffianFourIdeal S ⧸ m • ⊤` and its quotient map.
 * `Matrix.pfaffianFourClass_eq_iff`: two elements of `pfaffianFourIdeal S` have the same class
   exactly when their difference lies in `m * pfaffianFourIdeal S`.
-* `Matrix.pfaffianAux_mul_blockDiag_mul_mem`: the `10`-Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P`
-  lies in `pfaffianFourIdeal S`.
-* `Matrix.pfaffianFourClass_mul_blockDiag_mul`: the class of that `10`-Pfaffian is
+* `Matrix.pfaffianAux_mul_blockDiag_mul_mem`: the `(n + 4)`-Pfaffian of
+  `Pᵀ * fromBlocks B 0 0 S * P` lies in `pfaffianFourIdeal S`, for `B` of size `n`.
+* `Matrix.pfaffianFourClass_mul_blockDiag_mul`: the class of that `(n + 4)`-Pfaffian is
   `∑ q, pfaffianSchurCoeff B P l hl q • pfaffianFourClass m S (pfaffianFourGen S q)`.
 * `Matrix.smul_pfaffianFourClasses_eq_of_sub_mem`: scalars congruent modulo `m` act equally on
   the class module.
@@ -88,27 +89,27 @@ def pfaffianFourGen {κ : Type*} [LinearOrder κ] (S : Matrix κ κ R) (q : Set.
   ⟨pfaffianAux S ((q : Finset κ).sort (· ≤ ·)),
     pfaffianAux_mem_pfaffianFourIdeal S _ (by rw [Finset.length_sort, Set.powersetCard.card_eq q])⟩
 
-/-- The coefficient of the four-Pfaffian of `S` on `q` in the Schur reduction of a
-`10`-Pfaffian: `Pf B` times the minor of `P` on the rows `Sum.inl 0, ..., Sum.inl 5`, then
-`Sum.inr` of the elements of `q` in increasing order, and the columns `l` in list order, as in
-`pfaffianAux_mul_blockDiag_mul_sub_mem`. -/
-def pfaffianSchurCoeff {κ ι : Type*} [LinearOrder κ] (B : Matrix (Fin 6) (Fin 6) R)
-    (P : Matrix (Fin 6 ⊕ κ) ι R) (l : List ι) (hl : l.length = 10)
+/-- The coefficient of the four-Pfaffian of `S` on `q` in the Schur reduction of an
+`(n + 4)`-Pfaffian: `Pf B` times the minor of `P` on the rows `Sum.inl 0, ..., Sum.inl (n - 1)`,
+then `Sum.inr` of the elements of `q` in increasing order, and the columns `l` in list order,
+as in `pfaffianAux_mul_blockDiag_mul_sub_mem`. -/
+def pfaffianSchurCoeff {n : ℕ} {κ ι : Type*} [LinearOrder κ] (B : Matrix (Fin n) (Fin n) R)
+    (P : Matrix (Fin n ⊕ κ) ι R) (l : List ι) (hl : l.length = n + 4)
     (q : Set.powersetCard κ 4) : R :=
-  pfaffian B * (Matrix.of fun r c : Fin 10 =>
+  pfaffian B * (Matrix.of fun r c : Fin (n + 4) =>
     P (Fin.append Sum.inl (Sum.inr ∘ (q : Finset κ).orderEmbOfFin (Set.powersetCard.card_eq q)) r)
       (l.get (Fin.cast hl.symm c))).det
 
-/-- For alternating `B` of size `6` and alternating `S` on a finite linearly ordered `κ`, the
-Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P` on a list `l` of ten columns lies in
+/-- For alternating `B` of size `n` and alternating `S` on a finite linearly ordered `κ`, the
+Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P` on a list `l` of `n + 4` columns lies in
 `pfaffianFourIdeal S`: the Schur reduction at the ideal `⊤` puts its difference from the main
 term in `⊤ * pfaffianFourIdeal S`, and the main term is a combination of Pfaffians of `S` on four
 indices. -/
-theorem pfaffianAux_mul_blockDiag_mul_mem {κ ι : Type*} [Fintype κ] [LinearOrder κ]
-    (B : Matrix (Fin 6) (Fin 6) R) (S : Matrix κ κ R)
+theorem pfaffianAux_mul_blockDiag_mul_mem {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+    (B : Matrix (Fin n) (Fin n) R) (S : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
     (hSs : ∀ i j, S i j = -S j i) (hSd : ∀ i, S i i = 0)
-    (P : Matrix (Fin 6 ⊕ κ) ι R) (l : List ι) (hl : l.length = 10) :
+    (P : Matrix (Fin n ⊕ κ) ι R) (l : List ι) (hl : l.length = n + 4) :
     pfaffianAux (Pᵀ * fromBlocks B 0 0 S * P) l ∈ pfaffianFourIdeal S := by
   have h := pfaffianAux_mul_blockDiag_mul_sub_mem ⊤ B S hBs hBd hSs hSd
     (fun _ _ => Submodule.mem_top) P l hl
@@ -116,15 +117,16 @@ theorem pfaffianAux_mul_blockDiag_mul_mem {κ ι : Type*} [Fintype κ] [LinearOr
   refine (Submodule.sub_mem_iff_left _ ?_).mp h
   exact Ideal.mul_mem_left _ _ (sum_mem fun q _ => Ideal.mul_mem_left _ _ (pfaffianFourGen S q).2)
 
-/-- The class modulo `m` of the `10`-Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P`, for alternating
-`B` of size `6` and alternating `S` with every entry in `m`, is the sum over the four-element
-subsets `q` of `κ` of the coefficient `pfaffianSchurCoeff B P l hl q` times the class of the
-Pfaffian of `S` on `q`: the Schur reduction puts the difference in `m * pfaffianFourIdeal S`. -/
-theorem pfaffianFourClass_mul_blockDiag_mul {κ ι : Type*} [Fintype κ] [LinearOrder κ]
-    (m : Ideal R) (B : Matrix (Fin 6) (Fin 6) R) (S : Matrix κ κ R)
+/-- The class modulo `m` of the `(n + 4)`-Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P`, for
+alternating `B` of size `n` and alternating `S` with every entry in `m`, is the sum over the
+four-element subsets `q` of `κ` of the coefficient `pfaffianSchurCoeff B P l hl q` times the
+class of the Pfaffian of `S` on `q`: the Schur reduction puts the difference in
+`m * pfaffianFourIdeal S`. -/
+theorem pfaffianFourClass_mul_blockDiag_mul {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+    (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (S : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
     (hSs : ∀ i j, S i j = -S j i) (hSd : ∀ i, S i i = 0) (hSm : ∀ i j, S i j ∈ m)
-    (P : Matrix (Fin 6 ⊕ κ) ι R) (l : List ι) (hl : l.length = 10) :
+    (P : Matrix (Fin n ⊕ κ) ι R) (l : List ι) (hl : l.length = n + 4) :
     pfaffianFourClass m S ⟨pfaffianAux (Pᵀ * fromBlocks B 0 0 S * P) l,
         pfaffianAux_mul_blockDiag_mul_mem B S hBs hBd hSs hSd P l hl⟩ =
       ∑ q : Set.powersetCard κ 4,
@@ -147,16 +149,16 @@ theorem smul_pfaffianFourClasses_eq_of_sub_mem {κ : Type*} (m : Ideal R) (S : M
 /-- The coefficients `pfaffianSchurCoeff` built from `(B, P)` and from `(B', P')`, entrywise
 congruent modulo `m`, are congruent modulo `m`: the quotient map `Ideal.Quotient.mk m` carries
 the Pfaffian and the determinant to those of the reduced matrices, which agree. -/
-theorem pfaffianSchurCoeff_sub_mem {κ ι : Type*} [LinearOrder κ] (m : Ideal R)
-    (B B' : Matrix (Fin 6) (Fin 6) R) (P P' : Matrix (Fin 6 ⊕ κ) ι R)
+theorem pfaffianSchurCoeff_sub_mem {n : ℕ} {κ ι : Type*} [LinearOrder κ] (m : Ideal R)
+    (B B' : Matrix (Fin n) (Fin n) R) (P P' : Matrix (Fin n ⊕ κ) ι R)
     (hB : ∀ i j, B i j - B' i j ∈ m) (hP : ∀ a c, P a c - P' a c ∈ m)
-    (l : List ι) (hl : l.length = 10) (q : Set.powersetCard κ 4) :
+    (l : List ι) (hl : l.length = n + 4) (q : Set.powersetCard κ 4) :
     pfaffianSchurCoeff B P l hl q - pfaffianSchurCoeff B' P' l hl q ∈ m := by
   have hBq : Ideal.Quotient.mk m (pfaffian B) = Ideal.Quotient.mk m (pfaffian B') := by
     have e : (fun a b => Ideal.Quotient.mk m (B a b)) = fun a b => Ideal.Quotient.mk m (B' a b) :=
       funext₂ fun a b => Ideal.Quotient.eq.mpr (hB a b)
-    have h1 := map_pfaffianAux (Ideal.Quotient.mk m) B (List.finRange 6)
-    have h2 := map_pfaffianAux (Ideal.Quotient.mk m) B' (List.finRange 6)
+    have h1 := map_pfaffianAux (Ideal.Quotient.mk m) B (List.finRange n)
+    have h2 := map_pfaffianAux (Ideal.Quotient.mk m) B' (List.finRange n)
     rw [e] at h1
     exact h1.trans h2.symm
   rw [← Ideal.Quotient.eq, pfaffianSchurCoeff, pfaffianSchurCoeff, map_mul, map_mul, hBq,
@@ -168,16 +170,29 @@ theorem pfaffianSchurCoeff_sub_mem {κ ι : Type*} [LinearOrder κ] (m : Ideal R
 /-- The class of the Schur reduction is unchanged when `(B, P)` in the coefficients is replaced by
 `(B', P')`, entrywise congruent modulo `m`: each pair of coefficients is congruent modulo `m`,
 and congruent scalars act equally on the class module. -/
-theorem sum_pfaffianSchurCoeff_smul_eq {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+theorem sum_pfaffianSchurCoeff_smul_eq {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
     (m : Ideal R) (S : Matrix κ κ R)
-    (B B' : Matrix (Fin 6) (Fin 6) R) (P P' : Matrix (Fin 6 ⊕ κ) ι R)
+    (B B' : Matrix (Fin n) (Fin n) R) (P P' : Matrix (Fin n ⊕ κ) ι R)
     (hB : ∀ i j, B i j - B' i j ∈ m) (hP : ∀ a c, P a c - P' a c ∈ m)
-    (l : List ι) (hl : l.length = 10) :
+    (l : List ι) (hl : l.length = n + 4) :
     ∑ q : Set.powersetCard κ 4,
         pfaffianSchurCoeff B P l hl q • pfaffianFourClass m S (pfaffianFourGen S q) =
       ∑ q : Set.powersetCard κ 4,
         pfaffianSchurCoeff B' P' l hl q • pfaffianFourClass m S (pfaffianFourGen S q) :=
   Finset.sum_congr rfl fun q _ => smul_pfaffianFourClasses_eq_of_sub_mem m S
     (pfaffianSchurCoeff_sub_mem m B B' P P' hB hP l hl q) _
+
+
+/-- The case of a block `B` of size `6` and ten columns. -/
+example {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+    (m : Ideal R) (B : Matrix (Fin 6) (Fin 6) R) (S : Matrix κ κ R)
+    (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
+    (hSs : ∀ i j, S i j = -S j i) (hSd : ∀ i, S i i = 0) (hSm : ∀ i j, S i j ∈ m)
+    (P : Matrix (Fin 6 ⊕ κ) ι R) (l : List ι) (hl : l.length = 10) :
+    pfaffianFourClass m S ⟨pfaffianAux (Pᵀ * fromBlocks B 0 0 S * P) l,
+        pfaffianAux_mul_blockDiag_mul_mem B S hBs hBd hSs hSd P l hl⟩ =
+      ∑ q : Set.powersetCard κ 4,
+        pfaffianSchurCoeff B P l hl q • pfaffianFourClass m S (pfaffianFourGen S q) :=
+  pfaffianFourClass_mul_blockDiag_mul m B S hBs hBd hSs hSd hSm P l hl
 
 end Matrix
