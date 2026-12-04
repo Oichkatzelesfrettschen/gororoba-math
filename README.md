@@ -164,7 +164,9 @@ about `OpenGororoba.RecursiveCDTower.tower_mul` over the real numbers
 - Mathlib: the tag `lean/lakefile.toml` names, resolved to the commits of
   `lean/lake-manifest.json`.
 - `shellcheck`, `ruff` and `actionlint` for the gate's lint of shell scripts,
-  Python files and workflows.
+  Python files and workflows. The gate requires the ruff version in
+  `ci/ruff-version` (`pipx install ruff==$(cat ci/ruff-version)`) and stops
+  with status 2 on any other.
 - Rocq: opam with the switch `sh ci/install_rocq.sh` builds (OCaml 5.5.1,
   rocq-core 9.3.0, rocq-stdlib 9.2.0, Flocq, MathComp, Hierarchy Builder,
   Elpi, Equations, ExtLib), `make`, and `rustc` for the admission scanner.
