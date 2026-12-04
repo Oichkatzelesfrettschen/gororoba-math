@@ -154,7 +154,11 @@ theorem mulLeft_mk_one (p q : R) :
   change (⟨p * c - star d * q, d * p + q * star c⟩ : CayleyDickson R) =
     ⟨p * c + q * (0 * c - star d * 1), p * d + q * (d * 0 + 1 * star c)⟩
   rw [star_trivial c, star_trivial d]
-  ext <;> simp <;> ring
+  ext
+  · simp only [zero_mul, mul_one, zero_sub, mul_neg]
+    ring
+  · simp only [mul_zero, one_mul, zero_add, add_left_inj]
+    ring
 
 /-- At level 1 the left multiplication by the second unit `(0, 1)` squares to `-1`. -/
 theorem mulLeft_e_mul_mulLeft_e : mulLeft R 1 (e R 1 1#1) * mulLeft R 1 (e R 1 1#1) = -1 := by
