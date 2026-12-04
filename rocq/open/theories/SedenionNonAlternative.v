@@ -18,6 +18,9 @@
     Results:
     - [sed_sign_1_10], [sed_sign_1_11]: the two signs are -1 and +1, and
       their product is -1, the value left alternativity requires.
+    - [sed_lo_left_alternative], [sed_hi_left_alternative]: for every
+      octonion a and every sedenion y, x (x y) = (x x) y with x = (a, 0)
+      and with x = (0, a).
     - [sed_basis_unit_left_alternative]: for every basis unit e_i and every
       sedenion y, e_i (e_i y) = (e_i e_i) y: every repeated basis unit
       satisfies the left alternative law.
@@ -60,24 +63,105 @@ Qed.
 
 (** ** Left alternativity holds when the repeated operand is a basis unit. *)
 
+(** The proof follows the doubling (a, b)(c, d) = (a c - conj d b, d a + b conj c).
+    A product with a sedenion (a, 0) or (0, b) is a pair of octonion
+    products ([sed_mul_lo_pair], [sed_mul_hi_pair], quadratic identities),
+    so left alternativity of those sedenions reduces to four cubic
+    identities of the octonions: the two alternative laws and the two
+    forms of conj b b = |b|^2. Every basis unit is (e_i, 0) or (0, e_i). *)
+Local Ltac oct_coordinates :=
+  cbv -[Rplus Rmult Ropp Rminus IZR];
+  apply (f_equal2 mkOct); apply (f_equal4 mkQuat); ring.
+Local Ltac sed_coordinates :=
+  cbv -[Rplus Rmult Ropp Rminus IZR];
+  apply (f_equal2 mkSed); apply (f_equal2 mkOct); apply (f_equal4 mkQuat);
+  ring.
+
+Lemma sed_mul_lo_pair : forall a c d : CDOct,
+  sed_mul (mkSed a oct_zero) (mkSed c d) = mkSed (oct_mul a c) (oct_mul d a).
+Proof.
+  intros [[a0 a1 a2 a3] [a4 a5 a6 a7]] [[c0 c1 c2 c3] [c4 c5 c6 c7]]
+    [[d0 d1 d2 d3] [d4 d5 d6 d7]].
+  sed_coordinates.
+Qed.
+
+Lemma sed_mul_hi_pair : forall b c d : CDOct,
+  sed_mul (mkSed oct_zero b) (mkSed c d) =
+    mkSed (oct_neg (oct_mul (oct_conj d) b)) (oct_mul b (oct_conj c)).
+Proof.
+  intros [[b0 b1 b2 b3] [b4 b5 b6 b7]] [[c0 c1 c2 c3] [c4 c5 c6 c7]]
+    [[d0 d1 d2 d3] [d4 d5 d6 d7]].
+  sed_coordinates.
+Qed.
+
+Lemma oct_mul_zero_left : forall a : CDOct, oct_mul oct_zero a = oct_zero.
+Proof. intros [[a0 a1 a2 a3] [a4 a5 a6 a7]]. oct_coordinates. Qed.
+
+Lemma oct_mul_conj_zero : forall b : CDOct,
+  oct_mul b (oct_conj oct_zero) = oct_zero.
+Proof. intros [[b0 b1 b2 b3] [b4 b5 b6 b7]]. oct_coordinates. Qed.
+
+Lemma oct_left_alternative : forall a c : CDOct,
+  oct_mul a (oct_mul a c) = oct_mul (oct_mul a a) c.
+Proof.
+  intros [[a0 a1 a2 a3] [a4 a5 a6 a7]] [[c0 c1 c2 c3] [c4 c5 c6 c7]].
+  oct_coordinates.
+Qed.
+
+Lemma oct_right_alternative : forall d a : CDOct,
+  oct_mul (oct_mul d a) a = oct_mul d (oct_mul a a).
+Proof.
+  intros [[d0 d1 d2 d3] [d4 d5 d6 d7]] [[a0 a1 a2 a3] [a4 a5 a6 a7]].
+  oct_coordinates.
+Qed.
+
+Lemma oct_conj_mul_conj_mul : forall b c : CDOct,
+  oct_neg (oct_mul (oct_conj (oct_mul b (oct_conj c))) b) =
+    oct_mul (oct_neg (oct_mul (oct_conj b) b)) c.
+Proof.
+  intros [[b0 b1 b2 b3] [b4 b5 b6 b7]] [[c0 c1 c2 c3] [c4 c5 c6 c7]].
+  oct_coordinates.
+Qed.
+
+Lemma oct_mul_conj_neg_conj_mul : forall b d : CDOct,
+  oct_mul b (oct_conj (oct_neg (oct_mul (oct_conj d) b))) =
+    oct_mul d (oct_neg (oct_mul (oct_conj b) b)).
+Proof.
+  intros [[b0 b1 b2 b3] [b4 b5 b6 b7]] [[d0 d1 d2 d3] [d4 d5 d6 d7]].
+  oct_coordinates.
+Qed.
+
+Lemma sed_lo_left_alternative : forall (a : CDOct) (y : CDSed),
+  sed_mul (mkSed a oct_zero) (sed_mul (mkSed a oct_zero) y) =
+    sed_mul (sed_mul (mkSed a oct_zero) (mkSed a oct_zero)) y.
+Proof.
+  intros a [c d].
+  rewrite (sed_mul_lo_pair a c d), (sed_mul_lo_pair a a oct_zero),
+    oct_mul_zero_left.
+  rewrite !sed_mul_lo_pair.
+  now rewrite oct_left_alternative, oct_right_alternative.
+Qed.
+
+Lemma sed_hi_left_alternative : forall (b : CDOct) (y : CDSed),
+  sed_mul (mkSed oct_zero b) (sed_mul (mkSed oct_zero b) y) =
+    sed_mul (sed_mul (mkSed oct_zero b) (mkSed oct_zero b)) y.
+Proof.
+  intros b [c d].
+  rewrite (sed_mul_hi_pair b c d), (sed_mul_hi_pair b oct_zero b),
+    oct_mul_conj_zero.
+  rewrite sed_mul_hi_pair, sed_mul_lo_pair.
+  now rewrite oct_conj_mul_conj_mul, oct_mul_conj_neg_conj_mul.
+Qed.
+
 Theorem sed_basis_unit_left_alternative : forall (i : nat) (y : CDSed),
   (i < 16)%nat ->
   sed_mul (sed_e i) (sed_mul (sed_e i) y) =
     sed_mul (sed_mul (sed_e i) (sed_e i)) y.
 Proof.
   intros i y Hi.
-  destruct y as [[[y0 y1 y2 y3] [y4 y5 y6 y7]]
-                 [[y8 y9 y10 y11] [y12 y13 y14 y15]]].
-  assert (Hcases :
-    i = 0%nat \/ i = 1%nat \/ i = 2%nat \/ i = 3%nat \/
-    i = 4%nat \/ i = 5%nat \/ i = 6%nat \/ i = 7%nat \/
-    i = 8%nat \/ i = 9%nat \/ i = 10%nat \/ i = 11%nat \/
-    i = 12%nat \/ i = 13%nat \/ i = 14%nat \/ i = 15%nat)
-    by lia.
-  destruct_nat_disjunction Hcases.
-  all: vm_compute.
-  all: apply (f_equal2 mkSed); apply (f_equal2 mkOct);
-    apply (f_equal4 mkQuat); ring.
+  do 8 (destruct i as [|i]; [exact (sed_lo_left_alternative _ y)|]).
+  do 8 (destruct i as [|i]; [exact (sed_hi_left_alternative _ y)|]).
+  lia.
 Qed.
 
 (** ** A witness with a two-term first operand. *)
@@ -85,14 +169,19 @@ Qed.
 Definition sed_alt_a : CDSed := sed_add (sed_e 1) (sed_e 10).
 Definition sed_alt_b : CDSed := sed_e 4.
 
+Lemma sed_alt_a_square : sed_mul sed_alt_a sed_alt_a = sed_scale (-2) (sed_e 0).
+Proof. sed_coordinates. Qed.
+
+Lemma sed_alt_a_b : sed_mul sed_alt_a sed_alt_b = sed_sub (sed_e 5) (sed_e 14).
+Proof. sed_coordinates. Qed.
+
 Theorem sed_left_alternator_witness :
   sed_sub (sed_mul (sed_mul sed_alt_a sed_alt_a) sed_alt_b)
           (sed_mul sed_alt_a (sed_mul sed_alt_a sed_alt_b)) =
     sed_scale 2 (sed_e 15).
 Proof.
-  vm_compute.
-  apply (f_equal2 mkSed); apply (f_equal2 mkOct); apply (f_equal4 mkQuat);
-    ring.
+  rewrite sed_alt_a_square, sed_alt_a_b.
+  sed_coordinates.
 Qed.
 
 Theorem sed_left_alternator_witness_neq :
