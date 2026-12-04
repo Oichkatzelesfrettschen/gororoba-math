@@ -67,6 +67,7 @@
 
 From Stdlib Require Import List Arith ZArith Reals Lia Lra Bool.
 From OpenGororoba Require Import CayleyDicksonAlgebra Sedenion OctonionNorm BoxKite.
+From OpenGororoba Require CDSignBridge CDFusedBilinear.
 From OpenGororobaVerified Require Import C1467_XORSignCocycle C010_ComponentBridgeBound.
 Import ListNotations.
 
@@ -194,16 +195,27 @@ Qed.
 (** The product of two basis elements is the signed basis element of the
     XOR of the indices, with the sign of the table [sed_sign] of
     C1467_XORSignCocycle (which that file binds to the Cayley-Dickson sign
-    recurrence).  All 256 index pairs are checked against [sed_mul]. *)
+    recurrence).  CDFusedBilinear.sed_mul_fused_basis_xor checks all 256
+    index pairs against [sed_mul]; [sed_sign_fused] identifies its sign
+    with the table entry. *)
+Lemma sed_sign_fused : forall i j, (i < 16)%nat -> (j < 16)%nat ->
+  CDSignBridge.sign_to_R (CDFusedBilinear.sed_sign i j) = IZR (sed_sign i j).
+Proof.
+  intros i j Hi Hj.
+  do 16 (destruct i as [|i];
+    [ do 16 (destruct j as [|j]; [ vm_compute; reflexivity | ]); exfalso; lia | ]).
+  exfalso; lia.
+Qed.
+
 Theorem sed_mul_basis :
   forall i j, (i < 16)%nat -> (j < 16)%nat ->
     sed_mul (sed_e i) (sed_e j)
     = sed_scale (IZR (sed_sign i j)) (sed_e (Nat.lxor i j)).
 Proof.
   intros i j Hi Hj.
-  do 16 (destruct i as [|i];
-    [ do 16 (destruct j as [|j]; [ cbv; apply (f_equal2 mkSed); apply (f_equal2 mkOct); apply (f_equal4 mkQuat); ring | ]); exfalso; lia | ]).
-  exfalso; lia.
+  rewrite <- CDFusedBilinear.sed_mul_fused_eq,
+    (CDFusedBilinear.sed_mul_fused_basis_xor i j Hi Hj).
+  now rewrite (sed_sign_fused i j Hi Hj).
 Qed.
 
 Local Close Scope R_scope.
