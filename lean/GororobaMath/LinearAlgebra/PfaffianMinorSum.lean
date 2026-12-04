@@ -39,8 +39,8 @@ case of a square `P` and the list of all indices, where the only subset is the w
 ## Main results
 
 * `Matrix.dotProduct_mulVec_skew`: the Gram form of a skew matrix is skew.
-* `Matrix.ofFn_update_eq_take_append`: the list of a family with one entry replaced, split at
-  that entry.
+* `Matrix.dotProduct_mulVec_self_eq_zero`: the Gram form of an alternating matrix vanishes on the
+  diagonal over every commutative ring.
 * `Matrix.pfaffianAlternatingMap`: the Pfaffian of the Gram form as an alternating map
   `(ι → R) [⋀^Fin n]→ₗ[R] R`, for skew `A` and left-regular `2`.
 * `Matrix.alternatingMap_apply_eq_sum_det`: the expansion of an alternating map on `ι → R` over
@@ -51,6 +51,9 @@ case of a square `P` and the list of all indices, where the only subset is the w
   ring, summed over `Set.powersetCard ι n`.
 * `Matrix.pfaffianAux_mul_mul_eq_sum`: the same formula for a list `l` of column indices, summed
   over the attached `Finset` `(univ.powersetCard l.length).attach`.
+* `Matrix.pfaffianAlternatingMapOfAlt`: the Pfaffian of the Gram form as an alternating map for
+  alternating `A` over every commutative ring; a repeated vector gives `0` because every minor in
+  its minor summation has two equal columns.
 * `Matrix.pfaffian_transpose_mul_mul`: `Pf (Pᵀ * A * P) = det P * Pf A` for alternating `A` of
   size `n` over every commutative ring.
 * The example at the end instances the list formula over `ZMod 2`, where `2` is not
@@ -72,9 +75,29 @@ theorem dotProduct_mulVec_skew {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
     rw [transpose_apply, neg_apply, hAs j i]
   rw [dotProduct_mulVec, ← mulVec_transpose, hT, neg_mulVec, neg_dotProduct, dotProduct_comm]
 
+/-- The Gram form of an alternating matrix vanishes on the diagonal over every commutative ring:
+`x ⬝ᵥ (A *ᵥ x) = 0`. The terms of the index pairs `(i, j)` and `(j, i)` cancel by skewness and
+the term of `(i, i)` vanishes by the zero diagonal, so no division by `2` enters. -/
+theorem dotProduct_mulVec_self_eq_zero {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) (x : ι → R) :
+    x ⬝ᵥ (A *ᵥ x) = 0 := by
+  have e : x ⬝ᵥ (A *ᵥ x) =
+      ∑ p ∈ (Finset.univ : Finset ι) ×ˢ Finset.univ, x p.1 * (A p.1 p.2 * x p.2) := by
+    rw [Finset.sum_product]
+    simp only [dotProduct, mulVec, Finset.mul_sum]
+  rw [e]
+  refine Finset.sum_involution (fun p _ => p.swap) (fun p _ => ?_) (fun p _ h hp => h ?_)
+    (fun p _ => Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩)
+    (fun p _ => Prod.swap_swap p)
+  · rw [Prod.fst_swap, Prod.snd_swap, hAs p.2 p.1]
+    ring
+  · obtain ⟨a, b⟩ := p
+    obtain rfl : b = a := congrArg Prod.fst hp
+    rw [hAd, zero_mul, mul_zero]
+
 /-- The list of a family with the entry at `i` replaced by `x` is the part of the list before
 `i`, then `x`, then the part after `i`. -/
-theorem ofFn_update_eq_take_append {α : Type*} {n : ℕ} [DecidableEq (Fin n)] (v : Fin n → α)
+private theorem ofFn_update_eq_take_append {α : Type*} {n : ℕ} [DecidableEq (Fin n)] (v : Fin n → α)
     (i : Fin n) (x : α) :
     List.ofFn (Function.update v i x) =
       (List.ofFn v).take i ++ x :: (List.ofFn v).drop (i + 1) := by
@@ -89,7 +112,8 @@ theorem ofFn_update_eq_take_append {α : Type*} {n : ℕ} [DecidableEq (Fin n)] 
 
 /-- For a skew matrix `A` over a ring in which `2` is left-regular, the Pfaffian of the Gram
 form `x ⬝ᵥ (A *ᵥ y)` on the list of `n` vectors of `ι → R` is alternating and multilinear in
-the vectors. -/
+the vectors. For alternating `A` over every commutative ring, `pfaffianAlternatingMapOfAlt` is
+the same map without the hypothesis on `2`. -/
 def pfaffianAlternatingMap {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
     (hAs : ∀ i j, A i j = -A j i) (hreg : IsLeftRegular (2 : R)) (n : ℕ) :
     (ι → R) [⋀^Fin n]→ₗ[R] R where
@@ -161,7 +185,9 @@ theorem pfaffianAux_mul_mul_ofFn_of_isLeftRegular {ι κ : Type*} [Fintype ι] [
   rw [h1, alternatingMap_apply_eq_sum_det]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [smul_eq_mul, ← det_transpose]
-  congr 1
+  refine congrArg₂ (· * ·) (congrArg det ?_) ?_
+  · ext r c
+    rw [transpose_apply, of_apply, of_apply, Set.powersetCard.ofFinEmbEquiv_symm_apply]
   rw [pfaffianAlternatingMap_apply, ← List.map_ofFn, ← pfaffianAux_reindex _ _ _ _ rfl,
     List.ofFn_eq_map]
   have e : (fun a b => Pi.basisFun R ι a ⬝ᵥ (A *ᵥ Pi.basisFun R ι b)) = A := by
@@ -176,20 +202,22 @@ namespace MinorSumUniversal
 
 /-- The variables of the generic pair: one per entry of an `ι × ι` matrix and one per entry of
 an `ι × κ` matrix. -/
-abbrev Var (ι κ : Type*) := (ι × ι) ⊕ (ι × κ)
+private abbrev Var (ι κ : Type*) := (ι × ι) ⊕ (ι × κ)
 
 /-- The generic alternating matrix over `MvPolynomial (Var ι κ) ℤ`: the variable of the pair
 `(i, j)` above the diagonal, its negative below it, and `0` on the diagonal. -/
-noncomputable def genA (ι κ : Type*) [LinearOrder ι] : Matrix ι ι (MvPolynomial (Var ι κ) ℤ) :=
+private noncomputable def genA (ι κ : Type*) [LinearOrder ι] :
+    Matrix ι ι (MvPolynomial (Var ι κ) ℤ) :=
   Matrix.of fun i j => if i < j then MvPolynomial.X (Sum.inl (i, j))
     else if j < i then -MvPolynomial.X (Sum.inl (j, i)) else 0
 
 /-- The generic `ι × κ` matrix over `MvPolynomial (Var ι κ) ℤ`: one variable per entry. -/
-noncomputable def genP (ι κ : Type*) : Matrix ι κ (MvPolynomial (Var ι κ) ℤ) :=
+private noncomputable def genP (ι κ : Type*) : Matrix ι κ (MvPolynomial (Var ι κ) ℤ) :=
   Matrix.of fun i k => MvPolynomial.X (Sum.inr (i, k))
 
 /-- The generic alternating matrix is skew. -/
-theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) : genA ι κ i j = -genA ι κ j i := by
+private theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) :
+    genA ι κ i j = -genA ι κ j i := by
   simp only [genA, of_apply]
   rcases lt_trichotomy i j with h | rfl | h
   · simp only [h, ↓reduceIte, lt_asymm h, neg_neg]
@@ -198,7 +226,7 @@ theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) : genA ι κ i j =
 
 /-- `2` is left-regular in an integer polynomial ring: the ring is a domain and `2` evaluates
 to `2 ≠ 0` at `0`. -/
-theorem isLeftRegular_two {σ : Type*} : IsLeftRegular (2 : MvPolynomial σ ℤ) := by
+private theorem isLeftRegular_two {σ : Type*} : IsLeftRegular (2 : MvPolynomial σ ℤ) := by
   have h2 : (2 : MvPolynomial σ ℤ) ≠ 0 := by
     intro h
     have h1 := congrArg (MvPolynomial.eval fun _ => (0 : ℤ)) h
@@ -270,6 +298,46 @@ theorem pfaffianAux_mul_mul_eq_sum {ι κ : Type*} [Fintype ι]
   rw [h, ← Finset.univ_eq_attach]
   exact Fintype.sum_equiv (Equiv.subtypeEquivRight fun L => by
     simp [Set.powersetCard.mem_iff, Finset.mem_powersetCard]) _ _ fun _ => rfl
+
+/-- For an alternating matrix `A` over every commutative ring, the Pfaffian of the Gram form
+`x ⬝ᵥ (A *ᵥ y)` on the list of `n` vectors of `ι → R` is alternating and multilinear in the
+vectors, with no hypothesis on `2`. Additivity and homogeneity are those of
+`pfaffianAlternatingMap`. For a repeated vector, the Gram form is `Pᵀ * A * P` at the matrix `P`
+whose column at a vector `x` is `x`; minor summation `pfaffianAux_mul_mul_ofFn`, in a linear order
+of `ι` chosen inside the proof, writes the Pfaffian as a sum of minors with two equal columns, and
+each minor is `0`. -/
+def pfaffianAlternatingMapOfAlt {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) (n : ℕ) :
+    (ι → R) [⋀^Fin n]→ₗ[R] R where
+  toFun v := pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v)
+  map_update_add' v i x y := by
+    simp only [ofFn_update_eq_take_append]
+    exact pfaffianAux_append_add _ (fun x y z => add_dotProduct x y _)
+      (dotProduct_mulVec_skew A hAs) _ _ _ _
+  map_update_smul' v i c x := by
+    simp only [ofFn_update_eq_take_append, smul_eq_mul]
+    exact pfaffianAux_append_smul _ (fun c x z => by rw [smul_dotProduct, smul_eq_mul])
+      (dotProduct_mulVec_skew A hAs) _ _ _ _
+  map_eq_zero_of_eq' v i j hij hne := by
+    let : LinearOrder ι := LinearOrder.lift' (Fintype.equivFin ι) (Fintype.equivFin ι).injective
+    change pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v) = 0
+    have e : pfaffianAux ((Matrix.of fun (a : ι) (x : ι → R) => x a)ᵀ * A *
+          Matrix.of fun (a : ι) (x : ι → R) => x a) (List.ofFn v) =
+        pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v) := by
+      congr 1
+      funext x y
+      rw [Matrix.mul_assoc]
+      rfl
+    rw [← e, pfaffianAux_mul_mul_ofFn A hAs hAd _ v]
+    refine Finset.sum_eq_zero fun s _ => ?_
+    rw [det_zero_of_column_eq hne fun r => by simp only [of_apply, hij], zero_mul]
+
+/-- The value of `pfaffianAlternatingMapOfAlt` at `n` vectors is the Pfaffian of the Gram form on
+their list. -/
+theorem pfaffianAlternatingMapOfAlt_apply {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) {n : ℕ} (v : Fin n → ι → R) :
+    pfaffianAlternatingMapOfAlt A hAs hAd n v =
+      pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v) := rfl
 
 /-- Congruence over every commutative ring: for alternating `A` and any `P` of size `n`,
 `Pf (Pᵀ * A * P) = det P * Pf A`. It is the minor summation on the list of all indices, where

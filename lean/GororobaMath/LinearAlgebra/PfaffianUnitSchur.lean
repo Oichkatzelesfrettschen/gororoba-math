@@ -21,6 +21,8 @@ and leaves the Schur law with the inverse.
 
 ## Main results
 
+* `Matrix.isUnit_pfaffian_iff_isUnit_det_fin_six`: for alternating `B` of size `6`, `Pf B` is a
+  unit exactly when `det B` is a unit.
 * `Matrix.pfaffian_six_block_of_isUnit`: for alternating `B` of size `6` with `Pf B` a unit
   and alternating `D` over any commutative ring, the Pfaffian of `T` on the six leading indices
   followed by four complement indices `a, b, c, d` is `Pf B` times the Pfaffian of
@@ -31,10 +33,20 @@ and leaves the Schur law with the inverse.
 
 namespace Matrix
 
+/-- For alternating `B` of size `6`, `Pf B` is a unit exactly when `det B` is a unit:
+`det B = Pf B ^ 2` by `det_eq_pfaffian_sq_fin_six`, and a square is a unit exactly when its base
+is. The determinant-square identity is proved at the sizes `2`, `4` and `6`, so the conversion
+stands at size `6`. -/
+theorem isUnit_pfaffian_iff_isUnit_det_fin_six {R : Type*} [CommRing R]
+    (B : Matrix (Fin 6) (Fin 6) R) (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) :
+    IsUnit (pfaffian B) ↔ IsUnit B.det := by
+  rw [det_eq_pfaffian_sq_fin_six B hBs hBd, isUnit_pow_iff two_ne_zero]
+
 /-- With `Pf B` a unit, the Pfaffian of `[[B, X], [-Xᵀ, D]]` on the six leading indices and the
 complement indices `a, b, c, d` is `Pf B` times the Pfaffian of the Schur complement
 `D + Xᵀ * B⁻¹ * X` on `[a, b, c, d]`: the cleared law `schur_pfaffian_six_universal` with the
-unit `Pf B ^ 3` cancelled. -/
+unit `Pf B ^ 3` cancelled. The hypotheses `hDs` and `hDd` on `D` enter only through
+`schur_pfaffian_six_universal`, which states the cleared law for alternating `D`. -/
 theorem pfaffian_six_block_of_isUnit {R : Type*} [CommRing R] {κ : Type*}
     (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
@@ -44,7 +56,7 @@ theorem pfaffian_six_block_of_isUnit {R : Type*} [CommRing R] {κ : Type*}
         ((List.finRange 6).map Sum.inl ++ [Sum.inr a, Sum.inr b, Sum.inr c, Sum.inr d]) =
       pfaffian B * pfaffianAux (D + Xᵀ * B⁻¹ * X) [a, b, c, d] := by
   have hdet : B.det = pfaffian B ^ 2 := det_eq_pfaffian_sq_fin_six B hBs hBd
-  have hdetU : IsUnit B.det := hdet ▸ hu.pow 2
+  have hdetU : IsUnit B.det := (isUnit_pfaffian_iff_isUnit_det_fin_six B hBs hBd).mp hu
   have hinv : B.det • B⁻¹ = B.adjugate := by
     rw [Matrix.inv_def, smul_smul, Ring.mul_inverse_cancel _ hdetU, one_smul]
   have hS : B.det • (D + Xᵀ * B⁻¹ * X) = B.det • D + Xᵀ * B.adjugate * X := by
