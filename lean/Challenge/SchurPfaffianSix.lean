@@ -56,12 +56,12 @@ section Identity
 
 variable {R : Type*} [CommRing R]
 
-/-- For alternating `B` of size `6` and `D` of size `4` over any commutative ring, the
+/-- For alternating `B` of size `6` and any `D` of size `4` over any commutative ring, the
 Pfaffian of `det B • D + Xᵀ * adjugate B * X` is `Pf B ^ 3` times the Pfaffian of
 `T = [[B, X], [-Xᵀ, D]]`. -/
 theorem schur_pfaffian_six_universal_fin4 (B : Matrix (Fin 6) (Fin 6) R)
     (X : Matrix (Fin 6) (Fin 4) R) (D : Matrix (Fin 4) (Fin 4) R) (hBs : ∀ i j, B i j = -B j i)
-    (hBd : ∀ i, B i i = 0) (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) :
+    (hBd : ∀ i, B i i = 0) :
     pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] =
       pfaffian B ^ 3 * pfaffianAux (fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) := by
@@ -71,7 +71,7 @@ theorem schur_pfaffian_six_universal_fin4 (B : Matrix (Fin 6) (Fin 6) R)
 and possibly repeated. -/
 theorem schur_pfaffian_six_universal {κ : Type*} (B : Matrix (Fin 6) (Fin 6) R)
     (X : Matrix (Fin 6) κ R) (D : Matrix κ κ R) (hBs : ∀ i j, B i j = -B j i)
-    (hBd : ∀ i, B i i = 0) (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) (a b c d : κ) :
+    (hBd : ∀ i, B i i = 0) (a b c d : κ) :
     pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [a, b, c, d] =
       pfaffian B ^ 3 * pfaffianAux (Matrix.fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr a, Sum.inr b, Sum.inr c, Sum.inr d]) := by

@@ -67,6 +67,7 @@ GaussianIntegerHom.v
 HilbertCellA5_108.v
 HilbertCellA5_111.v
 HilbertCellCertificate.v
+IsoLiftColumn1.v
 K2CofactorCertificate.v
 K2CofactorFactored.v
 K2CofactorForced.v
@@ -77,6 +78,7 @@ KernelMapEstimator.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
 Pfaffian.v
+QiCofactorCertificate.v
 QuantumChannelFromOpen.v
 SignBridge.v
 StiefelA5Certificate.v
