@@ -570,18 +570,23 @@ outside_sources_match "$work/tracked-sources.txt" >"$work/outside.diff" || {
   cat "$work/outside.diff" >&2
   exit 1
 }
-k2_sources_match "$work/tracked-sources.txt" "$work/rocq/k2-instances/K2Split.order" >"$work/k2-sources.diff" || {
-  echo "check_rocq --changed: the sources of rocq/k2-instances differ from K2Split.order (< listed, > tracked):" >&2
-  cat "$work/k2-sources.diff" >&2
-  exit 1
-}
-{
-  cat "$work/tracked-sources.txt"
-  echo rocq/k2-instances/UnnamedSourceCalibration.v
-} >"$work/tracked-sources-k2-bad.txt"
-if k2_sources_match "$work/tracked-sources-k2-bad.txt" "$work/rocq/k2-instances/K2Split.order" >/dev/null; then
-  fail "the inventory check accepted a source of rocq/k2-instances that K2Split.order omits"
-fi
+for listed in rocq/k2-instances:K2Split.order rocq/iso-lift-columns:IsoLiftColumns.order; do
+  directory=${listed%%:*}
+  order_file=${listed#*:}
+  order_sources_match "$work/tracked-sources.txt" "$directory" "$work/$directory/$order_file" >"$work/order-sources.diff" || {
+    echo "check_rocq --changed: the sources of $directory differ from $order_file (< listed, > tracked):" >&2
+    cat "$work/order-sources.diff" >&2
+    exit 1
+  }
+  {
+    cat "$work/tracked-sources.txt"
+    echo "$directory/UnnamedSourceCalibration.v"
+  } >"$work/tracked-sources-order-bad.txt"
+  if order_sources_match "$work/tracked-sources-order-bad.txt" "$directory" "$work/$directory/$order_file" >/dev/null; then
+    echo "check_rocq --changed: the inventory check accepted a source of $directory that $order_file omits" >&2
+    exit 1
+  fi
+done
 for tree in open quantum delegation; do
   case $tree in
     open) pattern='^rocq/open/(theories|verified)/.*\.v$' ;;
@@ -731,6 +736,10 @@ check_declared_axioms() {
       rocq/k2-instances/*)
         ledger=rocq/k2-instances/kernel-assumptions.txt
         module=${source#rocq/k2-instances/}
+        ;;
+      rocq/iso-lift-columns/*)
+        ledger=rocq/iso-lift-columns/kernel-assumptions.txt
+        module=${source#rocq/iso-lift-columns/}
         ;;
     esac
     if [ -n "$module" ]; then
