@@ -45,7 +45,8 @@ theorem isUnit_pfaffian_iff_isUnit_det_fin_six {R : Type*} [CommRing R]
 /-- With `Pf B` a unit, the Pfaffian of `[[B, X], [-Xᵀ, D]]` on the six leading indices and the
 complement indices `a, b, c, d` is `Pf B` times the Pfaffian of the Schur complement
 `D + Xᵀ * B⁻¹ * X` on `[a, b, c, d]`: the cleared law `schur_pfaffian_six_universal` with the
-unit `Pf B ^ 3` cancelled. -/
+unit `Pf B ^ 3` cancelled. The hypotheses `hDs` and `hDd` on `D` enter only through
+`schur_pfaffian_six_universal`, which states the cleared law for alternating `D`. -/
 theorem pfaffian_six_block_of_isUnit {R : Type*} [CommRing R] {κ : Type*}
     (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
