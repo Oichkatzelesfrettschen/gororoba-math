@@ -174,7 +174,8 @@ For the findings ledger of gororoba-quantum the list is the whole file.
   "Rules", and a row moves to `proved` only after such a reading.
 - The gororoba-quantum pass is partial. Read for rows: the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` (every row), the theorem
-  table of `docs/evidence/cd-tower-domain/README.md`, and the topic notes
+  table of `docs/evidence/cd-tower-domain/README.md`, the Jordan paragraph of
+  `docs/evidence/cd-derivations-jordan/README.md` (one row, read at `c6ad55197`), and the topic notes
   `cd-star-lattice-tower.md` and `c5-zero-divisor-code-falsification.md`. Not
   read for rows: the `a5-*` evidence directories and topic notes (their
   claims are the findings-ledger rows), `rank_locus_*`,
