@@ -2,11 +2,16 @@
 
 The input is the certificate directory docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate
 of the checkout GOROROBA_QUANTUM names, with the retained script map-im-qi.sing and map induced-im.json of
-../iso-induced-slice-map; the generator requires the sha256 of each of the five files it reads for column 1 (PINS).
-Another column reads its column-N.txt unpinned, only with --allow-unpinned, and its rendered header names the digest
-that was read. The generator imports that directory's check_column.py, which rebuilds the Schur forms W and N_H from
-the frames C, F and FH, the germ generators and the axis unit u0, and it requires the exported lift column to equal the
-column of the retained inverse transpose. It clears denominators, checks over Q(i) in Python the identity that the
+../iso-induced-slice-map. The generator requires the sha256 of each of the five certificate data files it reads for
+column 1 (PINS: column-1.txt, unit.txt, check_column.py, map-im-qi.sing, induced-im.json); check_column.py also imports
+gororoba_quantum/parallel.py, which PINS does not cover and which the render path calls no function of. Another column
+reads its column-N.txt unpinned, only with --allow-unpinned, and its rendered header names the digest that was read.
+The generator imports that directory's check_column.py, which rebuilds the Schur forms W and N_H from the frames C, F
+and FH, the germ generators and the axis unit u0. Before it renders, the generator runs frame_problems and unit_problems
+of that module: the frames are invertible, the axis unit u0 equals the recomputed one, and the germ generators JG and
+the ideal of the four polynomials of map-im-qi.sing include each other (the CW and CJ combinations). It requires the
+exported lift column to equal the column of the retained inverse transpose, the AJ and AP indices of the column file to
+lie in range, and a nonzero target. It clears denominators, checks over Q(i) in Python the identity that the
 rendered theorem states, and requires the same identity with the first nonzero entry of Lm negated to fail; then it
 renders the data, the generators, the target and the two vm_compute statements of QiCofactorCertificate.v.
 
@@ -16,8 +21,8 @@ renders the data, the generators, the target and the two vm_compute statements o
 
 --check renders the column (default 1) and compares it with rocq/quantum/IsoLiftColumnN.v (status 1 on a difference or
 a missing file, a changed input digest or a failed identity); --write writes column 1 there and takes no other option,
-since quantum_checkout.py refuses every other option in a write. --out PATH writes the rendering to the scratch file
-PATH, a .v file outside this checkout. --count prints, per column (all 17 without --column), the cofactors, their terms
+since quantum_checkout.py refuses every other option in a write. --out PATH creates the scratch file
+PATH, a new .v file outside this checkout; an existing PATH, a hard link to a tracked file included, is refused. --count prints, per column (all 17 without --column), the cofactors, their terms
 and the trie products of qcheck, and checks no identity: for each of the 1139 generators, the real and imaginary terms
 of its cofactor times the real and imaginary terms of the generator as gmul and gpf4 build it, uncollected. Needs
 python-flint and sympy (check_column.py).
@@ -127,6 +132,17 @@ def entries(mat: list[list[Any]], scale: Fraction | int) -> str:
     return "[\n" + ";\n".join(out) + "]"
 
 
+def check_indices(cc: Any, col: dict[str, dict[tuple[int, ...], Any]], unit: dict[str, Any]) -> None:
+    """Require the AJ and AP indices of a column file in range, since an index 0 would address the last generator and
+    an unpinned column file is not otherwise checked."""
+    nj = unit["NJ"][()]
+    problems: list[str] = []
+    cc.require_keys(problems, "AJ", col["AJ"], lambda k: 1 <= k[0] <= nj)
+    cc.require_keys(problems, "AP", col["AP"], lambda k: 1 <= k[0] <= 9 and 1 <= k[1] <= 126)
+    if problems:
+        raise fail("; ".join(problems))
+
+
 def cofactor_polys(col: dict[str, dict[tuple[int, ...], Any]]) -> list[tuple[int, Any]]:
     """The cofactors of a column as (generator index, polynomial), in the order of iso_gens: the four J_g at 0 to 3,
     v u0 - 1 at 4, and s_r PF_a at 5 + 126 (r - 1) + (a - 1)."""
@@ -172,6 +188,7 @@ def count(columns: list[int], allow_unpinned: bool) -> int:
     total = 0
     for column in columns:
         col = cc.read_records((CERT / f"column-{column}.txt").read_text(encoding="utf-8"), "column")
+        check_indices(cc, col, unit)
         cofs = cofactor_polys(col)
         nterms = sum(sum(1 for re, im in items(c).values() if re or im) for _j, c in cofs)
         products = sum(part_size(c) * sizes[j] for j, c in cofs)
@@ -231,9 +248,13 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
     mutant."""
     cc, digests = load_check_column([column], allow_unpinned)
     data, forms, unit = cc.load_all()
+    problems = [*cc.frame_problems(data, forms), *cc.unit_problems(data, forms, unit)]
+    if problems:
+        raise fail("the certificate unit data is refused: " + "; ".join(problems))
     if len(data["headers"]) != COLUMNS:
         raise fail(f"{len(data['headers'])} header quadruples, not {COLUMNS}")
     col = cc.read_records((CERT / f"column-{column}.txt").read_text(encoding="utf-8"), "column")
+    check_indices(cc, col, unit)
     lm_ref = [cc.from_sympy(x) for x in cc.lift_column(column - 1)]
 
     def scaled(g, scale):
@@ -297,6 +318,8 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
         rhs = rhs + scaled(col["AV"][()], M * K) * VU
     for (r, a), c in col["AP"].items():
         rhs = rhs + scaled(c, Fraction(M * K, dW**2)) * cc.G(cc.GENS[f"s{r}"]) * cc.pf4(Wp, cc.QUADRUPLES[a - 1])
+    if target(1).is_zero():
+        raise fail("the target polynomial is zero")
     ok = (target(1) - rhs).is_zero()
     mut = (target(-1) - rhs).is_zero()
     if not ok or mut:
@@ -315,7 +338,9 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
     text = f"""(** * Column {C} of the Iso -> N- lift over Q(i), as an exact ideal membership in Z[i][s1..s9, v].
 
     Generated by ci/quantum-sources/iso_qi_column.py from the gororoba-quantum certificate
-    iso-lift-column-certificate, whose inputs it pins by sha256:
+    iso-lift-column-certificate. It pins the certificate data files by sha256 and refuses the render when
+    frame_problems or unit_problems of check_column.py reports a problem (check_column.py also imports
+    gororoba_quantum/parallel.py, which is not pinned and which the generator calls no function of):
     - column-{C}.txt {digests[f"column-{C}.txt"]}{unpinned};
     - unit.txt {digests["unit.txt"]};
     - check_column.py {digests["check_column.py"]};
@@ -331,7 +356,9 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
     - [iso_NH_data]: the entries (a < b) of dN N_H, with N_H = Pf(B_H) D_H + X_H^T A_H X_H in the header
       frame FH and dN = {dN}, so gpf4 (iso_entry iso_NH_data) q_{C} = dN^2 H_{C};
     - [iso_U0]: the axis unit u0 = Pf(B)|axis Pf(B_H)|axis;
-    - [iso_JG]: s8, s7, s4 and s5^2 + 4 s3 s6 + 4 s1 s9, the retained germ J0 in another order;
+    - [iso_JG]: the generating set (s8, s7, s4, s5^2 + 4 s3 s6 + 4 s1 s9) of the germ ideal J0 exported by
+      unit.txt; the generator requires its ideal to equal the ideal of the four polynomials of map-im-qi.sing
+      (the CW and CJ combinations of unit_problems);
     - [iso_selected] and [iso_header_{C}]: the selected_weight list of induced-im.json and the header quadruple
       q_{C} of map-im-qi.sing;
     - [iso_lm_{C}]: the nonzero entries of the column; the generator checks all 17 entries against the retained map.
@@ -437,7 +464,11 @@ def main() -> int:
         return 0
     if arguments.out is not None:
         out = confine_out(arguments.out)
-        out.write_text(text, encoding="utf-8")
+        try:
+            with out.open("x", encoding="utf-8") as handle:
+                handle.write(text)
+        except FileExistsError:
+            raise refuse(f"--out {arguments.out} exists") from None
         print(f"iso_qi_column: wrote {out.name} outside the checkout; {summary}")
         return 0
     if not target.is_file() or target.read_text(encoding="utf-8") != text:
