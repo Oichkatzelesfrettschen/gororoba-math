@@ -119,3 +119,4 @@ public import GororobaMath.Relativity.CataldoWormhole
 public import GororobaMath.Relativity.CataldoWormholeMass
 public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.CayleyDickson.TwistInvariantForm
+public import GororobaMath.CayleyDickson.LevelOneMulCommute
