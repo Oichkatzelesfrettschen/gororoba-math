@@ -53,6 +53,9 @@ case of a square `P` and the list of all indices, where the only subset is the w
   ring, summed over `Set.powersetCard ι n`.
 * `Matrix.pfaffianAux_mul_mul_eq_sum`: the same formula for a list `l` of column indices, summed
   over the attached `Finset` `(univ.powersetCard l.length).attach`.
+* `Matrix.pfaffianAlternatingMapOfAlt`: the Pfaffian of the Gram form as an alternating map for
+  alternating `A` over every commutative ring; a repeated vector gives `0` because every minor in
+  its minor summation has two equal columns.
 * `Matrix.pfaffian_transpose_mul_mul`: `Pf (Pᵀ * A * P) = det P * Pf A` for alternating `A` of
   size `n` over every commutative ring.
 * The example at the end instances the list formula over `ZMod 2`, where `2` is not
@@ -111,7 +114,8 @@ theorem ofFn_update_eq_take_append {α : Type*} {n : ℕ} [DecidableEq (Fin n)] 
 
 /-- For a skew matrix `A` over a ring in which `2` is left-regular, the Pfaffian of the Gram
 form `x ⬝ᵥ (A *ᵥ y)` on the list of `n` vectors of `ι → R` is alternating and multilinear in
-the vectors. -/
+the vectors. For alternating `A` over every commutative ring, `pfaffianAlternatingMapOfAlt` is
+the same map without the hypothesis on `2`. -/
 def pfaffianAlternatingMap {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
     (hAs : ∀ i j, A i j = -A j i) (hreg : IsLeftRegular (2 : R)) (n : ℕ) :
     (ι → R) [⋀^Fin n]→ₗ[R] R where
@@ -292,6 +296,46 @@ theorem pfaffianAux_mul_mul_eq_sum {ι κ : Type*} [Fintype ι]
   rw [h, ← Finset.univ_eq_attach]
   exact Fintype.sum_equiv (Equiv.subtypeEquivRight fun L => by
     simp [Set.powersetCard.mem_iff, Finset.mem_powersetCard]) _ _ fun _ => rfl
+
+/-- For an alternating matrix `A` over every commutative ring, the Pfaffian of the Gram form
+`x ⬝ᵥ (A *ᵥ y)` on the list of `n` vectors of `ι → R` is alternating and multilinear in the
+vectors, with no hypothesis on `2`. Additivity and homogeneity are those of
+`pfaffianAlternatingMap`. For a repeated vector, the Gram form is `Pᵀ * A * P` at the matrix `P`
+whose column at a vector `x` is `x`; minor summation `pfaffianAux_mul_mul_ofFn`, in a linear order
+of `ι` chosen inside the proof, writes the Pfaffian as a sum of minors with two equal columns, and
+each minor is `0`. -/
+def pfaffianAlternatingMapOfAlt {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) (n : ℕ) :
+    (ι → R) [⋀^Fin n]→ₗ[R] R where
+  toFun v := pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v)
+  map_update_add' v i x y := by
+    simp only [ofFn_update_eq_take_append]
+    exact pfaffianAux_append_add _ (fun x y z => add_dotProduct x y _)
+      (dotProduct_mulVec_skew A hAs) _ _ _ _
+  map_update_smul' v i c x := by
+    simp only [ofFn_update_eq_take_append, smul_eq_mul]
+    exact pfaffianAux_append_smul _ (fun c x z => by rw [smul_dotProduct, smul_eq_mul])
+      (dotProduct_mulVec_skew A hAs) _ _ _ _
+  map_eq_zero_of_eq' v i j hij hne := by
+    let : LinearOrder ι := LinearOrder.lift' (Fintype.equivFin ι) (Fintype.equivFin ι).injective
+    change pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v) = 0
+    have e : pfaffianAux ((Matrix.of fun (a : ι) (x : ι → R) => x a)ᵀ * A *
+          Matrix.of fun (a : ι) (x : ι → R) => x a) (List.ofFn v) =
+        pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v) := by
+      congr 1
+      funext x y
+      rw [Matrix.mul_assoc]
+      rfl
+    rw [← e, pfaffianAux_mul_mul_ofFn A hAs hAd _ v]
+    refine Finset.sum_eq_zero fun s _ => ?_
+    rw [det_zero_of_column_eq hne fun r => by simp only [of_apply, hij], zero_mul]
+
+/-- The value of `pfaffianAlternatingMapOfAlt` at `n` vectors is the Pfaffian of the Gram form on
+their list. -/
+theorem pfaffianAlternatingMapOfAlt_apply {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) {n : ℕ} (v : Fin n → ι → R) :
+    pfaffianAlternatingMapOfAlt A hAs hAd n v =
+      pfaffianAux (fun x y => x ⬝ᵥ (A *ᵥ y)) (List.ofFn v) := rfl
 
 /-- Congruence over every commutative ring: for alternating `A` and any `P` of size `n`,
 `Pf (Pᵀ * A * P) = det P * Pf A`. It is the minor summation on the list of all indices, where
