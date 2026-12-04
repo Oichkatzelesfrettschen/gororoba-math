@@ -66,10 +66,17 @@ theorem mul_pfAdj_six (B : Matrix (Fin 6) (Fin 6) R) (hBs : ∀ i j, B i j = -B 
   rw [e]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp +decide [mul_apply, Fin.sum_univ_succ, pfAdj, pfaffianAux_four,
-      show List.finRange 6 = [0, 1, 2, 3, 4, 5] from rfl, hBd, hBs 1 0, hBs 2 0, hBs 3 0,
-      hBs 4 0, hBs 5 0, hBs 2 1, hBs 3 1, hBs 4 1, hBs 5 1, hBs 3 2, hBs 4 2, hBs 5 2, hBs 4 3,
-      hBs 5 3, hBs 5 4] <;>
+    simp +decide only [pfAdj, show List.finRange 6 = [0, 1, 2, 3, 4, 5] from rfl, Fin.isValue,
+      Fin.zero_eta, mul_apply, of_apply, Fin.coe_ofNat_eq_mod, Nat.zero_mod, add_zero, mul_ite,
+      mul_zero, Fin.sum_univ_succ, ↓reduceIte, Fin.succ_ne_zero, Fin.val_succ, Fin.succ_pos,
+      Fin.succ_zero_eq_one, zero_add, Nat.reduceAdd, even_two, Even.neg_pow, one_pow, Fin.reduceBEq,
+      Bool.false_eq_true, not_false_eq_true, List.erase_cons_tail, List.erase_cons_head,
+      pfaffianAux_four, one_mul, Fin.succ_one_eq_two, Odd.neg_one_pow, neg_mul, neg_add_rev,
+      neg_sub, Fin.reduceSucc, Finset.univ_unique, Fin.default_eq_zero, Fin.val_eq_zero,
+      Finset.sum_singleton, smul_apply, one_apply_eq, smul_eq_mul, mul_one, Fin.mk_one, Nat.one_mod,
+      hBd, pow_one, zero_mul, ne_eq, one_apply_ne, Fin.reduceFinMk, Nat.reduceMod, Nat.mod_succ,
+      hBs 1 0, hBs 2 1, hBs 2 0, hBs 3 1, hBs 3 2, hBs 3 0, hBs 4 1, hBs 4 2, hBs 4 3, hBs 4 0,
+      hBs 5 1, hBs 5 2, hBs 5 3, hBs 5 4, hBs 5 0] <;>
     ring
 
 /-- A ring homomorphism carries the Pfaffian adjugate to the Pfaffian adjugate of the mapped
