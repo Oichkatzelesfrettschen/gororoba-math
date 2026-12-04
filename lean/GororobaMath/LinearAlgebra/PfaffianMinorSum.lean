@@ -2,18 +2,21 @@
 module
 
 public import GororobaMath.LinearAlgebra.PfaffianForm
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Alternating.Basic
 public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Minor summation for the Pfaffian
+# Minor summation and congruence for the Pfaffian
 
 Convention: as in `GororobaMath.LinearAlgebra.Pfaffian`, a matrix `A` is skew when
-`A i j = -A j i` for all indices, and `pfaffianAux A l` is the Pfaffian on the indices of the
-list `l` in list order. The Gram form of a square matrix `A` over `R` pairs two vectors
-`x y : ι → R` to `x ⬝ᵥ (A *ᵥ y)`; for skew `A` it is skew. For `P : Matrix ι κ R`, the entry of
-`Pᵀ * A * P` at `(a, b)` is the Gram form at the columns `a` and `b` of `P`.
+`A i j = -A j i` for all indices and alternating when also `A i i = 0`, and `pfaffianAux A l` is
+the Pfaffian on the indices of the list `l` in list order. The Gram form of a square matrix `A`
+over `R` pairs two vectors `x y : ι → R` to `x ⬝ᵥ (A *ᵥ y)`; for skew `A` it is skew. For
+`P : Matrix ι κ R`, the entry of `Pᵀ * A * P` at `(a, b)` is the Gram form at the columns `a`
+and `b` of `P`.
 
 Over a ring in which `2` is left-regular, the Pfaffian of the Gram form on the list of `n`
 vectors `v 0, ..., v (n - 1)` is an alternating multilinear map in `v`. Additivity and
@@ -28,6 +31,11 @@ the value is the map at the standard basis vectors of the subset in increasing o
 columns of `P` the value is the Pfaffian of `A` on the subset, and the expansion is the minor
 summation formula.
 
+The generic alternating matrix and the generic `ι × κ` matrix over `MvPolynomial _ ℤ`, in which
+`2` is left-regular, carry the formula to every commutative ring by evaluation; the diagonal
+condition `A i i = 0` enters there. The congruence `Pf (Pᵀ * A * P) = det P * Pf A` is the
+case of a square `P` and the list of all indices, where the only subset is the whole index set.
+
 ## Main results
 
 * `Matrix.dotProduct_mulVec_skew`: the Gram form of a skew matrix is skew.
@@ -39,6 +47,14 @@ summation formula.
   the `n`-element subsets of `ι`, with minors of the coordinate matrix as coefficients.
 * `Matrix.pfaffianAux_mul_mul_ofFn_of_isLeftRegular`: minor summation for skew `A` over a ring
   in which `2` is left-regular, summed over `Set.powersetCard ι n`.
+* `Matrix.pfaffianAux_mul_mul_ofFn`: minor summation for alternating `A` over every commutative
+  ring, summed over `Set.powersetCard ι n`.
+* `Matrix.pfaffianAux_mul_mul_eq_sum`: the same formula for a list `l` of column indices, summed
+  over the attached `Finset` `(univ.powersetCard l.length).attach`.
+* `Matrix.pfaffian_transpose_mul_mul`: `Pf (Pᵀ * A * P) = det P * Pf A` for alternating `A` of
+  size `n` over every commutative ring.
+* The example at the end instances the list formula over `ZMod 2`, where `2` is not
+  left-regular.
 -/
 
 @[expose] public section
@@ -153,5 +169,141 @@ theorem pfaffianAux_mul_mul_ofFn_of_isLeftRegular {ι κ : Type*} [Fintype ι] [
     rw [Pi.basisFun_apply, Pi.basisFun_apply, dotProduct_mulVec_single]
   rw [e]
   exact congrArg (pfaffianAux A) (Finset.listMap_orderEmbOfFin_finRange _ _)
+
+open Finset
+
+namespace MinorSumUniversal
+
+/-- The variables of the generic pair: one per entry of an `ι × ι` matrix and one per entry of
+an `ι × κ` matrix. -/
+abbrev Var (ι κ : Type*) := (ι × ι) ⊕ (ι × κ)
+
+/-- The generic alternating matrix over `MvPolynomial (Var ι κ) ℤ`: the variable of the pair
+`(i, j)` above the diagonal, its negative below it, and `0` on the diagonal. -/
+noncomputable def genA (ι κ : Type*) [LinearOrder ι] : Matrix ι ι (MvPolynomial (Var ι κ) ℤ) :=
+  Matrix.of fun i j => if i < j then MvPolynomial.X (Sum.inl (i, j))
+    else if j < i then -MvPolynomial.X (Sum.inl (j, i)) else 0
+
+/-- The generic `ι × κ` matrix over `MvPolynomial (Var ι κ) ℤ`: one variable per entry. -/
+noncomputable def genP (ι κ : Type*) : Matrix ι κ (MvPolynomial (Var ι κ) ℤ) :=
+  Matrix.of fun i k => MvPolynomial.X (Sum.inr (i, k))
+
+/-- The generic alternating matrix is skew. -/
+theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) : genA ι κ i j = -genA ι κ j i := by
+  simp only [genA, of_apply]
+  rcases lt_trichotomy i j with h | rfl | h
+  · simp only [h, ↓reduceIte, lt_asymm h, neg_neg]
+  · simp only [lt_self_iff_false, ↓reduceIte, neg_zero]
+  · simp only [h, ↓reduceIte, lt_asymm h]
+
+/-- `2` is left-regular in an integer polynomial ring: the ring is a domain and `2` evaluates
+to `2 ≠ 0` at `0`. -/
+theorem isLeftRegular_two {σ : Type*} : IsLeftRegular (2 : MvPolynomial σ ℤ) := by
+  have h2 : (2 : MvPolynomial σ ℤ) ≠ 0 := by
+    intro h
+    have h1 := congrArg (MvPolynomial.eval fun _ => (0 : ℤ)) h
+    simp only [map_ofNat, map_zero, OfNat.ofNat_ne_zero] at h1
+  exact mul_right_injective₀ h2
+
+end MinorSumUniversal
+
+open MinorSumUniversal in
+/-- Minor summation over every commutative ring: for alternating `A` and `P : Matrix ι κ R`,
+the Pfaffian of `Pᵀ * A * P` on the columns `v 0, ..., v (n - 1)` is the sum over the
+`n`-element subsets `s` of `ι` of the minor of `P` on the rows `s` and the columns `v`, times
+the Pfaffian of `A` on `s` in increasing order. The generic identity over
+`MvPolynomial (Var ι κ) ℤ`, where `2` is left-regular, evaluates to the entries of `A` and
+`P`. -/
+theorem pfaffianAux_mul_mul_ofFn {ι κ : Type*} [Fintype ι] [LinearOrder ι]
+    (A : Matrix ι ι R) (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0)
+    (P : Matrix ι κ R) {n : ℕ} (v : Fin n → κ) :
+    pfaffianAux (Pᵀ * A * P) (List.ofFn v) =
+      ∑ s : Set.powersetCard ι n,
+        (Matrix.of fun r c : Fin n =>
+            P ((s : Finset ι).orderEmbOfFin (Set.powersetCard.card_eq s) r) (v c)).det *
+          pfaffianAux A ((s : Finset ι).sort (· ≤ ·)) := by
+  let φ : MvPolynomial (Var ι κ) ℤ →+* R := MvPolynomial.eval₂Hom (Int.castRingHom R)
+    (Sum.elim (fun p => A p.1 p.2) (fun p => P p.1 p.2))
+  have hA : (genA ι κ).map φ = A := by
+    ext i j
+    simp only [map_apply, genA, of_apply]
+    split_ifs with h1 h2
+    · simp [φ]
+    · rw [map_neg]
+      simp only [φ, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_X, Sum.elim_inl]
+      rw [hAs i j]
+    · have hij : i = j := le_antisymm (not_lt.mp h2) (not_lt.mp h1)
+      subst hij
+      rw [map_zero, hAd]
+  have hP : (genP ι κ).map φ = P := by
+    ext i k
+    simp [φ, genP]
+  have hL : ((genP ι κ)ᵀ * genA ι κ * genP ι κ).map φ = Pᵀ * A * P := by
+    rw [Matrix.map_mul, Matrix.map_mul, transpose_map, hA, hP]
+  calc pfaffianAux (Pᵀ * A * P) (List.ofFn v)
+      = φ (pfaffianAux ((genP ι κ)ᵀ * genA ι κ * genP ι κ) (List.ofFn v)) :=
+        (congrArg (pfaffianAux · _) hL.symm).trans (map_pfaffianAux φ _ _).symm
+    _ = _ := by
+        rw [pfaffianAux_mul_mul_ofFn_of_isLeftRegular _ genA_skew isLeftRegular_two, map_sum]
+        refine Finset.sum_congr rfl fun s _ => ?_
+        rw [map_mul, RingHom.map_det]
+        congr 1
+        · congr 1
+          ext r c
+          simp [φ, genP]
+        · exact (map_pfaffianAux φ _ _).trans (congrArg (pfaffianAux · _) hA)
+
+/-- Minor summation for a list of column indices over every commutative ring: for alternating
+`A` and `P : Matrix ι κ R`, the Pfaffian of `Pᵀ * A * P` on the list `l` is the sum over the
+`l.length`-element subsets `L` of `ι` of the minor of `P` on the rows `L` in increasing order
+and the columns `l` in list order, times the Pfaffian of `A` on `L` in increasing order. -/
+theorem pfaffianAux_mul_mul_eq_sum {ι κ : Type*} [Fintype ι]
+    [LinearOrder ι] (A : Matrix ι ι R) (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0)
+    (P : Matrix ι κ R) (l : List κ) :
+    pfaffianAux (Pᵀ * A * P) l =
+      ∑ L ∈ ((univ : Finset ι).powersetCard l.length).attach,
+        (Matrix.of fun (r c : Fin l.length) =>
+            P (L.1.orderEmbOfFin (mem_powersetCard.mp L.2).2 r) (l.get c)).det *
+          pfaffianAux A (L.1.sort (· ≤ ·)) := by
+  have h := pfaffianAux_mul_mul_ofFn A hAs hAd P l.get
+  rw [List.ofFn_get] at h
+  rw [h, ← Finset.univ_eq_attach]
+  exact Fintype.sum_equiv (Equiv.subtypeEquivRight fun L => by
+    simp [Set.powersetCard.mem_iff, Finset.mem_powersetCard]) _ _ fun _ => rfl
+
+/-- Congruence over every commutative ring: for alternating `A` and any `P` of size `n`,
+`Pf (Pᵀ * A * P) = det P * Pf A`. It is the minor summation on the list of all indices, where
+the only `n`-element subset is the whole index set. -/
+theorem pfaffian_transpose_mul_mul {n : ℕ}
+    (A P : Matrix (Fin n) (Fin n) R) (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) :
+    pfaffian (Pᵀ * A * P) = P.det * pfaffian A := by
+  have h := pfaffianAux_mul_mul_ofFn A hAs hAd P (id : Fin n → Fin n)
+  rw [List.ofFn_id] at h
+  let s0 : Set.powersetCard (Fin n) n := ⟨univ, by simp [Set.powersetCard.mem_iff]⟩
+  rw [pfaffian, h, Fintype.sum_eq_single s0 ?_]
+  swap
+  · intro s hs
+    exact absurd (Subtype.ext (eq_univ_of_card _ ((Set.powersetCard.card_eq s).trans
+      (Fintype.card_fin n).symm))) hs
+  have he : ⇑((s0 : Finset (Fin n)).orderEmbOfFin (Set.powersetCard.card_eq s0)) = id :=
+    (orderEmbOfFin_unique _ (fun x => mem_univ x) strictMono_id).symm
+  have hM : (Matrix.of fun r c : Fin n =>
+      P ((s0 : Finset (Fin n)).orderEmbOfFin (Set.powersetCard.card_eq s0) r) (id c)) = P := by
+    ext r c
+    simp only [of_apply, he, id]
+  rw [hM]
+  exact congrArg (P.det * pfaffianAux A ·) (Fin.sort_univ n)
+
+/-- An instance over `ZMod 2`, a ring in which `2` is not left-regular: two columns of a
+`4 × 2` matrix. -/
+example (A : Matrix (Fin 4) (Fin 4) (ZMod 2)) (P : Matrix (Fin 4) (Fin 2) (ZMod 2))
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) :
+    pfaffianAux (Pᵀ * A * P) [0, 1] =
+      ∑ L ∈ ((univ : Finset (Fin 4)).powersetCard 2).attach,
+        (Matrix.of fun (r c : Fin 2) =>
+            P (L.1.orderEmbOfFin (mem_powersetCard.mp L.2).2 r)
+              (([0, 1] : List (Fin 2)).get c)).det *
+          pfaffianAux A (L.1.sort (· ≤ ·)) :=
+  pfaffianAux_mul_mul_eq_sum A hAs hAd P [0, 1]
 
 end Matrix
