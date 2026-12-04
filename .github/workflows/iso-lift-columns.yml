@@ -1,0 +1,138 @@
+name: iso-lift-columns
+
+# The gate of rocq/iso-lift-columns, ci/check_iso_lift_columns.sh: the 16
+# rendered modules that certify columns 2 to 17 of the Iso -> N- lift over
+# Q(i). It runs nightly on main with the bytecode machine, weekly on main with
+# the checker's own reduction, and on manual dispatch on a named ref (gh
+# workflow run iso-lift-columns.yml --ref BRANCH, with -f kernel=pure for the
+# checker's own reduction) and is no part of the rocq workflow: the modules
+# hold 9.6 MB of source and one kernel check with the checker's own reduction
+# takes 147 s (measured 2026-12-04). No pull-request check reads this
+# workflow, and the main-gate job of quick.yml reads lean and rocq only.
+on:
+  schedule:
+    - cron: "37 12 * * *"
+    # The weekly run with the checker's own reduction; the ROCQ_CHECK_VM
+    # expression below compares github.event.schedule with this string.
+    - cron: "53 15 * * 0"
+  workflow_dispatch:
+    inputs:
+      kernel:
+        description: "Conversion of the kernel checker: vm (bytecode machine) or pure (the checker's own reduction)"
+        type: choice
+        options: [vm, pure]
+        default: vm
+
+# A concurrency group holds one running and one pending run, and a newer
+# pending run replaces an older one, so the weekly run with the checker's own
+# reduction has a group of its own, which a nightly run or a bytecode dispatch
+# cannot displace.
+concurrency:
+  group: iso-lift-columns-${{ github.ref }}-${{ (inputs.kernel == 'pure' || github.event.schedule == '53 15 * * 0') && 'pure' || 'vm' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-26.04
+    # One compile peaks at 2.00 GB and one kernel check with the checker's own
+    # reduction at 3.0 GB (measured 2026-12-04 on the workstation), so the
+    # script runs two compile jobs. On the workstation the 16 compiles sum to
+    # about 9 minutes, the kernel checks to about 5 minutes with the bytecode
+    # machine and about 40 minutes with the checker's own reduction; hosted
+    # times: rocq/iso-lift-columns/README.md.
+    timeout-minutes: 240
+    env:
+      OPAMROOT: ${{ github.workspace }}/.opam
+      # A dispatch with kernel=pure and the weekly schedule re-check with the
+      # checker's own reduction. A schedule event carries no inputs, so the
+      # weekly run is recognized by its cron string.
+      ROCQ_CHECK_VM: ${{ (inputs.kernel == 'pure' || github.event.schedule == '53 15 * * 0') && '0' || '1' }}
+      # The gororoba-quantum commit whose certificate files the generator
+      # pins by sha256, and the Python packages of its requirements.txt that
+      # check_column.py imports.
+      GOROROBA_QUANTUM_COMMIT: 4cb6ab02f4c84141555f9384a9c64a0a15f7006f
+      PYTHON_PACKAGES: python-flint==0.9.0 sympy==1.14.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # ROCQ_CHECK_VM and the concurrency group name the weekly cron string; a
+      # schedule edited without them fails here. The match is the whole
+      # schedule line, which the command below, holding the same string, is
+      # not.
+      - name: Check the weekly cron string
+        run: |
+          grep -q -x -F -- '    - cron: "53 15 * * 0"' .github/workflows/iso-lift-columns.yml
+      # The certificate files are tracked in gororoba-quantum, a public
+      # repository; the generator compares each with its pinned sha256, so a
+      # checkout of another commit fails in the drift step.
+      - name: Check out the pinned gororoba-quantum commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Oichkatzelesfrettschen/gororoba-quantum
+          ref: ${{ env.GOROROBA_QUANTUM_COMMIT }}
+          path: gororoba-quantum
+          persist-credentials: false
+      - name: Install system packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq opam m4 pkg-config libgmp-dev git make gcc clang unzip bubblewrap python3-venv
+      - name: Install the Python packages of the drift step
+        run: |
+          python3 -m venv "$RUNNER_TEMP/iso-venv"
+          # shellcheck disable=SC2086 # PYTHON_PACKAGES holds two pinned requirements
+          "$RUNNER_TEMP/iso-venv/bin/python" -m pip install --quiet $PYTHON_PACKAGES
+      # The key is the one of the rocq workflow, which saves the switch; this
+      # workflow only restores it and builds the switch from source without it.
+      - name: Restore the opam switch
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .opam
+          key: opam-rocq-v2-ubuntu-26.04-${{ runner.arch }}-${{ hashFiles('rocq/open/opam/**', 'ci/install_rocq.sh') }}
+      - name: Install the Rocq toolchain
+        run: sh ci/install_rocq.sh
+      # The script reports a missing checkout as a skip; a hosted run requires
+      # the drift verdict, so its absence from the output fails the step.
+      - name: Run the Iso lift column gate
+        shell: bash
+        run: |
+          echo "iso-lift-columns: ROCQ_CHECK_VM=$ROCQ_CHECK_VM"
+          PYTHON="$RUNNER_TEMP/iso-venv/bin/python" ROCQ_JOBS=2 ROCQ_BUILD_DIR="$RUNNER_TEMP" GOROROBA_QUANTUM="$GITHUB_WORKSPACE/gororoba-quantum" sh ci/check_iso_lift_columns.sh 2>&1 | tee "$RUNNER_TEMP/iso-gate.log"
+          grep -q -x -F 'check_iso_lift_columns: the tree equals the rendering of the pinned certificate files; a changed coefficient is rejected' "$RUNNER_TEMP/iso-gate.log"
+
+  # One issue holds the red runs of main; a later red run adds a comment that
+  # names the first step that failed or was cancelled. The job holds the only
+  # issue-write token of the workflow and runs no repository code. A run that
+  # a newer pending run displaces starts no job, this one included.
+  report:
+    name: report
+    needs: check
+    if: always() && github.ref == 'refs/heads/main' && (needs.check.result == 'failure' || needs.check.result == 'cancelled')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Report a red gate on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.check.result }}
+          KERNEL: ${{ (inputs.kernel == 'pure' || github.event.schedule == '53 15 * * 0') && 'the checker reduction' || 'the bytecode machine' }}
+          TITLE: The iso-lift-columns gate is red on main
+        run: |
+          step=$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs" --jq '[.jobs[].steps[]? | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | .[0] // "no step recorded"') || step="the step list could not be read"
+          body="The iso-lift-columns workflow ended with result $RESULT on main at $GITHUB_SHA ($KERNEL); first red step: $step. $RUN_URL"
+          number=$(gh issue list --repo "$REPOSITORY" --state open --limit 200 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$REPOSITORY" --title "$TITLE" --body "$body"
+          fi

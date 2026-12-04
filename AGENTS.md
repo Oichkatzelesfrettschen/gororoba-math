@@ -52,6 +52,14 @@ gororoba repository shares; this file governs where the two differ.
   `ci/check_k2_instances.sh` is its gate (nightly, the `k2-instances`
   workflow), and the admission gate holds its inventory and compiles none
   of it.
+- `rocq/iso-lift-columns/` holds the rendered columns 2 to 17 of the Iso
+  lift certificate over Q(i) (16 modules, `IsoLiftColumns.order` as its
+  inventory, `kernel-assumptions.txt` as its axiom ledger);
+  `ci/quantum-sources/iso_lift_columns.py` renders it,
+  `ci/check_iso_lift_columns.sh` is its gate (nightly, the
+  `iso-lift-columns` workflow), and the admission gate holds its inventory
+  and compiles none of it. `rocq/quantum` holds the data module and
+  column 1.
 - `agda/` is an Agda library (Agda 2.8.0.2, agda-stdlib v2.4, `--safe --without-K`)
   that checks the Lean packaging of the unit-norm octonions as a Moufang loop
   against agda-stdlib's `IsMoufangLoop`. No gate reads it; `ci/check_agda.sh`
@@ -88,14 +96,14 @@ gororoba repository shares; this file governs where the two differ.
   gororoba-open ingests for a theorem receipt, and
   `ci/check_kernel_replay_evidence.sh` calibrates it; `ci/check_rocq.sh` runs
   that calibration from its export of `HEAD`.
-- `ci/quantum-sources/` holds the generators of eleven `rocq/quantum` sources
+- `ci/quantum-sources/` holds the generators of twelve `rocq/quantum` sources
   (`CdSignPythonSemantics.v`, `CdSignSourceCertificate.v`, `TargetFlipN21.v`,
   `CdTowerCanonicalKernels.v`, `CdTowerG2Derivations.v`,
   `A5W8ArcMatrixRanks.v`, `CdTowerG2DerivationSpan.v`,
   `StiefelWitnessInvertible.v`, `E8ConjugationMap.v` from
   `conjugation_map_certificate.py`, `E8ConjugationIdeal.v` from
-  `e8_conjugation_ideal.py` and `IsoLiftColumn1.v` from
-  `iso_qi_column.py`), the JSON records three of them render
+  `e8_conjugation_ideal.py`, and `IsoLiftData.v` and `IsoLiftColumn1.v`
+  from `iso_qi_column.py`), the JSON records three of them render
   (`certificates.json`, `left-inverses.json`, `span.json`), the helpers of
   the span certificate, and `hilbert_cell_certificate.py`, which renders
   `HilbertCellA5_108.v` and `HilbertCellA5_111.v` from the pinned cell
@@ -417,9 +425,10 @@ gororoba repository shares; this file governs where the two differ.
   file omits and on a listed source without a compiled object. A source
   anywhere else under `rocq/` is named in one of the two lists of
   `ci/rocq_inventory.sh` (compiled by a make target of `rocq/open` or by
-  the script, or held uncompiled) or under `rocq/k2-instances`, whose
-  sources are the lines of `K2Split.order`, and the script fails on a
-  tracked source neither names.
+  the script, or held uncompiled) or under `rocq/k2-instances` or
+  `rocq/iso-lift-columns`, whose sources are the lines of `K2Split.order`
+  and `IsoLiftColumns.order`, and the script fails on a tracked source
+  none of them names.
 - The three trees compile their project-listed sources, and `rocq/open`
   its checkpoints, plugin fixtures and `extraction/ExtractQuaternion.v`,
   with `-w all,+default`, and so does the script's compile of
@@ -636,6 +645,7 @@ merges on the quick tier and the full gates catch the rest).
   | `rocq check` and the axiom ledgers, bytecode conversion | `rocq` push run | 102 min |
   | `vm_compute` certificate that only the pure kernel rejects | `rocq` nightly run | 24 h |
   | K2 instance modules | `k2-instances` nightly run | 24 h |
+  | Iso lift column modules | `iso-lift-columns` nightly run | 24 h |
   | Kernel replay evidence calibration (`ci/check_kernel_replay_evidence.sh`) | `rocq` push run | 102 min |
   | Mutation harnesses and kernel check of `check-schur-geometry` | `rocq` push run | 102 min |
   | Sources held uncompiled (CertiRocq targets) | no run compiles them | indefinitely |
