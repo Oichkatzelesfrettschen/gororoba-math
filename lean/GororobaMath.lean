@@ -72,6 +72,7 @@ public import GororobaMath.LinearAlgebra.PfaffianForm
 public import GororobaMath.LinearAlgebra.PfaffianBlock
 public import GororobaMath.LinearAlgebra.PfaffianBlockSpecialization
 public import GororobaMath.LinearAlgebra.PfaffianUnitSchur
+public import GororobaMath.LinearAlgebra.PfaffianMinorSum
 public import GororobaMath.LinearAlgebra.BorderedKernel
 public import GororobaMath.LinearAlgebra.PfaffianSixteen
 public import GororobaMath.FiberCone.Basic
