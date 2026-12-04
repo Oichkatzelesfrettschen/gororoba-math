@@ -5,7 +5,7 @@ public import GororobaMath.CayleyDickson.ScalarMutation
 public import GororobaMath.CayleyDickson.Associator
 
 /-!
-# An invariant form of the twisted left multiplications forces a scalar twist
+# A symmetric invariant form of the twisted left multiplications forces a scalar twist
 
 Convention: `Tower R k` is the tower of `GororobaMath.CayleyDickson.Tower` with the product
 `(p, q) (c, d) = (p c - star d q, d p + q star c)` over a commutative ring whose star is the
