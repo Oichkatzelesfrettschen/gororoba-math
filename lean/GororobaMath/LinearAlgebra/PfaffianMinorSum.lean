@@ -41,8 +41,6 @@ case of a square `P` and the list of all indices, where the only subset is the w
 * `Matrix.dotProduct_mulVec_skew`: the Gram form of a skew matrix is skew.
 * `Matrix.dotProduct_mulVec_self_eq_zero`: the Gram form of an alternating matrix vanishes on the
   diagonal over every commutative ring.
-* `Matrix.ofFn_update_eq_take_append`: the list of a family with one entry replaced, split at
-  that entry.
 * `Matrix.pfaffianAlternatingMap`: the Pfaffian of the Gram form as an alternating map
   `(ι → R) [⋀^Fin n]→ₗ[R] R`, for skew `A` and left-regular `2`.
 * `Matrix.alternatingMap_apply_eq_sum_det`: the expansion of an alternating map on `ι → R` over
@@ -99,7 +97,7 @@ theorem dotProduct_mulVec_self_eq_zero {ι : Type*} [Fintype ι] (A : Matrix ι 
 
 /-- The list of a family with the entry at `i` replaced by `x` is the part of the list before
 `i`, then `x`, then the part after `i`. -/
-theorem ofFn_update_eq_take_append {α : Type*} {n : ℕ} [DecidableEq (Fin n)] (v : Fin n → α)
+private theorem ofFn_update_eq_take_append {α : Type*} {n : ℕ} [DecidableEq (Fin n)] (v : Fin n → α)
     (i : Fin n) (x : α) :
     List.ofFn (Function.update v i x) =
       (List.ofFn v).take i ++ x :: (List.ofFn v).drop (i + 1) := by
@@ -187,7 +185,9 @@ theorem pfaffianAux_mul_mul_ofFn_of_isLeftRegular {ι κ : Type*} [Fintype ι] [
   rw [h1, alternatingMap_apply_eq_sum_det]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [smul_eq_mul, ← det_transpose]
-  congr 1
+  refine congrArg₂ (· * ·) (congrArg det ?_) ?_
+  · ext r c
+    rw [transpose_apply, of_apply, of_apply, Set.powersetCard.ofFinEmbEquiv_symm_apply]
   rw [pfaffianAlternatingMap_apply, ← List.map_ofFn, ← pfaffianAux_reindex _ _ _ _ rfl,
     List.ofFn_eq_map]
   have e : (fun a b => Pi.basisFun R ι a ⬝ᵥ (A *ᵥ Pi.basisFun R ι b)) = A := by
@@ -202,20 +202,22 @@ namespace MinorSumUniversal
 
 /-- The variables of the generic pair: one per entry of an `ι × ι` matrix and one per entry of
 an `ι × κ` matrix. -/
-abbrev Var (ι κ : Type*) := (ι × ι) ⊕ (ι × κ)
+private abbrev Var (ι κ : Type*) := (ι × ι) ⊕ (ι × κ)
 
 /-- The generic alternating matrix over `MvPolynomial (Var ι κ) ℤ`: the variable of the pair
 `(i, j)` above the diagonal, its negative below it, and `0` on the diagonal. -/
-noncomputable def genA (ι κ : Type*) [LinearOrder ι] : Matrix ι ι (MvPolynomial (Var ι κ) ℤ) :=
+private noncomputable def genA (ι κ : Type*) [LinearOrder ι] :
+    Matrix ι ι (MvPolynomial (Var ι κ) ℤ) :=
   Matrix.of fun i j => if i < j then MvPolynomial.X (Sum.inl (i, j))
     else if j < i then -MvPolynomial.X (Sum.inl (j, i)) else 0
 
 /-- The generic `ι × κ` matrix over `MvPolynomial (Var ι κ) ℤ`: one variable per entry. -/
-noncomputable def genP (ι κ : Type*) : Matrix ι κ (MvPolynomial (Var ι κ) ℤ) :=
+private noncomputable def genP (ι κ : Type*) : Matrix ι κ (MvPolynomial (Var ι κ) ℤ) :=
   Matrix.of fun i k => MvPolynomial.X (Sum.inr (i, k))
 
 /-- The generic alternating matrix is skew. -/
-theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) : genA ι κ i j = -genA ι κ j i := by
+private theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) :
+    genA ι κ i j = -genA ι κ j i := by
   simp only [genA, of_apply]
   rcases lt_trichotomy i j with h | rfl | h
   · simp only [h, ↓reduceIte, lt_asymm h, neg_neg]
@@ -224,7 +226,7 @@ theorem genA_skew {ι κ : Type*} [LinearOrder ι] (i j : ι) : genA ι κ i j =
 
 /-- `2` is left-regular in an integer polynomial ring: the ring is a domain and `2` evaluates
 to `2 ≠ 0` at `0`. -/
-theorem isLeftRegular_two {σ : Type*} : IsLeftRegular (2 : MvPolynomial σ ℤ) := by
+private theorem isLeftRegular_two {σ : Type*} : IsLeftRegular (2 : MvPolynomial σ ℤ) := by
   have h2 : (2 : MvPolynomial σ ℤ) ≠ 0 := by
     intro h
     have h1 := congrArg (MvPolynomial.eval fun _ => (0 : ℤ)) h
