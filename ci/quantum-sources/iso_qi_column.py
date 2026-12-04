@@ -23,9 +23,9 @@ renders the data, the generators, the target and the two vm_compute statements o
 a missing file, a changed input digest or a failed identity); --write writes column 1 there and takes no other option,
 since quantum_checkout.py refuses every other option in a write. --out PATH creates the scratch file PATH, a new .v
 file outside this checkout; an existing PATH, a hard link to a tracked file included, is refused. --count prints, per
-column (all 17 without --column), the cofactors, their terms and the trie products of qcheck, and checks no identity: for each of the 1139 generators, the real and imaginary terms
-of its cofactor times the real and imaginary terms of the generator as gmul and gpf4 build it, uncollected. Needs
-python-flint and sympy (check_column.py).
+column (all 17 without --column), the cofactors, their terms and the trie products of qcheck, and checks no
+identity: for each of the 1139 generators, the real and imaginary terms of its cofactor times the real and imaginary
+terms of the generator as gmul and gpf4 build it, uncollected. Needs python-flint and sympy (check_column.py).
 """
 
 from __future__ import annotations
