@@ -1,11 +1,12 @@
 #!/bin/sh
 # Usage: GOROROBA_QUANTUM=PATH sh ci/check_quantum_sources.sh
-# Renders the eleven generated sources of rocq/quantum again from the
+# Renders the twelve generated sources of rocq/quantum again from the
 # gororoba-quantum checkout at $GOROROBA_QUANTUM and requires each rendering
 # to equal the tracked file. Ten generators in ci/quantum-sources/ render
-# them (gaussian_certificates.py renders two); each runs with --check and
-# reads gororoba_quantum/cd_core.py, parallel.py and the evidence records of
-# that checkout (python-flint under $PYTHON). A --check writes nothing.
+# them (gaussian_certificates.py and iso_qi_column.py render two each); each
+# runs with --check and reads gororoba_quantum/cd_core.py, parallel.py and
+# the evidence records of that checkout (python-flint under $PYTHON). A
+# --check writes nothing.
 # Calibration follows: for each rendered source the generator is run once
 # more against a scratch copy of rocq/quantum, made through
 # QUANTUM_SOURCES_ROCQ, in which that source holds one changed digit, and
@@ -77,7 +78,8 @@ render_span:CdTowerG2DerivationSpan.v
 stiefel_witness_certificate:StiefelWitnessInvertible.v
 conjugation_map_certificate:E8ConjugationMap.v
 e8_conjugation_ideal:E8ConjugationIdeal.v
-iso_qi_column:IsoLiftColumn1.v'
+iso_qi_column:IsoLiftColumn1.v
+iso_qi_column:IsoLiftData.v'
 
 # Fails with status 2 when the log $1 shows a missing Python module or a refused argument (status $2 was 2).
 tool_failure() {
