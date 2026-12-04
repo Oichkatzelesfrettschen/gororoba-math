@@ -123,7 +123,10 @@ theorem transpose_nonsing_inv_of_skew {n : Type*} [Fintype n] [DecidableEq n] (B
 
 /-- Block factorization through the Schur complement: for skew `B` with `det B` a unit,
 `[[B, X], [-Xᵀ, D]] = Eᵀ * diag(B, D + Xᵀ * B⁻¹ * X) * E` for `E = [[1, B⁻¹ * X], [0, 1]]`.
-The skew inverse `B⁻¹ᵀ = -B⁻¹` of `transpose_nonsing_inv_of_skew` gives `B⁻¹ᵀ * B = -1`. -/
+The skew inverse `B⁻¹ᵀ = -B⁻¹` of `transpose_nonsing_inv_of_skew` gives `B⁻¹ᵀ * B = -1`.
+For `n` of odd cardinality, skewness alone gives `det B = -det B`, so the unit hypothesis forces
+`2 = 0` in `R`, where it can hold: over `ZMod 2` the `1 × 1` matrix `1` is skew with determinant
+`1`. -/
 theorem fromBlocks_eq_transpose_mul_fromBlocks_mul {n κ : Type*} [Fintype n] [DecidableEq n]
     [Fintype κ] [DecidableEq κ] (B : Matrix n n R) (X : Matrix n κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hB : IsUnit B.det) :
@@ -175,7 +178,10 @@ theorem schur_complement_diag {n κ : Type*} [Fintype n] [DecidableEq n] (B : Ma
 
 /-- Congruence through the Schur complement for any `P'`: for skew `B` with `det B` a unit, the
 matrix `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` is `(E * P')ᵀ * diag(B, D + Xᵀ * B⁻¹ * X) * (E * P')` with
-`E = [[1, B⁻¹ * X], [0, 1]]`, by `fromBlocks_eq_transpose_mul_fromBlocks_mul`. -/
+`E = [[1, B⁻¹ * X], [0, 1]]`, by `fromBlocks_eq_transpose_mul_fromBlocks_mul`.
+For `n` of odd cardinality, skewness alone gives `det B = -det B`, so the unit hypothesis forces
+`2 = 0` in `R`, where it can hold: over `ZMod 2` the `1 × 1` matrix `1` is skew with determinant
+`1`. -/
 theorem transpose_mul_fromBlocks_mul_eq {n κ ι : Type*} [Fintype n] [DecidableEq n] [Fintype κ]
     [DecidableEq κ] (B : Matrix n n R) (X : Matrix n κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hB : IsUnit B.det) (P' : Matrix (n ⊕ κ) ι R) :
@@ -373,7 +379,8 @@ of size `n`, alternating `S` on a finite linearly ordered `κ` with every entry 
 `Pᵀ * fromBlocks B 0 0 S * P` on `l` minus `Pf B` times the sum over the four-element subsets
 `q` of `κ` of the minor of `P` on the rows `Sum.inl 0, ..., Sum.inl (n - 1)`, then `Sum.inr` of
 the elements of `q` in increasing order, and the columns `l` in list order, times the Pfaffian
-of `S` on `q` in increasing order, lies in `m * pfaffianFourIdeal S`. -/
+of `S` on `q` in increasing order, lies in `m * pfaffianFourIdeal S`. For odd `n` both terms
+are `0` by `pfaffianAux_eq_zero_of_odd`: the list `l` has odd length `n + 4` and `Pf B = 0`. -/
 theorem pfaffianAux_mul_blockDiag_mul_sub_mem {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
     (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (S : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
@@ -533,7 +540,9 @@ the rows `Sum.inl 0, ..., Sum.inl (n - 1)`, then `Sum.inr` of the elements of `q
 order, and the columns `l` in list order, times the Pfaffian of `S` on `q` in increasing order,
 lies in `m * pfaffianFourIdeal S`, with `E = [[1, B⁻¹ * X], [0, 1]]`. The congruence
 `transpose_mul_fromBlocks_mul_eq` turns `P'ᵀ * T * P'` into the block-diagonal form at `E * P'`,
-and `S` is alternating by `schur_complement_skew` and `schur_complement_diag`. -/
+and `S` is alternating by `schur_complement_skew` and `schur_complement_diag`.
+For odd `n` an alternating `B` has determinant `0`, so the unit hypothesis holds only in the
+zero ring. -/
 theorem pfaffianAux_mul_fromBlocks_mul_sub_mem {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
     (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)

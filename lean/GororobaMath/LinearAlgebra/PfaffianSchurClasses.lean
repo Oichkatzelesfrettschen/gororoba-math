@@ -197,7 +197,9 @@ theorem sum_pfaffianSchurCoeff_smul_eq {n : ℕ} {κ ι : Type*} [Fintype κ] [L
 ordered `κ`, the Pfaffian of `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` on a list `l` of `n + 4` columns lies
 in the four-Pfaffian ideal of the Schur complement `D + Xᵀ * B⁻¹ * X`: the congruence
 `transpose_mul_fromBlocks_mul_eq` turns the matrix into the block-diagonal form at `E * P'` with
-`E = [[1, B⁻¹ * X], [0, 1]]`, and the Schur complement is alternating. -/
+`E = [[1, B⁻¹ * X], [0, 1]]`, and the Schur complement is alternating.
+For odd `n` an alternating `B` has determinant `0`, so the unit hypothesis holds only in the
+zero ring. -/
 theorem pfaffianAux_mul_fromBlocks_mul_mem {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
     (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)
@@ -212,7 +214,9 @@ theorem pfaffianAux_mul_fromBlocks_mul_mem {n : ℕ} {κ ι : Type*} [Fintype κ
 with `det B` a unit, alternating `D`, and the Schur complement `S = D + Xᵀ * B⁻¹ * X` with every
 entry in `m`, the class modulo `m` of the Pfaffian of `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` on `l` is
 the sum over the four-element subsets `q` of `κ` of `pfaffianSchurCoeff B (E * P') l hl q` times
-the class of the Pfaffian of `S` on `q`, with `E = [[1, B⁻¹ * X], [0, 1]]`. -/
+the class of the Pfaffian of `S` on `q`, with `E = [[1, B⁻¹ * X], [0, 1]]`.
+For odd `n` an alternating `B` has determinant `0`, so the unit hypothesis holds only in the
+zero ring. -/
 theorem pfaffianFourClass_mul_fromBlocks_mul {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
     (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R) (D : Matrix κ κ R)
     (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)
@@ -250,7 +254,9 @@ class modulo `m` of the Pfaffian of `P'ᵀ * T * P'` and of `P''ᵀ * T * P''` o
 are the coefficient-weighted generator sums of `pfaffianFourClass_mul_fromBlocks_mul` at `E * P'`
 and `E * P''`, with `E = [[1, B⁻¹ * X], [0, 1]]`; left multiplication by `E` keeps the two
 entrywise congruent modulo `m`, and `sum_pfaffianSchurCoeff_smul_eq` at `B' = B` equates the
-two sums. -/
+two sums.
+For odd `n` an alternating `B` has determinant `0`, so the unit hypothesis holds only in the
+zero ring. -/
 theorem pfaffianFourClass_mul_fromBlocks_mul_congr {n : ℕ} {κ ι : Type*} [Fintype κ]
     [LinearOrder κ] (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R)
     (D : Matrix κ κ R) (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)
