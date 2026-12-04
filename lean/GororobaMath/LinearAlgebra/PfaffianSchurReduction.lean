@@ -56,12 +56,12 @@ example after the theorem is the case `n = 6` of ten columns.
 * `Matrix.pfaffianAux_fromBlocks_zero_append`: the Pfaffian of `fromBlocks B 0 0 S` on
   `l₁.map Sum.inl ++ l₂.map Sum.inr` is `pfaffianAux B l₁ * pfaffianAux S l₂`, for any index
   types and without skewness.
-* `Matrix.fromBlocks_eq_transpose_mul_fromBlocks_mul`: for skew `B` with `IsUnit B.det`,
-  `fromBlocks B X (-Xᵀ) D = Eᵀ * fromBlocks B 0 0 (D + Xᵀ * B⁻¹ * X) * E` with
-  `E = fromBlocks 1 (B⁻¹ * X) 0 1`.
 * `Matrix.transpose_nonsing_inv_of_skew`, `Matrix.dotProduct_nonsing_inv_mulVec_self`: for
   alternating `B` with `det B` a unit, `B⁻¹` is skew and its Gram form vanishes on the diagonal
   over every commutative ring.
+* `Matrix.fromBlocks_eq_transpose_mul_fromBlocks_mul`: for skew `B` with `IsUnit B.det`,
+  `fromBlocks B X (-Xᵀ) D = Eᵀ * fromBlocks B 0 0 (D + Xᵀ * B⁻¹ * X) * E` with
+  `E = fromBlocks 1 (B⁻¹ * X) 0 1`.
 * `Matrix.schur_complement_skew`, `Matrix.schur_complement_diag`: the Schur complement
   `D + Xᵀ * B⁻¹ * X` of alternating blocks `B` and `D` is alternating.
 * `Matrix.transpose_mul_fromBlocks_mul_eq`: `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` is
@@ -108,30 +108,6 @@ theorem pfaffianAux_fromBlocks_zero_append {ι κ : Type*} (B : Matrix ι ι R) 
     obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
     rfl
 
-/-- Block factorization through the Schur complement: for skew `B` with `det B` a unit,
-`[[B, X], [-Xᵀ, D]] = Eᵀ * diag(B, D + Xᵀ * B⁻¹ * X) * E` for `E = [[1, B⁻¹ * X], [0, 1]]`.
-Skewness of `B` gives `(B⁻¹)ᵀ * B = -1`. -/
-theorem fromBlocks_eq_transpose_mul_fromBlocks_mul {n κ : Type*} [Fintype n] [DecidableEq n]
-    [Fintype κ] [DecidableEq κ] (B : Matrix n n R) (X : Matrix n κ R) (D : Matrix κ κ R)
-    (hBs : ∀ i j, B i j = -B j i) (hB : IsUnit B.det) :
-    fromBlocks B X (-Xᵀ) D =
-      (fromBlocks 1 (B⁻¹ * X) 0 1)ᵀ * fromBlocks B 0 0 (D + Xᵀ * B⁻¹ * X) *
-        fromBlocks 1 (B⁻¹ * X) 0 1 := by
-  have hBT : Bᵀ = -B := by
-    ext i j
-    rw [transpose_apply, neg_apply, hBs j i]
-  have hT : B⁻¹ᵀ * B = -1 := by
-    have h : (Bᵀ * B⁻¹)ᵀ = B⁻¹ᵀ * B := by rw [transpose_mul, transpose_transpose]
-    rw [← h, hBT, Matrix.neg_mul, mul_nonsing_inv _ hB, transpose_neg, transpose_one]
-  rw [fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply]
-  simp only [transpose_one, transpose_zero, transpose_mul, Matrix.one_mul, Matrix.zero_mul,
-    Matrix.mul_zero, Matrix.mul_one, add_zero, zero_add]
-  rw [mul_nonsing_inv_cancel_left _ _ hB, Matrix.mul_assoc, hT]
-  congr 1
-  · simp
-  · simp only [Matrix.mul_neg, Matrix.mul_one, Matrix.neg_mul, Matrix.mul_assoc]
-    abel
-
 /-- For skew `B` with `det B` a unit, the inverse is skew as a matrix: `B⁻¹ᵀ = -B⁻¹`.
 Skewness of `B` gives `B⁻¹ᵀ * B = (Bᵀ * B⁻¹)ᵀ = -1`. -/
 theorem transpose_nonsing_inv_of_skew {n : Type*} [Fintype n] [DecidableEq n] (B : Matrix n n R)
@@ -144,6 +120,26 @@ theorem transpose_nonsing_inv_of_skew {n : Type*} [Fintype n] [DecidableEq n] (B
     rw [← h, hBT, Matrix.neg_mul, mul_nonsing_inv _ hB, transpose_neg, transpose_one]
   calc B⁻¹ᵀ = B⁻¹ᵀ * B * B⁻¹ := by rw [Matrix.mul_assoc, mul_nonsing_inv _ hB, Matrix.mul_one]
     _ = -B⁻¹ := by rw [hT, Matrix.neg_mul, Matrix.one_mul]
+
+/-- Block factorization through the Schur complement: for skew `B` with `det B` a unit,
+`[[B, X], [-Xᵀ, D]] = Eᵀ * diag(B, D + Xᵀ * B⁻¹ * X) * E` for `E = [[1, B⁻¹ * X], [0, 1]]`.
+The skew inverse `B⁻¹ᵀ = -B⁻¹` of `transpose_nonsing_inv_of_skew` gives `B⁻¹ᵀ * B = -1`. -/
+theorem fromBlocks_eq_transpose_mul_fromBlocks_mul {n κ : Type*} [Fintype n] [DecidableEq n]
+    [Fintype κ] [DecidableEq κ] (B : Matrix n n R) (X : Matrix n κ R) (D : Matrix κ κ R)
+    (hBs : ∀ i j, B i j = -B j i) (hB : IsUnit B.det) :
+    fromBlocks B X (-Xᵀ) D =
+      (fromBlocks 1 (B⁻¹ * X) 0 1)ᵀ * fromBlocks B 0 0 (D + Xᵀ * B⁻¹ * X) *
+        fromBlocks 1 (B⁻¹ * X) 0 1 := by
+  have hT : B⁻¹ᵀ * B = -1 := by
+    rw [transpose_nonsing_inv_of_skew B hBs hB, Matrix.neg_mul, nonsing_inv_mul _ hB]
+  rw [fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply]
+  simp only [transpose_one, transpose_zero, transpose_mul, Matrix.one_mul, Matrix.zero_mul,
+    Matrix.mul_zero, Matrix.mul_one, add_zero, zero_add]
+  rw [mul_nonsing_inv_cancel_left _ _ hB, Matrix.mul_assoc, hT]
+  congr 1
+  · simp
+  · simp only [Matrix.mul_neg, Matrix.mul_one, Matrix.neg_mul, Matrix.mul_assoc]
+    abel
 
 /-- For alternating `B` with `det B` a unit, the Gram form of `B⁻¹` vanishes on the diagonal over
 every commutative ring: with `y = B⁻¹ *ᵥ x`, `x = B *ᵥ y` and `x ⬝ᵥ y = y ⬝ᵥ (B *ᵥ y) = 0` by
