@@ -850,6 +850,9 @@ quantum	Pfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	Pfaffian.v	using-fallback-loc
 quantum	QiCofactorCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	QiCofactorCertificate.v	disj-pattern-notation
+quantum	QiLocalization.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	QiLocalization.v	disj-pattern-notation
+quantum	QiLocalization.v	using-fallback-loc
 quantum	QuantumChannelFromOpen.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	QuantumChannelFromOpen.v	disj-pattern-notation
 quantum	SignBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
