@@ -79,6 +79,7 @@ MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
 Pfaffian.v
 QiCofactorCertificate.v
+QiLocalization.v
 QuantumChannelFromOpen.v
 SignBridge.v
 StiefelA5Certificate.v
