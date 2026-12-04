@@ -212,8 +212,8 @@ def data_definitions(
     JG = [unit["JG"][(idx,)] for idx in range(1, 5)]
     U0 = unit["U0"][()]
     quads = "; ".join(f"({a}, {b}, {c}, {d})" for a, b, c, d in cc.QUADRUPLES)
-    return f"""From Stdlib Require Import ZArith List NArith.
-Require Import HilbertCellCertificate QiCofactorCertificate.
+    return f"""From Stdlib Require Import ZArith List NArith Lia Ring_theory.
+Require Import HilbertCellCertificate QiCofactorCertificate QiLocalization.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -375,8 +375,14 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
 
     [iso_lift_column_{C}]: that target lies in the ideal of [iso_gens] in Z[i][s, v]. Since u0(0) is nonzero
     ([iso_u0_origin]), the substitution v = 1/u0 maps Z[i][s, v] into the local ring Q(i)[s]_(s) and sends
-    v u0 - 1 to 0, so H_{C} - sum_k Lm[k, {C}] PF_(sel k) lies in J0 + m I_W there; the substitution is argued
-    here and is not a Rocq theorem. [iso_lift_column_{C}_mutant_rejected]: the target with Lm[{k0}, {C}] negated
+    v u0 - 1 to 0, so H_{C} - sum_k Lm[k, {C}] PF_(sel k) lies in J0 + m I_W there.
+
+    [iso_lift_column_{C}_local]: the substitution as a theorem of QiLocalization.v. In every commutative ring
+    with a square root of -1 and values for s1..s9 and v such that v u0 = 1, the value of the target is a
+    linear combination of the values of [iso_local_gens], the four J_g and the 1134 products s_r PF'_a. The
+    local ring Q(i)[s]_(s) with v = 1 / u0 is such a ring; this file constructs no ring, and the factor
+    M den dW^2 dN^2 of the target is a unit there because the ring contains Q.
+    [iso_lift_column_{C}_mutant_rejected]: the target with Lm[{k0}, {C}] negated
     is refused. *)
 
 {data_definitions(cc, forms, unit, selected, dW, dN)}
@@ -420,7 +426,26 @@ Lemma iso_lift_column_{C}_mutant_rejected :
   qcheck (iso_target_{C} iso_lm_{C}_mutant) (qdense iso_n (length iso_gens) iso_cofs_{C}) iso_gens = false.
 Proof. vm_compute. reflexivity. Qed.
 
+Definition iso_local_gens : list gpoly :=
+  iso_JG ++ flat_map (fun r => map (fun q => gmul (gvar iso_n r) (iso_PF q)) iso_quadruples) (seq 0 9).
+
+Theorem iso_lift_column_{C}_local
+    (R : Type) (rO rI : R) (radd rmul rsub : R -> R -> R) (ropp : R -> R)
+    (Rth : ring_theory rO rI radd rmul rsub ropp (@eq R))
+    (iR : R) (iR_square : rmul iR iR = ropp rI) (rho : nat -> R) :
+  rmul (rho 9%nat) (geval R rO rI radd rmul ropp iR rho iso_U0) = rI ->
+  exists cs : list R,
+    length cs = length iso_local_gens /\\
+    geval R rO rI radd rmul ropp iR rho (iso_target_{C} iso_lm_{C}) =
+    dot R rO radd rmul cs (map (geval R rO rI radd rmul ropp iR rho) iso_local_gens).
+Proof.
+  intros U.
+  apply (localize R rO rI radd rmul rsub ropp Rth iR iR_square rho iso_n 9 iso_U0); [unfold iso_n; lia | exact U |].
+  exact iso_lift_column_{C}.
+Qed.
+
 Print Assumptions iso_lift_column_{C}.
+Print Assumptions iso_lift_column_{C}_local.
 """
     summary = f"{len(sp)} cofactors, {sum(len(ts) for _j, ts in sp)} cofactor terms, M = {M}"
     return text, summary
