@@ -191,7 +191,7 @@ theorem generic_pfAdj :
 
 /-- The identity for alternating `D` on `Fin 4`: the generic identity evaluated at the entries
 of the alternating matrix `T = [[B, X], [-Xᵀ, D]]`. -/
-private theorem fin4_of_alternating (B : Matrix (Fin 6) (Fin 6) R)
+private theorem fin4_pfAdj_of_alternating (B : Matrix (Fin 6) (Fin 6) R)
     (X : Matrix (Fin 6) (Fin 4) R) (D : Matrix (Fin 4) (Fin 4) R) (hBs : ∀ i j, B i j = -B j i)
     (hBd : ∀ i, B i i = 0) (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) :
     pfaffianAux (pfaffian B • D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] =
@@ -284,7 +284,7 @@ private theorem lt_pairwise_ten :
 
 /-- The identity on `Fin 4` for any `D`: both sides read `D` only above the diagonal, so
 `tailAlt D` in place of `D` changes neither. -/
-private theorem fin4 (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) (Fin 4) R)
+private theorem fin4_pfAdj (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) (Fin 4) R)
     (D : Matrix (Fin 4) (Fin 4) R) (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) :
     pfaffianAux (pfaffian B • D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] =
       pfaffian B * pfaffianAux (fromBlocks B X (-Xᵀ) D)
@@ -306,7 +306,7 @@ private theorem fin4 (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) (Fin 4) 
       simpa only [finSumFinEquiv_apply_right, Fin.lt_def, Fin.val_natAdd,
         Nat.add_lt_add_iff_left] using hab
   rw [hW, hT]
-  exact fin4_of_alternating B X (tailAlt D) hBs hBd (tailAlt_skew D) (tailAlt_diag D)
+  exact fin4_pfAdj_of_alternating B X (tailAlt D) hBs hBd (tailAlt_skew D) (tailAlt_diag D)
 
 end PfaffianAdjugate
 
@@ -323,7 +323,7 @@ theorem schur_pfaffian_six_pfAdj {κ : Type*} (B : Matrix (Fin 6) (Fin 6) R)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr a, Sum.inr b, Sum.inr c, Sum.inr d]) := by
   let f : Fin 4 → κ := ![a, b, c, d]
   let g : Fin 6 ⊕ Fin 4 → Fin 6 ⊕ κ := Sum.map id f
-  have h := PfaffianAdjugate.fin4 B (X.submatrix id f) (D.submatrix f f) hBs hBd
+  have h := PfaffianAdjugate.fin4_pfAdj B (X.submatrix id f) (D.submatrix f f) hBs hBd
   have hl : ([0, 1, 2, 3] : List (Fin 4)).map f = [a, b, c, d] := rfl
   have hm : ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3] :
       List (Fin 6 ⊕ Fin 4)).map g =
