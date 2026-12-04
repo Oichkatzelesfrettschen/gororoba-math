@@ -37,17 +37,21 @@
 
     [iso_lift_column_1]: that target lies in the ideal of [iso_gens] in Z[i][s, v]. Since u0(0) is nonzero
     ([iso_u0_origin]), the substitution v = 1/u0 maps Z[i][s, v] into the local ring Q(i)[s]_(s) and sends
-    v u0 - 1 to 0, so H_1 - sum_k Lm[k, 1] PF_(sel k) lies in J0 + m I_W there.
+    v u0 - 1 to 0, so H_1 - sum_k Lm[k, 1] PF_(sel k) lies in J0 + m I_W there. Rocq proves the membership in
+    Z[i][s, v] and, below, the evaluation identity; the ring Q(i)[s]_(s), the division by M den dW^2 dN^2 and
+    the membership in J0 + m I_W there are prose and are not Rocq statements.
 
     [iso_lift_column_1_local]: the substitution as a theorem of QiLocalization.v. In every commutative ring
     with a square root of -1 and values for s1..s9 and v such that v u0 = 1, the value of the target is a
     linear combination of the values of [iso_local_gens], the four J_g and the 1134 products s_r PF'_a. The
     local ring Q(i)[s]_(s) with v = 1 / u0 is such a ring; this file constructs no ring, and the factor
     M den dW^2 dN^2 of the target is a unit there because the ring contains Q.
+    [iso_lift_column_1_mod5]: the instance F_5 with i = 2, s = 0 and v = 1, where u0 = -64 = 1. It shows that
+    the hypothesis v u0 = 1 holds in a ring with 1 <> 0; it is no substitute for the local ring.
     [iso_lift_column_1_mutant_rejected]: the target with Lm[6, 1] negated
     is refused. *)
 
-From Stdlib Require Import ZArith List NArith Lia Ring_theory.
+From Stdlib Require Import ZArith List NArith Lia Ring_theory Zmod.
 Require Import HilbertCellCertificate QiCofactorCertificate QiLocalization.
 Import ListNotations.
 Open Scope Z_scope.
@@ -13661,5 +13665,23 @@ Proof.
   exact iso_lift_column_1.
 Qed.
 
+Definition iso_rho5 (k : nat) : Zmod 5 := if Nat.eqb k 9 then Zmod.one else Zmod.zero.
+
+Corollary iso_lift_column_1_mod5 :
+  (Zmod.one : Zmod 5) <> Zmod.zero /\
+  exists cs : list (Zmod 5),
+    length cs = length iso_local_gens /\
+    geval (Zmod 5) Zmod.zero Zmod.one Zmod.add Zmod.mul Zmod.opp (Zmod.of_Z 5 2) iso_rho5
+      (iso_target_1 iso_lm_1) =
+    dot (Zmod 5) Zmod.zero Zmod.add Zmod.mul cs
+      (map (geval (Zmod 5) Zmod.zero Zmod.one Zmod.add Zmod.mul Zmod.opp (Zmod.of_Z 5 2) iso_rho5) iso_local_gens).
+Proof.
+  split.
+  - intros H. apply (f_equal Zmod.to_Z) in H. vm_compute in H. discriminate H.
+  - apply (iso_lift_column_1_local (Zmod 5) Zmod.zero Zmod.one Zmod.add Zmod.mul Zmod.sub Zmod.opp
+             (Zmod.ring_theory 5) (Zmod.of_Z 5 2)); vm_compute; reflexivity.
+Qed.
+
 Print Assumptions iso_lift_column_1.
 Print Assumptions iso_lift_column_1_local.
+Print Assumptions iso_lift_column_1_mod5.

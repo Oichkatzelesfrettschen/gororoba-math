@@ -195,6 +195,16 @@ Qed.
 Lemma geval_gscale_z a f : geval (gscale_z a f) = zr a * geval f.
 Proof. unfold geval, gscale_z. cbn [fst snd]. rewrite !peval_pscale. ring. Qed.
 
+Lemma geval_gscale c f : geval (gscale c f) = (zr (fst c) + iR * zr (snd c)) * geval f.
+Proof.
+  unfold geval, gscale, padd. cbn [fst snd].
+  rewrite !peval_app, !peval_pneg, !peval_pscale.
+  transitivity (zr (fst c) * peval (fst f) + (iR * iR) * (zr (snd c) * peval (snd f)) +
+                iR * (zr (fst c) * peval (snd f) + zr (snd c) * peval (fst f))).
+  - rewrite iR_square. ring.
+  - ring.
+Qed.
+
 Lemma geval_gzero f : gzero f -> geval f = 0.
 Proof.
   intros H. unfold geval.
