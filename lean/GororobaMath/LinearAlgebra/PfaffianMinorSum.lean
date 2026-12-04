@@ -39,6 +39,8 @@ case of a square `P` and the list of all indices, where the only subset is the w
 ## Main results
 
 * `Matrix.dotProduct_mulVec_skew`: the Gram form of a skew matrix is skew.
+* `Matrix.dotProduct_mulVec_self_eq_zero`: the Gram form of an alternating matrix vanishes on the
+  diagonal over every commutative ring.
 * `Matrix.ofFn_update_eq_take_append`: the list of a family with one entry replaced, split at
   that entry.
 * `Matrix.pfaffianAlternatingMap`: the Pfaffian of the Gram form as an alternating map
@@ -71,6 +73,26 @@ theorem dotProduct_mulVec_skew {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
     ext i j
     rw [transpose_apply, neg_apply, hAs j i]
   rw [dotProduct_mulVec, ← mulVec_transpose, hT, neg_mulVec, neg_dotProduct, dotProduct_comm]
+
+/-- The Gram form of an alternating matrix vanishes on the diagonal over every commutative ring:
+`x ⬝ᵥ (A *ᵥ x) = 0`. The terms of the index pairs `(i, j)` and `(j, i)` cancel by skewness and
+the term of `(i, i)` vanishes by the zero diagonal, so no division by `2` enters. -/
+theorem dotProduct_mulVec_self_eq_zero {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
+    (hAs : ∀ i j, A i j = -A j i) (hAd : ∀ i, A i i = 0) (x : ι → R) :
+    x ⬝ᵥ (A *ᵥ x) = 0 := by
+  have e : x ⬝ᵥ (A *ᵥ x) =
+      ∑ p ∈ (Finset.univ : Finset ι) ×ˢ Finset.univ, x p.1 * (A p.1 p.2 * x p.2) := by
+    rw [Finset.sum_product]
+    simp only [dotProduct, mulVec, Finset.mul_sum]
+  rw [e]
+  refine Finset.sum_involution (fun p _ => p.swap) (fun p _ => ?_) (fun p _ h hp => h ?_)
+    (fun p _ => Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩)
+    (fun p _ => Prod.swap_swap p)
+  · rw [Prod.fst_swap, Prod.snd_swap, hAs p.2 p.1]
+    ring
+  · obtain ⟨a, b⟩ := p
+    obtain rfl : b = a := congrArg Prod.fst hp
+    rw [hAd, zero_mul, mul_zero]
 
 /-- The list of a family with the entry at `i` replaced by `x` is the part of the list before
 `i`, then `x`, then the part after `i`. -/

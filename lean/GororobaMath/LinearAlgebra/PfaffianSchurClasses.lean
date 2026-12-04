@@ -48,6 +48,10 @@ when `(B, P)` in the coefficients is replaced by an entrywise congruent `(B', P'
   `Pᵀ * fromBlocks B 0 0 S * P` lies in `pfaffianFourIdeal S`, for `B` of size `n`.
 * `Matrix.pfaffianFourClass_mul_blockDiag_mul`: the class of that `(n + 4)`-Pfaffian is
   `∑ q, pfaffianSchurCoeff B P l hl q • pfaffianFourClass m S (pfaffianFourGen S q)`.
+* `Matrix.pfaffianAux_mul_fromBlocks_mul_mem`, `Matrix.pfaffianFourClass_mul_fromBlocks_mul`: the
+  same membership and class identity for `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` with `det B` a unit, in
+  the classes of the four-Pfaffian ideal of the Schur complement `D + Xᵀ * B⁻¹ * X`, with
+  `(fromBlocks 1 (B⁻¹ * X) 0 1) * P'` in the coefficients.
 * `Matrix.smul_pfaffianFourClasses_eq_of_sub_mem`: scalars congruent modulo `m` act equally on
   the class module.
 * `Matrix.pfaffianSchurCoeff_sub_mem`: the coefficients built from entrywise congruent `(B, P)`
@@ -182,6 +186,48 @@ theorem sum_pfaffianSchurCoeff_smul_eq {n : ℕ} {κ ι : Type*} [Fintype κ] [L
   Finset.sum_congr rfl fun q _ => smul_pfaffianFourClasses_eq_of_sub_mem m S
     (pfaffianSchurCoeff_sub_mem m B B' P P' hB hP l hl q) _
 
+
+/-- For alternating `B` of size `n` with `det B` a unit and alternating `D` on a finite linearly
+ordered `κ`, the Pfaffian of `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` on a list `l` of `n + 4` columns lies
+in the four-Pfaffian ideal of the Schur complement `D + Xᵀ * B⁻¹ * X`: the congruence
+`transpose_mul_fromBlocks_mul_eq` turns the matrix into the block-diagonal form at `E * P'` with
+`E = [[1, B⁻¹ * X], [0, 1]]`, and the Schur complement is alternating. -/
+theorem pfaffianAux_mul_fromBlocks_mul_mem {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+    (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R) (D : Matrix κ κ R)
+    (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)
+    (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0)
+    (P' : Matrix (Fin n ⊕ κ) ι R) (l : List ι) (hl : l.length = n + 4) :
+    pfaffianAux (P'ᵀ * fromBlocks B X (-Xᵀ) D * P') l ∈ pfaffianFourIdeal (D + Xᵀ * B⁻¹ * X) := by
+  rw [transpose_mul_fromBlocks_mul_eq B X D hBs hB P']
+  exact pfaffianAux_mul_blockDiag_mul_mem B _ hBs hBd (schur_complement_skew B X D hBs hB hDs)
+    (schur_complement_diag B X D hBs hBd hB hDd) _ l hl
+
+/-- The class form of `pfaffianAux_mul_fromBlocks_mul_sub_mem`: for alternating `B` of size `n`
+with `det B` a unit, alternating `D`, and the Schur complement `S = D + Xᵀ * B⁻¹ * X` with every
+entry in `m`, the class modulo `m` of the Pfaffian of `P'ᵀ * [[B, X], [-Xᵀ, D]] * P'` on `l` is
+the sum over the four-element subsets `q` of `κ` of `pfaffianSchurCoeff B (E * P') l hl q` times
+the class of the Pfaffian of `S` on `q`, with `E = [[1, B⁻¹ * X], [0, 1]]`. -/
+theorem pfaffianFourClass_mul_fromBlocks_mul {n : ℕ} {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+    (m : Ideal R) (B : Matrix (Fin n) (Fin n) R) (X : Matrix (Fin n) κ R) (D : Matrix κ κ R)
+    (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) (hB : IsUnit B.det)
+    (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0)
+    (hSm : ∀ i j, (D + Xᵀ * B⁻¹ * X) i j ∈ m)
+    (P' : Matrix (Fin n ⊕ κ) ι R) (l : List ι) (hl : l.length = n + 4) :
+    pfaffianFourClass m (D + Xᵀ * B⁻¹ * X) ⟨pfaffianAux (P'ᵀ * fromBlocks B X (-Xᵀ) D * P') l,
+        pfaffianAux_mul_fromBlocks_mul_mem B X D hBs hBd hB hDs hDd P' l hl⟩ =
+      ∑ q : Set.powersetCard κ 4,
+        pfaffianSchurCoeff B ((fromBlocks 1 (B⁻¹ * X) 0 1 : Matrix (Fin n ⊕ κ) (Fin n ⊕ κ) R) * P')
+            l hl q •
+          pfaffianFourClass m (D + Xᵀ * B⁻¹ * X) (pfaffianFourGen (D + Xᵀ * B⁻¹ * X) q) := by
+  have hSs := schur_complement_skew B X D hBs hB hDs
+  have hSd := schur_complement_diag B X D hBs hBd hB hDd
+  calc pfaffianFourClass m (D + Xᵀ * B⁻¹ * X) ⟨_, _⟩
+      = pfaffianFourClass m (D + Xᵀ * B⁻¹ * X)
+          ⟨_, pfaffianAux_mul_blockDiag_mul_mem B _ hBs hBd hSs hSd
+            ((fromBlocks 1 (B⁻¹ * X) 0 1 : Matrix (Fin n ⊕ κ) (Fin n ⊕ κ) R) * P') l hl⟩ :=
+        congrArg _ (Subtype.ext (congrArg (pfaffianAux · l)
+          (transpose_mul_fromBlocks_mul_eq B X D hBs hB P')))
+    _ = _ := pfaffianFourClass_mul_blockDiag_mul m B _ hBs hBd hSs hSd hSm _ l hl
 
 /-- The case of a block `B` of size `6` and ten columns. -/
 example {κ ι : Type*} [Fintype κ] [LinearOrder κ]
