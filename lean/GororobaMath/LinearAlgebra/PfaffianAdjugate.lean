@@ -37,9 +37,10 @@ The third result is the Schur identity of `Matrix.schur_pfaffian_six_universal` 
 `c = Pf(B)` and `M = pfAdj B * X`, whose hypothesis `B * M = c • X` is the first result: at the
 generic matrix it reads `Pf(B) ^ 4 * Pf_10(T) = Pf(B) ^ 3 * Pf_4(W)`, `Pf(B) ^ 3` cancels, and
 evaluation carries the identity to every commutative ring. Both sides read `D` only above its
-diagonal, so the alternating matrix that agrees with `D` there leaves them unchanged, and `D`
-is arbitrary. The identity is specific to `pfAdj`: with an arbitrary `A` such that
-`B * A = Pf(B) • 1` in its place it fails at `B = 0`, which the example at the end records.
+diagonal (`Matrix.pfaffianAux_congr_pairwise`), so `SchurUniversal.upperAlt D` in place of
+`D` leaves them unchanged, and `D` is arbitrary. The identity is specific to `pfAdj`: with an
+arbitrary `A` such that `B * A = Pf(B) • 1` in its place it fails at `B = 0`, which the example
+at the end records.
 -/
 
 @[expose] public section
@@ -230,83 +231,31 @@ private theorem fin4_pfAdj_of_alternating (B : Matrix (Fin 6) (Fin 6) R)
   rw [map_mul, map_pfaffianAux_matrix, map_pfaffianAux_matrix, hW, hPf, hG] at h
   exact h
 
-/-- The Pfaffian on a list reads the matrix only at pairs of its entries in list order. -/
-private theorem congr_pairwise {ι : Type*} (A A' : ι → ι → R) (l : List ι)
-    (h : l.Pairwise fun a b => A a b = A' a b) : pfaffianAux A l = pfaffianAux A' l := by
-  suffices H : ∀ (n : ℕ) (l : List ι), l.length = n →
-      (l.Pairwise fun a b => A a b = A' a b) → pfaffianAux A l = pfaffianAux A' l from
-    H _ l rfl h
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-  intro l hn h
-  cases l with
-  | nil => simp only [pfaffianAux_nil]
-  | cons i rest =>
-    rw [List.pairwise_cons] at h
-    rw [pfaffianAux_cons, pfaffianAux_cons]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    have hlt : (rest.eraseIdx k).length < n := by
-      have := List.length_eraseIdx_of_lt k.isLt
-      simp only [List.length_cons] at hn
-      omega
-    rw [h.1 rest[k] (by simp only [Fin.getElem_fin, List.getElem_mem]),
-      ih _ hlt (rest.eraseIdx k) rfl (h.2.sublist (List.eraseIdx_sublist rest k))]
-
-/-- The alternating matrix that agrees with `D` above the diagonal. -/
-private def tailAlt (D : Matrix (Fin 4) (Fin 4) R) : Matrix (Fin 4) (Fin 4) R :=
-  Matrix.of fun i j => if i < j then D i j else if j < i then -D j i else 0
-
-private theorem tailAlt_of_lt (D : Matrix (Fin 4) (Fin 4) R) {i j : Fin 4} (h : i < j) :
-    tailAlt D i j = D i j := by
-  simp only [tailAlt, of_apply, h, ↓reduceIte]
-
-private theorem tailAlt_skew (D : Matrix (Fin 4) (Fin 4) R) (i j : Fin 4) :
-    tailAlt D i j = -tailAlt D j i := by
-  simp only [tailAlt, of_apply]
-  by_cases h1 : i < j
-  · simp only [h1, ↓reduceIte, lt_asymm h1, neg_neg]
-  · by_cases h2 : j < i
-    · simp only [h1, h2, ↓reduceIte]
-    · simp only [h1, h2, ↓reduceIte, neg_zero]
-
-private theorem tailAlt_diag (D : Matrix (Fin 4) (Fin 4) R) (i : Fin 4) : tailAlt D i i = 0 := by
-  simp only [tailAlt, of_apply, lt_self_iff_false, ↓reduceIte]
-
-private theorem lt_pairwise_four : ([0, 1, 2, 3] : List (Fin 4)).Pairwise (· < ·) := by
-  decide
-
-private theorem lt_pairwise_ten :
-    ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3] :
-      List (Fin 6 ⊕ Fin 4)).Pairwise (fun a b => finSumFinEquiv a < finSumFinEquiv b) := by
-  rw [show List.finRange 6 = [0, 1, 2, 3, 4, 5] from rfl]
-  decide
-
-/-- The identity on `Fin 4` for any `D`: both sides read `D` only above the diagonal, so
-`tailAlt D` in place of `D` changes neither. -/
+/-- The identity on `Fin 4` for any `D`: both sides read `D` only above the diagonal
+(`Matrix.pfaffianAux_congr_pairwise`), so `upperAlt D` in place of `D` changes neither. -/
 private theorem fin4_pfAdj (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) (Fin 4) R)
     (D : Matrix (Fin 4) (Fin 4) R) (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0) :
     pfaffianAux (pfaffian B • D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] =
       pfaffian B * pfaffianAux (fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) := by
   have hW : pfaffianAux (pfaffian B • D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] =
-      pfaffianAux (pfaffian B • tailAlt D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] :=
-    congr_pairwise _ _ _ (lt_pairwise_four.imp fun hab => by
-      simp only [add_apply, smul_apply, tailAlt_of_lt D hab])
+      pfaffianAux (pfaffian B • upperAlt D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] :=
+    pfaffianAux_congr_pairwise _ _ _ (pairwise_lt_four.imp fun hab => by
+      simp only [add_apply, smul_apply, upperAlt_of_lt D hab])
   have hT : pfaffianAux (fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) =
-      pfaffianAux (fromBlocks B X (-Xᵀ) (tailAlt D))
+      pfaffianAux (fromBlocks B X (-Xᵀ) (upperAlt D))
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) := by
-    refine congr_pairwise _ _ _ (lt_pairwise_ten.imp fun {a b} hab => ?_)
+    refine pfaffianAux_congr_pairwise _ _ _ (pairwise_lt_ten.imp fun {a b} hab => ?_)
     rcases a with i | i <;> rcases b with j | j
     · simp only [fromBlocks_apply₁₁]
     · simp only [fromBlocks_apply₁₂]
     · simp only [fromBlocks_apply₂₁]
-    · rw [fromBlocks_apply₂₂, fromBlocks_apply₂₂, tailAlt_of_lt D]
+    · rw [fromBlocks_apply₂₂, fromBlocks_apply₂₂, upperAlt_of_lt D]
       simpa only [finSumFinEquiv_apply_right, Fin.lt_def, Fin.val_natAdd,
         Nat.add_lt_add_iff_left] using hab
   rw [hW, hT]
-  exact fin4_pfAdj_of_alternating B X (tailAlt D) hBs hBd (tailAlt_skew D) (tailAlt_diag D)
+  exact fin4_pfAdj_of_alternating B X (upperAlt D) hBs hBd (upperAlt_skew D) (upperAlt_diag D)
 
 end PfaffianAdjugate
 
