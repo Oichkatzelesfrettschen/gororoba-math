@@ -824,6 +824,8 @@ quantum	HilbertCellA5_111.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	HilbertCellA5_111.v	disj-pattern-notation
 quantum	HilbertCellCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	HilbertCellCertificate.v	disj-pattern-notation
+quantum	IsoLiftColumn1.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	IsoLiftColumn1.v	disj-pattern-notation
 quantum	K2CofactorCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	K2CofactorCertificate.v	disj-pattern-notation
 quantum	K2CofactorFactored.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -846,6 +848,8 @@ quantum	MatrixSplittingCertificate.v	using-fallback-loc
 quantum	Pfaffian.v	bad-template-constraint
 quantum	Pfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	Pfaffian.v	using-fallback-loc
+quantum	QiCofactorCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	QiCofactorCertificate.v	disj-pattern-notation
 quantum	QuantumChannelFromOpen.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	QuantumChannelFromOpen.v	disj-pattern-notation
 quantum	SignBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
