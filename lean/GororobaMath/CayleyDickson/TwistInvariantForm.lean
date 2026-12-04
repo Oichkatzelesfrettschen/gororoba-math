@@ -32,20 +32,21 @@ pairs.
 2. At `(1, e j)` it gives `B (e i) (e j) = B 1 1` for `i = j` and `0` otherwise, the term
    `B 1 (Q (u e j))` vanishing because `Q (u e j)` is pure. So `B = B 1 1 • dot`, `B ≠ 0` gives
    `B 1 1 ≠ 0`, and the trace form is invariant.
-3. At `(u, e l)` with `l ≠ i` the trace form gives `dot u (Q (u e l)) = 0`, so `Q (e m)` has no
-   `e i` coordinate for `m ≠ i`: `Q` is diagonal on the pure units, `Q (e m) = q m • e m`.
+3. At `(u, e l)` for a pure unit `e l ≠ u` the trace form gives `dot u (Q (u e l)) = 0`, so
+   `Q (e m)` has no `e i` coordinate for `m ≠ i`: `Q` is diagonal on the pure units,
+   `Q (e m) = q m • e m`.
 4. At `(e j, e (i ^^^ j))` the skewness of left multiplication by `u` for the trace form
    (`Tower.dot_mul_left_of_star_eq_neg`) gives `q (i ^^^ j) = q j`; distinct pure indices `j` and
    `l` are joined by `i = j ^^^ l`, so `q` is constant.
 
-Levels `0` and `1` need no separate case: there the pure vectors span at most a line, which `Q`
-maps into itself, and the proof meets no pair of distinct pure units.
+The statement holds at levels `0` and `1` too, with no hypothesis on the level: there the pure
+vectors span at most a line, which `Q` maps into itself.
 
-Two identities of left multiplication close the file. `(mulLeft (x y) - mulLeft x ∘ mulLeft y) z`
-is the associator `associator x y z` at every level; `Tower.assocMap_apply` of
-`GororobaMath.CayleyDickson.SingularKernel` states it at level 3. For `star u = -u`, left
-multiplication by `u` and its square have the same kernel over an ordered commutative ring without
-zero divisors, the reals included, since `dot (u z) (u z) = -dot z (u (u z))`.
+At every level `(mulLeft (x y) - mulLeft x ∘ mulLeft y) z` is the associator `associator x y z`;
+`Tower.assocMap_apply` of `GororobaMath.CayleyDickson.SingularKernel` states it at level 3. For
+`star u = -u`, left multiplication by `u` and its square have the same kernel over an ordered
+commutative ring without zero divisors, the reals included, since
+`dot (u z) (u z) = -dot z (u (u z))`.
 
 ## Main results
 
