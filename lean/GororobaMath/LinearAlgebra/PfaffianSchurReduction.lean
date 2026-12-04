@@ -2,8 +2,10 @@
 module
 
 public import GororobaMath.LinearAlgebra.PfaffianBlock
+public import GororobaMath.LinearAlgebra.PfaffianMinorSum
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.Order.Sum.Order
 
 /-!
 # Schur reduction of a Pfaffian modulo the ideal of four-Pfaffians
@@ -33,6 +35,21 @@ entries of `S` times Pfaffians on lists two shorter. When every entry of `S` lie
 `m * pfaffianFourIdeal S`: each term is an entry of `S` times a Pfaffian on a list of length at
 least `4`.
 
+For alternating `B` of size `6` and alternating `S` on a finite linearly ordered `κ` with every
+entry in an ideal `m`, the Pfaffian of `Pᵀ * fromBlocks B 0 0 S * P` on a list `l` of ten
+columns is congruent modulo `m * pfaffianFourIdeal S` to `Pf B` times the sum over the
+four-element subsets `q` of `κ` of the minor of `P` on the six left rows followed by the rows
+of `q` in increasing order, and the columns `l` in list order, times the Pfaffian of `S` on
+`q`. Minor summation `pfaffianAux_mul_mul_ofFn` on the lexicographic order of `Fin 6 ⊕ₗ κ`
+expands the Pfaffian over the ten-element subsets `L` of the index set. In that order every
+left index precedes every right index, so the increasing list of `L` is its left part followed
+by its right part, and the Pfaffian of the block-diagonal matrix on `L` is `Pf B` on the left
+part times `Pf S` on the right part. A subset with all six left indices gives the main term.
+Every other subset has at most five left indices and at least five right indices: five right
+indices give an odd Pfaffian of `S`, which is `0`, and six or more give a Pfaffian of `S` in
+`m * pfaffianFourIdeal S`. The lexicographic order enters only the proof; the statement uses the
+sum type `Fin 6 ⊕ κ` and the explicit row map `Fin.append Sum.inl (Sum.inr ∘ _)`.
+
 ## Main results
 
 * `Matrix.pfaffianAux_fromBlocks_zero_append`: the Pfaffian of `fromBlocks B 0 0 S` on
@@ -46,6 +63,13 @@ least `4`.
   `4` lies in `pfaffianFourIdeal S`.
 * `Matrix.pfaffianAux_mem_mul_pfaffianFourIdeal`: with every entry of `S` in `m`, a Pfaffian
   of `S` on a list of length at least `6` lies in `m * pfaffianFourIdeal S`.
+* `Matrix.sort_sumLex_eq_append`: the increasing list of a finite set in `α ⊕ₗ β` is the
+  increasing list of its left part followed by that of its right part.
+* `Matrix.pfaffianAux_fromBlocks_sort_lex`: the Pfaffian of `fromBlocks B 0 0 S` on a finite set
+  in `α ⊕ₗ β` in increasing order is the Pfaffian of `B` on its left part times that of `S` on
+  its right part.
+* `Matrix.pfaffianAux_mul_blockDiag_mul_sub_mem`: the Schur reduction of the Pfaffian of
+  `Pᵀ * fromBlocks B 0 0 S * P` on ten columns modulo `m * pfaffianFourIdeal S`.
 -/
 
 @[expose] public section
@@ -143,5 +167,196 @@ theorem pfaffianAux_mem_mul_pfaffianFourIdeal {κ : Type*} (m : Ideal R) (S : Ma
   have := List.length_eraseIdx_of_lt k.isLt
   simp only [List.length_cons] at hl
   omega
+
+open Finset
+
+/-- In the lexicographic order of `α ⊕ₗ β`, where every left index precedes every right index,
+the increasing list of a finite set `s` is the increasing list of its left part, mapped by
+`Sum.inl`, followed by the increasing list of its right part, mapped by `Sum.inr`: the
+concatenation is strictly increasing and has the elements of `s`. -/
+theorem sort_sumLex_eq_append {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β]
+    [LinearOrder β] (s : Finset (α ⊕ₗ β)) :
+    s.sort (· ≤ ·) =
+      ((univ.filter fun a : α => toLex (Sum.inl a) ∈ s).sort (· ≤ ·)).map
+          (fun a => toLex (Sum.inl a)) ++
+        ((univ.filter fun b : β => toLex (Sum.inr b) ∈ s).sort (· ≤ ·)).map
+          (fun b => toLex (Sum.inr b)) := by
+  set L := ((univ.filter fun a : α => toLex (Sum.inl a) ∈ s).sort (· ≤ ·)).map
+          (fun a => toLex (Sum.inl a)) ++
+        ((univ.filter fun b : β => toLex (Sum.inr b) ∈ s).sort (· ≤ ·)).map
+          (fun b => toLex (Sum.inr b)) with hL
+  have hlt : L.Pairwise (· < ·) := by
+    rw [hL, List.pairwise_append, List.pairwise_map, List.pairwise_map]
+    refine ⟨(sortedLT_sort _).pairwise.imp fun h => Sum.Lex.inl_lt_inl_iff.mpr h,
+      (sortedLT_sort _).pairwise.imp fun h => Sum.Lex.inr_lt_inr_iff.mpr h, ?_⟩
+    intro x hx y hy
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
+    exact Sum.Lex.inl_lt_inr a b
+  have hset : L.toFinset = s := by
+    ext x
+    obtain ⟨x, rfl⟩ := toLex.surjective x
+    rcases x with a | b <;> simp [L]
+  conv_lhs => rw [← hset]
+  exact (List.toFinset_sort (· ≤ ·) hlt.nodup).mpr (hlt.imp le_of_lt)
+
+/-- On a finite set `s` of indices of `α ⊕ₗ β` in increasing order, the Pfaffian of the
+block-diagonal matrix `fromBlocks B 0 0 S` is the Pfaffian of `B` on the left part of `s` times the
+Pfaffian of `S` on the right part, each in increasing order. -/
+theorem pfaffianAux_fromBlocks_sort_lex {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β]
+    [LinearOrder β] (B : Matrix α α R) (S : Matrix β β R) (s : Finset (α ⊕ₗ β)) :
+    pfaffianAux (fun a b : α ⊕ₗ β => fromBlocks B 0 0 S (ofLex a) (ofLex b)) (s.sort (· ≤ ·)) =
+      pfaffianAux B ((univ.filter fun a : α => toLex (Sum.inl a) ∈ s).sort (· ≤ ·)) *
+        pfaffianAux S ((univ.filter fun b : β => toLex (Sum.inr b) ∈ s).sort (· ≤ ·)) := by
+  rw [sort_sumLex_eq_append s]
+  have e : ∀ (l₁ : List α) (l₂ : List β),
+      l₁.map (fun a => toLex (Sum.inl a)) ++ l₂.map (fun b => toLex (Sum.inr b)) =
+        (l₁.map Sum.inl ++ l₂.map Sum.inr).map (toLex : α ⊕ β ≃ α ⊕ₗ β) := by
+    intro l₁ l₂
+    simp only [List.map_append, List.map_map]
+    rfl
+  rw [e, ← pfaffianAux_reindex _ (toLex : α ⊕ β ≃ α ⊕ₗ β) _ _ rfl]
+  exact pfaffianAux_fromBlocks_zero_append B S _ _
+
+
+/-- Schur reduction of a `10`-Pfaffian modulo `m * pfaffianFourIdeal S`: for alternating `B` of
+size `6`, alternating `S` on a finite linearly ordered `κ` with every entry in `m`, any
+`P : Matrix (Fin 6 ⊕ κ) ι R` and a list `l` of ten columns, the Pfaffian of
+`Pᵀ * fromBlocks B 0 0 S * P` on `l` minus `Pf B` times the sum over the four-element subsets
+`q` of `κ` of the minor of `P` on the rows `Sum.inl 0, ..., Sum.inl 5`, then `Sum.inr` of the
+elements of `q` in increasing order, and the columns `l` in list order, times the Pfaffian of
+`S` on `q` in increasing order, lies in `m * pfaffianFourIdeal S`. -/
+theorem pfaffianAux_mul_blockDiag_mul_sub_mem {κ ι : Type*} [Fintype κ] [LinearOrder κ]
+    (m : Ideal R) (B : Matrix (Fin 6) (Fin 6) R) (S : Matrix κ κ R)
+    (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
+    (hSs : ∀ i j, S i j = -S j i) (hSd : ∀ i, S i i = 0) (hSm : ∀ i j, S i j ∈ m)
+    (P : Matrix (Fin 6 ⊕ κ) ι R) (l : List ι) (hl : l.length = 10) :
+    pfaffianAux (Pᵀ * fromBlocks B 0 0 S * P) l -
+        pfaffian B * ∑ q : Set.powersetCard κ 4,
+          (Matrix.of fun r c : Fin 10 =>
+              P (Fin.append Sum.inl
+                  (Sum.inr ∘ (q : Finset κ).orderEmbOfFin (Set.powersetCard.card_eq q)) r)
+                (l.get (Fin.cast hl.symm c))).det *
+            pfaffianAux S ((q : Finset κ).sort (· ≤ ·)) ∈
+      m * pfaffianFourIdeal S := by
+  have hGs : ∀ a b, fromBlocks B 0 0 S a b = -fromBlocks B 0 0 S b a := by
+    rintro (a | a) (b | b)
+    · exact hBs a b
+    · simp
+    · simp
+    · exact hSs a b
+  have hGd : ∀ a, fromBlocks B 0 0 S a a = 0 := by
+    rintro (a | a)
+    · exact hBd a
+    · exact hSd a
+  let v : Fin 10 → ι := fun c => l.get (Fin.cast hl.symm c)
+  have hv : List.ofFn v = l := (List.ofFn_congr hl l.get).symm.trans (List.ofFn_get l)
+  let T : Set.powersetCard (Fin 6 ⊕ₗ κ) 10 → R := fun s =>
+    (Matrix.of fun r c : Fin 10 =>
+        P (ofLex ((s : Finset (Fin 6 ⊕ₗ κ)).orderEmbOfFin (Set.powersetCard.card_eq s) r))
+          (v c)).det *
+      pfaffianAux (fun a b : Fin 6 ⊕ₗ κ => fromBlocks B 0 0 S (ofLex a) (ofLex b))
+        ((s : Finset (Fin 6 ⊕ₗ κ)).sort (· ≤ ·))
+  have hMS : pfaffianAux (Pᵀ * fromBlocks B 0 0 S * P) l = ∑ s, T s := by
+    rw [← hv]
+    exact pfaffianAux_mul_mul_ofFn (ι := Fin 6 ⊕ₗ κ)
+      (fun a b : Fin 6 ⊕ₗ κ => fromBlocks B 0 0 S (ofLex a) (ofLex b))
+      (fun a b => hGs (ofLex a) (ofLex b)) (fun a => hGd (ofLex a)) (fun a c => P (ofLex a) c) v
+  -- the subsets containing every left index
+  let j : Set.powersetCard κ 4 → Set.powersetCard (Fin 6 ⊕ₗ κ) 10 := fun q =>
+    ⟨((univ : Finset (Fin 6)).disjSum (q : Finset κ)).map
+        (toLex : Fin 6 ⊕ κ ≃ Fin 6 ⊕ₗ κ).toEmbedding,
+      Set.powersetCard.mem_iff.mpr (by
+        rw [card_map, card_disjSum, card_univ, Fintype.card_fin, Set.powersetCard.card_eq q])⟩
+  have hj1 : ∀ q, (univ.filter fun i : Fin 6 =>
+      toLex (Sum.inl i) ∈ ((j q : Set.powersetCard (Fin 6 ⊕ₗ κ) 10) : Finset (Fin 6 ⊕ₗ κ))) =
+        univ := by
+    intro q
+    ext i
+    simp [j]
+  have hj2 : ∀ q : Set.powersetCard κ 4, (univ.filter fun k : κ =>
+      toLex (Sum.inr k) ∈ ((j q : Set.powersetCard (Fin 6 ⊕ₗ κ) 10) : Finset (Fin 6 ⊕ₗ κ))) =
+        (q : Finset κ) := by
+    intro q
+    ext k
+    simp [j]
+  have hj_inj : Function.Injective j := by
+    intro q q' h
+    apply Subtype.ext
+    rw [← hj2 q, ← hj2 q', h]
+  -- the rows of the minor of a subset containing every left index
+  have hrow : ∀ q : Set.powersetCard κ 4,
+      (fun r : Fin 10 => ofLex (((j q : Set.powersetCard (Fin 6 ⊕ₗ κ) 10) :
+          Finset (Fin 6 ⊕ₗ κ)).orderEmbOfFin (Set.powersetCard.card_eq (j q)) r)) =
+        Fin.append Sum.inl
+          (Sum.inr ∘ (q : Finset κ).orderEmbOfFin (Set.powersetCard.card_eq q)) := by
+    intro q
+    apply List.ofFn_injective
+    have hL : List.ofFn (fun r : Fin 10 => ofLex (((j q : Set.powersetCard (Fin 6 ⊕ₗ κ) 10) :
+          Finset (Fin 6 ⊕ₗ κ)).orderEmbOfFin (Set.powersetCard.card_eq (j q)) r)) =
+        (((j q : Set.powersetCard (Fin 6 ⊕ₗ κ) 10) : Finset (Fin 6 ⊕ₗ κ)).sort (· ≤ ·)).map
+          (ofLex : Fin 6 ⊕ₗ κ ≃ Fin 6 ⊕ κ) := by
+      rw [← Finset.listMap_orderEmbOfFin_finRange _ (Set.powersetCard.card_eq (j q)), List.map_map,
+        List.ofFn_eq_map]
+      rfl
+    have hR : List.ofFn (Fin.append Sum.inl
+          (Sum.inr ∘ (q : Finset κ).orderEmbOfFin (Set.powersetCard.card_eq q))) =
+        (List.finRange 6).map (Sum.inl : Fin 6 → Fin 6 ⊕ κ) ++
+          ((q : Finset κ).sort (· ≤ ·)).map Sum.inr := by
+      rw [List.ofFn_fin_append (Sum.inl : Fin 6 → Fin 6 ⊕ κ), List.ofFn_eq_map, List.ofFn_eq_map,
+        ← List.map_map, Finset.listMap_orderEmbOfFin_finRange]
+    rw [hL, hR, sort_sumLex_eq_append, hj1, hj2, Fin.sort_univ]
+    simp only [List.map_append, List.map_map]
+    rfl
+  have key2 : ∀ q : Set.powersetCard κ 4, T (j q) = pfaffian B *
+      ((Matrix.of fun r c : Fin 10 =>
+          P (Fin.append Sum.inl
+              (Sum.inr ∘ (q : Finset κ).orderEmbOfFin (Set.powersetCard.card_eq q)) r)
+            (l.get (Fin.cast hl.symm c))).det *
+        pfaffianAux S ((q : Finset κ).sort (· ≤ ·))) := by
+    intro q
+    simp only [T]
+    rw [pfaffianAux_fromBlocks_sort_lex, hj1, hj2, Fin.sort_univ, ← hrow q]
+    rw [pfaffian]
+    ring
+  have key1 : ∀ s, s ∉ univ.image j → T s ∈ m * pfaffianFourIdeal S := by
+    intro s hs
+    simp only [T]
+    rw [pfaffianAux_fromBlocks_sort_lex]
+    have hcard := congrArg List.length (sort_sumLex_eq_append (s : Finset (Fin 6 ⊕ₗ κ)))
+    simp only [length_sort, List.length_append, List.length_map,
+      Set.powersetCard.card_eq s] at hcard
+    set s₂ : Finset κ := univ.filter fun k : κ => toLex (Sum.inr k) ∈ (s : Finset (Fin 6 ⊕ₗ κ))
+    have hs₁ : (univ.filter fun i : Fin 6 => toLex (Sum.inl i) ∈ (s : Finset (Fin 6 ⊕ₗ κ))) ≠
+        univ := by
+      intro h1
+      apply hs
+      rw [h1, card_univ, Fintype.card_fin] at hcard
+      refine mem_image.mpr ⟨⟨s₂, Set.powersetCard.mem_iff.mpr (by omega)⟩, mem_univ _, ?_⟩
+      apply Subtype.ext
+      ext x
+      obtain ⟨x, rfl⟩ := toLex.surjective x
+      have h1' := fun i => (Finset.ext_iff.mp h1 i).mpr (mem_univ i)
+      rcases x with i | k
+      · simp only [mem_filter, mem_univ, true_and] at h1'
+        simp [j, h1']
+      · simp [j, s₂]
+    have h6 := (Finset.card_lt_iff_ne_univ _).mpr hs₁
+    rw [Fintype.card_fin] at h6
+    rcases (by omega : s₂.card = 5 ∨ 6 ≤ s₂.card) with h5 | h6'
+    · rw [pfaffianAux_eq_zero_of_odd S _ (by rw [length_sort, h5]), mul_zero, mul_zero]
+      exact zero_mem _
+    · exact Ideal.mul_mem_left _ _ (Ideal.mul_mem_left _ _
+        (pfaffianAux_mem_mul_pfaffianFourIdeal m S hSm _ (by rw [length_sort]; exact h6')))
+  have hmain : ∑ s ∈ univ.image j, T s = pfaffian B * ∑ q : Set.powersetCard κ 4,
+      (Matrix.of fun r c : Fin 10 =>
+          P (Fin.append Sum.inl
+              (Sum.inr ∘ (q : Finset κ).orderEmbOfFin (Set.powersetCard.card_eq q)) r)
+            (l.get (Fin.cast hl.symm c))).det *
+        pfaffianAux S ((q : Finset κ).sort (· ≤ ·)) := by
+    rw [Finset.sum_image fun q _ q' _ h => hj_inj h, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun q _ => key2 q
+  rw [hMS, ← Finset.sum_sdiff (Finset.subset_univ (univ.image j)), hmain, add_sub_cancel_right]
+  exact sum_mem fun s hs => key1 s (Finset.mem_sdiff.mp hs).2
 
 end Matrix
