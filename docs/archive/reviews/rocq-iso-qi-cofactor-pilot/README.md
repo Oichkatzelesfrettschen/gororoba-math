@@ -29,7 +29,8 @@ membership, with the localization left as prose.
 | The mutant refutes the rendered cofactors for the negated target, not membership of that target | Hydrogen, Neon, opencode | boundary: stated as a checker control; non-membership is not claimed |
 | The frames C, F, FH are bound through the pinned script bytes and the exact identity, not by their own digests | opencode | boundary: the frames are assignments inside the pinned map-im-qi.sing |
 | `vm_compute` puts the bytecode machine on the compile path | codex, grok, Hydrogen | boundary: the nightly `rocq check` without the bytecode compiler re-reduces in the kernel |
-| The localization bridge, the ledger row of the certificate (still owed) and the AGENTS.md list of generated sources | all | boundary: outside this change; the guide is an instruction file and waits for the owner |
+| The localization bridge | all | boundary: outside this change; it moves to the scaling change |
+| The AGENTS.md list of generated sources read ten | Neon, codex | fixed in bc868b178, on the owner's authorization: eleven, naming `IsoLiftColumn1.v` and its generator |
 | Columns 2 to 17: a shared data module with one file per column (codex, Hydrogen, Neon, opencode) or one file with seventeen lemmas (grok); the 3,170 shared lines are repeated per file today | all | recorded for the scaling change; four of five favor the shared module with per-column files |
 | Conjectures: checking only the generators a span identity uses removes its fixed cost; chunk-packed term literals cut the 53 percent elaboration share; the localization bridge is symbolic and costs no reduction; the germ equality holds over Z[1/2][i] | Neon, Hydrogen, codex | recorded, not run |
 
