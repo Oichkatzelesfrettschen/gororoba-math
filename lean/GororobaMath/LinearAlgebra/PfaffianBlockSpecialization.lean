@@ -20,14 +20,23 @@ at three standard `2 × 2` blocks, so that cancellation holds there. Evaluation 
 any alternating `T` carries the polynomial identity to every commutative ring, a singular `B`
 and a ring in which `2` is a zero divisor included.
 
+Both sides read `D` only above its diagonal: `pfaffianAux` on a list reads the matrix only at
+pairs of entries in list order (`Matrix.pfaffianAux_congr_pairwise`), on `[0, 1, 2, 3]` and on
+the complement indices of the leading list alike. The alternating matrix that agrees with `D`
+above the diagonal therefore leaves both sides unchanged, and the identity holds for every `D`,
+skew or not, with any diagonal.
+
 ## Main results
 
-* `Matrix.schur_pfaffian_six_universal_fin4`: for alternating `B` of size `6` and `D` of size
-  `4` over any commutative ring, `Pf_4(W) = Pf(B) ^ 3 * Pf_10(T)`.
+* `Matrix.pfaffianAux_congr_pairwise`: the Pfaffian on a list depends only on the entries at
+  pairs of its entries in list order.
+* `Matrix.schur_pfaffian_six_universal_fin4`: for alternating `B` of size `6` and any `D` of
+  size `4` over any commutative ring, `Pf_4(W) = Pf(B) ^ 3 * Pf_10(T)`.
 * `Matrix.schur_pfaffian_six_universal`: the same identity on four complement indices
   `a, b, c, d` of any type, read in that order and possibly repeated.
-* The examples at the end instance the identity with a singular `B` over `ℤ`, over `ZMod 2`, and
-  over `ZMod 4` with `Pf B = 2`, and reject the identity with the Schur correction subtracted.
+* The examples at the end instance the identity with a singular `B` over `ℤ`, over `ZMod 2`,
+  over `ZMod 4` with `Pf B = 2`, and over `ℤ` with a `D` that is neither skew nor zero on its
+  diagonal, and reject the identity with the Schur correction subtracted.
 -/
 
 @[expose] public section
@@ -113,10 +122,69 @@ open SchurUniversal
 
 variable {R : Type*} [CommRing R]
 
-/-- For alternating `B` of size `6` and `D` of size `4` over any commutative ring, the
-Pfaffian of `det B • D + Xᵀ * adjugate B * X` is `Pf B ^ 3` times the Pfaffian of
-`T = [[B, X], [-Xᵀ, D]]`: the generic identity evaluated at the entries of `T`. -/
-theorem schur_pfaffian_six_universal_fin4 (B : Matrix (Fin 6) (Fin 6) R)
+/-- The Pfaffian on a list reads the matrix only at pairs of its entries in list order: `A` and
+`A'` that agree at each such pair have the same Pfaffian on the list. The expansion along the
+first index reads the head against each later entry, and the remainder keeps the list order. -/
+theorem pfaffianAux_congr_pairwise {ι : Type*} (A A' : ι → ι → R) (l : List ι)
+    (h : l.Pairwise fun a b => A a b = A' a b) : pfaffianAux A l = pfaffianAux A' l := by
+  suffices H : ∀ (n : ℕ) (l : List ι), l.length = n →
+      (l.Pairwise fun a b => A a b = A' a b) → pfaffianAux A l = pfaffianAux A' l from
+    H _ l rfl h
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro l hn h
+  cases l with
+  | nil => simp only [pfaffianAux_nil]
+  | cons i rest =>
+    rw [List.pairwise_cons] at h
+    rw [pfaffianAux_cons, pfaffianAux_cons]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    have hlt : (rest.eraseIdx k).length < n := by
+      have := List.length_eraseIdx_of_lt k.isLt
+      simp only [List.length_cons] at hn
+      omega
+    rw [h.1 rest[k] (by simp only [Fin.getElem_fin, List.getElem_mem]),
+      ih _ hlt (rest.eraseIdx k) rfl (h.2.sublist (List.eraseIdx_sublist rest k))]
+
+namespace SchurUniversal
+
+/-- The alternating matrix that agrees with `D` above the diagonal: `D i j` for `i < j`, its
+negative transpose below the diagonal, and `0` on it. -/
+def upperAlt (D : Matrix (Fin 4) (Fin 4) R) : Matrix (Fin 4) (Fin 4) R :=
+  Matrix.of fun i j => if i < j then D i j else if j < i then -D j i else 0
+
+theorem upperAlt_of_lt (D : Matrix (Fin 4) (Fin 4) R) {i j : Fin 4} (h : i < j) :
+    upperAlt D i j = D i j := by
+  simp only [upperAlt, of_apply, h, ↓reduceIte]
+
+theorem upperAlt_skew (D : Matrix (Fin 4) (Fin 4) R) (i j : Fin 4) :
+    upperAlt D i j = -upperAlt D j i := by
+  simp only [upperAlt, of_apply]
+  by_cases h1 : i < j
+  · simp only [h1, ↓reduceIte, lt_asymm h1, neg_neg]
+  · by_cases h2 : j < i
+    · simp only [h1, h2, ↓reduceIte]
+    · simp only [h1, h2, ↓reduceIte, neg_zero]
+
+theorem upperAlt_diag (D : Matrix (Fin 4) (Fin 4) R) (i : Fin 4) : upperAlt D i i = 0 := by
+  simp only [upperAlt, of_apply, lt_self_iff_false, ↓reduceIte]
+
+/-- The list `[0, 1, 2, 3]` is increasing. -/
+theorem pairwise_lt_four : ([0, 1, 2, 3] : List (Fin 4)).Pairwise (· < ·) := by
+  decide
+
+/-- The six leading indices followed by the complement indices `0, 1, 2, 3` are increasing in
+the order of `finSumFinEquiv`, the order of `gen`. -/
+theorem pairwise_lt_ten :
+    ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3] :
+      List (Fin 6 ⊕ Fin 4)).Pairwise (fun a b => finSumFinEquiv a < finSumFinEquiv b) := by
+  rw [show List.finRange 6 = [0, 1, 2, 3, 4, 5] from rfl]
+  decide
+
+/-- The identity of `Matrix.schur_pfaffian_six_universal_fin4` for alternating `D`: the generic
+identity evaluated at the entries of the alternating matrix `T = [[B, X], [-Xᵀ, D]]`. -/
+theorem fin4_of_alternating (B : Matrix (Fin 6) (Fin 6) R)
     (X : Matrix (Fin 6) (Fin 4) R) (D : Matrix (Fin 4) (Fin 4) R) (hBs : ∀ i j, B i j = -B j i)
     (hBd : ∀ i, B i i = 0) (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) :
     pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] =
@@ -176,19 +244,50 @@ theorem schur_pfaffian_six_universal_fin4 (B : Matrix (Fin 6) (Fin 6) R)
     rw [← pfaffian]
     exact congrArg₂ (fun P Q => pfaffian P ^ 3 * pfaffianAux Q _) hB hG))
 
+end SchurUniversal
+
+/-- For alternating `B` of size `6` and any `D` of size `4` over any commutative ring, the
+Pfaffian of `det B • D + Xᵀ * adjugate B * X` is `Pf B ^ 3` times the Pfaffian of
+`T = [[B, X], [-Xᵀ, D]]`. Both sides read `D` only above the diagonal, so `upperAlt D` in
+place of `D` changes neither, and `SchurUniversal.fin4_of_alternating` gives the identity at
+`upperAlt D`. -/
+theorem schur_pfaffian_six_universal_fin4 (B : Matrix (Fin 6) (Fin 6) R)
+    (X : Matrix (Fin 6) (Fin 4) R) (D : Matrix (Fin 4) (Fin 4) R) (hBs : ∀ i j, B i j = -B j i)
+    (hBd : ∀ i, B i i = 0) :
+    pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] =
+      pfaffian B ^ 3 * pfaffianAux (fromBlocks B X (-Xᵀ) D)
+        ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) := by
+  have hW : pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] =
+      pfaffianAux (B.det • upperAlt D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] :=
+    pfaffianAux_congr_pairwise _ _ _ (pairwise_lt_four.imp fun hab => by
+      simp only [add_apply, smul_apply, upperAlt_of_lt D hab])
+  have hT : pfaffianAux (fromBlocks B X (-Xᵀ) D)
+        ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) =
+      pfaffianAux (fromBlocks B X (-Xᵀ) (upperAlt D))
+        ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) := by
+    refine pfaffianAux_congr_pairwise _ _ _ (pairwise_lt_ten.imp fun {a b} hab => ?_)
+    rcases a with i | i <;> rcases b with j | j
+    · simp only [fromBlocks_apply₁₁]
+    · simp only [fromBlocks_apply₁₂]
+    · simp only [fromBlocks_apply₂₁]
+    · rw [fromBlocks_apply₂₂, fromBlocks_apply₂₂, upperAlt_of_lt D]
+      simpa only [finSumFinEquiv_apply_right, Fin.lt_def, Fin.val_natAdd,
+        Nat.add_lt_add_iff_left] using hab
+  rw [hW, hT]
+  exact fin4_of_alternating B X (upperAlt D) hBs hBd (upperAlt_skew D) (upperAlt_diag D)
+
 /-- The identity of `schur_pfaffian_six_universal_fin4` on four complement indices `a, b, c, d` of
 any type, read in that order and possibly repeated, over any commutative ring: no domain, no
-regularity of `2` and no condition on `Pf B`. -/
+regularity of `2`, no condition on `Pf B` and none on `D`. -/
 theorem schur_pfaffian_six_universal {κ : Type*} (B : Matrix (Fin 6) (Fin 6) R)
     (X : Matrix (Fin 6) κ R) (D : Matrix κ κ R) (hBs : ∀ i j, B i j = -B j i)
-    (hBd : ∀ i, B i i = 0) (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) (a b c d : κ) :
+    (hBd : ∀ i, B i i = 0) (a b c d : κ) :
     pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [a, b, c, d] =
       pfaffian B ^ 3 * pfaffianAux (Matrix.fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr a, Sum.inr b, Sum.inr c, Sum.inr d]) := by
   let f : Fin 4 → κ := ![a, b, c, d]
   let g : Fin 6 ⊕ Fin 4 → Fin 6 ⊕ κ := Sum.map id f
   have h := schur_pfaffian_six_universal_fin4 B (X.submatrix id f) (D.submatrix f f) hBs hBd
-    (fun i j => hDs (f i) (f j)) (fun i => hDd (f i))
   have hl : ([0, 1, 2, 3] : List (Fin 4)).map f = [a, b, c, d] := rfl
   have hm : ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3] :
       List (Fin 6 ⊕ Fin 4)).map g =
@@ -231,8 +330,7 @@ theorem pfaffian_stdBlocks {R : Type*} [CommRing R] (p q r : R) :
   simp [stdBlocks, mul_assoc]
 
 /-- A singular block over `ℤ`: `Pf B = 0`, and the identity holds without a hypothesis on it. -/
-example (X : Matrix (Fin 6) (Fin 4) ℤ) (D : Matrix (Fin 4) (Fin 4) ℤ)
-    (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) :
+example (X : Matrix (Fin 6) (Fin 4) ℤ) (D : Matrix (Fin 4) (Fin 4) ℤ) :
     pfaffian (stdBlocks (1 : ℤ) 1 0) = 0 ∧
       pfaffianAux ((stdBlocks (1 : ℤ) 1 0).det • D +
           Xᵀ * (stdBlocks (1 : ℤ) 1 0).adjugate * X) [0, 1, 2, 3] =
@@ -240,22 +338,20 @@ example (X : Matrix (Fin 6) (Fin 4) ℤ) (D : Matrix (Fin 4) (Fin 4) ℤ)
           pfaffianAux (fromBlocks (stdBlocks (1 : ℤ) 1 0) X (-Xᵀ) D)
             ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) :=
   ⟨by rw [pfaffian_stdBlocks]; norm_num,
-    schur_pfaffian_six_universal_fin4 _ X D (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _) hDs hDd⟩
+    schur_pfaffian_six_universal_fin4 _ X D (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _)⟩
 
 /-- A ring of characteristic `2`, in which `2` is not left-regular. -/
-example (X : Matrix (Fin 6) (Fin 4) (ZMod 2)) (D : Matrix (Fin 4) (Fin 4) (ZMod 2))
-    (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) :
+example (X : Matrix (Fin 6) (Fin 4) (ZMod 2)) (D : Matrix (Fin 4) (Fin 4) (ZMod 2)) :
     pfaffianAux ((stdBlocks (1 : ZMod 2) 1 1).det • D +
         Xᵀ * (stdBlocks (1 : ZMod 2) 1 1).adjugate * X) [0, 1, 2, 3] =
       pfaffian (stdBlocks (1 : ZMod 2) 1 1) ^ 3 *
         pfaffianAux (fromBlocks (stdBlocks (1 : ZMod 2) 1 1) X (-Xᵀ) D)
           ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) :=
-  schur_pfaffian_six_universal_fin4 _ X D (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _) hDs hDd
+  schur_pfaffian_six_universal_fin4 _ X D (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _)
 
 /-- Over `ZMod 4`, blocks with upper entries `2, 1, 1` give `Pf B = 2`, a nonzero nonunit, so
 `Pf B ^ 3 = 0`: the case that the cancellation over a domain cannot reach. -/
-example (X : Matrix (Fin 6) (Fin 4) (ZMod 4)) (D : Matrix (Fin 4) (Fin 4) (ZMod 4))
-    (hDs : ∀ i j, D i j = -D j i) (hDd : ∀ i, D i i = 0) :
+example (X : Matrix (Fin 6) (Fin 4) (ZMod 4)) (D : Matrix (Fin 4) (Fin 4) (ZMod 4)) :
     pfaffian (stdBlocks (2 : ZMod 4) 1 1) = 2 ∧ (2 : ZMod 4) ≠ 0 ∧ ¬IsUnit (2 : ZMod 4) ∧
       pfaffianAux ((stdBlocks (2 : ZMod 4) 1 1).det • D +
           Xᵀ * (stdBlocks (2 : ZMod 4) 1 1).adjugate * X) [0, 1, 2, 3] =
@@ -263,7 +359,24 @@ example (X : Matrix (Fin 6) (Fin 4) (ZMod 4)) (D : Matrix (Fin 4) (Fin 4) (ZMod 
           pfaffianAux (fromBlocks (stdBlocks (2 : ZMod 4) 1 1) X (-Xᵀ) D)
             ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) :=
   ⟨by rw [pfaffian_stdBlocks]; decide, by decide, by decide,
-    schur_pfaffian_six_universal_fin4 _ X D (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _) hDs hDd⟩
+    schur_pfaffian_six_universal_fin4 _ X D (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _)⟩
+
+/-- A tail block that is neither skew nor zero on its diagonal: the entries `1` to `16` in row
+order. -/
+def countD : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![1, 2, 3, 4; 5, 6, 7, 8; 9, 10, 11, 12; 13, 14, 15, 16]
+
+/-- The identity at `countD`, whose diagonal entry `countD 0 0 = 1` is nonzero and whose entries
+`countD 0 1 = 2` and `countD 1 0 = 5` are not negatives of each other. -/
+example (X : Matrix (Fin 6) (Fin 4) ℤ) :
+    countD 0 0 ≠ 0 ∧ countD 0 1 ≠ -countD 1 0 ∧
+      pfaffianAux ((stdBlocks (1 : ℤ) 1 1).det • countD +
+          Xᵀ * (stdBlocks (1 : ℤ) 1 1).adjugate * X) [0, 1, 2, 3] =
+        pfaffian (stdBlocks (1 : ℤ) 1 1) ^ 3 *
+          pfaffianAux (fromBlocks (stdBlocks (1 : ℤ) 1 1) X (-Xᵀ) countD)
+            ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) :=
+  ⟨by decide, by decide,
+    schur_pfaffian_six_universal_fin4 _ X countD (stdBlocks_skew _ _ _) (stdBlocks_diag _ _ _)⟩
 
 /-- The tail block of the reversed-sign control: the pair `0, 1`. -/
 def ctrlD : Matrix (Fin 4) (Fin 4) ℤ := !![0, 1, 0, 0; -1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]
@@ -286,9 +399,7 @@ example : pfaffianAux ((stdBlocks (1 : ℤ) 1 1).det • ctrlD -
   set J := stdBlocks (1 : ℤ) 1 1 with hJdef
   have hJs := stdBlocks_skew (1 : ℤ) 1 1
   have hJd := stdBlocks_diag (1 : ℤ) 1 1
-  rw [← schur_pfaffian_six_universal_fin4 J ctrlX ctrlD hJs hJd
-    (fun i j => by fin_cases i <;> fin_cases j <;> simp [ctrlD])
-    (fun i => by fin_cases i <;> simp [ctrlD])]
+  rw [← schur_pfaffian_six_universal_fin4 J ctrlX ctrlD hJs hJd]
   have hJJ : J * J = -1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [hJdef, stdBlocks, mul_apply, Fin.sum_univ_succ]
