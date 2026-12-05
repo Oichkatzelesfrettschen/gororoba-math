@@ -55,7 +55,7 @@ jobs:
       # pins by sha256, and the Python packages of its requirements.txt that
       # check_column.py imports.
       GOROROBA_QUANTUM_COMMIT: 4cb6ab02f4c84141555f9384a9c64a0a15f7006f
-      PYTHON_PACKAGES: python-flint==0.9.0 sympy==1.14.0 mpmath==1.4.1
+      PYTHON_PACKAGES: python-flint==0.9.0 sympy==1.14.0 mpmath==1.3.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -135,7 +135,7 @@ jobs:
         run: |
           step=$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs" --jq '[.jobs[].steps[]? | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | .[0] // "no step recorded"') || step="the step list could not be read"
           body="The iso-lift-columns workflow ended with result $RESULT on main at $GITHUB_SHA ($KERNEL); first red step: $step. $RUN_URL"
-          number=$(gh issue list --repo "$REPOSITORY" --state open --search "\"$TITLE\" in:title" --limit 100 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          number=$(gh issue list --repo "$REPOSITORY" --state open --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$REPOSITORY" --body "$body"
           else
