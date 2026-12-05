@@ -1,4 +1,4 @@
-# Review record: level-2 multiplication algebra fixture (PROOF-141, second half)
+# Review record: level-2 multiplication algebra fixture
 
 ## What each check establishes
 
