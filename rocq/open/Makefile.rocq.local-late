@@ -1,0 +1,5 @@
+# rocq makefile includes this file after its own rules. The two largest
+# compiles of the tree, Brown1972ChapterVII.v and C912_RotationComposition.v,
+# each hold 5 to 6 GB resident; an order-only prerequisite keeps them from
+# overlapping on a 16 GB runner, and C912 does not rebuild when Brown changes.
+verified/C912_RotationComposition.vo verified/C912_RotationComposition.glob: | theories/Brown1972ChapterVII.vo

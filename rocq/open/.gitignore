@@ -12,6 +12,7 @@ Makefile.coq.conf
 .Makefile.rocq*.d
 Makefile.rocq
 Makefile.rocq.*
+!Makefile.rocq.local-late
 extraction/*.vo
 extraction/*.glob
 # CertiRocq emission, its comparison files, records and correspondence binaries.
