@@ -14,7 +14,8 @@
 
     Bridge to the product.  [sed_mul_basis] proves, for all 256 pairs of
     basis indices, e_i e_j = sed_sign(i, j) e_(i xor j) with the sign table
-    of C1467_XORSignCocycle, by unfolding [sed_mul] to real coordinates.
+    of C1467_XORSignCocycle, by the product table of CDFusedBilinear and the
+    equality of its recurrence sign with that table over the integers.
     [sed_coord_product] then gives each of the 16 coordinates of
     (e_i + s e_j)(e_k + t e_l) as the integer [model], and
     [sed_pair_product_zero_iff] states that the product is zero exactly when
@@ -196,15 +197,35 @@ Qed.
     XOR of the indices, with the sign of the table [sed_sign] of
     C1467_XORSignCocycle (which that file binds to the Cayley-Dickson sign
     recurrence).  CDFusedBilinear.sed_mul_fused_basis_xor checks all 256
-    index pairs against [sed_mul]; [sed_sign_fused] identifies its sign
-    with the table entry. *)
-Lemma sed_sign_fused : forall i j, (i < 16)%nat -> (j < 16)%nat ->
-  CDSignBridge.sign_to_R (CDFusedBilinear.sed_sign i j) = IZR (sed_sign i j).
+    index pairs against [sed_mul]; its recurrence sign equals the table
+    entry as an integer ([sed_sign_fused_Z]), and every entry is 1 or -1
+    ([sed_sign_unit]), so the real scalar of that file is the entry. *)
+Local Lemma sed_sign_fused_Z : forall i j, (i < 16)%nat -> (j < 16)%nat ->
+  CDFusedBilinear.sed_sign i j = sed_sign i j.
 Proof.
   intros i j Hi Hj.
   do 16 (destruct i as [|i];
     [ do 16 (destruct j as [|j]; [ vm_compute; reflexivity | ]); exfalso; lia | ]).
   exfalso; lia.
+Qed.
+
+Local Lemma sed_sign_unit : forall i j, (i < 16)%nat -> (j < 16)%nat ->
+  sed_sign i j = 1%Z \/ sed_sign i j = (-1)%Z.
+Proof.
+  intros i j Hi Hj.
+  do 16 (destruct i as [|i];
+    [ do 16 (destruct j as [|j];
+        [ vm_compute; first [left; reflexivity | right; reflexivity] | ]);
+      exfalso; lia | ]).
+  exfalso; lia.
+Qed.
+
+Local Lemma sed_sign_fused : forall i j, (i < 16)%nat -> (j < 16)%nat ->
+  CDSignBridge.sign_to_R (CDFusedBilinear.sed_sign i j) = IZR (sed_sign i j).
+Proof.
+  intros i j Hi Hj.
+  rewrite (sed_sign_fused_Z i j Hi Hj).
+  destruct (sed_sign_unit i j Hi Hj) as [H | H]; rewrite H; reflexivity.
 Qed.
 
 Theorem sed_mul_basis :
