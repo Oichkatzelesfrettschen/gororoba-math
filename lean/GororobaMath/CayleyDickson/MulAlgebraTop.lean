@@ -28,7 +28,7 @@ left gives the matrix unit that sends `e b` to `e a`, and the matrix units span
 * `Tower.matrixUnit_apply_e`: the map `Tower.matrixUnit h2 a b` of the multiplication
   algebra sends `e b` to `e a` and every other basis unit to `0`.
 * `Tower.mulAlgebra_eq_top`: for `k ≥ 2` and 2 a unit of `R`, the multiplication algebra is all
-  of `Module.End R (Tower R k)`. Over `ℤ` it has index `2³²` at level 2, a computed result
+  of `Module.End R (Tower R k)`. Over `ℤ` it has index `2¹⁶` at level 2, a computed result
   (`docs/archive/reviews/level-two-multiplication-algebra/record.md`), and it is a proper
   subalgebra at level 1 over every nontrivial ring (`Tower.mulAlgebra_one_ne_top`).
 -/

@@ -15,7 +15,7 @@
 ## Findings
 
 - At level 2 the multiplication algebra is `End` exactly when 2 is a unit. "2 is nonzero" does not suffice: over `ℤ` the
-  products span a sublattice of index `2³²`.
+  products span a sublattice of index `2¹⁶` (the determinant 65536).
 - The level-2 witness does not generalize. At level 3 the 64 products alone span `End` only when 6 is a unit, and the
   Gram matrix is not scalar (predictions 4 and 5 of the script, refuted on the first run).
 - The statement still holds at level 3 over F₃, F₅ and F₇, where the generated algebra is all of `End`, but it needs

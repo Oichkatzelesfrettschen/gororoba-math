@@ -44,9 +44,10 @@ the third unit give a pair over `ℤ`, checked by `decide` in the example at the
 
 The second half of the tracked statement is `Tower.mulAlgebra_eq_top`
 (`GororobaMath.CayleyDickson.MulAlgebraTop`): for `k ≥ 2` and 2 a unit of `R`, the
-multiplication algebra is all of `Module.End R (Tower R k)`. Both hypotheses are needed: over `ℤ`
-the multiplication algebra of level 2 has index `2³²` in `Module.End ℤ (Tower ℤ 2)`, a computed
-result recorded in `docs/archive/reviews/level-two-multiplication-algebra/record.md`.
+multiplication algebra is all of `Module.End R (Tower R k)`. Level 1 fails
+(`mulAlgebra_one_ne_top`), and over `ℤ` the multiplication algebra of level 2 has
+index `2¹⁶` in `Module.End ℤ (Tower ℤ 2)`, a computed result recorded in
+`docs/archive/reviews/level-two-multiplication-algebra/record.md`.
 -/
 
 @[expose] public section

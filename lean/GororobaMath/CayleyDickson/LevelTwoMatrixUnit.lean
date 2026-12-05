@@ -19,8 +19,8 @@ Convention: the product of `Tower R k` is the Cayley-Dickson product of
   `x ↦ x - e₁ x e₁ - e₂ x e₂ - e₃ x e₃` sends `e₀` to `4 e₀` and `e₁, e₂, e₃` to `0`. Over a
   ring where 2 is a unit, a quarter of it is the matrix unit `E₀₀` in the multiplication algebra.
 
-These are base cases only, over `ℤ` and on basis elements. Not proved here: that
-`Tower.mulAlgebra R k` is all of `Module.End R (Tower R k)` for `k ≥ 2` when 2 is a unit. The
+These are base cases only, over `ℤ` and on basis elements. The general statement, for `k ≥ 2`
+when 2 is a unit, is `Tower.mulAlgebra_eq_top` (`GororobaMath.CayleyDickson.MulAlgebraTop`). The
 companion script records that the 64 products `L_a R_b` of level 3 have determinant `±2⁶⁴ 3⁸`, so
 the level-2 witness by products alone does not carry over to level 3 with only 2 a unit.
 -/
