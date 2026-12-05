@@ -122,4 +122,6 @@ public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.CayleyDickson.TwistInvariantForm
 public import GororobaMath.CayleyDickson.SedenionJordanWitness
 public import GororobaMath.CayleyDickson.LevelOneMulCommute
+public import GororobaMath.CayleyDickson.LevelTwoMatrixUnit
+public import GororobaMath.CayleyDickson.MulAlgebraTop
 public import GororobaMath.LinearAlgebra.PfaffianAdjugate
