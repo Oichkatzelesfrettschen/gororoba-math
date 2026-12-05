@@ -94,28 +94,28 @@ Proof.
   sed_coordinates.
 Qed.
 
-Lemma oct_mul_zero_left : forall a : CDOct, oct_mul oct_zero a = oct_zero.
+Local Lemma oct_mul_zero_left : forall a : CDOct, oct_mul oct_zero a = oct_zero.
 Proof. intros [[a0 a1 a2 a3] [a4 a5 a6 a7]]. oct_coordinates. Qed.
 
-Lemma oct_mul_conj_zero : forall b : CDOct,
+Local Lemma oct_mul_conj_zero : forall b : CDOct,
   oct_mul b (oct_conj oct_zero) = oct_zero.
 Proof. intros [[b0 b1 b2 b3] [b4 b5 b6 b7]]. oct_coordinates. Qed.
 
-Lemma oct_left_alternative : forall a c : CDOct,
+Local Lemma oct_left_alternative : forall a c : CDOct,
   oct_mul a (oct_mul a c) = oct_mul (oct_mul a a) c.
 Proof.
   intros [[a0 a1 a2 a3] [a4 a5 a6 a7]] [[c0 c1 c2 c3] [c4 c5 c6 c7]].
   oct_coordinates.
 Qed.
 
-Lemma oct_right_alternative : forall d a : CDOct,
+Local Lemma oct_right_alternative : forall d a : CDOct,
   oct_mul (oct_mul d a) a = oct_mul d (oct_mul a a).
 Proof.
   intros [[d0 d1 d2 d3] [d4 d5 d6 d7]] [[a0 a1 a2 a3] [a4 a5 a6 a7]].
   oct_coordinates.
 Qed.
 
-Lemma oct_conj_mul_conj_mul : forall b c : CDOct,
+Local Lemma oct_conj_mul_conj_mul : forall b c : CDOct,
   oct_neg (oct_mul (oct_conj (oct_mul b (oct_conj c))) b) =
     oct_mul (oct_neg (oct_mul (oct_conj b) b)) c.
 Proof.
@@ -123,7 +123,7 @@ Proof.
   oct_coordinates.
 Qed.
 
-Lemma oct_mul_conj_neg_conj_mul : forall b d : CDOct,
+Local Lemma oct_mul_conj_neg_conj_mul : forall b d : CDOct,
   oct_mul b (oct_conj (oct_neg (oct_mul (oct_conj d) b))) =
     oct_mul d (oct_neg (oct_mul (oct_conj b) b)).
 Proof.
@@ -169,10 +169,10 @@ Qed.
 Definition sed_alt_a : CDSed := sed_add (sed_e 1) (sed_e 10).
 Definition sed_alt_b : CDSed := sed_e 4.
 
-Lemma sed_alt_a_square : sed_mul sed_alt_a sed_alt_a = sed_scale (-2) (sed_e 0).
+Local Lemma sed_alt_a_square : sed_mul sed_alt_a sed_alt_a = sed_scale (-2) (sed_e 0).
 Proof. sed_coordinates. Qed.
 
-Lemma sed_alt_a_b : sed_mul sed_alt_a sed_alt_b = sed_sub (sed_e 5) (sed_e 14).
+Local Lemma sed_alt_a_b : sed_mul sed_alt_a sed_alt_b = sed_sub (sed_e 5) (sed_e 14).
 Proof. sed_coordinates. Qed.
 
 Theorem sed_left_alternator_witness :
