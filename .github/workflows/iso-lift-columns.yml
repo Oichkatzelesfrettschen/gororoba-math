@@ -102,15 +102,20 @@ jobs:
         run: |
           echo "iso-lift-columns: ROCQ_CHECK_VM=$ROCQ_CHECK_VM"
           PYTHON="$RUNNER_TEMP/iso-venv/bin/python" ROCQ_JOBS=2 ROCQ_BUILD_DIR="$RUNNER_TEMP" GOROROBA_QUANTUM="$GITHUB_WORKSPACE/gororoba-quantum" sh ci/check_iso_lift_columns.sh 2>&1 | tee "$RUNNER_TEMP/iso-gate.log"
-          grep -q -x -F 'check_iso_lift_columns: the tree equals the rendering of the pinned certificate files; a changed coefficient is rejected' "$RUNNER_TEMP/iso-gate.log"
+          grep -q -x -F 'check_iso_lift_columns: the tree equals the rendering of the pinned certificate files; a changed coefficient and a write through a second hard link are rejected' "$RUNNER_TEMP/iso-gate.log"
 
   # One issue holds the red runs of main; a later red run adds a comment that
   # names the first step that failed or was cancelled. The job holds the only
   # issue-write token of the workflow and runs no repository code. A run that
-  # a newer pending run displaces starts no job, this one included.
+  # a newer pending run displaces starts no job, this one included. The report
+  # jobs of both kernel modes share one group, so two red runs search and
+  # create the issue one after the other.
   report:
     name: report
     needs: check
+    concurrency:
+      group: iso-lift-columns-report-${{ github.ref }}
+      cancel-in-progress: false
     if: always() && github.ref == 'refs/heads/main' && (needs.check.result == 'failure' || needs.check.result == 'cancelled')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -130,7 +135,7 @@ jobs:
         run: |
           step=$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs" --jq '[.jobs[].steps[]? | select(.conclusion == "failure" or .conclusion == "cancelled") | .name] | .[0] // "no step recorded"') || step="the step list could not be read"
           body="The iso-lift-columns workflow ended with result $RESULT on main at $GITHUB_SHA ($KERNEL); first red step: $step. $RUN_URL"
-          number=$(gh issue list --repo "$REPOSITORY" --state open --limit 200 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          number=$(gh issue list --repo "$REPOSITORY" --state open --search "\"$TITLE\" in:title" --limit 100 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$REPOSITORY" --body "$body"
           else

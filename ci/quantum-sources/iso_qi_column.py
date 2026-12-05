@@ -153,8 +153,7 @@ def entries(mat: list[list[Any]], scale: Fraction | int) -> str:
 
 
 def check_indices(cc: Any, col: dict[str, dict[tuple[int, ...], Any]], unit: dict[str, Any]) -> None:
-    """Require the AJ and AP indices of a column file in range, since an index 0 would address the last generator and
-    an unpinned column file is not otherwise checked."""
+    """Require the AJ and AP indices of a column file in range, since an index 0 would address the last generator."""
     nj = unit["NJ"][()]
     problems: list[str] = []
     cc.require_keys(problems, "AJ", col["AJ"], lambda k: 1 <= k[0] <= nj)

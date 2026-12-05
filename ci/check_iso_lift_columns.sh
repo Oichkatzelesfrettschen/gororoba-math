@@ -118,10 +118,31 @@ forbidden_lines() {
 warning_names() {
   sed -n 's/^.*\[\([A-Za-z0-9._-]*\)\(,[A-Za-z0-9._,-]*\)\{0,1\}\]$/\1/p' "$1" | LC_ALL=C sort -u
 }
-# Succeeds when the build log $1 holds $2 lines that report a closed
-# statement and no line that opens a list of axioms.
+# Succeeds when the build log $1 holds no line that opens a list of axioms
+# and, in the output block of each module of the order file (from its
+# "ROCQ compile MODULE.v" line, which --output-sync=target keeps beside its
+# output), exactly $2 lines that report a closed statement; a closed line
+# outside every listed module's block fails.
 statements_closed() {
-  [ "$(grep -c -x -F "$closed_line" "$1" || true)" -eq "$2" ] && ! grep -q '^Axioms:' "$1"
+  ! grep -q '^Axioms:' "$1" || return 1
+  awk -v line="$closed_line" -v want="$2" '
+    FNR == NR { listed[$0] = 1; next }
+    /^ROCQ compile / { current = $3; sub(/\.v$/, "", current); next }
+    $0 == line { count[current]++ }
+    END {
+      bad = 0
+      for (module in listed) if (count[module] + 0 != want) bad = 1
+      for (module in count) if (!(module in listed)) bad = 1
+      exit bad
+    }' "$order" "$1"
+}
+# Prints a build log whose blocks follow the order file, with $1 closed lines
+# in the first block, $2 in the second and $3 in every later one.
+closed_log() {
+  awk -v line="$closed_line" -v first="$1" -v second="$2" -v rest="$3" '
+    { n = (NR == 1) ? first : (NR == 2) ? second : rest
+      print "ROCQ compile " $0 ".v"
+      for (i = 0; i < n; i++) print line }' "$order"
 }
 # Prints, sorted, the axiom names of the context summary in the log $1.
 checked_axioms() {
@@ -213,15 +234,20 @@ diff "$work/warning-allowed.txt" "$work/warning-names.txt" >"$work/warnings.diff
 while IFS= read -r name; do
   cut -f 1 "$work/ci/rocq-warnings/causes.tsv" | grep -q -x -F "$name" || fail "ci/rocq-warnings/causes.tsv lacks the warning $name"
 done <"$work/warning-allowed.txt"
-closed_expected=$((closed_per_module * modules))
-statements_closed "$work/iso-build.log" "$closed_expected" || fail "the build log lacks $closed_per_module closed statements a module, or lists an axiom"
+statements_closed "$work/iso-build.log" "$closed_per_module" || fail "the build log lacks $closed_per_module closed statements in the block of some module, or lists an axiom"
+closed_log "$closed_per_module" "$closed_per_module" "$closed_per_module" >"$work/closed-even.log"
+statements_closed "$work/closed-even.log" "$closed_per_module" || fail "calibration: the reader of the closed statements rejected a log with $closed_per_module in every block"
+closed_log $((closed_per_module + 1)) $((closed_per_module - 1)) "$closed_per_module" >"$work/closed-skew.log"
+if statements_closed "$work/closed-skew.log" "$closed_per_module"; then
+  fail "calibration: the reader of the closed statements accepted one block with a line more and the next with a line less"
+fi
 (cd "$work/mutant" && run_logged "$work/planted-compile.log" opam exec --switch="$switch" -- rocq compile -q -Q . "" PlantedAxiom.v)
 cat "$work/iso-build.log" "$work/planted-compile.log" >"$work/closed-calibration.log"
-if statements_closed "$work/closed-calibration.log" "$closed_expected"; then
+if statements_closed "$work/closed-calibration.log" "$closed_per_module"; then
   fail "calibration: the reader of the closed statements accepted a log that lists an axiom"
 fi
-sed '1d' "$work/iso-build.log" | grep -v -x -F "$closed_line" >"$work/closed-calibration.log" || true
-if statements_closed "$work/closed-calibration.log" "$closed_expected"; then
+grep -v -x -F "$closed_line" "$work/iso-build.log" >"$work/closed-calibration.log" || true
+if statements_closed "$work/closed-calibration.log" "$closed_per_module"; then
   fail "calibration: the reader of the closed statements accepted a log without them"
 fi
 first_module=$(sed -n 1p "$order")
@@ -243,6 +269,15 @@ echo "check_iso_lift_columns: $modules modules compiled, $closed_per_module clos
 # shellcheck disable=SC2086 # check_machine holds two words or none
 (cd "$work/mutant" && opam exec --switch="$switch" -- rocq check -silent -o $check_machine -Q . "" -norec PlantedAxiom) >"$work/planted-kernel.log" 2>&1 || true
 checked_axioms "$work/planted-kernel.log" | grep -q -x -F 'PlantedAxiom.planted' || fail "calibration: the context summary of a module that declares an axiom omits it"
+context_is_closed "$work/planted-kernel.log" || fail "calibration: the context reader rejected a summary with every section"
+grep -v -F 'relying on type-in-type' "$work/planted-kernel.log" >"$work/context-partial.log" || true
+if context_is_closed "$work/context-partial.log"; then
+  fail "calibration: the context reader accepted a summary without its type-in-type line"
+fi
+: >"$work/context-empty.log"
+if context_is_closed "$work/context-empty.log"; then
+  fail "calibration: the context reader accepted an empty log"
+fi
 : >"$work/axioms-all.txt"
 while IFS= read -r module; do
   # shellcheck disable=SC2086 # check_machine holds two words or none
@@ -282,7 +317,14 @@ if [ -n "$quantum" ]; then
     tail -n 10 "$work/drift-mutant.log" >&2
     fail "calibration: --check exited $rc, not 1, on a tree with one changed coefficient"
   }
-  echo "check_iso_lift_columns: the tree equals the rendering of the pinned certificate files; a changed coefficient is rejected"
+  ln "$tree/$first_module.v" "$work/hard-link-calibration.v"
+  rc=0
+  GOROROBA_QUANTUM="$quantum" "$PYTHON" -B -W error "$work/ci/quantum-sources/iso_lift_columns.py" --write >"$work/hard-link.log" 2>&1 || rc=$?
+  [ "$rc" -eq 2 ] && grep -q 'second hard link' "$work/hard-link.log" || {
+    tail -n 10 "$work/hard-link.log" >&2
+    fail "calibration: --write exited $rc on a tree whose $first_module.v has a second hard link"
+  }
+  echo "check_iso_lift_columns: the tree equals the rendering of the pinned certificate files; a changed coefficient and a write through a second hard link are rejected"
 else
   echo "check_iso_lift_columns: skip drift: GOROROBA_QUANTUM names no gororoba-quantum checkout"
 fi

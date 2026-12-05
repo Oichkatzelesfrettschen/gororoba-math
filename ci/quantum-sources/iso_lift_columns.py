@@ -47,12 +47,15 @@ def render_all() -> dict[str, str]:
 
 
 def tracked_tree() -> Path:
-    """rocq/iso-lift-columns of this checkout, a plain directory with no symbolic link among its files."""
+    """rocq/iso-lift-columns of this checkout, a plain directory with no symbolic or second hard link among its files,
+    since a write truncates the inode a name points at."""
     if TREE.is_symlink() or not TREE.is_dir() or not TREE.resolve().is_relative_to(MATH.resolve()):
         raise refuse(f"{TREE} is no plain directory of this checkout")
     for entry in TREE.iterdir():
         if entry.is_symlink():
             raise refuse(f"{entry} is a symbolic link")
+        if entry.is_file() and entry.stat().st_nlink > 1:
+            raise refuse(f"{entry} is a file with a second hard link")
     return TREE.resolve()
 
 
