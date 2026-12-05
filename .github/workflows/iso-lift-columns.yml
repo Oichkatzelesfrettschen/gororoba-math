@@ -55,7 +55,7 @@ jobs:
       # pins by sha256, and the Python packages of its requirements.txt that
       # check_column.py imports.
       GOROROBA_QUANTUM_COMMIT: 4cb6ab02f4c84141555f9384a9c64a0a15f7006f
-      PYTHON_PACKAGES: python-flint==0.9.0 sympy==1.14.0
+      PYTHON_PACKAGES: python-flint==0.9.0 sympy==1.14.0 mpmath==1.4.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,7 +84,7 @@ jobs:
       - name: Install the Python packages of the drift step
         run: |
           python3 -m venv "$RUNNER_TEMP/iso-venv"
-          # shellcheck disable=SC2086 # PYTHON_PACKAGES holds two pinned requirements
+          # shellcheck disable=SC2086 # PYTHON_PACKAGES holds three pinned requirements
           "$RUNNER_TEMP/iso-venv/bin/python" -m pip install --quiet $PYTHON_PACKAGES
       # The key is the one of the rocq workflow, which saves the switch; this
       # workflow only restores it and builds the switch from source without it.
