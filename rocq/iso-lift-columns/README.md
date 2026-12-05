@@ -41,7 +41,8 @@ Measured on 2026-12-04 (Rocq 9.3.0, a 32-thread x86-64 host that other jobs shar
 
 Measured on 2026-12-05, the first hosted run (dispatch on main at 6e1b6647b, ubuntu-26.04 runner, `ROCQ_JOBS=2`,
 bytecode machine): the job takes 16 min 20 s and the gate step 13 min 29 s, of which the compile of the 16 modules
-takes 6 min 36 s, the kernel checks 6 min 10 s and the drift step 29 s.
+takes 6 min 36 s with the rejection of a changed copy, the kernel checks 6 min 10 s with the comparison of the axioms
+against the ledger, and the drift step 29 s.
 
 The nightly run uses the bytecode machine; the weekly run and
 `gh workflow run iso-lift-columns.yml -f kernel=pure` use the checker's own reduction.
