@@ -1,31 +1,35 @@
-"""Render a column of the Iso -> N- lift certificate over Q(i), from gororoba-quantum; IsoLiftColumn1.v is column 1.
+"""Render the Iso -> N- lift certificate over Q(i) from gororoba-quantum: the shared data and one module a column.
 
 The input is the certificate directory docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate
 of the checkout GOROROBA_QUANTUM names, with the retained script map-im-qi.sing and map induced-im.json of
-../iso-induced-slice-map. The generator requires the sha256 of each of the five certificate data files it reads for
-column 1 (PINS: column-1.txt, unit.txt, check_column.py, map-im-qi.sing, induced-im.json); check_column.py also imports
-gororoba_quantum/parallel.py, which PINS does not cover and which the render path calls no function of. Another column
-reads its column-N.txt unpinned, only with --allow-unpinned, and its rendered header names the digest that was read.
+../iso-induced-slice-map. The generator requires the sha256 of each certificate data file it reads (PINS: the 17
+files column-N.txt, unit.txt, check_column.py, map-im-qi.sing, induced-im.json); check_column.py also imports
+gororoba_quantum/parallel.py, which PINS does not cover and which the render path calls no function of.
 The generator imports that directory's check_column.py, which rebuilds the Schur forms W and N_H from the frames C, F
 and FH, the germ generators and the axis unit u0. Before it renders, the generator runs frame_problems and unit_problems
 of that module: the frames are invertible, the axis unit u0 equals the recomputed one, and the germ generators JG and
-the ideal of the four polynomials of map-im-qi.sing include each other (the CW and CJ combinations). It requires the
-exported lift column to equal the column of the retained inverse transpose, the AJ and AP indices of the column file to
-lie in range, and a nonzero target. It clears denominators, checks over Q(i) in Python the identity that the
-rendered theorem states, and requires the same identity with the first nonzero entry of Lm negated to fail; then it
-renders the data, the generators, the target and the two vm_compute statements of QiCofactorCertificate.v.
+the ideal of the four polynomials of map-im-qi.sing include each other (the CW and CJ combinations). For a column it
+requires the exported lift column to equal the column of the retained inverse transpose, the AJ and AP indices of the
+column file to lie in range, and a nonzero target. It clears denominators, checks over Q(i) in Python the identity that
+the rendered theorem states, and requires the same identity with the first nonzero entry of Lm negated to fail.
+
+It renders two sources of rocq/quantum: IsoLiftData.v (the data of W and N_H, u0, the germ generators, the 1139
+generators and what every column shares) and IsoLiftColumn1.v (column 1: its target, its cofactors and its
+statements). ci/quantum-sources/iso_lift_columns.py renders columns 2 to 17 into rocq/iso-lift-columns through
+load_certificate and render_column of this module.
 
     GOROROBA_QUANTUM=PATH "$PYTHON" -B ci/quantum-sources/iso_qi_column.py --check | --write
-    GOROROBA_QUANTUM=PATH "$PYTHON" -B ci/quantum-sources/iso_qi_column.py [--column N] [--allow-unpinned] MODE
-    with MODE one of --check, --count and --out PATH.
+    GOROROBA_QUANTUM=PATH "$PYTHON" -B ci/quantum-sources/iso_qi_column.py --count [--column N]
+    GOROROBA_QUANTUM=PATH "$PYTHON" -B ci/quantum-sources/iso_qi_column.py --column N --out PATH
 
---check renders the column (default 1) and compares it with rocq/quantum/IsoLiftColumnN.v (status 1 on a difference or
-a missing file, a changed input digest or a failed identity); --write writes column 1 there and takes no other option,
-since quantum_checkout.py refuses every other option in a write. --out PATH creates the scratch file PATH, a new .v
-file outside this checkout; an existing PATH, a hard link to a tracked file included, is refused. --count prints, per
-column (all 17 without --column), the cofactors, their terms and the trie products of qcheck, and checks no
-identity: for each of the 1139 generators, the real and imaginary terms of its cofactor times the real and imaginary
-terms of the generator as gmul and gpf4 build it, uncollected. Needs python-flint and sympy (check_column.py).
+--check renders the two sources and compares them with the tracked files (status 1 on a difference or a missing
+file, a changed input digest or a failed identity); --write writes them and takes no other option, since
+quantum_checkout.py refuses every other option in a write. --out PATH creates the scratch file PATH, a new .v file
+outside this checkout that holds the module of column N; an existing PATH, a hard link to a tracked file included, is
+refused. --count prints, per column (all 17 without --column), the cofactors, their terms and the trie products of
+qcheck, and checks no identity: for each of the 1139 generators, the real and imaginary terms of its cofactor times
+the real and imaginary terms of the generator as gmul and gpf4 build it, uncollected. Needs python-flint and sympy
+(check_column.py).
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ import argparse
 import hashlib
 import json
 import sys
+from dataclasses import dataclass
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
@@ -44,8 +49,25 @@ from quantum_checkout import MATH, ROCQ, ROOT
 RUNS = ROOT / "docs" / "evidence" / "a5-exceptional-fibers" / "working" / "runs"
 CERT = RUNS / "iso-lift-column-certificate"
 COLUMNS = 17
+DATA_SOURCE = "IsoLiftData.v"
 PINS = {
     "column-1.txt": "5b78ab597e09a082a26a6bd29c4f99eaaf9e1dd4c363514dfef71a3f89490e52",
+    "column-2.txt": "6792452a349f615a42a5148d710cdfa962fd96e17e60b187c3820a55222e72aa",
+    "column-3.txt": "5c9cb43f31044855d04774c0c445389c0fc512d9b5f53fda0c465d060828bd8d",
+    "column-4.txt": "820e1b02e14520562ef835c861d78fcfccf9c58facd42ca5767acbe7abf97402",
+    "column-5.txt": "3f53658a85dd8c1cfd5dbce8310adc5538d82f28a8805893fe9d85b83581a06a",
+    "column-6.txt": "b7c50516234491a3b3cc1e5e690175256a175a86f512e98cde675774018cda08",
+    "column-7.txt": "71a7497d79e1076d2864e30dcdf7514d713b5501183e05e4a9832d13685a3fc5",
+    "column-8.txt": "4e9050e3b8d384ac16c153f3f17befc1bc834f32b05a82b11e78a40523822715",
+    "column-9.txt": "d6206806ab864ca4ef42c44fff649f69cad4dd80d200826eafb2f726a4d53e9a",
+    "column-10.txt": "6327d212256cb57e793f316b07b82157928d7f68c2ee86b8a984274902e95937",
+    "column-11.txt": "d81d1746d7bc5070b1f6a696fcd93c4f76baf68dcd240a9cbaa3aef75183ce5a",
+    "column-12.txt": "b116a5830d2f2e2722918f48dd6b8ba75a99ab06e0b7c2155ae1da2cdfaf3121",
+    "column-13.txt": "ccc5f68d56eba58f05dc90f44d9c2028ace3bd0196ff3d471b7227e890a01688",
+    "column-14.txt": "08257ffc030ec7afc5eca169503ee0d20e4acf84f5102b8e215ac3e53834d3f4",
+    "column-15.txt": "c88bcf6b2d602bc905ca92c5a09a954bd2946117012a32ea60602cc2b469c016",
+    "column-16.txt": "82eb0d0245e85c77821493046ac3ca0a3aa2761aa03d7815b5272a1204dfd5c8",
+    "column-17.txt": "58c38876e4023cc50933ad9691b071fdfce24ed2272baadd3e35ef7e4770fb89",
     "unit.txt": "01c6f726160defe6953e55402e344e3cf6bd3adc24bc221cb07a7d652db1ca2e",
     "check_column.py": "3d343b251cd0adb492093dd23d42ff484f4ea1389db7658eb9e96a3d632c7bb2",
     "../iso-induced-slice-map/map-im-qi.sing": "a6a586164e71e000fe8a3d17418b1f48960147c9e1c533550a7d59e0c4df395f",
@@ -65,9 +87,9 @@ def refuse(message: str) -> SystemExit:
     return SystemExit(2)
 
 
-def load_check_column(columns: list[int], allow_unpinned: bool) -> tuple[Any, dict[str, str]]:
-    """check_column.py of the certificate directory, after every pinned input matches its sha256, with the digest of
-    each file read. A column file that PINS does not pin is read only when allow_unpinned is set."""
+def load_check_column(columns: list[int]) -> tuple[Any, dict[str, str]]:
+    """check_column.py of the certificate directory, after every input read matches its sha256 in PINS, with the
+    digest of each file read."""
     names = [f"column-{c}.txt" for c in columns] + [n for n in PINS if not n.startswith("column-")]
     digests = {}
     for name in names:
@@ -75,11 +97,8 @@ def load_check_column(columns: list[int], allow_unpinned: bool) -> tuple[Any, di
         if not path.is_file():
             raise fail(f"{name} does not exist under {CERT.name}")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        pin = PINS.get(name)
-        if pin is None and not allow_unpinned:
-            raise refuse(f"{name} is not pinned; pass --allow-unpinned to read it")
-        if pin is not None and digest != pin:
-            raise fail(f"{name} has sha256 {digest}, pinned {pin}")
+        if digest != PINS[name]:
+            raise fail(f"{name} has sha256 {digest}, pinned {PINS[name]}")
         digests[name] = digest
     sys.dont_write_bytecode = True  # the import below leaves no bytecode cache in the gororoba-quantum checkout
     sys.path.insert(0, str(CERT))
@@ -134,8 +153,7 @@ def entries(mat: list[list[Any]], scale: Fraction | int) -> str:
 
 
 def check_indices(cc: Any, col: dict[str, dict[tuple[int, ...], Any]], unit: dict[str, Any]) -> None:
-    """Require the AJ and AP indices of a column file in range, since an index 0 would address the last generator and
-    an unpinned column file is not otherwise checked."""
+    """Require the AJ and AP indices of a column file in range, since an index 0 would address the last generator."""
     nj = unit["NJ"][()]
     problems: list[str] = []
     cc.require_keys(problems, "AJ", col["AJ"], lambda k: 1 <= k[0] <= nj)
@@ -178,9 +196,45 @@ def generator_sizes(cc: Any, forms: dict[str, Any], unit: dict[str, Any]) -> lis
     return sizes
 
 
-def count(columns: list[int], allow_unpinned: bool) -> int:
+@dataclass(frozen=True)
+class Certificate:
+    """What every column shares, after the unit checks of check_column.py: its module cc, the digests of the files
+    read, the loaded data, forms and unit records, the selected weight list and the denominators dW and dN."""
+
+    cc: Any
+    digests: dict[str, str]
+    data: Any
+    forms: dict[str, Any]
+    unit: dict[str, Any]
+    selected: list[int]
+    dW: int
+    dN: int
+
+
+def load_certificate(columns: list[int]) -> Certificate:
+    """The shared certificate data for the listed columns; fails when a digest differs, when frame_problems or
+    unit_problems reports a problem, or when a datum other than a cofactor involves v."""
+    cc, digests = load_check_column(columns)
+    data, forms, unit = cc.load_all()
+    problems = [*cc.frame_problems(data, forms), *cc.unit_problems(data, forms, unit)]
+    if problems:
+        raise fail("the certificate unit data is refused: " + "; ".join(problems))
+    if len(data["headers"]) != COLUMNS:
+        raise fail(f"{len(data['headers'])} header quadruples, not {COLUMNS}")
+    W, NH = forms["W"], forms["NH"]
+    JG = [unit["JG"][(idx,)] for idx in range(1, 5)]
+    for g in [W[a][b] for a, b in UP] + [NH[a][b] for a, b in UP] + JG + [unit["U0"][()]]:
+        if any(e[NV - 1] for e in items(g)):
+            raise fail("a datum other than a cofactor involves v")
+    dW = lcm(*[den(W[a][b]) for a, b in UP])
+    dN = lcm(*[den(NH[a][b]) for a, b in UP])
+    selected = [int(k) for k in json.loads(cc.RECORD.read_text(encoding="utf-8"))["selected_weight"]]
+    return Certificate(cc, digests, data, forms, unit, selected, dW, dN)
+
+
+def count(columns: list[int]) -> int:
     """Print the cofactors, cofactor terms and trie products of each column, and the total of several columns."""
-    cc, _digests = load_check_column(columns, allow_unpinned)
+    cc, _digests = load_check_column(columns)
     data, forms, unit = cc.load_all()
     if len(data["headers"]) != COLUMNS:
         raise fail(f"{len(data['headers'])} header quadruples, not {COLUMNS}")
@@ -203,16 +257,52 @@ def count(columns: list[int], allow_unpinned: bool) -> int:
     return 0
 
 
-def data_definitions(
-    cc: Any, forms: dict[str, Any], unit: dict[str, Any], selected: list[int], dW: int, dN: int
-) -> str:
-    """The Rocq text that every column shares: the imports, the quadruples, the data of dW W and dN N_H, u0, the germ
-    generators and iso_gens, whose entries a column or a span identity reads."""
+def render_data(cert: Certificate) -> str:
+    """The source IsoLiftData.v: the imports, the quadruples, the data of dW W and dN N_H, u0, the germ generators,
+    iso_gens and the definitions and lemmas that no column changes."""
+    cc, forms, unit, selected, dW, dN = cert.cc, cert.forms, cert.unit, cert.selected, cert.dW, cert.dN
+    digests = cert.digests
     W, NH = forms["W"], forms["NH"]
     JG = [unit["JG"][(idx,)] for idx in range(1, 5)]
     U0 = unit["U0"][()]
     quads = "; ".join(f"({a}, {b}, {c}, {d})" for a, b, c, d in cc.QUADRUPLES)
-    return f"""From Stdlib Require Import ZArith List NArith Lia Ring_theory Zmod.
+    return f"""(** * Shared data of the Iso -> N- lift over Q(i): the Schur forms, the axis unit and the generators.
+
+    Generated by ci/quantum-sources/iso_qi_column.py from the gororoba-quantum certificate
+    iso-lift-column-certificate. It pins the certificate data files by sha256 and refuses the render when
+    frame_problems or unit_problems of check_column.py reports a problem (check_column.py also imports
+    gororoba_quantum/parallel.py, which is not pinned and which the generator calls no function of):
+    - unit.txt {digests["unit.txt"]};
+    - check_column.py {digests["check_column.py"]};
+    - map-im-qi.sing {digests["../iso-induced-slice-map/map-im-qi.sing"]};
+    - induced-im.json {digests["../iso-induced-slice-map/induced-im.json"]}.
+
+    Coordinates: s1..s9 are the indeterminates 0..8 of [iso_n] = 10 and v is indeterminate 9.
+
+    Data that the generator binds and this file does not recompute (check_column.py of the certificate builds
+    them from the retained frames C, F and FH):
+    - [iso_W_data]: the entries (a < b) of dW W, with W = det(B) D + X^T adj(B) X the Schur form of the
+      weight frame F and dW = {dW}, so [iso_PF q] = gpf4 (iso_entry iso_W_data) q = dW^2 PF_q;
+    - [iso_NH_data]: the entries (a < b) of dN N_H, with N_H = Pf(B_H) D_H + X_H^T A_H X_H in the header
+      frame FH and dN = {dN}, so gpf4 (iso_entry iso_NH_data) q_j = dN^2 H_j for the header quadruple q_j of
+      column j;
+    - [iso_U0]: the axis unit u0 = Pf(B)|axis Pf(B_H)|axis;
+    - [iso_JG]: the generating set (s8, s7, s4, s5^2 + 4 s3 s6 + 4 s1 s9) of the germ ideal J0 exported by
+      unit.txt; the generator requires its ideal to equal the ideal of the four polynomials of map-im-qi.sing
+      (the CW and CJ combinations of unit_problems);
+    - [iso_selected]: the selected_weight list of induced-im.json.
+    None of [iso_W_data], [iso_NH_data], [iso_U0] and [iso_JG] involves v (the generator requires it), so the
+    substitution v = 1/u0 of a column module fixes the H_j, the PF_a and J0.
+
+    [iso_gens]: the four J_g, then v u0 - 1, then s_r PF'_a for r = 1..9 and a = 1..126 at index
+    5 + 126 (r - 1) + (a - 1); they generate J0 + (v u0 - 1) + m I_W with m = (s1, .., s9).
+    [iso_local_gens]: [iso_gens] without v u0 - 1, the four J_g and the 1134 products s_r PF'_a.
+    [iso_rho5]: the point s = 0, v = 1 over F_5, where u0 = -64 = 1; each column module states its instance there.
+
+    IsoLiftColumn1.v of this directory and the modules of columns 2 to 17 under rocq/iso-lift-columns import
+    this file. *)
+
+From Stdlib Require Import ZArith List NArith Lia Ring_theory Zmod.
 Require Import HilbertCellCertificate QiCofactorCertificate QiLocalization.
 Import ListNotations.
 Open Scope Z_scope.
@@ -241,19 +331,33 @@ Definition iso_PF (q : nat * nat * nat * nat) : gpoly := gpf4 (iso_entry iso_W_d
 
 Definition iso_gens : list gpoly :=
   iso_JG ++ [gsub (gmul (gvar iso_n 9) iso_U0) (gone iso_n)] ++
-  flat_map (fun r => map (fun q => gmul (gvar iso_n r) (iso_PF q)) iso_quadruples) (seq 0 9)."""
+  flat_map (fun r => map (fun q => gmul (gvar iso_n r) (iso_PF q)) iso_quadruples) (seq 0 9).
+
+Definition iso_dW : Z := {dW}.
+Definition iso_dN : Z := {dN}.
+
+Definition iso_selected_PF (k : nat) : gpoly :=
+  iso_PF (nth (pred (nth (pred k) iso_selected 0%nat)) iso_quadruples (0, 0, 0, 0)%nat).
+
+Lemma iso_u0_origin : (const_coef (fst iso_U0), const_coef (snd iso_U0)) <> (0, 0).
+Proof. vm_compute. discriminate. Qed.
+
+Lemma iso_gens_length : length iso_gens = 1139%nat.
+Proof. vm_compute. reflexivity. Qed.
+
+Definition iso_local_gens : list gpoly :=
+  iso_JG ++ flat_map (fun r => map (fun q => gmul (gvar iso_n r) (iso_PF q)) iso_quadruples) (seq 0 9).
+
+Definition iso_rho5 (k : nat) : Zmod 5 := if Nat.eqb k 9 then Zmod.one else Zmod.zero.
+"""
 
 
-def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
-    """The rendered source of one column and a one-line summary, after the exact Python check of its identity and
+def render_column(cert: Certificate, column: int) -> tuple[str, str]:
+    """The rendered module of one column and a one-line summary, after the exact Python check of its identity and
     mutant."""
-    cc, digests = load_check_column([column], allow_unpinned)
-    data, forms, unit = cc.load_all()
-    problems = [*cc.frame_problems(data, forms), *cc.unit_problems(data, forms, unit)]
-    if problems:
-        raise fail("the certificate unit data is refused: " + "; ".join(problems))
-    if len(data["headers"]) != COLUMNS:
-        raise fail(f"{len(data['headers'])} header quadruples, not {COLUMNS}")
+    cc, digests, data, forms, unit = cert.cc, cert.digests, cert.data, cert.forms, cert.unit
+    if f"column-{column}.txt" not in digests:
+        raise fail(f"column-{column}.txt was not read with the certificate")
     col = cc.read_records((CERT / f"column-{column}.txt").read_text(encoding="utf-8"), "column")
     check_indices(cc, col, unit)
     lm_ref = [cc.from_sympy(x) for x in cc.lift_column(column - 1)]
@@ -261,9 +365,7 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
     def scaled(g, scale):
         return g * cc.constant(Fraction(scale))
 
-    W, NH = forms["W"], forms["NH"]
-    dW = lcm(*[den(W[a][b]) for a, b in UP])
-    dN = lcm(*[den(NH[a][b]) for a, b in UP])
+    W, NH, dW, dN = forms["W"], forms["NH"], cert.dW, cert.dN
     if set(col["LM"]) != {(k,) for k in range(1, len(lm_ref) + 1)}:
         raise fail("the LM records do not cover the column once each")
     lm = {}
@@ -291,7 +393,7 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
             M = lcm(M, (re * Fraction(K, dW**2)).denominator, (im * Fraction(K, dW**2)).denominator)
 
     # exact check of the identity the Rocq file states, and of the mutant
-    selected = [int(k) for k in json.loads(cc.RECORD.read_text(encoding="utf-8"))["selected_weight"]]
+    selected = cert.selected
     Wp = [[scaled(W[a][b], dW) for b in range(9)] for a in range(9)]
     NHp = [[scaled(NH[a][b], dN) for b in range(9)] for a in range(9)]
     head = data["headers"][column - 1]
@@ -308,9 +410,6 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
 
     JG = [unit["JG"][(idx,)] for idx in range(1, 5)]
     U0 = unit["U0"][()]
-    for g in [W[a][b] for a, b in UP] + [NH[a][b] for a, b in UP] + JG + [U0]:
-        if any(e[NV - 1] for e in items(g)):
-            raise fail("a datum other than a cofactor involves v")
     VU = cc.G(cc.GENS["v"]) * U0 - cc.ONE
     rhs = cc.ZERO
     for (idx,), c in col["AJ"].items():
@@ -335,40 +434,18 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
     )
     cofs = ";\n".join(f"  ({j}%nat, {lit(ts, '      ')})" for j, ts in sp)
     C = column
-    unpinned = "" if f"column-{C}.txt" in PINS else " (not pinned by the generator)"
     text = f"""(** * Column {C} of the Iso -> N- lift over Q(i), as an exact ideal membership in Z[i][s1..s9, v].
 
-    Generated by ci/quantum-sources/iso_qi_column.py from the gororoba-quantum certificate
-    iso-lift-column-certificate. It pins the certificate data files by sha256 and refuses the render when
-    frame_problems or unit_problems of check_column.py reports a problem (check_column.py also imports
-    gororoba_quantum/parallel.py, which is not pinned and which the generator calls no function of):
-    - column-{C}.txt {digests[f"column-{C}.txt"]}{unpinned};
-    - unit.txt {digests["unit.txt"]};
-    - check_column.py {digests["check_column.py"]};
-    - map-im-qi.sing {digests["../iso-induced-slice-map/map-im-qi.sing"]};
-    - induced-im.json {digests["../iso-induced-slice-map/induced-im.json"]}.
+    Generated by ci/quantum-sources/iso_qi_column.py (ci/quantum-sources/iso_lift_columns.py writes columns
+    2 to 17 with it) from the gororoba-quantum certificate iso-lift-column-certificate:
+    - column-{C}.txt {digests[f"column-{C}.txt"]}.
+    IsoLiftData.v of rocq/quantum holds the shared data, the digests of their inputs and their reading: s1..s9
+    and v, [iso_W_data] (dW = {dW}), [iso_NH_data] (dN = {dN}), [iso_U0], [iso_JG], [iso_selected], [iso_gens]
+    and [iso_local_gens].
 
-    Variables: s1..s9 are the variables 0..8 of [iso_n] = 10 and v is variable 9.
-
-    Data that the generator binds and this file does not recompute (check_column.py of the certificate builds
-    them from the retained frames C, F and FH):
-    - [iso_W_data]: the entries (a < b) of dW W, with W = det(B) D + X^T adj(B) X the Schur form of the
-      weight frame F and dW = {dW}, so [iso_PF q] = gpf4 (iso_entry iso_W_data) q = dW^2 PF_q;
-    - [iso_NH_data]: the entries (a < b) of dN N_H, with N_H = Pf(B_H) D_H + X_H^T A_H X_H in the header
-      frame FH and dN = {dN}, so gpf4 (iso_entry iso_NH_data) q_{C} = dN^2 H_{C};
-    - [iso_U0]: the axis unit u0 = Pf(B)|axis Pf(B_H)|axis;
-    - [iso_JG]: the generating set (s8, s7, s4, s5^2 + 4 s3 s6 + 4 s1 s9) of the germ ideal J0 exported by
-      unit.txt; the generator requires its ideal to equal the ideal of the four polynomials of map-im-qi.sing
-      (the CW and CJ combinations of unit_problems);
-    - [iso_selected] and [iso_header_{C}]: the selected_weight list of induced-im.json and the header quadruple
-      q_{C} of map-im-qi.sing;
-    - [iso_lm_{C}]: the nonzero entries of the column; the generator checks all 17 entries against the retained map.
-    None of [iso_W_data], [iso_NH_data], [iso_U0] and [iso_JG] involves v (the generator requires it), so the
-    substitution v = 1/u0 below fixes H_{C}, the PF_a and J0.
-
-    [iso_gens]: the four J_g, then v u0 - 1, then s_r PF'_a for r = 1..9 and a = 1..126 at index
-    5 + 126 (r - 1) + (a - 1); they generate J0 + (v u0 - 1) + m I_W with m = (s1, .., s9).
-
+    [iso_header_{C}]: the header quadruple q_{C} of map-im-qi.sing, so gpf4 (iso_entry iso_NH_data) q_{C} =
+    dN^2 H_{C}.
+    [iso_lm_{C}]: the nonzero entries of the column; the generator checks all 17 entries against the retained map.
     [iso_target_{C} lm]: M (den dW^2 gpf4 iso_NH q_{C} - sum_k dN^2 num_k gpf4 iso_W sel_k), with M = {M},
     den = {den_lm}, dW = {dW}, dN = {dN}, and Lm[k, {C}] = num_k / den the column of the retained inverse
     transpose ([iso_lm_{C}]). It equals M den dW^2 dN^2 (H_{C} - sum_k Lm[k, {C}] PF_(sel k)).
@@ -381,26 +458,24 @@ def render(column: int, allow_unpinned: bool) -> tuple[str, str]:
 
     [iso_lift_column_{C}_local]: the substitution as a theorem of QiLocalization.v. In every commutative ring
     with a square root of -1 and values for s1..s9 and v such that v u0 = 1, the value of the target is a
-    linear combination of the values of [iso_local_gens], the four J_g and the 1134 products s_r PF'_a. The
-    local ring Q(i)[s]_(s) with v = 1 / u0 is such a ring; this file constructs no ring, and the factor
+    linear combination of the values of [iso_local_gens].
+    The local ring Q(i)[s]_(s) with v = 1 / u0 is such a ring; this file constructs no ring, and the factor
     M den dW^2 dN^2 of the target is a unit there because the ring contains Q.
-    [iso_lift_column_{C}_mod5]: the instance F_5 with i = 2, s = 0 and v = 1, where u0 = -64 = 1. It shows that
-    the hypothesis v u0 = 1 holds in a ring with 1 <> 0; it is no substitute for the local ring.
+    [iso_lift_column_{C}_mod5]: the instance F_5 with i = 2 at the point [iso_rho5]. It shows that the
+    condition v u0 = 1 holds in a ring with 1 <> 0; it is no substitute for the local ring.
     [iso_lift_column_{C}_mutant_rejected]: the target with Lm[{k0}, {C}] negated
     is refused. *)
 
-{data_definitions(cc, forms, unit, selected, dW, dN)}
+From Stdlib Require Import ZArith List NArith Lia Ring_theory Zmod.
+Require Import HilbertCellCertificate QiCofactorCertificate QiLocalization IsoLiftData.
+Import ListNotations.
+Open Scope Z_scope.
 
 Definition iso_M_{C} : Z := {M}.
 Definition iso_den_{C} : Z := {den_lm}.
-Definition iso_dW : Z := {dW}.
-Definition iso_dN : Z := {dN}.
 Definition iso_header_{C} : nat * nat * nat * nat := ({", ".join(str(x) for x in head)})%nat.
 Definition iso_lm_{C} : list (nat * (Z * Z)) := [{lm_lit}].
 Definition iso_lm_{C}_mutant : list (nat * (Z * Z)) := [{lm_mut}].
-
-Definition iso_selected_PF (k : nat) : gpoly :=
-  iso_PF (nth (pred (nth (pred k) iso_selected 0%nat)) iso_quadruples (0, 0, 0, 0)%nat).
 
 Definition iso_target_{C} (lm : list (nat * (Z * Z))) : gpoly :=
   gscale_z iso_M_{C}
@@ -411,14 +486,8 @@ Definition iso_target_{C} (lm : list (nat * (Z * Z))) : gpoly :=
 Definition iso_cofs_{C} : list (nat * list (N * Z * Z)) := [
 {cofs}].
 
-Lemma iso_u0_origin : (const_coef (fst iso_U0), const_coef (snd iso_U0)) <> (0, 0).
-Proof. vm_compute. discriminate. Qed.
-
 Lemma iso_scalars_{C} : iso_M_{C} <> 0 /\\ iso_den_{C} <> 0 /\\ iso_dW <> 0 /\\ iso_dN <> 0.
 Proof. vm_compute. repeat split; discriminate. Qed.
-
-Lemma iso_gens_length : length iso_gens = 1139%nat.
-Proof. vm_compute. reflexivity. Qed.
 
 Theorem iso_lift_column_{C} : in_ideal_qi iso_gens (iso_target_{C} iso_lm_{C}).
 Proof.
@@ -429,9 +498,6 @@ Qed.
 Lemma iso_lift_column_{C}_mutant_rejected :
   qcheck (iso_target_{C} iso_lm_{C}_mutant) (qdense iso_n (length iso_gens) iso_cofs_{C}) iso_gens = false.
 Proof. vm_compute. reflexivity. Qed.
-
-Definition iso_local_gens : list gpoly :=
-  iso_JG ++ flat_map (fun r => map (fun q => gmul (gvar iso_n r) (iso_PF q)) iso_quadruples) (seq 0 9).
 
 Theorem iso_lift_column_{C}_local
     (R : Type) (rO rI : R) (radd rmul rsub : R -> R -> R) (ropp : R -> R)
@@ -447,8 +513,6 @@ Proof.
   apply (localize R rO rI radd rmul rsub ropp Rth iR iR_square rho iso_n 9 iso_U0); [unfold iso_n; lia | exact U |].
   exact iso_lift_column_{C}.
 Qed.
-
-Definition iso_rho5 (k : nat) : Zmod 5 := if Nat.eqb k 9 then Zmod.one else Zmod.zero.
 
 Corollary iso_lift_column_{C}_mod5 :
   (Zmod.one : Zmod 5) <> Zmod.zero /\\
@@ -488,28 +552,21 @@ def confine_out(raw: str) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="write rocq/quantum/IsoLiftColumn1.v (column 1, no option)")
-    mode.add_argument(
-        "--check", action="store_true", help="compare the rendering of the column with its tracked source"
-    )
+    mode.add_argument("--write", action="store_true", help=f"write {DATA_SOURCE} and IsoLiftColumn1.v (no option)")
+    mode.add_argument("--check", action="store_true", help="compare the two renderings with the tracked sources")
     mode.add_argument("--count", action="store_true", help="print the trie products of the column, or of all 17")
-    mode.add_argument("--out", metavar="PATH", help="write the rendering of the column to the scratch file PATH")
-    parser.add_argument("--column", type=int, help="the column, 1 to 17 (default 1; with --count, all 17)")
-    parser.add_argument("--allow-unpinned", action="store_true", help="read a column file that PINS does not pin")
+    mode.add_argument("--out", metavar="PATH", help="write the module of the column to the scratch file PATH")
+    parser.add_argument("--column", type=int, help="the column, 1 to 17 (--out: default 1; --count: default all 17)")
     arguments = parser.parse_args()
     if arguments.column is not None and not 1 <= arguments.column <= COLUMNS:
         parser.error(f"--column {arguments.column} is outside 1..{COLUMNS}")
-    if arguments.write and (arguments.column not in (None, 1) or arguments.allow_unpinned):
-        parser.error("--write renders column 1 only")
+    if (arguments.write or arguments.check) and arguments.column is not None:
+        parser.error("--write and --check render the data and column 1 and take no --column")
     column = 1 if arguments.column is None else arguments.column
     if arguments.count:
-        return count(list(range(1, COLUMNS + 1)) if arguments.column is None else [column], arguments.allow_unpinned)
-    text, summary = render(column, arguments.allow_unpinned)
-    target = ROCQ / f"IsoLiftColumn{column}.v"
-    if arguments.write:
-        target.write_text(text, encoding="utf-8")
-        print(f"iso_qi_column: wrote {target.name}; {summary}")
-        return 0
+        return count(list(range(1, COLUMNS + 1)) if arguments.column is None else [column])
+    cert = load_certificate([column])
+    text, summary = render_column(cert, column)
     if arguments.out is not None:
         out = confine_out(arguments.out)
         try:
@@ -519,11 +576,22 @@ def main() -> int:
             raise refuse(f"--out {arguments.out} exists") from None
         print(f"iso_qi_column: wrote {out.name} outside the checkout; {summary}")
         return 0
-    if not target.is_file() or target.read_text(encoding="utf-8") != text:
-        print(f"iso_qi_column: {target.name} differs from the rendering", file=sys.stderr)
+    files = {DATA_SOURCE: render_data(cert), "IsoLiftColumn1.v": text}
+    if arguments.write:
+        for name, rendered in files.items():
+            (ROCQ / name).write_text(rendered, encoding="utf-8")
+        print(f"iso_qi_column: wrote {' and '.join(files)}; {summary}")
+        return 0
+    stale = [name for name, rendered in files.items() if not fresh(ROCQ / name, rendered)]
+    if stale:
+        print(f"iso_qi_column: {' and '.join(stale)} differ from the rendering", file=sys.stderr)
         return 1
-    print(f"iso_qi_column: {target.name} fresh; {summary}")
+    print(f"iso_qi_column: {' and '.join(files)} fresh; {summary}")
     return 0
+
+
+def fresh(path: Path, rendered: str) -> bool:
+    return path.is_file() and path.read_text(encoding="utf-8") == rendered
 
 
 if __name__ == "__main__":
