@@ -24,4 +24,6 @@ after both runs. The Advisor read last.
 
 ## Hosted review
 
-One `@Codex review` round on the head that carries this record.
+One `@Codex review` round on 76067d2ee. Its one finding: the root `make rocq` sync excluded every `Makefile.rocq.*`
+file, so the root build tree never received the rule. Fixed in e4d71374a: `rocq-sync` includes the file ahead of the
+exclusions; an rsync dry run lists it, where the old pattern list copied none.
