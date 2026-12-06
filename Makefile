@@ -46,6 +46,9 @@ OPAM := opam exec --switch=$(ROCQ_SWITCH) --
 # time, so a source whose bytes changed carries the time of the sync, later
 # than any object compiled from its previous bytes, and an unchanged source
 # keeps its time; make recompiles the changed sources and their dependents.
+# rocq/open/Makefile.rocq.local-late is a tracked source of the generated
+# makefile, so the sync includes it ahead of the Makefile.rocq.* exclusion.
+ROCQ_KEPT := '/open/Makefile.rocq.local-late'
 ROCQ_PRODUCTS := '*.vo' '*.vok' '*.vos' '*.glob' '*.aux' '.*.cache' \
 	'Makefile.rocq' 'Makefile.rocq.*' '.Makefile.rocq*.d' \
 	'/open/html/' '/open/metrics/' '/*.log' \
@@ -75,7 +78,7 @@ rocq-sync:
 	fi
 	mkdir -p "$(ROCQ_TREE)"
 	touch "$(MARKER)"
-	rsync -rlpgoD --checksum --delete $(foreach pattern,$(ROCQ_PRODUCTS),--exclude=$(pattern)) rocq/ "$(ROCQ_TREE)/"
+	rsync -rlpgoD --checksum --delete $(foreach pattern,$(ROCQ_KEPT),--include=$(pattern)) $(foreach pattern,$(ROCQ_PRODUCTS),--exclude=$(pattern)) rocq/ "$(ROCQ_TREE)/"
 	@find "$(ROCQ_TREE)" -name '*.vo' | while IFS= read -r object; do \
 		stem=$${object%.vo}; \
 		[ -f "$$stem.v" ] || rm -f -- "$$stem.vo" "$$stem.vok" "$$stem.vos" "$$stem.glob" \

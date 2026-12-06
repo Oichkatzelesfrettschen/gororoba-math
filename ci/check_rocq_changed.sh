@@ -40,11 +40,12 @@
 # with HEAD's and compiles everything, as the full gate does, when the
 # directory, its manifest or its switch identity is absent, empty or differs, a
 # saved path is deleted, ci/install_rocq.sh, a path under rocq/open/opam/, a
-# _RocqProject or a Makefile changed, or the warning parser or its lists
-# changed (a full compile also runs the warning check without --new-only, so a
-# stale allowed row fails). Otherwise the saved objects are laid over the
-# export; their time is set to the time of the restore and that of every other
-# file to 2000-01-01, whatever the saved times were; the objects of each changed source
+# _RocqProject, a Makefile or rocq/open/Makefile.rocq.local-late changed, or
+# the warning parser or its lists changed (a full compile also runs the
+# warning check without --new-only, so a stale allowed row fails).
+# Otherwise the saved objects are laid over the export; their time is set
+# to the time of the restore and that of every other file to 2000-01-01,
+# whatever the saved times were; the objects of each changed source
 # are deleted and the source is touched; make then compiles the changed sources
 # and the sources that depend on them, and the script requires each changed
 # source's object to be newer than a stamp taken before the build.
@@ -183,7 +184,7 @@ decide() {
     echo "ci/install_rocq.sh changed" >"$3/reason.txt"
   elif grep -q -E '^rocq/open/opam/' "$3/changed.txt"; then
     echo "the opam ports changed" >"$3/reason.txt"
-  elif grep -q -E '(^|/)(_RocqProject|Makefile)$' "$3/changed.txt"; then
+  elif grep -q -E '(^|/)(_RocqProject|Makefile|Makefile\.rocq\.local-late)$' "$3/changed.txt"; then
     echo "a project file or Makefile changed" >"$3/reason.txt"
   fi
 }
@@ -284,6 +285,7 @@ mkdir -p "$cal/case"
   printf 'a4%srocq/quantum/B.v\n' "$tab"
   printf 'a5%sci/install_rocq.sh\n' "$tab"
   printf 'a6%srocq/open/opam/p.export\n' "$tab"
+  printf 'a7%srocq/open/Makefile.rocq.local-late\n' "$tab"
 } | LC_ALL=C sort >"$cal/saved.tsv"
 # calibrate_case LABEL SED EXPECTED REASON: SED edits the saved manifest into
 # the current one; EXPECTED is the space-separated changed paths; REASON is
@@ -306,6 +308,7 @@ calibrate_case project-file 's/^a1/z1/' 'rocq/open/_RocqProject' yes
 calibrate_case makefile 's/^a2/z2/' 'rocq/open/Makefile' yes
 calibrate_case installer 's/^a5/z5/' 'ci/install_rocq.sh' yes
 calibrate_case opam-ports 's/^a6/z6/' 'rocq/open/opam/p.export' yes
+calibrate_case late-include 's/^a7/z7/' 'rocq/open/Makefile.rocq.local-late' yes
 decide "$cal/absent.tsv" "$cal/saved.tsv" "$cal/case"
 [ -s "$cal/case/reason.txt" ] || fail "calibration: an absent baseline did not force a full compile"
 git -C "$root" diff --name-only HEAD HEAD >"$cal/untouched.txt" || fail "git diff failed"

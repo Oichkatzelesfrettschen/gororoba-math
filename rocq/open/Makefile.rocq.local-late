@@ -1,0 +1,9 @@
+# rocq makefile includes this file after its own rules. Brown1972ChapterVII.v
+# and C912_RotationComposition.v are the two largest compiles of the tree, each
+# 5.5 to 5.8 GB resident (measured, Rocq 9.3.0, x86-64 Linux). The order-only
+# prerequisite runs C912 after Brown whatever the job count, so the two never
+# share a 16 GB runner, and C912 does not rebuild when Brown changes. Clean
+# builds without this rule at 4 and 32 jobs (same host) ran C912 early and
+# Brown late with no overlap, so the rule guards the schedule, not a measured
+# overlap.
+verified/C912_RotationComposition.vo verified/C912_RotationComposition.glob: | theories/Brown1972ChapterVII.vo
