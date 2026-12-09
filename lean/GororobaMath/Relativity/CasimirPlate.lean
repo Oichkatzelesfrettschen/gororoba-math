@@ -34,6 +34,8 @@ Key theorems:
   `κ |ρ(a)| = r₀^2 / (3 r₀^4)`, exactly when `a^4 = (π^3 / 30) l_P^2 r₀^2`.
 * `garattiniLambda_eq_areaCount`: `Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`, the throat area in
   units of `4 l_P^2` times `90 / (ω π^4)`.
+* `garattiniLambda_mul_lPsq`: `Λ l_P^2 = (90 / (ω π^3)) r₀^2`, so a species count `N = Λ` puts the
+  species-bound cutoff area `N l_P^2` at the throat scale.
 -/
 
 @[expose] public section
@@ -179,5 +181,13 @@ theorem garattiniLambda_eq_areaCount (ω r0 lP : ℝ) :
   have h : Real.pi * Real.pi⁻¹ = 1 := mul_inv_cancel₀ Real.pi_ne_zero
   unfold garattiniLambda
   linear_combination (-(90 * r0 ^ 2 * ω⁻¹ * (lP ^ 2)⁻¹ * Real.pi⁻¹ ^ 3)) * h
+
+/-- `Λ l_P^2 = (90 / (ω π^3)) r₀^2`. With `N = Λ` independent fields the cutoff area `N l_P^2`
+of the species bound equals `90 / (ω π^3)` throat radii squared. -/
+theorem garattiniLambda_mul_lPsq {ω r0 lP : ℝ} (hω : ω ≠ 0) (hlP : lP ≠ 0) :
+    garattiniLambda ω r0 lP * lP ^ 2 = 90 / (ω * Real.pi ^ 3) * r0 ^ 2 := by
+  have hπ := Real.pi_ne_zero
+  unfold garattiniLambda
+  field_simp
 
 end Relativity.CasimirPlate

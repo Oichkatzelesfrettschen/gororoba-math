@@ -22,6 +22,7 @@ Key theorems:
 
 * `key_identity`: `(h^2 + 2 k^2)^2 + h^2 k^2 = (h^2 + k^2)(h^2 + 4 k^2)`.
 * `injected_pos`, `bobDrop_pos` and `bobDrop_lt_injected`: `0 < E_A`, `0 < E_B` and `E_B < E_A`.
+* `four_mul_bobDrop_lt_injected`: `4 E_B < E_A`.
 * `bobDrop_eq_rationalized`: `E_B = h^2 k^2 / (r (r √(h^2 + 4 k^2) + h^2 + 2 k^2))`.
 * `noisyDrop_half`, `noisyDrop_zero`, `noisyDrop_le` and `noisyDrop_symm`: `E_B(1/2) = 0`,
   `E_B(0) = E_B`, `E_B(q) ≤ E_B` on `[0, 1]`, and `E_B(q) = E_B(1 - q)`.
@@ -102,6 +103,29 @@ theorem bobDrop_eq_rationalized {h : ℝ} (k : ℝ) (hh : h ≠ 0) :
   rw [eq_div_iff (by positivity)]
   field_simp
   linear_combination coupR h k ^ 2 * hs2 + (h ^ 2 + 4 * k ^ 2) * hr2
+
+/-- Bob recovers less than a quarter of the injected energy: `4 E_B < E_A`. -/
+theorem four_mul_bobDrop_lt_injected {h : ℝ} (k : ℝ) (hh : h ≠ 0) :
+    4 * bobDrop h k < injected h k := by
+  have hr := coupR_pos k hh
+  have hr2 := coupR_sq h k
+  have hs2 : Real.sqrt (h ^ 2 + 4 * k ^ 2) ^ 2 = h ^ 2 + 4 * k ^ 2 := Real.sq_sqrt (by positivity)
+  have hs : 0 ≤ Real.sqrt (h ^ 2 + 4 * k ^ 2) := Real.sqrt_nonneg _
+  have hh2 : 0 < h ^ 2 := by positivity
+  have hrs : 2 * k ^ 2 < coupR h k * Real.sqrt (h ^ 2 + 4 * k ^ 2) := by
+    have hsq : (2 * k ^ 2) ^ 2 < (coupR h k * Real.sqrt (h ^ 2 + 4 * k ^ 2)) ^ 2 := by
+      have e : (coupR h k * Real.sqrt (h ^ 2 + 4 * k ^ 2)) ^ 2 =
+          (h ^ 2 + k ^ 2) * (h ^ 2 + 4 * k ^ 2) := by rw [mul_pow, hr2, hs2]
+      rw [e]
+      nlinarith [mul_pos hh2 hh2, mul_nonneg hh2.le (sq_nonneg k)]
+    exact lt_of_pow_lt_pow_left₀ 2 (mul_nonneg hr.le hs) hsq
+  have hD : 0 < coupR h k * Real.sqrt (h ^ 2 + 4 * k ^ 2) + h ^ 2 + 2 * k ^ 2 := by
+    linarith [mul_nonneg hr.le hs, sq_nonneg k]
+  rw [bobDrop_eq_rationalized k hh]
+  unfold injected
+  rw [← mul_div_assoc, div_lt_div_iff₀ (mul_pos hr hD) hr]
+  nlinarith [mul_pos (mul_pos hh2 hr) (by linarith :
+    0 < coupR h k * Real.sqrt (h ^ 2 + 4 * k ^ 2) + h ^ 2 + 2 * k ^ 2 - 4 * k ^ 2)]
 
 theorem noisyDrop_half (h k : ℝ) : noisyDrop h k (1 / 2) = 0 := by
   have hC : 0 ≤ (h ^ 2 + 2 * k ^ 2) / coupR h k := div_nonneg (by positivity) (Real.sqrt_nonneg _)
