@@ -1379,6 +1379,7 @@ gororoba-quantum:docs/evidence/cd-one-sided-inverses/README.md:24#L0/L1/L2 basis
 gororoba-quantum:docs/evidence/cd-one-sided-inverses/README.md:29#kernel equality, all dimensions	78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3	19a5452b46fe3c3384bb58340ab53784fea993e048943a7d4e66fbf4f1a8797a
 gororoba-quantum:docs/evidence/cd-one-sided-inverses/README.md:40#dim-16 two-blade kernels	78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3	3a8ec09a8bf13a98c2a9f387bb8b928bb9e32b3a6742d9b21ae96f26b26c1e15
 gororoba-quantum:docs/evidence/cd-one-sided-inverses/README.md:43#dim-32 two-blade kernels	78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3	ca33f7b988def5901d8436669faf51883032fec5099b680b2e4f592cec45bed2
+gororoba-quantum:docs/evidence/cd-random-defect-spectral/README.md:17#alternativity defect moment	d48a5ab3e531fa94f87cf7119f7ab1e26e67fcc1	2efd2cd0559de2091d151a6aa132d8f033e68ac27f26b49bceab093d8a264544
 gororoba-quantum:docs/evidence/cd-sign-python-semantics/README.md:3#cd_sign semantics	78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3	9dce4de8c6ae856636da22a5590ea00c5b6bbed7665c3f7eb3ddcdb9d460dc77
 gororoba-quantum:docs/evidence/cd-sign-python-translation/README.md:7#AST translation soundness	78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3	958dbeab8fd1086fc6b7cdd47327bfc6968ab1171f6e0f62b896bfe8ec9513fb
 gororoba-quantum:docs/evidence/cd-sign-row-anf/README.md:14#anf_inversion / anf_unique	78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3	c4d2354b949ec1295d7d59b259c7370e1062fef79e373a8f5b1fc6d3c9f8718c
