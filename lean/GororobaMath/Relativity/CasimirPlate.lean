@@ -28,14 +28,17 @@ Key theorems:
   the trace `-ρ + p + 2 p_∥` vanishes, and the tensor is `ρ · diag(1, 3, -1, -1)`.
 * `casimirAmplitude_eq` and `kappa_mul_density`: `κ (-π^2 ħ c / 720) = -π^3 l_P^2 / 90`, and
   `κ ρ(a) = A_Cas / a^4`.
-* `amplitudeRatio_eq_garattiniLambda`: for the traversable amplitude `A = -r₀^2 / ω`,
+* `amplitudeRatio_eq_garattiniLambda`: for the traversable amplitude `A = -r₀^2 / ω` with `ω ≠ 0`,
+  `l_P ≠ 0` and `c ≠ 0`,
   `A / A_Cas = 90 r₀^2 / (ω π^3 l_P^2)`, the ratio `Relativity.CataldoWormhole.garattiniLambda`.
 * `densityMatch_iff`: at `ω = 3` the plate density magnitude meets the throat density,
   `κ |ρ(a)| = r₀^2 / (3 r₀^4)`, exactly when `a^4 = (π^3 / 30) l_P^2 r₀^2`.
-* `garattiniLambda_eq_areaCount`: `Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`, the throat area in
-  units of `4 l_P^2` times `90 / (ω π^4)`.
-* `garattiniLambda_mul_lPsq`: `Λ l_P^2 = (90 / (ω π^3)) r₀^2`, so a species count `N = Λ` puts the
-  species-bound cutoff area `N l_P^2` at the throat scale.
+* `garattiniLambda_eq_areaCount`: for `ω ≠ 0` and `l_P ≠ 0`,
+  `Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`, the throat area in units of `4 l_P^2` times
+  `90 / (ω π^4)`.
+* `garattiniLambda_mul_lPsq`: `Λ l_P^2 = (90 / (ω π^3)) r₀^2`, an identity of the definition of `Λ`.
+  If a model sets a species count `N = Λ` and takes the cutoff area to be `N l_P^2`, that area
+  equals `(90 / (ω π^3)) r₀^2`; the theorem contains neither premise.
 -/
 
 @[expose] public section
@@ -137,17 +140,20 @@ theorem kappa_mul_density (hbar c G : ℝ) {a : ℝ} (ha : a ≠ 0) :
   unfold casimirAmplitude
   field_simp
 
-/-- For the traversable amplitude `A = -r₀^2 / ω` and `l_P^2 = ħ G / c^3`, the ratio `A / A_Cas` is
+/-- For the traversable amplitude `A = -r₀^2 / ω` with `ω ≠ 0`, and `l_P^2 = ħ G / c^3` with
+`l_P ≠ 0`, the ratio `A / A_Cas` is
 Garattini's `Λ = 90 r₀^2 / (ω π^3 l_P^2)`. -/
-theorem amplitudeRatio_eq_garattiniLambda (hbar G ω r0 lP : ℝ) {c : ℝ} (hc : c ≠ 0)
-    (hlP : lP ^ 2 = planckLengthSq hbar c G) :
+theorem amplitudeRatio_eq_garattiniLambda (hbar G ω r0 lP : ℝ) {c : ℝ} (hc : c ≠ 0) (hω : ω ≠ 0)
+    (hlP0 : lP ≠ 0) (hlP : lP ^ 2 = planckLengthSq hbar c G) :
     (-(r0 ^ 2) / ω) / casimirAmplitude hbar c G = garattiniLambda ω r0 lP := by
+  have hπ := Real.pi_ne_zero
   rw [casimirAmplitude_eq hbar G hc, ← hlP]
   unfold garattiniLambda
-  ring
+  field_simp
 
-/-- Density matching at `ω = 3`: the plate density magnitude equals the throat density
-`r₀^2 / (3 r₀^4)` exactly when `a^4 = (π^3 / 30) l_P^2 r₀^2`. -/
+/-- Density matching at `ω = 3`: the Einstein coupling times the plate density magnitude,
+`κ |ρ(a)|`, equals the throat value `r₀^2 / (3 r₀^4)` exactly when
+`a^4 = (π^3 / 30) l_P^2 r₀^2`. -/
 theorem densityMatch_iff (G : ℝ) {hbar c a r0 : ℝ} (hhbar : 0 < hbar) (hc : 0 < c) (ha : 0 < a)
     (hr0 : r0 ≠ 0) :
     einsteinKappa c G * |density hbar c a| = r0 ^ 2 / (3 * r0 ^ 4) ↔
@@ -174,16 +180,18 @@ theorem densityMatch_iff (G : ℝ) {hbar c a r0 : ℝ} (hhbar : 0 < hbar) (hc : 
     rw [h]
     ring
 
-/-- Garattini's ratio as an area count: `Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`. -/
-theorem garattiniLambda_eq_areaCount (ω r0 lP : ℝ) :
+/-- Garattini's ratio as an area count, for `ω ≠ 0` and `l_P ≠ 0`:
+`Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`. -/
+theorem garattiniLambda_eq_areaCount (r0 : ℝ) {ω lP : ℝ} (hω : ω ≠ 0) (hlP : lP ≠ 0) :
     garattiniLambda ω r0 lP =
       90 / (ω * Real.pi ^ 4) * (4 * Real.pi * r0 ^ 2 / (4 * lP ^ 2)) := by
-  have h : Real.pi * Real.pi⁻¹ = 1 := mul_inv_cancel₀ Real.pi_ne_zero
+  have hπ := Real.pi_ne_zero
   unfold garattiniLambda
-  linear_combination (-(90 * r0 ^ 2 * ω⁻¹ * (lP ^ 2)⁻¹ * Real.pi⁻¹ ^ 3)) * h
+  field_simp
 
-/-- `Λ l_P^2 = (90 / (ω π^3)) r₀^2`. With `N = Λ` independent fields the cutoff area `N l_P^2`
-of the species bound equals `90 / (ω π^3)` throat radii squared. -/
+/-- `Λ l_P^2 = (90 / (ω π^3)) r₀^2`, an identity of the definition of `Λ`. If a model sets a
+species count `N = Λ` and takes the cutoff area to be `N l_P^2`, that area equals
+`(90 / (ω π^3)) r₀^2`; neither premise is part of the theorem. -/
 theorem garattiniLambda_mul_lPsq {ω r0 lP : ℝ} (hω : ω ≠ 0) (hlP : lP ≠ 0) :
     garattiniLambda ω r0 lP * lP ^ 2 = 90 / (ω * Real.pi ^ 3) * r0 ^ 2 := by
   have hπ := Real.pi_ne_zero
