@@ -257,8 +257,8 @@ theorem hamiltonian_mulVec_groundVec (h k : ℝ) : hamiltonian h k *ᵥ groundVe
   funext i
   fin_cases i
   · simp only [mulVec, dotProduct, hamiltonian, neg_mul, hK, Fin.zero_eta, Fin.isValue,
-      of_apply, cons_val', cons_val_fin_one, cons_val_zero, groundVec, Fin.sum_univ_four,
-      cons_val_one, mul_zero, add_zero, cons_val, Pi.zero_apply]
+      of_apply, cons_val', cons_val_fin_one, cons_val_zero, groundVec,
+      Fin.sum_univ_four, cons_val_one, mul_zero, add_zero, cons_val, Pi.zero_apply]
     ring
   · simp only [mulVec, dotProduct, hamiltonian, neg_mul, hK, Fin.mk_one, Fin.isValue,
       of_apply, cons_val', cons_val_fin_one, cons_val_one, cons_val_zero, groundVec,
@@ -300,9 +300,9 @@ theorem hamiltonian_posSemidef (h k : ℝ) : (hamiltonian h k).PosSemidef := by
     have hQ2 := mul_nonneg (by linarith : 0 ≤ coupR h k + k) (sq_nonneg (x 1 + x 2))
     have hQ3 := mul_nonneg (by linarith : 0 ≤ coupR h k - k) (sq_nonneg (x 1 - x 2))
     simp only [dotProduct, Pi.star_apply, star_trivial, Matrix.mulVec, hamiltonian, neg_mul,
-        hK, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Fin.sum_univ_four,
-        Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, zero_mul,
-        add_zero, zero_add, ge_iff_le]
+      hK, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Fin.sum_univ_four,
+      Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, zero_mul,
+      add_zero, zero_add, ge_iff_le]
     nlinarith [hQ1, hQ2, hQ3]
 
 /-! ### Derivation of `E_A` and `E_B` from Alice's measurement and Bob's rotation -/
