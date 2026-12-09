@@ -29,6 +29,7 @@ Key theorems:
 * `hamiltonian_mulVec_groundVec`, `groundVec_ne_zero` and `hamiltonian_posSemidef`:
   `H (k, 0, 0, h - r) = 0` with the vector nonzero for `k ≠ 0`, and `H` is positive semidefinite
   at every real `h` and `k`, so its ground energy is `0`.
+* `bobHamiltonian`: Bob's local Hamiltonian `H_B + V`, the operator whose energy falls by `E_B`.
 -/
 
 @[expose] public section
@@ -178,6 +179,18 @@ noncomputable def hamiltonian (h k : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
     0, hamConst h k, 2 * k, 0;
     0, 2 * k, hamConst h k, 0;
     2 * k, 0, 0, 2 * h + hamConst h k]
+
+/-- Bob's local Hamiltonian `H_B + V = -h (I ⊗ Z) + 2 k X ⊗ X + ((h^2 + 2 k^2) / r) I` in the basis
+`|00⟩, |01⟩, |10⟩, |11⟩`, with Bob's qubit the second factor: `I ⊗ Z` is `diag(1, -1, 1, -1)`, so
+the diagonal entries at `|01⟩` and `|10⟩` differ by `2 h` and fix the order of the two middle
+basis vectors, which `hamiltonian` leaves symmetric. It is the second matrix `hamiltonians` of
+gororoba-quantum `scripts/qet_two_qubit_reference.py` returns, compared entrywise by
+`ci/compare_qet_closed_forms.sh`. -/
+noncomputable def bobHamiltonian (h k : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![-h + (h ^ 2 + 2 * k ^ 2) / coupR h k, 0, 0, 2 * k;
+    0, h + (h ^ 2 + 2 * k ^ 2) / coupR h k, 2 * k, 0;
+    0, 2 * k, -h + (h ^ 2 + 2 * k ^ 2) / coupR h k, 0;
+    2 * k, 0, 0, h + (h ^ 2 + 2 * k ^ 2) / coupR h k]
 
 /-- A ground state of `hamiltonian`, unnormalized: `k |00⟩ + (h - r) |11⟩`. -/
 noncomputable def groundVec (h k : ℝ) : Fin 4 → ℝ :=

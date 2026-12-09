@@ -241,8 +241,10 @@ gororoba repository shares; this file governs where the two differ.
   `jordan` of gororoba-quantum's `cd_derivations_jordan.py` on the first failing triple of its retained
   record; `ci/compare_qet_closed_forms.sh` states within `10^-9` (and exactly where the value is
   rational) `QuantumEnergy.injected`, `QuantumEnergy.bobDrop`, `QuantumEnergy.noisyDrop` and the entries of
-  `QuantumEnergy.hamiltonian` against `protocol` and `hamiltonians` of gororoba-quantum's
-  `qet_two_qubit_reference.py` in a generated Lean file at nine rational couplings. Each runs on demand and rejects a mutated reference; the table
+  `QuantumEnergy.hamiltonian` and `QuantumEnergy.bobHamiltonian` against `protocol` and both matrices of
+  `hamiltonians` of gororoba-quantum's `qet_two_qubit_reference.py` in a generated Lean file at thirteen
+  rational couplings with both signs, and rejects a shifted reference value by a compiled proof that it lies
+  outside the tolerance. Each runs on demand and rejects a mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,
   the hypothesis of `KernelMap.nullity_eq_alignedPairCount_of_binContract`,
