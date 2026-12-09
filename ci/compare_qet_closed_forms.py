@@ -6,7 +6,7 @@ Usage:
 
 `cases` loads scripts/qet_two_qubit_reference.py from the gororoba-quantum checkout QUANTUM and
 evaluates `protocol` and `hamiltonians` there at fixed rational couplings (h, k): the reference's
-COUPLINGS with h = 1 and the points of EXTRA_POINTS, two of them Pythagorean and four with a
+COUPLINGS with h = 1 and the points of EXTRA_POINTS, three of them Pythagorean and four with a
 negative h or k. It compares `injected h k` with `protocol(h, k)["injected"]`, `bobDrop h k` with
 its `"extracted"`, `noisyDrop h k q` with `protocol(h, k, flip=q)["extracted"]` at each q of
 FLIPS, every entry of `hamiltonian h k` with the total Hamiltonian of `hamiltonians(h, k)` and
