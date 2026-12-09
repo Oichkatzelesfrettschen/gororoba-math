@@ -10,9 +10,9 @@ Convention: Hotta's minimal model with real couplings `h` and `k` and `r = √(h
 Hamiltonian is `H = -h (Z ⊗ I + I ⊗ Z) + 2 k X ⊗ X + (2 h^2 / r + 2 k^2 / r) I`, written in the
 basis `|00⟩, |01⟩, |10⟩, |11⟩` with `Z |0⟩ = |0⟩`. Alice measures `X_A` and injects `E_A = h^2 / r`;
 Bob's local energy falls by at most `E_B = √(h^2 + 4 k^2) - (h^2 + 2 k^2) / r`; when Alice's
-reported bit flips with probability `q`, Bob's optimum is `E_B(q) = √(C^2 + (1 - 2 q)^2 A^2) - C`
-with `C = (h^2 + 2 k^2) / r` and `A = h k / r`. These are the closed forms of
-`scripts/qet_two_qubit_reference.py` in gororoba-quantum.
+reported bit flips with probability `q`, Bob's optimum over the feedback rotations is
+`E_B(q) = √(C^2 + (1 - 2 q)^2 A^2) - C` with `C = (h^2 + 2 k^2) / r` and `A = h k / r`.
+These are the closed forms of `scripts/qet_two_qubit_reference.py` in gororoba-quantum.
 
 Scope: identities, signs and orderings of the closed forms, the ground energy of the 4 × 4
 Hamiltonian, and the derivation of `E_A` and `E_B` from Alice's projectors `aliceProj μ` and Bob's
@@ -825,8 +825,9 @@ theorem noisyDrop_attained {h k : ℝ} (q : ℝ) (hhk : h ≠ 0 ∨ k ≠ 0) :
   congr 2
   ring
 
-/-- Passivity after the protocol: with Bob's optimal rotation the summed total energy is
-`(E_A - E_B) (g ⬝ᵥ g)`, which is nonnegative since `H` is positive semidefinite. -/
+/-- The energy left after the protocol: with Bob's optimal rotation the summed total energy is
+`(E_A - E_B) (g ⬝ᵥ g)`. On `k = 0, h ≥ 0` the vector `g` vanishes and both sides read `0`; `axisVec`
+carries that axis. -/
 theorem postProtocol_energy {h k : ℝ} (hhk : h ≠ 0 ∨ k ≠ 0) :
     energy (hamiltonian h k)
           (bobRot (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
@@ -842,7 +843,8 @@ theorem postProtocol_energy {h k : ℝ} (hhk : h ≠ 0 ∨ k ≠ 0) :
 theorem energy_hamiltonian_nonneg (h k : ℝ) (v : Fin 4 → ℝ) : 0 ≤ energy (hamiltonian h k) v := by
   simpa [energy] using (hamiltonian_posSemidef h k).dotProduct_mulVec_nonneg v
 
-/-- The energy left after the protocol is nonnegative: Bob extracts at most what Alice injected. -/
+/-- The ground-energy floor after the protocol: the total energy stays nonnegative, since `H` is
+positive semidefinite, so Bob extracts at most what Alice injected. -/
 theorem postProtocol_energy_nonneg {h k : ℝ} (hhk : h ≠ 0 ∨ k ≠ 0) :
     0 ≤ (injected h k - bobDrop h k) * (groundVec h k ⬝ᵥ groundVec h k) := by
   rw [← postProtocol_energy hhk]
@@ -886,7 +888,7 @@ theorem dropAtAngle_opposite_neg {h k : ℝ} (hh : h ≠ 0) (hk : k ≠ 0) :
   rw [Real.sin_neg, Real.cos_neg]
   nlinarith [mul_nonneg hC (sub_nonneg.2 hcos)]
 
-/-- Opposite feedback lowers Bob's local energy by less than `E_B (g ⬝ᵥ g)`: it raises it. -/
+/-- Opposite feedback raises Bob's local energy: its drop is negative for `h k ≠ 0`. -/
 theorem oppositeDrop_lt {h k : ℝ} (hh : h ≠ 0) (hk : k ≠ 0) :
     (energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
         energy (bobHamiltonian h k)
