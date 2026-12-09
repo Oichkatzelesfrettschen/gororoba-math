@@ -33,6 +33,8 @@ Key theorems:
   `A / A_Cas = 90 r₀^2 / (ω π^3 l_P^2)`, the ratio `Relativity.CataldoWormhole.garattiniLambda`.
 * `densityMatch_iff`: at `ω = 3` the plate density magnitude meets the throat density,
   `κ |ρ(a)| = r₀^2 / (3 r₀^4)`, exactly when `a^4 = (π^3 / 30) l_P^2 r₀^2`.
+* `densityMatch_iff_garattiniLambda`: for `ω > 0`, `κ |ρ(a)| = r₀^2 / (ω r₀^4)` exactly when
+  `(r₀ / a)^4 = Λ`.
 * `garattiniLambda_eq_areaCount`: for `ω ≠ 0` and `l_P ≠ 0`,
   `Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`, the throat area in units of `4 l_P^2` times
   `90 / (ω π^4)`.
@@ -179,6 +181,31 @@ theorem densityMatch_iff (G : ℝ) {hbar c a r0 : ℝ} (hhbar : 0 < hbar) (hc : 
   · intro h
     rw [h]
     ring
+
+/-- Density matching for a general `ω > 0`: `κ |ρ(a)| = r₀^2 / (ω r₀^4)` exactly when
+`(r₀ / a)^4 = Λ`, Garattini's ratio `Relativity.CataldoWormhole.garattiniLambda`. -/
+theorem densityMatch_iff_garattiniLambda (G : ℝ) {hbar c ω a r0 lP : ℝ} (hhbar : 0 < hbar)
+    (hc : 0 < c) (hω : 0 < ω) (ha : 0 < a) (hr0 : 0 < r0) (hlP0 : lP ≠ 0)
+    (hlP : lP ^ 2 = planckLengthSq hbar c G) :
+    einsteinKappa c G * |density hbar c a| = r0 ^ 2 / (ω * r0 ^ 4) ↔
+      (r0 / a) ^ 4 = garattiniLambda ω r0 lP := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hneg : density hbar c a < 0 := by
+    rw [density_eq hbar c ha.ne']
+    apply div_neg_of_neg_of_pos
+    · have : 0 < Real.pi ^ 2 * hbar * c := by positivity
+      linarith
+    · positivity
+  have key : einsteinKappa c G * |density hbar c a| = Real.pi ^ 3 * lP ^ 2 / (90 * a ^ 4) := by
+    rw [abs_of_neg hneg, density_eq hbar c ha.ne', hlP]
+    unfold einsteinKappa planckLengthSq
+    field_simp
+    ring
+  have hl2 : 0 < lP ^ 2 := by positivity
+  unfold garattiniLambda
+  rw [key, div_pow, div_eq_div_iff (by positivity) (by positivity),
+    div_eq_div_iff (by positivity) (by positivity)]
+  constructor <;> intro h <;> linear_combination h
 
 /-- Garattini's ratio as an area count, for `ω ≠ 0` and `l_P ≠ 0`:
 `Λ = (90 / (ω π^4)) · (4 π r₀^2 / (4 l_P^2))`. -/
