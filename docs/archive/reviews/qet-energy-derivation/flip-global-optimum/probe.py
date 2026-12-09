@@ -153,6 +153,8 @@ def main() -> int:
     spec.loader.exec_module(ref)
     with open(sys.argv[1], "rb") as fh:
         ref_sha = hashlib.sha256(fh.read()).hexdigest()
+    with open(__file__, "rb") as fh:
+        probe_sha = hashlib.sha256(fh.read()).hexdigest()
     points = [(1.0, float(c)) for c in ref.COUPLINGS] + [(float(h), float(k)) for h, k in EXTRA_POINTS]
     rows, failures = [], []
     for h, k in points:
@@ -183,7 +185,8 @@ def main() -> int:
             )
             if abs(baseline - closed) > 1e-12:
                 failures.append(f"baseline h={h} k={k} q={q}: {baseline - closed:.3e}")
-            if gap > 1e-8:
+            # The reference rotation is feasible, so a gap below -1e-8 means the search missed it.
+            if abs(gap) > 1e-8:
                 failures.append(f"main h={h} k={k} q={q}: gap {gap:.3e}")
             if before - refl > extracted + 1e-12:
                 failures.append(f"sanity h={h} k={k} q={q}")
@@ -201,6 +204,7 @@ def main() -> int:
             failures.append(f"control h={h} k={k}: seen {gap_seen:.3e} predicted {predicted:.3e}")
     record = {
         "reference_sha256": ref_sha,
+        "probe_sha256": probe_sha,
         "grid": list(GRID),
         "reflections": REFLECTIONS,
         "flips": list(FLIPS),
