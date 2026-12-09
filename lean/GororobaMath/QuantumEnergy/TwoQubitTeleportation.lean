@@ -26,8 +26,10 @@ weight `p = (P g ⬝ᵥ P g) / (g ⬝ᵥ g)`, so the weighted sum over the two o
 `g ⬝ᵥ g = 2 r (r - h)`, which vanishes at `k = 0, h ≥ 0`, so the normalized forms take
 `k ≠ 0 ∨ h < 0` and the axis `k = 0, h ≥ 0` uses the ground state `axisVec = |00⟩`. At
 `h = 0, k ≠ 0` the ground space is two-dimensional and `groundVec` is one of its vectors; at
-`h = k = 0` the Hamiltonian is zero. The flipped-report optimum `E_B(q)` is not derived here; the
-values are dimensionless spin-model energies.
+`h = k = 0` the Hamiltonian is zero. When the reported bit flips with probability `q`, Bob's
+weighted drop at angle `θ` is `dropAtAngle ((1 - 2 q) A) C θ (g ⬝ᵥ g)`, whose maximum over the
+rotation angle is `E_B(q)`; the optimum over every local operation of Bob's under flipped reports is
+not stated; the values are dimensionless spin-model energies.
 
 Key theorems:
 
@@ -57,6 +59,15 @@ Key theorems:
   `k = 0, h ≥ 0`, where `groundVec` is zero, the ground state `|00⟩` gives `E_A = h` and `E_B = 0`.
 * `dropAtAngle_arctan`, `bobDrop_attained` and `bobDrop_eq_average`: the angle
   `arctan (h k / (h^2 + 2 k^2))` attains `E_B`.
+* `dropAtAngle_le` and `dropAtAngle_arctan_div`: `A sin θ - C (1 - cos θ) ≤ √(A^2 + C^2) - C`,
+  attained at `arctan (A / C)` for `C > 0`.
+* `noisyDrop_at_angle`, `noisyDrop_upper` and `noisyDrop_attained`: under reports flipped with
+  probability `q` the drop is `dropAtAngle ((1 - 2 q) A) C θ (g ⬝ᵥ g)`, at most `E_B(q) (g ⬝ᵥ g)`,
+  with equality at `arctan ((1 - 2 q) h k / (h^2 + 2 k^2))`.
+* `postProtocol_energy` and `postProtocol_energy_nonneg`: after the optimal rotation the total
+  energy is `(E_A - E_B) (g ⬝ᵥ g) ≥ 0`.
+* `oppositeDrop_at_angle`, `dropAtAngle_opposite_neg` and `oppositeDrop_lt`: the opposite feedback
+  `+μ θ*` raises Bob's local energy for `h k ≠ 0`.
 -/
 
 @[expose] public section
@@ -725,6 +736,168 @@ theorem bobDrop_eq_average {h k : ℝ} (hhk : k ≠ 0 ∨ h < 0) :
       (groundVec h k ⬝ᵥ groundVec h k) = bobDrop h k := by
   rw [bobDrop_attained (hhk.elim Or.inr fun hh => Or.inl hh.ne), mul_div_assoc,
     div_self (groundVec_dotProduct_self_pos hhk).ne', mul_one]
+
+/-! ### Flipped reports, the post-protocol energy and the feedback sign -/
+
+/-- `A sin θ - C (1 - cos θ) ≤ √(A^2 + C^2) - C` at every `A`, `C` and `θ`, by Cauchy-Schwarz on
+`(A, C) · (sin θ, cos θ)`. -/
+theorem dropAtAngle_le (a c θ : ℝ) : dropAtAngle a c θ ≤ Real.sqrt (a ^ 2 + c ^ 2) - c := by
+  have key : (a * Real.sin θ + c * Real.cos θ) ^ 2 + (a * Real.cos θ - c * Real.sin θ) ^ 2 =
+      (a ^ 2 + c ^ 2) * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
+  rw [Real.sin_sq_add_cos_sq, mul_one] at key
+  have hsq : (a * Real.sin θ + c * Real.cos θ) ^ 2 ≤ a ^ 2 + c ^ 2 := by
+    nlinarith [sq_nonneg (a * Real.cos θ - c * Real.sin θ)]
+  have habs := Real.abs_le_sqrt hsq
+  unfold dropAtAngle
+  linarith [le_abs_self (a * Real.sin θ + c * Real.cos θ)]
+
+/-- For `C > 0` the angle `arctan (A / C)` attains the bound of `dropAtAngle_le`. -/
+theorem dropAtAngle_arctan_div (a : ℝ) {c : ℝ} (hc : 0 < c) :
+    dropAtAngle a c (Real.arctan (a / c)) = Real.sqrt (a ^ 2 + c ^ 2) - c := by
+  have hS2 : Real.sqrt (a ^ 2 + c ^ 2) ^ 2 = a ^ 2 + c ^ 2 := Real.sq_sqrt (by positivity)
+  have hS : 0 < Real.sqrt (a ^ 2 + c ^ 2) := Real.sqrt_pos.2 (by positivity)
+  have hroot : Real.sqrt (1 + (a / c) ^ 2) = Real.sqrt (a ^ 2 + c ^ 2) / c := by
+    have e : 1 + (a / c) ^ 2 = (Real.sqrt (a ^ 2 + c ^ 2) / c) ^ 2 := by
+      rw [div_pow, div_pow, hS2]
+      field_simp
+      ring
+    rw [e, Real.sqrt_sq (by positivity)]
+  unfold dropAtAngle
+  rw [Real.sin_arctan, Real.cos_arctan, hroot]
+  generalize Real.sqrt (a ^ 2 + c ^ 2) = S at hS2 hS ⊢
+  field_simp
+  linear_combination (-1 : ℝ) * hS2
+
+/-- Flipped reports: when Alice's reported bit flips with probability `q`, branch `μ` is rotated by
+`-μ θ` with weight `1 - q` and by `μ θ` with weight `q`, and Bob's weighted drop is
+`dropAtAngle ((1 - 2 q) A) C θ * (g ⬝ᵥ g)` at every `h`, `k`, `q` and `θ`. -/
+theorem noisyDrop_at_angle (h k q θ : ℝ) :
+    (1 - q) * ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
+        (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot θ *ᵥ (aliceProj (-1) *ᵥ groundVec h k)))) +
+      q * ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot θ *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
+        (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj (-1) *ᵥ groundVec h k)))) =
+      dropAtAngle ((1 - 2 * q) * (h * k / coupR h k)) ((h ^ 2 + 2 * k ^ 2) / coupR h k) θ *
+        (groundVec h k ⬝ᵥ groundVec h k) := by
+  have h2 := bobDrop_at_angle h k (-θ)
+  rw [neg_neg] at h2
+  rw [bobDrop_at_angle, h2]
+  unfold dropAtAngle
+  rw [Real.sin_neg, Real.cos_neg]
+  ring
+
+theorem groundVec_dotProduct_self_nonneg (h k : ℝ) : 0 ≤ groundVec h k ⬝ᵥ groundVec h k :=
+  Finset.sum_nonneg fun i _ => mul_self_nonneg (groundVec h k i)
+
+/-- No rotation angle gives Bob more than `E_B(q) * (g ⬝ᵥ g)` under flipped reports. -/
+theorem noisyDrop_upper (h k q θ : ℝ) :
+    (1 - q) * ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
+        (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot θ *ᵥ (aliceProj (-1) *ᵥ groundVec h k)))) +
+      q * ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot θ *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
+        (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj (-1) *ᵥ groundVec h k)))) ≤
+      noisyDrop h k q * (groundVec h k ⬝ᵥ groundVec h k) := by
+  rw [noisyDrop_at_angle]
+  have hle :=
+    dropAtAngle_le ((1 - 2 * q) * (h * k / coupR h k)) ((h ^ 2 + 2 * k ^ 2) / coupR h k) θ
+  rw [show ((1 - 2 * q) * (h * k / coupR h k)) ^ 2 + ((h ^ 2 + 2 * k ^ 2) / coupR h k) ^ 2 =
+      ((h ^ 2 + 2 * k ^ 2) / coupR h k) ^ 2 + (1 - 2 * q) ^ 2 * (h * k / coupR h k) ^ 2 by ring]
+    at hle
+  exact mul_le_mul_of_nonneg_right hle (groundVec_dotProduct_self_nonneg h k)
+
+/-- The angle `arctan ((1 - 2 q) h k / (h^2 + 2 k^2))` attains `E_B(q)` under flipped reports. -/
+theorem noisyDrop_attained {h k : ℝ} (q : ℝ) (hhk : h ≠ 0 ∨ k ≠ 0) :
+    dropAtAngle ((1 - 2 * q) * (h * k / coupR h k)) ((h ^ 2 + 2 * k ^ 2) / coupR h k)
+        (Real.arctan ((1 - 2 * q) * (h * k) / (h ^ 2 + 2 * k ^ 2))) = noisyDrop h k q := by
+  have hr := (coupR_pos_iff h k).2 hhk
+  have hD : 0 < h ^ 2 + 2 * k ^ 2 := by rcases hhk with hh | hk <;> positivity
+  have hang : (1 - 2 * q) * (h * k) / (h ^ 2 + 2 * k ^ 2) =
+      (1 - 2 * q) * (h * k / coupR h k) / ((h ^ 2 + 2 * k ^ 2) / coupR h k) := by
+    field_simp
+  rw [hang, dropAtAngle_arctan_div _ (div_pos hD hr), noisyDrop]
+  congr 2
+  ring
+
+/-- Passivity after the protocol: with Bob's optimal rotation the summed total energy is
+`(E_A - E_B) (g ⬝ᵥ g)`, which is nonnegative since `H` is positive semidefinite. -/
+theorem postProtocol_energy {h k : ℝ} (hhk : h ≠ 0 ∨ k ≠ 0) :
+    energy (hamiltonian h k)
+          (bobRot (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj 1 *ᵥ groundVec h k)) +
+        energy (hamiltonian h k)
+          (bobRot (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj (-1) *ᵥ groundVec h k)) =
+      (injected h k - bobDrop h k) * (groundVec h k ⬝ᵥ groundVec h k) := by
+  have t := totalDrop_at_angle h k (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2)))
+  rw [dropAtAngle_arctan hhk] at t
+  linear_combination injected_derived h k - t
+
+theorem energy_hamiltonian_nonneg (h k : ℝ) (v : Fin 4 → ℝ) : 0 ≤ energy (hamiltonian h k) v := by
+  simpa [energy] using (hamiltonian_posSemidef h k).dotProduct_mulVec_nonneg v
+
+/-- The energy left after the protocol is nonnegative: Bob extracts at most what Alice injected. -/
+theorem postProtocol_energy_nonneg {h k : ℝ} (hhk : h ≠ 0 ∨ k ≠ 0) :
+    0 ≤ (injected h k - bobDrop h k) * (groundVec h k ⬝ᵥ groundVec h k) := by
+  rw [← postProtocol_energy hhk]
+  exact add_nonneg (energy_hamiltonian_nonneg h k _) (energy_hamiltonian_nonneg h k _)
+
+/-- Opposite feedback: rotating branch `μ` by `+μ θ*` changes Bob's local energy by
+`dropAtAngle A C (-θ*) * (g ⬝ᵥ g)`. -/
+theorem oppositeDrop_at_angle (h k : ℝ) :
+    (energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+        energy (bobHamiltonian h k)
+          (bobRot (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj 1 *ᵥ groundVec h k))) +
+      (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+        energy (bobHamiltonian h k)
+          (bobRot (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj (-1) *ᵥ groundVec h k))) =
+      dropAtAngle (h * k / coupR h k) ((h ^ 2 + 2 * k ^ 2) / coupR h k)
+          (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *
+        (groundVec h k ⬝ᵥ groundVec h k) := by
+  have e := bobDrop_at_angle h k (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2)))
+  rw [neg_neg] at e
+  exact e
+
+/-- For `h k ≠ 0` the opposite feedback has a negative drop: it raises Bob's local energy. -/
+theorem dropAtAngle_opposite_neg {h k : ℝ} (hh : h ≠ 0) (hk : k ≠ 0) :
+    dropAtAngle (h * k / coupR h k) ((h ^ 2 + 2 * k ^ 2) / coupR h k)
+        (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) < 0 := by
+  have hr := coupR_pos k hh
+  have hD : 0 < h ^ 2 + 2 * k ^ 2 := by positivity
+  have hx : 0 < h * k / coupR h k * (h * k / (h ^ 2 + 2 * k ^ 2)) := by
+    rw [show h * k / coupR h k * (h * k / (h ^ 2 + 2 * k ^ 2)) =
+        (h * k) ^ 2 / (coupR h k * (h ^ 2 + 2 * k ^ 2)) by field_simp]
+    have : h * k ≠ 0 := mul_ne_zero hh hk
+    positivity
+  have hsin : 0 < h * k / coupR h k * Real.sin (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) := by
+    rw [Real.sin_arctan, ← mul_div_assoc]
+    exact div_pos hx (Real.sqrt_pos.2 (by positivity))
+  have hcos := Real.cos_le_one (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2)))
+  have hC : 0 ≤ (h ^ 2 + 2 * k ^ 2) / coupR h k := by positivity
+  unfold dropAtAngle
+  rw [Real.sin_neg, Real.cos_neg]
+  nlinarith [mul_nonneg hC (sub_nonneg.2 hcos)]
+
+/-- Opposite feedback lowers Bob's local energy by less than `E_B (g ⬝ᵥ g)`: it raises it. -/
+theorem oppositeDrop_lt {h k : ℝ} (hh : h ≠ 0) (hk : k ≠ 0) :
+    (energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+        energy (bobHamiltonian h k)
+          (bobRot (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj 1 *ᵥ groundVec h k))) +
+      (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+        energy (bobHamiltonian h k)
+          (bobRot (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj (-1) *ᵥ groundVec h k))) < 0 := by
+  rw [oppositeDrop_at_angle]
+  exact mul_neg_of_neg_of_pos (dropAtAngle_opposite_neg hh hk)
+    (groundVec_dotProduct_self_pos (Or.inl hk))
 
 /-! ### The axis `k = 0` -/
 
