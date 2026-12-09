@@ -239,7 +239,12 @@ gororoba repository shares; this file governs where the two differ.
   the 4096 ordered triples; `ci/compare_jordan_witness.sh` compares the witness matrices, both sides of the
   Jordan identity and their difference in `CayleyDickson/SedenionJordanWitness.lean` with `hermitian` and
   `jordan` of gororoba-quantum's `cd_derivations_jordan.py` on the first failing triple of its retained
-  record. Each runs on demand and rejects a mutated reference; the table
+  record; `ci/compare_qet_closed_forms.sh` states within `10^-9` (and exactly where the value is
+  rational) `QuantumEnergy.injected`, `QuantumEnergy.bobDrop`, `QuantumEnergy.noisyDrop` and the entries of
+  `QuantumEnergy.hamiltonian` and `QuantumEnergy.bobHamiltonian` against `protocol` and both matrices of
+  `hamiltonians` of gororoba-quantum's `qet_two_qubit_reference.py` in a generated Lean file at thirteen
+  rational couplings with both signs, and rejects a shifted reference value by a compiled proof that it lies
+  outside the tolerance. Each runs on demand and rejects a mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,
   the hypothesis of `KernelMap.nullity_eq_alignedPairCount_of_binContract`,
@@ -261,13 +266,13 @@ gororoba repository shares; this file governs where the two differ.
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
   | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `pfaffian`, `schreier`, `signs`, `transport` |
-  | Lean | `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `surreal_coefficients` (also cargo), `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13 |
+  | Lean | `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13 |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `cz_matrix`, `e8_conjugation`,
-  `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `signs` and `walsh`; `GOROROBA_OPEN` by `split_tower`
+  `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signs` and `walsh`; `GOROROBA_OPEN` by `split_tower`
   and `surreal_coefficients`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
