@@ -17,16 +17,17 @@ with `C = (h^2 + 2 k^2) / r` and `A = h k / r`. These are the closed forms of
 Scope: identities, signs and orderings of the closed forms, the ground energy of the 4 × 4
 Hamiltonian, and the derivation of `E_A` and `E_B` from Alice's projectors `aliceProj μ` and Bob's
 rotation `bobRot φ = 1 ⊗ exp (-i φ Y / 2)`, which is a real matrix, so the protocol is stated over
-`ℝ`; the bound on Bob's drop extends to every complex final vector (`bobDrop_upper_complex`), hence
-to every local unitary of Bob's. Energies are quadratic forms `energy M v = v ⬝ᵥ (M *ᵥ v)` on the
-unnormalized ground vector `g = groundVec h k`: the reference's branch state `P ρ P / p` with
-`ρ = g gᵀ / (g ⬝ᵥ g)` has energy `energy M (P g) / (P g ⬝ᵥ P g)` and weight
-`p = (P g ⬝ᵥ P g) / (g ⬝ᵥ g)`, so the weighted sum over the two outcomes is
+`ℝ`; the per-branch bound on Bob's local energy extends to every complex final vector
+(`bobDrop_upper_complex`), hence to every local unitary of Bob's. Energies are quadratic forms
+`energy M v = v ⬝ᵥ (M *ᵥ v)` on the unnormalized ground vector `g = groundVec h k`: the reference's
+branch state `P ρ P / p` with `ρ = g gᵀ / (g ⬝ᵥ g)` has energy `energy M (P g) / (P g ⬝ᵥ P g)` and
+weight `p = (P g ⬝ᵥ P g) / (g ⬝ᵥ g)`, so the weighted sum over the two outcomes is
 `(energy M (P₊ g) + energy M (P₋ g)) / (g ⬝ᵥ g)` and the identities are stated multiplied through by
 `g ⬝ᵥ g = 2 r (r - h)`, which vanishes at `k = 0, h ≥ 0`, so the normalized forms take
-`k ≠ 0 ∨ h < 0`. At `h = 0, k ≠ 0` the ground space is two-dimensional and `groundVec` is one of its
-vectors; at `h = k = 0` the Hamiltonian is zero. The flipped-report optimum `E_B(q)` is not derived
-here; the values are dimensionless spin-model energies.
+`k ≠ 0 ∨ h < 0` and the axis `k = 0, h ≥ 0` uses the ground state `axisVec = |00⟩`. At
+`h = 0, k ≠ 0` the ground space is two-dimensional and `groundVec` is one of its vectors; at
+`h = k = 0` the Hamiltonian is zero. The flipped-report optimum `E_B(q)` is not derived here; the
+values are dimensionless spin-model energies.
 
 Key theorems:
 
@@ -48,8 +49,12 @@ Key theorems:
   by the signed decrease `(A sin θ - C (1 - cos θ)) (g ⬝ᵥ g)` with `A = h k / r` and
   `C = (h^2 + 2 k^2) / r`.
 * `bobShift_posSemidef`, `bobDrop_upper`, `bobDrop_upper_sum` and `bobDrop_upper_complex`:
-  `H_B + V + E_B` is positive semidefinite, so no final vector `w`, real or complex, lowers Bob's
-  local energy by more than `E_B (w ⬝ᵥ w)`, and over both branches by more than `E_B (g ⬝ᵥ g)`.
+  `H_B + V + E_B` is positive semidefinite, so from a branch of Alice's measurement no real final
+  vector `v` lowers Bob's local energy by more than `E_B (v ⬝ᵥ v)`, and no complex final vector by
+  more than `E_B` times its squared norm; over both branches, real final vectors of the branches'
+  norms lower it by at most `E_B (g ⬝ᵥ g)`.
+* `axisVec`, `injected_derived_axis`, `bobDrop_axis` and `bobDrop_upper_axis_complex`: on the axis
+  `k = 0, h ≥ 0`, where `groundVec` is zero, the ground state `|00⟩` gives `E_A = h` and `E_B = 0`.
 * `dropAtAngle_arctan`, `bobDrop_attained` and `bobDrop_eq_average`: the angle
   `arctan (h k / (h^2 + 2 k^2))` attains `E_B`.
 -/
@@ -720,5 +725,65 @@ theorem bobDrop_eq_average {h k : ℝ} (hhk : k ≠ 0 ∨ h < 0) :
       (groundVec h k ⬝ᵥ groundVec h k) = bobDrop h k := by
   rw [bobDrop_attained (hhk.elim Or.inr fun hh => Or.inl hh.ne), mul_div_assoc,
     div_self (groundVec_dotProduct_self_pos hhk).ne', mul_one]
+
+/-! ### The axis `k = 0` -/
+
+/-- `|00⟩`, a ground state of `hamiltonian h 0` for `h ≥ 0`, where `groundVec h 0` is zero. -/
+def axisVec : Fin 4 → ℝ :=
+  ![1, 0, 0, 0]
+
+theorem coupR_zero_right {h : ℝ} (hh : 0 ≤ h) : coupR h 0 = h := by
+  rw [coupR, show h ^ 2 + (0 : ℝ) ^ 2 = h ^ 2 by ring, Real.sqrt_sq hh]
+
+theorem hamiltonian_mulVec_axisVec {h : ℝ} (hh : 0 ≤ h) : hamiltonian h 0 *ᵥ axisVec = 0 := by
+  have hK : hamConst h 0 = 2 * h := by rw [hamConst_eq, coupR_zero_right hh]
+  funext i
+  fin_cases i <;> simp [mulVec, dotProduct, hamiltonian, hK, axisVec, Fin.sum_univ_four]
+
+/-- Each outcome of Alice's measurement of `|00⟩` has probability `1 / 2`. -/
+theorem aliceProj_axisVec_dotProduct_self {μ : ℝ} (hμ : μ ^ 2 = 1) :
+    (aliceProj μ *ᵥ axisVec) ⬝ᵥ (aliceProj μ *ᵥ axisVec) = 1 / 2 := by
+  simp only [dotProduct, mulVec, aliceProj, one_div, of_apply, cons_val', cons_val_fin_one, axisVec,
+      Fin.sum_univ_four, Fin.isValue, cons_val_zero, mul_one, cons_val_one, mul_zero, add_zero,
+      cons_val]
+  linear_combination (1 / 4 : ℝ) * hμ
+
+/-- On the axis `k = 0, h ≥ 0`, the post-measurement energy of `|00⟩` summed over both outcomes is
+`E_A = h^2 / r = h`. -/
+theorem injected_derived_axis {h : ℝ} (hh : 0 ≤ h) :
+    energy (hamiltonian h 0) (aliceProj 1 *ᵥ axisVec) +
+      energy (hamiltonian h 0) (aliceProj (-1) *ᵥ axisVec) = injected h 0 := by
+  have hK : hamConst h 0 = 2 * h := by rw [hamConst_eq, coupR_zero_right hh]
+  rw [injected, coupR_zero_right hh, pow_two, mul_self_div_self]
+  simp only [energy, dotProduct, mulVec, aliceProj, one_div, of_apply, cons_val', cons_val_fin_one,
+      axisVec, Fin.sum_univ_four, Fin.isValue, cons_val_zero, mul_one, cons_val_one, mul_zero,
+      add_zero, cons_val, hamiltonian, neg_mul, hK, neg_add_cancel, zero_mul, zero_add]
+  ring
+
+/-- Bob's local energy of each branch of `|00⟩` is `0` on the axis. -/
+theorem bobEnergy_axis {h : ℝ} (hh : 0 ≤ h) (μ : ℝ) :
+    energy (bobHamiltonian h 0) (aliceProj μ *ᵥ axisVec) = 0 := by
+  have hd : -h + h ^ 2 / coupR h 0 = 0 := by
+    rw [coupR_zero_right hh, pow_two, mul_self_div_self]
+    ring
+  simp only [energy, dotProduct, mulVec, aliceProj, one_div, of_apply, cons_val', cons_val_fin_one,
+      axisVec, Fin.sum_univ_four, Fin.isValue, cons_val_zero, mul_one, cons_val_one, mul_zero,
+      add_zero, cons_val, bobHamiltonian, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      zero_mul, zero_add]
+  rw [hd]
+  ring
+
+theorem bobDrop_axis {h : ℝ} (hh : 0 ≤ h) : bobDrop h 0 = 0 := by
+  rw [bobDrop, coupR_zero_right hh, show h ^ 2 + 4 * (0 : ℝ) ^ 2 = h ^ 2 by ring, Real.sqrt_sq hh,
+    show h ^ 2 + 2 * (0 : ℝ) ^ 2 = h * h by ring, mul_self_div_self, sub_self]
+
+/-- On the axis, no complex final vector of Bob's lowers his local energy: `E_B = 0` there, and
+leaving the branch unchanged attains it. -/
+theorem bobDrop_upper_axis_complex {h : ℝ} (hh : 0 ≤ h) (μ : ℝ) (w : Fin 4 → ℂ) :
+    energy (bobHamiltonian h 0) (aliceProj μ *ᵥ axisVec) -
+        (star w ⬝ᵥ ((bobHamiltonian h 0).map Complex.ofReal *ᵥ w)).re ≤
+      bobDrop h 0 * (star w ⬝ᵥ w).re := by
+  rw [bobEnergy_axis hh]
+  linarith [bobShift_energy_nonneg_complex h 0 w]
 
 end QuantumEnergy

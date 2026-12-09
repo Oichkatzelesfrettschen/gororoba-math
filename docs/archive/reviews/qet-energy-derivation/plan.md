@@ -84,5 +84,9 @@ The module states the plan's content with these differences from the signatures 
   `g ⬝ᵥ g = 2 r (r - h)` is positive.
 - Item 11 adds `bobDrop_upper_sum` over both branches and `bobDrop_upper_complex` over every complex final vector,
   through `re_energy_complex`: the energy of a real matrix on `x + i y` is the sum of its energies on `x` and `y`.
+- The axis `k = 0, h ≥ 0`, where `g` is zero, uses the ground state `axisVec = |00⟩`: `injected_derived_axis`
+  (`E_A = h`), `aliceProj_axisVec_dotProduct_self`, `bobEnergy_axis`, `bobDrop_axis` (`E_B = 0`) and
+  `bobDrop_upper_axis_complex`, so the claims row covers every real `h` and `k`. The proof column lists item 11 as
+  `bobDrop_upper` beside the summed and complex forms.
 - Item 12's scalar optimum stays specialized to `A = h k / r`, `C = (h^2 + 2 k^2) / r` (`dropAtAngle_arctan`); the
   general lemma in `(a, c)` and the `noisyDrop` mixture are not declared.
