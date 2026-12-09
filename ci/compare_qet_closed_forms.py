@@ -23,7 +23,8 @@ The mutant file is the same file with the reference value of `bobDrop` at the fi
 point shifted by MUTATION, which is larger than TOLERANCE, so it must fail to compile.
 
 Exit status: 0 files written, 1 the reference disagrees with an exact value, 2 the reference
-cannot be loaded or returns a non-real Hamiltonian.
+cannot be loaded, raises (its own internal checks raise RuntimeError) or returns a non-real
+Hamiltonian.
 """
 
 import importlib.util
@@ -302,6 +303,9 @@ def main() -> int:
         except ValueError as error:
             print(f"compare_qet_closed_forms: {error}", file=sys.stderr)
             return 1
+        except (ImportError, OSError, RuntimeError) as error:
+            print(f"compare_qet_closed_forms: the reference failed: {error!r}", file=sys.stderr)
+            return 2
         return 0
     print(__doc__, file=sys.stderr)
     return 2
