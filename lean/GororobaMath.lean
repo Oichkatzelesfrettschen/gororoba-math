@@ -119,9 +119,11 @@ public import GororobaMath.CayleyDickson.AnticommutatorNullity
 public import GororobaMath.Relativity.CataldoWormhole
 public import GororobaMath.Relativity.CataldoWormholeMass
 public import GororobaMath.Relativity.ConeDeficit
+public import GororobaMath.Relativity.CasimirPlate
 public import GororobaMath.CayleyDickson.TwistInvariantForm
 public import GororobaMath.CayleyDickson.SedenionJordanWitness
 public import GororobaMath.CayleyDickson.LevelOneMulCommute
 public import GororobaMath.CayleyDickson.LevelTwoMatrixUnit
 public import GororobaMath.CayleyDickson.MulAlgebraTop
 public import GororobaMath.LinearAlgebra.PfaffianAdjugate
+public import GororobaMath.QuantumEnergy.TwoQubitTeleportation
