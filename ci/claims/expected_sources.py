@@ -74,6 +74,9 @@ QUANTUM_CASIMIR = "ecad8b2bae1d4cd8d01127f588332236e1a4a166"
 # The record of the derivations and the Jordan identity of H_3, read at the commit the Lean witness was
 # compared with.
 QUANTUM_JORDAN = "c6ad55197b449a264dd7aaa6012876f9dd49362a"
+# The record of the exact moments of the random-element defects, read at the commit that first holds it,
+# whose alternativity row the Lean Gram-defect theorems prove in part.
+QUANTUM_DEFECT = "d48a5ab3e531fa94f87cf7119f7ab1e26e67fcc1"
 PINS = {
     "docs/evidence/a5-exceptional-fibers/ledger.tsv": QUANTUM_FINDINGS,
     "docs/notes/topics/cd-star-lattice-tower.md": QUANTUM_LATER,
@@ -81,6 +84,7 @@ PINS = {
     "docs/evidence/a5-exceptional-fibers/scratch-runs/ANALYSIS.md": QUANTUM_SCRATCH,
     "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md": QUANTUM_CASIMIR,
     "docs/evidence/cd-derivations-jordan/README.md": QUANTUM_JORDAN,
+    "docs/evidence/cd-random-defect-spectral/README.md": QUANTUM_DEFECT,
 }
 CLAIM = re.compile(r"^gororoba-open:(C-[0-9]+)$")
 DOCUMENT = re.compile(r"^gororoba-open:doc:([A-Za-z0-9_./-]+\.md):([1-9][0-9]*)$")

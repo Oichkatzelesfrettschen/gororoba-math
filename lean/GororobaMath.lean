@@ -59,6 +59,7 @@ public import GororobaMath.CayleyDickson.OrderThree
 public import GororobaMath.KernelMap.Estimator
 public import GororobaMath.KernelMap.TwoTermBins
 public import GororobaMath.CayleyDickson.BasisIsometry
+public import GororobaMath.CayleyDickson.AlternativityDefect
 public import GororobaMath.CayleyDickson.DoublingCommutator
 public import GororobaMath.CayleyDickson.DoublingUnit
 public import GororobaMath.CayleyDickson.CommonKernelParity
