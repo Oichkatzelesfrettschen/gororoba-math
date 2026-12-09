@@ -177,9 +177,9 @@ def hamB : Matrix (Fin 4) (Fin 4) ℝ :=
     0, 0, 2, 0;
     0, 0, 0, 2]
 
-theorem ham_affine {h : ℝ} (k : ℝ) (hh : h ≠ 0) (i j : Fin 4) :
+theorem ham_affine (h k : ℝ) (i j : Fin 4) :
     hamiltonian h k i j = hamA h k i j + hamB i j * coupR h k := by
-  rw [hamiltonian, hamConst_eq k hh]
+  rw [hamiltonian, hamConst_eq h k]
   fin_cases i <;> fin_cases j <;> simp [hamA, hamB]
 
 theorem affine_close {a b r rlo rhi v ε : ℝ} (hb : 0 ≤ b) (h1 : rlo ≤ r) (h2 : r ≤ rhi)
@@ -187,12 +187,12 @@ theorem affine_close {a b r rlo rhi v ε : ℝ} (hb : 0 ≤ b) (h1 : rlo ≤ r) 
   close_of_between (by linarith [mul_le_mul_of_nonneg_left h1 hb])
     (by linarith [mul_le_mul_of_nonneg_left h2 hb]) b1 b2
 
-theorem ham_close {h k rlo rhi v ε : ℝ} (i j : Fin 4) (hh : h ≠ 0) (r0 : 0 ≤ rlo)
+theorem ham_close {h k rlo rhi v ε : ℝ} (i j : Fin 4) (r0 : 0 ≤ rlo)
     (r1 : rlo ^ 2 ≤ h ^ 2 + k ^ 2) (r2 : h ^ 2 + k ^ 2 ≤ rhi ^ 2) (r3 : 0 ≤ rhi) (hb : 0 ≤ hamB i j)
     (b1 : v - ε < hamA h k i j + hamB i j * rlo) (b2 : hamA h k i j + hamB i j * rhi < v + ε) :
     |hamiltonian h k i j - v| < ε := by
   obtain ⟨l, u⟩ := coupR_between r0 r1 r2 r3
-  rw [ham_affine k hh]
+  rw [ham_affine h k i j]
   exact affine_close hb l u b1 b2
 
 end QetCompare
@@ -258,7 +258,7 @@ def write_cases(quantum: Path, lean_file: Path, mutant_file: Path) -> None:
             )
             if q == Fraction(1, 2):
                 require_exact(f"noisyDrop at {label}, q = 1/2", value, Fraction(0))
-                lines.append(f"example : noisyDrop {hl} {kl} {ql} = 0 :=\n  noisyDrop_half _ _")
+                lines.append(f"example : noisyDrop {hl} {kl} {ql} = 0 :=\n  noisyDrop_half _ (by norm_num)")
         total = module.hamiltonians(fh, fk)[0]
         for i in range(4):
             for j in range(4):
@@ -268,7 +268,7 @@ def write_cases(quantum: Path, lean_file: Path, mutant_file: Path) -> None:
                 lines.append(
                     f"example : |hamiltonian {hl} {kl} {i} {j} - {lean_float(entry.real)}| < {TOLERANCE} :=\n"
                     f"  ham_close {args} {radii} {i} {j} (by norm_num) (by norm_num) (by norm_num) (by norm_num)\n"
-                    f"    (by norm_num) (by norm_num [hamB]) (by norm_num [hamA, hamB]) (by norm_num [hamA, hamB])"
+                    f"    (by norm_num [hamB]) (by norm_num [hamA, hamB]) (by norm_num [hamA, hamB])"
                 )
                 a, b = HAM_A[i][j]
                 if i != j or radius is not None:
@@ -281,7 +281,7 @@ def write_cases(quantum: Path, lean_file: Path, mutant_file: Path) -> None:
                     )
                     lines.append(
                         f"example : hamiltonian {hl} {kl} {i} {j} = {lean_rat(exact)} := by\n"
-                        f"  rw [ham_affine {kl} (h := {hl}) (by norm_num){', ' + rewrite if rewrite else ''}]\n"
+                        f"  rw [ham_affine {hl} {kl}{', ' + rewrite if rewrite else ''}]\n"
                         f"  norm_num [hamA, hamB]"
                     )
     text = "\n".join(lines) + "\n"

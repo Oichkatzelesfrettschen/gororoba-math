@@ -27,8 +27,8 @@ Key theorems:
 * `noisyDrop_half`, `noisyDrop_zero`, `noisyDrop_le` and `noisyDrop_symm`: `E_B(1/2) = 0`,
   `E_B(0) = E_B`, `E_B(q) ≤ E_B` on `[0, 1]`, and `E_B(q) = E_B(1 - q)`.
 * `hamiltonian_mulVec_groundVec`, `groundVec_ne_zero` and `hamiltonian_posSemidef`:
-  `H (k, 0, 0, h - r) = 0` with the vector nonzero for `k ≠ 0`, and `H` is positive semidefinite,
-  so its ground energy is `0`.
+  `H (k, 0, 0, h - r) = 0` with the vector nonzero for `k ≠ 0`, and `H` is positive semidefinite
+  at every real `h` and `k`, so its ground energy is `0`.
 -/
 
 @[expose] public section
@@ -133,8 +133,8 @@ theorem four_mul_bobDrop_lt_injected {h : ℝ} (k : ℝ) (hh : h ≠ 0) :
   nlinarith [mul_pos (mul_pos hh2 hr) (by linarith :
     0 < coupR h k * Real.sqrt (h ^ 2 + 4 * k ^ 2) + h ^ 2 + 2 * k ^ 2 - 4 * k ^ 2)]
 
-theorem noisyDrop_half (h k : ℝ) : noisyDrop h k (1 / 2) = 0 := by
-  have hC : 0 ≤ (h ^ 2 + 2 * k ^ 2) / coupR h k := div_nonneg (by positivity) (Real.sqrt_nonneg _)
+theorem noisyDrop_half {h : ℝ} (k : ℝ) (hh : h ≠ 0) : noisyDrop h k (1 / 2) = 0 := by
+  have hC : 0 ≤ (h ^ 2 + 2 * k ^ 2) / coupR h k := div_nonneg (by positivity) (coupR_pos k hh).le
   unfold noisyDrop
   norm_num [Real.sqrt_sq hC]
 
@@ -183,21 +183,20 @@ noncomputable def hamiltonian (h k : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
 noncomputable def groundVec (h k : ℝ) : Fin 4 → ℝ :=
   ![k, 0, 0, h - coupR h k]
 
-theorem hamConst_eq {h : ℝ} (k : ℝ) (hh : h ≠ 0) : hamConst h k = 2 * coupR h k := by
-  have hr := coupR_pos k hh
+/-- `hamConst h k = 2 r` at every `h` and `k`; at `h = k = 0` both sides are `0`. -/
+theorem hamConst_eq (h k : ℝ) : hamConst h k = 2 * coupR h k := by
   have e : hamConst h k = 2 * (coupR h k * coupR h k) / coupR h k := by
     unfold hamConst
     rw [← pow_two, coupR_sq]
     ring
-  rw [e, mul_div_assoc, mul_div_cancel_right₀ _ hr.ne']
+  rw [e, mul_div_assoc, mul_self_div_self]
 
 theorem groundVec_ne_zero (h : ℝ) {k : ℝ} (hk : k ≠ 0) : groundVec h k ≠ 0 := fun hv =>
   hk (by simpa [groundVec] using congrFun hv 0)
 
-theorem hamiltonian_mulVec_groundVec {h : ℝ} (k : ℝ) (hh : h ≠ 0) :
-    hamiltonian h k *ᵥ groundVec h k = 0 := by
+theorem hamiltonian_mulVec_groundVec (h k : ℝ) : hamiltonian h k *ᵥ groundVec h k = 0 := by
   have hr2 := coupR_sq h k
-  have hK := hamConst_eq k hh
+  have hK := hamConst_eq h k
   funext i
   fin_cases i
   · simp only [mulVec, dotProduct, hamiltonian, neg_mul, hK, Fin.zero_eta, Fin.isValue,
@@ -215,23 +214,32 @@ theorem hamiltonian_mulVec_groundVec {h : ℝ} (k : ℝ) (hh : h ≠ 0) :
       Fin.sum_univ_four, cons_val_zero, mul_zero, add_zero, Pi.zero_apply]
     linear_combination -2 * hr2
 
-theorem hamiltonian_posSemidef {h : ℝ} (k : ℝ) (hh : 0 < h) : (hamiltonian h k).PosSemidef := by
-  have hr := coupR_pos k hh.ne'
+theorem hamiltonian_posSemidef (h k : ℝ) : (hamiltonian h k).PosSemidef := by
+  have hr0 : 0 ≤ coupR h k := Real.sqrt_nonneg _
   have hr2 := coupR_sq h k
-  have hK := hamConst_eq k hh.ne'
+  have hK := hamConst_eq h k
   have hk : -coupR h k ≤ k ∧ k ≤ coupR h k :=
     abs_le.1 (Real.abs_le_sqrt (by nlinarith [sq_nonneg h] : k ^ 2 ≤ h ^ 2 + k ^ 2))
+  have hh : -coupR h k ≤ h ∧ h ≤ coupR h k :=
+    abs_le.1 (Real.abs_le_sqrt (by nlinarith [sq_nonneg k] : h ^ 2 ≤ h ^ 2 + k ^ 2))
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
   · refine Matrix.IsHermitian.ext fun i j => ?_
     fin_cases i <;> fin_cases j <;> simp [hamiltonian]
   · intro x
-    have hrh : 0 < coupR h k + h := by linarith
     have hQ1 : 0 ≤ (2 * coupR h k - 2 * h) * x 0 ^ 2 + 4 * k * x 0 * x 3 +
         (2 * coupR h k + 2 * h) * x 3 ^ 2 := by
-      have e : (coupR h k + h) * ((2 * coupR h k - 2 * h) * x 0 ^ 2 + 4 * k * x 0 * x 3 +
-          (2 * coupR h k + 2 * h) * x 3 ^ 2) = 2 * ((coupR h k + h) * x 3 + k * x 0) ^ 2 := by
-        linear_combination (2 * x 0 ^ 2) * hr2
-      exact (mul_nonneg_iff_of_pos_left hrh).1 (e ▸ by positivity)
+      have e : 2 * coupR h k * ((2 * coupR h k - 2 * h) * x 0 ^ 2 + 4 * k * x 0 * x 3 +
+          (2 * coupR h k + 2 * h) * x 3 ^ 2) =
+          2 * ((coupR h k + h) * x 3 + k * x 0) ^ 2 +
+            2 * ((coupR h k - h) * x 0 + k * x 3) ^ 2 := by
+        linear_combination (2 * x 0 ^ 2 + 2 * x 3 ^ 2) * hr2
+      rcases hr0.lt_or_eq with hpos | hzero
+      · exact (mul_nonneg_iff_of_pos_left (by linarith : (0 : ℝ) < 2 * coupR h k)).1
+          (e ▸ by positivity)
+      · have h0 : h = 0 := by linarith [hh.1, hh.2]
+        have k0 : k = 0 := by linarith [hk.1, hk.2]
+        rw [← hzero, h0, k0]
+        norm_num
     have hQ2 := mul_nonneg (by linarith : 0 ≤ coupR h k + k) (sq_nonneg (x 1 + x 2))
     have hQ3 := mul_nonneg (by linarith : 0 ≤ coupR h k - k) (sq_nonneg (x 1 - x 2))
     simp only [dotProduct, Pi.star_apply, star_trivial, Matrix.mulVec, hamiltonian, neg_mul,
