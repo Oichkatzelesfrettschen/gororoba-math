@@ -2,7 +2,7 @@
 
 Usage:
 
-    "$PYTHON" -I ci/compare_qet_closed_forms.py cases QUANTUM LEAN_FILE LEAN_MUTANT_FILE
+    "$PYTHON" -I -B ci/compare_qet_closed_forms.py cases QUANTUM LEAN_FILE LEAN_MUTANT_FILE
 
 `cases` loads scripts/qet_two_qubit_reference.py from the gororoba-quantum checkout
 QUANTUM and evaluates `protocol` and `hamiltonians` there at fixed rational couplings

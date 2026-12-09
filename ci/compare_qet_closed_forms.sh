@@ -42,7 +42,7 @@ trap 'rm -r "$work" </dev/null' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-"$PYTHON" -I "$here/compare_qet_closed_forms.py" cases "$quantum" "$work/QetCases.lean" "$work/QetMutant.lean"
+"$PYTHON" -I -B "$here/compare_qet_closed_forms.py" cases "$quantum" "$work/QetCases.lean" "$work/QetMutant.lean"
 cd "$root/lean"
 lake build --no-build -q GororobaMath.QuantumEnergy.TwoQubitTeleportation || {
   echo "compare_qet_closed_forms: build the Lean library first (lake build in lean/)" >&2
