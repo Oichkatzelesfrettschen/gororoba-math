@@ -6,13 +6,14 @@ Readers, each read-only, with the tree unchanged after its run: `codex` on gpt-d
 (reviewer), `agy` on gemini-4-neon-medium (red-teamer), and, at the owner's choice for this pull request, `grok` on
 grok-4.7 at high effort and `opencode` on opencode-go/glm-5.3 (reviewers). A first opencode run started outside the
 worktree read nothing and is not counted. The Advisor reviewed last. Raw reports stay in the session's ignored files.
-Fixes land in ec9427c81 and in the commit that adds this record. The Advisor column gives its verdict on each
+Fixes land in ec9427c81 (complex bound, wording, widened hypothesis), 67b89bd4f (pre-existing simp lists restored)
+and a5830cac5 (axis chart, claims row, this record). The Advisor column gives its verdict on each
 justification.
 
 | # | Finding | Readers | Disposition | Evidence | Advisor |
 |---|---|---|---|---|---|
 | 1 | The drop bound ranges over real final vectors; Bob's local unitaries are complex, so the optimum over `U(2)` is unstated | all four | survives: fixed | `re_energy_complex` splits the energy of a real matrix on `z = x + i y` into its energies on `x` and `y`; `bobShift_energy_nonneg_complex` and `bobDrop_upper_complex` bound every complex final vector; the real rotation attains the bound (`bobDrop_attained`) | confirmed; the landed bound is per branch on Bob's local energy, and total drop equals local drop for `bobRot` only |
-| 2 | Normalized forms take `k ≠ 0`, narrower than the set `k ≠ 0 ∨ h < 0` where `g ⬝ᵥ g > 0`; on `k = 0, h ≥ 0` `groundVec` is zero | all four | survives: fixed | hypothesis widened to `k ≠ 0 ∨ h < 0` (`groundVec_dotProduct_self_pos`); the axis `k = 0, h ≥ 0` uses `axisVec = \|00⟩`, with `injected_derived_axis` (`E_A = h`), `bobDrop_axis` (`E_B = 0`) and `bobDrop_upper_axis_complex` | confirmed; `k ≠ 0 ∨ h < 0` is exactly where `g ⬝ᵥ g > 0` |
+| 2 | Normalized forms take `k ≠ 0`, narrower than the set `k ≠ 0 ∨ h < 0` where `g ⬝ᵥ g > 0`; on `k = 0, h ≥ 0` `groundVec` is zero | all four | survives: fixed | hypothesis widened to `k ≠ 0 ∨ h < 0` (`groundVec_dotProduct_self_pos`); the axis `k = 0, h ≥ 0` uses `axisVec = \|00⟩`, with `injected_derived_axis` (`E_A = h`), `bobDrop_axis` (`E_B = 0`) and `bobDrop_upper_axis_complex` | confirmed; `k ≠ 0 ∨ h < 0` is exactly where `g ⬝ᵥ g > 0`; on a second reading, `\|00⟩` is a null vector of `hamiltonian h 0` for `h ≥ 0` (`diag(0, 2h, 2h, 4h)`), and the two charts together cover every real `(h, k)` |
 | 3 | "At `h = 0` the ground space is two-dimensional" fails at `h = k = 0` | codex, agy, grok | survives: fixed | `hamiltonian 0 0` is zero; the Scope paragraph reads `h = 0, k ≠ 0` | confirmed |
 | 4 | "lowers ... by `dropAtAngle`" misleads: at `θ = π` the value is `-2C < 0` | codex, opencode | survives: fixed | Key theorems and the `bobDrop_at_angle` docstring name the signed decrease | confirmed |
 | 5 | The bound's factor is `E_B (v ⬝ᵥ v)`, not `E_B` or "times the norm" | grok | survives: fixed | Key theorems bullet and both `bobDrop_upper` docstrings name the squared norm | confirmed |
@@ -26,7 +27,7 @@ Counts the readers recomputed from source agree with the author's: 859 comparato
 decompositions of the generator's loops) and 260 pin checks, with the mutants at 182 and 156 of 260 (agy, grok).
 Claims 1, 3, 5 and 8 of the brief hold in every report; claims 2, 4, 6 and 7 hold after findings 1 to 5.
 
-After the Advisor's reading, the review-fix commit also restores the two pre-existing simp lists that the
+After the Advisor's first reading, 67b89bd4f restores the two pre-existing simp lists that the
 `simp only` reflow had rewrapped (`hamiltonian_mulVec_groundVec`, `hamiltonian_posSemidef`), so the diff above the
 new section is the module docstring alone, and the claims-row proof column adds `bobDrop_upper` and the axis
 theorems.
