@@ -61,9 +61,9 @@ Key theorems:
   `arctan (h k / (h^2 + 2 k^2))` attains `E_B`.
 * `dropAtAngle_le` and `dropAtAngle_arctan_div`: `A sin θ - C (1 - cos θ) ≤ √(A^2 + C^2) - C`,
   attained at `arctan (A / C)` for `C > 0`.
-* `noisyDrop_at_angle`, `noisyDrop_upper` and `noisyDrop_attained`: under reports flipped with
-  probability `q` the drop is `dropAtAngle ((1 - 2 q) A) C θ (g ⬝ᵥ g)`, at most `E_B(q) (g ⬝ᵥ g)`,
-  with equality at `arctan ((1 - 2 q) h k / (h^2 + 2 k^2))`.
+* `noisyDrop_at_angle`, `noisyDrop_upper`, `noisyDrop_attained` and `noisyDrop_attained_energy`:
+  under reports flipped with probability `q` the drop is `dropAtAngle ((1 - 2 q) A) C θ (g ⬝ᵥ g)`,
+  at most `E_B(q) (g ⬝ᵥ g)`, with equality at `arctan ((1 - 2 q) h k / (h^2 + 2 k^2))`.
 * `postProtocol_energy` and `postProtocol_energy_nonneg`: after the optimal rotation the total
   energy is `(E_A - E_B) (g ⬝ᵥ g) ≥ 0`.
 * `oppositeDrop_at_angle`, `dropAtAngle_opposite_neg`, `oppositeDrop_lt` and
@@ -93,7 +93,7 @@ compared by `ci/compare_qet_closed_forms.sh`. -/
 noncomputable def bobDrop (h k : ℝ) : ℝ :=
   Real.sqrt (h ^ 2 + 4 * k ^ 2) - (h ^ 2 + 2 * k ^ 2) / coupR h k
 
-/-- Bob's optimal drop when the reported bit flips with probability `q`,
+/-- Bob's best drop over the feedback rotations when the reported bit flips with probability `q`,
 `E_B(q) = √(C^2 + (1 - 2 q)^2 A^2) - C` with `C = (h^2 + 2 k^2) / r` and `A = h k / r`. It is the
 `"extracted"` value of `protocol` with `flip = q` of gororoba-quantum
 `scripts/qet_two_qubit_reference.py`, compared by `ci/compare_qet_closed_forms.sh`. -/
@@ -824,6 +824,22 @@ theorem noisyDrop_attained {h k : ℝ} (q : ℝ) (hhk : h ≠ 0 ∨ k ≠ 0) :
   rw [hang, dropAtAngle_arctan_div _ (div_pos hD hr), noisyDrop]
   congr 2
   ring
+
+/-- The flipped-report drop in energy form: at `θ_q = arctan ((1 - 2 q) h k / (h^2 + 2 k^2))` the
+weighted drop of `noisyDrop_at_angle` equals `E_B(q) (g ⬝ᵥ g)`. -/
+theorem noisyDrop_attained_energy {h k : ℝ} (q : ℝ) (hhk : h ≠ 0 ∨ k ≠ 0) :
+    let θ := Real.arctan ((1 - 2 * q) * (h * k) / (h ^ 2 + 2 * k ^ 2))
+    (1 - q) * ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
+        (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot θ *ᵥ (aliceProj (-1) *ᵥ groundVec h k)))) +
+      q * ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot θ *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
+        (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+          energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj (-1) *ᵥ groundVec h k)))) =
+      noisyDrop h k q * (groundVec h k ⬝ᵥ groundVec h k) := by
+  intro θ
+  rw [noisyDrop_at_angle, noisyDrop_attained q hhk]
 
 /-- The energy left after the protocol: with Bob's optimal rotation the summed total energy is
 `(E_A - E_B) (g ⬝ᵥ g)`. On `k = 0, h ≥ 0` the vector `g` vanishes and both sides read `0`; `axisVec`
