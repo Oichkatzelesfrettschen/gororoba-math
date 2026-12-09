@@ -5,7 +5,8 @@ Usage: "$PYTHON" -I -B pin_reference.py REFERENCE
 REFERENCE is the path of scripts/qet_two_qubit_reference.py. At the thirteen couplings of
 ci/compare_qet_closed_forms.py (the reference's COUPLINGS with h = 1 and the eight EXTRA_POINTS) the script builds
 Alice's projectors and Bob's rotation as plan.md defines them, applies them to the plan's unnormalized ground vector
-g = (k, 0, 0, h - r) on the reference's own Hamiltonians, and requires, within 1e-12:
+g = (k, 0, 0, h - r) on the reference's own Hamiltonians, and requires, within 1e-12 (the eigenvector-span check
+within 1e-9, since numpy's eigh returns a unit vector to rounding):
 
 - g is a null vector of the total Hamiltonian, and spans the eigenvector the reference uses (h != 0 at every point);
 - each outcome has weight (P g . P g) / (g . g) = 1/2, and Bob's local energy of each branch is 0;

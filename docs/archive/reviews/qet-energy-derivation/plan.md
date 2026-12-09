@@ -72,3 +72,17 @@ row.
 - `sh ci/check.sh` passes on the compute workstation; `sh ci/compare_qet_closed_forms.sh` still passes.
 - Before any Lean work, `pin_reference.py` beside this file passes against gororoba-quantum's reference at the
   thirteen couplings of `ci/compare_qet_closed_forms.py` (prediction in `prediction.md`).
+
+## Addendum: what landed
+
+The module states the plan's content with these differences from the signatures above.
+
+- Item 2: `bobRot_mul_aliceHamiltonian` is not declared. Item 8 lands as `energy_aliceHamiltonian_bobRot`, proved
+  by expanding the quadratic form, which is the invariance `totalDrop_at_angle` needs.
+- Item 5 lands as `energy_hamiltonian_groundVec`; item 6's corollary lands as `injected_eq_average`, and both
+  normalized corollaries (`injected_eq_average`, `bobDrop_eq_average`) take `k ≠ 0 ∨ h < 0`, the exact set where
+  `g ⬝ᵥ g = 2 r (r - h)` is positive.
+- Item 11 adds `bobDrop_upper_sum` over both branches and `bobDrop_upper_complex` over every complex final vector,
+  through `re_energy_complex`: the energy of a real matrix on `x + i y` is the sum of its energies on `x` and `y`.
+- Item 12's scalar optimum stays specialized to `A = h k / r`, `C = (h^2 + 2 k^2) / r` (`dropAtAngle_arctan`); the
+  general lemma in `(a, c)` and the `noisyDrop` mixture are not declared.

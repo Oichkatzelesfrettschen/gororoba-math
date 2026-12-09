@@ -16,14 +16,17 @@ with `C = (h^2 + 2 k^2) / r` and `A = h k / r`. These are the closed forms of
 
 Scope: identities, signs and orderings of the closed forms, the ground energy of the 4 × 4
 Hamiltonian, and the derivation of `E_A` and `E_B` from Alice's projectors `aliceProj μ` and Bob's
-rotation `bobRot φ = 1 ⊗ exp (-i φ Y / 2)`, which is a real matrix, so the whole protocol is stated
-over `ℝ`. Energies are quadratic forms `energy M v = v ⬝ᵥ (M *ᵥ v)` on the unnormalized ground
-vector `g = groundVec h k`: the reference's branch state `P ρ P / p` with `ρ = g gᵀ / (g ⬝ᵥ g)` has
-energy `energy M (P g) / (P g ⬝ᵥ P g)` and weight `p = (P g ⬝ᵥ P g) / (g ⬝ᵥ g)`, so the weighted sum
-over the two outcomes is `(energy M (P₊ g) + energy M (P₋ g)) / (g ⬝ᵥ g)` and the identities are
-stated multiplied through by `g ⬝ᵥ g = 2 r (r - h)`, which vanishes at `k = 0, h ≥ 0`. At `h = 0`
-the ground space is two-dimensional and `groundVec` is one of its vectors. The flipped-report
-optimum `E_B(q)` is not derived here; the values are dimensionless spin-model energies.
+rotation `bobRot φ = 1 ⊗ exp (-i φ Y / 2)`, which is a real matrix, so the protocol is stated over
+`ℝ`; the bound on Bob's drop extends to every complex final vector (`bobDrop_upper_complex`), hence
+to every local unitary of Bob's. Energies are quadratic forms `energy M v = v ⬝ᵥ (M *ᵥ v)` on the
+unnormalized ground vector `g = groundVec h k`: the reference's branch state `P ρ P / p` with
+`ρ = g gᵀ / (g ⬝ᵥ g)` has energy `energy M (P g) / (P g ⬝ᵥ P g)` and weight
+`p = (P g ⬝ᵥ P g) / (g ⬝ᵥ g)`, so the weighted sum over the two outcomes is
+`(energy M (P₊ g) + energy M (P₋ g)) / (g ⬝ᵥ g)` and the identities are stated multiplied through by
+`g ⬝ᵥ g = 2 r (r - h)`, which vanishes at `k = 0, h ≥ 0`, so the normalized forms take
+`k ≠ 0 ∨ h < 0`. At `h = 0, k ≠ 0` the ground space is two-dimensional and `groundVec` is one of its
+vectors; at `h = k = 0` the Hamiltonian is zero. The flipped-report optimum `E_B(q)` is not derived
+here; the values are dimensionless spin-model energies.
 
 Key theorems:
 
@@ -41,11 +44,12 @@ Key theorems:
 * `injected_derived` and `injected_eq_average`: the post-measurement energy summed over both
   outcomes is `E_A (g ⬝ᵥ g)`, each outcome with probability `1 / 2` (`aliceProj_dotProduct_self`).
 * `bobEnergy_aliceBranch`, `bobDrop_at_angle` and `totalDrop_at_angle`: Bob's local energy of each
-  branch is `0`, and rotating branch `μ` by `-μ θ` lowers his local energy, and the total energy, by
-  `(A sin θ - C (1 - cos θ)) (g ⬝ᵥ g)` with `A = h k / r` and `C = (h^2 + 2 k^2) / r`.
-* `bobShift_posSemidef`, `bobDrop_upper` and `bobDrop_upper_sum`: `H_B + V + E_B` is positive
-  semidefinite, so no real final vector of the same norm lowers Bob's local energy by more than
-  `E_B`.
+  branch is `0`, and rotating branch `μ` by `-μ θ` changes his local energy, and the total energy,
+  by the signed decrease `(A sin θ - C (1 - cos θ)) (g ⬝ᵥ g)` with `A = h k / r` and
+  `C = (h^2 + 2 k^2) / r`.
+* `bobShift_posSemidef`, `bobDrop_upper`, `bobDrop_upper_sum` and `bobDrop_upper_complex`:
+  `H_B + V + E_B` is positive semidefinite, so no final vector `w`, real or complex, lowers Bob's
+  local energy by more than `E_B (w ⬝ᵥ w)`, and over both branches by more than `E_B (g ⬝ᵥ g)`.
 * `dropAtAngle_arctan`, `bobDrop_attained` and `bobDrop_eq_average`: the angle
   `arctan (h k / (h^2 + 2 k^2))` attains `E_B`.
 -/
@@ -405,12 +409,15 @@ theorem groundVec_dotProduct_self (h k : ℝ) :
       cons_val_one, mul_zero, add_zero, cons_val]
   linear_combination (-1 : ℝ) * hr2
 
-theorem groundVec_dotProduct_self_pos (h : ℝ) {k : ℝ} (hk : k ≠ 0) :
+theorem groundVec_dotProduct_self_pos {h k : ℝ} (hhk : k ≠ 0 ∨ h < 0) :
     0 < groundVec h k ⬝ᵥ groundVec h k := by
-  have hk2 : 0 < k * k := mul_self_pos.2 hk
   simp only [dotProduct, groundVec, Fin.sum_univ_four, Fin.isValue, cons_val_zero,
-      cons_val_one, mul_zero, add_zero, cons_val, gt_iff_lt]
-  nlinarith [mul_self_nonneg (h - coupR h k)]
+      cons_val_one, mul_zero, add_zero, cons_val]
+  rcases hhk with hk | hh
+  · nlinarith [mul_self_pos.2 hk, mul_self_nonneg (h - coupR h k)]
+  · have hr : 0 ≤ coupR h k := Real.sqrt_nonneg _
+    have hne : h - coupR h k ≠ 0 := by linarith
+    nlinarith [mul_self_nonneg k, mul_self_pos.2 hne]
 
 /-- Each outcome of Alice's measurement has probability `1 / 2`. -/
 theorem aliceProj_dotProduct_self {μ : ℝ} (hμ : μ ^ 2 = 1) (h k : ℝ) :
@@ -462,8 +469,9 @@ theorem bobEnergy_aliceBranch {μ : ℝ} (hμ : μ ^ 2 = 1) (h k : ℝ) :
     ((C * h ^ 2 + C * k ^ 2 - h ^ 3 - h ^ 2 * r - h * k ^ 2 + h * r ^ 2 - 2 * k ^ 2 * r) / 4) * hμ +
     ((-C + h) / 2) * hr2
 
-/-- Bob's energy drop summed over both branches, with branch `μ` rotated by `-μ θ`, is `dropAtAngle
-A C θ * (g ⬝ᵥ g)` with `A = h k / r` and `C = (h^2 + 2 k^2) / r`, at every `h`, `k` and `θ`. -/
+/-- Bob's signed energy drop summed over both branches, with branch `μ` rotated by `-μ θ`, is
+`dropAtAngle A C θ * (g ⬝ᵥ g)` with `A = h k / r` and `C = (h^2 + 2 k^2) / r`, at every `h`, `k` and
+`θ`. -/
 theorem bobDrop_at_angle (h k θ : ℝ) :
     (energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
         energy (bobHamiltonian h k) (bobRot (-θ) *ᵥ (aliceProj 1 *ᵥ groundVec h k))) +
@@ -583,8 +591,44 @@ theorem bobShift_posSemidef (h k : ℝ) : (bobHamiltonian h k + bobDrop h k • 
     simpa [energy, add_mulVec, dotProduct_add, Matrix.smul_mulVec, Matrix.one_mulVec,
       dotProduct_smul, smul_eq_mul, mul_comm] using this
 
-/-- Bob's local energy falls by at most `E_B` times the norm of his final vector, whatever real
-final vector `v` he prepares from a branch of Alice's measurement. -/
+/-- The energy of a real matrix on a complex vector `z = x + i y` is the sum of its energies on the
+real parts `x` and `y`. -/
+theorem re_energy_complex (M : Matrix (Fin 4) (Fin 4) ℝ) (z : Fin 4 → ℂ) :
+    (star z ⬝ᵥ (M.map Complex.ofReal *ᵥ z)).re =
+      energy M (fun i => (z i).re) + energy M (fun i => (z i).im) := by
+  simp only [energy, dotProduct, mulVec, Fin.sum_univ_four, Matrix.map_apply, Pi.star_apply,
+    Complex.add_re, Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.add_im, Complex.mul_im]
+  ring
+
+/-- The squared norm of a complex vector is the sum of the squared norms of its real parts. -/
+theorem re_dotProduct_star_self (z : Fin 4 → ℂ) :
+    (star z ⬝ᵥ z).re = (fun i => (z i).re) ⬝ᵥ (fun i => (z i).re) +
+      (fun i => (z i).im) ⬝ᵥ (fun i => (z i).im) := by
+  simp only [dotProduct, Fin.sum_univ_four, Pi.star_apply, Complex.add_re, Complex.mul_re,
+    Complex.star_def, Complex.conj_re, Complex.conj_im]
+  ring
+
+/-- `H_B + V + E_B` has nonnegative energy on every complex vector, so no complex state, and no
+local unitary of Bob's, takes his local energy below `-E_B`. -/
+theorem bobShift_energy_nonneg_complex (h k : ℝ) (z : Fin 4 → ℂ) :
+    0 ≤ (star z ⬝ᵥ ((bobHamiltonian h k).map Complex.ofReal *ᵥ z)).re +
+      bobDrop h k * (star z ⬝ᵥ z).re := by
+  rw [re_energy_complex, re_dotProduct_star_self, mul_add]
+  linarith [bobShift_energy_nonneg h k (fun i => (z i).re),
+    bobShift_energy_nonneg h k (fun i => (z i).im)]
+
+/-- Bob's local energy falls by at most `E_B` times the squared norm of his final vector, whatever
+complex final vector `w` he prepares from a branch of Alice's measurement. -/
+theorem bobDrop_upper_complex {μ : ℝ} (hμ : μ ^ 2 = 1) (h k : ℝ) (w : Fin 4 → ℂ) :
+    energy (bobHamiltonian h k) (aliceProj μ *ᵥ groundVec h k) -
+        (star w ⬝ᵥ ((bobHamiltonian h k).map Complex.ofReal *ᵥ w)).re ≤
+      bobDrop h k * (star w ⬝ᵥ w).re := by
+  rw [bobEnergy_aliceBranch hμ]
+  linarith [bobShift_energy_nonneg_complex h k w]
+
+/-- Bob's local energy falls by at most `E_B` times the squared norm `v ⬝ᵥ v` of his final vector,
+whatever real final vector `v` he prepares from a branch of Alice's measurement. -/
 theorem bobDrop_upper {μ : ℝ} (hμ : μ ^ 2 = 1) (h k : ℝ) (v : Fin 4 → ℝ) :
     energy (bobHamiltonian h k) (aliceProj μ *ᵥ groundVec h k) - energy (bobHamiltonian h k) v ≤
       bobDrop h k * (v ⬝ᵥ v) := by
@@ -657,14 +701,14 @@ theorem bobDrop_attained {h k : ℝ} (hhk : h ≠ 0 ∨ k ≠ 0) :
 
 /-- Normalized `E_A`: with each outcome at probability `1 / 2`, the average post-measurement energy
 of the normalized ground state is `h^2 / r`. -/
-theorem injected_eq_average (h : ℝ) {k : ℝ} (hk : k ≠ 0) :
+theorem injected_eq_average {h k : ℝ} (hhk : k ≠ 0 ∨ h < 0) :
     (energy (hamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) +
         energy (hamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k)) /
       (groundVec h k ⬝ᵥ groundVec h k) = injected h k := by
-  rw [injected_derived, mul_div_assoc, div_self (groundVec_dotProduct_self_pos h hk).ne', mul_one]
+  rw [injected_derived, mul_div_assoc, div_self (groundVec_dotProduct_self_pos hhk).ne', mul_one]
 
 /-- Normalized `E_B`: Bob's attained drop in the normalized protocol is `bobDrop h k`. -/
-theorem bobDrop_eq_average (h : ℝ) {k : ℝ} (hk : k ≠ 0) :
+theorem bobDrop_eq_average {h k : ℝ} (hhk : k ≠ 0 ∨ h < 0) :
     ((energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
         energy (bobHamiltonian h k)
           (bobRot (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
@@ -674,7 +718,7 @@ theorem bobDrop_eq_average (h : ℝ) {k : ℝ} (hk : k ≠ 0) :
           (bobRot (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
             (aliceProj (-1) *ᵥ groundVec h k)))) /
       (groundVec h k ⬝ᵥ groundVec h k) = bobDrop h k := by
-  rw [bobDrop_attained (Or.inr hk), mul_div_assoc,
-    div_self (groundVec_dotProduct_self_pos h hk).ne', mul_one]
+  rw [bobDrop_attained (hhk.elim Or.inr fun hh => Or.inl hh.ne), mul_div_assoc,
+    div_self (groundVec_dotProduct_self_pos hhk).ne', mul_one]
 
 end QuantumEnergy
