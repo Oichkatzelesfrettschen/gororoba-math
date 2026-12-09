@@ -66,8 +66,9 @@ Key theorems:
   with equality at `arctan ((1 - 2 q) h k / (h^2 + 2 k^2))`.
 * `postProtocol_energy` and `postProtocol_energy_nonneg`: after the optimal rotation the total
   energy is `(E_A - E_B) (g ⬝ᵥ g) ≥ 0`.
-* `oppositeDrop_at_angle`, `dropAtAngle_opposite_neg` and `oppositeDrop_lt`: the opposite feedback
-  `+μ θ*` raises Bob's local energy for `h k ≠ 0`.
+* `oppositeDrop_at_angle`, `dropAtAngle_opposite_neg`, `oppositeDrop_lt` and
+  `oppositeDrop_lt_bobDrop`: the opposite feedback `+μ θ*` raises Bob's local energy for `h k ≠ 0`,
+  so it extracts less than `E_B`.
 -/
 
 @[expose] public section
@@ -898,6 +899,20 @@ theorem oppositeDrop_lt {h k : ℝ} (hh : h ≠ 0) (hk : k ≠ 0) :
   rw [oppositeDrop_at_angle]
   exact mul_neg_of_neg_of_pos (dropAtAngle_opposite_neg hh hk)
     (groundVec_dotProduct_self_pos (Or.inl hk))
+
+/-- Opposite feedback extracts strictly less than `E_B (g ⬝ᵥ g)`. -/
+theorem oppositeDrop_lt_bobDrop {h k : ℝ} (hh : h ≠ 0) (hk : k ≠ 0) :
+    (energy (bobHamiltonian h k) (aliceProj 1 *ᵥ groundVec h k) -
+        energy (bobHamiltonian h k)
+          (bobRot (Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj 1 *ᵥ groundVec h k))) +
+      (energy (bobHamiltonian h k) (aliceProj (-1) *ᵥ groundVec h k) -
+        energy (bobHamiltonian h k)
+          (bobRot (-Real.arctan (h * k / (h ^ 2 + 2 * k ^ 2))) *ᵥ
+            (aliceProj (-1) *ᵥ groundVec h k))) <
+      bobDrop h k * (groundVec h k ⬝ᵥ groundVec h k) :=
+  (oppositeDrop_lt hh hk).trans
+    (mul_pos (bobDrop_pos hh hk) (groundVec_dotProduct_self_pos (Or.inl hk)))
 
 /-! ### The axis `k = 0` -/
 
