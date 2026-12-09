@@ -97,7 +97,7 @@ def best_yrotation(sigma: np.ndarray, total: np.ndarray) -> float:
     values = post_energy(ry(thetas), sigma, total)
     t0 = float(thetas[int(np.argmin(values))])
     res = minimize(
-        lambda t: float(post_energy(ry(np.array(t)), sigma, total)),
+        lambda t: float(post_energy(ry(np.array(t[0])), sigma, total)),
         np.array([t0]),
         method="BFGS",
         options={"gtol": 1e-12},
