@@ -41,16 +41,22 @@ open Matrix
 noncomputable def coupR (h k : ℝ) : ℝ :=
   Real.sqrt (h ^ 2 + k ^ 2)
 
-/-- Energy that Alice's `X_A` measurement injects on average, `E_A = h^2 / r`. -/
+/-- Energy that Alice's `X_A` measurement injects on average, `E_A = h^2 / r`. It is the
+`"injected"` value of `protocol` of gororoba-quantum `scripts/qet_two_qubit_reference.py`,
+compared by `ci/compare_qet_closed_forms.sh`. -/
 noncomputable def injected (h k : ℝ) : ℝ :=
   h ^ 2 / coupR h k
 
-/-- Bob's maximal local energy drop `E_B = √(h^2 + 4 k^2) - (h^2 + 2 k^2) / r`. -/
+/-- Bob's maximal local energy drop `E_B = √(h^2 + 4 k^2) - (h^2 + 2 k^2) / r`. It is the
+`"extracted"` value of `protocol` of gororoba-quantum `scripts/qet_two_qubit_reference.py`,
+compared by `ci/compare_qet_closed_forms.sh`. -/
 noncomputable def bobDrop (h k : ℝ) : ℝ :=
   Real.sqrt (h ^ 2 + 4 * k ^ 2) - (h ^ 2 + 2 * k ^ 2) / coupR h k
 
 /-- Bob's optimal drop when the reported bit flips with probability `q`,
-`E_B(q) = √(C^2 + (1 - 2 q)^2 A^2) - C` with `C = (h^2 + 2 k^2) / r` and `A = h k / r`. -/
+`E_B(q) = √(C^2 + (1 - 2 q)^2 A^2) - C` with `C = (h^2 + 2 k^2) / r` and `A = h k / r`. It is the
+`"extracted"` value of `protocol` with `flip = q` of gororoba-quantum
+`scripts/qet_two_qubit_reference.py`, compared by `ci/compare_qet_closed_forms.sh`. -/
 noncomputable def noisyDrop (h k q : ℝ) : ℝ :=
   Real.sqrt (((h ^ 2 + 2 * k ^ 2) / coupR h k) ^ 2 + (1 - 2 * q) ^ 2 * (h * k / coupR h k) ^ 2) -
     (h ^ 2 + 2 * k ^ 2) / coupR h k
@@ -164,7 +170,9 @@ noncomputable def hamConst (h k : ℝ) : ℝ :=
 
 /-- `H = -h (Z ⊗ I + I ⊗ Z) + 2 k X ⊗ X + (2 h^2 / r + 2 k^2 / r) I` in the basis
 `|00⟩, |01⟩, |10⟩, |11⟩`: `Z ⊗ I + I ⊗ Z` is `diag(2, 0, 0, -2)` and `X ⊗ X` is the
-anti-diagonal permutation matrix. -/
+anti-diagonal permutation matrix. It is the first matrix `hamiltonians` of gororoba-quantum
+`scripts/qet_two_qubit_reference.py` returns, compared entrywise by
+`ci/compare_qet_closed_forms.sh`. -/
 noncomputable def hamiltonian (h k : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![-2 * h + hamConst h k, 0, 0, 2 * k;
     0, hamConst h k, 2 * k, 0;
