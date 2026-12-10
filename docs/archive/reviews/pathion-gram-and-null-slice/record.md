@@ -1,0 +1,14 @@
+# Real Gram equality and integer slice certificates
+
+The T3 review at `dcccec3f3` examines the quartic coefficient identity, the two equality components, the integer slice theorem and the two Rees pivots. Codex returned a signed-factor check, two comparison defects and an integer-lattice counterexample. Neon reached its seven-minute review deadline without a report. The later source revisions below carry targeted verification.
+
+| Finding | Evidence and disposition |
+|---|---|
+| The quartic proof at the reviewed commit uses a signed-coordinate matrix. | `05a354984` identifies each entry with recursive real multiplication. The two theorems `RecursiveGram.recursive_unit_maximum` and `RecursiveGram.recursive_unit_frames` use the recursive inner product. Rocq 9.3 default recursive kernel replay accepts their dependency tree in 159.83 s. Their theorem-level assumption reports name the standard real decision principle and dependent functional extensionality. |
+| The two frame signs need a convention check to use the published maximal-annihilator classification. | `7733d4054` proves the rotation by the adjoined unit and its opposite for pure pairs at every level. The default recursive kernel replay takes 55.09 s. Specializing to octonion halves gives the two signs in Biss, Dugger and Isaksen, Corollary 14.7. The identification of annihilator dimension invokes that published result. |
+| The integer frame reconstruction contains a factor of t. | At x = 2e₁ and t = 2, the integer kernel contains e₂ + e₂₅. Every integer column combination has even coordinate at index 2. The four columns span the rational kernel at each nonzero integral cone point. `kernel_frame_multiple` keeps the factor t over the integers. |
+| The original null-slice comparison takes the number of axes from its input. | `c2afd0841` fixes the six axes, dimension and clock at the comparison boundary. The one-axis fixture fails. The complete reference matches thirteen 32 by 32 matrices and rejects the changed edge. |
+| The original Rees comparison accepts an empty proof object with a recent timestamp. | `f4e11ec47` checks the six theorem names, rebuilds the seven source modules and imports a fresh comparison certificate against the supplied dependency digests. The complete comparison matches 1,350 entries. The calibration rejects an empty object and an object with the wrong library name. |
+| The signed leading Pfaffians use the Gaussian coefficient relation. | The coefficient comparison matches the two matrices before imposing i² = −1. The Pfaffian factors use that quotient. The independent determinant and adjugate comparison for the Schur specialization stays open. |
+
+The new Rees module passes the default nonrecursive kernel check. Both recursive Rees attempts ended at their time limits. The Advisor and hosted rounds remain pending.
