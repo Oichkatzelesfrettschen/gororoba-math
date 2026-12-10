@@ -5,6 +5,7 @@
 -arg -w
 -arg all,+default
 A5NullSlice.v
+A5NullSliceLattice.v
 A5QuarticFrames.v
 A5QuarticMaximum.v
 A5QuarticOperator.v

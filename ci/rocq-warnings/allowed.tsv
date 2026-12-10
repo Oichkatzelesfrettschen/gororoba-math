@@ -695,6 +695,8 @@ open	verified/SedenionSignConventionBridge.v	deprecated-transitive-library-file-
 open	verified/SedenionSignConventionBridge.v	disj-pattern-notation
 quantum	A5NullSlice.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5NullSlice.v	disj-pattern-notation
+quantum	A5NullSliceLattice.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5NullSliceLattice.v	disj-pattern-notation
 quantum	A5QuarticFrames.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5QuarticFrames.v	disj-pattern-notation
 quantum	A5QuarticMaximum.v	deprecated-transitive-library-file-since-Stdlib-9.0
