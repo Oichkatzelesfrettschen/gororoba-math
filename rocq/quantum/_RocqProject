@@ -36,6 +36,7 @@ CdTowerDomainR.v
 CdTowerDomainZ.v
 CdTowerG2DerivationSpan.v
 CdTowerG2Derivations.v
+CdTowerImaginaryRotation.v
 CdTowerKernelCertificate.v
 CdTowerLeibnizSystem.v
 CdTowerModuleBridge.v

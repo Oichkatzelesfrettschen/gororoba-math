@@ -761,6 +761,8 @@ quantum	CdTowerG2Derivations.v	deprecated-transitive-library-file-since-Stdlib-9
 quantum	CdTowerG2Derivations.v	disj-pattern-notation
 quantum	CdTowerG2Derivations.v	using-fallback-loc
 quantum	CdTowerHalfFoldBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerImaginaryRotation.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerImaginaryRotation.v	disj-pattern-notation
 quantum	CdTowerKernelCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerKernelCertificate.v	using-fallback-loc
 quantum	CdTowerKernelCertificateBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
