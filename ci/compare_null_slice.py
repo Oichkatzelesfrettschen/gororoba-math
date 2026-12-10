@@ -22,7 +22,8 @@ def comparison(name: str, operator: str, matrix: list[list[int]], verdict: bool 
     table = rocq_list([rocq_list([str(x) for x in row]) for row in matrix])
     expected = str(verdict).lower()
     return (
-        f"Example {name} : list_eqb (list_eqb Z.eqb) (entries ({operator})) {table} = {expected}.\n"
+        f"Example {name} : (if list_eq_dec (list_eq_dec Z.eq_dec) (entries ({operator})) {table} "
+        f"then true else false) = {expected}.\n"
         "Proof. vm_compute. reflexivity. Qed.\n"
     )
 
