@@ -699,6 +699,8 @@ quantum	A5QuarticFrames.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5QuarticFrames.v	disj-pattern-notation
 quantum	A5QuarticMaximum.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5QuarticMaximum.v	disj-pattern-notation
+quantum	A5QuarticTower.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5QuarticTower.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanks.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5W8ArcMatrixRanks.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanksBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0

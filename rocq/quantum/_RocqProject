@@ -7,6 +7,7 @@
 A5NullSlice.v
 A5QuarticFrames.v
 A5QuarticMaximum.v
+A5QuarticTower.v
 A5W8ArcMatrixRanks.v
 A5W8ArcMatrixRanksBridge.v
 CdAnnihilatorSymmetry.v
