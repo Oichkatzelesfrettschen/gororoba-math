@@ -275,10 +275,11 @@ Proof.
           ((forall i, (i<7)%nat -> rv (environment x) (imag 0) i - rv (environment x) (imag 24) i = 0) /\
            (forall i, (i<7)%nat -> rv (environment x) (imag 8) i + rv (environment x) (imag 16) i = 0)) <->
           frame_branches x).
-  setoid_rewrite block_eval. unfold frame_branches.
-  split.
-  - intros [[H K]|[H K]]; [right|left]; intros i Hi; specialize (H i Hi); specialize (K i Hi); split; lra.
-  - intros [H|H]; [right|left]; split; intros i Hi; specialize (H i Hi); destruct H; lra.
+  unfold frame_branches. split.
+  - intros [[H K]|[H K]]; [right|left]; intros i Hi; specialize (H i Hi); specialize (K i Hi);
+      rewrite !block_eval in H,K; split; lra.
+  - intros [H|H]; [right|left]; split; intros i Hi; specialize (H i Hi);
+      rewrite !block_eval; destruct H; lra.
 Qed.
 
 (** The homogeneous equality cases have zero scalar parts, equal lengths
@@ -291,7 +292,11 @@ Proof.
   rewrite block_equations. cbv zeta. rewrite <- quiet_branches.
   assert (Hu : ortho_equal (rv (environment x) u) (rv (environment x) v) <->
                ortho_equal (block x 0) (block x 8)).
-  { unfold u, v, ortho_equal, dot7, rsum. setoid_rewrite block_eval. reflexivity. }
+  { assert (dots : forall j k,
+        dot7 (rv (environment x) (imag j)) (rv (environment x) (imag k)) =
+        dot7 (block x j) (block x k)).
+    { intros j k. apply rsum_on. intros i _. now rewrite !block_eval. }
+    unfold u, v, ortho_equal. now rewrite !dots. }
   rewrite <- Hu. split.
   - intros [H [Hab [Hcd Hq]]]. split; [exact H|]. split; [|exact Hq].
     destruct Hq as [[Ha Hb]|[Hc Hd]].
