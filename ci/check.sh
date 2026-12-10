@@ -198,6 +198,8 @@ fi
 
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
+sh ci/check_agents_chain_size.sh --self-test
+sh ci/check_agents_chain_size.sh
 
 git ls-files -- '.github/workflows/*.yml' >"$work/workflows.txt"
 if [ -s "$work/workflows.txt" ]; then
