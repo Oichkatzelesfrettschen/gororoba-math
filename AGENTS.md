@@ -145,7 +145,7 @@ gororoba repository shares; this file governs where the two differ.
 
 ## Statements and proofs
 
-Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-and-proofs) before writing, placing, classifying or citing a statement, proof, claim or headline result, before adding a definition that mirrors code in another repository or a CUDA kernel, and before editing `lean/lakefile.toml` or a results table of `README.md`.
+Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-and-proofs) before writing, placing, classifying or citing a statement, proof, claim or headline result, before adding or editing a definition that mirrors code in another repository or a CUDA kernel, and before editing `lean/lakefile.toml` or a results table of `README.md`.
 
 ## Proof hygiene
 
