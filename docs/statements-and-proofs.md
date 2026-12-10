@@ -1,4 +1,4 @@
-# Statements and proofs
+# gororoba-math statements and proofs reference
 
 The section below is the binding expansion of the root `AGENTS.md` heading of the same name, moved here verbatim so the startup guide stays inside the 32 KiB that Codex reads. It carries the authority it held in `AGENTS.md`, and a citation of `AGENTS.md`, "Statements and proofs" resolves here.
 

@@ -145,7 +145,7 @@ gororoba repository shares; this file governs where the two differ.
 
 ## Statements and proofs
 
-Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-and-proofs) before writing, placing, classifying or citing a statement, proof, claim or headline result.
+Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-and-proofs) before writing, placing, classifying or citing a statement, proof, claim or headline result, before adding a definition that mirrors code in another repository or a CUDA kernel, and before editing `lean/lakefile.toml` or a results table of `README.md`.
 
 ## Proof hygiene
 
@@ -157,8 +157,8 @@ Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-
   declaration with `set_option ... in` and state its measured count there.
 - Use `decide +kernel` only on a finite table whose docstring states its
   size and measured cost (`PfaffianSchurBlock.sedSign_eq_sign`: 210 goals,
-  0.54 s). A larger evaluation is a Rocq certificate under the evidence axis
-  above: a Pfaffian memo table check passed a 16 GiB cap before it reached
+  0.54 s). A larger evaluation is a Rocq certificate under the evidence axis of
+  `docs/statements-and-proofs.md`: a Pfaffian memo table check passed a 16 GiB cap before it reached
   the needed size (single runs, Lean 4.35.0; the Rocq certificate of the
   same identity compiles in 104 s at 549 MB).
 - Bind a literal table that mirrors a library definition to it by a theorem
