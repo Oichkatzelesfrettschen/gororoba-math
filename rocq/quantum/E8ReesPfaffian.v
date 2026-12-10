@@ -1,159 +1,136 @@
-(** The two E8-bar Rees matrices of gororoba-quantum's
-    e8-pfaffian-schur-identity/pfaffian-schur-{nm,np}-qi.sing.
-    Rows, frame columns and slice coordinates use the scripts' one-based
-    indices. Column pairing is transpose-bilinear over a ring with i² = -1.
-    Specializing the ring to Q(i)[s1,...,s9] and the coordinates to its
-    indeterminates gives the two polynomial Pfaffians. *)
+(** The signed pivot Pfaffians of the two E8-bar Rees matrices.
+    E8ConjugationMap supplies the zero-based tables Cm, Fm and Cp, Fp, the
+    transpose product TD, and the reduced leading blocks Bm and Bp.
+    The variable assignment xv sends 1 to i and 2 through 10 to s1 through
+    s9. In the ring Q(i)[s1,...,s9] it sends those nine indices to the
+    indeterminates. ci/compare_rees_matrices.sh binds the tables to the two
+    characteristic-zero scripts of gororoba-quantum's e8-pfaffian-schur-identity. *)
 
-From Stdlib Require Import List Ring ZArith PeanoNat.
-Require Import CdTowerRing CdTowerBasisSign Pfaffian.
+From Stdlib Require Import List Ring Lia BinIntDef.
+Require Import CdTowerRing E8ConjugationMap.
 Import ListNotations.
 
-Inductive rees_cell := Nminus | Nplus.
+Definition alternating_data (C : nat -> nat -> SPoly) : bool :=
+  allpairs (fun a b => andb (checkEq (C a b) (scaleSP (-1)%Z (C b a))) (checkEq (C a a) [])).
+
+Lemma minus_alternating_data : alternating_data Cm = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma plus_alternating_data : alternating_data Cp = true.
+Proof. vm_compute. reflexivity. Qed.
 
 Module E8Rees (D : CommutativeRingWithI).
-Module P := PfaffianTheory D.
+Module M := ConjugationMap D.
+Module P := M.SPf.P.
 Import P.
-
 Declare Scope rees_scope.
 Local Infix "+" := D.add : rees_scope.
 Local Infix "-" := D.sub : rees_scope.
 Local Infix "*" := D.mul : rees_scope.
 Local Notation "- x" := (D.opp x) : rees_scope.
-Local Open Scope nat_scope.
 Local Open Scope rees_scope.
-Local Abbreviation i := D.i.
 Local Abbreviation one := D.one.
 
-(** The fifteen affine coordinates of the reduced sedenion cross-product
-    matrix. Each upper entry of C is the coordinate on its XOR diagonal
-    multiplied by minus the corresponding Cayley-Dickson basis sign. *)
-Definition slice (cell : rees_cell) (s : nat -> D.t) (k : nat) : D.t :=
-  match k with
-  | 1 => (match cell with Nminus => i - s 2 | Nplus => i + s 2 end) - s 7 + s 8
-  | 2 => match cell with Nminus => - (i * s 5) | Nplus => i * s 4 end
-  | 3 => - one + (match cell with Nminus => - (i * s 2) | Nplus => i * s 2 end)
-           + i * s 7 - i * s 8
-  | 4 => match cell with Nminus => s 9 - s 1 | Nplus => s 1 - s 9 end
-  | 5 => match cell with Nminus => s 3 - s 6 | Nplus => s 6 - s 3 end
-  | 6 => match cell with Nminus => - (i * (s 1 + s 9)) | Nplus => i * (s 1 + s 9) end
-  | 7 => match cell with Nminus => - (i * (s 3 + s 6)) | Nplus => i * (s 3 + s 6) end
-  | 8 => match cell with Nminus => s 4 | Nplus => s 5 end
-  | 9 => (match cell with Nminus => one | Nplus => - one end) - i * s 2 + i * (s 7 + s 8)
-  | 10 => match cell with Nminus => s 5 | Nplus => s 4 end
-  | 11 => (match cell with Nminus => i | Nplus => - i end) + s 2 + s 7 + s 8
-  | 12 => i * (s 9 - s 1)
-  | 13 => i * (s 3 - s 6)
-  | 14 => s 1 + s 9
-  | 15 => s 3 + s 6
-  | _ => D.zero
-  end.
-
-Definition upper cell s a b :=
-  let z := slice cell s (Nat.lxor a b) in
-  if Z.ltb (sigma 4 a b) 0 then z else - z.
-
-Definition C cell s a b :=
-  match Nat.compare a b with
-  | Eq => D.zero
-  | Lt => upper cell s a b
-  | Gt => - upper cell s b a
-  end.
-
-Definition column := list (nat * D.t).
-Definition frame (cell : rees_cell) (k : nat) : column :=
-  let e := match cell with Nminus => one | Nplus => - one end in
-  match k with
-  | 1 => [(5, i); (7, one)]
-  | 2 => [(2, one)]
-  | 3 => [(8, one)]
-  | 4 => [(1, i); (3, one)]
-  | 5 => [(9, i); (11, one)]
-  | 6 => [(4, i); (6, one)]
-  | 7 => [(4, - i); (6, one)]
-  | 8 => [(12, - i); (14, one)]
-  | 9 => [(1, - i); (3, one)]
-  | 10 => [(9, - i); (11, one)]
-  | 11 => [(5, e); (7, - (e * i)); (13, i); (15, one)]
-  | 12 => [(2, - (e * i)); (10, one)]
-  | 13 => [(5, - i); (7, one)]
-  | 14 => [(13, - i); (15, one)]
-  | 15 => [(4, e); (6, - (e * i)); (12, i); (14, one)]
-  | _ => []
-  end.
-
-Section Congruence.
-Variables (cell : rees_cell) (s : nat -> D.t).
-
-Fixpoint row_value (a : nat) (y : column) : D.t :=
-  match y with
-  | [] => D.zero
-  | (b, v) :: r => C cell s a b * v + row_value a r
-  end.
-
-Fixpoint pairing (x y : column) : D.t :=
-  match x with
-  | [] => D.zero
-  | (a, u) :: r => u * row_value a y + pairing r y
-  end.
-
-Definition T (a b : nat) := pairing (frame cell a) (frame cell b).
-
-Lemma C_diagonal a : C cell s a a = D.zero.
-Proof. unfold C. rewrite Nat.compare_refl. reflexivity. Qed.
-
-Lemma C_skew a b : C cell s a b = - C cell s b a.
-Proof. unfold C. rewrite (Nat.compare_antisym b a). destruct (Nat.compare b a); cbn; ring. Qed.
-
-Lemma pairing_nil x : pairing x [] = D.zero.
-Proof. induction x as [|[a u] x IH]; cbn; [reflexivity|rewrite IH; ring]. Qed.
-
-Lemma pairing_cons x b v y :
-  pairing x ((b, v) :: y) = - (v * row_value b x) + pairing x y.
+(** Paired off-diagonal terms cancel in every characteristic. *)
+Lemma alternating_sum n (f : nat -> nat -> D.t) :
+  (forall a, a < n -> f a a = D.zero) ->
+  (forall a b, a < n -> b < n -> f a b = - f b a) ->
+  P.sumk n (fun a => P.sumk n (f a)) = D.zero.
 Proof.
-  induction x as [|[a u] x IH]; cbn [pairing row_value]; [ring|].
-  rewrite IH, (C_skew a b). ring.
+  induction n as [|n IH]; intros Hd Hs; [reflexivity|].
+  cbn [P.sumk]. rewrite P.sumk_add, IH by (intros; auto with arith).
+  rewrite (Hd n) by lia.
+  assert (H : P.sumk n (fun a => f a n) = - P.sumk n (f n)).
+  { rewrite <- P.sumk_opp. apply P.sumk_ext. intros. apply Hs; lia. }
+  rewrite H. ring.
 Qed.
 
-Lemma pairing_skew x y : pairing x y = - pairing y x.
+Lemma congruence_alternating xv C F : alternating_data C = true ->
+  (forall a, M.TD C F xv a a = D.zero) /\
+  (forall a b, M.TD C F xv a b = - M.TD C F xv b a).
 Proof.
-  induction x as [|[a u] x IH]; cbn [pairing]; [rewrite pairing_nil; ring|].
-  rewrite pairing_cons, IH. ring.
+  intros H. unfold alternating_data in H.
+  assert (facts : forall j k, j < 15 -> k < 15 ->
+      M.evSP xv (C j k) = - M.evSP xv (C k j) /\ M.evSP xv (C j j) = D.zero).
+  { intros j k Hj Hk.
+    pose proof (allpairs_sound _ H j k Hj Hk) as E.
+    apply Bool.andb_true_iff in E as [Sk Di]. split.
+    - rewrite (M.checkEq_sound _ _ Sk xv), M.evSP_scale, M.SPf.phiZ_mone. ring.
+    - exact (M.checkEq_sound _ _ Di xv). }
+  unfold M.TD. split.
+  - intros a. apply alternating_sum.
+    + intros j Hj. rewrite (proj2 (facts j j Hj Hj)). ring.
+    + intros j k Hj Hk. rewrite (proj1 (facts j k Hj Hk)). ring.
+  - intros a b. rewrite P.sumk_swap, <- P.sumk_opp.
+    apply P.sumk_ext. intros j Hj. rewrite <- P.sumk_opp. apply P.sumk_ext.
+    intros k Hk. rewrite (proj1 (facts k j Hk Hj)). ring.
 Qed.
 
-Lemma pairing_diagonal x : pairing x x = D.zero.
+Theorem minus_alternating xv :
+  (forall a, M.TD Cm Fm xv a a = D.zero) /\
+  (forall a b, M.TD Cm Fm xv a b = - M.TD Cm Fm xv b a).
+Proof. exact (congruence_alternating xv Cm Fm minus_alternating_data). Qed.
+
+Theorem plus_alternating xv :
+  (forall a, M.TD Cp Fp xv a a = D.zero) /\
+  (forall a b, M.TD Cp Fp xv a b = - M.TD Cp Fp xv b a).
+Proof. exact (congruence_alternating xv Cp Fp plus_alternating_data). Qed.
+
+Lemma pivot_reduced xv C F B E :
+  (forall a b, a < 15 -> b < 15 -> wfb (C a b) = true /\ wfb (F a b) = true) ->
+  Tcheck C F B E = true -> xv 1 * xv 1 = - one ->
+  P.pf (M.TD C F xv) (seq 0 6) = P.pf (fun a b => M.evSP xv (B a b)) (seq 0 6).
 Proof.
-  induction x as [|[a u] x IH]; cbn [pairing row_value]; [reflexivity|].
-  rewrite pairing_cons, C_diagonal, IH. ring.
+  intros Hwf Hred Hi. apply P.pf_ext. intros a b Ha Hb.
+  apply in_seq in Ha. apply in_seq in Hb.
+  assert (Hwa := allpairsN_sound 6 _ Hred a b (proj2 Ha) (proj2 Hb)).
+  unfold Tfun in Hwa. apply Bool.andb_true_iff in Hwa as [Hw _].
+  rewrite <- (M.ev_TP_red xv C F B E Hwf Hred Hi a b (proj2 Ha) (proj2 Hb)).
+  apply M.ev_toP, Hw.
 Qed.
 
-Theorem rees_alternating :
-  (forall a, T a a = D.zero) /\ (forall a b, T a b = - T b a).
-Proof. split; intros; [apply pairing_diagonal | apply pairing_skew]. Qed.
+Definition signed_factor xv (c : Z) (last : D.t) :=
+  M.SPf.phiZ c * xv 1 * (xv 3 - one) * (xv 3 + one) * last.
 
-End Congruence.
+Theorem minus_leading_pfaffian xv : xv 1 * xv 1 = - one ->
+  P.pf (M.TD Cm Fm xv) (seq 0 6) = signed_factor xv (-32)%Z (xv 3 - xv 1).
+Proof.
+  intros Hi. rewrite (pivot_reduced xv Cm Fm Bm Em M.wf_m Tm_ok Hi).
+  vm_compute. ring [Hi].
+Qed.
 
-Definition two := one + one.
-Definition four := two * two.
-Definition thirty_two := four * four * two.
+Theorem plus_leading_pfaffian xv : xv 1 * xv 1 = - one ->
+  P.pf (M.TD Cp Fp xv) (seq 0 6) = signed_factor xv 32%Z (xv 3 + xv 1).
+Proof.
+  intros Hi. rewrite (pivot_reduced xv Cp Fp Bp Ep M.wf_p Tp_ok Hi).
+  vm_compute. ring [Hi].
+Qed.
 
-(** The six-index Pfaffian uses PfaffianTheory.pf's first-row expansion. *)
-Definition leading_pfaffian cell s := P.pf (T cell s) [1; 2; 3; 4; 5; 6].
+(** Instance of Matrix.det_eq_pfaffian_sq_fin_six in
+    lean/GororobaMath/LinearAlgebra/PfaffianBlock.lean at the leading six
+    rows and columns of TD Cm Fm xv and TD Cp Fp xv respectively, over
+    Q(i)[s1,...,s9] and its specializations. M.detBD uses first-row
+    Laplace expansion and P.pf uses first-row Pfaffian expansion. *)
+Theorem minus_pivot_determinant xv : xv 1 * xv 1 = - one ->
+  let p := P.pf (M.TD Cm Fm xv) (seq 0 6) in M.detBD Cm Fm xv = p * p.
+Proof.
+  intros Hi. cbv zeta. rewrite (M.detB_Nm xv Hi), (minus_leading_pfaffian xv Hi).
+  vm_compute. ring [Hi].
+Qed.
 
-Ltac compute_leading :=
-  vm_compute; ring [D.i_squared].
-
-Theorem minus_leading_pfaffian s :
-  leading_pfaffian Nminus s = - thirty_two * i * (s 2 - one) * (s 2 + one) * (s 2 - i).
-Proof. compute_leading. Qed.
-
-Theorem plus_leading_pfaffian s :
-  leading_pfaffian Nplus s = thirty_two * i * (s 2 - one) * (s 2 + one) * (s 2 + i).
-Proof. compute_leading. Qed.
+Theorem plus_pivot_determinant xv : xv 1 * xv 1 = - one ->
+  let p := P.pf (M.TD Cp Fp xv) (seq 0 6) in M.detBD Cp Fp xv = p * p.
+Proof.
+  intros Hi. cbv zeta. rewrite (M.detB_Np xv Hi), (plus_leading_pfaffian xv Hi).
+  vm_compute. ring [Hi].
+Qed.
 
 End E8Rees.
 
 Module GaussianRees := E8Rees GaussianIntegers.
-Print Assumptions GaussianRees.rees_alternating.
+Print Assumptions GaussianRees.minus_alternating.
+Print Assumptions GaussianRees.plus_alternating.
 Print Assumptions GaussianRees.minus_leading_pfaffian.
 Print Assumptions GaussianRees.plus_leading_pfaffian.
+Print Assumptions GaussianRees.minus_pivot_determinant.
+Print Assumptions GaussianRees.plus_pivot_determinant.
