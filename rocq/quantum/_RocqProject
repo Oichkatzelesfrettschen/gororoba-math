@@ -62,6 +62,7 @@ CdTwistedProductBridge.v
 E8ConjugationIdeal.v
 E8ConjugationIdealBridge.v
 E8ConjugationMap.v
+E8ReesPfaffian.v
 E8RootExchange.v
 FoldAverageDescent.v
 GaussianIntegerHom.v
