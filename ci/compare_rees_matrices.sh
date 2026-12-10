@@ -19,17 +19,44 @@ trap 'rm -r "$work" </dev/null' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-for module in CdTwistedProduct CdTowerRing Pfaffian StiefelA5Certificate StiefelA5Pfaffian E8ConjugationMap E8ReesPfaffian; do
+modules='CdTwistedProduct CdTowerRing Pfaffian StiefelA5Certificate StiefelA5Pfaffian E8ConjugationMap E8ReesPfaffian'
+mkdir "$work/fresh" "$work/supplied"
+for module in $modules; do
   if ! cmp -s "$tree/$module.v" "$root/rocq/quantum/$module.v" ||
-    [ ! -f "$tree/$module.vo" ] || [ "$tree/$module.vo" -ot "$tree/$module.v" ]; then
+    [ ! -s "$tree/$module.vo" ] || [ "$tree/$module.vo" -ot "$tree/$module.v" ]; then
     echo "compare_rees_matrices: stale source or object for $module; run make rocq" >&2
     exit 2
   fi
+  cp "$root/rocq/quantum/$module.v" "$work/fresh/$module.v"
+  ln -s "$tree/$module.vo" "$work/supplied/$module.vo"
 done
 
-cat >"$work/CompareRees.v" <<'ROCQ'
+# Importing the supplied graph checks its logical module names and dependencies.
+cat >"$work/supplied/CheckRees.v" <<'ROCQ'
+Require Import E8ReesPfaffian.
+Check GaussianRees.minus_alternating.
+Check GaussianRees.plus_alternating.
+Check GaussianRees.minus_leading_pfaffian.
+Check GaussianRees.plus_leading_pfaffian.
+Check GaussianRees.minus_pivot_determinant.
+Check GaussianRees.plus_pivot_determinant.
+ROCQ
+compile() {
+  if ! (cd -- "$1" && opam exec --switch=rocq-9.3 -- rocq compile -q -Q . '' "$2.v") >"$work/compile.log" 2>&1; then
+    cat "$work/compile.log" >&2
+    exit 1
+  fi
+}
+compile "$work/supplied" CheckRees
+for module in $modules; do
+  compile "$work/fresh" "$module"
+done
+
+cat >"$work/fresh/CompareRees.v" <<'ROCQ'
 From Stdlib Require Import List BinIntDef.
-Require Import E8ConjugationMap StiefelA5Certificate.
+Require Import E8ReesPfaffian E8ConjugationMap StiefelA5Certificate.
+Definition minus_pivot_proof := GaussianRees.minus_pivot_determinant.
+Definition plus_pivot_proof := GaussianRees.plus_pivot_determinant.
 Import ListNotations.
 
 Definition square15 (reference : list (list SPoly)) :=
@@ -81,10 +108,10 @@ SINGULAR
     echo 'F[5,1]=-F[5,1]; T=transpose(F)*C*F;'
     printf 'rocqMatrix(T,"changed_%s"); quit;\n' "$cell"
   } >"$work/$cell.sing"
-  Singular -q "$work/$cell.sing" >>"$work/CompareRees.v"
+  Singular -q "$work/$cell.sing" >>"$work/fresh/CompareRees.v"
 done
 
-cat >>"$work/CompareRees.v" <<'ROCQ'
+cat >>"$work/fresh/CompareRees.v" <<'ROCQ'
 Example negative_cell :
   matches (fun a b => toP (Cm a b)) c_nm = true /\
   matches (fun a b => toP (Fm a b)) f_nm = true /\
@@ -98,8 +125,16 @@ Example positive_cell :
 Proof. vm_compute. repeat split. Qed.
 ROCQ
 
-if ! opam exec --switch=rocq-9.3 -- rocq compile -q -Q "$tree" '' "$work/CompareRees.v" >"$work/compile.log" 2>&1; then
-  cat "$work/compile.log" >&2
-  exit 1
-fi
+compile "$work/fresh" CompareRees
+# Rocq records imported library digests in CompareRees.vo. Loading that fresh
+# proof with only the supplied objects checks their agreement with its inputs.
+cp "$work/fresh/CompareRees.vo" "$work/supplied/CompareRees.vo"
+cat >"$work/supplied/RebindRees.v" <<'ROCQ'
+Require Import CompareRees.
+Check negative_cell.
+Check positive_cell.
+Check minus_pivot_proof.
+Check plus_pivot_proof.
+ROCQ
+compile "$work/supplied" RebindRees
 echo "compare_rees_matrices: 1350 polynomial entries agree across both cells; both changed-frame products rejected"
