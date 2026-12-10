@@ -11,16 +11,19 @@ public import Mathlib.Tactic.Positivity
 /-!
 # The quartic moment bound from the block structure of a spectrum
 
-Convention: the spectrum of `M_a = (L_a)ᵀ L_a` for a unit `a` of the Cayley-Dickson algebra of
-dimension `d = 2 ^ n`, `n ≥ 3`, is a family `ev : Fin d → ℝ`, and `tr M_a ^ 2 = ∑ i, ev i ^ 2`.
-BCDI (Biss, Christensen, Dugger and Isaksen, arXiv 0905.2987) give four facts about it, taken
-here as hypotheses: `1` is an eigenvalue (Proposition 3.13), the eigenvalues sum to `d`
-(Proposition 3.17), every eigenspace has dimension a multiple of `4` (Proposition 3.20), and every
-eigenvalue lies in `[0, d / 8]` (Corollary 4.8). The third fact is the hypothesis that a map
+Convention: for a unit `a` of the Cayley-Dickson algebra of dimension `d = 2 ^ n`, `n ≥ 3`,
+`M_a = (L_a)ᵀ L_a` is symmetric and positive semidefinite (BCDI Proposition 3.9), so its eigenvalues
+listed with multiplicity form a family `ev : Fin d → ℝ` with `tr M_a ^ 2 = ∑ i, ev i ^ 2`. The
+theorems here are about such a family; the identification of `ev` with the spectrum of `M_a` is not
+proved in this module. BCDI (Biss, Christensen, Dugger and Isaksen, arXiv 0905.2987) give four facts
+about it, taken here as hypotheses: `1` is an eigenvalue (Proposition 3.13), the eigenvalues sum to
+`d` (Proposition 3.17), every eigenspace has dimension a multiple of `4` (Proposition 3.20), and
+every eigenvalue lies in `[0, d / 8]` (Corollary 4.8). The third fact is the hypothesis that a map
 `blk : Fin d → Fin m` with `d = 4 m` has fibers of four indices on which `ev` is constant.
 
-The sum of squares is convex, so on the polytope of block values its maximum sits at a vertex: one
-block at `d / 8`, one at `d / 8 - 1`, the block at `1`, the rest at `0`. The proof reaches that
+The sum of squares is convex, so on the polytope of block values its maximum sits at a vertex: for
+`m ≥ 3` blocks, the block at `1`, one block at `d / 8`, one at `d / 8 - 1` and the rest at `0`; for
+`m = 2` (`d = 8`), both blocks at `1`. The proof reaches that
 bound without sorting: the largest value `x k` of a family in `[0, c]` with sum `S` bounds every
 other value by `min (x k) (S - x k)`.
 
@@ -41,7 +44,8 @@ namespace CayleyDickson
 open Finset
 
 /-- Reals in `[0, c]` with sum `S`, where `c ≤ S ≤ 2 c`, have sum of squares at most
-`c ^ 2 + (S - c) ^ 2`, the value at one entry `c`, one entry `S - c` and the rest `0`. -/
+`c ^ 2 + (S - c) ^ 2`. A family of at least two members attains it with one entry `c`, one entry
+`S - c` and the rest `0`; a family of one member has `S = c`, and the empty family `c = S = 0`. -/
 theorem sum_sq_le_of_box {ι : Type*} (s : Finset ι) (x : ι → ℝ) {c S : ℝ}
     (hbox : ∀ i ∈ s, 0 ≤ x i ∧ x i ≤ c) (hsum : ∑ i ∈ s, x i = S) (hcS : c ≤ S)
     (hS : S ≤ 2 * c) :
@@ -129,3 +133,5 @@ theorem sum_sq_le_of_spectrum {d m : ℕ} (hd : d = 4 * m) (hm : 2 ≤ m) (ev : 
   nlinarith
 
 end CayleyDickson
+
+
