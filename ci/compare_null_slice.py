@@ -37,6 +37,8 @@ def main() -> None:
     axes = reference["SPACE"]
     clock = reference["TIME"]
     dimension = reference["DIMENSION"]
+    if (dimension, clock, axes) != (32, 26, (1, 3, 4, 5, 6, 7)):
+        raise ValueError("the comparison requires the full level-five slice at time axis 26")
     left = reference["left_tables"](dimension)
     defects = reference["defects"](left, clock, axes)
     query = [
