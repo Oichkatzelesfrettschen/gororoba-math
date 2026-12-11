@@ -24,8 +24,9 @@ Controls, run by --self-test:
   it does not fix the sign convention of the table, and x * x is the same under the reversed
   product, so no count depends on that convention;
 - A_2 over F_3 reads (9, 12) and A_2 over F_9 reads (81, 90), the closed forms;
-- A_1 over F_3 reads (1, 0) against the closed form (1, 2), so the comparison can fail; the closed
-  forms are stated for n >= 2;
+- A_1 over F_3 reads (1, 0) against the closed form (1, 2), so the comparison can fail; A_1 over F_5
+  reads (1, 2) and agrees with it, so the control shows a difference where -1 is a non-square and
+  does not show that n >= 2 is the bound of the claim;
 - two mutants of the square form change a count at q = 3 and q = 9: a flipped sign in the output
   index 1 changes the idempotent count, and a dropped monomial of output index 0 changes the
   square-zero count and the idempotent count, so the enumeration reads the form and the extension
@@ -272,6 +273,8 @@ def self_test() -> None:
     z1, i1 = count(1, 3)
     require((z1, i1 - TRIVIAL) == (1, 0), f"the n = 1 control read {(z1, i1 - TRIVIAL)}")
     require((1, 0) != predicted(1, 3), "the n = 1 control must differ from the closed form")
+    z5, i5 = count(1, 5)
+    require((z5, i5 - TRIVIAL) == (1, 2) == predicted(1, 5), f"A_1 over F_5 read {(z5, i5 - TRIVIAL)}")
 
     for q in (3, 9):
         flipped = square_form(4)

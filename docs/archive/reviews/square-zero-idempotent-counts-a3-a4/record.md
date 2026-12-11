@@ -24,8 +24,9 @@ Controls of `--self-test`:
   and fails on some at dimension 16. The probe samples one identity and does not fix the sign convention of the table;
   x * x is the same under the reversed product, so no count depends on the convention;
 - A_2 over F_3 reads (9, 12) and over F_9 (81, 90);
-- A_1 over F_3 reads (1, 0) against the closed form (1, 2), so the comparison can fail; A_1 over F_5 reads (1, 4)
-  against (1, 2). The closed forms are stated for n >= 2;
+- A_1 over F_3 differs from the closed form (reads (1, 0) against (1, 2)), so the comparison can fail; A_1 over F_5 agrees
+  (reads (1, 2)), so the n >= 2 bound of the claim is not what the control shows. The difference sits where -1 is a
+  non-square;
 - two mutants of the square form, a flipped sign of output 1 and a dropped monomial of output 0, change the counts at
   q = 3 and q = 9. The flip changes the idempotent count only; the dropped monomial changes the square-zero count;
 - the index ranges of A_3 over F_5 sum to its whole count, and a range outside 0 .. q^(2^n), a field other than an odd
@@ -130,7 +131,7 @@ source contradicts it. Fixing commits: bfadee751 (`results.json`), 717f71b00 (sc
 | 2 | codex | `check_results` accepts a one-row file with fabricated seconds, no source and no platform | accepted: the old check passed such a file, a truncated file, an n = 1 row and a q = 4 row (run on the old script) | Fixed in 717f71b00: fixed inventory of 25 rows over 17 pairs, required fields, recomputed closed forms, domain and seconds bounds; nine mutated copies each fail in the self-test; fresh counts compare with retained rows |
 | 3 | codex | `--range` accepts indices past q^(2^n) and wraps the digits | accepted: `81:82` at A_2 over F_3 counted index 0 again | Fixed in 717f71b00: `0 <= lo <= hi <= q^(2^n)`, a positive chunk, one case per range run; the self-test rejects three ranges |
 | 4 | codex | the stated field domain exceeds the arithmetic; q = 65537 wraps in int32 | accepted | Fixed in 717f71b00: odd primes, 9 and 25 only; an int32 bound on the accumulated sum raises; the self-test rejects 2, 4, 15, 1 and 65537 |
-| 5 | codex | the controls support less than the prose: reversed products pass, and A_1 is said to match at F_5 | accepted for the table claim; refuted for F_5: the script reads A_1 over F_5 as (1, 4) against (1, 2) | Fixed in 717f71b00 and 22c5698c2: the prose names the sampled left-alternative identity, its sample sizes, and that x * x is unchanged under the reversed product; the F_3 and F_5 readings are stated |
+| 5 | codex | the controls support less than the prose: reversed products pass, and A_1 is said to match at F_5 | accepted in full: A_1 over F_5 reads (1, 2) and equals the closed form; the first disposition read the raw idempotent count, which includes 0 and 1, as (1, 4) | Fixed in 717f71b00, 22c5698c2 and the follow-up commit: the prose names the sampled left-alternative identity, its sample sizes, and that x * x is unchanged under the reversed product; the control reads "A_1 over F_3 differs; A_1 over F_5 agrees"; the self-test pins A_1 over F_5 = (1, 2) and A_1 over F_3 = (1, 0) |
 | 6 | codex | the record attributes the F_q statement to row A5-662, and calls `lean` an evidence class | accepted: the row and the ledger state F_p; `lean` is the placement | Fixed in 22c5698c2 and the script docstring (717f71b00) |
 | 7 | codex | "the first record covers both cases" for F_13 and F_23 hides the platform and budget differences | accepted: the record lists A_3 over F_13 on the host and F_23 on a GPU within a budget; the kernels ran 400 s shared and 460 s | Fixed in 22c5698c2 |
 | 8 | codex | the private notes register and the open work row do not yet name the record | refuted for this branch: the register and the pool row live in the private infrastructure repository, which a session of that repository updates; the brief bars pool row ids from tracked files | Boundary: reported to the coordinator for the infrastructure session; no tracked file here changes |
