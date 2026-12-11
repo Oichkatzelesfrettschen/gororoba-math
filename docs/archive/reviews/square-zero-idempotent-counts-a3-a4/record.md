@@ -156,7 +156,7 @@ source contradicts it. Fixing commits: bfadee751 (`results.json`), 717f71b00 (sc
 | 5 | codex | the controls support less than the prose: reversed products pass, and A_1 is said to match at F_5 | accepted in full: A_1 over F_5 reads (1, 2) and equals the closed form; the first disposition read the raw idempotent count, which includes 0 and 1, as (1, 4) | Fixed in 717f71b00, 22c5698c2 and the follow-up commit: the prose names the sampled left-alternative identity, its sample sizes, and that x * x is unchanged under the reversed product; the control reads "A_1 over F_3 differs; A_1 over F_5 agrees"; the self-test pins A_1 over F_5 = (1, 2) and A_1 over F_3 = (1, 0) |
 | 6 | codex | the record attributes the F_q statement to row A5-662, and calls `lean` an evidence class | accepted: the row and the ledger state F_p; `lean` is the placement | Fixed in 22c5698c2 and the script docstring (717f71b00) |
 | 7 | codex | "the first record covers both cases" for F_13 and F_23 hides the platform and budget differences | accepted: the record lists A_3 over F_13 on the host and F_23 on a GPU within a budget; the kernels ran 400 s shared and 460 s | Fixed in 22c5698c2 |
-| 8 | codex | the private notes register and the open work row do not yet name the record | refuted for this branch: the register and the pool row live in the private infrastructure repository, which a session of that repository updates; the brief bars pool row ids from tracked files | Boundary: reported to the coordinator for the infrastructure session; no tracked file here changes |
+| 8 | codex | the private notes register and the open work row do not yet name the record | refuted for this branch: the register and the work row live in a private repository outside this one, which its own session updates; the brief bars work row ids from tracked files | Boundary: reported to the coordinator for the infrastructure session; no tracked file here changes |
 | 9 | agy | the host F_17 ranges ran as six concurrent processes, so 1435.543 s is a sum, not one run's wall clock | accepted: the six logs start within 4 ms and the results end about 240 s later | Fixed in bfadee751 and 22c5698c2: the row reads six concurrent processes and takes the longest range as its seconds; `check_results` requires `seconds` equal to the maximum of the ranges |
 | 10 | agy | `check_results` never compares with recomputed counts and accepts out-of-domain and broken rows | accepted; same defect as 2, with the n = 1, even q, truncated and inconsistent-range copies | Fixed in 717f71b00 as in 2; `compare_with_retained` adds the recomputed side |
 | 11 | agy | the record and the ledger citation call `lean` an evidence class and state A5-662 over F_q | accepted; same as 6 | Fixed in 22c5698c2 and 717f71b00 |
@@ -174,3 +174,12 @@ source contradicts it. Fixing commits: bfadee751 (`results.json`), 717f71b00 (sc
 - `ruff check`, `ruff format --check` (ruff 0.14.11, pinned) and `sh ci/check.sh --quick`: exit 0.
 - Old script against four broken results files (formula-filled row with fake seconds, truncated, n = 1, q = 4): all
   four accepted before 717f71b00, all rejected after it.
+
+## Advisor
+
+The Advisor (advisor tool) reviewed last, after both readers and this reconciliation. Verdict: dispositions accepted.
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 17 | Advisor (advisor tool) | the Kaggle rows of `results.json` have no producer in the repository | accepted | Fixed: `kaggle_kernel_cd_count.py` retains the pushed kernel text with two lint-suppression header lines; the record lists the `DEFAULT` string and digest of each of the four kernels |
+| 18 | Advisor (advisor tool) | the green hosted checks may belong to an older head | accepted | Done: the four checks (`build`, `quick`, `main-gate`, `rocq-changed`) were read for the head that carried the kernel text and passed on it |
