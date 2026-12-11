@@ -22,7 +22,7 @@ line and `a'` orthogonal to it, so that `a'` has imaginary halves. Left multipli
 anticommutes with left multiplication by `ι` (`Tower.mk_mul_iota_mul`; the conjugate-linearity of
 BCDI Lemma 2.5), so the cross terms of `star a (a x)` cancel and `M_a = M_(a') + (r ^ 2 + s ^ 2)`,
 the unnormalized form of Lemma 3.5: the eigenspaces of `a` are
-those of `a'`, shifted. For `a'`:
+those of `a'`, shifted (Proposition 3.10). For `a'`:
 - the eigenvalue `0` has the kernel of `L_(a')` as eigenspace (Lemma 3.8), whose dimension is
   divisible by `4` (`Tower.four_dvd_finrank_ker_mulLeft_of_ne_zero`);
 - on the eigenspace of an eigenvalue `ν > 0`, `I = L_ι` and `J = L_(a') / √ν` square to `-1` and
