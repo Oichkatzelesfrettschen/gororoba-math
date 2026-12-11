@@ -44,3 +44,16 @@ On an aarch64 Linux host with Lean 4.35.0 and Mathlib v4.35.0:
 - at c70b4e41a, `lake build --wfail GororobaMath`, `lake env leanchecker GororobaMath.CayleyDickson.MomentSpectrumBound`
   and `sh ci/check.sh --quick` passed;
 - `ci/claims/expected_sources.py` against both checkouts matched all 1473 sources.
+
+## Advisor
+
+The Advisor read last. It rechecked the box lemma's two branches and the block arithmetic (c = m/2, S = m - 1). It asked
+for:
+- a disposition of every item of agy's report (finding 5 and the routes above);
+- the removal of `c ≤ S` from the box lemma (finding 5);
+- a reading of the annihilator theorem behind the strictness deduction (above);
+- the review files kept out of this public checkout;
+- a journal read for the empty fixture file (Validation).
+
+Each is done. At 723ea74d2, `lake build --wfail GororobaMath`, the replay of the module and `sh ci/check.sh --quick`
+pass, and both theorems depend on `propext`, `Classical.choice` and `Quot.sound` alone.
