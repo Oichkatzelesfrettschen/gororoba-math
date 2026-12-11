@@ -693,6 +693,18 @@ open	verified/C_WarpEnergyNonpositive.v	deprecated-transitive-library-file-since
 open	verified/C_WarpEnergyNonpositive.v	disj-pattern-notation
 open	verified/SedenionSignConventionBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/SedenionSignConventionBridge.v	disj-pattern-notation
+quantum	A5NullSlice.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5NullSlice.v	disj-pattern-notation
+quantum	A5NullSliceLattice.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5NullSliceLattice.v	disj-pattern-notation
+quantum	A5QuarticFrames.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5QuarticFrames.v	disj-pattern-notation
+quantum	A5QuarticMaximum.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5QuarticMaximum.v	disj-pattern-notation
+quantum	A5QuarticOperator.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5QuarticOperator.v	disj-pattern-notation
+quantum	A5QuarticTower.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5QuarticTower.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanks.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5W8ArcMatrixRanks.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanksBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -751,6 +763,8 @@ quantum	CdTowerG2Derivations.v	deprecated-transitive-library-file-since-Stdlib-9
 quantum	CdTowerG2Derivations.v	disj-pattern-notation
 quantum	CdTowerG2Derivations.v	using-fallback-loc
 quantum	CdTowerHalfFoldBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerImaginaryRotation.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerImaginaryRotation.v	disj-pattern-notation
 quantum	CdTowerKernelCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerKernelCertificate.v	using-fallback-loc
 quantum	CdTowerKernelCertificateBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -812,6 +826,7 @@ quantum	E8ConjugationIdealBridge.v	using-fallback-loc
 quantum	E8ConjugationMap.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8ConjugationMap.v	disj-pattern-notation
 quantum	E8ConjugationMap.v	using-fallback-loc
+quantum	E8ReesPfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8RootExchange.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8RootExchange.v	disj-pattern-notation
 quantum	E8RootExchange.v	using-fallback-loc
