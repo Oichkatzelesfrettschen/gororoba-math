@@ -24,7 +24,7 @@ The T3 round reads the head `81e7da926` against `origin/main` after the merge of
 | The lattice theorem's checker mode stays implicit. | both | Fixed: the paragraph above records the compile and the missing recursive verdict. |
 | The record predates the tower, operator, rotation and lattice modules and the claims commit. | Neon | Fixed: this section. |
 | The digest `8e75b3f0...` of the source line stays unverified. | both | Refuted: line 18 of the four-block README at `d2b6905fb`, without its newline, hashes to the listed digest (`sha256sum`, measured 2026-12-11), the input `digest()` hashes. |
-| Shell and Markdown carry subscripts, superscript two and `−`. | Neon | Fixed: `ci/compare_rees_matrices.sh` and this record are ASCII. |
+| Shell and Markdown carry subscript digits, a superscript two and a Unicode minus. | Neon | Fixed: `ci/compare_rees_matrices.sh` and this record are ASCII. |
 | The assumption sentence names one decision principle. | Neon | Fixed: the sentence names both reported axioms and the two tree-wide entries the reports omit. |
 | The comparators embed no self-test of their calibration fixtures and `compare_null_slice.py` prints no producer digest. | Neon | Boundary: the calibration runs are retained beside the comparators' first round above; an embedded self-test and a producer digest change scripts that run only on a proof host. |
 | The recursive replays of `E8ReesPfaffian.v` and `A5NullSliceLattice.v` lack a verdict. | Neon | Boundary: recorded above; the full Rocq gate on `main` rechecks both modules. |
