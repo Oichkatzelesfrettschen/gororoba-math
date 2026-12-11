@@ -57,6 +57,12 @@ public import GororobaMath.CayleyDickson.MomentSpectrumBound
 public import GororobaMath.CayleyDickson.MulNormBound
 public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
+public import GororobaMath.CayleyDickson.GramQuarticCoordinates
+public import GororobaMath.CayleyDickson.GramQuarticEntries0
+public import GororobaMath.CayleyDickson.GramQuarticEntries1
+public import GororobaMath.CayleyDickson.GramQuarticEntries2
+public import GororobaMath.CayleyDickson.GramQuarticEntries3
+public import GororobaMath.CayleyDickson.GramQuarticLevelFive
 public import GororobaMath.CayleyDickson.MorenoKernel
 public import GororobaMath.CayleyDickson.SignCode
 public import GororobaMath.CayleyDickson.OrderThree

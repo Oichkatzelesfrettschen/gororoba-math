@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge.GramQuarticLevelFive",
+  "solution_module": "GororobaMath.CayleyDickson.GramQuarticLevelFive",
+  "theorem_names": [
+    "CayleyDickson.Tower.trace_gram_mul_gram_le_five",
+    "CayleyDickson.Tower.exists_trace_gram_mul_gram_eq_five"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

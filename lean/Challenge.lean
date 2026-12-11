@@ -6,6 +6,7 @@ public import Challenge.AlignedPairSpectrum
 public import Challenge.AnnihilatorSymmetry
 public import Challenge.AssociatorSpace
 public import Challenge.BooleanAnf
+public import Challenge.GramQuarticLevelFive
 public import Challenge.Map
 public import Challenge.NonAssociative
 public import Challenge.QuaternionModule

@@ -198,6 +198,8 @@ fi
 
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
+"$PYTHON" -I -B ci/gram_quartic_lean.py --self-test
+"$PYTHON" -I -B ci/gram_quartic_lean.py --check
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 
