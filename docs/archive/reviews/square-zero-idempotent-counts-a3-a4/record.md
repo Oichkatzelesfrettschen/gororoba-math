@@ -31,8 +31,8 @@ Controls of `--self-test`:
   q = 3 and q = 9. The flip changes the idempotent count only; the dropped monomial changes the square-zero count;
 - the index ranges of A_3 over F_5 sum to its whole count, and a range outside 0 .. q^(2^n), a field other than an odd
   prime, 9 or 25, and a q that overflows int32 each raise;
-- `check_results` fixes the inventory (25 rows over 17 (n, q) pairs), requires the fields and a source and platform on
-  each row, recomputes the closed forms from n and q, and rejects each of nine mutated copies of `results.json`;
+- `check_results` fixes the multiset of 25 run identities (n, q, platform, source) over 17 (n, q) pairs, requires the fields and a source and platform on
+  each row, recomputes the closed forms from n and q, and rejects each of ten mutated copies of `results.json`;
   `compare_with_retained` rejects a changed retained count; `--out` refuses an existing path.
 
 The default run also compares each fresh count with the retained rows of the same (n, q).
@@ -183,3 +183,9 @@ The Advisor (advisor tool) reviewed last, after both readers and this reconcilia
 |---|---|---|---|---|
 | 17 | Advisor (advisor tool) | the Kaggle rows of `results.json` have no producer in the repository | accepted | Fixed: `kaggle_kernel_cd_count.py` retains the pushed kernel text with two lint-suppression header lines; the record lists the `DEFAULT` string and digest of each of the four kernels |
 | 18 | Advisor (advisor tool) | the green hosted checks may belong to an older head | accepted | Done: the four checks (`build`, `quick`, `main-gate`, `rocq-changed`) were read for the head that carried the kernel text and passed on it |
+
+## Hosted round
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 19 | Codex hosted | `check_results` compares the run inventory as a set of (n, q) pairs, so a copy of an A_2 over F_3 host row in place of the A_4 over F_3 Tesla T4 row still passes with 25 rows | accepted: run against the head before the fix, the replaced file was accepted | Fixed in c013ed201: the check compares the multiset of (n, q, platform, source) against the retained inventory; the self-test replaces a row with another row's copy and expects a rejection |
