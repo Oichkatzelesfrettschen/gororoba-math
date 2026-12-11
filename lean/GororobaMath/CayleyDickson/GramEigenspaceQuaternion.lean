@@ -19,15 +19,17 @@ Convention: `Tower ℝ (k + 1)` carries the Cayley-Dickson product of
 Proposition 3.20 of Biss, Christensen, Dugger and Isaksen (arXiv 0905.2987): every eigenspace of
 `M_a` has real dimension divisible by `4`. Write `a = a' + c` with `c = r + s ι` in the complex
 line and `a'` orthogonal to it, so that `a'` has imaginary halves. Left multiplication by `a'`
-anticommutes with left multiplication by `ι` (`Tower.mk_mul_iota_mul`), so the cross terms of
-`star a (a x)` cancel and `M_a = M_(a') + (r ^ 2 + s ^ 2)` (Lemma 3.5): the eigenspaces of `a` are
+anticommutes with left multiplication by `ι` (`Tower.mk_mul_iota_mul`; the conjugate-linearity of
+BCDI Lemma 2.5), so the cross terms of `star a (a x)` cancel and `M_a = M_(a') + (r ^ 2 + s ^ 2)`,
+the unnormalized form of Lemma 3.5: the eigenspaces of `a` are
 those of `a'`, shifted. For `a'`:
 - the eigenvalue `0` has the kernel of `L_(a')` as eigenspace (Lemma 3.8), whose dimension is
   divisible by `4` (`Tower.four_dvd_finrank_ker_mulLeft_of_ne_zero`);
 - on the eigenspace of an eigenvalue `ν > 0`, `I = L_ι` and `J = L_(a') / √ν` square to `-1` and
   anticommute, so they make it a module over the quaternions, whose real dimension is divisible by
-  `4` (`Module.four_dvd_finrank_of_quaternion`); BCDI phrase the same fact through a
-  conjugate-linear anti-Hermitian automorphism (Lemma 3.18);
+  `4` (`Module.four_dvd_finrank_of_quaternion`); `L_(a')` preserves the eigenspace and is invertible
+  there (BCDI Lemma 3.18), and BCDI phrase the count through its conjugate-linear anti-Hermitian
+  structure (Lemma 2.5);
 - a negative `ν` has eigenspace `0`, since `ν |x| ^ 2 = |a' x| ^ 2`.
 
 ## Main results
@@ -73,7 +75,6 @@ theorem gramEnd_add_cs {k : ℕ} {p q : Tower ℝ k} (hp : star p = -p) (hq : st
       star_zero, show mk (0 : Tower ℝ k) (-1) = -mk 0 1 by rw [neg_mk, neg_zero], smul_neg,
       ← sub_eq_add_neg]
   have h1 := mul_iota_mul_of_pure hp hq x
-  have h2 := iota_mul_iota_mul (K := ℝ) (mk p q * x)
   have h3 := iota_mul_iota_mul (K := ℝ) x
   rw [gramEnd_apply, gramEnd_apply, hstar, star_mk_of_pure hp q, cs]
   simp only [add_mul, mul_add, sub_mul, neg_mul, smul_mul_assoc', mul_smul_comm', one_mul,
@@ -98,9 +99,6 @@ theorem ker_gramEnd {n : ℕ} (a : Tower ℝ n) :
   · intro h
     rw [h, mul_zero]
 
-theorem finrank_tower (n : ℕ) : finrank ℝ (Tower ℝ n) = 2 ^ n := by
-  rw [Module.finrank_eq_card_basis (basis ℝ n), card_bitVec]
-
 /-- Every eigenspace of the Gram operator of an element with imaginary halves, at level
 `k + 1 ≥ 2`, has dimension divisible by `4`. -/
 theorem four_dvd_finrank_eigenspace_of_pure {k : ℕ} (hk : 1 ≤ k) {p q : Tower ℝ k}
@@ -122,7 +120,7 @@ theorem four_dvd_finrank_eigenspace_of_pure {k : ℕ} (hk : 1 ≤ k) {p q : Towe
     · have htop : Module.End.eigenspace (0 : Module.End ℝ (Tower ℝ (k + 1))) ν = ⊤ := by
         ext x
         simp [hν]
-      rw [htop, finrank_top, finrank_tower]
+      rw [htop, finrank_top, Tower.finrank_eq ℝ (k + 1)]
       exact h4
     · have hbot : Module.End.eigenspace (0 : Module.End ℝ (Tower ℝ (k + 1))) ν = ⊥ := by
         ext x
@@ -213,16 +211,6 @@ theorem four_dvd_finrank_eigenspace_gramEnd {k : ℕ} (hk : 1 ≤ k) (a : Tower 
   rw [heig]
   exact four_dvd_finrank_eigenspace_of_pure hk hp hq _
 
-/-- The Gram matrix acts on coordinates as the Gram operator acts on the algebra. -/
-theorem gram_mulVec_repr {n : ℕ} (a y : Tower ℝ n) :
-    gram a *ᵥ (basis ℝ n).repr y = (basis ℝ n).repr (gramEnd a y) := by
-  have hgram : gram a = LinearMap.toMatrix (basis ℝ n) (basis ℝ n) (mulLeft ℝ n (star a)) *
-      LinearMap.toMatrix (basis ℝ n) (basis ℝ n) (mulLeft ℝ n a) := by
-    rw [toMatrix_mulLeft_star]; rfl
-  rw [hgram, ← Matrix.mulVec_mulVec, LinearMap.toMatrix_mulVec_repr,
-    LinearMap.toMatrix_mulVec_repr]
-  rfl
-
 /-- The eigenspaces of the Gram matrix on Euclidean space and of the Gram operator on the algebra
 have the same dimension. -/
 theorem finrank_eigenspace_toEuclideanLin_gram {n : ℕ} (a : Tower ℝ n) (μ : ℝ) :
@@ -233,7 +221,7 @@ theorem finrank_eigenspace_toEuclideanLin_gram {n : ℕ} (a : Tower ℝ n) (μ :
   have hφ : ∀ y, Matrix.toEuclideanLin (gram a) (φ y) = φ (gramEnd a y) := by
     intro y
     simp only [φ, LinearEquiv.trans_apply, Module.Basis.equivFun_apply, Matrix.toLpLin_apply]
-    rw [← gram_mulVec_repr]
+    rw [gramEnd_apply, ← gram_mulVec_repr]
     rfl
   have heq : Module.End.eigenspace (Matrix.toEuclideanLin (gram a)) μ =
       (Module.End.eigenspace (gramEnd a) μ).map

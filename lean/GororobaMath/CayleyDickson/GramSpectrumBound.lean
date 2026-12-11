@@ -33,7 +33,7 @@ argument of `CayleyDickson.four_mul_sum_sq_le_of_blocks` without sorting.
 
 ## Main results
 
-* `CayleyDickson.sum_sq_le_of_four_dvd_card`: a family of `4 m` reals, `m ≥ 2`, in `[0, m / 2]`,
+* `CayleyDickson.sum_sq_le_of_four_dvd_card`: a finite family of reals in `[0, m / 2]`, `m ≥ 2`,
   with sum `4 m`, a value `1` and every multiplicity divisible by `4`, has
   `∑ x ^ 2 ≤ 2 m ^ 2 - 4 m + 8`.
 * `CayleyDickson.Tower.trace_gram_mul_gram_le`: for a unit `a` at level `n ≥ 3` whose Gram matrix
@@ -136,8 +136,15 @@ theorem dotProduct_gram_mulVec {n : ℕ} (a y : Tower ℝ n) :
     LinearMap.toMatrix_mulVec_repr, dot_eq_sum_repr]
   rfl
 
-theorem card_bitVec (n : ℕ) : Fintype.card (BitVec n) = 2 ^ n := by
-  rw [Fintype.card_congr BitVec.equivFin.toEquiv, Fintype.card_fin]
+/-- The Gram matrix acts on coordinates as `y ↦ star a (a y)` acts on the algebra. -/
+theorem gram_mulVec_repr {n : ℕ} (a y : Tower ℝ n) :
+    gram a *ᵥ (basis ℝ n).repr y = (basis ℝ n).repr (star a * (a * y)) := by
+  have hgram : gram a = LinearMap.toMatrix (basis ℝ n) (basis ℝ n) (mulLeft ℝ n (star a)) *
+      LinearMap.toMatrix (basis ℝ n) (basis ℝ n) (mulLeft ℝ n a) := by
+    rw [toMatrix_mulLeft_star]; rfl
+  rw [hgram, ← Matrix.mulVec_mulVec, LinearMap.toMatrix_mulVec_repr,
+    LinearMap.toMatrix_mulVec_repr]
+  rfl
 
 /-- For a unit `a` at level `n ≥ 3` whose Gram matrix has eigenspaces of dimension divisible by
 `4` (BCDI Proposition 3.20), `trace (M_a ^ 2) ≤ d ^ 2 / 8 - d + 8` with `d = 2 ^ n`. -/
@@ -167,15 +174,6 @@ theorem trace_gram_mul_gram_le {n : ℕ} (hn : 3 ≤ n) (a : Tower ℝ n) (ha : 
       finrank_euclideanSpace v]
     refine Finset.card_equiv (Fintype.equivOfCardEq (Fintype.card_fin _)).symm fun i => ?_
     simp [ev, Matrix.IsHermitian.eigenvalues, Matrix.IsHermitian.eigenvalues₀]
-  have hgram : gram a = LinearMap.toMatrix (basis ℝ n) (basis ℝ n) (mulLeft ℝ n (star a)) *
-      LinearMap.toMatrix (basis ℝ n) (basis ℝ n) (mulLeft ℝ n a) := by
-    rw [toMatrix_mulLeft_star]; rfl
-  have hmulVec : ∀ y : Tower ℝ n,
-      gram a *ᵥ (basis ℝ n).repr y = (basis ℝ n).repr (star a * (a * y)) := by
-    intro y
-    rw [hgram, ← Matrix.mulVec_mulVec, LinearMap.toMatrix_mulVec_repr,
-      LinearMap.toMatrix_mulVec_repr]
-    rfl
   have hone : ∃ i, ev i = 1 := by
     have h1 : (1 : Tower ℝ n) ≠ 0 := by
       intro h
@@ -185,7 +183,7 @@ theorem trace_gram_mul_gram_le {n : ℕ} (hn : 3 ≤ n) (a : Tower ℝ n) (ha : 
     set x : EuclideanSpace ℝ (BitVec n) := WithLp.toLp 2 ⇑((basis ℝ n).repr 1) with hx
     have hxmem : x ∈ Module.End.eigenspace (Matrix.toEuclideanLin (gram a)) 1 := by
       rw [Module.End.mem_eigenspace_iff, one_smul, hx, Matrix.toLpLin_apply, WithLp.ofLp_toLp,
-        hmulVec, mul_one, (mul_star_eq_dot n a).2, ha, one_smul]
+        gram_mulVec_repr, mul_one, (mul_star_eq_dot n a).2, ha, one_smul]
     have hx0 : x ≠ 0 := by
       intro h
       apply h1

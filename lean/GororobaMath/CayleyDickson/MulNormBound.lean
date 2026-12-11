@@ -5,7 +5,7 @@ public import GororobaMath.CayleyDickson.DoublingCommutator
 public import GororobaMath.CayleyDickson.TraceForm
 
 /-!
-# The norm of a product at level n is at most 2 ^ (n - 3) times the product of the norms
+# Squared norm of a product at level n: at most 2 ^ (n - 3) times the product of squared norms
 
 Convention: the product of `Tower ℝ n` is the Cayley-Dickson product of
 `GororobaMath.CayleyDickson.Tower`, `(p, q) (c, d) = (p c - star d q, d p + q star c)`, and
