@@ -23,6 +23,7 @@ theories/CayleyDicksonAlgebra.v
 theories/E6CartanDerivation.v
 theories/E7CartanDerivation.v
 theories/E8CartanDerivation.v
+theories/SharedCartanBasis.v
 theories/F4CartanDerivation.v
 theories/SpatialAlgebra.v
 verified/C879_DimensionBijection.v

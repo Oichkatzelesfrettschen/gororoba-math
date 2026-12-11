@@ -309,6 +309,7 @@ open	theories/SedenionNonAlternative.v	deprecated-transitive-library-file-since-
 open	theories/SedenionNonAlternative.v	disj-pattern-notation
 open	theories/SedenionSignBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	theories/SedenionSignBridge.v	disj-pattern-notation
+open	theories/SharedCartanBasis.v	disj-pattern-notation
 open	theories/SparsePhotonicCertificates.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	theories/SparsePhotonicCertificates.v	disj-pattern-notation
 open	theories/SpatialAlgebra.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -703,6 +704,8 @@ quantum	A5QuarticMaximum.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5QuarticMaximum.v	disj-pattern-notation
 quantum	A5QuarticOperator.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5QuarticOperator.v	disj-pattern-notation
+quantum	A5QuarticSource.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	A5QuarticSource.v	disj-pattern-notation
 quantum	A5QuarticTower.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5QuarticTower.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanks.v	deprecated-transitive-library-file-since-Stdlib-9.0

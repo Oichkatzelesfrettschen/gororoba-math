@@ -2,7 +2,7 @@
 # Usage: sh ci/check.sh [--quick | --build]
 # The Lean half of the admission gate of gororoba-math. Without an option it
 # is the full gate. With --quick it runs the checks that need no Lean
-# toolchain and no build (step 1 and steps 8 and 9, in the order the script
+# toolchain and no build (step 1 and steps 8 to 10, in the order the script
 # reaches them) and stops. With --build it runs every step but the kernel
 # replay of step 7: Lake compares content hashes, so over a restored build
 # tree the build of step 2 compiles the changed modules and the modules that
@@ -56,6 +56,10 @@
 #      proof entry to name a declaration of the library or of a project-listed
 #      Rocq source, and the ledger sources to equal those of
 #      ci/claims/expected-sources.tsv.
+#  10. ci/gram_quartic_lean.py --self-test requires its identity check, byte
+#      comparison, line wrapper and write confinement to refuse known-bad
+#      inputs, and --check requires the five generated modules of the
+#      level-five Gram quartic to equal their rendering byte for byte.
 # Needs git, shellcheck, ruff at the version ci/ruff-version names (the
 # workflows install that version), actionlint, lake (elan, with the toolchain
 # of lean/lean-toolchain; not needed with --quick) and Python 3 (PYTHON,
@@ -198,6 +202,8 @@ fi
 
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
+"$PYTHON" -I -B ci/gram_quartic_lean.py --self-test
+"$PYTHON" -I -B ci/gram_quartic_lean.py --check
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 
