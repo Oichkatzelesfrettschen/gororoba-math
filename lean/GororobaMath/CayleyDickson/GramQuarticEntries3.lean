@@ -9,9 +9,12 @@ public import GororobaMath.CayleyDickson.GramQuarticCoordinates
 
 Each theorem evaluates `gramEntry5 x i j`, the entry of `M_a = (L_a)ᵀ L_a` at level five in the
 coordinates `x`, for one pair `i ≤ j` with `i` in rows 3, 7, 11, 15, 16, 20, 24, 28: the sum over
-the 32 indices expands, `decide` evaluates each closed sign `Tower.sign 5 p q`, and `ring` collects
-the
-quadratic form. The part holds 132 entries.
+the 32 indices expands, `simp` with `decide := true` evaluates each closed sign `Tower.sign 5 p q`,
+and `ring` collects the quadratic form.
+
+The part holds 132 entries, whose expanded sums hold 8,448 closed sign terms over 928 distinct
+argument pairs. Measured on one x86-64 Linux host under Lean 4.35.0, each part builds in 25 to 26 s
+at a peak below 1 GB, and the kernel replay of part 0 takes 13 s.
 -/
 
 @[expose] public section
@@ -27,8 +30,7 @@ theorem gramEntry5_3_3 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -36,8 +38,7 @@ theorem gramEntry5_3_3 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_4 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 4#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -45,8 +46,7 @@ theorem gramEntry5_3_4 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_5 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 5#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -54,8 +54,7 @@ theorem gramEntry5_3_5 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_6 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 6#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -63,8 +62,7 @@ theorem gramEntry5_3_6 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_7 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 7#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -72,8 +70,7 @@ theorem gramEntry5_3_7 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_8 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 8#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -83,8 +80,7 @@ theorem gramEntry5_3_9 (x : BitVec 5 → ℝ) :
         x 7#5 * x 13#5 + 2 * x 20#5 * x 30#5 + 2 * x 21#5 * x 31#5 + -2 * x 22#5 * x 28#5 + -2 *
         x 23#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -94,8 +90,7 @@ theorem gramEntry5_3_10 (x : BitVec 5 → ℝ) :
         x 7#5 * x 14#5 + -2 * x 20#5 * x 29#5 + 2 * x 21#5 * x 28#5 + 2 * x 22#5 * x 31#5 + -2 *
         x 23#5 * x 30#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -103,8 +98,7 @@ theorem gramEntry5_3_10 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_11 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 11#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -114,8 +108,7 @@ theorem gramEntry5_3_12 (x : BitVec 5 → ℝ) :
         x 6#5 * x 9#5 + -2 * x 17#5 * x 30#5 + 2 * x 18#5 * x 29#5 + -2 * x 21#5 * x 26#5 + 2 *
         x 22#5 * x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -125,8 +118,7 @@ theorem gramEntry5_3_13 (x : BitVec 5 → ℝ) :
         x 7#5 * x 9#5 + -2 * x 17#5 * x 31#5 + -2 * x 18#5 * x 28#5 + 2 * x 20#5 * x 26#5 + 2 *
         x 23#5 * x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -136,8 +128,7 @@ theorem gramEntry5_3_14 (x : BitVec 5 → ℝ) :
         x 7#5 * x 10#5 + 2 * x 17#5 * x 28#5 + -2 * x 18#5 * x 31#5 + -2 * x 20#5 * x 25#5 + 2 *
         x 23#5 * x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -147,8 +138,7 @@ theorem gramEntry5_3_15 (x : BitVec 5 → ℝ) :
         x 6#5 * x 10#5 + 2 * x 17#5 * x 29#5 + 2 * x 18#5 * x 30#5 + -2 * x 21#5 * x 25#5 + -2 *
         x 22#5 * x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -156,8 +146,7 @@ theorem gramEntry5_3_15 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_16 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 16#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -168,8 +157,7 @@ theorem gramEntry5_3_17 (x : BitVec 5 → ℝ) :
         x 11#5 * x 25#5 + 2 * x 12#5 * x 30#5 + 2 * x 13#5 * x 31#5 + -2 * x 14#5 * x 28#5 + -2 *
         x 15#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -180,8 +168,7 @@ theorem gramEntry5_3_18 (x : BitVec 5 → ℝ) :
         x 11#5 * x 26#5 + -2 * x 12#5 * x 29#5 + 2 * x 13#5 * x 28#5 + 2 * x 14#5 * x 31#5 + -2 *
         x 15#5 * x 30#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -189,8 +176,7 @@ theorem gramEntry5_3_18 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_3_19 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 19#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -201,8 +187,7 @@ theorem gramEntry5_3_20 (x : BitVec 5 → ℝ) :
         x 11#5 * x 28#5 + 2 * x 12#5 * x 27#5 + -2 * x 13#5 * x 26#5 + 2 * x 14#5 * x 25#5 + -2 *
         x 15#5 * x 24#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -213,8 +198,7 @@ theorem gramEntry5_3_21 (x : BitVec 5 → ℝ) :
         x 11#5 * x 29#5 + 2 * x 12#5 * x 26#5 + 2 * x 13#5 * x 27#5 + 2 * x 14#5 * x 24#5 + 2 *
         x 15#5 * x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -225,8 +209,7 @@ theorem gramEntry5_3_22 (x : BitVec 5 → ℝ) :
         x 11#5 * x 30#5 + -2 * x 12#5 * x 25#5 + -2 * x 13#5 * x 24#5 + 2 * x 14#5 * x 27#5 + 2 *
         x 15#5 * x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -237,8 +220,7 @@ theorem gramEntry5_3_23 (x : BitVec 5 → ℝ) :
         x 11#5 * x 31#5 + 2 * x 12#5 * x 24#5 + -2 * x 13#5 * x 25#5 + -2 * x 14#5 * x 26#5 + 2 *
         x 15#5 * x 27#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -249,8 +231,7 @@ theorem gramEntry5_3_24 (x : BitVec 5 → ℝ) :
         * x 17#5 + -2 * x 12#5 * x 23#5 + 2 * x 13#5 * x 22#5 + -2 * x 14#5 * x 21#5 + 2 * x 15#5 *
         x 20#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -259,8 +240,7 @@ theorem gramEntry5_3_25 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 25#5 = -2 * x 1#5 * x 27#5 + -2 * x 2#5 * x 24#5 + 2 * x 8#5 * x 18#5 + 2 *
         x 11#5 * x 17#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -269,8 +249,7 @@ theorem gramEntry5_3_26 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 26#5 = 2 * x 1#5 * x 24#5 + -2 * x 2#5 * x 27#5 + -2 * x 8#5 * x 17#5 + 2 *
         x 11#5 * x 18#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -281,8 +260,7 @@ theorem gramEntry5_3_27 (x : BitVec 5 → ℝ) :
         x 18#5 + -2 * x 12#5 * x 20#5 + -2 * x 13#5 * x 21#5 + -2 * x 14#5 * x 22#5 + -2 * x 15#5 *
         x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -291,8 +269,7 @@ theorem gramEntry5_3_28 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 28#5 = -2 * x 4#5 * x 27#5 + -2 * x 7#5 * x 24#5 + 2 * x 8#5 * x 23#5 + 2 *
         x 11#5 * x 20#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -301,8 +278,7 @@ theorem gramEntry5_3_29 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 29#5 = -2 * x 5#5 * x 27#5 + 2 * x 6#5 * x 24#5 + -2 * x 8#5 * x 22#5 + 2 *
         x 11#5 * x 21#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -311,8 +287,7 @@ theorem gramEntry5_3_30 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 30#5 = -2 * x 5#5 * x 24#5 + -2 * x 6#5 * x 27#5 + 2 * x 8#5 * x 21#5 + 2 *
         x 11#5 * x 22#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -321,8 +296,7 @@ theorem gramEntry5_3_31 (x : BitVec 5 → ℝ) :
     gramEntry5 x 3#5 31#5 = 2 * x 4#5 * x 24#5 + -2 * x 7#5 * x 27#5 + -2 * x 8#5 * x 20#5 + 2 *
         x 11#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -336,8 +310,7 @@ theorem gramEntry5_7_7 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -345,8 +318,7 @@ theorem gramEntry5_7_7 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_7_8 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 8#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -356,8 +328,7 @@ theorem gramEntry5_7_9 (x : BitVec 5 → ℝ) :
         x 5#5 * x 11#5 + -2 * x 18#5 * x 28#5 + 2 * x 19#5 * x 29#5 + 2 * x 20#5 * x 26#5 + -2 *
         x 21#5 * x 27#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -367,8 +338,7 @@ theorem gramEntry5_7_10 (x : BitVec 5 → ℝ) :
         x 6#5 * x 11#5 + 2 * x 17#5 * x 28#5 + 2 * x 19#5 * x 30#5 + -2 * x 20#5 * x 25#5 + -2 *
         x 22#5 * x 27#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -378,8 +348,7 @@ theorem gramEntry5_7_11 (x : BitVec 5 → ℝ) :
         x 6#5 * x 10#5 + -2 * x 17#5 * x 29#5 + -2 * x 18#5 * x 30#5 + 2 * x 21#5 * x 25#5 + 2 *
         x 22#5 * x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -389,8 +358,7 @@ theorem gramEntry5_7_12 (x : BitVec 5 → ℝ) :
         x 6#5 * x 13#5 + -2 * x 17#5 * x 26#5 + 2 * x 18#5 * x 25#5 + 2 * x 21#5 * x 30#5 + -2 *
         x 22#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -400,8 +368,7 @@ theorem gramEntry5_7_13 (x : BitVec 5 → ℝ) :
         x 6#5 * x 12#5 + 2 * x 17#5 * x 27#5 + -2 * x 19#5 * x 25#5 + -2 * x 20#5 * x 30#5 + 2 *
         x 22#5 * x 28#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -411,8 +378,7 @@ theorem gramEntry5_7_14 (x : BitVec 5 → ℝ) :
         x 5#5 * x 12#5 + 2 * x 18#5 * x 27#5 + -2 * x 19#5 * x 26#5 + 2 * x 20#5 * x 29#5 + -2 *
         x 21#5 * x 28#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -420,8 +386,7 @@ theorem gramEntry5_7_14 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_7_15 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 15#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -429,8 +394,7 @@ theorem gramEntry5_7_15 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_7_16 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 16#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -441,8 +405,7 @@ theorem gramEntry5_7_17 (x : BitVec 5 → ℝ) :
         x 11#5 * x 29#5 + 2 * x 12#5 * x 26#5 + -2 * x 13#5 * x 27#5 + 2 * x 14#5 * x 24#5 + -2 *
         x 15#5 * x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -453,8 +416,7 @@ theorem gramEntry5_7_18 (x : BitVec 5 → ℝ) :
         * x 30#5 + -2 * x 12#5 * x 25#5 + -2 * x 13#5 * x 24#5 + -2 * x 14#5 * x 27#5 + -2 * x 15#5
         * x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -465,8 +427,7 @@ theorem gramEntry5_7_19 (x : BitVec 5 → ℝ) :
         x 11#5 * x 31#5 + -2 * x 12#5 * x 24#5 + 2 * x 13#5 * x 25#5 + 2 * x 14#5 * x 26#5 + -2 *
         x 15#5 * x 27#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -477,8 +438,7 @@ theorem gramEntry5_7_20 (x : BitVec 5 → ℝ) :
         x 11#5 * x 24#5 + 2 * x 12#5 * x 31#5 + 2 * x 13#5 * x 30#5 + -2 * x 14#5 * x 29#5 + -2 *
         x 15#5 * x 28#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -489,8 +449,7 @@ theorem gramEntry5_7_21 (x : BitVec 5 → ℝ) :
         x 11#5 * x 25#5 + -2 * x 12#5 * x 30#5 + 2 * x 13#5 * x 31#5 + 2 * x 14#5 * x 28#5 + -2 *
         x 15#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -501,8 +460,7 @@ theorem gramEntry5_7_22 (x : BitVec 5 → ℝ) :
         x 11#5 * x 26#5 + 2 * x 12#5 * x 29#5 + -2 * x 13#5 * x 28#5 + 2 * x 14#5 * x 31#5 + -2 *
         x 15#5 * x 30#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -510,8 +468,7 @@ theorem gramEntry5_7_22 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_7_23 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 23#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -522,8 +479,7 @@ theorem gramEntry5_7_24 (x : BitVec 5 → ℝ) :
         * x 21#5 + -2 * x 11#5 * x 20#5 + 2 * x 12#5 * x 19#5 + 2 * x 13#5 * x 18#5 + -2 * x 14#5 *
         x 17#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -532,8 +488,7 @@ theorem gramEntry5_7_25 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 25#5 = -2 * x 1#5 * x 31#5 + 2 * x 6#5 * x 24#5 + -2 * x 8#5 * x 22#5 + 2 *
         x 15#5 * x 17#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -542,8 +497,7 @@ theorem gramEntry5_7_26 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 26#5 = -2 * x 2#5 * x 31#5 + -2 * x 5#5 * x 24#5 + 2 * x 8#5 * x 21#5 + 2 *
         x 15#5 * x 18#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -552,8 +506,7 @@ theorem gramEntry5_7_27 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 27#5 = -2 * x 3#5 * x 31#5 + -2 * x 4#5 * x 24#5 + 2 * x 8#5 * x 20#5 + 2 *
         x 15#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -562,8 +515,7 @@ theorem gramEntry5_7_28 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 28#5 = 2 * x 3#5 * x 24#5 + -2 * x 4#5 * x 31#5 + -2 * x 8#5 * x 19#5 + 2 *
         x 15#5 * x 20#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -572,8 +524,7 @@ theorem gramEntry5_7_29 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 29#5 = 2 * x 2#5 * x 24#5 + -2 * x 5#5 * x 31#5 + -2 * x 8#5 * x 18#5 + 2 *
         x 15#5 * x 21#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -582,8 +533,7 @@ theorem gramEntry5_7_30 (x : BitVec 5 → ℝ) :
     gramEntry5 x 7#5 30#5 = -2 * x 1#5 * x 24#5 + -2 * x 6#5 * x 31#5 + 2 * x 8#5 * x 17#5 + 2 *
         x 15#5 * x 22#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -594,8 +544,7 @@ theorem gramEntry5_7_31 (x : BitVec 5 → ℝ) :
         x 18#5 + -2 * x 11#5 * x 19#5 + -2 * x 12#5 * x 20#5 + -2 * x 13#5 * x 21#5 + -2 * x 14#5 *
         x 22#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -609,8 +558,7 @@ theorem gramEntry5_11_11 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -618,8 +566,7 @@ theorem gramEntry5_11_11 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_11_12 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 12#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -627,8 +574,7 @@ theorem gramEntry5_11_12 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_11_13 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 13#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -636,8 +582,7 @@ theorem gramEntry5_11_13 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_11_14 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 14#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -645,8 +590,7 @@ theorem gramEntry5_11_14 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_11_15 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 15#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -654,8 +598,7 @@ theorem gramEntry5_11_15 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_11_16 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 16#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -664,8 +607,7 @@ theorem gramEntry5_11_17 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 17#5 = -2 * x 2#5 * x 24#5 + 2 * x 3#5 * x 25#5 + 2 * x 8#5 * x 18#5 + -2 *
         x 9#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -674,8 +616,7 @@ theorem gramEntry5_11_18 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 18#5 = 2 * x 1#5 * x 24#5 + 2 * x 3#5 * x 26#5 + -2 * x 8#5 * x 17#5 + -2 *
         x 10#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -686,8 +627,7 @@ theorem gramEntry5_11_19 (x : BitVec 5 → ℝ) :
         * x 18#5 + 2 * x 12#5 * x 20#5 + 2 * x 13#5 * x 21#5 + 2 * x 14#5 * x 22#5 + 2 * x 15#5 *
         x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -696,8 +636,7 @@ theorem gramEntry5_11_20 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 20#5 = 2 * x 3#5 * x 28#5 + -2 * x 7#5 * x 24#5 + 2 * x 8#5 * x 23#5 + -2 *
         x 12#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -706,8 +645,7 @@ theorem gramEntry5_11_21 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 21#5 = 2 * x 3#5 * x 29#5 + 2 * x 6#5 * x 24#5 + -2 * x 8#5 * x 22#5 + -2 *
         x 13#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -716,8 +654,7 @@ theorem gramEntry5_11_22 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 22#5 = 2 * x 3#5 * x 30#5 + -2 * x 5#5 * x 24#5 + 2 * x 8#5 * x 21#5 + -2 *
         x 14#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -726,8 +663,7 @@ theorem gramEntry5_11_23 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 23#5 = 2 * x 3#5 * x 31#5 + 2 * x 4#5 * x 24#5 + -2 * x 8#5 * x 20#5 + -2 *
         x 15#5 * x 19#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -738,8 +674,7 @@ theorem gramEntry5_11_24 (x : BitVec 5 → ℝ) :
         * x 25#5 + 2 * x 12#5 * x 31#5 + -2 * x 13#5 * x 30#5 + 2 * x 14#5 * x 29#5 + -2 * x 15#5 *
         x 28#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -750,8 +685,7 @@ theorem gramEntry5_11_25 (x : BitVec 5 → ℝ) :
         x 10#5 * x 24#5 + 2 * x 12#5 * x 30#5 + 2 * x 13#5 * x 31#5 + -2 * x 14#5 * x 28#5 + -2 *
         x 15#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -762,8 +696,7 @@ theorem gramEntry5_11_26 (x : BitVec 5 → ℝ) :
         * x 24#5 + -2 * x 12#5 * x 29#5 + 2 * x 13#5 * x 28#5 + 2 * x 14#5 * x 31#5 + -2 * x 15#5 *
         x 30#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -771,8 +704,7 @@ theorem gramEntry5_11_26 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_11_27 (x : BitVec 5 → ℝ) :
     gramEntry5 x 11#5 27#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -783,8 +715,7 @@ theorem gramEntry5_11_28 (x : BitVec 5 → ℝ) :
         * x 30#5 + 2 * x 10#5 * x 29#5 + -2 * x 13#5 * x 26#5 + 2 * x 14#5 * x 25#5 + 2 * x 15#5 *
         x 24#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -795,8 +726,7 @@ theorem gramEntry5_11_29 (x : BitVec 5 → ℝ) :
         x 31#5 + -2 * x 10#5 * x 28#5 + 2 * x 12#5 * x 26#5 + -2 * x 14#5 * x 24#5 + 2 * x 15#5 *
         x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -807,8 +737,7 @@ theorem gramEntry5_11_30 (x : BitVec 5 → ℝ) :
         x 28#5 + -2 * x 10#5 * x 31#5 + -2 * x 12#5 * x 25#5 + 2 * x 13#5 * x 24#5 + 2 * x 15#5 *
         x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -819,8 +748,7 @@ theorem gramEntry5_11_31 (x : BitVec 5 → ℝ) :
         x 29#5 + 2 * x 10#5 * x 30#5 + -2 * x 12#5 * x 24#5 + -2 * x 13#5 * x 25#5 + -2 * x 14#5 *
         x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -834,8 +762,7 @@ theorem gramEntry5_15_15 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -843,8 +770,7 @@ theorem gramEntry5_15_15 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_15_16 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 16#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -853,8 +779,7 @@ theorem gramEntry5_15_17 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 17#5 = 2 * x 6#5 * x 24#5 + 2 * x 7#5 * x 25#5 + -2 * x 8#5 * x 22#5 + -2 *
         x 9#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -863,8 +788,7 @@ theorem gramEntry5_15_18 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 18#5 = -2 * x 5#5 * x 24#5 + 2 * x 7#5 * x 26#5 + 2 * x 8#5 * x 21#5 + -2 *
         x 10#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -873,8 +797,7 @@ theorem gramEntry5_15_19 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 19#5 = -2 * x 4#5 * x 24#5 + 2 * x 7#5 * x 27#5 + 2 * x 8#5 * x 20#5 + -2 *
         x 11#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -883,8 +806,7 @@ theorem gramEntry5_15_20 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 20#5 = 2 * x 3#5 * x 24#5 + 2 * x 7#5 * x 28#5 + -2 * x 8#5 * x 19#5 + -2 *
         x 12#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -893,8 +815,7 @@ theorem gramEntry5_15_21 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 21#5 = 2 * x 2#5 * x 24#5 + 2 * x 7#5 * x 29#5 + -2 * x 8#5 * x 18#5 + -2 *
         x 13#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -903,8 +824,7 @@ theorem gramEntry5_15_22 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 22#5 = -2 * x 1#5 * x 24#5 + 2 * x 7#5 * x 30#5 + 2 * x 8#5 * x 17#5 + -2 *
         x 14#5 * x 23#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -915,8 +835,7 @@ theorem gramEntry5_15_23 (x : BitVec 5 → ℝ) :
         * x 18#5 + 2 * x 11#5 * x 19#5 + 2 * x 12#5 * x 20#5 + 2 * x 13#5 * x 21#5 + 2 * x 14#5 *
         x 22#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -927,8 +846,7 @@ theorem gramEntry5_15_24 (x : BitVec 5 → ℝ) :
         * x 29#5 + 2 * x 11#5 * x 28#5 + -2 * x 12#5 * x 27#5 + -2 * x 13#5 * x 26#5 + 2 * x 14#5 *
         x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -939,8 +857,7 @@ theorem gramEntry5_15_25 (x : BitVec 5 → ℝ) :
         x 10#5 * x 28#5 + 2 * x 11#5 * x 29#5 + 2 * x 12#5 * x 26#5 + -2 * x 13#5 * x 27#5 + -2 *
         x 14#5 * x 24#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -951,8 +868,7 @@ theorem gramEntry5_15_26 (x : BitVec 5 → ℝ) :
         * x 28#5 + 2 * x 11#5 * x 30#5 + -2 * x 12#5 * x 25#5 + 2 * x 13#5 * x 24#5 + -2 * x 14#5 *
         x 27#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -963,8 +879,7 @@ theorem gramEntry5_15_27 (x : BitVec 5 → ℝ) :
         * x 29#5 + -2 * x 10#5 * x 30#5 + 2 * x 12#5 * x 24#5 + 2 * x 13#5 * x 25#5 + 2 * x 14#5 *
         x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -975,8 +890,7 @@ theorem gramEntry5_15_28 (x : BitVec 5 → ℝ) :
         * x 26#5 + 2 * x 10#5 * x 25#5 + -2 * x 11#5 * x 24#5 + 2 * x 13#5 * x 30#5 + -2 * x 14#5 *
         x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -987,8 +901,7 @@ theorem gramEntry5_15_29 (x : BitVec 5 → ℝ) :
         x 27#5 + -2 * x 10#5 * x 24#5 + -2 * x 11#5 * x 25#5 + -2 * x 12#5 * x 30#5 + 2 * x 14#5 *
         x 28#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -999,8 +912,7 @@ theorem gramEntry5_15_30 (x : BitVec 5 → ℝ) :
         * x 24#5 + 2 * x 10#5 * x 27#5 + -2 * x 11#5 * x 26#5 + 2 * x 12#5 * x 29#5 + -2 * x 13#5 *
         x 28#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1008,8 +920,7 @@ theorem gramEntry5_15_30 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_15_31 (x : BitVec 5 → ℝ) :
     gramEntry5 x 15#5 31#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1023,8 +934,7 @@ theorem gramEntry5_16_16 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1032,8 +942,7 @@ theorem gramEntry5_16_16 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_17 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 17#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1041,8 +950,7 @@ theorem gramEntry5_16_17 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_18 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 18#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1050,8 +958,7 @@ theorem gramEntry5_16_18 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_19 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 19#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1059,8 +966,7 @@ theorem gramEntry5_16_19 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_20 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 20#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1068,8 +974,7 @@ theorem gramEntry5_16_20 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_21 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 21#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1077,8 +982,7 @@ theorem gramEntry5_16_21 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_22 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 22#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1086,8 +990,7 @@ theorem gramEntry5_16_22 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_23 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 23#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1095,8 +998,7 @@ theorem gramEntry5_16_23 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_24 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 24#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1104,8 +1006,7 @@ theorem gramEntry5_16_24 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_25 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 25#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1113,8 +1014,7 @@ theorem gramEntry5_16_25 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_26 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 26#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1122,8 +1022,7 @@ theorem gramEntry5_16_26 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_27 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 27#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1131,8 +1030,7 @@ theorem gramEntry5_16_27 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_28 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 28#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1140,8 +1038,7 @@ theorem gramEntry5_16_28 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_29 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 29#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1149,8 +1046,7 @@ theorem gramEntry5_16_29 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_30 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 30#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1158,8 +1054,7 @@ theorem gramEntry5_16_30 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_16_31 (x : BitVec 5 → ℝ) :
     gramEntry5 x 16#5 31#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1173,8 +1068,7 @@ theorem gramEntry5_20_20 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1182,8 +1076,7 @@ theorem gramEntry5_20_20 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_20_21 (x : BitVec 5 → ℝ) :
     gramEntry5 x 20#5 21#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1191,8 +1084,7 @@ theorem gramEntry5_20_21 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_20_22 (x : BitVec 5 → ℝ) :
     gramEntry5 x 20#5 22#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1200,8 +1092,7 @@ theorem gramEntry5_20_22 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_20_23 (x : BitVec 5 → ℝ) :
     gramEntry5 x 20#5 23#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1209,8 +1100,7 @@ theorem gramEntry5_20_23 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_20_24 (x : BitVec 5 → ℝ) :
     gramEntry5 x 20#5 24#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1220,8 +1110,7 @@ theorem gramEntry5_20_25 (x : BitVec 5 → ℝ) :
         x 7#5 * x 10#5 + 2 * x 18#5 * x 31#5 + -2 * x 19#5 * x 30#5 + 2 * x 22#5 * x 27#5 + -2 *
         x 23#5 * x 26#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1231,8 +1120,7 @@ theorem gramEntry5_20_26 (x : BitVec 5 → ℝ) :
         x 7#5 * x 9#5 + -2 * x 17#5 * x 31#5 + 2 * x 19#5 * x 29#5 + -2 * x 21#5 * x 27#5 + 2 *
         x 23#5 * x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1242,8 +1130,7 @@ theorem gramEntry5_20_27 (x : BitVec 5 → ℝ) :
         x 6#5 * x 9#5 + 2 * x 17#5 * x 30#5 + -2 * x 18#5 * x 29#5 + 2 * x 21#5 * x 26#5 + -2 *
         x 22#5 * x 25#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1251,8 +1138,7 @@ theorem gramEntry5_20_27 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_20_28 (x : BitVec 5 → ℝ) :
     gramEntry5 x 20#5 28#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1262,8 +1148,7 @@ theorem gramEntry5_20_29 (x : BitVec 5 → ℝ) :
         x 7#5 * x 14#5 + 2 * x 18#5 * x 27#5 + -2 * x 19#5 * x 26#5 + -2 * x 22#5 * x 31#5 + 2 *
         x 23#5 * x 30#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1273,8 +1158,7 @@ theorem gramEntry5_20_30 (x : BitVec 5 → ℝ) :
         x 7#5 * x 13#5 + -2 * x 17#5 * x 27#5 + 2 * x 19#5 * x 25#5 + 2 * x 21#5 * x 31#5 + -2 *
         x 23#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1284,8 +1168,7 @@ theorem gramEntry5_20_31 (x : BitVec 5 → ℝ) :
         x 6#5 * x 13#5 + 2 * x 17#5 * x 26#5 + -2 * x 18#5 * x 25#5 + -2 * x 21#5 * x 30#5 + 2 *
         x 22#5 * x 29#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1299,8 +1182,7 @@ theorem gramEntry5_24_24 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1308,8 +1190,7 @@ theorem gramEntry5_24_24 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_25 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 25#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1317,8 +1198,7 @@ theorem gramEntry5_24_25 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_26 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 26#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1326,8 +1206,7 @@ theorem gramEntry5_24_26 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_27 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 27#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1335,8 +1214,7 @@ theorem gramEntry5_24_27 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_28 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 28#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1344,8 +1222,7 @@ theorem gramEntry5_24_28 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_29 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 29#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1353,8 +1230,7 @@ theorem gramEntry5_24_29 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_30 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 30#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1362,8 +1238,7 @@ theorem gramEntry5_24_30 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_24_31 (x : BitVec 5 → ℝ) :
     gramEntry5 x 24#5 31#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1377,8 +1252,7 @@ theorem gramEntry5_28_28 (x : BitVec 5 → ℝ) :
         x 25#5 * x 25#5 + x 26#5 * x 26#5 + x 27#5 * x 27#5 + x 28#5 * x 28#5 + x 29#5 * x 29#5 +
         x 30#5 * x 30#5 + x 31#5 * x 31#5 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1386,8 +1260,7 @@ theorem gramEntry5_28_28 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_28_29 (x : BitVec 5 → ℝ) :
     gramEntry5 x 28#5 29#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1395,8 +1268,7 @@ theorem gramEntry5_28_29 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_28_30 (x : BitVec 5 → ℝ) :
     gramEntry5 x 28#5 30#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring
@@ -1404,8 +1276,7 @@ theorem gramEntry5_28_30 (x : BitVec 5 → ℝ) :
 theorem gramEntry5_28_31 (x : BitVec 5 → ℝ) :
     gramEntry5 x 28#5 31#5 = 0 := by
   simp only [gramEntry5, sum_bitVec_five, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Nat.reduceAdd,
-    Fin.sum_univ_zero]
+      Nat.reduceAdd, Fin.sum_univ_zero]
   simp (config := { decide := true }) only [sign, ↓reduceIte, Int.cast_neg, Int.cast_one,
       BitVec.reduceXOr]
   ring

@@ -8,27 +8,29 @@ public import GororobaMath.CayleyDickson.GramQuarticEntries2
 public import GororobaMath.CayleyDickson.GramQuarticEntries3
 
 /-!
-# The level-five Gram quartic is at most 88
+# The level-five Gram quartic is at most 88 |a| ^ 4
 
-For `a` at level five (`d = 32`), `M_a = (L_a)ᵀ L_a` satisfies `trace (M_a ^ 2) ≤ 88 |a| ^ 4`, with
-equality at `(e_1 - e_10 + e_18 + e_25) / 2`, where the certificate vanishes. The proof
-is the sum-of-squares certificate of `rocq/quantum/A5QuarticMaximum.v`: the identity
-`88 |x| ^ 4 - trace (M_a ^ 2) = 8 * quarticCertificate x` holds as polynomials in the coordinates of
-`a`,
-and `quarticCertificate x` is a sum of squares and of products of sums of squares. The entries of
-`M_a`
-come from `GramQuarticEntries0` to `GramQuarticEntries3`; `ring` proves the identity over their
-quadratic forms.
+For `a` at level five (`d = 32`), `M_a = (L_a)ᵀ L_a` satisfies `trace (M_a ^ 2) ≤ 88 |a| ^ 4`. The
+certificate vanishes at the unit `(e_1 - e_10 + e_18 + e_25) / 2`, where equality holds, so `88` is
+the maximum on the unit sphere. The proof is the sum-of-squares certificate of
+`rocq/quantum/A5QuarticMaximum.v`: the identity `88 |x| ^ 4 - trace (M_a ^ 2) = 8 *
+quarticCertificate x` holds as polynomials in the coordinates of `a`, and `quarticCertificate x` is
+a sum of squares and of products of sums of squares. The entries of `M_a` come from
+`GramQuarticEntries0` to `GramQuarticEntries3`; `ring` proves the identity over their quadratic
+forms.
+
+Measured on one x86-64 Linux host under Lean 4.35.0, the module builds in 102 to 106 s at a peak of
+6.9 GB, and its kernel replay takes 24 s at a peak of 2.2 GB.
 
 ## Main results
 
 * `Tower.quartic_identity_five`: `88 |x| ^ 4 - ∑ i j, gramEntry5 x i j ^ 2 = 8 * quarticCertificate
-x`.
+  x`.
 * `Tower.trace_gram_mul_gram_le_five`: `trace (M_a ^ 2) ≤ 88 * dot 5 a a ^ 2` for every `a` at level
-five.
-* `Tower.exists_trace_gram_mul_gram_eq_five`: the unit `(e_1 - e_10 + e_18 + e_25) / 2` attains
-`88`, so
-  `88` is the maximum of `trace (M_a ^ 2)` on the unit sphere at level five.
+  five.
+* `Tower.exists_trace_gram_mul_gram_eq_five`: some unit attains `88`, so `88` is the maximum of
+  `trace (M_a ^ 2)` on the unit sphere at level five; the proof takes the unit `(e_1 - e_10 + e_18 +
+  e_25) / 2`, whose coordinates `quarticWitness` lists.
 -/
 
 @[expose] public section
@@ -2572,10 +2574,9 @@ theorem quarticPiece25_nonneg (x : BitVec 5 → ℝ) : 0 ≤ quarticPiece25 x :=
   unfold quarticPiece25
   positivity
 
-/-- The certificate of `rocq/quantum/A5QuarticMaximum.v`: with `u, v, w, y` the imaginary
-parts of the four octonion blocks of `x`, `a = u + y`, `b = v - w`, `c = u - y`, `d = v + w`, it is
-a sum of squares and
-of products of sums of squares. -/
+/-- The certificate of `rocq/quantum/A5QuarticMaximum.v`: with `u, v, w, y` the imaginary parts of
+the four octonion blocks of `x`, `a = u + y`, `b = v - w`, `c = u - y`, `d = v + w`, it is a sum of
+squares and of products of sums of squares. -/
 def quarticCertificate (x : BitVec 5 → ℝ) : ℝ :=
   quarticPiece0 x + quarticPiece1 x + quarticPiece2 x + quarticPiece3 x + quarticPiece4 x +
       quarticPiece5 x + quarticPiece6 x + quarticPiece7 x + quarticPiece8 x + quarticPiece9 x +
@@ -2841,7 +2842,10 @@ theorem quartic_identity_five (x : BitVec 5 → ℝ) :
       quarticPiece23 quarticPiece24 quarticPiece25
   ring
 
-/-- `trace (M_a ^ 2) ≤ 88 |a| ^ 4` at level five. -/
+/-- `trace (M_a ^ 2) ≤ 88 |a| ^ 4` at level five. The Rocq partner is
+`RecursiveGram.recursive_bound` of `rocq/quantum/A5QuarticOperator.v`, on the recursive real tower
+at level five; `PathionGram.trace_square_le` of `rocq/quantum/A5QuarticMaximum.v` states the bound
+on coordinates. -/
 theorem trace_gram_mul_gram_le_five (a : Tower ℝ 5) :
     (gram a * gram a).trace ≤ 88 * dot 5 a a ^ 2 := by
   have h := quartic_identity_five fun r => (basis ℝ 5).repr a r
@@ -2856,26 +2860,25 @@ noncomputable def quarticWitness (r : BitVec 5) : ℝ :=
 
 theorem quarticCertificate_witness : quarticCertificate quarticWitness = 0 := by
   simp (config := { decide := true }) only [quarticCertificate, quarticPiece0, quarticWitness,
-      ↓reduceIte,
-    one_div, add_zero, ne_eq, zero_pow, sub_self, zero_add, quarticPiece1, mul_zero, zero_mul,
-        quarticPiece2,
-    neg_add_cancel, quarticPiece3, quarticPiece4, quarticPiece5, quarticPiece6, quarticPiece7,
-        quarticPiece8,
-    quarticPiece9, quarticPiece10, quarticPiece11, quarticPiece12, quarticPiece13, quarticPiece14,
-        quarticPiece15,
-    quarticPiece16, quarticPiece17, quarticPiece18, quarticPiece19, quarticPiece20, quarticPiece21,
-        quarticPiece22,
-    inv_pow, even_two, Even.neg_pow, quarticPiece23, quarticPiece24, quarticPiece25, mul_neg,
-        neg_zero, pow_eq_zero_iff]
+      ↓reduceIte, one_div, add_zero, ne_eq, zero_pow, sub_self, zero_add, quarticPiece1, mul_zero,
+      zero_mul, quarticPiece2, neg_add_cancel, quarticPiece3, quarticPiece4, quarticPiece5,
+      quarticPiece6, quarticPiece7, quarticPiece8, quarticPiece9, quarticPiece10, quarticPiece11,
+      quarticPiece12, quarticPiece13, quarticPiece14, quarticPiece15, quarticPiece16,
+      quarticPiece17, quarticPiece18, quarticPiece19, quarticPiece20, quarticPiece21,
+      quarticPiece22, inv_pow, even_two, Even.neg_pow, quarticPiece23, quarticPiece24,
+      quarticPiece25, mul_neg, neg_zero, pow_eq_zero_iff]
   norm_num
 
 theorem sum_quarticWitness : ∑ k, quarticWitness k * quarticWitness k = 1 := by
   simp (config := { decide := true }) only [quarticWitness, sum_bitVec_five, Fin.sum_univ_succ,
-      Fin.val_succ,
-    Fin.sum_univ_zero]
+      Fin.val_succ, Fin.sum_univ_zero]
   norm_num
 
-/-- The bound `88` is attained at level five, by the unit `(e_1 - e_10 + e_18 + e_25) / 2`. -/
+/-- Some unit at level five attains the bound `88`; the proof takes `(e_1 - e_10 + e_18 + e_25) /
+2`, whose coordinates `quarticWitness` lists. The Rocq partner is
+`RecursiveGram.recursive_unit_maximum` of `rocq/quantum/A5QuarticOperator.v`;
+`PathionGram.unit_witness_attains` of `rocq/quantum/A5QuarticMaximum.v` states the witness on
+coordinates. -/
 theorem exists_trace_gram_mul_gram_eq_five :
     ∃ a : Tower ℝ 5, dot 5 a a = 1 ∧ (gram a * gram a).trace = 88 := by
   refine ⟨(basis ℝ 5).equivFun.symm quarticWitness, ?_, ?_⟩
