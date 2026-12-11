@@ -14,12 +14,13 @@ delta brief. The Advisor reads last.
 
 | # | Reader | Finding | Outcome |
 |---|---|---|---|
-| 1 | codex | `--write` follows a linked destination or parent and can rewrite a file outside the module directory; a late failure leaves some modules rewritten | Fixed in de19d281c (containment check, staged replacement) and 6d314d7 (every step through a descriptor of the directory reached from the checkout root without following a link) |
+| 1 | codex | `--write` follows a linked destination or parent and can rewrite a file outside the module directory | Fixed in de19d281c (containment check, staged replacement) and 6d314d7 (every step through a descriptor of the directory reached from the checkout root without following a link) |
+| 1a | codex | A late failure leaves some modules rewritten | Boundary: a failure while staging leaves every module as it was; a failure among the five atomic replacements leaves the earlier ones replaced, which `--check` reports and a second `--write` repairs (`write_all` docstring) |
 | 2 | codex (delta) | The pathname check of de19d281c and the later staging resolve paths again, so an ancestor swapped between them escapes | Fixed in 6d314d7, as in 1 |
 | 3 | codex, agy | `--check` compares text read with universal newlines, so a CRLF copy passes; the self-test covers two gross perturbations of the polynomial data only | Fixed in de19d281c and 6d314d7: `--check` compares bytes; the self-test refuses a coherent sign flip of the first exterior sum (text and polynomial), a doubled and a dropped summand, a one-digit and a CRLF module on disk, a missing file, a linked directory, a hard-linked file, an over-width line comment, a nested block comment and four unsafe write destinations, and accepts its controls; three planted generator mutants (CRLF-blind bytes, a followed link, an accepted hard link) each fail it |
 | 4 | codex, agy (delta) | `--check` follows a linked parent directory and the self-test never runs the on-disk check | Fixed in 6d314d7, as in 3 |
 | 5 | codex, agy (delta) | Staging creates mode 0600 files | Fixed in 6d314d7: a replaced module keeps its permission bits and a new one takes 0644 under the umask |
-| 6 | codex, agy | `wrap_lean` glues every word ending in `x`, splits an over-width line comment into code, and leaves orphan words and alternating indents | Fixed in de19d281c and 6d314d7: the atom `x n#5` is matched by a regular expression, an over-width line comment or nested block comment stops the script, bullet continuations indent, and templates hold one paragraph per line; the generated modules change only in comments and line breaks (`git diff --ignore-all-space`, both readers) |
+| 6 | codex, agy | `wrap_lean` glues every word ending in `x`, splits an over-width line comment into code, and leaves orphan words and alternating indents | Fixed in de19d281c and 6d314d7: the atom `x n#5` is matched by a regular expression, an over-width line comment or nested block comment stops the script, bullet continuations indent, and templates hold one paragraph per line, and the last commit of the round rewords the two bullets that left `x`.` and `five.` alone on a line; the generated modules change only in comments and line breaks (`git diff --ignore-all-space`, both readers) |
 | 7 | agy | The `decide +kernel` rule of AGENTS.md applies in substance to the closed-sign `simp` evaluation, and the docstrings state no size or cost | Fixed in de19d281c: each part states 132 entries, 8,448 closed sign terms over 1,024, 992, 960 or 928 distinct argument pairs, and its measured build and replay cost; the main module states its build (102 to 106 s, 6.9 GB) and replay (24 s, 2.2 GB); both readers confirm the counts from the source |
 | 8 | agy | README, docstrings and ledger say equality holds at (e_1 - e_10 + e_18 + e_25)/2, which the existential theorem does not expose | Fixed in de19d281c and 58644794e (the theorem reads as existence and its proof takes that unit); 94ead5bfd adds `source_witnesses`, which names both unit witnesses in Rocq |
 | 9 | agy | Placement `both` needs a general Lean theorem and a Rocq instance bridge; the Lean theorems fix the level | Fixed in 58644794e: the row keeps the rocq placement of a fixed-dimension certificate and names the Lean proofs as a second proof |
@@ -38,6 +39,11 @@ delta brief. The Advisor reads last.
 | 22 | agy (delta) | A5-756 and the row "A5 quartic maximum" disagree on proofs and open items | Fixed in 5938e15 (A5-756 names the Lean proofs) and 94ead5bfd (both rows cite `source_witnesses`; the open item is the byte binding of cd_core.py outside the kernel) |
 | 23 | codex, agy (delta) | `SharedCartanBasis.v` serves the Cartan work, not the quartic; `shared_e6_cartan` iterated the E8 pairs | The pair set is fixed in 94ead5bfd; the module stays on this branch as its author placed it, with `ci/compare_shared_cartan.sh` comparing it with gororoba-open on demand |
 | 24 | agy (delta) | f0e07b1a7 and 0610c68c2 carry no evidence sentence | Boundary: commit history keeps its bytes; the other agent's record carries their evidence |
+| 25 | agy (delta) | Parts 1 to 3 state the replay time of part 0 only | Boundary: each docstring names part 0 as the measured part; the replays of parts 1 to 3 run with the external-kernel check in the next lease window |
+| 26 | agy (delta) | A5-756 paraphrases its source where its sibling rows cut the source at 30 words | Fixed in the last commit of the round: the statement is the source's first 30 words, cut with "..." |
+| 27 | other agent's reader | `lean/Challenge.lean` imported `Challenge.GramQuarticLevelFive` beside modules that restate `Tower.re`, which reports a duplicate declaration | Fixed in 94ead5bfd: the quartic challenge builds on its own through the `Challenge.*` glob |
+| 28 | Advisor | The comparator verdict is bound to e9008483b; both docstring sets and `lean/Challenge.lean` changed since | Open: `lake comparator` reruns on the final head in the lease window of finding 15, before the merge |
+| 29 | codex (round one) | The gororoba-quantum state entry `cd-alternativity-a5-maximum` still says no machine-checked proof exists | Boundary: gororoba-quantum's record; its citation update follows this merge on the owner's word |
 
 Both readers trace claims 1 to 4 of the first brief to source: `gram` is (L_a)^T L_a, the entry at (r, j) is
 sign(r xor j, j) a_(r xor j), the Python `sign` follows `Tower.negSign` on every branch (and a difference could only
@@ -72,5 +78,22 @@ On an x86-64 Linux host (WSL) with Lean 4.35.0 and Mathlib v4.35.0:
 - Hosted `lean.yml` on de19d281c (run 48882635247): success; the full gate step, kernel replay included, took
   17.5 minutes. No library module changes after de19d281c.
 - Hosted `quick` on 5938e15 (run 48884291264): `quick`, `build` and `main-gate` success; `rocq-changed` and the
-  dispatched `rocq.yml` (run 48884300709) still running at the time of writing.
+  dispatched `rocq.yml` (run 48884300709) are read on the final head before the merge.
 - `ci/check_external_kernels.sh`: not run yet; the heavy-job lease of the compute host is held by another session.
+
+## Advisor
+
+The Advisor finds no defect in the proof chain or the descriptor-anchored write path and asks for:
+
+- the challenge docstring of 5938e15 rewrapped to 100 columns: done;
+- checks read on the final head, and `rocq.yml` run 48884300709 awaited as the Rocq compile and kernel evidence
+  for f0e07b1a7 and 94ead5bfd;
+- a reading of 94ead5bfd: `source_witnesses` takes either named coordinate list, the README witness
+  (e_1 + e_10 + e_18 - e_25)/2 among them, and gives a unit of the recursive tower with source quartic 88;
+  `ci/compare_shared_cartan.sh` compares the 64 coordinates and 64 Cartan entries of gororoba-open's
+  `e8_basis.rs` with the Rocq frame and rejects a reflected root and a changed diagonal;
+- rows 1a and 25 to 29 above, the orphan bullets reworded, and the counts of `ci/claims/README.md` recounted from
+  the final ledger (8 both owed, 441 rocq owed, 209 rows under the unasserted clause, eleven rows on `both`): they
+  agree;
+- `lake comparator` and `ci/check_external_kernels.sh` on the final head before the merge, one owner question on
+  finding 23, and the other agent's worktree checked for unpushed work before the merge (clean at fbbb1e802).
