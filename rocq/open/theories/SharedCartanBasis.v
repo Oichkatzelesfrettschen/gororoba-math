@@ -1,4 +1,6 @@
-(** The shared e8_basis frame uses eight negative halves. The retained
+(** gororoba-open crates/gororoba_algebra/src/e8_basis.rs defines
+    SIMPLE_ROOTS and CARTAN. ci/compare_shared_cartan.sh checks both.
+    The shared frame uses eight negative halves. The retained
     derivations use the reflection in the last coordinate. Its sign
     changes parity but leaves every inner product unchanged. *)
 From Stdlib Require Import List QArith.

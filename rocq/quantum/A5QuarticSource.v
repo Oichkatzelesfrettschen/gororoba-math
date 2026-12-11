@@ -1,7 +1,8 @@
 (** The source interpreter supplies every sign in the left matrix.
     The generator checks the source bytes outside the kernel. *)
-From Stdlib Require Import Reals List.
-Require Import A5QuarticMaximum A5QuarticFrames A5QuarticOperator CdTowerDomain
+From Stdlib Require Import Reals List Qreals QArith ZArith.
+From Stdlib.micromega Require Import RMicromega RingMicromega EnvRing.
+Require Import A5QuarticTower A5QuarticMaximum A5QuarticFrames A5QuarticOperator CdTowerDomain
   CdTowerBasisSign CdSignPythonSemantics CdSignAstTranslation CdSignSourceCertificate.
 Import ListNotations PathionGram PathionFrames RecursiveGram.
 Local Open Scope R_scope.
@@ -32,7 +33,7 @@ Proof.
   now rewrite H.
 Qed.
 
-Lemma source_coordinates x : source_quartic fuel x = gram_quartic x.
+Lemma source_coordinates x : source_quartic fuel x = RecursiveGram.gram_quartic x.
 Proof.
   rewrite gram_coordinates. unfold source_quartic, gram_trace_square.
   apply rsum_on. intros i Hi. apply rsum_on. intros j Hj. cbv zeta.
@@ -56,3 +57,30 @@ Proof.
     + intros x unit. rewrite source_coordinates. exact (recursive_unit_frames x unit).
 Qed.
 End Certified.
+
+Definition second_witness (i : nat) : Q :=
+  match i with 1%nat | 10%nat | 18%nat => (1#2)%Q | 25%nat => (-1#2)%Q | _ => 0%Q end.
+
+Theorem source_witnesses fuel (enough : (12 <= fuel)%nat) :
+  forall f, f = witness \/ f = second_witness ->
+  exists x, (forall i, (i < 32)%nat -> RTower.coord 5 x i = Q2R (f i)) /\
+    RTower.dot 5 x x = 1 /\ source_quartic fuel x = 88.
+Proof.
+  intros f H.
+  set (env := fun p => f (Nat.pred (Pos.to_nat p))).
+  assert (values : Qeq_bool (qeval env squared_length) 1%Q &&
+    Qeq_bool (qeval env PathionGram.gram_quartic) (inject_Z 88) = true).
+  { unfold env. destruct H as [-> | ->]. exact witness_values. vm_compute. reflexivity. }
+  apply Bool.andb_true_iff in values as [Hn Hf].
+  apply Qeq_bool_iff, Qeq_eqR in Hn. apply Qeq_bool_iff, Qeq_eqR in Hf.
+  rewrite qeval_real, Q2R_1 in Hn. rewrite qeval_real in Hf.
+  destruct (PathionTower.coordinates_cover (fun i => Q2R (f i))) as [x coords].
+  exists x. split; [exact coords|].
+  destruct (coordinate_observables _ _ coords) as [len value].
+  rewrite (source_coordinates fuel enough), gram_coordinates, value, dot_coordinates.
+  split.
+  - refine (eq_trans len _). rewrite <- eval_length. exact Hn.
+  - rewrite <- eval_gram_quartic.
+    change (QReval_expr (fun p => Q2R (env p)) PathionGram.gram_quartic = IZR 88).
+    rewrite Hf. apply RMicromega.Rinv_1.
+Qed.
