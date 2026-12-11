@@ -22,13 +22,15 @@ build it.
 
 namespace CayleyDickson.Tower
 
-/-- `trace (M_a ^ 2) ≤ 88 |a| ^ 4` at level five. The Rocq original is `trace_square_le`
+/-- `trace (M_a ^ 2) ≤ 88 |a| ^ 4` at level five. The Rocq partner is `recursive_bound` of the module
+`RecursiveGram` in `rocq/quantum/A5QuarticOperator.v`; the coordinate original is `trace_square_le`
 of the module `PathionGram` in `rocq/quantum/A5QuarticMaximum.v`. -/
 theorem trace_gram_mul_gram_le_five (a : Tower ℝ 5) :
     (gram a * gram a).trace ≤ 88 * dot 5 a a ^ 2 := by
   sorry
 
-/-- The bound `88` is attained by a unit at level five. The Rocq original is
+/-- The bound `88` is attained by a unit at level five. The Rocq partner is `recursive_unit_maximum`
+of the module `RecursiveGram` in `rocq/quantum/A5QuarticOperator.v`; the coordinate original is
 `unit_witness_attains` of the module `PathionGram` in `rocq/quantum/A5QuarticMaximum.v`. -/
 theorem exists_trace_gram_mul_gram_eq_five :
     ∃ a : Tower ℝ 5, dot 5 a a = 1 ∧ (gram a * gram a).trace = 88 := by
