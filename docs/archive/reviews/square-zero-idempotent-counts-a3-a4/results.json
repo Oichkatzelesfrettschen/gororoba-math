@@ -9,7 +9,7 @@
    "predicted_square_zero": 9,
    "predicted_idempotent_nontrivial": 12,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0.033
   },
   {
@@ -21,7 +21,7 @@
    "predicted_square_zero": 25,
    "predicted_idempotent_nontrivial": 30,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0
   },
   {
@@ -33,7 +33,7 @@
    "predicted_square_zero": 49,
    "predicted_idempotent_nontrivial": 56,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0
   },
   {
@@ -57,7 +57,7 @@
    "predicted_square_zero": 121,
    "predicted_idempotent_nontrivial": 132,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0.001
   },
   {
@@ -69,7 +69,7 @@
    "predicted_square_zero": 169,
    "predicted_idempotent_nontrivial": 182,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0.001
   },
   {
@@ -93,7 +93,7 @@
    "predicted_square_zero": 729,
    "predicted_idempotent_nontrivial": 756,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0.002
   },
   {
@@ -117,7 +117,7 @@
    "predicted_square_zero": 15625,
    "predicted_idempotent_nontrivial": 15750,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0.024
   },
   {
@@ -141,7 +141,7 @@
    "predicted_square_zero": 117649,
    "predicted_idempotent_nontrivial": 117992,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 0.438
   },
   {
@@ -177,7 +177,7 @@
    "predicted_square_zero": 1771561,
    "predicted_idempotent_nontrivial": 1772892,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 16.079
   },
   {
@@ -201,7 +201,7 @@
    "predicted_square_zero": 4826809,
    "predicted_idempotent_nontrivial": 4829006,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 55.461
   },
   {
@@ -224,9 +224,9 @@
    "idempotent_nontrivial": 24142482,
    "predicted_square_zero": 24137569,
    "predicted_idempotent_nontrivial": 24142482,
-   "platform": "host processor, numpy, one process, six index ranges run in sequence",
+   "platform": "host processor, numpy, six concurrent processes, one index range each",
    "source": "cd_count.py with cd_part.py",
-   "seconds": 1435.543,
+   "seconds": 240.655,
    "ranges": 6,
    "seconds_per_range": [
     239.796,
@@ -282,7 +282,7 @@
    "predicted_square_zero": 4782969,
    "predicted_idempotent_nontrivial": 4785156,
    "platform": "host processor, numpy, one process",
-   "source": "cd_count.py",
+   "source": "cd_count.py before the index-range edit",
    "seconds": 6.43
   },
   {
