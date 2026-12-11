@@ -16,8 +16,10 @@ refused destination.
 """
 
 import argparse
+import contextlib
 import os
 import re
+import stat
 import sys
 import tempfile
 from collections import defaultdict
@@ -412,7 +414,8 @@ def wrap_lean(text: str) -> str:
     """Breaks each line over WIDTH at spaces, keeping each atom `x n#5` whole: inside a comment the
     continuation keeps the line's indent, in code it adds four columns. The templates open a block comment
     at the start of a line and close it at the end of a line, never nest one, and keep every line comment
-    within WIDTH; an over-width line outside that pattern stops the script."""
+    within WIDTH; an over-width line that holds a line comment or opens a block comment past its start stops
+    the script."""
     out = []
     in_comment = False
     for line in text.split("\n"):
@@ -425,7 +428,8 @@ def wrap_lean(text: str) -> str:
             out.append(line)
             continue
         body = line.lstrip().removeprefix("/--")
-        if "--" in body or (not comment and "/-" in line) or line.count("/-") > 1:
+        opens = line.count("/-") - (1 if line.lstrip().startswith("/-") else 0)
+        if "--" in body or opens > 0:
             raise SystemExit(f"gram_quartic_lean: cannot wrap the line {line[:60]!r}...")
         indent = len(line) - len(line.lstrip())
         bullet = 2 if comment and line.lstrip().startswith("* ") else 0
@@ -451,70 +455,122 @@ def rendering() -> dict[Path, str]:
     return files
 
 
-def refused(message: str, quiet: bool = False) -> int:
-    if not quiet:
-        print(f"gram_quartic_lean: {message}", file=sys.stderr)
-    return 2
+class Refused(Exception):
+    """A destination the confinement rules refuse."""
 
 
-def confinement_error(directory: Path, names: list[str], root: Path = ROOT) -> str | None:
-    """Why a write of the named files into the directory is refused, or None: the directory and each of its
-    ancestors up to the checkout root are plain directories inside the root, and each destination is absent
-    or a regular file with one link."""
+def open_directory(root: Path, directory: Path) -> int:
+    """A descriptor of the directory, reached from the checkout root one component at a time without following
+    a symbolic link, so later operations through it stay inside the checked tree."""
     try:
         relative = directory.relative_to(root)
     except ValueError:
-        return f"{directory} lies outside the checkout"
-    here = root
-    for part in relative.parts:
-        here = here / part
-        if here.is_symlink() or not here.is_dir():
-            return f"{here.relative_to(root)} is no plain directory"
-    if not directory.resolve().is_relative_to(root.resolve()):
-        return f"{directory} resolves outside the checkout"
-    for name in names:
-        path = directory / name
-        if path.is_symlink():
-            return f"{path.relative_to(root)} is a symbolic link"
-        if path.exists() and (not path.is_file() or path.stat().st_nlink > 1):
-            return f"{path.relative_to(root)} is no regular file with one link"
-    return None
+        raise Refused(f"{directory} lies outside the checkout") from None
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for part in relative.parts:
+            try:
+                child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            except OSError:
+                raise Refused(f"{part} under {root.name} is no plain directory") from None
+            os.close(fd)
+            fd = child
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
+def regular_mode(fd: int, name: str) -> int | None:
+    """The permission bits of a regular single-link file in the directory, or None when it is absent."""
+    try:
+        st = os.stat(name, dir_fd=fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1:
+        raise Refused(f"{name} is no regular file with one link")
+    return stat.S_IMODE(st.st_mode)
 
 
 def write_all(files: dict[Path, str], directory: Path = MODULE_DIR, root: Path = ROOT, quiet: bool = False) -> int:
-    """Stages every module in the directory, then moves each into place, after the confinement check."""
-    if any(path.parent != directory for path in files):
-        return refused("a destination lies outside the module directory", quiet)
-    error = confinement_error(directory, [path.name for path in files], root)
-    if error:
-        return refused(error, quiet)
-    staged: list[tuple[str, Path]] = []
+    """Stages every module in the directory, then moves each into place, all through one descriptor of the
+    directory. A failure while staging leaves every destination as it was; a failure among the replacements
+    leaves the earlier ones replaced, which --check then reports."""
     try:
-        for path, text in files.items():
-            handle, name = tempfile.mkstemp(dir=directory, prefix=".gram_quartic_", suffix=".tmp")
-            staged.append((name, path))
-            with os.fdopen(handle, "wb") as out:
-                out.write(text.encode("utf-8"))
-        for name, path in staged:
-            os.replace(name, path)
-        staged = []
-    finally:
-        for name, _ in staged:
-            if os.path.exists(name):
-                os.unlink(name)
+        if any(path.parent != directory for path in files):
+            raise Refused("a destination lies outside the module directory")
+        fd = open_directory(root, directory)
+        staged: list[tuple[str, str]] = []
+        try:
+            modes = {path.name: regular_mode(fd, path.name) for path in files}
+            for path, text in files.items():
+                name = f".gram_quartic_{os.getpid()}_{path.name}.tmp"
+                mode = modes[path.name]
+                out = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=fd)
+                staged.append((name, path.name))
+                with os.fdopen(out, "wb") as handle:
+                    handle.write(text.encode("utf-8"))
+                    if mode is not None:
+                        os.fchmod(handle.fileno(), mode)
+            for name, target in staged:
+                os.replace(name, target, src_dir_fd=fd, dst_dir_fd=fd)
+            staged = []
+        finally:
+            for name, _ in staged:
+                with contextlib.suppress(FileNotFoundError):
+                    os.unlink(name, dir_fd=fd)
+            os.close(fd)
+    except Refused as error:
+        if not quiet:
+            print(f"gram_quartic_lean: {error}", file=sys.stderr)
+        return 2
     return 0
+
+
+def check_all(files: dict[Path, str], directory: Path = MODULE_DIR, root: Path = ROOT, quiet: bool = False) -> int:
+    """0 when every module equals its rendering byte for byte, 1 on a difference, 2 on a missing or refused
+    file; each file is read through one descriptor of the directory, never through a link."""
+    status = 0
+    try:
+        fd = open_directory(root, directory)
+        try:
+            for path, text in files.items():
+                if path.parent != directory or regular_mode(fd, path.name) is None:
+                    raise Refused(f"{path.name} is missing")
+                handle = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)
+                with os.fdopen(handle, "rb") as source:
+                    if not matches(source.read(), text):
+                        if not quiet:
+                            print(f"gram_quartic_lean: {path.name} differs from the rendering", file=sys.stderr)
+                        status = 1
+        finally:
+            os.close(fd)
+    except Refused as error:
+        if not quiet:
+            print(f"gram_quartic_lean: {error}", file=sys.stderr)
+        return 2
+    return status
 
 
 def matches(data: bytes, text: str) -> bool:
     return data == text.encode("utf-8")
 
 
+def expect_exit(call) -> bool:
+    """Whether the call stops the script with a nonzero status."""
+    try:
+        call()
+    except SystemExit as stop:
+        return stop.code not in (None, 0)
+    return False
+
+
 def self_test() -> int:
     """Each check accepts its control and refuses its known-bad inputs: the identity check (a summand doubled,
-    a summand dropped, the first exterior sum with its signs flipped in text and polynomial alike), the byte
-    comparison (one digit changed, line ends rewritten as CRLF), the line wrapper (an over-width line
-    comment) and the write confinement (a linked destination, a linked directory, a directory outside the
-    checkout)."""
+    a summand dropped, the first exterior sum with its signs flipped in text and polynomial alike), the module
+    check on disk (one digit changed, CRLF line ends, a missing file, a linked directory, a hard-linked file), the
+    line wrapper (an over-width line comment, a nested block comment) and the confined write (a linked
+    destination, a hard-linked destination, a linked directory, a directory outside the checkout)."""
     failures = []
     pieces = certificate()
     if not identity_holds(pieces):
@@ -523,45 +579,57 @@ def self_test() -> int:
     for label, bad in (("doubled", doubled), ("dropped", pieces[1:]), ("sign-flipped", certificate(False))):
         if identity_holds(bad):
             failures.append(f"the identity check accepted the {label} certificate")
-    text = wrap_lean(render_main(pieces))
-    if not matches(text.encode("utf-8"), text):
-        failures.append("the byte comparison refused the rendering")
-    for label, data in (
-        ("one digit changed", text.replace("88", "89", 1).encode("utf-8")),
-        ("CRLF line ends", text.replace("\n", "\r\n").encode("utf-8")),
-    ):
-        if matches(data, text):
-            failures.append(f"the byte comparison accepted {label}")
     atoms = " + ".join(f"x {k}#5 * x {k + 1}#5" for k in range(10, 30))
     wrapped = wrap_lean(f"    {atoms}")
     if any(len(line) > WIDTH or line.rstrip().endswith(" x") for line in wrapped.split("\n")):
         failures.append("the line wrapper split an atom or left a line over WIDTH")
-    try:
-        wrap_lean("-- " + "word " * 30)
-        failures.append("the line wrapper accepted an over-width line comment")
-    except SystemExit:
-        pass
+    for label, text in (
+        ("an over-width line comment", "-- " + "word " * 30),
+        ("a nested block comment", "/-! open\n" + "word " * 20 + "/- nested " + "word " * 5 + "\n-/"),
+    ):
+        if not expect_exit(lambda text=text: wrap_lean(text)):
+            failures.append(f"the line wrapper accepted {label}")
+    text = wrap_lean(render_main(pieces))
     with tempfile.TemporaryDirectory() as scratch:
         root = Path(scratch) / "root"
         plain = root / "lean"
         plain.mkdir(parents=True)
         outside = Path(scratch) / "outside"
         outside.mkdir()
-        (outside / "target.lean").write_bytes(b"sentinel")
-        files = {plain / "A.lean": "a\n"}
-        if write_all(files, plain, root) != 0 or (plain / "A.lean").read_bytes() != b"a\n":
-            failures.append("the confined write refused a plain directory")
-        (plain / "B.lean").symlink_to(outside / "target.lean")
+        (outside / "M.lean").write_bytes(b"sentinel")
+        module = {plain / "M.lean": text}
+        if write_all(module, plain, root) != 0 or check_all(module, plain, root) != 0:
+            failures.append("the confined write or the module check refused a plain directory")
+        if stat.S_IMODE((plain / "M.lean").stat().st_mode) & 0o044 != 0o044 & ~current_umask():
+            failures.append("the confined write changed the permission bits of a new module")
+        for label, data, expected in (
+            ("one digit changed", text.replace("88", "89", 1).encode("utf-8"), 1),
+            ("CRLF line ends", text.replace("\n", "\r\n").encode("utf-8"), 1),
+        ):
+            (plain / "M.lean").write_bytes(data)
+            if check_all(module, plain, root, quiet=True) != expected:
+                failures.append(f"the module check accepted {label}")
+        (plain / "M.lean").unlink()
+        if check_all(module, plain, root, quiet=True) != 2:
+            failures.append("the module check accepted a missing file")
         linked_dir = root / "linked"
         linked_dir.symlink_to(outside)
+        if check_all({linked_dir / "M.lean": "sentinel"}, linked_dir, root, quiet=True) != 2:
+            failures.append("the module check followed a linked directory")
+        (plain / "H.lean").write_bytes(b"h")
+        os.link(plain / "H.lean", outside / "H.lean")
+        if check_all({plain / "H.lean": "h"}, plain, root, quiet=True) != 2:
+            failures.append("the module check accepted a hard-linked file")
+        (plain / "B.lean").symlink_to(outside / "M.lean")
         for label, target, directory in (
             ("a linked destination", {plain / "B.lean": "b\n"}, plain),
-            ("a linked directory", {linked_dir / "target.lean": "b\n"}, linked_dir),
-            ("a directory outside the checkout", {outside / "target.lean": "b\n"}, outside),
+            ("a hard-linked destination", {plain / "H.lean": "b\n"}, plain),
+            ("a linked directory", {linked_dir / "M.lean": "b\n"}, linked_dir),
+            ("a directory outside the checkout", {outside / "M.lean": "b\n"}, outside),
         ):
             if write_all(target, directory, root, quiet=True) == 0:
                 failures.append(f"the confined write accepted {label}")
-        if (outside / "target.lean").read_bytes() != b"sentinel":
+        if (outside / "M.lean").read_bytes() != b"sentinel" or (outside / "H.lean").read_bytes() != b"h":
             failures.append("a refused write changed its target")
     for failure in failures:
         print(f"gram_quartic_lean: {failure}", file=sys.stderr)
@@ -569,6 +637,12 @@ def self_test() -> int:
         return 1
     print("gram_quartic_lean: self-test passed")
     return 0
+
+
+def current_umask() -> int:
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
 
 
 def main() -> int:
@@ -581,16 +655,7 @@ def main() -> int:
     if args.self_test:
         return self_test()
     files = rendering()
-    if args.write:
-        return write_all(files)
-    status = 0
-    for path, text in files.items():
-        if path.is_symlink() or not path.is_file():
-            return refused(f"{path.relative_to(ROOT)} is missing or no regular file")
-        if not matches(path.read_bytes(), text):
-            print(f"gram_quartic_lean: {path.relative_to(ROOT)} differs from the rendering", file=sys.stderr)
-            status = 1
-    return status
+    return write_all(files) if args.write else check_all(files)
 
 
 if __name__ == "__main__":
