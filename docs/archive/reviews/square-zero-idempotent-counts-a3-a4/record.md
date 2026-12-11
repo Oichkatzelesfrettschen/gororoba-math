@@ -108,3 +108,46 @@ counts agree.
   runs through A5-661 and the point counts of the diagonal quadrics N(v) = 0 and N(v) = -1/4 in 2^n - 1 variables.
 - The seconds are wall-clock readings of single runs on shared platforms; they give orders of magnitude and carry no
   benchmark claim.
+
+## Reviewers
+
+`codex` (gpt-6.2-sol, effort high, read-only sandbox) and `agy` (Gemini 4 Neon, high) read `brief.md` at head
+557bc1a3c. Their findings are reproduced below in the order each reader gave them, with absolute paths removed. The
+brief makes four claims in other words: (1) each number and verdict in the files is backed by a retained output or a
+rerun; (2) each statement stays inside the cases run, with sample construction and the order of predictions told as they
+happened; (3) each control and check fails on a broken input and recomputes what it compares; (4) the files follow the
+repository's record conventions. Both readers confirmed claim 1 for the data: all 25 rows and the ten source digests
+match the sprint outputs; their findings fall under claims 2 to 4, plus one on the platform label of a row (claim 1).
+
+## Reconciliation
+
+Verdicts: accepted means the finding holds against the source and the disposition names the fix; refuted means the
+source contradicts it. Fixing commits: bfadee751 (`results.json`), 717f71b00 (script), 22c5698c2 (`record.md`).
+
+| # | Reader | Finding | Verdict | Disposition |
+|---|---|---|---|---|
+| 1 | codex | `--out` overwrites the retained `results.json` before any validation | accepted: the script wrote the file before it returned a status | Fixed in 717f71b00: `--out` names a new path, is checked before counting and writes only after a matching run; the self-test calls it on the existing file and expects a refusal |
+| 2 | codex | `check_results` accepts a one-row file with fabricated seconds, no source and no platform | accepted: the old check passed such a file, a truncated file, an n = 1 row and a q = 4 row (run on the old script) | Fixed in 717f71b00: fixed inventory of 25 rows over 17 pairs, required fields, recomputed closed forms, domain and seconds bounds; nine mutated copies each fail in the self-test; fresh counts compare with retained rows |
+| 3 | codex | `--range` accepts indices past q^(2^n) and wraps the digits | accepted: `81:82` at A_2 over F_3 counted index 0 again | Fixed in 717f71b00: `0 <= lo <= hi <= q^(2^n)`, a positive chunk, one case per range run; the self-test rejects three ranges |
+| 4 | codex | the stated field domain exceeds the arithmetic; q = 65537 wraps in int32 | accepted | Fixed in 717f71b00: odd primes, 9 and 25 only; an int32 bound on the accumulated sum raises; the self-test rejects 2, 4, 15, 1 and 65537 |
+| 5 | codex | the controls support less than the prose: reversed products pass, and A_1 is said to match at F_5 | accepted for the table claim; refuted for F_5: the script reads A_1 over F_5 as (1, 4) against (1, 2) | Fixed in 717f71b00 and 22c5698c2: the prose names the sampled left-alternative identity, its sample sizes, and that x * x is unchanged under the reversed product; the F_3 and F_5 readings are stated |
+| 6 | codex | the record attributes the F_q statement to row A5-662, and calls `lean` an evidence class | accepted: the row and the ledger state F_p; `lean` is the placement | Fixed in 22c5698c2 and the script docstring (717f71b00) |
+| 7 | codex | "the first record covers both cases" for F_13 and F_23 hides the platform and budget differences | accepted: the record lists A_3 over F_13 on the host and F_23 on a GPU within a budget; the kernels ran 400 s shared and 460 s | Fixed in 22c5698c2 |
+| 8 | codex | the private notes register and the open work row do not yet name the record | refuted for this branch: the register and the pool row live in the private infrastructure repository, which a session of that repository updates; the brief bars pool row ids from tracked files | Boundary: reported to the coordinator for the infrastructure session; no tracked file here changes |
+| 9 | agy | the host F_17 ranges ran as six concurrent processes, so 1435.543 s is a sum, not one run's wall clock | accepted: the six logs start within 4 ms and the results end about 240 s later | Fixed in bfadee751 and 22c5698c2: the row reads six concurrent processes and takes the longest range as its seconds; `check_results` requires `seconds` equal to the maximum of the ranges |
+| 10 | agy | `check_results` never compares with recomputed counts and accepts out-of-domain and broken rows | accepted; same defect as 2, with the n = 1, even q, truncated and inconsistent-range copies | Fixed in 717f71b00 as in 2; `compare_with_retained` adds the recomputed side |
+| 11 | agy | the record and the ledger citation call `lean` an evidence class and state A5-662 over F_q | accepted; same as 6 | Fixed in 22c5698c2 and 717f71b00 |
+| 12 | agy | the flipped-sign mutant leaves the square-zero count unchanged, against the record's "changes the A_2 counts" | accepted: at F_3 the flip gives (9, 4) against (9, 12) | Fixed in 717f71b00 and 22c5698c2: a second mutant, a dropped monomial, changes the square-zero count at q = 3 and 9; the record states which count each mutant moves |
+| 13 | agy | the record omits sample construction and calls left-alternativity "alternativity" | accepted; same as 5 | Fixed in 22c5698c2: sizes, ranges and seed named; the identity named |
+| 14 | agy | Kaggle processor rows and the F_13 replay lie outside the first prediction; the host rows a and b ran the text of `cd_count.pushed.py`, not the hashed `cd_count.py` | accepted: the first record lists the Kaggle processor for A_4 only; file times put the host runs before the edit | Fixed in 22c5698c2 and bfadee751: the record states the added platforms and the budgets; the digest rows are relabeled; the equality of the run text with the preserved copy is read from file times |
+| 15 | agy | `count` and `--range` lack bounds and single-case guards | accepted; same as 3 and 4, with q = 1, negative, reversed and multi-case ranges | Fixed in 717f71b00 |
+| 16 | agy | nits: "239 per range", unused parameters of `nontrivial`, "25 cases" in the commit message | accepted | Fixed in 717f71b00 and 22c5698c2 (range seconds 238.2 to 240.7; the helper is gone); Boundary: the pushed message of 557bc1a3c stays, and the record states 25 runs over 17 pairs |
+
+## Review validation
+
+- `systemd-run --user --scope -q -p CPUQuota=100% -p MemoryMax=1G python3 -I square_zero_idempotent_counts.py
+  --self-test`: exit 0 at head, with the new rejection cases.
+- The default run: exit 0, 25 retained rows pass, 11 fresh counts equal the retained rows.
+- `ruff check`, `ruff format --check` (ruff 0.14.11, pinned) and `sh ci/check.sh --quick`: exit 0.
+- Old script against four broken results files (formula-filled row with fake seconds, truncated, n = 1, q = 4): all
+  four accepted before 717f71b00, all rejected after it.
