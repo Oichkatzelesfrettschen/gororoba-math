@@ -2,7 +2,7 @@
 # Compare both Rees matrices in E8ConjugationMap.v with the two retained
 # Pfaffian scripts. Singular multiplies the actual C and F over Q[i,s1,...,s9]
 # with i free. Rocq compares all coefficients of C, F and F^t C F, so the
-# equality also holds after quotienting by i² + 1. A sign change in F must
+# equality also holds after quotienting by i^2 + 1. A sign change in F must
 # change the resulting product for each cell.
 #
 # GOROROBA_QUANTUM names the source checkout. ROCQ_BUILD_TREE names the
