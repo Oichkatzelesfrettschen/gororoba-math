@@ -29,8 +29,8 @@ other value by `min (x k) (S - x k)`.
 
 ## Main results
 
-* `CayleyDickson.sum_sq_le_of_box`: values in `[0, c]` with sum `S`, `c ≤ S ≤ 2 c`, have sum of
-  squares at most `c ^ 2 + (S - c) ^ 2`.
+* `CayleyDickson.sum_sq_le_of_box`: values in `[0, c]` with sum `S ≤ 2 c` have sum of squares
+  at most `c ^ 2 + (S - c) ^ 2`.
 * `CayleyDickson.four_mul_sum_sq_le_of_blocks`: `m ≥ 2` block values in `[0, m / 2]` with sum `m`,
   one of them `1`, satisfy `4 ∑ μ ^ 2 ≤ 2 m ^ 2 - 4 m + 8`.
 * `CayleyDickson.sum_sq_le_of_spectrum`: under the four facts, `∑ ev ^ 2 ≤ d ^ 2 / 8 - d + 8`,
@@ -43,12 +43,12 @@ namespace CayleyDickson
 
 open Finset
 
-/-- Reals in `[0, c]` with sum `S`, where `c ≤ S ≤ 2 c`, have sum of squares at most
-`c ^ 2 + (S - c) ^ 2`. A family of at least two members attains it with one entry `c`, one entry
-`S - c` and the rest `0`; a family of one member has `S = c`, and the empty family `c = S = 0`. -/
+/-- Reals in `[0, c]` with sum `S ≤ 2 c` have sum of squares at most `c ^ 2 + (S - c) ^ 2`. When
+`c ≤ S`, a family of at least two members attains it with one entry `c`, one entry `S - c` and the
+rest `0`; a family of one member attains it only at `S = c`, and the empty family only at
+`c = S = 0`. -/
 theorem sum_sq_le_of_box {ι : Type*} (s : Finset ι) (x : ι → ℝ) {c S : ℝ}
-    (hbox : ∀ i ∈ s, 0 ≤ x i ∧ x i ≤ c) (hsum : ∑ i ∈ s, x i = S) (hcS : c ≤ S)
-    (hS : S ≤ 2 * c) :
+    (hbox : ∀ i ∈ s, 0 ≤ x i ∧ x i ≤ c) (hsum : ∑ i ∈ s, x i = S) (hS : S ≤ 2 * c) :
     ∑ i ∈ s, x i ^ 2 ≤ c ^ 2 + (S - c) ^ 2 := by
   classical
   rcases s.eq_empty_or_nonempty with rfl | hne
@@ -63,6 +63,7 @@ theorem sum_sq_le_of_box {ι : Type*} (s : Finset ι) (x : ι → ℝ) {c S : �
   have hnn : ∀ i ∈ s.erase k, 0 ≤ x i := fun i hi => (hbox i (mem_of_mem_erase hi)).1
   have hle1 : ∀ i ∈ s.erase k, x i ≤ S - x k := fun i hi => hrest ▸ single_le_sum hnn hi
   have hle2 : ∀ i ∈ s.erase k, x i ≤ x k := fun i hi => hmax i (mem_of_mem_erase hi)
+  have hS0 : 0 ≤ S - x k := hrest ▸ sum_nonneg hnn
   have key : ∀ b, (∀ i ∈ s.erase k, x i ≤ b) → ∑ i ∈ s.erase k, x i ^ 2 ≤ b * (S - x k) := by
     intro b hb
     rw [← hrest, mul_sum]
@@ -90,7 +91,7 @@ theorem four_mul_sum_sq_le_of_blocks {m : ℕ} (hm : 2 ≤ m) (μ : Fin m → �
   rw [hone, hsum] at hs
   rw [hone] at hs2
   have hrest := sum_sq_le_of_box (univ.erase i₀) μ (c := (m : ℝ) / 2) (S := (m : ℝ) - 1)
-    (fun i _ => hbox i) (by linarith) (by linarith) (by linarith)
+    (fun i _ => hbox i) (by linarith) (by linarith)
   rw [← hs2]
   nlinarith
 

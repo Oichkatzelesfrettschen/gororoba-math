@@ -13,6 +13,7 @@ brief; the Advisor reads last.
 | 2 | codex | The ledger note says the four facts are hypotheses but not that equating tr M_a^2 with the sum of squares needs a matrix-to-spectrum theorem | Fixed: the note names that step as open, with Proposition 3.9 |
 | 3 | codex, agy | The equality case in the module docstring names a third block that does not exist at d = 8, and the box lemma's equality case fails for families of zero or one member | Fixed: both docstrings state the cases by size |
 | 4 | agy | BCDI Proposition 3.9 (M_a symmetric and positive semidefinite, so eigenvalues listed with multiplicity) stays implicit | Fixed: the convention paragraph cites it and says the identification of the family with the spectrum is not proved here |
+| 5 | agy | `sum_sq_le_of_box` assumes `c ≤ S`, which the inequality does not need | Fixed: the hypothesis is gone; `S ≥ 0` comes from the nonnegative rest of the family, and the docstring states the equality cases under `c ≤ S`. `hd` and `hm` of the spectrum theorem follow from the fibers and the sum, so keeping them loses no generality |
 
 Both readers confirm the box lemma and its case split (agy by an exact SymPy expansion of both branch gaps and 10,000
 random families; codex by 995 admissible integer families), the faithfulness of the encoding of Propositions 3.13,
@@ -21,17 +22,25 @@ proof hygiene.
 
 ## A result the review adds
 
-codex shows that the bound is strict on actual spectra from A_5 on. Equality in the vertex case forces one block at
-d/8, one at d/8 - 1 and d - 12 zero eigenvalues, and a zero eigenvalue of M_a is a kernel vector of L_a; the annihilator
-bound `Tower.finrank_ker_mulLeft_add_le` caps that kernel at d - 4n + 4, which is below d - 12 for n >= 5. This is a
-written deduction from a library theorem, consistent with the measured A_5 maximum 88 below the bound 104; no theorem
-of the pull request states it.
+codex shows that the bound is strict on actual spectra from A_5 on. Equality forces one block at d/8, one at d/8 - 1
+and d - 12 zero eigenvalues, and over the reals a zero eigenvalue of M_a = (L_a)^T L_a is a kernel vector of L_a.
+`Tower.finrank_ker_mulLeft_add_le` (`AnnihilatorBound.lean`, BDI Proposition 9.10) states
+`finrank ker L_x + 4 n <= 2 ^ n + 4` for nonzero x at level n >= 2, a kernel of at most d - 4n + 4, which is below d - 12
+for n >= 5. The library theorem is read as stated; the equality analysis is a written deduction that no theorem of the
+pull request states. It agrees with the A_5 maximum 88, below the bound 104, that gororoba-quantum proves in its
+four-block record.
+
+agy names a route to each of the four facts from theorems the library holds: the trace identity
+`Tower.trace_transpose_mul_toMatrix_mulLeft` for the sum, `Tower.mul_star_eq_dot` for the eigenvalue 1, an
+induction from `Tower.dot_mul_self_of_le_three` for the interval, and `Module.four_dvd_finrank_of_quaternion` with
+`Tower.four_dvd_finrank_ker_mulLeft_mk` for the blocks of four. These are hypotheses for later work.
 
 ## Validation
 
 On an aarch64 Linux host with Lean 4.35.0 and Mathlib v4.35.0:
 - at b44ce1fa0, `sh ci/check.sh` passed in 813 s, after a first run stopped at the replay fixture on a 0-byte
-  `ReplayFixture.setup.json` that the fixture's own build, run alone, did not reproduce;
+  `ReplayFixture.setup.json`. The fixture's own build, run alone, wrote a 241-byte file, and the host's user and kernel
+  journals show no out-of-memory kill or scope failure in that window, so the mechanism is not identified;
 - at c70b4e41a, `lake build --wfail GororobaMath`, `lake env leanchecker GororobaMath.CayleyDickson.MomentSpectrumBound`
   and `sh ci/check.sh --quick` passed;
 - `ci/claims/expected_sources.py` against both checkouts matched all 1473 sources.
