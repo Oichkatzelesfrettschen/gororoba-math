@@ -77,6 +77,9 @@ QUANTUM_JORDAN = "c6ad55197b449a264dd7aaa6012876f9dd49362a"
 # The record of the exact moments of the random-element defects, read at the commit that first holds it,
 # whose alternativity row the Lean Gram-defect theorems prove in part.
 QUANTUM_DEFECT = "d48a5ab3e531fa94f87cf7119f7ab1e26e67fcc1"
+# The record of the quartic moment of left multiplication, read at the merge that holds the four-block proof,
+# whose spectral bound the Lean block-spectrum theorem proves from the four BCDI facts.
+QUANTUM_MOMENT = "d2b6905fb289af581c8fc6f73c5318ce7b13c874"
 PINS = {
     "docs/evidence/a5-exceptional-fibers/ledger.tsv": QUANTUM_FINDINGS,
     "docs/notes/topics/cd-star-lattice-tower.md": QUANTUM_LATER,
@@ -85,6 +88,7 @@ PINS = {
     "docs/notes/topics/casimir-wormhole-zpe-reconciliation.md": QUANTUM_CASIMIR,
     "docs/evidence/cd-derivations-jordan/README.md": QUANTUM_JORDAN,
     "docs/evidence/cd-random-defect-spectral/README.md": QUANTUM_DEFECT,
+    "docs/evidence/cd-alternativity-moment-max/README.md": QUANTUM_MOMENT,
 }
 CLAIM = re.compile(r"^gororoba-open:(C-[0-9]+)$")
 DOCUMENT = re.compile(r"^gororoba-open:doc:([A-Za-z0-9_./-]+\.md):([1-9][0-9]*)$")
