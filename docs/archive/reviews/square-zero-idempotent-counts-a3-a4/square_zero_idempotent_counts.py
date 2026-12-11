@@ -33,8 +33,8 @@ Controls, run by --self-test:
   field branch runs;
 - the index ranges of one case sum to the whole count, and an out-of-range or reversed range, a
   field outside the supported set and a q that overflows int32 raise;
-- the retained results file passes check_results (a fixed inventory of 25 rows over 17 (n, q)
-  pairs, with source, platform and seconds on each row) and each of nine mutated copies is
+- the retained results file passes check_results (a fixed multiset of 25 run identities (n, q, platform,
+  source) over 17 (n, q) pairs, with source, platform and seconds on each row) and each of ten mutated copies is
   rejected; compare_with_retained rejects a changed retained count;
 - --out refuses a path that exists.
 
@@ -51,6 +51,7 @@ import json
 import random
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
@@ -60,12 +61,37 @@ DEFAULT_CASES = "2:3,2:5,2:7,2:9,2:11,2:13,2:25,3:3,3:5,3:7,3:9"
 NONRESIDUE = {9: (3, 2), 25: (5, 2)}  # q -> (p, r) with t^2 = r irreducible over F_p
 RESULTS = Path(__file__).with_name("results.json")
 TRIVIAL = 2  # the idempotents 0 and 1 are in every raw idempotent count
-EXPECTED_PAIRS = {
-    (2, 3), (2, 5), (2, 7), (2, 9), (2, 11), (2, 13), (2, 25),
-    (3, 3), (3, 5), (3, 7), (3, 9), (3, 11), (3, 13), (3, 17), (3, 19), (3, 23),
-    (4, 3),
-}  # fmt: skip
-EXPECTED_ROWS = 25
+EXPECTED_RUNS = Counter(
+    [
+        (2, 3, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (2, 5, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (2, 7, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (2, 9, "host processor, numpy, one process", "f9.py"),
+        (2, 11, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (2, 13, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (2, 25, "host processor, numpy, one process", "f9.py"),
+        (3, 3, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (3, 3, "Kaggle processor, numpy, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 5, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (3, 5, "Kaggle processor, numpy, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 7, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (3, 7, "Kaggle processor, numpy, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 9, "host processor, numpy, one process", "f9.py"),
+        (3, 11, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (3, 11, "Kaggle processor, numpy, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 13, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (3, 13, "Kaggle processor, numpy, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 17, "host processor, numpy, six concurrent processes, one index range each", "cd_count.py with cd_part.py"),
+        (3, 17, "Kaggle Tesla T4, torch, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 19, "Kaggle Tesla T4, torch, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (3, 23, "Kaggle Tesla T4, torch, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (4, 3, "host processor, numpy, one process", "cd_count.py before the index-range edit"),
+        (4, 3, "Kaggle processor, numpy, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+        (4, 3, "Kaggle Tesla T4, torch, private script kernel", "cd_count_kernel.py (cd_count.pushed.py)"),
+    ]
+)  # the run identities (n, q, platform, source) that results.json retains
+EXPECTED_PAIRS = {(n, q) for n, q, _, _ in EXPECTED_RUNS}
+EXPECTED_ROWS = sum(EXPECTED_RUNS.values())
 
 
 def require(condition: bool, message: str) -> None:
@@ -204,8 +230,8 @@ def check_results(doc: dict[str, Any]) -> int:
     each row's counts against the closed forms recomputed from its n and q."""
     rows = doc["rows"]
     require(len(rows) == EXPECTED_ROWS, f"{len(rows)} rows against the {EXPECTED_ROWS} retained runs")
-    pairs = {(row["n"], row["q"]) for row in rows}
-    require(pairs == EXPECTED_PAIRS, f"(n, q) inventory differs: {sorted(pairs ^ EXPECTED_PAIRS)}")
+    runs = Counter((row["n"], row["q"], row["platform"], row["source"]) for row in rows)
+    require(runs == EXPECTED_RUNS, f"run inventory differs: {sorted((runs - EXPECTED_RUNS) + (EXPECTED_RUNS - runs))}")
     for row in rows:
         require(all(key in row for key in ROW_KEYS), f"{row}: a field is missing")
         n, q = row["n"], row["q"]
@@ -314,6 +340,7 @@ def self_test() -> None:
         "no platform": lambda d: d["rows"][0].update(platform=""),
         "absurd seconds": lambda d: d["rows"][0].update(seconds=1e30),
         "range seconds": lambda d: d["rows"][-1].update(ranges=6, seconds_per_range=[1.0], seconds=1.0),
+        "replaced run": lambda d: d["rows"].__setitem__(-1 if d["rows"][-1]["n"] == 4 else 0, dict(d["rows"][1])),
         "wrong count": lambda d: d["rows"][0].update(square_zero=first["square_zero"] + 1),
     }
     for name, change in mutants.items():
