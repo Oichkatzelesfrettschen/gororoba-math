@@ -54,6 +54,8 @@ public import GororobaMath.CayleyDickson.KernelCertificate
 public import GororobaMath.CayleyDickson.SparseSupport
 public import GororobaMath.CayleyDickson.NormMultiplicative
 public import GororobaMath.CayleyDickson.MomentSpectrumBound
+public import GororobaMath.CayleyDickson.MulNormBound
+public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.MorenoKernel
 public import GororobaMath.CayleyDickson.SignCode
 public import GororobaMath.CayleyDickson.OrderThree
