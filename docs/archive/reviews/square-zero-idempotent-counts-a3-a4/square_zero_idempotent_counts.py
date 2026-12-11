@@ -3,8 +3,8 @@
 The row A5-662 of gororoba-quantum states, for every odd prime p and n >= 2, that A_n over F_p
 holds p^(2^n - 2) elements with x * x = 0 and p^(2^n - 2) + p^(2^(n-1) - 1) idempotents other
 than 0 and 1. The same expressions in q are a conjecture for the fields F_9 and F_25 here, which
-the record of PR 154 and the sprint prediction state; the row does not. This script enumerates
-every element of A_n over F_q and counts both sets, for q an odd prime, 9 or 25.
+the record of PR 154 and the prediction record of the first run of 2026-12-11 state; the row does
+not. This script enumerates every element of A_n over F_q and counts both sets, for q an odd prime, 9 or 25.
 
 A_n is the Cayley-Dickson algebra built by the doubling (a, b)(c, d) = (ac - d* b, da + b c*)
 from F_q with the identity as its star. The square x * x is read as a quadratic map: the

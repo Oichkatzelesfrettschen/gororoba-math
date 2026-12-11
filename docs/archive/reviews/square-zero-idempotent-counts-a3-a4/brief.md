@@ -5,7 +5,7 @@ suites (a script's own --self-test under 30 s is allowed).
 
 Change: the branch against origin/main. It adds `docs/archive/reviews/square-zero-idempotent-counts-a3-a4/` (script,
 `results.json`, `record.md`): exhaustive counts of the square-zero and idempotent elements of A_2 to A_4 over finite
-fields. The sources of the change are the sprint summary, its corrections file and its scratch directory.
+fields. The sources of the change are the summary, the corrections file and the scratch directory of the first run of 2026-12-11.
 
 Claims and falsifiers:
 

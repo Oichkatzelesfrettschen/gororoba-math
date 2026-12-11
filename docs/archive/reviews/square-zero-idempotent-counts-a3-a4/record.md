@@ -3,7 +3,7 @@
 Finite check of the counts of the row A5-662 of gororoba-quantum (`ci/claims/ledger.tsv` of this repository cites it as
 `ledger.tsv:641#A5-662`, placement lean, status owed). The row states, for every odd prime p and n >= 2, that A_n over
 F_p holds p^(2^n - 2) elements with x * x = 0 and p^(2^n - 2) + p^(2^(n-1) - 1) idempotents other than 0 and 1. The same
-expressions in q over F_9 and F_25 are a conjecture of the record of pull request 154 and of the sprint prediction, not
+expressions in q over F_9 and F_25 are a conjecture of the record of pull request 154 and of the prediction record of the first run of 2026-12-11, not
 of the row. This record extends the A_2 enumeration of `docs/archive/reviews/iterated-squares-associator-indices/`
 (pull request 154) to A_3 and A_4. The record is a computation on the listed cases and proves nothing about other q or n;
 the Lean statement stays owed and the ledger row is unchanged.
@@ -55,7 +55,7 @@ The default run also compares each fresh count with the retained rows of the sam
 
 The default run of the script (`python3 square_zero_idempotent_counts.py`) replays the A_2 cases and A_3 over F_3, F_5,
 F_7 and F_9 in about 10 s on one core , checks `results.json` against the closed forms and compares each fresh count with the retained rows. The larger cases are retained
-as rows. The replay of A_3 over F_9 by the retained script took 6 to 8 s, against 15.49 s for the sprint script `f9.py`; the
+as rows. The replay of A_3 over F_9 by the retained script took 6 to 8 s, against 15.49 s for the original script `f9.py`; the
 counts agree.
 
 ## Provenance
@@ -84,9 +84,9 @@ counts agree.
   the retained logs; the GPU is a Tesla T4 under torch; the logs show Python 3.13.
 - The host runs used numpy, one process per case except the six concurrent F_17 ranges; the interpreter and numpy versions of
   those runs were not recorded.
-- The sprint scripts are not retained as files. The counting script retained here is a rewrite that folds `f9.py` into
-  the index arithmetic, adds the controls and drops the torch backend; the T4 rows come from the kernel text, which keeps
-  the torch path. Source digests (sha256):
+- The host scripts of the first run (`cd_count.py`, `cd_part.py`, `f9.py`) are not retained as files. The counting script
+  retained here is a rewrite that folds `f9.py` into the index arithmetic, adds the controls and drops the torch backend.
+  The Kaggle kernel text is retained as `kaggle_kernel_cd_count.py` (next section). Source digests (sha256):
 
 | File | sha256 |
 |---|---|
@@ -99,7 +99,29 @@ counts agree.
 | kernel, GPU, A_3 over F_23 | cccc5d90642569846cb7c9a9a4688ade56d979f0b7c886dca26339998935d7cf |
 | kernel, processor, A_3 over F_13 | 5de15af0f42f2adab02d87f70c789d14950427932f767162672bc712ad26ac32 |
 | `f9.py` | 2ca6dd45a1f06eaddb53ed4c5cf6229570ba2b583312245671d2b0d0cac2ef76 |
+| `kaggle_kernel_cd_count.py` as retained (two header lines added) | 2cb483318751e0de034312c8852db59db9d7f0283d238feb2fcce35de9debffa |
 | `predict.json` (F_9, F_25) | 824dfe69233f28127ab40b127bed6fe00db0ef2a45e569a4b473d2a904d4fb80 |
+
+## Retained Kaggle kernel
+
+The `results.json` rows whose platform reads Kaggle were produced by the text of `kaggle_kernel_cd_count.py`, run as four
+private script kernels. The four pushed files are equal except for line 12, the `DEFAULT` argument string that a kernel
+build fills in and that replaces argv:
+
+| Kernel | Rows produced | `DEFAULT` | sha256 of the pushed file |
+|---|---|---|---|
+| processor | A_3 over F_3, F_5, F_7, F_11; A_4 over F_3 | `--cases 3:3,3:5,3:7,4:3,3:11 --backend numpy --budget-s 400 --out result.json` | 237f86d8cff9d120d937a5f18a9d6b91a2daa80d252e227cf241126dcff252d3 |
+| GPU | A_4 over F_3; A_3 over F_17, F_19; F_23 skipped | `--cases 4:3,3:17,3:19,3:23 --backend torch --chunk 16777216 --budget-s 400 --out result.json` | 3135836987037ea305aa6e953c17c201693c9f72755dd4c780ecb072d0dcae71 |
+| GPU, F_23 | A_3 over F_23 | `--cases 3:23 --backend torch --chunk 16777216 --budget-s 460 --out result.json` | cccc5d90642569846cb7c9a9a4688ade56d979f0b7c886dca26339998935d7cf |
+| processor, F_13 | A_3 over F_13 | `--cases 3:13 --backend numpy --budget-s 460 --out result.json` | 5de15af0f42f2adab02d87f70c789d14950427932f767162672bc712ad26ac32 |
+
+The retained file is the GPU kernel as pushed, with two lines inserted after the first line: `# ruff: noqa` and
+`# fmt: off`. The gate runs `ruff check` and `ruff format --check` on every tracked Python file and no neighbor
+directory excludes a retained file, so the pushed text, which carries seven lint findings and a format difference, passes
+only with those two lines; every other byte equals the pushed file (`diff` shows the two insertions alone). The file is
+a record of the kernel text, and a run needs its `DEFAULT` line replaced by an argument string above, since a non-empty
+`DEFAULT` replaces argv. Its first-run controls (square form against the doubling, alternativity at 8 and 16, the n = 1
+reading) are those the first prediction record names. This host did not run the kernel; the torch path is untested here.
 
 ## Scope and residual gap
 
@@ -118,7 +140,7 @@ brief makes four claims in other words: (1) each number and verdict in the files
 rerun; (2) each statement stays inside the cases run, with sample construction and the order of predictions told as they
 happened; (3) each control and check fails on a broken input and recomputes what it compares; (4) the files follow the
 repository's record conventions. Both readers confirmed claim 1 for the data: all 25 rows and the ten source digests
-match the sprint outputs; their findings fall under claims 2 to 4, plus one on the platform label of a row (claim 1).
+match the outputs of the first run; their findings fall under claims 2 to 4, plus one on the platform label of a row (claim 1).
 
 ## Reconciliation
 
