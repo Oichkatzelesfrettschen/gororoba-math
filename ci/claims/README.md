@@ -66,7 +66,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 712 rows of the findings ledger
+- The 730 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads
@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. The rows
-  read: 23 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 3 both, partial; 205 none, no-proof-owed; 431 rocq, owed; 14 rocq, partial; 2 rocq, proved. The note of an
+  read: 24 lean, owed; 25 lean, partial; 3 lean, proved; 6 both, owed; 3 both, partial; 209 none, no-proof-owed; 443 rocq, owed; 15 rocq, partial; 2 rocq, proved. The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -99,7 +99,7 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (207 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md).
+`Outside the clauses` rows are considered (210 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
