@@ -321,8 +321,10 @@ and its kernel replay takes 24 s at a peak of 2.2 GB.
 
 ## Main results
 
-* `Tower.quartic_identity_five`: `88 |x| ^ 4 - ∑ i j, gramEntry5 x i j ^ 2 = 8 * quarticCertificate x`.
-* `Tower.trace_gram_mul_gram_le_five`: `trace (M_a ^ 2) ≤ 88 * dot 5 a a ^ 2` for every `a` at level five.
+* `Tower.quartic_identity_five`: `88 |x| ^ 4 - ∑ i j, gramEntry5 x i j ^ 2 = 8 * quarticCertificate x` \
+as polynomials in the coordinates `x`.
+* `Tower.trace_gram_mul_gram_le_five`: `trace (M_a ^ 2) ≤ 88 * dot 5 a a ^ 2` for every `a` of the tower at \
+level five.
 * `Tower.exists_trace_gram_mul_gram_eq_five`: some unit attains `88`, so `88` is the maximum of `trace (M_a ^ \
 2)` on the unit sphere at level five; the proof takes the unit `(e_1 - e_10 + e_18 + e_25) / 2`, whose \
 coordinates `quarticWitness` lists.
