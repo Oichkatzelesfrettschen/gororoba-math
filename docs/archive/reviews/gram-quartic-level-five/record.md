@@ -77,8 +77,8 @@ On an x86-64 Linux host (WSL) with Lean 4.35.0 and Mathlib v4.35.0:
 - `ci/gram_quartic_lean.py --self-test` and `--check`: pass on 6d314d7; three planted mutants fail the self-test.
 - Hosted `lean.yml` on de19d281c (run 48882635247): success; the full gate step, kernel replay included, took
   17.5 minutes. 9e213b7 later changes the solution docstring.
-- Hosted `quick` on 5938e15 (run 48884291264): `quick`, `build` and `main-gate` success; `rocq-changed` and the
-  dispatched `rocq.yml` (run 48884300709) are read on the final head before the merge.
+- Hosted `quick` on 5938e15 (run 48884291264): `quick`, `build` and `main-gate` success. GitHub canceled `rocq-changed`.
+  The dispatched `rocq.yml` (run 48884300709) passes on 5938e15.
 - The comparator rerun and external checks below follow the merge of pull request 205.
 
 ## Post-merge validation
@@ -94,8 +94,21 @@ On an x86-64 Linux host (WSL) with Lean 4.35.0 and Mathlib v4.35.0:
   `lake comparator --config Challenge/GramQuarticLevelFive.json` gives
   "Lean default kernel accepts the solution" and "Your solution is okay!".
   The two `sorry` warnings belong to the challenge statements. The solution
-  and challenge files match 53ebc0759 byte for byte.
+  and the individual challenge module match 53ebc0759 byte for byte.
 
+### Review of the validation evidence
+
+The T1 review at 45526e83a checks whether the timings, counts and verdicts
+belong to the cited revisions. The acting review checks the logs. Neon and
+Sonnet were quota-limited. Muse Ember 1.1 Free read the published diff,
+challenge configuration and two registry entries.
+
+| Finding | Disposition |
+|---|---|
+| F1. Ancestry alone cannot establish identical inputs. | Checked with `git diff --exit-code` against 53ebc0759 at both external heads and ec67475c1. The GramQuartic modules, individual challenge and JSON, Lean toolchain, Lake manifest and build file, and external check script match. The registry grows from 112 Lean rows to 117. The two named rows stay unchanged. Each external log reports `GramQuarticLevelFive (2 theorems): accepted`. Times measure the two full runs on x86-64 Linux. The excerpts establish neither identical environments nor individual checker versions. |
+| F2. Replay cannot supply timings for parts 1 through 3. | Boundary. Row 25 retains part 0 alone as the timed instance. |
+| F3. The earlier Lean run predates two edits. | Both 9e213b7 and e60c971 pass `git merge-base --is-ancestor` against 53ebc0759. The first changes comment templates and docstrings. The second changes the ledger alone. The merge runs cover both. |
+| F4. The quick result was incomplete and the comparator quotation does not name the results. | Fixed above using the job conclusions. The comparator exports `CayleyDickson.Tower.trace_gram_mul_gram_le_five` and `CayleyDickson.Tower.exists_trace_gram_mul_gram_eq_five` from both the challenge and the solution before acceptance. The comparison covers that challenge, independently of changes in the aggregate Challenge.lean. |
 
 ## Advisor
 
