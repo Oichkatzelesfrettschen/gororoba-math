@@ -27,18 +27,19 @@ third brief. The Advisor reads last.
 | 9 | agy | File `SphereMoments.lean` declares namespace `SphereMoment` | Boundary: a module named by its subject in the plural beside a singular namespace follows `LinearAlgebra/` and `RingTheory/` of this library, and a rename touches every caller for no change of meaning |
 | 10 | codex (delta) | README and the Lean docstring read the Abdessalem draft count as the proved total | Fixed in 000224fde..92f0f0da4: README states the defect numerator alone, and the docstring states that the draft's conjectured count (d - 2)(d - 4)(d - 8)/16 is a quarter of the ordered total, 84, 1260 and 13020 at levels 4, 5 and 6, with the zero-divisor reading the source's |
 | 11 | codex, agy (delta) | The dual-prover total has no comparison under `ci/` (`docs/statements-and-proofs.md`) | Fixed in 15999f253: table T compares `Tower.alignedPairTotal` and `aligned_pair_total` at levels 0 to 6, and the mutant sums the pairs i < j alone; the mutant differs on every table and 4675 rows agree |
-| 12 | codex (delta) | Both narrower clauses describe equivalent representations | Boundary: rows 14 to 16 of the table mark the same nat-for-BitVec representation as narrower, so the new rows follow the table's convention; 15999f253 states in the Rocq docstring that the difference is representation alone |
+| 12 | codex (delta) | Both narrower clauses describe equivalent representations | Boundary: rows 14 to 16 of `ci/headline-results.tsv` (`aligned_pair_count_succ_of_msb_eq`, `_succ_eq_zero`, `_succ_add`) mark the same nat-for-BitVec representation `narrower:`, so the new rows follow the table's convention; 15999f253 states in the Rocq docstring that the difference is one of representation |
 | 13 | agy (delta) | The Rocq docstring omits the sum-form difference and says `aligned_pair_total_values` evaluates the totals | Fixed in 15999f253: both differences named; the example checks the closed form |
 | 14 | codex, agy (delta) | `pair_cons_mixed_add` reads as the summed lemma | Fixed in 15999f253: it is the pointwise identity `sum_cons_mixed_add` sums |
 | 15 | agy (delta) | `nondegenerate` repeats `tr`, `count_degenerate` repeats `aligned_pair_count_low_ne`, two imports are unused, an inline sum repeats `nsum_scale` | Fixed in 15999f253 |
+| 15a | codex (delta) | `nsum_scale` is the t = 0 case of `AlignedPairClosedForm.isum_scale` | Boundary: `isum 0 n g` unfolds to `nsum n (fun d => g (0 + d))`, so reuse needs a conversion and an import of `CdTowerAlignedPairClosedForm` for a three-line lemma; the local lemma keeps the file on one summation |
 | 16 | agy (delta) | The clash lists omit `AlignedPairSpectrum` | Fixed in 15999f253 (README and `lean/Challenge.lean`) |
 | 17 | grok, muse, glm | The comparison's staleness check omits `AlignedPairTotal`, which table T imports | Fixed in 567ec5261 |
 | 18 | grok, muse, glm | `docs/statements-and-proofs.md` lists the comparisons without the total | Fixed in 567ec5261 |
 | 19 | grok, muse | The narrower clauses bound the index at 2^k for theorems at level k + 1 | Fixed in 567ec5261: 2^(k + 1) and `BitVec (k + 1)` |
 | 20 | glm | An unused `have hm` in the level-k + 1 proof | Fixed in 567ec5261 |
 | 21 | glm | README names the sphere mean without a theorem | Fixed in 567ec5261, as in 2 |
-| 22 | glm | No gate run at the head | Fixed: `sh ci/check.sh` exit 0 at 567ec5261 (Validation) |
-| 23 | muse | README counts 41 sources in `rocq/quantum` where `_RocqProject` lists 102 | Boundary: the count was stale at the base (101 listed), and its paragraph splits the sources by origin, so a recount rewrites that paragraph outside this change; reported to the owner |
+| 22 | glm | No gate run at the head | Fixed: `sh ci/check.sh` exit 0 at 567ec5261 for Lean; for Rocq, `rocq compile` of the new source at 567ec5261 emits only the warning pair of its `allowed.tsv` row, `Print Assumptions` of its three theorems reads closed there, and the hosted `rocq-changed` check runs on the head (Validation) |
+| 23 | muse | README counts 41 sources in `rocq/quantum` where `_RocqProject` lists 102 | Boundary: the count was stale at the base (101 listed), and its paragraph splits the sources by origin, so a recount rewrites that paragraph outside this change; reported to the owner in the session reply of 2026-12-12 |
 | 24 | agy | The comparator mutant exercises one theorem and inherits the imported definitions | Boundary: `docs/statements-and-proofs.md` records the comparator's limit; the definitions are audited by the readers (claim 1 of every round) and the total by table T |
 
 ## Validation
@@ -49,13 +50,15 @@ third brief. The Advisor reads last.
   567ec5261: exit 0. At 48dbefa7b three altered statements, one per theorem, each exit 1.
 - `sh ci/compare_aligned_pair_forms.sh` at 567ec5261 (Rocq 9.3.0): the mutated reference differs on every table
   (M, F, C, D, A, B, G, P, T) and 4675 rows agree.
-- `rocq compile` of `CdTowerAlignedPairTotal.v` at 567ec5261: exit 0; `Print Assumptions` of the three
-  theorems at 000224fde: closed under the global context.
+- `rocq compile` of `CdTowerAlignedPairTotal.v` at 567ec5261: exit 0, one warning,
+  `deprecated-transitive-library-file-since-Stdlib-9.0`, the pair its `allowed.tsv` row names; `Print Assumptions`
+  of the three theorems at 567ec5261: closed under the global context.
 - `python3 -I ci/check_headline_results.py`: 114 rows match, 38 challenge configurations.
 - `lake build --wfail Challenge.DefectSphereAverage Challenge.AlignedPairTotal` exits 1 on the `sorry`
   warnings by design and on the two header lines over 100 columns that every sibling challenge carries.
-- vibe: `not run` as a reader. Three headless attempts stopped at the price limit twice and the turn limit once,
-  with no report.
+- vibe (mistral-medium-3.5): `not run` as a reader. Three headless attempts stopped at the price caps of 2 and 5
+  USD and at the 60-turn limit, with no report and no assistant text in the session; the last session's context
+  held 91,554 tokens of system prompt and 330,067 of conversation, so each turn re-sent about 0.4 M input tokens.
 
 ## Leads the readers posed (hypotheses, outside this change)
 
