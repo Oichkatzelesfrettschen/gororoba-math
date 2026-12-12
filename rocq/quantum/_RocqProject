@@ -26,6 +26,7 @@ CdSignRowAnf.v
 CdSignSourceCertificate.v
 CdTowerAlignedPairClosedForm.v
 CdTowerAlignedPairSpectrum.v
+CdTowerAlignedPairTotal.v
 CdTowerAssociatorSpace.v
 CdTowerBasisBridge.v
 CdTowerBasisSign.v
