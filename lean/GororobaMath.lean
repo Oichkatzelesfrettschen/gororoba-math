@@ -84,6 +84,7 @@ public import GororobaMath.CayleyDickson.GramEdge
 public import GororobaMath.CayleyDickson.GramCertificate
 public import GororobaMath.CayleyDickson.GramTriangle
 public import GororobaMath.CayleyDickson.GramRowMean
+public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
 public import GororobaMath.CayleyDickson.GramQuarticCoordinates
 public import GororobaMath.CayleyDickson.GramQuarticEntries0

@@ -54,3 +54,18 @@ and GramRowTables.v with `rocq compile -w all,+default` and run
 The first two mean limits and concentration do not identify the limits
 of orders three through seven. The Rocq equations supply separate
 arithmetic evidence. They do not instantiate a Lean theorem.
+
+## Terminal signs and simplification
+
+Sonnet identifies a limitation of the fixed point test at weight zero.
+The repair in GramCharacter separates a balanced terminal character
+from the constant case. The acting review checks the telescope, the
+permutation used in cancellation and the one-step shift before
+contraction. The theorem requires separation on the forms of the walk.
+It does not certify the enumeration of pairings.
+
+Hosted review of 5b4ea0d9eebc4d6c2c7742f99afcf02a6f0b4afb identifies
+two nonterminal simplifications. The Gaussian recurrence pins the
+simplification rules. The orientation proof splits on the sign first
+and ends each case by simplification. Both modules build with warnings
+as errors.

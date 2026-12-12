@@ -142,6 +142,16 @@ abcabc and proves that its transfer tends to zero in `GramTriangle.lean`.
 `Projection.mean_walk` in `GramRowMean.lean` identifies each finite iterate
 with the uniform average of the actual signed walk over sequences of
 XOR-preserving rows. `triangle_walk_limit` applies this identity to abcabc.
+`GramCharacter.lean` proves convergence for a closed paired word when
+the linear rows separate its edge forms and row translations permute the
+sample space. Polarizing the terminal sign leaves a telescoping endpoint
+term and one term per label occurrence. Closure cancels the endpoints
+and pairing cancels the labels. A row with negative sign then pairs
+opposite signs by translation. After one step the empty state has value
+zero in that case. The expected number of surviving forms halves at
+every step, so the entire average tends to zero. A trivial terminal
+character gives convergence without specifying the limit.
+
 The Rocq kernel checks the integer equations for the two nonempty cores
 through order four in `rocq/quantum/GramRowTables.v`. Their initial
 values are 0 and 23/155. Rocq uses a binary search tree keyed by masks
@@ -173,7 +183,7 @@ rocq check -silent -o Core
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
 and exact enumeration supply evidence for those values. The proof still
 needs to identify the uniform sums over label assignments with uniform
-bit rows, eliminate the nontrivial terminal characters, transport all
+bit rows, verify the character test for each discarded pairing, transport all
 contractions to the orbit multiplicities, and bind every required
 rational table to its corresponding limit. The general counting formula
 remains open. Almost sure weak convergence additionally requires the

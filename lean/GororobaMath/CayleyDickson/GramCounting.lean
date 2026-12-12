@@ -96,7 +96,8 @@ def gaussian (m : ℕ) : ℝ := if m % 2 = 0 then pairCount (m / 2) else 0
 
 theorem gaussian_step (m : ℕ) : gaussian (m + 1) = m * gaussian (m - 1) := by
   by_cases h : m % 2 = 0
-  · simp [gaussian, show (m + 1) % 2 ≠ 0 by omega]
+  · simp only [gaussian, show (m + 1) % 2 ≠ 0 by omega, ↓reduceIte, mul_ite, mul_zero,
+      right_eq_ite_iff, zero_eq_mul, Nat.cast_eq_zero]
     by_cases hz : m = 0
     · simp [hz]
     · simp [show (m - 1) % 2 ≠ 0 by omega]

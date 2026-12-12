@@ -64,8 +64,11 @@ def skew (p : BitVec n) : ℝ := if p = 0 then 1 else -1
 
 theorem orient_toggle (t : Bool) (p j : BitVec n) :
     orient (!t) p j = skew p * orient t p j := by
-  cases t <;> by_cases h : p = 0#n <;> simp [orient, skew, sign, negSign_xor_right, h] <;>
-    cases negSign n p j <;> rfl
+  by_cases h : p = 0#n
+  · subst p
+    cases t <;> simp [orient, skew, sign]
+  · cases t <;> cases hs : negSign n p j <;>
+      simp [orient, skew, sign, negSign_xor_right, h, hs]
 
 theorem walk_toggle (t : Bool) (j i : BitVec n) (w : List (BitVec n)) :
     signedWalk (!t) j i w = (w.map skew).prod * signedWalk t j i w := by
