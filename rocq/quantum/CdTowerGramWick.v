@@ -1,11 +1,11 @@
 (** * The Isserlis pairing of the squared Gram trace of left multiplication
 
-    Convention: an index of level k is a nat below d = 2^k, s k i p is the
+    Convention: an index of level k is a nat below d = 2^k, sign k i p is the
     sign of e_i e_p (TowerSign.neg_sign k i p), and left multiplication by
-    a = sum_i a_i e_i sends e_p to sum_i a_i s k i p e_(i XOR p).
+    a = sum_i a_i e_i sends e_p to sum_i a_i sign k i p e_(i XOR p).
 
     The Gram matrix M_a = (L_a)^T L_a has the entries
-    G p q = sum_i a_i a_(i XOR c) s k i p s k (i XOR c) q with c = p XOR q,
+    G p q = sum_i a_i a_(i XOR c) sign k i p sign k (i XOR c) q with c = p XOR q,
     so tr (M_a^2) = sum_(p, q) (G p q)^2 is a quartic form in the
     coordinates of a. The Isserlis pairing W sends a_w a_x a_y a_z to
     [w = x][y = z] + [w = y][x = z] + [w = z][x = y], which is d (d + 2)
@@ -16,9 +16,10 @@
 
     wick_gram_eq states W (tr (M_a^2)) = d^3 + 2 d^2 + 4 T, where T is
     AlignedPairTotal.aligned_pair_total k: the first pairing contributes
-    d^3 (p = q), the second d^3 (i = j), and the third the four-sign sum
-    over the index pair {i, i XOR c}, which is d at p = q and
-    4 N p q - d otherwise (N = aligned_pair_count). wick_defect_succ states
+    d^3 (p = q), the second d^3 (i = j), and the third, at fixed p and q,
+    the sum over every i of the product of the four signs of the index
+    pair {i, i XOR c}, which is d at p = q and 4 N p q - d otherwise
+    (N = aligned_pair_count). wick_defect_succ states
     W (tr (M_a^2)) - d W (|a|^4) = (d - 2)(d - 4)(d - 8) at d = 2^(k + 1),
     and wick_defect_zero the value 0 at level zero.
 
@@ -32,7 +33,7 @@
     mean squared alternativity defect is
     (W (tr (M_a^2)) - d W (|a|^4)) / (d^2 (d + 2)).
 
-    Read with the signs of right multiplication (s k p i for s k i p),
+    Read with the signs of right multiplication (sign k p i for sign k i p),
     wick_gram takes the same values at the levels 0 to 4, since conjugation
     carries R_a to L_(star a) and preserves the sphere; dropping the third
     pairing gives 2 d^3, so T enters through that pairing alone. *)
@@ -50,16 +51,13 @@ Fixpoint zsum (n : nat) (g : nat -> Z) : Z :=
 
 Definition sgn (b : bool) : Z := if b then (-1)%Z else 1%Z.
 
-(** The sign of e_i e_p as an integer. *)
-Definition s (k i p : nat) : Z := sgn (neg_sign k i p).
-
 Definition delta (a b : nat) : Z := if Nat.eqb a b then 1%Z else 0%Z.
 
 (** The product of the four signs of the term a_i a_(i XOR c) a_j a_(j XOR c)
-    of (G p q)^2. *)
+    of (G p q)^2; sign k i p is the sign of e_i e_p. *)
 Definition gram_sign (k p q i j : nat) : Z :=
   let c := Nat.lxor p q in
-  (s k i p * s k (Nat.lxor i c) q * s k j p * s k (Nat.lxor j c) q)%Z.
+  (sign k i p * sign k (Nat.lxor i c) q * sign k j p * sign k (Nat.lxor j c) q)%Z.
 
 (** The three pairings of the indices i, i XOR c, j, j XOR c. *)
 Definition pair_a (p q i j : nat) : Z :=
@@ -109,16 +107,13 @@ Proof.
   - rewrite IH by lia. destruct (Nat.eqb_spec n c); [lia | ring].
 Qed.
 
-Lemma sgn_xorb a b : sgn (xorb a b) = (sgn a * sgn b)%Z.
-Proof. destruct a, b; reflexivity. Qed.
-
 (** The first pairing: i = i XOR c holds exactly when p = q, and then the
     four signs are two squares. *)
 Lemma term_a k p q i j : (gram_sign k p q i j * pair_a p q i j)%Z = delta p q.
 Proof.
   unfold gram_sign, pair_a, delta. rewrite !CdTowerBasisSign.lxor_eqb_self, CdTowerBasisSign.lxor_eqb_0.
   destruct (Nat.eqb_spec p q) as [<- | _]; [| ring].
-  rewrite Nat.lxor_nilpotent, !Nat.lxor_0_r. unfold s.
+  rewrite Nat.lxor_nilpotent, !Nat.lxor_0_r. unfold sign.
   destruct (neg_sign k i p), (neg_sign k j p); reflexivity.
 Qed.
 
@@ -127,7 +122,7 @@ Lemma term_b k p q i j : (gram_sign k p q i j * pair_b p q i j)%Z = if Nat.eqb j
 Proof.
   unfold gram_sign, pair_b, delta. rewrite (Nat.eqb_sym i j).
   destruct (Nat.eqb_spec j i) as [-> | _]; [| ring].
-  rewrite !Nat.eqb_refl. unfold s.
+  rewrite !Nat.eqb_refl. unfold sign.
   destruct (neg_sign k i p), (neg_sign k (Nat.lxor i (Nat.lxor p q)) q); reflexivity.
 Qed.
 
@@ -136,12 +131,12 @@ Qed.
     which reads them with p and q on the left: the transposition
     corrections cancel by transpose_cancel. *)
 Lemma sign_four k p q i : (p < Nat.pow 2 k)%nat -> (q < Nat.pow 2 k)%nat -> (i < Nat.pow 2 k)%nat ->
-  (s k i p * s k (Nat.lxor i (Nat.lxor p q)) q * s k (Nat.lxor i (Nat.lxor p q)) p * s k i q)%Z =
+  (sign k i p * sign k (Nat.lxor i (Nat.lxor p q)) q * sign k (Nat.lxor i (Nat.lxor p q)) p * sign k i q)%Z =
   sgn (misaligned k p q i).
 Proof.
   intros Hp Hq Hi. rewrite <- partner_xor.
   pose proof (partner_lt k p q i Hp Hq Hi) as Hy. pose proof (transpose_cancel p q i) as T.
-  unfold s, misaligned.
+  unfold sign, misaligned.
   rewrite (neg_sign_swap_xor k p i Hp Hi), (neg_sign_swap_xor k q (partner p q i) Hq Hy),
     (neg_sign_swap_xor k p (partner p q i) Hp Hy), (neg_sign_swap_xor k q i Hq Hi).
   destruct (neg_sign k p i), (neg_sign k q (partner p q i)), (neg_sign k p (partner p q i)),
