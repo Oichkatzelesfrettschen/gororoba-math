@@ -7,8 +7,9 @@ public import GororobaMath.CayleyDickson.AlignedPairEndpoints
 # Challenge: the total of the aligned-pair counts over a level
 
 This file restates, with `sorry` as each proof, the headline theorems that
-`GororobaMath.CayleyDickson.AlignedPairTotal` proves and that the "Lean library" table of `README.md` names, together
-with the definitions that `GororobaMath.CayleyDickson.AlignedPairTotal` introduces and those statements use.
+`GororobaMath.CayleyDickson.AlignedPairTotal` proves and that the "Lean library" table of
+`README.md` names, together with the definitions that
+`GororobaMath.CayleyDickson.AlignedPairTotal` introduces and those statements use.
 It imports the library module that the solution module itself imports, so the earlier definitions
 (`Tower`, `negSign`, `alignedPairCount`, ...) are the library's own; a restated definition copies
 the solution's text and must elaborate to the same constant. `lake comparator --config` with the
