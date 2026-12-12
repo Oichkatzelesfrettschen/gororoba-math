@@ -92,10 +92,75 @@ def orbit(word: tuple[int, ...]) -> tuple[int, ...]:
     return min(seq[i:] + seq[:i] for seq in (offsets, mirror) for i in range(n))
 
 
+def signature(word: tuple[int, ...], start: int) -> tuple[set[tuple[int, int]], int]:
+    """Reduce a signed trace product modulo squares of its sign factors.
+
+    Orient every symbolic edge toward its smaller endpoint. Reversing an
+    edge costs the skew sign of its label, also valid for the identity
+    label whose sign is positive. Track each skew exponent modulo two.
+    """
+    factors: set[tuple[int, int]] = set()
+    skew = 0
+    vertex = start
+    for i, label in enumerate(word):
+        step = 1 << label
+        other = vertex ^ step
+        right = vertex if i % 2 == 0 else other
+        small = min(vertex, other)
+        if right != small:
+            skew ^= step
+        factors.symmetric_difference_update({(label, small)})
+        vertex = other
+    require(vertex == start, "open signature")
+    return factors, skew
+
+
+def audit_core(perm: tuple[int, ...]) -> None:
+    """Delete pairs in the opposite order and retain original label identities."""
+    original = tuple(x for pair in enumerate(perm) for x in pair)
+    reduced = list(original)
+    start = 0
+    while reduced:
+        if reduced[0] == reduced[-1]:
+            start ^= 1 << reduced[0]
+            reduced = reduced[1:-1]
+            continue
+        for i in range(len(reduced) - 2, -1, -1):
+            if reduced[i] == reduced[i + 1]:
+                del reduced[i : i + 2]
+                break
+        else:
+            break
+    require(signature(original, 0) == signature(tuple(reduced), start), "adjacent cancellation")
+    require(orbit(tuple(reduced)) == orbit(core(perm)), "core class")
+
+
+def audit_orbit(word: tuple[int, ...]) -> None:
+    expected = signature(word, 0)
+    key = orbit(word)
+    for seq in (word, word[::-1]):
+        start = 0
+        for i, label in enumerate(seq):
+            turn = seq[i:] + seq[:i]
+            require(signature(turn, start) == expected, "dihedral sign")
+            require(orbit(turn) == key, "dihedral key")
+            start ^= 1 << label
+
+
 def equation(value: Fraction, rhs: Fraction, size: int, count: int, potential: int) -> None:
+    require(abs(1 - value) <= 2 * count, "initial error")
     require(abs(value) <= 1, "trace bound")
     require(size * value == rhs, "signed row equation")
     require(2 * potential == size * count, "surviving form count")
+
+
+def check_signs(raw: int, correction: int, columns: list[int]) -> None:
+    """Compare every row before signs can cancel at a shared child."""
+    while correction:
+        bit = correction & -correction
+        raw ^= columns[bit.bit_length() - 1]
+        correction ^= bit
+    require(raw == 0, "row sign")
 
 
 def trace(chords: tuple[int, ...]) -> tuple[Fraction, int]:
@@ -126,6 +191,8 @@ def trace(chords: tuple[int, ...]) -> tuple[Fraction, int]:
         for a, b, c in edges
     ]
 
+    columns = [masks[1 << i] for i in range(size.bit_length() - 1)]
+
     @cache
     def solve(state: int) -> Fraction:
         correction = raw = 0
@@ -138,6 +205,7 @@ def trace(chords: tuple[int, ...]) -> tuple[Fraction, int]:
                 raw ^= left
             else:
                 raw ^= either
+        check_signs(raw, correction, columns)
         grouped: Counter[int] = Counter()
         potential = 0
         for r, mask in enumerate(keep):
@@ -254,10 +322,14 @@ def check() -> None:
     emit = args.emit or args.emit_rocq
     records: list[list[tuple[int, int, Fraction]]] = []
     values = ("1", "1", "2", "5", "2216/155", "87970/1953", "63332348/413385", "5019681961/9035415")
+    check_signs(0b0110, 3, [0b1010, 0b1100])
     for mutation in (
         lambda: equation(Fraction(1), Fraction(1), 2, 1, 1),
         lambda: equation(Fraction(1), Fraction(2), 2, 1, 0),
         lambda: trace((1, 1, 2, 2)),
+        lambda: check_signs(0b0111, 3, [0b1010, 0b1100]),
+        lambda: check_signs(0b0110, 1, [0b1010, 0b1100]),
+        lambda: equation(Fraction(-1), Fraction(-2), 2, 0, 0),
         lambda: coverage({(0, 1)}, 2),
         lambda: moment(Fraction(5), "4"),
         lambda: equation(Fraction(-1), Fraction(2), 2, 1, 1),
@@ -270,9 +342,12 @@ def check() -> None:
     for k, expected in enumerate(values):
         observed = survivors(k)
         coverage(observed, k)
+        for p in observed:
+            audit_core(p)
         words = Counter(core(p) for p in sorted(observed))
         weights: Counter[tuple[int, ...]] = Counter()
         for w, m in words.items():
+            audit_orbit(w)
             weights[orbit(w)] += m
         require(sum(weights.values()) == factorial(k), "missing word")
         if k == 7:

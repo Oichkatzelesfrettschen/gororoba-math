@@ -2,7 +2,10 @@
 
 Let L be the matrix of left multiplication by a real operand at level n
 in the recursive basis. Count the eigenvalues of its transpose times L
-with multiplicity and give each weight 1/2^n.
+with multiplicity and give each weight 1/2^n. The intended operand
+has the uniform law on the real unit sphere at each level. The matrix
+definition is [Tower.gram](../lean/GororobaMath/CayleyDickson/GramSpectrumBound.lean).
+The conditional trace theorem allows other laws satisfying the same bounds.
 
 ## What the kernels check
 
@@ -39,7 +42,9 @@ permutations give 676 reduced words and 59 classes under cyclic shifts
 and reflection. The recurrence visits 297094 states counting separate
 classes separately. It includes children of net coefficient zero.
 It computes a candidate by a linear sign correction, checks the grouped
-signs by the doubling rule and verifies the local rational equation,
+signs and every individual row sign by the doubling rule. It compares
+symbolic edge factors modulo squares across rotations, reflection and
+a second cancellation order. It verifies the local rational equation,
 trace bound and halving of the surviving-form count.
 
 | Order | Reduced words | Classes | Moment |
@@ -66,7 +71,9 @@ remain outside the kernel.
 
 `GramLimit.Transfer.converges` proves convergence from local row
 equations and a halving potential, including the terminal initialization
-condition. The concrete state tables are checked by Python. The Lean
+condition. For the retained words the initial function is one. At
+zero potential the candidate is exactly one. Elsewhere its absolute
+value is at most one and the potential is at least one. The concrete state tables are checked by Python. The Lean
 and Rocq arithmetic checks share those inputs.
 
 ## Open proof obligations
