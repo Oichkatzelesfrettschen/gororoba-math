@@ -85,7 +85,8 @@ git -C "$root" ls-files -z -- 'rocq/quantum/*.v' | (cd "$root" && xargs -0 cp -t
 )
 cd "$root/lean"
 lake build --no-build -q GororobaMath.CayleyDickson.AlignedPairSpectrum GororobaMath.CayleyDickson.AlignedPairClosedForm \
-  GororobaMath.CayleyDickson.AssociatorSpace GororobaMath.KernelMap.TwoTermBins >&2 || {
+  GororobaMath.CayleyDickson.AssociatorSpace GororobaMath.KernelMap.TwoTermBins \
+  GororobaMath.CayleyDickson.AlignedPairTotal >&2 || {
   echo "compare_aligned_pair_forms: build the Lean library first (lake build in lean/)" >&2
   exit 2
 }

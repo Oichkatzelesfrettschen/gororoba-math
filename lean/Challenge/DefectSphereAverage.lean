@@ -66,8 +66,8 @@ theorem integral_sphere_alternativityDefect (k : ℕ) :
       ((2 ^ (k + 1)) ^ 2 * (2 ^ (k + 1) + 2)) := by
   sorry
 
-/-- At level zero the tower is the reals, whose product is associative, so the mean squared
-defect is `0`. -/
+/-- At level zero the tower is the reals, whose product is associative, so the double integral of
+the squared defect is `0`, and with it the mean. -/
 theorem integral_sphere_alternativityDefect_zero :
     ∫ a : sphere (0 : EuclideanSpace ℝ (BitVec 0)) 1,
         ∫ b : sphere (0 : EuclideanSpace ℝ (BitVec 0)) 1,

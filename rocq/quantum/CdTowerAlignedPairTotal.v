@@ -36,7 +36,7 @@
     mixed blocks give 2 (h - 4)(h - 1)(h - 2) - 4 T k when h >= 4.
 
     The Rocq statements differ from the Lean ones in representation alone:
-    an index is a nat below 2^k, where Lean takes a BitVec k, and the total
+    an index of level k is a nat below 2^k, where Lean takes a BitVec k, and the total
     sums over every ordered pair of indices, where Lean sums over the
     Finset of nonzero distinct pairs; ci/compare_aligned_pair_forms.sh
     evaluates both totals at the levels 0 to 6 and rejects a total over the

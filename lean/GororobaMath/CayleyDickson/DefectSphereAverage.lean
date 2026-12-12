@@ -336,7 +336,6 @@ theorem integral_sphere_alternativityDefect (k : ℕ) :
     (gram (ofEuclidean (a : EuclideanSpace ℝ (BitVec (k + 1)))) *
       gram (ofEuclidean (a : EuclideanSpace ℝ (BitVec (k + 1))))).trace
     ∂SphereMoment.sphereMeasure (EuclideanSpace ℝ (BitVec (k + 1)))
-  have hm : (0 : ℝ) < 2 ^ k := by positivity
   have hI : I = σ * (((2 : ℝ) ^ (k + 1)) ^ 3 + 2 * (2 ^ (k + 1)) ^ 2 +
       4 * (2 * (2 ^ k - 1) * (2 ^ k - 2) * (2 ^ k - 4))) / (2 ^ (k + 1) * (2 ^ (k + 1) + 2)) := by
     rw [eq_div_iff (by positivity), ← h1]
