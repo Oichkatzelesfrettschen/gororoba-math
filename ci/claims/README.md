@@ -74,8 +74,9 @@ claim, sorted by `source` in byte order, sources unique.
   or data; an asserted exact statement about `A_5` or its fiber cones (a
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
-  statement over every level or a class of fields is owed in Lean. The rows
-  read: 24 lean, owed; 25 lean, partial; 3 lean, proved; 8 both, owed; 3 both, partial; 209 none, no-proof-owed; 441 rocq, owed; 15 rocq, partial; 2 rocq, proved. The note of an
+  statement over every level or a class of fields is owed in Lean. Count placements directly from the findings rows with
+  `awk -F '\t' '$1 ~ /ledger[.]tsv:.*#A5-/ {print $4, $6}' ci/claims/ledger.tsv | sort | uniq -c`.
+  The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
   the source has not proved.
@@ -106,13 +107,13 @@ statement class puts them in the other prover: an every-level law that
 gororoba-math proves in Rocq keeps the Rocq proof as its home, and the note
 says that a Lean statement would be a bridge; a finite-level claim whose
 general law Lean already proves keeps the Lean proof the same way (A5-622,
-A5-658). Eleven rows use the placement `both`: A5-593 of the findings ledger, whose
+A5-658). Examples of placement `both` include A5-593 of the findings ledger, whose
 Schur-Pfaffian identity is a Lean theorem over every commutative ring and whose matrices
 and closed-form Pfaffian are a certificate, A5-623,
 whose modular nullities are Rocq certificates and whose bound over a class
 of fields is a Lean statement, and A5-680, A5-690, A5-692 and A5-695, each a
 finite certificate beside a statement over a real family (A5-692 partial
-through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, A5-726, a law for every real t of the scalar mutations beside the sign tables of retained circuits, A5-730, a law over every real t beside pair counts, and A5-746 and A5-748, rotation and survival laws over every real t and theta beside certificates at rational t (A5-729 moved to lean when A5-735 made its ranks instances of an every-level law); the clause names the two artifacts a claim owes when its general
+through Lemma 9.5), A5-720, whose conjugation and Gram trace are Lean theorems and whose fixed-level identities are certificates, A5-726, a law for every real t of the scalar mutations beside the sign tables of retained circuits, A5-730, a law over every real t beside pair counts, A5-741, real arc limits beside slice and rank checks, and A5-746 and A5-748, rotation and survival laws over every real t and theta beside certificates at rational t (A5-729 moved to lean when A5-735 made its ranks instances of an every-level law); the clause names the two artifacts a claim owes when its general
 theorem and its certificate both apply.
 
 ## Proof files that the registry does not link
@@ -172,8 +173,12 @@ For the findings ledger of gororoba-quantum the list is the whole file.
 - The check proves that each proof entry names a declaration. It does not prove
   that the declaration states the claim; that is the reading recorded under
   "Rules", and a row moves to `proved` only after such a reading.
+- The Gram numerator and fifth moment in `docs/evidence/cd-gram-wick-transfer/README.md`
+  use both axes. The limit argument belongs in Lean. The finite recurrence
+  checks and their bridge belong in Rocq. The source reports exact calculations.
+  The fourth limit, support cap and spectral exclusion have separate Lean rows.
 - The gororoba-quantum pass is partial. Read for rows: the findings ledger
-  `docs/evidence/a5-exceptional-fibers/ledger.tsv` (every row), the theorem
+  `docs/evidence/a5-exceptional-fibers/ledger.tsv` (every row), the Gram results above, the theorem
   table of `docs/evidence/cd-tower-domain/README.md`, the Jordan paragraph of
   `docs/evidence/cd-derivations-jordan/README.md` (one row, read at `c6ad55197`), and the topic notes
   `cd-star-lattice-tower.md` and `c5-zero-divisor-code-falsification.md`. Not
