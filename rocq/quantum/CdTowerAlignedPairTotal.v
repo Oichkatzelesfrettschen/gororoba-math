@@ -35,19 +35,23 @@
     pairs below h number (h - 1)(h - 2) (card_nonzero_distinct), so the two
     mixed blocks give 2 (h - 4)(h - 1)(h - 2) - 4 T k when h >= 4.
 
-    The Rocq statements are narrower than the Lean ones in one respect: an
-    index is a nat below 2^k, where Lean takes a BitVec k.
+    The Rocq statements differ from the Lean ones in representation alone:
+    an index is a nat below 2^k, where Lean takes a BitVec k, and the total
+    sums over every ordered pair of indices, where Lean sums over the
+    Finset of nonzero distinct pairs; ci/compare_aligned_pair_forms.sh
+    evaluates both totals at the levels 0 to 6 and rejects a total over the
+    pairs i < j alone.
     defect_numerator states the identity 4 T (k + 1) =
     (d - 2)(d - 4)(d - 8) with d = 2^(k + 1), the numerator of the mean
     squared alternativity defect (d - 2)(d - 4)(d - 8) / (d^2 (d + 2)) of
     Tower.integral_sphere_alternativityDefect in the Lean module
     lean/GororobaMath/CayleyDickson/DefectSphereAverage.lean, whose sphere
-    integral this file does not state. aligned_pair_total_values evaluates
-    the totals 336, 5040 and 52080 at the levels 4, 5 and 6, the values of
-    Tower.alignedPairTotal_four, _five and _six. *)
+    integral this file does not state. aligned_pair_total_values checks
+    the closed form at the levels 4, 5 and 6 against 336, 5040 and 52080,
+    the values of Tower.alignedPairTotal_four, _five and _six. *)
 
-From Stdlib Require Import Bool Lia PeanoNat List.
-Require Import CdTowerTwoTermBridge CdTowerTwoTermRecursion CdTowerAlignedPairSpectrum.
+From Stdlib Require Import Bool Lia PeanoNat.
+Require Import CdTowerTwoTermRecursion CdTowerAlignedPairSpectrum.
 
 Module AlignedPairTotal.
 Import TwoTermRecursion.
@@ -57,8 +61,7 @@ Definition aligned_pair_total (k : nat) : nat :=
   nsum (Nat.pow 2 k) (fun i => nsum (Nat.pow 2 k) (fun j => aligned_pair_count k i j)).
 
 (** The indicator of a pair of nonzero distinct indices. *)
-Definition nondegenerate (a b : nat) : nat :=
-  ind (negb (Nat.eqb a 0) && negb (Nat.eqb b 0) && negb (Nat.eqb a b)).
+Definition nondegenerate (a b : nat) : nat := ind (tr a b).
 
 Lemma nsum_scale c n g : nsum n (fun m => c * g m) = c * nsum n g.
 Proof. induction n as [|m IH]; cbn [nsum]; [lia | rewrite IH; lia]. Qed.
@@ -70,7 +73,7 @@ Proof.
   intros Ha Hah.
   assert (E : forall b, (b < h)%nat ->
     (1 = ind (Nat.eqb b 0) + ind (Nat.eqb b a) + nondegenerate a b)%nat).
-  { intros b _. unfold nondegenerate.
+  { intros b _. unfold nondegenerate, tr.
     destruct (Nat.eqb_spec a 0) as [Ea | _]; [lia |].
     destruct (Nat.eqb_spec b 0) as [-> | Hb0].
     - destruct (Nat.eqb_spec 0 a); [lia | reflexivity].
@@ -93,21 +96,21 @@ Proof.
   replace (S h) with (1 + h)%nat by lia. rewrite nsum_shift. cbn [nsum].
   rewrite (nsum_zero (1 + h) (fun b => nondegenerate 0 b)) by (intros; reflexivity).
   rewrite (nsum_ext h _ (fun _ => (1 + h - 2)%nat)).
-  - assert (C : forall c n, nsum n (fun _ => c) = (c * n)%nat)
-      by (intros c n; induction n as [|n IH]; cbn [nsum]; lia).
-    rewrite C. replace (1 + h - 1)%nat with h by lia. lia.
+  - replace (nsum h (fun _ => (1 + h - 2)%nat)) with ((1 + h - 2) * nsum h (fun _ => 1%nat))%nat
+      by (rewrite <- nsum_scale; apply nsum_ext; intros; lia).
+    rewrite nsum_const_one. replace (1 + h - 1)%nat with h by lia. lia.
   - intros a Ha. pose proof (row_nonzero_distinct (1 + h) (1 + a) ltac:(lia) ltac:(lia)). lia.
 Qed.
 
-(** The count vanishes at a degenerate pair. *)
+(** The count vanishes at a degenerate pair: the contrapositive of
+    AlignedPairSpectrum.aligned_pair_count_low_ne. *)
 Lemma count_degenerate k a b : (a < Nat.pow 2 k)%nat -> (b < Nat.pow 2 k)%nat ->
   nondegenerate a b = O -> aligned_pair_count k a b = O.
 Proof.
-  intros Ha Hb. unfold nondegenerate.
-  destruct (Nat.eqb_spec a 0) as [-> | _]; [intros _; apply AlignedPairSpectrum.aligned_pair_count_zero_left; exact Hb |].
-  destruct (Nat.eqb_spec b 0) as [-> | _]; [intros _; apply AlignedPairSpectrum.aligned_pair_count_zero_right; exact Ha |].
-  destruct (Nat.eqb_spec a b) as [-> | _]; [intros _; apply aligned_pair_count_self |].
-  cbn. discriminate.
+  intros Ha Hb Nd. destruct (Nat.eq_dec (aligned_pair_count k a b) O) as [E | E]; [exact E | exfalso].
+  destruct (AlignedPairSpectrum.aligned_pair_count_low_ne k a b Ha Hb E) as [A [B C]].
+  unfold nondegenerate, tr in Nd.
+  destruct (Nat.eqb_spec a 0), (Nat.eqb_spec b 0), (Nat.eqb_spec a b); cbn in Nd; first [discriminate | tauto].
 Qed.
 
 (** Two indices in the same half: Tower.sum_cons_same. *)
@@ -121,8 +124,10 @@ Proof.
   rewrite !cons_mod by assumption. reflexivity.
 Qed.
 
-(** Two indices in different halves: Tower.sum_cons_mixed_add, at each
-    pair of low parts. *)
+(** The pointwise identity that sum_cons_mixed_add sums: for the indices
+    cons k I a and cons k J b of level k + 1 in different halves,
+    N (k + 1) + 2 N k a b + 4 [a, b nonzero distinct] =
+    2^k [a, b nonzero distinct]. *)
 Lemma pair_cons_mixed_add k I J a b : I <> J -> (a < Nat.pow 2 k)%nat -> (b < Nat.pow 2 k)%nat ->
   (aligned_pair_count (S k) (cons k I a) (cons k J b) + 2 * aligned_pair_count k a b + 4 * nondegenerate a b)%nat =
     (Nat.pow 2 k * nondegenerate a b)%nat.
@@ -133,11 +138,11 @@ Proof.
   destruct (nondegenerate a b) eqn:Nd.
   - rewrite (count_degenerate k a b Ha Hb Nd).
     rewrite (aligned_pair_count_succ_eq_zero k) by (try apply cons_lt; try assumption;
-      rewrite !cons_mod by assumption; unfold nondegenerate in Nd;
+      rewrite !cons_mod by assumption; unfold nondegenerate, tr in Nd;
       destruct (Nat.eqb_spec a 0), (Nat.eqb_spec b 0), (Nat.eqb_spec a b); cbn in Nd; first [tauto | discriminate]).
     lia.
   - assert (Hn : a <> O /\ b <> O /\ a <> b /\ n = O).
-    { unfold nondegenerate in Nd.
+    { unfold nondegenerate, tr in Nd.
       destruct (Nat.eqb_spec a 0), (Nat.eqb_spec b 0), (Nat.eqb_spec a b); cbn in Nd; try discriminate.
       injection Nd as <-. tauto. }
     destruct Hn as [Ha0 [Hb0 [Hab ->]]].

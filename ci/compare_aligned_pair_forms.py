@@ -1,4 +1,4 @@
-"""Cases and comparison for ci/compare_aligned_pair_forms.sh: four Lean definitions and their Rocq partners.
+"""Cases and comparison for ci/compare_aligned_pair_forms.sh: Lean definitions and their Rocq partners.
 
 Usage:
 
@@ -22,6 +22,8 @@ The definitions are, Lean first and the Rocq partner second:
 - A: Tower.associates a b c of AssociatorSpace.lean and AssociatorSign.associates k a b c
   of rocq/quantum/CdTowerAssociatorSpace.v, as 0 or 1, on every triple below 2^k at the
   levels 0 to 5.
+- T: Tower.alignedPairTotal k of AlignedPairTotal.lean and AlignedPairTotal.aligned_pair_total k
+  of rocq/quantum/CdTowerAlignedPairTotal.v, one row of the levels 0 to 6.
 - B, G: KernelMap.binContract k i j pos of KernelMap/TwoTermBins.lean and
   TwoTermBins.bin_contract of rocq/quantum/CdTowerTwoTermBins.v, as 0 or 1, on every pair
   i, j below 2^k: B on every labelling L at the levels 0 to 3, with pos x bit x of L, in
@@ -35,8 +37,8 @@ Rocq file that evaluates the same rows with vm_compute, one Eval per row, and a 
 Rocq reference: a multiplicity over the pairs i < j only, a cleared bit that keeps every
 bit of i XOR j (and the closed form built on it), a degenerate split without the clause
 that the low part of j is zero, an associativity sign that reads e_b e_c for e_c e_b, and
-a bin contract without the clause that an aligned bin is +1, and a parity complemented at
-t = 0, 1 and 2, where the closed form does not read it.
+a bin contract without the clause that an aligned bin is +1, a parity complemented at
+t = 0, 1 and 2, where the closed form does not read it, and a total over the pairs i < j alone.
 
 compare exits 0 when both outputs hold every row and agree, 1 on the first difference,
 and 2 when an output is unreadable or incomplete. reject exits 0 when every table of the
@@ -48,10 +50,12 @@ import re
 import sys
 from pathlib import Path
 
-CODES = {"M": 0, "F": 1, "C": 2, "D": 3, "A": 4, "B": 5, "G": 6, "P": 7}
+CODES = {"M": 0, "F": 1, "C": 2, "D": 3, "A": 4, "B": 5, "G": 6, "P": 7, "T": 8}
 NAMES = {v: k for k, v in CODES.items()}
 # The number of leading fields of a printed row that name it: the code and the row parameters.
-HEAD_SIZE = {0: 2, 1: 3, 2: 3, 3: 3, 4: 4, 5: 5, 6: 4, 7: 4}
+HEAD_SIZE = {0: 2, 1: 3, 2: 3, 3: 3, 4: 4, 5: 5, 6: 4, 7: 4, 8: 2}
+# The levels of table T: 0 to TOTAL_LEVELS - 1.
+TOTAL_LEVELS = 7
 EVAL = re.compile(r"^\s*=(.*?):\s*list nat", re.MULTILINE | re.DOTALL)
 NUMBER = re.compile(r"[0-9]+")
 BLOCK = 64
@@ -72,6 +76,7 @@ def rows() -> list[tuple[int, ...]]:
         out += [(CODES["G"], k, i, j) for i in range(2**k) for j in range(2**k)]
     for k in range(6):
         out += [(CODES["P"], k, i, j) for i in range(2**k) for j in range(2**k)]
+    out.append((CODES["T"], TOTAL_LEVELS - 1))
     return out
 
 
@@ -88,6 +93,8 @@ def width(head: tuple[int, ...]) -> int:
         return 2**k + 1
     if code == CODES["P"]:
         return k + 1
+    if code == CODES["T"]:
+        return TOTAL_LEVELS
     return 2**k
 
 
@@ -95,6 +102,7 @@ LEAN = """import GororobaMath.CayleyDickson.AlignedPairSpectrum
 import GororobaMath.CayleyDickson.AlignedPairClosedForm
 import GororobaMath.CayleyDickson.AssociatorSpace
 import GororobaMath.KernelMap.TwoTermBins
+import GororobaMath.CayleyDickson.AlignedPairTotal
 
 open CayleyDickson
 
@@ -142,11 +150,12 @@ def main : IO Unit := do
     for i in List.range (2 ^ k) do
       for j in List.range (2 ^ k) do
         out [7, k, i, j] ((List.range (k + 1)).map fun t => Tower.clearedXorParity (bv k i) (bv k j) t)
+  out [8, TOTAL_LEVELS - 1] ((List.range TOTAL_LEVELS).map fun k => Tower.alignedPairTotal k)
 """
 
 ROCQ_HEAD = """From Stdlib Require Import List Bool.
 Require Import CdTowerBasisBridge CdTowerTwoTermBridge CdTowerTwoTermRecursion CdTowerAlignedPairSpectrum.
-Require Import CdTowerAlignedPairClosedForm CdTowerAssociatorSpace CdTowerTwoTermBins.
+Require Import CdTowerAlignedPairClosedForm CdTowerAssociatorSpace CdTowerTwoTermBins CdTowerAlignedPairTotal.
 Import ListNotations.
 
 Definition b2 (b : bool) : nat := if b then 1 else 0.
@@ -159,6 +168,7 @@ Definition dsplit (i j p : nat) : bool := AlignedPairClosedForm.degenerate_split
 Definition par (k i j t : nat) : nat := AlignedPairClosedForm.cleared_xor_parity k i j t.
 Definition assoc (k a b c : nat) : bool := AssociatorSign.associates k a b c.
 Definition contract (k i j : nat) (pos : nat -> bool) : bool := TwoTermBins.bin_contract k i j pos.
+Definition total (k : nat) : nat := AlignedPairTotal.aligned_pair_total k.
 """
 
 ROCQ_MUTANT_DEFS = """Definition mult (k n : nat) : nat :=
@@ -181,6 +191,9 @@ Definition assoc (k a b c : nat) : bool :=
 Definition contract (k i j : nat) (pos : nat -> bool) : bool :=
   forallb (fun x => if TwoTermRecursion.misaligned k i j x
     then negb (Bool.eqb (pos (IntegerTwoTermBridge.partner i j x)) (pos x)) else true) (seq 0 (Nat.pow 2 k)).
+Definition total (k : nat) : nat :=
+  TwoTermRecursion.nsum (Nat.pow 2 k) (fun i => TwoTermRecursion.nsum (Nat.pow 2 k) (fun j =>
+    if Nat.ltb i j then TwoTermRecursion.aligned_pair_count k i j else 0)).
 """
 
 ROCQ_TAIL = """Definition cleared_index (k i j : nat) : nat :=
@@ -211,13 +224,15 @@ def rocq_eval(head: tuple[int, ...]) -> str:
         body = f"map (fun r => b2 (contract {k} {head[2]} {head[3]} (fun x => Nat.testbit ({base} + r) x))) {seq}"
     elif code == "P":
         body = f"map (fun t => par {k} {head[2]} {head[3]} t) {seq}"
+    elif code == "T":
+        body = f"map (fun k => total k) {seq}"
     else:
         body = f"map (fun m => b2 (contract {k} {head[2]} {head[3]} (labelled {k} {head[2]} {head[3]} m))) {seq}"
     return f"Eval vm_compute in {body}."
 
 
 def write_cases(lean_file: Path, rocq_file: Path, mutant_file: Path) -> None:
-    lean_file.write_text(LEAN.replace("BLOCK", str(BLOCK)), encoding="utf-8")
+    lean_file.write_text(LEAN.replace("BLOCK", str(BLOCK)).replace("TOTAL_LEVELS", str(TOTAL_LEVELS)), encoding="utf-8")
     evals = "\n".join(rocq_eval(head) for head in ROWS) + "\n"
     rocq_file.write_text(ROCQ_HEAD + ROCQ_DEFS + ROCQ_TAIL + evals, encoding="utf-8")
     mutant_file.write_text(ROCQ_HEAD + ROCQ_MUTANT_DEFS + ROCQ_TAIL + evals, encoding="utf-8")

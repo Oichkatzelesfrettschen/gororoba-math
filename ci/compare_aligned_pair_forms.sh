@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: sh ci/compare_aligned_pair_forms.sh
-# Compares four Lean definitions with their Rocq partners on the same inputs
+# Compares Lean definitions with their Rocq partners on the same inputs
 # (ci/compare_aligned_pair_forms.py names the tables and their ranges):
 # Tower.alignedPairCountMultiplicity with AlignedPairSpectrum.multiplicity of
 # rocq/quantum/CdTowerAlignedPairSpectrum.v; Tower.closedForm,
@@ -10,7 +10,9 @@
 # rocq/quantum/CdTowerAlignedPairClosedForm.v; Tower.associates with
 # AssociatorSign.associates of rocq/quantum/CdTowerAssociatorSpace.v; and
 # KernelMap.binContract with TwoTermBins.bin_contract of
-# rocq/quantum/CdTowerTwoTermBins.v. Lean evaluates them in a program run by
+# rocq/quantum/CdTowerTwoTermBins.v; and Tower.alignedPairTotal with
+# AlignedPairTotal.aligned_pair_total of rocq/quantum/CdTowerAlignedPairTotal.v.
+# Lean evaluates them in a program run by
 # lake env lean --run, Rocq with vm_compute after compiling the closure of the
 # Rocq sources from a copy of rocq/quantum of this checkout. The comparison
 # first rejects a mutated Rocq reference on every table and only then
