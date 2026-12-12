@@ -75,3 +75,114 @@ third brief. The Advisor reads last.
   `integral_inner_mul_four` with `integral_sphere_trace_gram_mul_gram`.
 - mathcomp-analysis (glm, from memory): no rotation-invariant sphere measure; a `Search` over the
   `rocq-mathcomp-analysis` 1.20.0 switch decides it.
+
+## Rocq pairing partner round
+
+The brief asks whether the four signs come from left multiplication, whether the three pairings
+give the Gram trace and the defect numerator, and whether the headline rows describe the
+difference between the proofs. Test the diagonal, the two small successor levels, reversal of the
+operands and omission of the third pairing. Check the import graph, reuse and the scope of each
+comment. Seek further moment identities with a falsifier.
+
+Codex (gpt-6.2-sol, high) reads 11543e2c8..bc243e027. The revised brief covers
+11543e2c8..8ccd9baf7 for the acting Codex review, agy (claude-sonnet-5-5-high),
+Grok (high), OpenCode Go Muse (muse-ember-1.1-free) and GLM (glm-5.4).
+The acting review precedes reconciliation with the independent reports. The two OpenCode readers
+have source access only. Their reports cite the supplied runs. The acting review checks the
+rules, the diff and the arithmetic separately. Under the acting Codex exception this
+reconciliation replaces a nested Codex call and the Advisor stage.
+
+| # | Reader | Finding | Outcome |
+|---|---|---|---|
+| 25 | codex, grok, muse, Sonnet | Missing external kernel evidence for the three sphere results | Fixed by the run at 8ccd9baf7 below. The first README citation predates that run. |
+| 26 | codex | Successor and zero rows use the generic level bound | Fixed in 8ccd9baf7 for the successor and by removing the generic clause at zero. The zero row now identifies the single index. |
+| 27 | codex | The third pairing could read as a sum over two indices | Fixed in 8ccd9baf7. At fixed p and q the product of four signs sums over all d indices. |
+| 28 | codex | Local sign and unused sign lemma | Fixed in 8ccd9baf7 by using TowerSign.sign and removing sgn_xorb. |
+| 29 | codex, grok, muse, glm, Sonnet | Reuse the generic sum or the natural sum | Boundary. RingTowerBasis.dsum takes ring operations through a functor. GramWick.zsum keeps integer operations explicit and zsum_of_nat transports nsum. Natural sums alone cannot express negative terms. |
+| 30 | codex, grok, muse, glm, Sonnet | wick_defect_succ duplicates defect_numerator | Refuted as a duplicate. The latter truncates subtraction in nat. Both reuse aligned_pair_total_succ. The integer proof computes d = 2 and 4 separately before casting bounded differences. |
+| 31 | codex, grok, muse, glm, Sonnet | Right multiplication has only a finite observation without its platform | Fixed by paired_sign_right and wick_gram_right_eq. The two square products and transpose_cancel on the third pairing give equality at every level. A single signed entry distinguishes the operands. |
+| 32 | acting, grok | The clash sentence has a singular subject and obscures transitive imports | Fixed in README.md. DefectSphereAverage reaches AlignedPairSpectrum through AlignedPairTotal and AlignedPairEndpoints. Challenge.AlignedPairSpectrum restates alignedPairCountMultiplicity. |
+| 33 | acting, grok | The level-zero row says Lean averages over b | Fixed in ci/headline-results.tsv. The zero theorem integrates a pointwise zero function twice without normalization. |
+| 34 | glm, Sonnet | The four signs rely on a comment for their relation to the product | Fixed by column_coeff_sign and gram_sign_rows. The integer product supplies both column coefficients in each of two rows. The substitution i = r XOR p is its own inverse. |
+| 35 | glm | The convention omits the index correspondence among the differences | Fixed in the module header. At level k a natural index below 2^k represents a BitVec k. |
+| 36 | acting, glm | The title could mean the square of the trace and the README calls the results counts | Fixed. The contraction evaluates the trace of the square and the defect numerator. Lean supplies the integrals. |
+| 37 | glm | The level-five value should lie within the sharp bounds | Confirmed. T = 5040 gives 54976 and the mean 54976 / (32 * 34) = 859/17 lies between 32 and 88. |
+| 38 | agy | Neon high returns HTTP 429, individual quota reached | Substitution. The authorized fallback claude-sonnet-5-5-high returns a complete report. The wrapper exits 5 on another branch's tracking entry. The reviewed branch, commit and files stay fixed. |
+| 39 | Sonnet | The registration omits the distinction between pairing an expansion and proving the defect operator identity | Fixed. The rows identify the expanded sums. Lean supplies the matrix identity at successor levels and associativity at zero. Rocq relates coefficients to multiplication but does not define a general polynomial functional. |
+| 40 | Sonnet | The sum introduces a redundant equality of an index with itself | Fixed in wick_gram_eq. The inner sum selects the term directly with zsum_pick. |
+| 41 | Sonnet | The digest search for the old count source stops early | Checked separately. A fixed-string git grep for its previous SHA-256 in gororoba-open and gororoba-quantum finds no pin. |
+| 42 | Sonnet | A second contraction tests transcription independently of the total | The reader reports matching tensor sums through level five. The proof now checks both rows against the integer product. The finite tests below also distinguish a changed coefficient from a symmetry of the whole sum. |
+
+### Validation
+
+The reconciled source is 127e0daf3. Lean sources and theorem names match 8ccd9baf7.
+
+- On aarch64 Linux, Rocq 9.3.0, `rocq compile -q -w all,+default -Q . "" CdTowerGramWick.v`
+  passes in the quantum tree. The two warning pairs match the allowlist for the
+  transitive ZArith_base import and disj-pattern-notation.
+- `Print Assumptions` reports closed under the global context for `wick_gram_eq`,
+  `wick_defect`, `wick_defect_succ`, `wick_defect_zero`, `gram_sign_rows` and
+  `wick_gram_right_eq`. The expanded reports mention index irrelevance for
+  `eq` and, where used, `Algebra.null`.
+  `rocq check -silent -o -Q . "" CdTowerGramWick` passes with predicative Set,
+  rewrite rules disabled, zero axioms and empty unsafe, type-in-type and
+  assumed-positivity lists.
+- `vm_compute` at levels 0 through 4 gives 3, 16, 96, 640 and 5952 on the left,
+  the right and a separately written sum with transposed arguments.
+  Omitting the third pairing gives 2, 16, 128, 1024 and 8192. The coincidence at
+  level 1 makes that level alone an insufficient test. Row 3 of column 2 at
+  level 2 gives 1 on the left and -1 on reversal. Both attempts to prove the
+  reversed coefficient and the value 5953 at level 4 by computation fail as
+  required by `Fail Definition`.
+- Evaluating the expanded quartic at level 4 on e_1, e_1 + e_10 and e_1 - e_10
+  gives 16, 96 and 96, with N(1,10) = 4.
+- `python3 -I ci/check_headline_results.py` matches 117 rows and 38 configurations.
+- `sh ci/check_external_kernels.sh` on 8ccd9baf7, 2026-12-12 19:00:35 to 19:11:07 UTC,
+  exits 0 in 632 seconds. The terminal verdict reads
+  "all 117 headline theorems accepted by con-leche, con-ron and nanoda".
+  The run covers the three sphere results and the two level-five Gram results.
+
+
+### Pairing leads and their limits
+
+The earlier lead uses W for a sphere mean. With the unnormalized pairing of
+`GramWick`, the correct identity is W(tr(M_a^2)) = d^3 + 2d^2 + 4T.
+Only the sphere mean takes the factor d(d + 2). The third pairing contributes
+4T + 2d^2 - d^3, hence -4(d - 2)(3d - 8) at successor levels.
+
+These deductions from the pairing rule remain outside the formal statements.
+The first two means also appear in gororoba-quantum,
+`docs/evidence/cd-random-defect-spectral/README.md`.
+
+- Codex, Grok, Muse, GLM and Sonnet derive the squared associator mean for three independent
+  uniform unit vectors. Contracting once per vector gives 4N_d/d^3 for N_d nonassociating
+  ordered basis triples. Each differing pair of products has opposite signs at the same
+  XOR index. At successor levels `card_assocPhase_true` gives
+  2(d - 2)(d - 4)(d + 6)/d^3. Enumerating both associations with `TowerSign.sign`
+  gives sums of squared differences 672 and 7392 at d = 8 and 16.
+- The same readers derive the squared norm gap. For unit a, put S = M_a - I.
+  Its trace vanishes, so the fourth moment of b contracts (b^T S b)^2 to
+  2 tr(S^2) before division by d(d + 2). Averaging in a gives
+  8T/(d^2(d + 2)^2). At d = 16 the double contraction gives 2688 and the mean
+  is 7/216. For a fixed normalized sum of basis vectors 1 and 10 the conditional
+  mean is 1/18 since the unnormalized Gram quartic is 96. A different exact
+  contraction would falsify the corresponding reduction.
+- Codex proposes a mixed moment. Put X = b^T S b, Y = b^T S^2 b and
+  m_j = E tr(M_a^j)/d. The same contraction gives
+  Cov(X,Y) = 2(m_3 - 3m_2 + 2)/(d + 2). Substitution of the finite fit in
+  gororoba-quantum, `docs/evidence/cd-left-gram-spectrum/README.md`, gives
+  2(d - 2)(d - 4)(d - 8)(d - 16)/(d^2(d + 2)^2(d + 4)) at successor levels.
+  The d = 32 substitution gives 35/2312. This checks the algebra of substitution.
+  A different result from the 15 sixth-moment pairings at an untested level
+  would refute the extrapolation.
+- GLM proposes pointwise conjugacy of the Gram matrices. Writing a = x + y for
+  scalar x and imaginary y gives L_a = xI + L_y with L_y skew by the adjoint
+  identity. Thus L_a and its transpose commute. Conjugation intertwines right
+  multiplication with left multiplication by the conjugate
+  (`mulRight_eq_conj_mulLeft_star`). One unequal entry after conjugation
+  would refute the pointwise claim. The formal equality here concerns the pairing.
+  At d = 16 with a = e_0 + e_1 + e_10, all 256 entries agree even before
+  conjugation, while row 3 of column 2 changes sign in the multiplication
+  matrix. Indeed the defect operator annihilates 1, so M_a has 1 as an
+  eigenvector with eigenvalue |a|^2. Symmetry preserves its orthogonal
+  complement. Conjugation acts by a scalar on each of these subspaces.
