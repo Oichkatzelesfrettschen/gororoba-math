@@ -127,6 +127,14 @@ concentration.
 5. `GramSecond.lean` reindexes the orthonormal basis of
    `DefectSphereAverage.lean`. Its aligned pair formula gives the
    second mean limit 2. Orders zero and one equal one at every level.
+6. `GramThird.lean` splits off the high bit of every assignment.
+   `assignment_walk` proves the row identity for any bijection between
+   rows and bit assignments on the chosen coordinates. For the third
+   mean, the starting vertex and three labels give sixteen rows.
+   The partner indices have five and three choices. Five words reduce
+   to the empty walk, nine have nontrivial terminal character and the
+   triangle contributes zero in the limit. Multiplication by
+   d^3 / D(d,3) preserves the limit 5.
 
 ### Transition certificates
 
@@ -178,11 +186,11 @@ rocq check -silent -o Core
 
 ## Open proof obligations
 
-`tail_of_five_limits` reduces the almost sure positive fraction above
-4.3933 to the deterministic mean limits at orders three through seven.
+`tail_of_four_limits` reduces the almost sure positive fraction above
+4.3933 to the deterministic mean limits at orders four through seven.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
 and exact enumeration supply evidence for those values. The proof still
-needs to identify the uniform sums over label assignments with uniform
+needs to instantiate the assignment bijection for the remaining
 bit rows, verify the character test for each discarded pairing, transport all
 contractions to the orbit multiplicities, and bind every required
 rational table to its corresponding limit. The general counting formula

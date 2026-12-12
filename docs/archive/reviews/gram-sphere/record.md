@@ -69,3 +69,14 @@ two nonterminal simplifications. The Gaussian recurrence pins the
 simplification rules. The orientation proof splits on the sign first
 and ends each case by simplification. Both modules build with warnings
 as errors.
+
+## Order-three identification
+
+The additional repair addresses the averaging gap from both readers.
+The assignment proof covers arbitrary finite coordinate sets with an
+explicit row bijection. The acting review checks the sixteen rows, all
+fifteen partner choices, the triangle orientation and the normalization
+against mean_contractions. The Lean build with warnings as errors and
+leanchecker pass on GramThird. The axiom reports of third_limit and
+tail_of_four_limits contain only propext, Classical.choice and Quot.sound.
+The four remaining deterministic targets enter as hypotheses.
