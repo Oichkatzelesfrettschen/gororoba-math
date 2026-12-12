@@ -33,6 +33,7 @@ CdTowerBasisSign.v
 CdTowerCanonicalKernels.v
 CdTowerCanonicalKernelsBridge.v
 CdTowerE1E18Kernel.v
+CdTowerGramWick.v
 CdTowerRealKernels.v
 CdTowerDomain.v
 CdTowerDomainR.v

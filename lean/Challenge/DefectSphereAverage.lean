@@ -10,8 +10,9 @@ public import GororobaMath.CayleyDickson.TwoTermGramMoment
 /-!
 # Challenge: the mean squared alternativity defect over the unit sphere
 
-This file restates, with `sorry` as each proof, the three theorems of
-`GororobaMath.CayleyDickson.DefectSphereAverage`.
+This file restates, with `sorry` as each proof, the headline theorems that
+`GororobaMath.CayleyDickson.DefectSphereAverage` proves and that the "Lean library" table of
+`README.md` names.
 `lake comparator --config` with the JSON file beside this one checks that each named theorem of the
 solution module has the statement written here and depends only on `propext`,
 `Classical.choice` and `Quot.sound`. No library module imports this file, and the admission

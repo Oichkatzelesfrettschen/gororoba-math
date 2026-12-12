@@ -45,8 +45,8 @@
     (d - 2)(d - 4)(d - 8) with d = 2^(k + 1), the numerator of the mean
     squared alternativity defect (d - 2)(d - 4)(d - 8) / (d^2 (d + 2)) of
     Tower.integral_sphere_alternativityDefect in the Lean module
-    lean/GororobaMath/CayleyDickson/DefectSphereAverage.lean, whose sphere
-    integral this file does not state. aligned_pair_total_values checks
+    lean/GororobaMath/CayleyDickson/DefectSphereAverage.lean, whose
+    Isserlis-pairing form rocq/quantum/CdTowerGramWick.v states. aligned_pair_total_values checks
     the closed form at the levels 4, 5 and 6 against 336, 5040 and 52080,
     the values of Tower.alignedPairTotal_four, _five and _six. *)
 
