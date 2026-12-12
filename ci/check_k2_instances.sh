@@ -40,10 +40,11 @@
 #      (measured 2026-11-27, Rocq 9.3.0). Calibrated on a module that
 #      declares an axiom.
 #   4. drift: K2_CERTIFICATE names the pinned export. The hosted workflow
-#      downloads the 39,644,470-byte asset from release k2-certificate-v1
-#      and checks its SHA-256. Given the local file,
-#      ci/quantum-sources/k2_cofactor_split.py --check renders the tree again
-#      and requires it equal, and rejects a copy with one changed digit.
+#      downloads a5-k2-cofactor-e8bar-vb-p32029.json (39,644,470 bytes)
+#      from release k2-certificate-v1 and checks its SHA-256.
+#      ci/quantum-sources/k2_cofactor_split.py --check verifies the local
+#      digest and compares the rendered tree. The gate rejects a copy
+#      with one changed digit.
 #      Without it the step reports skip.
 # Environment: ROCQ_CHECK_VM (0, the default, or 1: the checker converts with
 # the bytecode machine), ROCQ_JOBS (compile jobs, default 1: one compile
