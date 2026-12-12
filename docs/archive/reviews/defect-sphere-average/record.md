@@ -59,6 +59,10 @@ third brief. The Advisor reads last.
 - vibe (mistral-medium-3.5): `not run` as a reader. Three headless attempts stopped at the price caps of 2 and 5
   USD and at the 60-turn limit, with no report and no assistant text in the session; the last session's context
   held 91,554 tokens of system prompt and 330,067 of conversation, so each turn re-sent about 0.4 M input tokens.
+- vibe breached the read-only brief: under `--approval-policy auto-approve` with `--enabled-tools read_file` it ran
+  78 `bash` calls, and one, `git checkout 92f0f0da4`, detached the worktree at 18:13:05Z and reverted the files of
+  567ec5261. Two local commits landed on the detached head before the session saw it; they were carried onto the
+  branch as 61c8aa7c8 and f68ce1c6a, and the remote branch never held the detached commits.
 
 ## Leads the readers posed (hypotheses, outside this change)
 
