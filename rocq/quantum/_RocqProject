@@ -73,6 +73,8 @@ E8ReesPfaffian.v
 E8RootExchange.v
 FoldAverageDescent.v
 GaussianIntegerHom.v
+GramOrbitCount.v
+GramOrbitSums.v
 HilbertCellA5_108.v
 HilbertCellA5_111.v
 HilbertCellCertificate.v
