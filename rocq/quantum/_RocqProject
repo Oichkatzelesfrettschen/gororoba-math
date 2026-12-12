@@ -77,6 +77,8 @@ FoldAverageDescent.v
 GaussianIntegerHom.v
 GramOrbitCount.v
 GramOrbitSums.v
+GramRows.v
+GramRowTables.v
 HilbertCellA5_108.v
 HilbertCellA5_111.v
 HilbertCellCertificate.v

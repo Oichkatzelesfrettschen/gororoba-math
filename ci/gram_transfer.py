@@ -2,7 +2,7 @@
 
 Run python3 -B ci/gram_transfer.py. Every state, including a child of
 net weight zero, contributes a separately checked row equation. The
-finite arithmetic is external to Lean. GramTransfer proves why the
+full enumeration runs in Python. GramTransfer proves why the
 local equations and potential bound suffice for convergence.
 """
 
@@ -163,7 +163,7 @@ def check_signs(raw: int, correction: int, columns: list[int]) -> None:
     require(raw == 0, "row sign")
 
 
-def trace(chords: tuple[int, ...]) -> tuple[Fraction, int]:
+def trace(chords: tuple[int, ...], records: dict[tuple[int, ...], Fraction] | None = None) -> tuple[Fraction, int]:
     """Solve by linear corrections, then replay with raw doubling signs."""
     n = len(chords)
     if not n:
@@ -232,6 +232,8 @@ def trace(chords: tuple[int, ...]) -> tuple[Fraction, int]:
         for t, w in replay.items():
             rhs += w * solve(t)
         equation(value, rhs, size, state.bit_count(), potential)
+        if records is not None:
+            records[tuple(i for i in forms if state & bits[i])] = value
         return value
 
     result = solve(keep[0])
@@ -312,13 +314,144 @@ def render_rocq(records: list[list[tuple[int, int, Fraction]]], values: tuple[st
     return "\n".join(lines) + "\n"
 
 
+def render_triangle() -> str:
+    """Export all reachable states of the six-edge crossing word."""
+    records: dict[tuple[int, ...], Fraction] = {}
+    value, count = trace((3,) * 6, records)
+    require(count == len(records) == 50 and value == 0, "triangle state coverage")
+    scale = lcm(*(x.denominator for x in records.values()))
+
+    def key(s: tuple[int, ...]) -> str:
+        return "{" + ", ".join(map(str, s)) + "}" if s else "∅"
+
+    lines = [
+        "/- SPDX-License-Identifier: Apache-2.0 -/",
+        "module",
+        "",
+        "public import GororobaMath.CayleyDickson.GramCertificate",
+        "",
+        "/-!",
+        "# Signed transition table for the word abcabc",
+        "",
+        "Generate with ci/gram_transfer.py --emit-triangle. Bit zero starts the walk.",
+        "The three labels use bits one through three. Each row assigns those four bits.",
+        "-/",
+        "",
+        "@[expose] public section",
+        "",
+        "open Filter Topology",
+        "",
+        "namespace CayleyDickson.Tower.Projection",
+        "",
+        "def triangle := edges false 1#4 [2, 4, 8, 2, 4, 8]",
+        "",
+        "def triangleRow (r : Fin 16) (a : BitVec 4) : Bool :=",
+        "  (a[0] && r.val.testBit 0) ^^ (a[1] && r.val.testBit 1) ^^",
+        "  (a[2] && r.val.testBit 2) ^^ (a[3] && r.val.testBit 3)",
+        "",
+        "def triangleStart := (triangle.flatMap fun (a,b,c) => [a,b,c]).toFinset",
+        "",
+        "def triangleTable : Table (BitVec 4) where",
+        "  states := {" + ",\n    ".join(map(key, records)) + "}",
+        f"  scale := {scale}",
+        "  value s :=",
+    ]
+    for state, x in records.items():
+        if x:
+            lines.append(f"    if s = {key(state)} then {scale * x} else")
+    lines += [
+        "    0",
+        "",
+        "/-- The 50 states give 800 row checks. The initial kernel run took 11.93 seconds. -/",
+        "theorem triangle_valid : accepts triangle triangleRow triangleTable = true ∧",
+        "    triangleStart ∈ triangleTable.states ∧ triangleTable.value triangleStart = 0 := by",
+        "  decide +kernel",
+        "",
+        "theorem triangle_limit : Tendsto (fun n : ℕ =>",
+        "    ((averageStep triangle triangleRow)^[n] (fun _ => 1)) triangleStart) atTop (𝓝 0) := by",
+        "  have h := certificate_limit triangle triangleRow triangleTable triangle_valid.1",
+        "    triangleStart triangle_valid.2.1",
+        "  simpa only [triangle_valid.2.2, Int.cast_zero, zero_div] using h",
+        "",
+        "end CayleyDickson.Tower.Projection",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def render_rows(core_key: str | None = None) -> str:
+    """Export a canonical core or both nonempty cores through order four."""
+
+    def tree(entries: list[tuple[int, int]], indent: str) -> str:
+        if not entries:
+            return "empty"
+        mid = len(entries) // 2
+        state, scaled = entries[mid]
+        more = indent + "  "
+        left = tree(entries[:mid], more)
+        right = tree(entries[mid + 1 :], more)
+        return f"(branch\n{more}{left}\n{more}{state} ({scaled})%Z\n{more}{right})"
+
+    lines = [
+        "(** Generate with ci/gram_transfer.py --emit-rows or --emit-core KEY.",
+        "    Keys give cyclic partner distances in GramOrbits.lean.",
+        "    Each word initializes the row check of Projection.accepts in",
+        "    lean/GororobaMath/CayleyDickson/GramCertificate.lean. *)",
+        "",
+        "From Stdlib Require Import Lists.List NArith.BinNatDef ZArith.BinIntDef.",
+        "Require Import GramRows.",
+        "Import ListNotations.",
+        "Local Open Scope N_scope.",
+        "",
+    ]
+    keys = [core_key] if core_key is not None else ["333333", "35353535"]
+    for key in keys:
+        require(len(key) in range(6, 15, 2) and all(c in "3579bd" for c in key), "core key")
+        chords = tuple(int(c, 16) for c in key)
+        k = len(key) // 2
+        names: dict[int, int] = {}
+        labels = []
+        for i, x in enumerate(chords):
+            partner = (i + x) % len(key)
+            labels.append(names.setdefault(min(i, partner), 2 << len(names)))
+        require(len(names) == k and all(labels.count(a) == 2 for a in names.values()), "pairing")
+        require(orbit(tuple(labels)) == chords, "canonical distances")
+        lines.append(f"(** Chord key 0x{key}. *)")
+        table: dict[tuple[int, ...], Fraction] = {}
+        v, count = trace(chords, table)
+        require(len(table) == count, "state coverage")
+        scale = lcm(*(x.denominator for x in table.values()))
+        entries = sorted((sum(1 << i for i in s), int(x * scale)) for s, x in table.items())
+        word = "; ".join(map(str, labels))
+        numerator = str(v.numerator) if v >= 0 else f"({v.numerator})"
+        lines += [
+            f"Definition states{k} : Tree :=",
+            "  " + tree(entries, "  ") + ".",
+            "",
+            f"Theorem rows{k} : accepts {2 << k} [{word}] states{k}",
+            f"    {scale}%Z {numerator}%Z {v.denominator}%Z = true.",
+            "Proof. vm_compute. reflexivity. Qed.",
+            "",
+        ]
+    return "\n".join(lines)
+
+
 def check() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emit", action="store_true", help="print the generated Lean file")
     parser.add_argument("--emit-rocq", action="store_true", help="print the generated Rocq file")
+    parser.add_argument("--emit-triangle", action="store_true", help="print the order-three transfer")
+    parser.add_argument("--emit-rows", action="store_true", help="print the Rocq transfer tables")
+    parser.add_argument("--emit-core", metavar="KEY", help="print one Rocq table for a hex chord key")
     args = parser.parse_args()
-    if args.emit and args.emit_rocq:
+    targets = (args.emit, args.emit_rocq, args.emit_triangle, args.emit_rows, args.emit_core is not None)
+    if sum(targets) > 1:
         parser.error("choose one target")
+    if args.emit_rows or args.emit_core is not None:
+        print(render_rows(args.emit_core), end="")
+        return
+    if args.emit_triangle:
+        print(render_triangle(), end="")
+        return
     emit = args.emit or args.emit_rocq
     records: list[list[tuple[int, int, Fraction]]] = []
     values = ("1", "1", "2", "5", "2216/155", "87970/1953", "63332348/413385", "5019681961/9035415")
@@ -372,6 +505,10 @@ def check() -> None:
     else:
         module = Path(__file__).resolve().parents[1] / "lean/GororobaMath/CayleyDickson/GramOrbits.lean"
         other = Path(__file__).resolve().parents[1] / "rocq/quantum/GramOrbitSums.v"
+        triangle = module.with_name("GramTriangle.lean")
+        require(triangle.read_bytes() == render_triangle().encode(), "triangle module drift")
+        rows = other.with_name("GramRowTables.v")
+        require(rows.read_bytes() == render_rows().encode(), "row table drift")
         require(other.read_bytes() == rocq.encode(), "Rocq module drift")
         require(module.read_bytes() == text.encode(), "orbit module drift")
 

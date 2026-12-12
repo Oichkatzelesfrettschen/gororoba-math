@@ -73,16 +73,127 @@ remain outside the kernel.
 equations and a halving potential, including the terminal initialization
 condition. For the retained words the initial function is one. At
 zero potential the candidate is exactly one. Elsewhere its absolute
-value is at most one and the potential is at least one. The concrete state tables are checked by Python. The Lean
-and Rocq arithmetic checks share those inputs.
+value is at most one and the potential is at least one. Python checks the
+full set of state tables. The Lean and Rocq arithmetic checks share those inputs.
+
+## Uniform sphere theorem
+
+[GramUniform.lean](../lean/GororobaMath/CayleyDickson/GramUniform.lean)
+proves `trace_concentration` for any coupling with uniform sphere
+marginals. For almost every sample, simultaneously for every integer
+order k ≥ 0, the normalized trace minus its deterministic mean tends
+to zero. The only distributional input is the marginal law. The mean
+can still vary with the dimension.
+
+Let d = 2^n. For k ≥ 1 the variance is at most
+
+    (2k)^2 (4k−3)!! / d.
+
+The variance at order zero vanishes. The proof also bounds the mean
+at order k by (2k−1)!!, giving 2027025 at order eight. The variance bound sums
+over levels for every fixed k. Countable intersection gives simultaneous
+concentration.
+
+### Derivation
+
+1. `GramLimit.surface_even`
+   and `surface_odd` integrate coordinate monomials
+   against real surface measure. Two reflections realize a rotation.
+   Differentiating its action and summing the squared coordinates gives
+   the recurrence in `SphereRotation.lean`. For exponents 2bᵢ and
+   k = Σ bᵢ, divide the product of (2bᵢ−1)!! by
+   D(d,k) = d(d+2)…(d+2k−2) and multiply by surface area.
+   One odd exponent forces zero by reflection.
+2. `GramWalk.lean` expands the Gram power in the actual recursive
+   basis. The label p takes vertex j to p XOR j. Transposed steps
+   evaluate the sign at the output. `GramSymmetry.lean` proves cyclic
+   rotation for paired words, reversal for even words and boundary
+   cancellation. `cancel_inside` handles adjacent pairs inside a word.
+3. `GramAverage.lean` integrates one trace and a product of two traces.
+   `mean_contractions` in `GramContraction.lean` sums over the partner
+   of the first position recursively. Its test may depend on order.
+   Repeated labels contribute with multiplicity.
+4. Write W(v) for the product of Gaussian coordinate moments.
+   `wick_mul` proves W(vw) ≥ W(v)W(w). Disjoint alphabets give equality.
+   When p occurs a and b times in the two words, removing one copy
+   from each costs at most ab because a+b−1 ≤ ab. Charge a shared
+   label to a pair of marked positions. Closing the first walk fixes p
+   after erasure. Summing the remaining weights gives
+   d^(2k−1)(4k−3)!! by `cover_total` and `wick_total`.
+   The absolute walk signs are at most one. The inequality
+   D(d,2k) ≥ D(d,k)^2 permits subtracting the square of the mean,
+   and D(d,2k) ≥ d^(2k) gives the stated bound. See `GramOverlap.lean`
+   and `GramDecay.lean`.
+5. `GramSecond.lean` reindexes the orthonormal basis of
+   `DefectSphereAverage.lean`. Its aligned pair formula gives the
+   second mean limit 2. Orders zero and one equal one at every level.
+6. `GramThird.lean` splits off the high bit of every assignment.
+   `assignment_walk` proves the row identity for any bijection between
+   rows and bit assignments on the chosen coordinates. For the third
+   mean, the starting vertex and three labels give sixteen rows.
+   The partner indices have five and three choices. Five words reduce
+   to the empty walk, nine have nontrivial terminal character and the
+   triangle contributes zero in the limit. Multiplication by
+   d^3 / D(d,3) preserves the limit 5.
+
+### Transition certificates
+
+`Projection.walk_replay` proves that the projected sign recurrence agrees
+with recursive multiplication on closed XOR words for every sequence
+of linear bit rows. `Projection.certificate_limit` proves convergence
+for a table whose positive scale, initial discrepancy, potential
+halving, successor closure and signed equations pass the integer check.
+The checker visits each row before any grouping by successor.
+
+The Lean kernel checks the 50 states and 800 transitions of the word
+abcabc and proves that its transfer tends to zero in `GramTriangle.lean`.
+`Projection.mean_walk` in `GramRowMean.lean` identifies each finite iterate
+with the uniform average of the actual signed walk over sequences of
+XOR-preserving rows. `triangle_walk_limit` applies this identity to abcabc.
+`GramCharacter.lean` proves convergence for a closed paired word when
+the linear rows separate its edge forms and row translations permute the
+sample space. Polarizing the terminal sign leaves a telescoping endpoint
+term and one term per label occurrence. Closure cancels the endpoints
+and pairing cancels the labels. A row with negative sign then pairs
+opposite signs by translation. After one step the empty state has value
+zero in that case. The expected number of surviving forms halves at
+every step, so the entire average tends to zero. A trivial terminal
+character gives convergence without specifying the limit.
+
+The Rocq kernel checks the integer equations for the two nonempty cores
+through order four in `rocq/quantum/GramRowTables.v`. Their initial
+values are 0 and 23/155. Rocq uses a binary search tree keyed by masks
+and exact integers. The checker requires exactly two copies of each
+label bit and one extra bit for the starting vertex. Lean and Rocq have distinct definitions. The Rocq
+results do not discharge hypotheses in Lean.
+
+The Python replay compares the two additional generated files byte for
+byte. To render a larger table separately, run the following commands
+from the repository root with the project Rocq switch active. The key
+is a canonical cyclic distance string from `GramOrbits.lean`, without 0x.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+scratch=$(mktemp -d)
+cp rocq/quantum/GramRows.v "$scratch/"
+"$PYTHON" -B -O -Werror ci/gram_transfer.py --emit-core 3737373737 > "$scratch/Core.v"
+cd "$scratch"
+rocq compile -w all,+default GramRows.v
+rocq compile -w all,+default Core.v
+rocq check -silent -o Core
+```
 
 ## Open proof obligations
 
+`tail_of_four_limits` reduces the almost sure positive fraction above
+4.3933 to the deterministic mean limits at orders four through seven.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
-gives the written argument. An unconditional formal proof still needs
-the sphere integration identity, the expansion of the trace into signed
-walks, preservation under reductions, verification of the concrete
-transition tables in the kernel, and the two-trace variance estimate.
-The almost sure weak limit at all orders further needs tightness, passage
-of moments to subsequences and determinacy. The support result by itself
-does not determine an edge, an atom at four or the limiting tail fraction.
+and exact enumeration supply evidence for those values. The proof still
+needs to instantiate the assignment bijection for the remaining
+bit rows, verify the character test for each discarded pairing, transport all
+contractions to the orbit multiplicities, and bind every required
+rational table to its corresponding limit. The general counting formula
+remains open. Almost sure weak convergence additionally requires the
+all-order mean limits, tightness, passage of moments and determinacy.
+The support bound alone determines neither the edge nor an atom at four.
