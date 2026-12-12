@@ -1,4 +1,4 @@
-(** * The Isserlis pairing of the squared Gram trace of left multiplication
+(** * The Isserlis pairing of the trace of the square of the Gram matrix
 
     Convention: an index of level k is a nat below d = 2^k, sign k i p is the
     sign of e_i e_p (TowerSign.neg_sign k i p), and left multiplication by
@@ -26,17 +26,19 @@
     These are the Rocq partners of Tower.integral_sphere_trace_gram_mul_gram,
     Tower.integral_sphere_alternativityDefect and
     Tower.integral_sphere_alternativityDefect_zero of
-    lean/GororobaMath/CayleyDickson/DefectSphereAverage.lean, narrower in
-    two respects: W is the pairing rule where Lean integrates over the
-    sphere, and the average over b, E_b |(|a|^2 - M_a) b|^2 =
-    (tr (M_a^2) - d |a|^4) / d, is Lean's alone. With those two steps the
+    lean/GororobaMath/CayleyDickson/DefectSphereAverage.lean, with nat indices
+    below 2^k in place of BitVec k at level k. Rocq applies W where Lean
+    integrates over the sphere. Lean also takes the average over b,
+    E_b |(|a|^2 - M_a) b|^2 =
+    (tr (M_a^2) - d |a|^4) / d. With those two steps the
     mean squared alternativity defect is
     (W (tr (M_a^2)) - d W (|a|^4)) / (d^2 (d + 2)).
 
-    Read with the signs of right multiplication (sign k p i for sign k i p),
-    wick_gram takes the same values at the levels 0 to 4, since conjugation
-    carries R_a to L_(star a) and preserves the sphere; dropping the third
-    pairing gives 2 d^3, so T enters through that pairing alone. *)
+    gram_sign_rows identifies the four signs with coefficients of the
+    integer tower product. Swapping the operands in that product changes
+    individual signs. The transposition corrections cancel on the three
+    pairings, so wick_gram_right_eq gives the same sum at every level.
+    Dropping the third pairing gives 2 d^3 by term_a and term_b. *)
 
 From Stdlib Require Import Bool ZArith Lia PeanoNat.
 Require CdTowerBasisSign.
@@ -67,11 +69,13 @@ Definition pair_b (p q i j : nat) : Z :=
 Definition pair_c (p q i j : nat) : Z :=
   let c := Nat.lxor p q in (delta i (Nat.lxor j c) * delta (Nat.lxor i c) j)%Z.
 
-(** W (tr (M_a^2)). *)
-Definition wick_gram (k : nat) : Z :=
+Definition wick_sum (weight : nat -> nat -> nat -> nat -> nat -> Z) (k : nat) : Z :=
   zsum (Nat.pow 2 k) (fun p => zsum (Nat.pow 2 k) (fun q =>
     zsum (Nat.pow 2 k) (fun i => zsum (Nat.pow 2 k) (fun j =>
-      (gram_sign k p q i j * (pair_a p q i j + pair_b p q i j + pair_c p q i j))%Z)))).
+      (weight k p q i j * (pair_a p q i j + pair_b p q i j + pair_c p q i j))%Z)))).
+
+(** W (tr (M_a^2)). *)
+Definition wick_gram := wick_sum gram_sign.
 
 (** W (|a|^4), |a|^4 = sum_(i, j) a_i a_i a_j a_j. *)
 Definition wick_norm_four (k : nat) : Z :=
@@ -183,7 +187,7 @@ Theorem wick_gram_eq k :
     4 * Z.of_nat (aligned_pair_total k))%Z.
 Proof.
   set (d := Nat.pow 2 k).
-  unfold wick_gram. fold d.
+  unfold wick_gram, wick_sum. fold d.
   rewrite (zsum_ext _ _ (fun p => zsum d (fun q =>
     (Z.of_nat d * Z.of_nat d + 2 * Z.of_nat d) * delta p q + 4 * Z.of_nat (aligned_pair_count k p q)))%Z).
   - rewrite (zsum_ext _ _ (fun p => (Z.of_nat d * Z.of_nat d + 2 * Z.of_nat d) +
@@ -195,12 +199,8 @@ Proof.
       rewrite (zsum_pick d p (fun _ => 1%Z) Hp).
       change (nsum d (aligned_pair_count k p)) with (nsum d (fun q => aligned_pair_count k p q)). ring.
   - intros p Hp. apply zsum_ext. intros q Hq.
-    rewrite (zsum_ext _ _ (fun i => delta p q * Z.of_nat d + 1 +
-      (if Nat.eqb (Nat.lxor i (Nat.lxor p q)) (Nat.lxor i (Nat.lxor p q))
-       then sgn (misaligned k p q i) else 0))%Z).
-    + rewrite (zsum_ext _ _ (fun i => delta p q * Z.of_nat d + 1 + sgn (misaligned k p q i))%Z)
-        by (intros i _; rewrite Nat.eqb_refl; reflexivity).
-      pose proof (sum_misaligned k p q Hp Hq) as SM. fold d in SM.
+    rewrite (zsum_ext _ _ (fun i => delta p q * Z.of_nat d + 1 + sgn (misaligned k p q i))%Z).
+    + pose proof (sum_misaligned k p q Hp Hq) as SM. fold d in SM.
       rewrite !zsum_add, zsum_const, zsum_const, SM. ring.
     + intros i Hi.
       assert (Hc : (Nat.lxor i (Nat.lxor p q) < d)%nat)
@@ -208,7 +208,7 @@ Proof.
       rewrite (zsum_ext _ _ (fun j => delta p q + (if Nat.eqb j i then 1 else 0) +
         (if Nat.eqb j (Nat.lxor i (Nat.lxor p q)) then sgn (misaligned k p q i) else 0))%Z).
       * rewrite !zsum_add, zsum_const, (zsum_pick d i (fun _ => 1%Z) Hi),
-          (zsum_pick d _ (fun _ => sgn (misaligned k p q i)) Hc), Nat.eqb_refl. ring.
+          (zsum_pick d _ (fun _ => sgn (misaligned k p q i)) Hc). ring.
       * intros j Hj. rewrite !Z.mul_add_distr_l, term_a, term_b, (term_c k p q i j Hp Hq Hi). reflexivity.
 Qed.
 
@@ -246,5 +246,76 @@ Qed.
 (** Tower.integral_sphere_alternativityDefect_zero under the pairing rule. *)
 Theorem wick_defect_zero : (wick_gram 0 - Z.of_nat (Nat.pow 2 0) * wick_norm_four 0 = 0)%Z.
 Proof. vm_compute. reflexivity. Qed.
+
+(** In row r of column p, the coordinate of a that contributes to a e_p
+    has index r XOR p. Read its coefficient from the integer tower product. *)
+Definition column_coeff (k r p : nat) : Z :=
+  BB.B.T.coord k (BB.B.T.mul k (BB.B.basis k (Nat.lxor r p)) (BB.B.basis k p)) r.
+
+Lemma column_coeff_sign k r p : (r < Nat.pow 2 k)%nat -> (p < Nat.pow 2 k)%nat ->
+  column_coeff k r p = sign k (Nat.lxor r p) p.
+Proof.
+  intros Hr Hp. unfold column_coeff.
+  rewrite BB.e_mul_e by (try apply CdTowerBasisSign.lxor_lt; assumption).
+  replace (Nat.lxor (Nat.lxor r p) p) with r by bits.
+  unfold sign. destruct (neg_sign k (Nat.lxor r p) p).
+  - rewrite BB.B.T.coord_scale, BB.B.coord_basis, Nat.eqb_refl by assumption. reflexivity.
+  - rewrite BB.B.coord_basis, Nat.eqb_refl by assumption. reflexivity.
+Qed.
+
+(** Rows r and s of the two column products in
+    Tower.trace_gram_mul_gram_eq_sum of
+    lean/GororobaMath/CayleyDickson/GramQuarticCoordinates.lean. *)
+Theorem gram_sign_rows k r s p q :
+  (r < Nat.pow 2 k)%nat -> (s < Nat.pow 2 k)%nat ->
+  (p < Nat.pow 2 k)%nat -> (q < Nat.pow 2 k)%nat ->
+  gram_sign k p q (Nat.lxor r p) (Nat.lxor s p) =
+  (column_coeff k r p * column_coeff k r q * column_coeff k s p * column_coeff k s q)%Z.
+Proof.
+  intros Hr Hs Hp Hq. rewrite !column_coeff_sign by assumption. unfold gram_sign.
+  replace (Nat.lxor (Nat.lxor r p) (Nat.lxor p q)) with (Nat.lxor r q) by bits.
+  replace (Nat.lxor (Nat.lxor s p) (Nat.lxor p q)) with (Nat.lxor s q) by bits.
+  reflexivity.
+Qed.
+
+Definition gram_sign_right (k p q i j : nat) : Z :=
+  let c := Nat.lxor p q in
+  (sign k p i * sign k q (Nat.lxor i c) * sign k p j * sign k q (Nat.lxor j c))%Z.
+
+(** On the first two pairings both products are squares. On the third,
+    sign_four identifies the left product with the right one. *)
+Lemma paired_sign_right k p q i j :
+  (p < Nat.pow 2 k)%nat -> (q < Nat.pow 2 k)%nat -> (i < Nat.pow 2 k)%nat ->
+  (gram_sign_right k p q i j * (pair_a p q i j + pair_b p q i j + pair_c p q i j) =
+   gram_sign k p q i j * (pair_a p q i j + pair_b p q i j + pair_c p q i j))%Z.
+Proof.
+  intros Hp Hq Hi. rewrite !Z.mul_add_distr_l, term_a, term_b, (term_c k p q i j Hp Hq Hi).
+  unfold gram_sign_right. f_equal; [f_equal |].
+  - unfold pair_a, delta. rewrite !CdTowerBasisSign.lxor_eqb_self, CdTowerBasisSign.lxor_eqb_0.
+    destruct (Nat.eqb_spec p q) as [<- | _]; [| ring].
+    rewrite Nat.lxor_nilpotent, !Nat.lxor_0_r. unfold sign.
+    destruct (neg_sign k p i), (neg_sign k p j); reflexivity.
+  - unfold pair_b, delta. rewrite (Nat.eqb_sym i j).
+    destruct (Nat.eqb_spec j i) as [-> | _]; [| ring].
+    rewrite !Nat.eqb_refl. unfold sign.
+    destruct (neg_sign k p i), (neg_sign k q (Nat.lxor i (Nat.lxor p q))); reflexivity.
+  - unfold pair_c, delta.
+    rewrite (Nat.eqb_sym i (Nat.lxor j _)), lxor_eqb_move, (Nat.eqb_sym (Nat.lxor i _) j).
+    destruct (Nat.eqb_spec j (Nat.lxor i (Nat.lxor p q))) as [-> | _]; [| ring].
+    replace (Nat.lxor (Nat.lxor i (Nat.lxor p q)) (Nat.lxor p q)) with i by bits.
+    rewrite <- partner_xor. unfold misaligned, sign.
+    destruct (neg_sign k p i), (neg_sign k q (partner p q i)),
+      (neg_sign k p (partner p q i)), (neg_sign k q i); reflexivity.
+Qed.
+
+Definition wick_gram_right := wick_sum gram_sign_right.
+
+Theorem wick_gram_right_eq k : wick_gram_right k = wick_gram k.
+Proof.
+  unfold wick_gram_right, wick_gram, wick_sum.
+  apply zsum_ext. intros p Hp. apply zsum_ext. intros q Hq.
+  apply zsum_ext. intros i Hi. apply zsum_ext. intros j _.
+  apply paired_sign_right; assumption.
+Qed.
 
 End GramWick.
