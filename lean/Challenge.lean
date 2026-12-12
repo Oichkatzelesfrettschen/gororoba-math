@@ -26,6 +26,6 @@ This file imports the challenge modules that one environment can hold together. 
 definitions that library modules, which the modules above import, also declare, so a file that imports them
 beside those reports a duplicate declaration. The `Challenge.*` glob of `lakefile.toml` builds each of
 them on its own, and `lake comparator --config Challenge/NAME.json` names each one. The modules (including GramQuarticLevelFive) whose solutions import
-`AnnihilatorSymmetry`, `AssociatorSpace` or `Map` of the library clash with the modules above that restate them and are built
-on their own by the glob.
+`AnnihilatorSymmetry`, `AssociatorSpace`, `Map` or `AlignedPairSpectrum` of the library clash with the
+modules above that restate them and are built on their own by the glob.
 -/

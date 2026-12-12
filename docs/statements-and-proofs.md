@@ -38,10 +38,11 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `aligned_pair_count` of `rocq/quantum/CdTowerTwoTermRecursion.v`, and
   `ci/compare_aligned_pair_forms.sh` for `Tower.alignedPairCountMultiplicity`,
   `Tower.closedForm`, `Tower.clearedXorBit`, `Tower.DegenerateSplit`,
-  `Tower.clearedXorParity` (at every `t` from 0 to `k`), `Tower.associates` and `KernelMap.binContract` against their partners in
+  `Tower.clearedXorParity` (at every `t` from 0 to `k`), `Tower.associates`, `KernelMap.binContract` and
+  `Tower.alignedPairTotal` against their partners in
   `rocq/quantum/CdTowerAlignedPairSpectrum.v`,
-  `CdTowerAlignedPairClosedForm.v`, `CdTowerAssociatorSpace.v` and
-  `CdTowerTwoTermBins.v`.
+  `CdTowerAlignedPairClosedForm.v`, `CdTowerAssociatorSpace.v`,
+  `CdTowerTwoTermBins.v` and `CdTowerAlignedPairTotal.v`.
   `ci/compare_isum.sh` compares the coordinates of `Tower.isum` over the integers with `isum` of
   `rocq/quantum/CdImaginarySumConference.v` at levels 1 to 6, and `ci/compare_am_exponent.sh` compares
   `Tower.amExponent` with `am_exponent` of `rocq/quantum/CdTowerBasisSign.v` at levels 1 to 6; each

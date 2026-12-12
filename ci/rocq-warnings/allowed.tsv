@@ -734,6 +734,7 @@ quantum	CdSignSourceCertificate.v	deprecated-transitive-library-file-since-Stdli
 quantum	CdSignSourceCertificate.v	disj-pattern-notation
 quantum	CdTowerAlignedPairClosedForm.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerAlignedPairSpectrum.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerAlignedPairTotal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerAssociatorSpace.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerAssociatorSpace.v	disj-pattern-notation
 quantum	CdTowerAssociatorSpace.v	using-fallback-loc
@@ -765,6 +766,8 @@ quantum	CdTowerG2DerivationSpan.v	using-fallback-loc
 quantum	CdTowerG2Derivations.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerG2Derivations.v	disj-pattern-notation
 quantum	CdTowerG2Derivations.v	using-fallback-loc
+quantum	CdTowerGramWick.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerGramWick.v	disj-pattern-notation
 quantum	CdTowerHalfFoldBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerImaginaryRotation.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerImaginaryRotation.v	disj-pattern-notation

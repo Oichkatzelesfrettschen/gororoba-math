@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge.AlignedPairTotal",
+  "solution_module": "GororobaMath.CayleyDickson.AlignedPairTotal",
+  "theorem_names": [
+    "CayleyDickson.Tower.alignedPairTotal_succ_add",
+    "CayleyDickson.Tower.alignedPairTotal_succ"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

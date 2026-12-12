@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: sh ci/compare_aligned_pair_forms.sh
-# Compares four Lean definitions with their Rocq partners on the same inputs
+# Compares Lean definitions with their Rocq partners on the same inputs
 # (ci/compare_aligned_pair_forms.py names the tables and their ranges):
 # Tower.alignedPairCountMultiplicity with AlignedPairSpectrum.multiplicity of
 # rocq/quantum/CdTowerAlignedPairSpectrum.v; Tower.closedForm,
@@ -10,7 +10,9 @@
 # rocq/quantum/CdTowerAlignedPairClosedForm.v; Tower.associates with
 # AssociatorSign.associates of rocq/quantum/CdTowerAssociatorSpace.v; and
 # KernelMap.binContract with TwoTermBins.bin_contract of
-# rocq/quantum/CdTowerTwoTermBins.v. Lean evaluates them in a program run by
+# rocq/quantum/CdTowerTwoTermBins.v; and Tower.alignedPairTotal with
+# AlignedPairTotal.aligned_pair_total of rocq/quantum/CdTowerAlignedPairTotal.v.
+# Lean evaluates them in a program run by
 # lake env lean --run, Rocq with vm_compute after compiling the closure of the
 # Rocq sources from a copy of rocq/quantum of this checkout. The comparison
 # first rejects a mutated Rocq reference on every table and only then
@@ -83,7 +85,8 @@ git -C "$root" ls-files -z -- 'rocq/quantum/*.v' | (cd "$root" && xargs -0 cp -t
 )
 cd "$root/lean"
 lake build --no-build -q GororobaMath.CayleyDickson.AlignedPairSpectrum GororobaMath.CayleyDickson.AlignedPairClosedForm \
-  GororobaMath.CayleyDickson.AssociatorSpace GororobaMath.KernelMap.TwoTermBins >&2 || {
+  GororobaMath.CayleyDickson.AssociatorSpace GororobaMath.KernelMap.TwoTermBins \
+  GororobaMath.CayleyDickson.AlignedPairTotal >&2 || {
   echo "compare_aligned_pair_forms: build the Lean library first (lake build in lean/)" >&2
   exit 2
 }

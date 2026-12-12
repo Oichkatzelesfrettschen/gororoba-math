@@ -26,12 +26,14 @@ CdSignRowAnf.v
 CdSignSourceCertificate.v
 CdTowerAlignedPairClosedForm.v
 CdTowerAlignedPairSpectrum.v
+CdTowerAlignedPairTotal.v
 CdTowerAssociatorSpace.v
 CdTowerBasisBridge.v
 CdTowerBasisSign.v
 CdTowerCanonicalKernels.v
 CdTowerCanonicalKernelsBridge.v
 CdTowerE1E18Kernel.v
+CdTowerGramWick.v
 CdTowerRealKernels.v
 CdTowerDomain.v
 CdTowerDomainR.v
