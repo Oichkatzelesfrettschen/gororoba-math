@@ -7,6 +7,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # The real tower as a Euclidean space
 
+Convention: the level-`k` real tower `Tower ℝ k` with its basis `e`, indexed by `BitVec k`.
 `ofEuclidean` reads a vector of `EuclideanSpace ℝ (BitVec k)` as the element `∑ p, x p • e p` of
 the level-`k` real tower, so the coordinates of the tower element in the basis `e` are the
 Euclidean coordinates of `x` (`repr_ofEuclidean`), and the vector `EuclideanSpace.single p 1`

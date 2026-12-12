@@ -10,6 +10,11 @@ public import GororobaMath.CayleyDickson.TwoTermGramMoment
 /-!
 # The mean squared alternativity defect over the unit sphere
 
+Convention: the product is that of `Tower ℝ k` with the basis `e` and the sign `Tower.negSign`;
+`ofEuclidean` reads the Euclidean coordinate of index `p : BitVec k` as the coefficient of `e p`,
+and an average over the unit sphere is the integral against `SphereMoment.sphereMeasure` divided
+by its total mass `σ`.
+
 For independent uniform unit vectors `a` and `b` of the real tower at level `k + 1`, with
 `d = 2 ^ (k + 1)`, the mean of `|a (a b) - (a a) b| ^ 2` is
 `(d - 2) (d - 4) (d - 8) / (d ^ 2 (d + 2))` (`integral_sphere_alternativityDefect`): `0` for the
@@ -19,11 +24,12 @@ The proof has two integrals. For fixed unit `a` the defect is the linear map `L_
 whose matrix is `1 - M_a` with `M_a = (L_a)ᵀ L_a` (`toMatrix_mulLeft_mul_self_sub_mulLeft`), so
 the mean over `b` is `trace ((1 - M_a) ^ 2) / d = (trace (M_a ^ 2) - d) / d`, since
 `trace M_a = d`. The mean of `trace (M_a ^ 2)` over `a` is a quartic sphere moment: the quartic
-is a finite sum of products of four coordinate forms (`trace_gram_mul_gram_eq_sum`), so
-`SphereMoment.quarticAverage_eq` evaluates it from its values at the basis vectors, `d`, and at
-their sums and differences, `4 d + 8 N(i, j)` with `N` the aligned-pair count
-(`sum_sq_twoTermGram`). The total of `N` is `alignedPairTotal`,
-`2 (2 ^ k - 1) (2 ^ k - 2) (2 ^ k - 4)` at level `k + 1` (`alignedPairTotal_succ`), and
+is a finite sum of products of four coordinate forms (`trace_gram_ofEuclidean_eq_sum`), so
+`SphereMoment.quarticAverage_eq` evaluates it from its values `Q` at the basis vectors, `d`, and at
+the sums and differences of two distinct basis vectors, `4 d + 8 N(i, j)` with `N` the aligned-pair
+count (`sum_sq_twoTermGram`); a diagonal pair gives `Q (2 e_i) + Q 0 = 16 d`. The total of `N`
+is `alignedPairTotal`, `2 (2 ^ k - 1) (2 ^ k - 2) (2 ^ k - 4)` at level `k + 1`
+(`alignedPairTotal_succ`), and
 `d (d + 2) ∫ trace (M_a ^ 2) = σ (d ^ 3 + 2 d ^ 2 + 4 T)` (`integral_sphere_trace_gram_mul_gram`)
 with `σ` the total mass of the sphere.
 -/
@@ -199,7 +205,8 @@ theorem repr_defect {k : ℕ} (a : Tower ℝ k) (x : EuclideanSpace ℝ (BitVec 
   rw [hF, ← LinearMap.toMatrix_mulVec_repr (basis ℝ k) (basis ℝ k)]
   simp only [defectMatrix, Matrix.mulVec, dotProduct, repr_ofEuclidean]
 
-/-- The mean over `b` of the squared defect: `trace (Dᵀ D) σ / d` with `D` the defect matrix. -/
+/-- The integral over `b` of the squared defect is `trace (Dᵀ D) σ / d` with `D` the defect matrix,
+so its mean over `b` is `trace (Dᵀ D) / d`. -/
 theorem integral_sphere_dot_defect {k : ℕ} (a : Tower ℝ k) :
     ∫ b : sphere (0 : EuclideanSpace ℝ (BitVec k)) 1,
         dot k (a * (a * ofEuclidean (b : EuclideanSpace ℝ (BitVec k))) -
@@ -338,8 +345,8 @@ theorem integral_sphere_alternativityDefect (k : ℕ) :
   field_simp
   ring
 
-/-- At level zero the tower is the reals, whose product is associative, so the mean squared
-defect is `0`. -/
+/-- At level zero the tower is the reals, whose product is associative, so the double integral of
+the squared defect is `0`, and with it the mean. -/
 theorem integral_sphere_alternativityDefect_zero :
     ∫ a : sphere (0 : EuclideanSpace ℝ (BitVec 0)) 1,
         ∫ b : sphere (0 : EuclideanSpace ℝ (BitVec 0)) 1,

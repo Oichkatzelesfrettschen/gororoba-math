@@ -16,10 +16,10 @@ whose total mass is `d` times the volume of the unit ball. An average over the s
 integral against it divided by `(sphereMeasure E).real univ`.
 
 A linear isometry equivalence of `E` restricts to a measure-preserving equivalence of the sphere
-(`measurePreserving_sphereEquiv`): `toSphere` measures a set `s` by the volume of the cone
-`Ioo 0 1 • s`, and the isometry carries cones to cones and preserves volume. The reflection of
-`Submodule.reflection_sub` carries `v` to any `w` of the same norm, so the integral of a function
-of `⟪v, u⟫` depends on `‖v‖` alone (`integral_inner_eq_of_norm_eq`).
+(`measurePreserving_sphereEquiv`): `toSphere` measures a set `s` by `d` times the volume of
+the cone `Ioo 0 1 • s`, and the isometry carries cones to cones and preserves volume. The
+reflection of `Submodule.reflection_sub` carries `v` to any `w` of the same norm, so the integral
+of a function of `⟪v, u⟫` depends on `‖v‖` alone (`integral_inner_eq_of_norm_eq`).
 
 The moments then follow by two counts on an orthonormal basis `b`: `∑ i, ⟪b i, u⟫ ^ 2 = 1` on the
 sphere gives the second moment, and its square gives the fourth. Polarization over the eight
@@ -27,9 +27,10 @@ sign patterns `u₁ ± u₂ ± u₃ ± u₄` turns the fourth power into the pro
 whose integral is the sum over the three pairings of the inner products, the sphere's form of the
 Isserlis (Wick) rule. For a sum `P` of such products,
 
-    d (d + 2) ∫ P = σ ((4 - d) ∑ i, P (b i) + ¼ ∑ i ≠ j, (P (b i + b j) + P (b i - b j)))
+    d (d + 2) ∫ P = σ (-d ∑ i, P (b i) + ¼ ∑ i, ∑ j, (P (b i + b j) + P (b i - b j)))
 
-with `σ` the total mass (`quarticAverage_eq`), so the average of a quartic form needs its values at
+with `σ` the total mass (`quarticAverage_eq`); the double sum includes `i = j`, where
+`P (2 b i) + P 0 = 16 P (b i)`, so the average of a quartic form needs its values at
 the basis vectors and their sums and differences only.
 
 ## Main results
@@ -265,7 +266,7 @@ theorem polar_inner_pow_four (u₁ u₂ u₃ u₄ x : E) :
   ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] in
-/-- Polarization of the squared norm over the same eight sign patterns. -/
+/-- Polarization of `⟪x, x⟫ ^ 2 = ‖x‖ ^ 4` over the same eight sign patterns. -/
 theorem polar_inner_self_sq (u₁ u₂ u₃ u₄ : E) :
     ∑ p : Bool × Bool × Bool, sgn p.1 * sgn p.2.1 * sgn p.2.2 *
         ⟪polar u₁ u₂ u₃ u₄ p, polar u₁ u₂ u₃ u₄ p⟫ ^ 2 =
@@ -314,10 +315,6 @@ theorem integral_inner_pow_four_of_unit {e : E} (he : ‖e‖ = 1) :
   set b := stdOrthonormalBasis ℝ E
   set c := ∫ u : sphere (0 : E) 1, ⟪e, (u : E)⟫ ^ 4 ∂sphereMeasure E
   have hd : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.mpr Module.finrank_pos
-  have hcont : ∀ i j, Continuous fun u : sphere (0 : E) 1 =>
-      ⟪b i, (u : E)⟫ * ⟪b i, (u : E)⟫ * ⟪b j, (u : E)⟫ * ⟪b j, (u : E)⟫ := fun i j =>
-    (((continuous_inner_coe _).mul (continuous_inner_coe _)).mul (continuous_inner_coe _)).mul
-      (continuous_inner_coe _)
   have hterm : ∀ i j, ∫ u : sphere (0 : E) 1,
       ⟪b i, (u : E)⟫ * ⟪b i, (u : E)⟫ * ⟪b j, (u : E)⟫ * ⟪b j, (u : E)⟫ ∂sphereMeasure E =
         (1 + 2 * (if i = j then (1 : ℝ) else 0)) * (c / 3) := fun i j => by
