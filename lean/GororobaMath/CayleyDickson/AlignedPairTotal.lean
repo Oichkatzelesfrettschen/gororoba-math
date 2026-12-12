@@ -18,12 +18,13 @@ cases contribute `2 ^ k - 4 - 2 * N k a b` at every pair of low parts `(a, b)` t
 and distinct, and `0` at the other pairs. The total at level `k` cancels from the sum, so level
 `k + 1` is a function of `k` alone.
 
-The value `2 * (2 ^ k - 1) * (2 ^ k - 2) * (2 ^ k - 4)` at level `k + 1` is the total that
-Abdessalem, "Unveiling the structure of Cayley-Dickson algebras" (2025 draft), Theorem 3.1, states
-as a conjectured counting formula; its unordered values at levels `4`, `5` and `6` are `168`,
-`2520` and `26040`. The sum here is a sum of the nullities `alignedPairCount`
-of left multiplication by `e i + e j`; its reading as a count of zero-divisor pairs is the source's
-reading and is not proved here.
+With `d = 2 ^ (k + 1)` the total at level `k + 1` is `(d - 2) (d - 4) (d - 8) / 4`.
+Abdessalem, "Unveiling the structure of Cayley-Dickson algebras" (2025 draft), Theorem 3.1,
+conjectures `(d - 2) (d - 4) (d - 8) / 16`, a quarter of this total (`84`, `1260` and `13020` at
+levels `4`, `5` and `6`), as the number of unique zero-divisor pairs of the form
+`(e i + e u) (e j ± e v) = 0` that its exploratory search finds. The sum here is a sum of the
+nullities `alignedPairCount` of left multiplication by `e i + e j`; the factor between the two
+counts and the reading as zero-divisor pairs are the source's and are not proved here.
 
 ## Main results
 
