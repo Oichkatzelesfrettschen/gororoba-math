@@ -93,14 +93,41 @@ Fixpoint rows (t : Tree) (es : list (N * N)) (rs : list (N * N))
     end
   end.
 
+(** Each of the k label bits occurs twice. These 2k occurrences exhaust
+    the word and force the XOR walk to close. Bit zero names the start. *)
+Fixpoint paired (w : list N) (a : N) (k : nat) : bool :=
+  match k with
+  | O => true
+  | S j => Nat.eqb (length (filter (N.eqb a) w)) 2 && paired w (N.mul 2 a) j
+  end.
+
+Definition shape (n : nat) (w : list N) : bool :=
+  let k := Nat.div (length w) 2 in
+  Nat.eqb (length w) (2*k) && Nat.eqb n (Nat.pow 2 (S k)) && paired w 2 k.
+
 Definition accepts (n : nat) (w : list N) (t : Tree) (d num den : Z) : bool :=
   let es := edges false 1 w in
   let rs := indices n in
   match lookup t (forms es) with
   | None => false
   | Some v =>
-    Nat.leb n 256 && forallb (fun ab => N.ltb (fst ab) (N.of_nat n) &&
+    Nat.leb n 256 && shape n w && forallb (fun ab => N.ltb (fst ab) (N.of_nat n) &&
       N.ltb (snd ab) (N.of_nat n) && N.ltb (N.lxor (fst ab) (snd ab)) (N.of_nat n)) es &&
     Z.ltb 0 d && Z.ltb 0 den && Z.eqb (Z.mul v den) (Z.mul num d) &&
     rows t es (map (fun r => (r,keep rs r)) rs) d t
   end.
+
+Example malformed_words :
+  shape 15 [2;4;8;2;4;8] = false /\
+  shape 16 [2;4;8;2;4;4] = false /\
+  accepts 16 [2;4;8;2;4;8] empty 1 0 1 = false.
+Proof. repeat split. Qed.
+
+(** State 256 contains only form 8. The rows that reach zero have
+    opposite signs in equal numbers. Dropping zero still fails the scan. *)
+Example cancelled_successor :
+  let es := edges false 1 [2;4;8;2;4;8] in
+  let rs := map (fun r => (r, keep (indices 16) r)) (indices 16) in
+  scan (branch (branch empty 0 1 empty) 256 0 empty) es 256 rs = Some (0%Z, 8%nat) /\
+  scan (branch empty 256 0 empty) es 256 rs = None.
+Proof. vm_compute. split; reflexivity. Qed.

@@ -139,10 +139,14 @@ The checker visits each row before any grouping by successor.
 
 The Lean kernel checks the 50 states and 800 transitions of the word
 abcabc and proves that its transfer tends to zero in `GramTriangle.lean`.
+`Projection.mean_walk` in `GramRowMean.lean` identifies each finite iterate
+with the uniform average of the actual signed walk over sequences of
+XOR-preserving rows. `triangle_walk_limit` applies this identity to abcabc.
 The Rocq kernel checks the integer equations for the two nonempty cores
 through order four in `rocq/quantum/GramRowTables.v`. Their initial
 values are 0 and 23/155. Rocq uses a binary search tree keyed by masks
-and exact integers. Lean and Rocq have distinct definitions. The Rocq
+and exact integers. The checker requires exactly two copies of each
+label bit and one extra bit for the starting vertex. Lean and Rocq have distinct definitions. The Rocq
 results do not discharge hypotheses in Lean.
 
 The Python replay compares the two additional generated files byte for
