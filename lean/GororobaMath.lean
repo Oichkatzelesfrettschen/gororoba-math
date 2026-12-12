@@ -139,3 +139,6 @@ public import GororobaMath.CayleyDickson.LevelTwoMatrixUnit
 public import GororobaMath.CayleyDickson.MulAlgebraTop
 public import GororobaMath.LinearAlgebra.PfaffianAdjugate
 public import GororobaMath.QuantumEnergy.TwoQubitTeleportation
+public import GororobaMath.Analysis.SphereMoments
+public import GororobaMath.CayleyDickson.EuclideanTower
+public import GororobaMath.CayleyDickson.DefectSphereAverage

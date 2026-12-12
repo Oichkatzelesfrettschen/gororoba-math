@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge.DefectSphereAverage",
+  "solution_module": "GororobaMath.CayleyDickson.DefectSphereAverage",
+  "theorem_names": [
+    "CayleyDickson.Tower.integral_sphere_trace_gram_mul_gram",
+    "CayleyDickson.Tower.integral_sphere_alternativityDefect",
+    "CayleyDickson.Tower.integral_sphere_alternativityDefect_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
