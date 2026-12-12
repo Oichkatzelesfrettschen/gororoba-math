@@ -43,7 +43,7 @@
 #      downloads a5-k2-cofactor-e8bar-vb-p32029.json (39,644,470 bytes)
 #      from release k2-certificate-v1 and checks its SHA-256.
 #      ci/quantum-sources/k2_cofactor_split.py --check verifies the file
-#      against EXPECTED_SHA256 and compares the rendered tree. The gate
+#      against base.EXPECTED_SHA256 and compares the rendered tree. The gate
 #      rejects a copy with one changed digit. Standalone runs report skip
 #      for an unset or empty K2_CERTIFICATE. The hosted workflow requires
 #      the drift verdict.
