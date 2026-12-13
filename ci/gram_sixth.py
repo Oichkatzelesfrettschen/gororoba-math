@@ -116,8 +116,7 @@ def partition(values: dict[tuple[int, ...], Fraction], scale: int) -> dict[Path,
         require((scale * total).denominator == 1, "subtotal denominator")
         subtotals.append(int(scale * total))
     require(
-        observed.pop(None) == 9675
-        and observed == Counter(orbit(core(p)) for p in survivors(6)),
+        observed.pop(None) == 9675 and observed == Counter(orbit(core(p)) for p in survivors(6)),
         "partner tuples",
     )
     require(Fraction(sum(subtotals), scale) == Fraction(63332348, 413385), "sixth mean")
@@ -165,10 +164,7 @@ def partition(values: dict[tuple[int, ...], Fraction], scale: int) -> dict[Path,
         lines += ["", f"end {NS}", ""]
         out[LEAN / f"GramSixthGroup{i}.lean"] = "\n".join(lines)
     lines = header("GramSixthGroup0")
-    lines[4:4] = [
-        f"public import GororobaMath.CayleyDickson.GramSixthGroup{i}"
-        for i in range(1, 11)
-    ]
+    lines[4:4] = [f"public import GororobaMath.CayleyDickson.GramSixthGroup{i}" for i in range(1, 11)]
     lines += [
         "private theorem slices (i : Fin 11) : ∀ j k, slice i j k := by",
         "  fin_cases i",
@@ -265,15 +261,10 @@ def generate() -> dict[Path, str]:
         if len(key) != 12:
             continue
         labels = {}
-        word = [
-            labels.setdefault(min(j, (j + x) % 12), len(labels) + 1)
-            for j, x in enumerate(key)
-        ]
+        word = [labels.setdefault(min(j, (j + x) % 12), len(labels) + 1) for j, x in enumerate(key)]
         require(orbit(tuple(word)) == key and len(records) == n, "word or state count")
         words.append(word)
-        tables.append(
-            {sum(1 << x for x in forms): value for forms, value in records.items()}
-        )
+        tables.append({sum(1 << x for x in forms): value for forms, value in records.items()})
     scale = lcm(*(v.denominator for t in tables for v in t.values()))
     require(sum(map(len, tables)) == 16849, "sixth new state count")
     lines = header("GramPacked")
@@ -290,24 +281,15 @@ def generate() -> dict[Path, str]:
     for name, arg in [("keep", "Fin 128"), ("column", "BitVec 7")]:
         lines += [f"def {name} (r : {arg}) : ℕ :=", "  ["]
         masks = [
-            sum(
-                1 << a
-                for a in range(128)
-                if (a & r).bit_count() % 2 == int(name == "column")
-            )
-            for r in range(128)
+            sum(1 << a for a in range(128) if (a & r).bit_count() % 2 == int(name == "column")) for r in range(128)
         ]
-        lines += [
-            "    " + str(x) + ("," if j < 127 else "") for j, x in enumerate(masks)
-        ]
+        lines += ["    " + str(x) + ("," if j < 127 else "") for j, x in enumerate(masks)]
         lines += ["  ][r." + ("val" if name == "keep" else "toNat") + "]!", ""]
     for i, w in enumerate(words):
         lines += [f"def word{i} : Word := {w}"]
     lines += [
         "",
-        "def reps : Fin 9 → Word := !["
-        + ", ".join("word" + str(i) for i in range(9))
-        + "]",
+        "def reps : Fin 9 → Word := ![" + ", ".join("word" + str(i) for i in range(9)) + "]",
         "",
     ]
     for name, data, typ in [
