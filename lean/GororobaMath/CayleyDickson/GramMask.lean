@@ -61,7 +61,7 @@ def sign (w : List (Edge (BitVec m))) (keep : R → ℕ) (s : ℕ) (r : R) : ℤ
   if parity (flip (bits s) (row keep r)) w then -1 else 1
 
 def valid (w : List (Edge (BitVec m))) (keep : R → ℕ) (t : Tree) (d : ℤ)
-    (s : ℕ) : Bool := decide (
+    (s : ℕ) : Bool := decide (0 < d ∧
   (∀ r, (t.find (s &&& keep r)).isSome = true) ∧
   2 * (∑ r, (t.data (s &&& keep r)).2) ≤ Fintype.card R * (t.data s).2 ∧
   (∑ r, sign w keep s r * (t.data (s &&& keep r)).1) = (t.data s).1 * Fintype.card R ∧
@@ -81,7 +81,7 @@ theorem limit (w : List (Edge (BitVec m))) (keep : R → ℕ) (t : Tree) (d : �
     Tendsto (rowMean (row keep) (fun rs => polarity (replay w (bits s) rs)))
       atTop (𝓝 (((t.data s).1 : ℝ) / d)) := by
   have checks (u : ℕ) (hu : (t.find u).isSome = true) :=
-    of_decide_eq_true (t.checked _ ok u hu : valid w keep t d u = true)
+    (of_decide_eq_true (t.checked _ ok u hu : valid w keep t d u = true)).2
   let T : Transfer {u // (t.find u).isSome = true} R := {
     child := fun x r => ⟨x.val &&& keep r, (checks _ x.property).1 r⟩
     sign := fun x r => sign w keep x.val r

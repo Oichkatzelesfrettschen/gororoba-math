@@ -62,12 +62,15 @@ multiplicativity from XOR addition and a trivial terminal sign.
 `character_fiber` evaluates each fiber by translation and `strict_rank`
 proves rank loss when a linear functional removes a surviving form.
 `raw_denominator` takes a signed average with an additive profile map,
-kernel size times 2^r equal to the row count, a rank-zero value of one
-and strict rank descent for nonzero profiles. Dividing the raw equation
+kernel size times 2^r equal to the row count, a zero profile that fixes
+the state, a rank-zero value of one and strict rank descent for nonzero
+profiles. Dividing the raw equation
 by the kernel size leaves a self term of one when the character survives.
 Moving that term to the left gives the factor 2^r − 1. If the character
 cancels, all coefficients and the value vanish. Applying this theorem
-to every Gram word still requires the concrete profile and size proofs.
+to every Gram word requires the concrete profile, kernel size, rank descent,
+zero-profile identity, terminal character, base value and fixed-point equations.
+The raw equation and character hypotheses also cover rank zero.
 
 | Order | Reduced words | Classes | Moment |
 |---|---:|---:|---:|
@@ -88,7 +91,7 @@ counts and integer sums after clearing denominators. For a nonempty
 core of length 2j the multiplicity check uses the size of the dihedral
 orbit times binomial(2k,k-j). The empty core has Catalan multiplicity.
 The agreement with enumeration covers k through seven. The general
-counting formula and the exhaustiveness of the particular tables
+counting formula and the exhaustive pairing proofs for orders five through seven
 remain outside the kernel.
 
 `GramLimit.Transfer.converges` proves convergence from local row
