@@ -456,13 +456,43 @@ alone does not prove attainment for a general convex function. A finite derivati
 is unnecessary. The separate `GramPrefix.supporting_gap` keeps the
 supporting-line remainder when slopes exist.
 
-### Scope and next checks
+### Convex comparison at every finite level
 
-1. Preserve the rank bound for arbitrary subsets. A test at ranks
-   4, 8 and 16 must give 16, 24 and 32 respectively.
-2. For higher levels, use the dyadic knots of `GramClip.model`. Prove
-   the chord identity by induction and account for the zero multiplicity
-   by dimension. The dimension-32 theorem alone gives no such induction.
-3. For strict convexity, characterize equality by vanishing chord gaps
-   and tight clipping at every knot. Check the connection to maximal
-   nullity separately from existence of an attaining operand.
+[GramConvexComparison](../lean/GororobaMath/CayleyDickson/GramConvexComparison.lean)
+extends the bound to a unit real operand at level n + 3. Put d = 2^(n + 3).
+The singleton estimate at t = 2^n bounds each squared singular value x by
+2^n. The eight units and n quartets leave d − 8 − 4n zero entries.
+For f convex on [0,2^n], GramClip.convex_trace gives
+
+    Σ f(x) ≤ (d − 8 − 4n) f(0) + 8 f(1) + 4 Σ_{j=1}^n f(2^j).
+
+Let L denote the right side minus the left. Dimension kills constants,
+and trace gives L(id) = 0. Put mₜ(v) = min(v,t). The clipped bound gives
+L(mₜ) ≤ 0. Form the finite union of both supports and the endpoints.
+For consecutive grid points a < b, put s = (f(b) − f(a))/(b − a).
+Every support point lies at or below a or at or above b. Hence
+
+    L(f ∘ mᵦ) − L(f ∘ mₐ) = s (L(mᵦ) − L(mₐ)).
+
+Summation cancels the endpoint terms. Each interior knot contributes
+the increase in secant slope times −L(mₐ). The empty interior for the
+unit octonion spectrum gives equality. A repeated eigenvalue adds mass
+at one knot and introduces no division by zero.
+
+Strict convexity makes every interior weight positive. Equality forces
+each clip gap to vanish. The same recurrence then gives L(g) = 0 for
+every real test function g, including indicators of single values.
+Conversely the quartic equality gives every clip equality by
+GramClip.quartic. Thus strict_convex_eq identifies precisely the
+quartic maximizers. An affine function gives equality everywhere.
+The theorem common_witness chooses one operand for all functions using
+the quartic maximum. This establishes simultaneous attainment for convex f.
+
+For descending enumerations x and b representing both distributions,
+spectral_distance gives Σ(bᵢ − xᵢ)² ≤ Σbᵢ² − Σxᵢ². At prefix length k
+the convex hinge max(v − bₖ, 0) bounds the observed excess by the model
+excess. Adding k bₖ gives the prefix inequality even at ties. Writing
+Bₖ = Σ_{i<k}(bᵢ − xᵢ), the cross term left after subtracting squared
+distance is 2 Σᵢ (xᵢ − xᵢ₊₁) Bᵢ₊₁ ≥ 0 by summation by parts.
+The theorem takes the enumerations as hypotheses. A bound on the distance
+between operands or frames requires a separate geometric argument.
