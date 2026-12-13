@@ -156,5 +156,42 @@ Qed.
 
 Lemma doubling (d : R) : ((2*d)^2+32)/12 = 4*((d^2+32)/12)-8.
 Proof. field. Qed.
-End OrderedGram.
 
+(** The kernel intersection estimate loses one dimension. Divisibility
+    by four recovers the exact child nullity for a nonzero half. *)
+Lemma child_nullity (d k c p : nat) :
+  Nat.divide 4 d -> Nat.divide 4 c -> (0 < d)%nat ->
+  (p + 4*k = 2*d)%nat -> (p <= d-1+c)%nat ->
+  (c + 4*k <= d+4)%nat -> (c + 4*k = d+4)%nat.
+Proof. intros [u hu] [v hv]. lia. Qed.
+
+(** The parent saturates the leading prefixes. Compression forces each
+    half with positive weight to saturate through its first one.
+    The rank and trace hypotheses then determine the last one. *)
+Theorem descend n (x y : nat -> R) (w : R)
+    (hw : 0 < w <= 1)
+    (hx : forall k, prefix x k <= prefix (target n) k)
+    (hy : forall k, prefix y k <= prefix (target n) k)
+    (compress : forall k, (k <= S n)%nat ->
+      prefix (target (S n)) k <= 2*(w*prefix x k + (1-w)*prefix y k))
+    (mass_x : prefix x (S (S n)) = 2 * 2 ^ n)
+    (rank_x : forall i, (S (S n) <= i)%nat -> x i = 0) :
+    forall i, x i = target n i.
+Proof.
+  assert (eq : forall k, prefix x k = prefix (target n) k).
+  { intro k. destruct (le_lt_dec k (S n)) as [h|h].
+    - specialize (compress k h). rewrite twice in compress by assumption.
+      pose proof (Rmult_le_compat_l (1-w) _ _ ltac:(lra) (hy k)).
+      specialize (hx k). destruct (Req_dec (prefix x k) (prefix (target n) k)).
+      + assumption.
+      + assert (0 < w*(prefix (target n) k - prefix x k)).
+        { apply Rmult_lt_0_compat; lra. }
+        nra.
+    - rewrite full by lia.
+      change (S (S n) <= k)%nat in h.
+      induction h as [|j hj ih]; [exact mass_x|].
+      cbn [prefix]. rewrite ih, rank_x by assumption. ring. }
+  intro i. pose proof (eq (S i)) as h. cbn [prefix] in h. rewrite (eq i) in h. lra.
+Qed.
+
+End OrderedGram.

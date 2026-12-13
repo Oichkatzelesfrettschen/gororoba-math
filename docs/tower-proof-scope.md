@@ -85,12 +85,12 @@ columns and spanning relations for both parts.
 1. **Lie classification (partial).** Identify the quaternion bracket with the
    real skew matrices in dimension three. For the octonions, compute
    the bracket in shift coordinates. A bracket of shifts p and q
-   has shift p XOR q. Test central simplicity by proving the centroid
-   scalar and eliminating proper ideals. After complexification,
-   exhibit a Cartan subalgebra, twelve one-dimensional nonzero root
-   spaces and a simple system with off-diagonal Cartan entries −1
-   and −3. Prove the root decomposition exhausts the algebra. Transfer
-   the result through the tower equivalence. Test the obstruction
+   has shift p XOR q. The [ideal proof](derivation-coefficients.md#central-simplicity)
+   establishes simplicity and the scalar centroid. The complexification
+   splits into twelve independent weight lines and the two axes.
+   Identify the axes as a Cartan subalgebra and the weights as the full
+   root system with off-diagonal Cartan entries −1 and −3. Transfer
+   the type through the tower equivalence. Test the obstruction
    in characteristic three before generalizing the field.
 2. **Annihilator dimensions (Lean proved, Rocq open).** The real spectrum concerns nonzero
    inputs. The zero input gives the whole kernel. Test the first

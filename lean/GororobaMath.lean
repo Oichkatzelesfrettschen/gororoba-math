@@ -20,6 +20,7 @@ public import GororobaMath.CayleyDickson.RegularDerivationBasis
 public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.DerivationRestriction
 public import GororobaMath.CayleyDickson.OctonionRootPlanes
+public import GororobaMath.CayleyDickson.OctonionIdeals
 public import GororobaMath.CayleyDickson.DerivationProfile
 public import GororobaMath.CayleyDickson.AssociatorSplit
 public import GororobaMath.CayleyDickson.OctonionOperators
@@ -72,6 +73,7 @@ public import GororobaMath.CayleyDickson.GramConcentration
 public import GororobaMath.CayleyDickson.GramPairing
 public import GororobaMath.CayleyDickson.GramOrbits
 public import GororobaMath.CayleyDickson.GramOrdered
+public import GororobaMath.CayleyDickson.GramDescent
 public import GororobaMath.CayleyDickson.GramDeterminacy
 public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramProjection
@@ -94,6 +96,7 @@ public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
 public import GororobaMath.CayleyDickson.SphereIntegral
 public import GororobaMath.CayleyDickson.GramWalsh
+public import GororobaMath.CayleyDickson.GramHigh
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk
