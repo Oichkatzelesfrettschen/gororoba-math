@@ -439,10 +439,14 @@ sufficiently large n, the integral of x^k over x > R is at most
 moment controls the loss. The cutoff index may depend on k and the sample.
 
 `uniformLimit` combines tightness, this argument, factorial determinacy
-and trace concentration. It takes convergence of every deterministic
-sphere mean and m_k ≤ k! as inputs. It produces one probability law
+and trace concentration. It assumes convergence of every deterministic
+sphere mean. The finite bound (2k−1)!! ≤ 2^k k! suffices for
+uniqueness. Scaling by one half gives factorial moment bounds,
+so `FactorialLaw.determinate` identifies the scaled laws. Multiplication
+by two recovers the original laws. This produces one probability law
 for almost every sample of any coupling with the required marginals.
-`towerTail` takes an additional eventual empirical compression bound.
+`towerTail` additionally needs m_k ≤ k! at the original scale and
+an eventual empirical compression bound.
 It gives absence of an atom at four, convergence of the strict fraction
 and error at most 50/4^n for the moment readout. A bound in expectation
 alone would still require a transfer argument for this application.
@@ -452,7 +456,8 @@ the scalar limit passage at dyadic cutoffs, the finite cubic bound
 and the rational comparison. `row_passage` applies the loss estimate
 to normalized nonnegative rows with positive sizes and converging
 raw, doubled and capped moments. `row_upper` bounds their strict
-fraction. The measure construction remains open in Rocq.
+fraction strictly above four for each finite row, even with negative
+entries. The measure construction remains open in Rocq.
 
 ## A six-moment bound above four
 
@@ -481,7 +486,7 @@ eigenvalues by d/8. Theorem 8.2 gives the full spectrum for a nonzero
 operand of maximal nullity. Squaring and summing those eigenvalues gives
 8 + 4 Σ_{j=1}^{n−3} 4^j = (d²+32)/12 at d = 2^n. This yields the
 converse on paper for unit operands at levels n ≥ 4. Their proof uses a classification by signed
-lifts above dimension 16. [GramSigns](../lean/GororobaMath/CayleyDickson/GramSigns.lean)
+lifts above dimension 16. Dimension 16 supplies the base case. [GramSigns](../lean/GororobaMath/CayleyDickson/GramSigns.lean)
 proves invariance of the quartic under reflection of the second half
 and reduces the converse to that signed form. The geometric classification
 remains a hypothesis in `signed_converse`.

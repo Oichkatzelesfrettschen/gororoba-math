@@ -123,15 +123,60 @@ theorem limitMoments (hm : TraceLimits u m) {φ : ℕ → ℕ} (hφ : Tendsto φ
   exact ⟨hi, tendsto_nhds_unique (integral_tendsto_of_tendsto_of_monotone
     (fun R => (cutoff k R).integrable _) hi hm' hp) hc⟩
 
-def Represents (m : ℕ → ℝ) (μ : ProbabilityMeasure ℝ) : Prop :=
-  FactorialLaw (μ : Measure ℝ) ∧ ∀ k : ℕ, (∫ x : ℝ, x^k ∂(μ : Measure ℝ)) = m k
+structure Represents (m : ℕ → ℝ) (μ : ProbabilityMeasure ℝ) : Prop where
+  support : ∀ᵐ x ∂(μ : Measure ℝ), 0 ≤ x
+  finite : ∀ k : ℕ, Integrable (fun x : ℝ => x^k) (μ : Measure ℝ)
+  moment : ∀ k : ℕ, (∫ x : ℝ, x^k ∂(μ : Measure ℝ)) = m k
+  growth : ∀ k : ℕ, m k ≤ 2 ^ k * k.factorial
+
+def half (x : ℝ) := x / 2
+
+theorem half_measurable : Measurable half := by unfold half; fun_prop
+
+theorem Represents.scaled {μ : ProbabilityMeasure ℝ} (a : Represents m μ) (k : ℕ) :
+    (∫ x : ℝ, x^k ∂(μ : Measure ℝ).map half) = m k / 2 ^ k := by
+  rw [integral_map half_measurable.aemeasurable (by fun_prop)]
+  simp only [half, div_pow, integral_div, a.moment]
+
+theorem Represents.law {μ : ProbabilityMeasure ℝ} (a : Represents m μ) :
+    FactorialLaw ((μ : Measure ℝ).map half) := by
+  constructor
+  · apply (ae_map_iff half_measurable.aemeasurable (by measurability)).mpr
+    exact a.support.mono fun _ hx => div_nonneg hx (by norm_num)
+  · intro k
+    apply (integrable_map_measure (by fun_prop) half_measurable.aemeasurable).mpr
+    simpa only [Function.comp_def, half, div_pow] using (a.finite k).div_const (2 ^ k)
+  · intro k
+    rw [a.scaled, div_le_iff₀ (by positivity), mul_comm]
+    exact a.growth k
 
 theorem Represents.unique {μ ν : ProbabilityMeasure ℝ} (a : Represents m μ)
-    (b : Represents m ν) : μ = ν :=
-  ProbabilityMeasure.toMeasure_injective (a.1.determinate b.1 fun k => (a.2 k).trans (b.2 k).symm)
+    (b : Represents m ν) : μ = ν := by
+  let _ := (Measure.isProbabilityMeasure_map_iff (μ := (μ : Measure ℝ))
+    half_measurable.aemeasurable).mpr inferInstance
+  let _ := (Measure.isProbabilityMeasure_map_iff (μ := (ν : Measure ℝ))
+    half_measurable.aemeasurable).mpr inferInstance
+  have he := a.law.determinate b.law fun k => (a.scaled k).trans (b.scaled k).symm
+  have h := congrArg (Measure.map (fun x : ℝ => x * 2)) he
+  rw [Measure.map_map (by fun_prop) half_measurable,
+      Measure.map_map (by fun_prop) half_measurable] at h
+  have hi : (fun x : ℝ => x * 2) ∘ half = id := by ext; simp [half]
+  rw [hi, Measure.map_id, Measure.map_id] at h
+  exact ProbabilityMeasure.toMeasure_injective h
+
+theorem pair_growth (k : ℕ) : pairCount k ≤ 2 ^ k * k.factorial := by
+  induction k with
+  | zero => simp [pairCount]
+  | succ k ih =>
+    rw [pairCount, Nat.factorial_succ, pow_succ]
+    push_cast
+    calc
+      _ ≤ (2 ^ k * k.factorial : ℝ) * (2 * k + 1) := by gcongr
+      _ ≤ (2 ^ k * k.factorial : ℝ) * (2 * k + 2) := by gcongr; norm_num
+      _ = _ := by ring
 
 theorem gramLimit (hu : ∀ n, dot n (u n) (u n) = 1) (hm : TraceLimits u m)
-    (hb : ∀ k, m k ≤ k.factorial) :
+    (hb : ∀ k, m k ≤ 2 ^ k * k.factorial) :
     ∃ μ : ProbabilityMeasure ℝ, Represents m μ ∧
       Tendsto (fun n => gramLaw (u n)) atTop (𝓝 μ) := by
   let seq := fun n => gramLaw (u n)
@@ -143,7 +188,7 @@ theorem gramLimit (hu : ∀ n, dot n (u n) (u n) = 1) (hm : TraceLimits u m)
   have ident {ν : ProbabilityMeasure ℝ} {φ : ℕ → ℕ} (h : StrictMono φ)
       (hν : Tendsto (seq ∘ φ) atTop (𝓝 ν)) : Represents m ν := by
     obtain ⟨hs, hi⟩ := limitMoments hm h.tendsto_atTop hν
-    exact ⟨⟨hs, fun k => (hi k).1, fun k => (hi k).2.trans_le (hb k)⟩, fun k => (hi k).2⟩
+    exact ⟨hs, fun k => (hi k).1, fun k => (hi k).2, hb⟩
   obtain ⟨μ, φ, hφ, ht⟩ := gramSubsequence u hu
   have ha := ident hφ ht
   refine ⟨μ, ha, ?_⟩
@@ -194,16 +239,19 @@ theorem omittedMoments {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 
 /-- All couplings of uniform operands share the same limit once the deterministic
-sphere means converge with factorial bounds. -/
+sphere means converge. -/
 theorem uniformLimit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (v : ∀ n : ℕ, Ω → Surface (Ambient n))
     (law : ∀ n, MeasurePreserving (v n) P (uniformSphere (Ambient n)))
-    (hm : ∀ k, Tendsto (target k) atTop (𝓝 (m k))) (hb : ∀ k, m k ≤ k.factorial) :
+    (hm : ∀ k, Tendsto (target k) atTop (𝓝 (m k))) :
     ∃ μ : ProbabilityMeasure ℝ, Represents m μ ∧
       ∀ᵐ x ∂P, Tendsto (fun n => gramLaw (unitOperand n (v n x))) atTop (𝓝 μ) := by
   have h : ∀ᵐ x ∂P, ∃ μ : ProbabilityMeasure ℝ, Represents m μ ∧
       Tendsto (fun n => gramLaw (unitOperand n (v n x))) atTop (𝓝 μ) := by
     filter_upwards [trace_concentration v law] with x hx
+    have hb (k : ℕ) : m k ≤ 2 ^ k * k.factorial :=
+      le_of_tendsto (hm k) (Eventually.of_forall fun n =>
+        (mean_upper (labels n) k).trans (pair_growth k))
     apply gramLimit (fun n => unit_dot n (v n x)) _ hb
     intro k
     simpa only [Pi.add_apply, sub_add_cancel, zero_add] using (hx k).add (hm k)
@@ -215,12 +263,14 @@ theorem uniformLimit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProba
 
 
 theorem Represents.readout_bound {μ : ProbabilityMeasure ℝ} (h : Represents m μ)
+    (hb : ∀ k, m k ≤ k.factorial)
     (w : Window (μ : Measure ℝ)) (n : ℕ) :
     |(μ : Measure ℝ).real (Ioi 4) - momentMass m n| ≤ 50 * (1/4 : ℝ)^n := by
-  rw [← show (fun i : ℕ => ∫ x : ℝ, x^i ∂(μ : Measure ℝ)) = m from funext h.2]
-  exact (momentTail h.1 w).1 n
+  rw [← show (fun i : ℕ => ∫ x : ℝ, x^i ∂(μ : Measure ℝ)) = m from funext h.moment]
+  exact (momentTail ⟨h.support, h.finite, fun k => (h.moment k).trans_le (hb k)⟩ w).1 n
 
 theorem towerTail {μ : ProbabilityMeasure ℝ} (h : Represents m μ)
+    (hb : ∀ k, m k ≤ k.factorial)
     (hw : Tendsto (fun j => gramLaw (u j)) atTop (𝓝 μ))
     (bound : ∀ (n : ℕ) (δ : ℝ), 0 < δ → δ ≤ 1 / 2 → ∀ᶠ j in atTop,
       (gramLaw (u j) : Measure ℝ).real {x | |2 - Real.sqrt x| < δ} ≤
@@ -230,7 +280,7 @@ theorem towerTail {μ : ProbabilityMeasure ℝ} (h : Represents m μ)
       (𝓝 ((μ : Measure ℝ).real (Ioi 4))) ∧
     ∀ n, |(μ : Measure ℝ).real (Ioi 4) - momentMass m n| ≤ 50 * (1/4 : ℝ)^n := by
   have w := windowOfCompression hw bound
-  exact ⟨w.noAtom, w.strictTailLimit hw, h.readout_bound w⟩
+  exact ⟨w.noAtom, w.strictTailLimit hw, h.readout_bound hb w⟩
 
 end
 end GramLimit
