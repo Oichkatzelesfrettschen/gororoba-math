@@ -25,6 +25,11 @@ diagonal and **includes** division by s. Thus `bidisk_columns` gives
     H = A(U + UH) − 2D BH − (sD + D²) AH
     D = J(U + UH − D²).
 
+The weight of a product adds. A diagonal factor has weight zero, so
+`diagonal_commutes` moves any weight multiplier through multiplication
+by that factor. Consequently `column_normalization` gives JH = 0 and
+s JD = D for the nonlinear solution.
+
 The convolution product evaluates multiplicatively on the closed unit
 bidisk by `bidisk_evaluation`. The smallness neighborhood concerns the
 sum norm of U. A pointwise bound alone does not supply this hypothesis.
@@ -58,8 +63,8 @@ of convergence nor a bound at a finite frequency.
 ## Application obligations
 
 1. Expand the translated rational potential in the coefficient norm and
-   prove smallness under scaling. Establish the diagonal normalization,
-   parity and differentiated radial equation for the evaluated columns.
+   prove smallness under scaling. Establish
+   parity and the differentiated radial equation for the evaluated columns.
    Extend fixed real s to analytic dependence on the physical parameter.
 2. Prove the residual estimate and continuity hypotheses for the actual
    carrier kernel. Establish operator analyticity in frequency, recover

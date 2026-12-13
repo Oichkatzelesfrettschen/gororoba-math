@@ -138,58 +138,6 @@ theorem strip_inverse {s : ℝ} (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
   rw [abs_inv, inv_le_iff_one_le_mul₀ (by linarith : 0 < |(k : ℝ) + s|)]
   linarith
 
-/-- The three symbols implement the inverse, its logarithmic derivative
-and the scaled resonant projection. Division at zero gives zero for a. -/
-theorem bidisk_columns (s : ℝ) (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100) :
-    ∃ a b j : Bidisk →L[ℂ] Bidisk,
-      (∀ i : ℕ × ℕ, let k := (i.2 : ℤ) - i.1
-                    let u := (((k : ℝ) + s)⁻¹ : ℂ)
-                    a (monomial i) = (u / k) • monomial i ∧
-                    b (monomial i) = (if k = 0 then 0 else u) • monomial i ∧
-                    j (monomial i) = (if k = 0 then u else 0) • monomial i) ∧
-      ∃ H D : Bidisk → Bidisk, AnalyticAt ℂ H 0 ∧ AnalyticAt ℂ D 0 ∧
-        H 0 = 0 ∧ D 0 = 0 ∧
-        ∀ᶠ u in 𝓝 0, let h := H u
-                       let d := D u
-                       h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
-                         cauchyProduct ((s : ℂ) • d + cauchyProduct d d) (a h) ∧
-                       d = j (u + cauchyProduct u h - cauchyProduct d d) := by
-  let w := fun k : ℤ => ((k : ℝ) + s)⁻¹
-  have hw : ∀ k, |w k| ≤ 12 := strip_inverse lo hi
-  let a := multiplier (fun k => w k / k) (by
-    intro k
-    by_cases hk : k = 0
-    · simp [hk]
-    have hn : 1 ≤ |k| := Int.one_le_abs hk
-    have hn' : 1 ≤ |(k : ℝ)| := by exact_mod_cast hn
-    rw [abs_div]
-    exact (div_le_self (abs_nonneg _) hn').trans (hw k))
-  let b := multiplier (fun k => if k = 0 then 0 else w k) (by
-    intro k
-    split
-    · norm_num
-    · exact hw k)
-  let j := multiplier (fun k => if k = 0 then w k else 0) (by
-    intro k
-    split
-    · exact hw k
-    · norm_num)
-  refine ⟨a, b, j, ?_, ?_⟩
-  · intro i
-    by_cases hk : (i.2 : ℤ) - i.1 = 0 <;> simp [a, b, j, multiplier_mode, w, hk]
-  obtain ⟨G, ha, hz, _, he⟩ := exterior_columns cauchyProduct a b j s
-  let P := fun u => G (u, a u, j u)
-  have hp : AnalyticAt ℂ P 0 := by
-    have hin := (analyticAt_id (𝕜 := ℂ) (z := (0 : Bidisk))).prod
-      ((a.analyticAt _).prod (j.analyticAt _))
-    exact AnalyticAt.comp (by simpa using! ha) hin
-  refine ⟨fun u => (P u).2.1, fun u => (P u).2.2,
-    analyticAt_fst.comp (analyticAt_snd.comp hp),
-    analyticAt_snd.comp (analyticAt_snd.comp hp), ?_, ?_, ?_⟩
-  · simpa [P] using! congrArg (fun x : Bidisk × Bidisk × Bidisk => x.2.1) hz
-  · simpa [P] using! congrArg (fun x : Bidisk × Bidisk × Bidisk => x.2.2) hz
-  exact he.mono fun _ h => h.2
-
 private theorem ext_monomials {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     {f g : Bidisk →L[ℂ] F} (h : ∀ i, f (monomial i) = g (monomial i)) : f = g := by
   apply lp.ext_continuousLinearMap (by simp)
@@ -239,5 +187,143 @@ theorem bidisk_evaluation (t y : ℂ) (ht : ‖t‖ ≤ 1) (hy : ‖y‖ ≤ 1) 
       rw [shift_eval, hev, smul_apply, smul_eq_mul, mul_comm]
     change (ev.comp (cauchyProduct.flip g)) f = _
     rw [he, smul_apply, smul_eq_mul, mul_comm]
+
+/-- A diagonal factor preserves each integer weight, so multiplication by
+its image commutes with every bounded weight multiplier. -/
+theorem diagonal_commutes (p j : Bidisk →L[ℂ] Bidisk) (w : ℤ → ℂ)
+    (hp : ∀ i : ℕ × ℕ, p (monomial i) = w ((i.2 : ℤ) - i.1) • monomial i)
+    (hj : ∀ i : ℕ × ℕ, ∃ z : ℂ, j (monomial i) =
+      (if (i.2 : ℤ) - i.1 = 0 then z else 0) • monomial i) (f g : Bidisk) :
+    p (cauchyProduct (j f) g) = cauchyProduct (j f) (p g) := by
+  have hm (i : ℕ × ℕ) : p.comp (cauchyProduct (j (monomial i))) =
+      (cauchyProduct (j (monomial i))).comp p := by
+    apply ext_monomials
+    intro k
+    obtain ⟨z, hz⟩ := hj i
+    simp only [ContinuousLinearMap.comp_apply, hz, map_smul,
+      smul_apply, hp, cauchy_monomial]
+    split
+    next h =>
+      rw [show ((i + k).2 : ℤ) - (i + k).1 = (k.2 : ℤ) - k.1 by
+        simp only [Prod.snd_add, Prod.fst_add, Nat.cast_add]
+        omega]
+      exact smul_comm _ _ _
+    next => simp
+  have h : p.comp ((cauchyProduct.flip g).comp j) =
+      (cauchyProduct.flip (p g)).comp j := by
+    apply ext_monomials
+    intro i
+    exact DFunLike.congr_fun (hm i) g
+  exact DFunLike.congr_fun h f
+
+/-- The correction has zero diagonal and the exponent lies on the
+diagonal. The projection j includes the factor 1/s. -/
+theorem column_normalization (a b j : Bidisk →L[ℂ] Bidisk) (s : ℂ)
+    (hm : ∀ i : ℕ × ℕ, let n := (i.2 : ℤ) - i.1
+                       ∃ z : ℂ, a (monomial i) = (z / n) • monomial i ∧
+                         b (monomial i) = (if n = 0 then 0 else z) • monomial i ∧
+                         j (monomial i) = (if n = 0 then s⁻¹ else 0) • monomial i)
+    (u h d : Bidisk)
+    (hh : h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
+      cauchyProduct (s • d + cauchyProduct d d) (a h))
+    (hd : d = j (u + cauchyProduct u h - cauchyProduct d d)) (hs : s ≠ 0) :
+    j h = 0 ∧ s • j d = d := by
+  let w := fun n : ℤ => if n = 0 then s⁻¹ else 0
+  have hj (i) : j (monomial i) = w ((i.2 : ℤ) - i.1) • monomial i :=
+    (hm i).choose_spec.2.2
+  have ha : j.comp a = 0 := by
+    apply ext_monomials
+    intro i
+    obtain ⟨z, hz, _⟩ := hm i
+    by_cases he : (i.2 : ℤ) - i.1 = 0 <;> simp [hz, hj, w, he]
+  have hb : j.comp b = 0 := by
+    apply ext_monomials
+    intro i
+    obtain ⟨z, _, hz, _⟩ := hm i
+    by_cases he : (i.2 : ℤ) - i.1 = 0 <;> simp [hz, hj, w, he]
+  have hsq : s • j.comp j = j := by
+    apply ext_monomials
+    intro i
+    by_cases he : (i.2 : ℤ) - i.1 = 0 <;> simp [hj, w, he, smul_smul, hs]
+  have hfix : s • j d = d := by
+    conv_lhs => rw [hd]
+    exact (DFunLike.congr_fun hsq _).trans hd.symm
+  have hc (g) : j (cauchyProduct d g) = cauchyProduct d (j g) := by
+    rw [hd]
+    exact diagonal_commutes j j w hj (fun i => ⟨s⁻¹, hj i⟩) _ _
+  have he : s • j (s • d + cauchyProduct d d) = s • d + cauchyProduct d d := by
+    rw [map_add, map_smul, hc, smul_add, hfix, ← map_smul, hfix]
+  refine ⟨?_, hfix⟩
+  have hc' (g) : j (cauchyProduct (s • d + cauchyProduct d d) g) =
+      cauchyProduct (s • d + cauchyProduct d d) (j g) := by
+    generalize s • d + cauchyProduct d d = e at *
+    rw [← he, map_smul, smul_apply, map_smul,
+      diagonal_commutes j j w hj (fun i => ⟨s⁻¹, hj i⟩)]
+    rfl
+  have hja (x) : j (a x) = 0 := DFunLike.congr_fun ha x
+  have hjb (x) : j (b x) = 0 := DFunLike.congr_fun hb x
+  conv_lhs => rw [hh]
+  rw [map_sub, hc', hja, map_zero]
+  simp only [map_sub, map_add, add_apply, hc, hja, hjb,
+    map_zero, add_zero, sub_zero]
+
+/-- The three symbols implement the inverse, its logarithmic derivative
+and the scaled resonant projection. Division at zero gives zero for a. -/
+theorem bidisk_columns (s : ℝ) (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100) :
+    ∃ a b j : Bidisk →L[ℂ] Bidisk,
+      (∀ i : ℕ × ℕ, let k := (i.2 : ℤ) - i.1
+                    let u := (((k : ℝ) + s)⁻¹ : ℂ)
+                    a (monomial i) = (u / k) • monomial i ∧
+                    b (monomial i) = (if k = 0 then 0 else u) • monomial i ∧
+                    j (monomial i) = (if k = 0 then u else 0) • monomial i) ∧
+      ∃ H D : Bidisk → Bidisk, AnalyticAt ℂ H 0 ∧ AnalyticAt ℂ D 0 ∧
+        H 0 = 0 ∧ D 0 = 0 ∧
+        ∀ᶠ u in 𝓝 0, let h := H u
+                       let d := D u
+                       h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
+                         cauchyProduct ((s : ℂ) • d + cauchyProduct d d) (a h) ∧
+                       d = j (u + cauchyProduct u h - cauchyProduct d d) ∧
+                       j h = 0 ∧ (s : ℂ) • j d = d := by
+  let w := fun k : ℤ => ((k : ℝ) + s)⁻¹
+  have hw : ∀ k, |w k| ≤ 12 := strip_inverse lo hi
+  let a := multiplier (fun k => w k / k) (by
+    intro k
+    by_cases hk : k = 0
+    · simp [hk]
+    have hn : 1 ≤ |k| := Int.one_le_abs hk
+    have hn' : 1 ≤ |(k : ℝ)| := by exact_mod_cast hn
+    rw [abs_div]
+    exact (div_le_self (abs_nonneg _) hn').trans (hw k))
+  let b := multiplier (fun k => if k = 0 then 0 else w k) (by
+    intro k
+    split
+    · norm_num
+    · exact hw k)
+  let j := multiplier (fun k => if k = 0 then w k else 0) (by
+    intro k
+    split
+    · exact hw k
+    · norm_num)
+  refine ⟨a, b, j, ?_, ?_⟩
+  · intro i
+    by_cases hk : (i.2 : ℤ) - i.1 = 0 <;> simp [a, b, j, multiplier_mode, w, hk]
+  obtain ⟨G, ha, hz, _, he⟩ := exterior_columns cauchyProduct a b j s
+  let P := fun u => G (u, a u, j u)
+  have hp : AnalyticAt ℂ P 0 := by
+    have hin := (analyticAt_id (𝕜 := ℂ) (z := (0 : Bidisk))).prod
+      ((a.analyticAt _).prod (j.analyticAt _))
+    exact AnalyticAt.comp (by simpa using! ha) hin
+  refine ⟨fun u => (P u).2.1, fun u => (P u).2.2,
+    analyticAt_fst.comp (analyticAt_snd.comp hp),
+    analyticAt_snd.comp (analyticAt_snd.comp hp), ?_, ?_, ?_⟩
+  · simpa [P] using! congrArg (fun x : Bidisk × Bidisk × Bidisk => x.2.1) hz
+  · simpa [P] using! congrArg (fun x : Bidisk × Bidisk × Bidisk => x.2.2) hz
+  have hs : (s : ℂ) ≠ 0 := by
+    exact_mod_cast (abs_pos.mp (by linarith : 0 < |s|))
+  filter_upwards [he] with u hu
+  refine ⟨hu.2.1, hu.2.2, column_normalization a b j s ?_ u _ _ hu.2.1 hu.2.2 hs⟩
+  intro i
+  refine ⟨(w ((i.2 : ℤ) - i.1) : ℂ), ?_⟩
+  by_cases hk : (i.2 : ℤ) - i.1 = 0 <;> simp [a, b, j, multiplier_mode, w, hk]
 
 end GororobaMath.Cataldo
