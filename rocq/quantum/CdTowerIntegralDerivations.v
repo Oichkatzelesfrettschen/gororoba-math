@@ -444,6 +444,10 @@ Fixpoint extend k (f : TB.cd 4 -> TB.cd 4) : TB.cd (k + 4) -> TB.cd (k + 4) :=
 
 Definition column k t := extend k (target_map 4 (table t)).
 
+(** CayleyDickson.Tower.liftEnd_laws in
+    lean/GororobaMath/CayleyDickson/DerivationLifts.lean at level four,
+    R = D with identity star, F = target_map 4 (table t), n = k,
+    hs = table_star t Ht and hp = derivation t Ht. *)
 Theorem column_laws k t (Ht : t < 14) :
   SB.linear (k + 4) (column k t) /\ preserves_star (k + 4) (column k t) /\
   leibniz (k + 4) (column k t).
@@ -453,6 +457,10 @@ Proof.
   - exact (step _ _ L C P).
 Qed.
 
+(** Independent counterpart of CayleyDickson.Tower.liftFunction_commutator
+    in lean/GororobaMath/CayleyDickson/DerivationLifts.lean with base
+    level four, R = D with identity star, n = k and arbitrary f, g, x.
+    Addition of the reverse composite scaled by -1 implements subtraction. *)
 Theorem extend_commutator k f g x :
   extend k (fun z => TB.add 4 (f (g z)) (TB.scale 4 TB.neg_one (g (f z)))) x =
   TB.add (k + 4) (extend k f (extend k g x))
@@ -462,6 +470,9 @@ Proof.
   destruct x as [x y]. exact (f_equal2 pair (IH x) (IH y)).
 Qed.
 
+(** CayleyDickson.Tower.liftEnd_lift in
+    lean/GororobaMath/CayleyDickson/DerivationLifts.lean at level four,
+    R = D with identity star, F = target_map 4 (table t), n = k. *)
 Lemma column_lift k t (Ht : t < 14) x :
   column k t (TB.lift 4 k x) = TB.lift 4 k (column 0 t x).
 Proof.
@@ -471,6 +482,9 @@ Proof.
   now rewrite IH, (SB.linear_zero _ _ (proj1 (column_laws k t Ht))).
 Qed.
 
+(** CayleyDickson.Tower.lift_finset_sum in
+    lean/GororobaMath/CayleyDickson/DerivationLifts.lean at level four,
+    R = D with identity star, k doublings, s = Finset.range n and f = g. *)
 Lemma lift_sum k n g :
   SB.tsum (k + 4) n (fun i => TB.lift 4 k (g i)) = TB.lift 4 k (SB.tsum 4 n g).
 Proof.

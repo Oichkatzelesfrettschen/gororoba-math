@@ -92,3 +92,13 @@ by commutativity of addition. This correspondence compares two
 independently checked propositions. Neither prover imports the other's
 proof term. The Rocq theorem `column_laws` checks the additional
 product and conjugation laws of the actual columns.
+
+The Lean theorem `liftFunction_commutator` applies to arbitrary
+functions. At each doubling the two coordinates evaluate independently,
+so both compositions retain their order. The Rocq `extend_commutator`
+sets the initial level to four and adds the reverse composite scaled
+by −1. The theorem `liftEnd_apply` identifies this componentwise action
+on linear inputs with the linear embedding. Theorems `liftEnd_laws`,
+`liftEnd_lift` and `lift_finset_sum` give the symbolic steps used for
+the product rule and conjugation, evaluation on embedded inputs and
+transport of the finite sum.
