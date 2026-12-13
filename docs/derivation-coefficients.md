@@ -14,6 +14,23 @@ indices, so it also tests squares and products with the unit.
 systems and proves both inverse laws. It uses bilinearity to pass from
 basis pairs to arbitrary inputs.
 
+## Quaternion restriction and the bracket
+
+[QuaternionRotations](../lean/GororobaMath/CayleyDickson/QuaternionRotations.lean)
+applies a derivation D to x times the conjugate of y. Since D commutes
+with conjugation and its output has zero real part, the product rule gives
+
+    ⟨Dx,y⟩ + ⟨x,Dy⟩ = 0.
+
+This skewness holds at every level. At level two, D kills the unit,
+so the imaginary three by three block determines the whole map. In a
+composition the scalar intermediate term vanishes for the same reason.
+Restricting the commutator therefore gives the matrix commutator.
+The entries (0,1), (0,2) and (1,2) determine a skew matrix. Reading
+these entries after restriction gives an injection between spaces of
+dimension three. Surjectivity recovers every skew matrix. The theorem
+`QuaternionRotations.real_equiv` gives the real Lie equivalence in C-301.
+
 ## Dimension at level three
 
 The coefficient field has trivial star and two is nonzero. Applying

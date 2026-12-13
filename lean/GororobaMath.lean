@@ -23,6 +23,7 @@ public import GororobaMath.CayleyDickson.OctonionRootPlanes
 public import GororobaMath.CayleyDickson.OctonionIdeals
 public import GororobaMath.CayleyDickson.OctonionCartan
 public import GororobaMath.CayleyDickson.DerivationProfile
+public import GororobaMath.CayleyDickson.QuaternionRotations
 public import GororobaMath.CayleyDickson.AssociatorSplit
 public import GororobaMath.CayleyDickson.OctonionOperators
 public import GororobaMath.CayleyDickson.HistoricalOperators
