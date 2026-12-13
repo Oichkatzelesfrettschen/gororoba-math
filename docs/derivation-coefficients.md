@@ -156,8 +156,8 @@ give the direct sum of that span with the two axes.
 
 [OctonionIdeals](../lean/GororobaMath/CayleyDickson/OctonionIdeals.lean)
 takes an arbitrary ideal J in the complexification. If a weight vector
-lies in J, bracketing with its second real generator recovers −2 times
-the dual combination of the axes, up to bracket order. This combination
+lies in J, the bracket [Q, P ± iQ] gives twice the dual combination
+of the axes since [P,Q] carries the factor −2. This combination
 acts on any other weight by its pairing times ±i. Every two rows have
 an intermediate row with both pairings nonzero. Thus J contains all
 twelve vectors. Rows four and three recover the two axes individually,

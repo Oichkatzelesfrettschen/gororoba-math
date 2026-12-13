@@ -160,9 +160,8 @@ theorem missing_bot (h : ∀ p, rootVector p ∉ J) : J = ⊥ := by
       smul_smul, smul_smul, ← add_smul, neg_mem_iff] at hm
     by_contra hn
     exact h (r,false) ((J.toSubmodule.smul_mem_iff hn).mp hm)
-  have ha := hz 0
-  have hb := hz 1
-  simp [speed, weight] at ha hb
+  have ha : a = 0 := by simpa [speed, weight] using hz 0
+  have hb : b = 0 := by simpa [speed, weight] using hz 1
   change a • _ + b • _ = (0 : ComplexLie)
   rw [ha, hb, zero_smul, zero_smul, add_zero]
 
