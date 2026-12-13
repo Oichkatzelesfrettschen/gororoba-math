@@ -14,3 +14,21 @@ The scope entry names both and retains the imaginary-halves hypothesis.
 Free Nemotron Ultra exhausts its output budget. Free Nemotron Lightning
 accepts the proofs. Its reading of the literature match exceeds the
 proved scope. The full spectral sum and parameter matching remain open.
+
+## Orthogonal direct sum
+
+The extension review covers 04fba0ba6f5a135ae6e20dfc0b7a7e4a212ecb54.
+Neon medium and free Muse accept the proof and identify the separate
+orthogonality citation. The scope entry names it and the level bound.
+Free Lightning reaches its initial output cap. Free Ultra times out.
+With a larger output budget Lightning disputes moreno_one by replacing
+(aa)x with a(ax). The left unit and purity hypotheses give aa = −1,
+so (aa)x = −x for every x. The equation (aa)x − a(ax) = 0 therefore
+selects exactly the vectors satisfying a(ax) = −x. The proof uses
+mul_self_eq_neg_smul_of_re_eq_zero before neg_mul and one_mul.
+It leaves a(ax) intact. Kernel replay accepts the theorem.
+
+The strict build and independent replay accept GramDecomposition.
+Replacing t² by t or reversing the sign in mem_moreno breaks that proof.
+The seven axiom checks for the span, independence, orthogonality,
+multiplicity and two kernel identifications stay within the allowlist.

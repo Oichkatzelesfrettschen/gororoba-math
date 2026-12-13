@@ -125,12 +125,14 @@ columns and spanning relations for both parts.
    [GramDecomposition](../lean/GororobaMath/CayleyDickson/GramDecomposition.lean)
    uses the spectral theorem on the Euclidean coordinate space.
    For Moreno 1.13, use `adjoined` with `embed_mul` and `injective`
-   to identify H with level two. For 1.15, `moreno_span` and
-   `moreno_independent` decompose H⊥ into the orthogonal direct sum
+   to identify H with level two. For 1.15, `moreno_span`,
+   `moreno_independent` and `moreno_orthogonal` give the orthogonal
+   direct sum decomposition of H⊥ in terms
    of the spaces V(t) with t ≥ 0. Here a(ax) = −t²x. At zero the
    summand is ker Lₐ. At one it consists of the vectors in H⊥ with
    (aa)x = a(ax). For 1.16, `moreno_multiplicity` gives divisibility
-   by four for each summand, including zero. BCDI 3.13 for an arbitrary
+   by four for each summand at level k + 1 with k ≥ 1, including t = 0.
+   BCDI 3.13 for an arbitrary
    nonzero operand still needs the generated subalgebra and normalization.
 7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
