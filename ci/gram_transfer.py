@@ -538,7 +538,12 @@ def pack(fields: list[int], width: int) -> int:
 
 def render_fifth() -> str:
     """Refine by potential and the multiset of signed successor colors."""
-    keys = sorted({orbit(core(p)) for p in survivors(5) if len(core(p)) == 10})
+    observed = survivors(5)
+    coverage(observed, 5)
+    counts = Counter(orbit(core(p)) for p in observed)
+    keys = sorted(key for key in counts if len(key) == 10)
+    multiplicities = [counts[k] for k in sorted(counts, key=lambda k: (len(k), k))]
+    require(multiplicities == [42, 45, 20, 5, 5, 2, 1], "fifth multiplicities")
     require(len(keys) == 4, "fifth cores")
     rows: dict[tuple[int, int], list[tuple[int, int]]] = {}
     values: dict[tuple[int, int], Fraction] = {}
@@ -595,6 +600,7 @@ def render_fifth() -> str:
         if updated == colors:
             break
         colors = updated
+    require(all(len(row) == 64 for row in rows.values()), "fifth raw row count")
     require(len(colors) == 2215 and len(names) == 168, "fifth partition")
     require(colors[2, words[2][1]] == colors[3, words[3][1]], "negative pair")
     scale = lcm(*(v.denominator for v in values.values()))
