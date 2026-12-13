@@ -516,5 +516,96 @@ theorem strictTailSeries (hμ : FactorialLaw μ) (h : KernelEstimate) (mass : Wi
   rw [integral_add (integrable_const _) he, integral_const]
   simp only [probReal_univ, one_smul]
   exact add_le_add_right ha (1/2 * (1/8 : ℝ)^n)
+
+/-- Pairing cancels odd powers of the singular value. For even m, its mth
+power is the (m/2)th power of the Gram variable. -/
+def pairWeight (d m : ℕ) : ℝ :=
+  if Even m then 2 * (2:ℝ)^(d-m) * d.choose m else 0
+
+theorem pairExpansion (d : ℕ) (x : ℝ) (hx : 0 ≤ x) :
+    (2 + Real.sqrt x)^d + (2 - Real.sqrt x)^d =
+    ∑ m ∈ range (d+1), pairWeight d m * x^(m/2) := by
+  rw [add_comm (2:ℝ), sub_eq_add_neg, add_comm (2:ℝ), add_pow, add_pow, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro m _
+  unfold pairWeight
+  rcases Nat.even_or_odd m with h|h
+  · rw [ite_eq_left h, h.neg_pow]
+    obtain ⟨i, rfl⟩ := h
+    rw [show i+i = 2*i by omega, Nat.mul_div_cancel_left _ (by decide : 0 < 2),
+      pow_mul, Real.sq_sqrt hx]
+    ring
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr h), h.neg_pow]
+    ring
+
+def sineWeight (t : ℝ) (j : ℕ) : ℝ :=
+  (-1 : ℝ)^j / ((2*j+1).factorial : ℝ) *
+    (t^(2*j+1) / ((((2*j : ℕ) : ℝ)+1) * (((2*j : ℕ) : ℝ)+2)))
+
+def seriesTerm (a : ℕ → ℝ) (t : ℝ) (j : ℕ) : ℝ :=
+  sineWeight t j * ∑ m ∈ range (2*j+2), pairWeight (2*j+1) m * a (m/2)
+
+theorem paired (k : ℕ) (t x : ℝ) (ht : 0 < t) (hx : 0 ≤ x) :
+    tapered k t (2 + Real.sqrt x) + tapered k t (2 - Real.sqrt x) =
+      ∑ j ∈ range k, seriesTerm (fun i => x^i) t j := by
+  rw [tapered_eq _ _ _ ht, tapered_eq _ _ _ ht, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro j _
+  unfold seriesTerm sineWeight
+  rw [← pairExpansion (2*j+1) x hx]
+  ring
+
+
+theorem readout (h : FactorialLaw μ) (k : ℕ) (t : ℝ) (ht : 0 < t) :
+    (∫ x, approx (tapered k t) x ∂μ) =
+    1 - (∑ j ∈ range k, seriesTerm (fun i => ∫ x, x^i ∂μ) t j) / Real.pi := by
+  let F (j : ℕ) (x : ℝ) := seriesTerm (fun i => x^i) t j
+  have hi (j m : ℕ) (_ : m ∈ range (2*j+2)) :
+      Integrable (fun x => pairWeight (2*j+1) m * x^(m/2)) μ :=
+    (h.finite _).const_mul _
+  have hj (j : ℕ) (_ : j ∈ range k) : Integrable (F j) μ :=
+    (integrable_finsetSum _ (hi j)).const_mul _
+  calc
+    _ = ∫ x, 1 - (∑ j ∈ range k, F j x) / Real.pi ∂μ := by
+      apply integral_congr_ae
+      filter_upwards [h.support] with x hx
+      simp only [approx, paired k t x ht hx, F]
+    _ = _ := by
+      rw [integral_sub (integrable_const _) ((integrable_finsetSum _ hj).div_const _),
+        integral_const, probReal_univ, one_smul, integral_div, integral_finsetSum _ hj]
+      congr 2
+      apply sum_congr rfl
+      intro j _
+      unfold F seriesTerm
+      rw [integral_const_mul, integral_finsetSum _ (hi j)]
+      simp only [integral_const_mul]
+
+def momentMass (a : ℕ → ℝ) (n : ℕ) :=
+  1 - (∑ j ∈ range (8*(8^n)^2), seriesTerm a (8^n) j) / Real.pi
+
+theorem partialMass_eq (h : FactorialLaw μ) (n : ℕ) :
+    partialMass μ n = momentMass (fun i => ∫ x, x^i ∂μ) n :=
+  readout h _ _ (by positivity)
+
+theorem zeroLaw : FactorialLaw (Measure.dirac (0 : ℝ)) := by
+  constructor
+  · simp
+  · intro n
+    exact integrable_dirac (by simp)
+  · intro n
+    rw [integral_dirac]
+    cases n
+    · norm_num
+    · rw [zero_pow (Nat.succ_ne_zero _)]
+      positivity
+
+theorem zeroWindow : Window (Measure.dirac (0 : ℝ)) := by
+  intro r hr hu
+  have hn : (0:ℝ) ∉ {x : ℝ | |2 - Real.sqrt x| ≤ r} := by
+    simp only [Set.mem_ofPred_eq, Real.sqrt_zero, sub_zero, abs_of_pos (by norm_num : (0:ℝ)<2)]
+    linarith
+  rw [Measure.real, Measure.dirac_apply, Set.indicator_of_notMem hn, ENNReal.toReal_zero]
+  positivity
+
 end
 end GramLimit
