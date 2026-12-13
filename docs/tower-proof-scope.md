@@ -38,11 +38,14 @@ C-337 uses the sum of left, mixed and right commutators and has
 dimension 14. The three-halves factor in C-178 uses alternation.
 Recompute the larger ranks from the original three-term formula.
 The level-four and level-five samples cannot inherit the factor.
-C-200 follows by rearranging `CayleyDickson.commutator_mul_sub`.
+At every level from four, `three_term_diagonal_separates` chooses a
+repeated input a. The alternating map vanishes, while the three-term
+map reduces to A(x,a,a), a nonzero right alternative defect for some x.
+The theorem `Tower.commutator_product` states C-200 directly.
 
 ## Verification order and distinguishing cases
 
-1. **Lie classification.** Identify the quaternion bracket with the
+1. **Lie classification (partial).** Identify the quaternion bracket with the
    real skew matrices in dimension three. For the octonions, compute
    the bracket in shift coordinates. A bracket of shifts p and q
    has shift p XOR q. Test central simplicity by proving the centroid
@@ -52,43 +55,43 @@ C-200 follows by rearranging `CayleyDickson.commutator_mul_sub`.
    and −3. Prove the root decomposition exhausts the algebra. Transfer
    the result through the tower equivalence. Test the obstruction
    in characteristic three before generalizing the field.
-2. **Annihilator dimensions.** The real spectrum concerns nonzero
+2. **Annihilator dimensions (Lean proved, Rocq open).** The real spectrum concerns nonzero
    inputs. The zero input gives the whole kernel. Test the first
    upper-interval transition at level five with nullity sixteen.
    Replay both signs, the direct sum and the spectrum in Rocq.
-3. **Associator geometry.** Separate signed basis counts from general
+3. **Associator geometry (partial).** Separate signed basis counts from general
    quaternionic pairs. Prove invariance of the quaternion span and its
    orthogonal complement, then identify the actual summands of BDI
    8.4–8.10. Matching dimensions alone cannot determine a subspace.
-4. **Complex coefficients.** The norm balances in ComplexPairKernel
+4. **Complex coefficients (Lean proved, Rocq open).** The norm balances in ComplexPairKernel
    use two different adjoined units. Preserve their levels in the Rocq
    bridge. Test scalars (1,i) against the isotropic replacement and
    scalars (1,0) against the doubled ordinary kernel.
-5. **Koebisu determinant.** At level five derive spectral multiplicities,
+5. **Koebisu determinant (partial).** At level five derive spectral multiplicities,
    remove the norm factor and construct the degree-14 polynomial.
    Check the degree-32 identity det L = N² D₁₄² as a polynomial.
    Evaluate at the identity to fix normalization, and at a singular
    operand to test the zero locus. A squared identity alone loses sign.
-6. **Moreno and BCDI.** Construct the quaternion span with its actual
+6. **Moreno and BCDI (partial).** Construct the quaternion span with its actual
    multiplication. Split off the unit eigenspace contribution before
    applying the quaternion-module argument. Check the degenerate
    complex line separately. Match the spectral decomposition to Moreno
    1.13, 1.15, 1.16 and BCDI 3.13 with the same normalization.
-7. **Automorphisms.** Normalize the order-three operator, prove the
+7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
    requires a group equivalence including surjectivity.
-8. **Extremal spectra.** Derive eigenvalues with multiplicities for
+8. **Extremal spectra (open).** Derive eigenvalues with multiplicities for
    maximal annihilators and construct normalized witnesses throughout
    the interval of BCDI 8.2–8.3. Distinguish this interval of eigenvalues
    from the discrete nullity spectrum.
-9. **Topology.** Construct both continuous maps for the maximal unit
+9. **Topology (open).** Construct both continuous maps for the maximal unit
    locus and its disjoint union of Stiefel manifolds. Check the
    component count at levels four and five. The normalized space of
    zero-product pairs has two coordinates and requires a separate
    identification with the automorphism group. Check inverse continuity
    and the normalization in Moreno 2.14.
-10. **Composition and vector fields.** Classify unital real composition
+10. **Composition and vector fields (partial).** Classify unital real composition
     algebras with nondegenerate norm by dimension and signature. Include
     the split idempotent test. Construct extremal Clifford families,
     prove the matrix-family upper bound, and turn the families into
