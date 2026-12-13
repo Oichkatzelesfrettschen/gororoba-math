@@ -309,4 +309,12 @@ noncomputable def towerComplexEquiv (k : ℕ) (hk : 3 ≤ k) :
       exact (LieAlgebra.ExtendScalars.map (AlgHom.id ℝ ℂ)
         (derivationLieEquiv ℝ k hk).toLieHom).map_lie x y }
 
+/-- The complexified real tower has the twelve roots of type G₂ in an independent pair. -/
+theorem tower_g2 (k : ℕ) (hk : 3 ≤ k) :
+    Nonempty ((ℂ ⊗[ℝ] (derivationLie ℝ k)) ≃ₗ⁅ℂ⁆ ComplexLie) ∧
+    cartan.IsCartanSubalgebra ∧ LinearIndependent ℂ ![root short, root long] ∧
+    ∀ χ : cartan → ℂ, (χ ≠ 0 ∧ space χ ≠ ⊥ ↔ ∃ z ∈ positive ∪ positive.image (fun z => -z),
+      χ = z.1 • root short + z.2 • root long) :=
+  ⟨⟨towerComplexEquiv k hk⟩, inferInstance, simple_independent, g2_roots⟩
+
 end CayleyDickson.Tower.RootPlane
