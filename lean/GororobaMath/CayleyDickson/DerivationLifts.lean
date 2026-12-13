@@ -8,7 +8,7 @@ public import GororobaMath.CayleyDickson.Derivation
 
 The projection on the first half recovers an endomorphism from its
 componentwise action on pairs. The argument uses only the module structure.
-The Rocq instance in CdTowerDerivationLifts.v uses the 14 integral
+The independent Rocq proof in CdTowerDerivationLifts.v uses the 14 integral
 derivations at level four and verifies the product rule separately.
 -/
 
@@ -53,5 +53,17 @@ theorem independent_sedenion_lifts {F : Fin 14 → Module.End R (Tower R 4)}
     (h : LinearIndependent R F) (n : ℕ) :
     LinearIndependent R (liftEnd R 4 n ∘ F) :=
   independent_liftEnd h n
+
+theorem independent_sedenion_columns {F : Fin 14 → Module.End R (Tower R 4)}
+    (h : LinearIndependent R F) (n : ℕ) (a : ℕ → R)
+    (ha : ∀ x, ∑ t : Fin 14, a t • liftEnd R 4 n (F t) x = 0) :
+    ∀ t, t < 14 → a t = 0 := by
+  have hz : ∑ t : Fin 14, a t • (liftEnd R 4 n ∘ F) t = 0 := by
+    ext x
+    simpa only [LinearMap.sum_apply, LinearMap.smul_apply, Function.comp_apply,
+      LinearMap.zero_apply] using ha x
+  intro t ht
+  exact Fintype.linearIndependent_iff.mp (independent_sedenion_lifts h n)
+    (fun i => a i) hz ⟨t, ht⟩
 
 end CayleyDickson.Tower

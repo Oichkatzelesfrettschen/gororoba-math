@@ -81,3 +81,14 @@ Iteration therefore gives an injective linear map on endomorphisms.
 The specialization `independent_sedenion_lifts` sets the level to
 four and the index type to `Fin 14`. The Rocq theorem `independent`
 supplies the integer table family and its base independence proof.
+
+The Lean corollary `independent_sedenion_columns` converts pointwise
+sums to equality of endomorphisms and recovers each coefficient
+a(t) for t < 14. Both proofs quantify over functions from the natural
+numbers. Lean sums over `Fin 14` and Rocq sums the first 14 entries.
+Rocq pairs the function with `target_map_linear` and uses the identity
+involution on coefficients. The level indices 4 + n and n + 4 agree
+by commutativity of addition. This correspondence compares two
+independently checked propositions. Neither prover imports the other's
+proof term. The Rocq theorem `column_laws` checks the additional
+product and conjugation laws of the actual columns.
