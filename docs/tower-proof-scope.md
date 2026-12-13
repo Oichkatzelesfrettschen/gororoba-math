@@ -83,15 +83,12 @@ columns and spanning relations for both parts.
 ## Verification order and distinguishing cases
 
 1. **Lie classification (partial).** Identify the quaternion bracket with the
-   real skew matrices in dimension three. For the octonions, compute
-   the bracket in shift coordinates. A bracket of shifts p and q
-   has shift p XOR q. The [ideal proof](derivation-coefficients.md#central-simplicity)
-   establishes simplicity and the scalar centroid. The complexification
-   splits into twelve independent weight lines and the two axes.
-   Identify the axes as a Cartan subalgebra and the weights as the full
-   root system with off-diagonal Cartan entries −1 and −3. Transfer
-   the type through the tower equivalence. Test the obstruction
-   in characteristic three before generalizing the field.
+   real skew matrices in dimension three. For levels three and above
+   [the ideal proof](derivation-coefficients.md#central-simplicity) gives
+   simplicity and the scalar centroid. The [root calculation](derivation-coefficients.md#type-g₂-in-simple-coordinates)
+   gives the Cartan subalgebra, the twelve lines, the simple pair
+   and the type G₂ coordinates. Replay the all-level argument in Rocq.
+   Keep the characteristic-three restriction failure as a field control.
 2. **Annihilator dimensions (Lean proved, Rocq open).** The real spectrum concerns nonzero
    inputs. The zero input gives the whole kernel. Test the first
    upper-interval transition at level five with nullity sixteen.

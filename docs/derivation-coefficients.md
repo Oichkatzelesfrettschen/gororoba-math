@@ -96,8 +96,7 @@ two cross terms cancel in each order. Extension commutes with both
 composition and subtraction, hence with the bracket.
 `derivationLieEquiv` iterates the inverse extension down to level
 three. `finrank_real_derivations` gives dimension 14 for every real
-level k ≥ 3. Central simplicity and identification of the complex
-root system remain separate classification questions.
+level k ≥ 3. The ideal and root arguments below use this equivalence.
 
 ## The characteristic-three obstruction
 
@@ -177,4 +176,33 @@ nonzero ideal, hence the whole algebra. Extend a real map to the
 complexification and project the scalar equation back to the real
 part. Theorems `tower_simple` and `tower_centroid` transport simplicity
 and the scalar centroid through the Lie equivalence for every level
-at least three. The Cartan and root-system identifications remain open.
+at least three.
+
+## Type G₂ in simple coordinates
+
+[OctonionCartan](../lean/GororobaMath/CayleyDickson/OctonionCartan.lean)
+uses the two axes as a complex Lie subalgebra. They commute. A
+normalizing element brackets with the separating operator into both
+the axis span and the weight span. Their intersection is zero, so
+the element centralizes the separating operator and lies in the
+axis span. This proves the Cartan condition.
+
+The theorem `roots_exact` uses Mathlib's generalized root spaces.
+Their independence and the full direct sum rule out additional roots.
+Theorem `root_line` identifies each nonzero space with its single
+complex line. The opposite bracket equals −4 times the normalized
+dual, which evaluates to two on its own root. Rows zero and negative
+four give independent simple roots α and β. On the axes scaled by −i
+their coordinates are (1,0) and (−2,−1). Thus (u,v) has simple
+coordinates (u−2v,−v). The theorem `g2_roots` gives exactly the
+following positive roots and their negatives.
+
+    α, β, α + β, 2α + β, 3α + β, 3α + 2β
+
+Theorem `cartan_entries` evaluates the roots on the simple duals.
+With duals indexing rows, the two rows are (2,−3) and (−1,2).
+The long root has the second column. These are the type G₂ data.
+The Lie equivalence `towerComplexEquiv` extends restriction to the
+complex tensor product at every level from three. This classification
+uses the actual root spaces of the complexification. The real form
+continues to use the standard tower with positive norm.
