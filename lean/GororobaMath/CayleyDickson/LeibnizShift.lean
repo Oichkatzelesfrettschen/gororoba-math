@@ -4,6 +4,7 @@ module
 public import GororobaMath.CayleyDickson.BasisExt
 public import GororobaMath.CayleyDickson.CzMatrix
 public import GororobaMath.CayleyDickson.Derivation
+public import GororobaMath.CayleyDickson.LeftMulMatrix
 
 /-!
 # Derivation equations by XOR shift
@@ -155,6 +156,7 @@ private def first (p : I) : I := if p = 1 then 2 else 1
 
 private def second (p : I) : I := if p.toNat < 4 then 4 else 2
 
+/-- Seven nonzero shifts cover eight indices each. Lean 4.35 takes 18 ms with async off. -/
 private theorem cover : ∀ p : I, p ≠ 0 → ∀ i : I,
     i = 0 ∨ i = p ∨ i = first p ∨ i = second p ∨ i = first p ^^^ second p ∨
     i = p ^^^ first p ∨ i = p ^^^ second p ∨ i = p ^^^ (first p ^^^ second p) := by
@@ -169,11 +171,14 @@ private def axes (p : I) (t : Bool) : I := if t then second p else first p
 
 private def column (p : I) (t : Bool) : I → ℤ := rotation p (axes p t) (axes p (!t))
 
+/-- Two readings per nonzero shift give 14 cases. Lean 4.35 takes 16 ms with async off. -/
 private theorem readings : ∀ p : I, p ≠ 0 → ∀ t : Bool,
     sign 3 p (axes p t) * column p t (axes p t) = 1 ∧
     column p t (axes p (!t)) = 0 := by
   decide +kernel
 
+/-- Seven shifts, two rotations and 64 products give 896 equations. Lean 4.35 takes
+416 ms with asynchronous elaboration off. -/
 private theorem rotation_rule : ∀ p : I, p ≠ 0 → ∀ (t : Bool) (i j : I),
     sign 3 i j * column p t (i ^^^ j) =
       sign 3 (i ^^^ p) j * column p t i + sign 3 i (j ^^^ p) * column p t j := by
@@ -199,7 +204,9 @@ private theorem determined {p : I} (hp : p ≠ 0) (d : shiftSpace K p)
   have hpz : d.val p = 0 := by
     have e := h p p
     rw [BitVec.xor_self, hz, mul_zero] at e
-    have unit : ∀ i : I, sign 3 0#3 i = 1 ∧ sign 3 i 0#3 = 1 := by decide +kernel
+    have unit : ∀ i : I, sign 3 0#3 i = 1 ∧ sign 3 i 0#3 = 1 := by
+      intro i
+      simp [sign, negSign_zero_left, negSign_zero_right]
     rw [(unit p).1, (unit p).2, Int.cast_one, one_mul, ← two_mul] at e
     exact (mul_eq_zero.mp e.symm).resolve_left (NeZero.ne 2)
   have hab := closed _ _ ha hb
@@ -269,12 +276,78 @@ theorem finrank_octonion_derivations (K : Type*) [Field K] [StarRing K] [Trivial
       exact Module.finrank_zero_of_subsingleton
     · exact OctonionShift.finrank_nonzero K p ‹_›
   simp_rw [dim]
-  decide +kernel
+  rw [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const]
+  decide
 
 
 /-- The dimension clause of Schafer (1954), Theorem 4, at the real octonion level. -/
 theorem finrank_real_octonion_derivations :
     Module.finrank ℝ (leibnizSubmodule ℝ 3) = 14 :=
   finrank_octonion_derivations ℝ
+
+theorem derivation_one (D : leibnizSubmodule K k) : D.val 1 = 0 := by
+  have h := D.property 1 1
+  rw [one_mul, mul_one, one_mul] at h
+  exact add_left_cancel (show D.val 1 + D.val 1 = D.val 1 + 0 by rw [add_zero]; exact h.symm)
+
+/-- A derivation kills the unit. Evaluating the shift equation at equal indices
+then kills the scalar component of every basis image. -/
+theorem re_derivation_eq_zero [NeZero (2 : K)] (D : leibnizSubmodule K k) (x : Tower K k) :
+    re k (D.val x) = 0 := by
+  have he (i : BitVec k) : (basis K k).repr (D.val (e K k i)) 0#k = 0 := by
+    have h := (mem_leibnizSubmodule_iff_shift D.val).mp D.property i i i
+    simp only [shiftEntry, BitVec.xor_self, e_zero, derivation_one, map_zero, Finsupp.zero_apply,
+      mul_zero, sign, negSign_zero_left, negSign_zero_right, Bool.false_eq_true,
+      ↓reduceIte, Int.cast_one, one_mul] at h
+    rw [← two_mul] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left (NeZero.ne 2)
+  rw [← dot_one_right, ← e_zero (R := K) k, dot_e_right, ← (basis K k).sum_repr x]
+  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+    basis_apply, he, smul_zero, Finset.sum_const_zero]
+
+/-- Schafer's star compatibility for the standard tower at every level. -/
+theorem derivation_star [NeZero (2 : K)] (D : leibnizSubmodule K k) (x : Tower K k) :
+    D.val (star x) = star (D.val x) := by
+  rw [star_eq_smul_one_sub, star_eq_smul_one_sub, map_sub, map_smul, derivation_one,
+    re_derivation_eq_zero, mul_zero, zero_smul, smul_zero]
+
+/-- Componentwise extension satisfies Leibniz without an extra star hypothesis. -/
+theorem double_derivation [NeZero (2 : K)] (D : leibnizSubmodule K k)
+    (x y : CayleyDickson (Tower K k)) :
+    mapAdd D.val.toAddMonoidHom (x * y) =
+      mapAdd D.val.toAddMonoidHom x * y + x * mapAdd D.val.toAddMonoidHom y :=
+  mapAdd_leibniz D.val.toAddMonoidHom D.property (derivation_star D) x y
+
+variable [NeZero (2 : K)]
+
+/-- Componentwise extension embeds the derivations of each level into the next. -/
+def extendDerivation (K : Type*) [Field K] [StarRing K] [TrivialStar K] [NeZero (2 : K)]
+    (k : ℕ) : leibnizSubmodule K k →ₗ[K] leibnizSubmodule K (k + 1) where
+  toFun D := ⟨{
+    toFun := mapAdd D.val.toAddMonoidHom
+    map_add' := map_add _
+    map_smul' := CayleyDickson.map_smul D.val
+  }, double_derivation D⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+theorem extendDerivation_injective :
+    Function.Injective (extendDerivation K k) := by
+  intro D E h
+  apply Subtype.ext
+  ext x
+  exact congrArg (fun d : leibnizSubmodule K (k + 1) =>
+    (show CayleyDickson (Tower K k) from d.val (mk x 0)).re) h
+
+/-- Every level from the octonions onward has at least fourteen derivations
+independent over the scalar field. -/
+theorem fourteen_le_finrank_derivations (K : Type*) [Field K] [StarRing K] [TrivialStar K]
+    [NeZero (2 : K)] (n : ℕ) :
+    14 ≤ Module.finrank K (leibnizSubmodule K (3 + n)) := by
+  induction n with
+  | zero => exact (finrank_octonion_derivations K).ge
+  | succ n ih =>
+    exact ih.trans (LinearMap.finrank_le_finrank_of_injective (extendDerivation_injective
+      (K := K) (k := 3 + n)))
 
 end CayleyDickson.Tower
