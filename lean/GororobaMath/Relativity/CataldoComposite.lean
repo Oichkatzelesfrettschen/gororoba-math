@@ -45,7 +45,7 @@ theorem throat_split (P p e b : ℝ) :
   · rintro ⟨rfl, rfl, rfl⟩
     exact ⟨by ring, by ring, by ring⟩
 
-/-- Radial tension at areal radius r. -/
+/-- Radial tension times κ = 8πG/c⁴ at areal radius r, in inverse square meters. -/
 def tension (a r : ℝ) : ℝ := a ^ 2 / r ^ 4
 
 /-- Each extra sector supplies half the transverse shortfall. -/
@@ -210,6 +210,66 @@ theorem radial_budget_fails :
     (1 : ℝ) / 10 < 299792458 ^ 2 * radialCurvature 50 50 * 2 := by
   rw [radial_tide (by norm_num : (0 : ℝ) < 50)]
   norm_num
+
+/-- Each added sector has a nonzero divergence. With the prescribed profile
+the vacuum divergence is q' and the electric divergence is -q' - 4q/r.
+The signs follow from the logarithmic slope between -4/r and -3/r. -/
+theorem sector_exchange {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
+    deriv (sector a) r < 0 ∧
+      -deriv (sector a) r - 4 * sector a r / r < 0 := by
+  have hd : 0 < 3 * r + a := by positivity
+  have slope : HasDerivAt (sector a)
+      (-(3 / r + 3 / (3 * r + a)) * sector a r) r := by
+    have hden : HasDerivAt (fun x : ℝ => x ^ 3 * (3 * x + a))
+        (3 * r ^ 2 * (3 * r + a) + r ^ 3 * 3) r := by
+      simpa using! (hasDerivAt_pow 3 r).mul (((hasDerivAt_id' r).const_mul 3).add_const a)
+    have h := (hasDerivAt_const r (a ^ 2)).div hden
+      (by positivity : r ^ 3 * (3 * r + a) ≠ 0)
+    have he : sector a = fun x => a ^ 2 / (x ^ 3 * (3 * x + a)) := by
+      funext x
+      by_cases hx : x = 0
+      · simp [sector, tension, hx]
+      by_cases hy : 3 * x + a = 0
+      · simp [sector, hy]
+      unfold sector tension
+      field_simp
+    rw [he]
+    convert h using 1
+    dsimp
+    field_simp
+    ring
+  rw [slope.deriv]
+  have hq : 0 < sector a r := by unfold sector tension; positivity
+  have hs : 3 / (3 * r + a) < 1 / r := by
+    rw [div_lt_div_iff₀ hd hr]
+    linarith
+  constructor
+  · exact mul_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) hq
+  · convert sub_neg.mpr (mul_lt_mul_of_pos_right hs hq) using 1
+    ring
+
+/-- Radial boosts preserve the curvature of the time-radial plane.
+The two frame vectors have components (γ, γβ) and (γβ, γ).
+The alternating curvature tensor transforms with the squared determinant. -/
+theorem radial_boost {γ β : ℝ} (hn : γ ^ 2 * (1 - β ^ 2) = 1) (K : ℝ) :
+    (γ * γ - (γ * β) * (γ * β)) ^ 2 * K = K := by
+  have hd : γ * γ - (γ * β) * (γ * β) = 1 := by linarith
+  rw [hd, one_pow, one_mul]
+
+/-- Sampling the radial null contraction commutes with the split for any
+real linear functional on histories. A physical inequality requires its
+own admissible sampler and bound, with the same normalization throughout. -/
+theorem sampled_null (W : (ℝ → ℝ) →ₗ[ℝ] ℝ) (p e b m s : ℝ → ℝ) :
+    W (fun t => (composite (p t) (e t) (b t)).density +
+      (composite (p t) (e t) (b t)).radial + m t + s t) =
+      (-4 / 3) * W p + W m + W s := by
+  have he : (fun t => (composite (p t) (e t) (b t)).density +
+      (composite (p t) (e t) (b t)).radial + m t + s t) =
+      ((-4 / 3 : ℝ) • p + m + s) := by
+    funext t
+    simp only [null_budget, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  rw [he, map_add, map_add, map_smul, smul_eq_mul]
 
 end
 end Relativity.CataldoWormhole

@@ -66,3 +66,28 @@ An ultrastatic Ellis transit uses a different lapse and curvature.
    Reject a source when its bound excludes the necessary null budget.
 4. Test perturbations of the coupled fields and metric. The linear
    support inequality alone qualifies only one mechanical mode.
+
+## Units, transfer and frame conventions
+
+The stress entries and sampled stress budgets use κ = 8πG/c⁴ times SI
+values with a common normalized sampler. Divide by κ to obtain Pa or
+J/m³. In particular the physical throat pressure magnitude is 1/(κa²).
+The area identity uses SI values directly. The support variables refer
+to volume stresses. A plate's mass per area requires a spatial profile
+and support stresses before it enters this budget. The oscillator uses
+stiffness and damping divided by the effective mass.
+
+Theorem `sector_exchange` differentiates q. Its logarithmic slope is
+−3/r − 3/(3r+a), strictly between −4/r and −3/r. Both extra divergences
+are negative. Their sum fixes the compensating transfer required of
+the planar sector. This constraint leaves the interaction law open.
+Theorem `sampled_null` applies any linear functional on real histories.
+Positivity, normalization, and a field-specific bound require independent
+evidence. The equality e = b enters the density bound only.
+
+A static observer measures v/N for coordinate speed v, so 10 m/s locally
+at the throat corresponds to 7.5 m/s in the affine model. The radial
+boost determinant in `radial_boost` preserves the supplied sectional
+curvature. With relative acceleration −c²K times radial separation, the
+positive throat value gives compression. The estimate leaves transverse
+tides and acceleration gradients along a driven path unbounded.
