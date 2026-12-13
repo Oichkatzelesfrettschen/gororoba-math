@@ -33,3 +33,20 @@ The all-assumptions form adds the standard equality index annotation.
 The two import warnings match the existing Stdlib categories for
 ZArith_base and pattern notation. Importing the target ring from LS
 removes the redundant ring registration and its location warnings.
+
+## Regular scalar bridge
+
+The follow-up review covers bfe26252c. Neon medium, free Muse Ember
+and free GLM Flash accept the coordinate cancellation. The separate
+diff places the exact type of basis_certificate outside their input.
+The acting review checks its expansion in CdTowerIntegralDerivations.v.
+The first clause combines linearity with Leibniz. The next clauses
+express independence and unscaled spanning for every linear Leibniz map.
+
+The revised bridge supplies target_map_linear, derivation and
+derivations_independent directly. It obtains the coefficient vector
+from scaled_split and cancels six on each coordinate difference.
+The regularity premise matters. In the integers modulo twelve, six
+annihilates two. The real theorem discharges the premise by real
+arithmetic. The direct Rocq compile accepts the revised proof with
+the same two Stdlib import diagnostics.
