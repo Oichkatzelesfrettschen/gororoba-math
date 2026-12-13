@@ -327,3 +327,50 @@ remains open. Almost sure weak convergence additionally requires the
 all-order mean limits, tightness, passage of moments and identification of a unique limit.
 `GramDeterminacy.lean` gives uniqueness under its factorial growth hypotheses.
 The support bound alone determines neither the edge nor an atom at four.
+
+## Convex comparison at dimension 32
+
+For a real unit operand in A₅, let x range over the 32 Gram eigenvalues
+with multiplicity. The theorem `GramClip.a5_convex_trace` in
+[GramConvex](../lean/GororobaMath/CayleyDickson/GramConvex.lean) proves
+
+    Σ f(x) ≤ 16 f(0) + 8 f(1) + 4 f(2) + 4 f(4)
+
+for every real function convex on [0,4]. This finite statement uses
+neither the random law nor the limiting trace hypotheses.
+
+The trace is 32. The clipped sum Σ min(x,t) has lower bounds 0, 16,
+24 and 32 at t = 0, 1, 2 and 4 by `GramClip.all_levels`. For any k
+distinct indices, the sum on those indices is at most k t plus the full excess
+32 − Σ min(x,t). Thus `GramClip.a5_prefix` bounds even the largest k by
+
+    min(4k, 2k + 8, k + 16, 32).
+
+The slopes change at ranks 4, 8 and 16. Successive differences give
+four 4s, four 2s, eight 1s and sixteen zeros in the comparison vector.
+In particular each eigenvalue lies in [0,4] by positivity and the singleton bound.
+
+Put p = f(1) − f(0), q = f(2) − f(1), r = (f(4) − f(2))/2.
+Convexity gives p ≤ q ≤ r. The three chords give the upper envelope
+
+    f(0) + r x − (q − p) min(x,1) − (r − q) min(x,2).
+
+Summation gives 32 f(0) + 32 r − 16(q − p) − 24(r − q).
+Collecting terms gives the four coefficients above. Constant, identity
+and square functions give comparison values 32, 32 and 88.
+`CayleyDickson.Tower.GramExtremum.maximum` at n = 2 separately gives
+an attaining unit operand for the square function. The upper bound
+alone does not prove attainment for a general convex function. A finite derivative at zero
+is unnecessary. The separate `GramPrefix.supporting_gap` keeps the
+supporting-line remainder when slopes exist.
+
+### Scope and next checks
+
+1. Preserve the rank bound for arbitrary subsets. A test at ranks
+   4, 8 and 16 must give 16, 24 and 32 respectively.
+2. For higher levels, use the dyadic knots of `GramClip.model`. Prove
+   the chord identity by induction and account for the zero multiplicity
+   by dimension. The dimension-32 theorem alone gives no such induction.
+3. For strict convexity, characterize equality by vanishing chord gaps
+   and tight clipping at every knot. Check the connection to maximal
+   nullity separately from existence of an attaining operand.
