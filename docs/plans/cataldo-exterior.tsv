@@ -1,0 +1,40 @@
+id	depends	theorem	obligation
+equation	-	Potential.translated_equation	Recover the original rational quotient for t ≠ 0 and x = 1/t + h away from all three poles
+origin	equation	Potential.translated_origin	Subtract B = (C² − 8C + 384)/64 so the scaled potential vanishes at the origin
+even-input	equation	Potential.translated_even	Show invariance of the translated potential under y ↦ −y
+summability	origin	Potential.translated_bidisk	For fixed complex C and h obtain absolutely summable coefficients at every sufficiently small positive radius
+scaling	summability	Potential.translated_scaling	Evaluate the rescaled input at radius ρε and prove convergence to zero in the sum norm
+gap	-	Potential.neutral_gap	For 3.27 ≤ C ≤ 3.28 and either real root bound all complex denominators for |s − 2μ| ≤ 0.04
+inverse	-	Bidisk.bidisk_columns	Construct normalized column solutions for each fixed complex gap and sufficiently small input
+columns	scaling,gap,inverse	Potential.translated_columns	Instantiate the two columns at the translated input and the signed neutral gaps
+parity	columns,even-input	-	Prove evenness of both normalized columns and diagonal exponent corrections by uniqueness
+parameters	columns	-	Choose a common radius and prove joint analyticity in the closure parameter and scaled variables
+pullback	-	Potential.complex_radial_pullback	Transform the complex radial equation under the logarithmic change of variable
+carrier	-	Potential.complex_carrier	Recover the complex solution from the first order system after conjugation
+radial	parity,parameters,pullback,carrier	-	Differentiate both series along ty = κ twice inside the bidisk and recover the radial equation
+wronskian	-	Potential.complex_wronskian_derivative	Show the complex Wronskian derivative vanishes for a common potential
+opposite	radial,wronskian	-	Prove independence and opposite exponents from the nonzero constant Wronskian
+translation	equation	-	Extract the inverse cube and quartic and prove shift and tail for h = b/(2B)
+forcing	radial,translation	-	Extract the (2,0) and (0,2) equations left and right
+resonance	forcing,opposite	-	Extract the (2,2) diagonal relation diag and a continuous exponent correction at zero
+curvature	-	Flux.coulomb_curvature	Differentiate the Coulomb carrier law away from zero
+residual	equation,curvature	-	Bound the residual uniformly by B′/s² for c = −4κ/3 on the exterior ray
+kernel	residual	-	Establish continuous kernel rows at the compactified endpoint and continuity of the integrated operator
+volterra	-	Volterra.solve_carrier	Solve the compactified equation under the two continuity hypotheses and residual bound
+substitution	kernel,volterra	-	Justify the improper substitution and recover the normalized outgoing solution
+flux	-	Flux.flux_derivative	Differentiate the flux under local first derivative equations
+data	substitution,flux	-	Identify the outgoing solution and its derivative on the scaled ray
+frequency	data	-	Prove analytic dependence of the operator and derivative data on frequency
+whittaker	frequency	-	Identify the normalized Whittaker ratio and its first derivative
+vectors	whittaker,opposite	-	Show both matched vectors are nonzero on the required domain
+matching	vectors	-	Verify the matching identity on the connected right half disk
+boundary	matching	-	Extend both matched products continuously to the rotated ray away from zero
+amplitude	boundary	-	Identify T including P and A = P g(0) 3^(−μ*) exp(iπμ*) at neutrality
+slope	amplitude	-	Verify q = Q_z and the normalized slope bound at the upper zero
+phase	amplitude,resonance	-	Choose the logarithm and derive the physical phase limit at the upper zero
+rotation	-	Flux.rotation_slope	Reduce the rotated linear coefficient under the sine and cosine hypotheses
+errors	slope,phase,rotation	-	Bound normalized e and d including rotation and quadratic amplitude variations
+sign	-	Width.width_sign	Deduce positivity from the throat identity and signed factors
+positivity	sign,slope	-	Prove the physical throat identity and signs with F = g(0) 3^(−μ*) sin(πμ*)
+transfer	-	Flux.running_width	Deduce the relative logarithmic limit under the recurrence and normalized zero hypotheses
+physical-width	errors,positivity,transfer	-	Specialize the running width and positivity to the actual upper zero with standard axioms

@@ -2,7 +2,7 @@
 
 The [Wigner calculation](../lean/GororobaMath/Analysis/CataldoWigner.lean)
 supplies the indicial gap and the conditional coefficient identity.
-Five additional Lean modules separate the analytic estimates from their application
+Six additional Lean modules separate the analytic estimates from their application
 to the rational radial equation. All declarations use the namespace
 `GororobaMath.Cataldo`.
 
@@ -146,32 +146,23 @@ zero estimates enter as inputs.
 
 ## Application obligations
 
-1. Prove absolute summability of the translated rational potential at
-   the first radius ρ. Identify the constant removed by scaling. For
-   each sign set r = ±2μ_* and s = 2ν₀ with the corresponding sign.
-   Verify the real bracket and |s−r| ≤ 0.04. Prove parity in y, joint
-   parameter analyticity and termwise radial differentiation. Extend
-   the real differential identities to complex data. Derive opposite
-   exponents from the Wronskian. Extract the (2,2) equation and verify
-   `shift`, `tail`, `left`, `right` and `diag` in `wigner_log`.
-2. Use c = −(4/3)κ in the carrier. The Coulomb coefficient 4/3 differs
-   in meaning from the matching radius a. Prove a uniform residual bound
-   and both continuity hypotheses. Justify the improper integral
-   substitution and identify the outgoing solution with the differentiable
-   data of `flux_derivative` on the scaled ray. Establish operator analyticity
-   in frequency and derivative data. Identify the normalized Whittaker
-   ratio g and its first derivative. Verify the matching hypotheses on
-   the right half disk. For the rotated ray away from zero, establish
-   boundary continuity of the products or construct the continued line
-   from the explicit matched data. Interior decay alone gives no uniform
-   estimate as Re κ decreases to zero. Check nonvanishing of both vectors.
-3. Identify the theorem's T with the entire outgoing term, including the
-   throat factor P. At neutrality take q = Q_z and
-   A = P g(0) 3^(−μ_*) exp(iπμ_*). Thus the sign theorem uses Q = q and
-   F = g(0) 3^(−μ_*) sin(πμ_*), giving PF = Im A. Establish the slope,
-   phase limit and choice of logarithm at the physical zero. Absorb
-   quadratic variations of the amplitude, rotation and slope into e and
-   d with the required normalized bounds.
+The [exterior ledger](plans/cataldo-exterior.tsv) orders the proof dependencies.
+Each row names one mathematical obligation. A theorem locator expands from
+`Potential.translated_bidisk` to `CataldoPotential.lean` and the declaration
+`GororobaMath.Cataldo.translated_bidisk`. A dash in the theorem field marks
+an obligation without a linked proof. A dash in the dependency field marks
+an independent input. The quick gate checks the graph and source names.
+Lean checks the theorem statements. The mathematical correspondence between
+a statement and its application requires review.
+
+[Potential](../lean/GororobaMath/Analysis/CataldoPotential.lean) clears the
+powers of t in the quotient at x = 1/t + h. The three squared denominator
+factors have the form 1 + d t for d = h, h + 1 and h + 4/3. For fixed C
+and h, choose ρ positive with |ρ d| < 1 for each d. Each reciprocal has a
+geometric series in the sum norm. Convolution and finite sums therefore
+represent the full tail. Its static constant is (C² − 8C + 384)/64.
+The second scaling evaluates this same tail at radius ρε and drives the
+coefficient norm to zero. This construction treats each parameter separately.
 
 ## Replay
 
@@ -179,7 +170,7 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Volterra Width Flux
+for name in Wigner Exterior Bidisk Potential Volterra Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

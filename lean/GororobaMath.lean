@@ -255,6 +255,7 @@ public import GororobaMath.Analysis.CataldoImpedance
 public import GororobaMath.Analysis.CataldoWigner
 public import GororobaMath.Analysis.CataldoExterior
 public import GororobaMath.Analysis.CataldoBidisk
+public import GororobaMath.Analysis.CataldoPotential
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
