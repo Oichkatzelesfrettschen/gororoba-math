@@ -33,6 +33,9 @@ lower bound proves positivity and gives a poor numerical estimate.
 For a single limiting measure, `GramLimit.gramTail` needs only the
 seven moments, total mass one and integrability.
 
+The uniform-sphere specialization `tail_of_three_limits` supplies every
+input except convergence of the mean at orders five, six and seven.
+
 ## Finite computation and proof boundary
 
 Run `python3 -B -Werror ci/gram_transfer.py` from the repository root.
@@ -53,7 +56,18 @@ correction outside the span cancels on every fiber. Inside the span each
 fiber has absolute signed weight 2^(m-r), with positive self-loop weight.
 Each strict child has smaller rank. The replay checks that each reduced
 denominator divides the product of (2^j - 1) for j from 1 through r.
-The general divisibility proof remains open.
+[GramRank.lean](../lean/GororobaMath/CayleyDickson/GramRank.lean)
+proves the abstract divisibility statement. `signed_character` derives
+multiplicativity from XOR addition and a trivial terminal sign.
+`character_fiber` evaluates each fiber by translation and `strict_rank`
+proves rank loss when a linear functional removes a surviving form.
+`raw_denominator` takes a signed average with an additive profile map,
+kernel size times 2^r equal to the row count, a rank-zero value of one
+and strict rank descent for nonzero profiles. Dividing the raw equation
+by the kernel size leaves a self term of one when the character survives.
+Moving that term to the left gives the factor 2^r − 1. If the character
+cancels, all coefficients and the value vanish. Applying this theorem
+to every Gram word still requires the concrete profile and size proofs.
 
 | Order | Reduced words | Classes | Moment |
 |---|---:|---:|---:|

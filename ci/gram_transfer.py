@@ -471,7 +471,13 @@ def render_fourth() -> str:
     records: dict[tuple[int, ...], Fraction] = {}
     value, count = trace(chords, records)
     scale = lcm(*(x.denominator for x in records.values()))
-    entries = sorted((sum(1 << a for a in s), int(v * scale), len(s)) for s, v in records.items())
+
+    def scaled(v: Fraction) -> int:
+        exact = v * scale
+        require(exact.denominator == 1, "inexact fourth scale")
+        return exact.numerator
+
+    entries = sorted((sum(1 << a for a in s), scaled(v), len(s)) for s, v in records.items())
     root = max(entries)[0]
     labels: dict[int, int] = {}
     word = [labels.setdefault(min(i, (i + x) % len(chords)), 2 << len(labels)) for i, x in enumerate(chords)]
@@ -505,7 +511,7 @@ def render_fourth() -> str:
         f"def word : List (BitVec {len(labels) + 1}) := {word}",
         f"def root : ℕ := {root}",
         f"def scale : ℤ := {scale}",
-        f"def numerator : ℤ := {int(value * scale)}",
+        f"def numerator : ℤ := {scaled(value)}",
         "",
         f"def keep (r : Fin {size}) : ℕ :=",
         "  [",
@@ -557,20 +563,21 @@ def check() -> None:
     records: list[list[tuple[int, int, Fraction]]] = []
     values = ("1", "1", "2", "5", "2216/155", "87970/1953", "63332348/413385", "5019681961/9035415")
     check_signs(0b0110, 3, [0b1010, 0b1100])
-    for mutation in (
-        lambda: equation(Fraction(1), Fraction(1), 2, 1, 1),
-        lambda: equation(Fraction(1), Fraction(2), 2, 1, 0),
-        lambda: trace((1, 1, 2, 2)),
-        lambda: check_signs(0b0111, 3, [0b1010, 0b1100]),
-        lambda: check_signs(0b0110, 1, [0b1010, 0b1100]),
-        lambda: equation(Fraction(-1), Fraction(-2), 2, 0, 0),
-        lambda: coverage({(0, 1)}, 2),
-        lambda: moment(Fraction(5), "4"),
-        lambda: equation(Fraction(-1), Fraction(2), 2, 1, 1),
+    for reason, mutation in (
+        ("signed row equation", lambda: equation(Fraction(1), Fraction(1), 2, 1, 1)),
+        ("surviving form count", lambda: equation(Fraction(1), Fraction(2), 2, 1, 0)),
+        ("invalid pairing", lambda: trace((1, 1, 2, 2))),
+        ("row sign", lambda: check_signs(0b0111, 3, [0b1010, 0b1100])),
+        ("row sign", lambda: check_signs(0b0110, 1, [0b1010, 0b1100])),
+        ("initial error", lambda: equation(Fraction(-1), Fraction(-2), 2, 0, 0)),
+        ("missing or extra bijection", lambda: coverage({(0, 1)}, 2)),
+        ("moment mismatch", lambda: moment(Fraction(5), "4")),
+        ("signed row equation", lambda: equation(Fraction(-1), Fraction(2), 2, 1, 1)),
     ):
         try:
             mutation()
-        except ValueError:
+        except ValueError as exc:
+            require(str(exc) == reason, f"expected {reason}, got {exc}")
             continue
         raise ValueError("accepted mutant")
     for k, expected in enumerate(values):
