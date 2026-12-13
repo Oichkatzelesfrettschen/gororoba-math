@@ -87,7 +87,7 @@ theorem sum8 {X : Type*} [Fintype X] (f : (Fin 8 → X) → ℝ) :
   repeat' first | apply Finset.sum_congr rfl | intro
   congr 1
 
-set_option maxHeartbeats 2500000 in
+set_option maxHeartbeats 3200000 in
 -- The seven-pair expansion uses 2321320 heartbeats.
 theorem expansion (n : ℕ) :
     (∑ a, contractions (BitVec n) 7 (signedWalk false a a)) / 256^n =
@@ -172,6 +172,47 @@ theorem vanishes (i : Fin 13) (j : Fin 11) (k : Fin 9) (l : Fin 7) (m : Fin 5) (
     (r : Row) (h : terminal (dot r) false 1#8 ((pairing i j k l m p).map axes) = true) :
     value i j k l m p = 0 :=
   (converges _ (paired i j k l m p)).choose_spec.2 ⟨r, h⟩
+
+def survives (w : Word) : Prop := ∀ r, terminal (dot r) false 1#8 (w.map axes) = false
+
+open scoped Classical in
+theorem surviving_sum :
+    moment = ∑ i, ∑ j, ∑ k, ∑ l, ∑ m,
+      ∑ p with survives (pairing i j k l m p), value i j k l m p := by
+  unfold moment
+  repeat' first | apply Finset.sum_congr rfl | intro
+  symm
+  apply Finset.sum_subset (Finset.filter_subset _ _)
+  intro p hp h
+  by_contra hn
+  apply h
+  refine Finset.mem_filter.mpr ⟨hp, ?_⟩
+  intro r
+  apply Bool.eq_false_iff.mpr
+  exact fun hr => hn (vanishes _ _ _ _ _ _ r hr)
+
+theorem same_parity (i : Fin 13) (j : Fin 11) (k : Fin 9) (l : Fin 7) (m : Fin 5) (p : Fin 3)
+    (u v w : Word) (a : Fin 8) (ha : a ≠ 0) (hu : a ∉ u) (hv : a ∉ v) (hw : a ∉ w)
+    (shape : pairing i j k l m p = u ++ a :: (v ++ a :: w)) (odd : v.length % 2 = 1) :
+    value i j k l m p = 0 := by
+  let r : Row := fun b => decide (a = b)
+  have avoids (s : Word) (hs : a ∉ s) : ∀ b ∈ s.map axes, dot r b = false := by
+    intro b hb
+    obtain ⟨c,hc,rfl⟩ := List.mem_map.mp hb
+    rw [← read_axis]
+    exact decide_eq_false (show a ≠ c from fun eq => hs (eq.symm ▸ hc))
+  have start : dot r 1#8 = false := by
+    change dot r (axes 0) = false
+    rw [← read_axis]
+    exact decide_eq_false ha
+  have hit : dot r (axes a) = true := by
+    rw [← read_axis]
+    exact decide_eq_true (show a = a from rfl)
+  apply vanishes i j k l m p r
+  simp only [shape, List.map_append, List.map_cons]
+  rw [terminal_chord _ (linear r) _ _ _ _ _ _ hit start (avoids u hu) (avoids v hv)
+    (avoids w hw), List.length_map, odd]
+  rfl
 
 theorem seventh_limit : Tendsto (target 7) atTop (𝓝 moment) := by
   have h := tendsto_finsetSum Finset.univ fun i _ =>

@@ -410,7 +410,7 @@ generated numerators.
 `GramSeventh.lean` proves convergence of the normalized seventh trace
 both in uniform mean and almost surely under any coupling of uniform
 sphere marginals. The limit `Projection.Seventh.moment` is the sum of
-135,135 real limits. Each summand uses the limit of its own signed walk.
+135,135 real limits. Each summand uses the limit of its own signed-walk mean.
 The proof of existence uses neither a proposed rational value nor
 a transition table.
 
@@ -421,9 +421,14 @@ a transition table.
   starting vertex and the seven others select the chord labels. Every
   vertex retains its first bit as a linear form because each chord
   omits that coordinate. The first coordinate therefore separates
-  both endpoints of every edge from zero. Each chord has its own
-  separating coordinate. This proves the separation hypothesis of
+  both endpoints of every edge from zero. The all-ones row selects each chord
+  through its unique coordinate. This proves the separation hypothesis of
   `paired_limit` for every partner tuple at once.
+* `Seventh.same_parity` proves cancellation for any chord with an odd
+  number of interior edges. Select only its label. The endpoints
+  flip twice and every interior edge flips once. Outside that interval
+  the selected bit stays zero. The parity audit in `lean/audit/GramSeventh.lean`
+  checks zero, one and two intervening edges.
 * With d = 2ⁿ, the eight assignments contribute d⁸. The trace divides
   by d and the sphere denominator contributes d(d+2)⋯(d+12).
   The residual factor ∏ⱼ₌₁⁶ (1+2j/d)⁻¹ tends to one.
@@ -437,11 +442,15 @@ a transition table.
 
 ## Open proof obligations
 
-`tail_of_seventh_value` reduces the eventual fraction above 4.3933
+`tail_of_seventh_value` reduces the almost sure eventual lower bound
+of 10⁻¹⁵⁴ on the fraction strictly above 4.3933
 to the equality `Projection.Seventh.moment = 5019681961 / 9035415`.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
 and the exact enumeration supply evidence for that equality.
-The finite replay checks 130,095 discarded pairings and 5,040
+Run `python3 -B ci/gram_transfer.py` at 4662224d3 to reproduce the
+finite computation. Subtract the order-six totals from the order-seven
+totals to count the new orbits and their states. Each new state
+has 256 rows. The replay checks 130,095 discarded pairings and 5,040
 survivors, 676 reduced words and 59 orbits. The 43 new orbits
 account for 277,816 states and 71,120,896 raw transitions.
 The kernel still needs the rejection witnesses, transport to the
