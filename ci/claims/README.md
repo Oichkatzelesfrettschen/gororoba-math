@@ -196,7 +196,8 @@ The operator and idempotent corrections share one registry revision.
 `TOWER_CLAIMS` selects C-203, C-221, C-224, C-337, C-416 and C-1800
 at `TOWER_COMMIT`. Other registry entries and document lines retain
 `OPEN_COMMIT`. The source check changes the commit alone on a copy of
-C-337 and requires rejection even with the correct statement digest.
+C-337 and moves C-576 in the opposite direction on a second copy.
+Both changes require rejection even with the correct statement digests.
 
 C-337 uses the three commutators that span the real octonion derivations.
 C-1800 preserves the original operator and its 21 independent failures

@@ -265,6 +265,9 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
     stale = [list(row) for row in expected]
     stale[index_of(stale, re.compile(r"^gororoba-open:C-337$"))][1] = OPEN_COMMIT
     cases["the corrected inner operator at the historical commit"] = (stale, ledger)
+    advanced = [list(row) for row in expected]
+    advanced[index_of(advanced, re.compile(r"^gororoba-open:C-576$"))][1] = TOWER_COMMIT
+    cases["an unchanged claim moved to the tower commit"] = (advanced, ledger)
     heading = [list(row) for row in expected]
     line = index_of(heading, re.compile(r"^gororoba-quantum:docs/[^#]+\.md:[0-9]+#"))
     heading[line][0] = re.sub(r":[0-9]+#", ":1#", heading[line][0], count=1)
