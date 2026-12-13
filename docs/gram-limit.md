@@ -341,14 +341,14 @@ neither the random law nor the limiting trace hypotheses.
 
 The trace is 32. The clipped sum Σ min(x,t) has lower bounds 0, 16,
 24 and 32 at t = 0, 1, 2 and 4 by `GramClip.all_levels`. For any k
-indices, the sum on those indices is at most k t plus the full excess
+distinct indices, the sum on those indices is at most k t plus the full excess
 32 − Σ min(x,t). Thus `GramClip.a5_prefix` bounds even the largest k by
 
     min(4k, 2k + 8, k + 16, 32).
 
 The slopes change at ranks 4, 8 and 16. Successive differences give
 four 4s, four 2s, eight 1s and sixteen zeros in the comparison vector.
-In particular each eigenvalue lies in [0,4] by positivity and rank one.
+In particular each eigenvalue lies in [0,4] by positivity and the singleton bound.
 
 Put p = f(1) − f(0), q = f(2) − f(1), r = (f(4) − f(2))/2.
 Convexity gives p ≤ q ≤ r. The three chords give the upper envelope
@@ -357,7 +357,10 @@ Convexity gives p ≤ q ≤ r. The three chords give the upper envelope
 
 Summation gives 32 f(0) + 32 r − 16(q − p) − 24(r − q).
 Collecting terms gives the four coefficients above. Constant, identity
-and square functions give 32, 32 and 88. A finite derivative at zero
+and square functions give comparison values 32, 32 and 88.
+`CayleyDickson.Tower.GramExtremum.maximum` at n = 2 separately gives
+an attaining unit operand for the square function. The upper bound
+alone does not prove attainment for a general convex function. A finite derivative at zero
 is unnecessary. The separate `GramPrefix.supporting_gap` keeps the
 supporting-line remainder when slopes exist.
 
