@@ -66,8 +66,9 @@ order of composition and the minus sign.
 
 A relation between lifted maps vanishes on every embedded sedenion.
 The sum there equals the embedding of the original relation by
-`column_lift` and `lift_sum`. The embedding reflects zero, so
-`independent` recovers all 14 zero coefficients over any commutative
+`column_lift`, `TB.lift_scale` and `lift_sum`. The embedding reflects
+zero. Applying `derivations_independent` at level four recovers all
+14 zero coefficients in `independent` over any commutative
 ring. The module `RealLifts` specializes the result to the reals.
 This gives the lower bound. Spanning above level four requires a
 restriction theorem for an arbitrary derivation.
