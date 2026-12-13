@@ -44,6 +44,7 @@ public import GororobaMath.CayleyDickson.Alternative
 public import GororobaMath.CayleyDickson.AlternativeCoordinates
 public import GororobaMath.CayleyDickson.AlternativeIdentities
 public import GororobaMath.CayleyDickson.Artin
+public import GororobaMath.CayleyDickson.AffineStaples
 public import GororobaMath.CayleyDickson.Kaplansky
 public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
