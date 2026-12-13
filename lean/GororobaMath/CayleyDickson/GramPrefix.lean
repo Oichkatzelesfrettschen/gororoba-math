@@ -10,7 +10,9 @@ public import Mathlib.Tactic.Positivity
 /-! # Majorization of ordered quartet lists
 
 Level n has dimension 8 · 2^n. Extend spectra by zeros. The compression
-bound is a hypothesis on the family of lists. -/
+bound, base case, ordering, nonnegativity, compulsory one and trace
+are inputs. The singleton model checks consistency independently of
+realizability by multiplication operators. -/
 
 @[expose] public section
 
@@ -60,6 +62,51 @@ theorem twice (n k : ℕ) (hk : k ≤ n + 1) :
   · simp only [target, ite_eq_left h', ite_eq_left (show i < n + 1 by omega),
       show n + 1-i = (n - i) + 1 by omega, pow_succ, mul_comm]
   · simp [target]
+
+theorem target_nonneg (n i : ℕ) : 0 ≤ target n i := by
+  unfold target
+  split_ifs <;> positivity
+
+theorem target_desc (n : ℕ) : Antitone (target n) := by
+  apply antitone_nat_of_succ_le
+  intro i
+  unfold target
+  split_ifs with h g h' g' <;> try omega
+  all_goals first
+    | exact pow_le_pow_right₀ (by norm_num) (by omega)
+    | exact one_le_pow₀ (by norm_num)
+    | norm_num
+
+
+theorem target_trace (n k : ℕ) : pref (target n) k ≤ 2 * 2 ^ n := by
+  rw [← full n (max (n + 2) k) (le_max_left _ _)]
+  exact sum_le_sum_of_subset_of_nonneg (range_mono (le_max_right _ _))
+    (fun i _ _ => target_nonneg n i)
+
+/-- The singleton family realizes the induction inputs at every level. -/
+theorem model : ∃ X : ℕ → (ℕ → ℝ) → Prop,
+    (∀ n, X n (target n)) ∧
+    (∀ x, X 0 x → ∀ k, pref x k ≤ pref (target 0) k) ∧
+    (∀ n x, X n x → Antitone x) ∧
+    (∀ n x, X n x → ∀ i, 0 ≤ x i) ∧
+    (∀ n x, X n x → ∃ i, x i = 1) ∧
+    (∀ n x, X n x → ∀ k, pref x k ≤ 2 * 2 ^ n) ∧
+    (∀ n k b, k ≤ n + 1 → (∀ x, X n x → pref x k ≤ b) →
+      ∀ y, X (n + 1) y → pref y k ≤ 2 * b) := by
+  refine ⟨fun n x => x = target n, fun _ => rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rintro _ rfl _
+    exact le_rfl
+  · rintro n _ rfl
+    exact target_desc n
+  · rintro n _ rfl
+    exact target_nonneg n
+  · rintro n _ rfl
+    exact ⟨n, by simp [target]⟩
+  · rintro n _ rfl
+    exact target_trace n
+  · rintro n k b hk hb _ rfl
+    rw [twice n k hk]
+    exact mul_le_mul_of_nonneg_left (hb _ rfl) (by norm_num)
 
 theorem majorization (X : ℕ → (ℕ → ℝ) → Prop)
     (base : ∀ x, X 0 x → ∀ k, pref x k ≤ pref (target 0) k)

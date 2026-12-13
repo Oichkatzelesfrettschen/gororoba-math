@@ -71,6 +71,8 @@ public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
 public import GororobaMath.CayleyDickson.SphereIntegral
 public import GororobaMath.CayleyDickson.GramWalsh
+public import GororobaMath.CayleyDickson.GramBinary
+public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk
 public import GororobaMath.CayleyDickson.GramTransition
 public import GororobaMath.CayleyDickson.GramCrossing

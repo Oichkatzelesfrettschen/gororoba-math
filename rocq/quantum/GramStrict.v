@@ -67,5 +67,17 @@ Proof.
   pose proof (truncation (S n)) as h. cbn [pow] in h.
   pose proof (truncation n). pose proof (Rabs_pos (p-A n)). lra.
 Qed.
+Theorem absolute_convergence :
+    {l : R | Un_cv (fun n => sum_f_R0 (fun j => Rabs (A (S j)-A j)) n) l}.
+Proof.
+  apply (Rseries_CV_comp _ (fun n => 63*(1/4)^n)).
+  - intro n. split; [apply Rabs_pos|apply absolute].
+  - exists 84. intros eps he.
+    destruct (small eps he) as [N h]. exists N. intros n hn.
+    assert (form : forall j, sum_f_R0 (fun i => 63*(1/4)^i) j = 84 - 21*(1/4)^j).
+    { intro j. induction j; cbn [sum_f_R0 pow]; lra. }
+    unfold Rdist. rewrite form. specialize (h n hn).
+    pose proof (pow_le (1/4) n ltac:(lra)). apply Rabs_def1; lra.
+Qed.
 End Series.
 End StrictTail.

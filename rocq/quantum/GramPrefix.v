@@ -1,5 +1,6 @@
 (** Ordered spectra with one entry per quartet, extended by zeros.
-    Level n corresponds to dimension 8 * 2^n. *)
+    Level n corresponds to dimension 8 * 2^n. The base case, ordering,
+    nonnegativity, compulsory one, trace and compression are inputs. *)
 From Stdlib Require Import Reals Lra Lia Arith.Compare_dec.
 Open Scope R_scope.
 
@@ -105,7 +106,6 @@ Lemma gap_pos a b : a <= b -> 0 <= b-a.
 Proof. lra. Qed.
 
 Lemma deficit x b (desc : forall i, x (S i) <= x i)
-    (pos : forall i, 0 <= x i)
     (major : forall k, prefix x k <= prefix b k) k :
     prefix (squares x) k + prefix (squares (fun i => b i - x i)) k +
     2 * x k * (prefix b k - prefix x k) <= prefix (squares b) k.
@@ -138,7 +138,7 @@ Theorem sharp x n k (hk : (S (S n) <= k)%nat)
       forall i, (i < k)%nat -> x i = target n i).
 Proof.
   rewrite <- (square_mass n k hk).
-  pose proof (deficit x (target n) desc pos major k).
+  pose proof (deficit x (target n) desc major k).
   pose proof (Rmult_le_pos _ _ (pos k) (gap_pos _ _ (major k))).
   assert (gap : forall j, 0 <= prefix (squares (fun i => target n i - x i)) j).
   { intro j. induction j; cbn [prefix]; [lra|]. apply Rplus_le_le_0_compat; auto.

@@ -13,7 +13,9 @@ public import Mathlib.Tactic.Ring
 /-! # Compression and series estimates for the strict tail
 
 The dilation estimate and the two approximation errors are inputs.
-At scale n use radius 8⁻ⁿ and block size 4ⁿ. -/
+For r = 2⁻ⁿ the singular radius is r³/2 and the Gram radius is r³.
+The scalar integration uses Lebesgue measure with the unnormalized
+Gaussian density in the integrand. -/
 
 @[expose] public section
 
@@ -42,7 +44,7 @@ theorem gaussianParts (f g : ℝ → ℝ) (hd : ∀ x, HasDerivAt f (g x) x)
 
 theorem compressionEstimate (p r c : ℝ) (hp : 0 ≤ p) (hr : 0 ≤ r) (hu : r ≤ 1)
     (hs : c ^ 2 ≤ p * r ^ 2)
-    (hd : (2 - r ^ 3 / 2) * p ≤ 4 * r ^ 2 + c) : p ≤ 9 / 2*r ^ 2 := by
+    (hd : (2 - r ^ 3 / 2) * p ≤ 4 * r ^ 2 + c) : p ≤ 9 / 2 * r ^ 2 := by
   have hc : c ≤ (p + r ^ 2) / 2 := by
     by_contra! h
     nlinarith [sq_nonneg (p - r ^ 2), mul_self_lt_mul_self (by positivity : 0 ≤ (p + r ^ 2) / 2) h]
@@ -94,4 +96,22 @@ theorem strictSeries (A J : ℕ → ℝ) (p : ℝ)
   simp_rw [sum_range_sub]
   exact ht.sub_const _
 
+
+theorem atomOfCompression (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (h : ∀ n : ℕ, let r := (1 / 2 : ℝ) ^ n
+                  ∃ p c : ℝ, 0 ≤ p ∧ c ^ 2 ≤ p * r ^ 2 ∧
+                    (2 - r ^ 3 / 2) * p ≤ 4 * r ^ 2 + c ∧
+                    μ.real (Set.Ioo (4 - r ^ 3) (4 + r ^ 3)) ≤ p + 2 * r ^ 2) :
+    μ {4} = 0 := by
+  apply atomFour
+  intro n
+  let r := (1 / 2 : ℝ) ^ n
+  obtain ⟨p, c, hp, hs, hd, hm⟩ := h n
+  have hr : 0 ≤ r := by unfold r; positivity
+  have hu : r ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have he := compressionEstimate p r c hp hr hu hs hd
+  have h₂ : (1 / 4 : ℝ) ^ n = r ^ 2 := by unfold r; rw [pow_right_comm]; norm_num
+  have h₃ : (1 / 8 : ℝ) ^ n = r ^ 3 := by unfold r; rw [pow_right_comm]; norm_num
+  rw [h₂, h₃]
+  exact hm.trans (by linarith [sq_nonneg r])
 end GramLimit
