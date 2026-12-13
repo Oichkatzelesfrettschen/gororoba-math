@@ -54,3 +54,19 @@ The certificate and its bridge compile with `-w all,+default`.
 The warning checker accepts the four existing pairs across the two
 sources. The assumption reports match before and after the move,
 and bytecode-assisted kernel checking accepts the combined module.
+
+## Commutators
+
+The review of 2bbc9782fe1a72dc91b813515d502162ea24e34e checks the
+additional symbolic theorems requested in hosted review. Free
+Muse Ember and Neon medium accept the distinction between arbitrary
+functions and linear maps. As Neon notes, the type of `liftEnd`
+carries linearity. The theorem `liftEnd_laws` supplies the star
+and product laws. Free Ultra exhausts its response before a verdict.
+
+Free Nemotron Lightning reports a missing negative term on the right
+of `extend_commutator`. The diff context ends after the first argument
+of `TB.add`. The next source line supplies the reversed composition
+scaled by `TB.neg_one`. The in-session check reads both terms in
+the complete declaration. The strict Lean build, module replay and
+Rocq bytecode-assisted kernel check pass.
