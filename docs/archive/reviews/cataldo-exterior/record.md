@@ -79,3 +79,44 @@ come from local runs. The packet supplies no independent numerical replay.
 - SubQ also identifies the unrestricted real part of e. Only the
   normalized imaginary error and normalized slope error require bounds.
   The physical application remains conditional.
+
+## Rational potential and application ledger
+
+The T3 brief at 9c69fb12f asks the readers to compare the rational
+quotient with the static equation, attack its scaling, gap and derivative
+domains and challenge the [application ledger](../../../plans/cataldo-exterior.tsv)
+with false links. The proof inputs use the public numerator of
+`equation` in gororoba-quantum and the Wigner derivation.
+
+- The in-session check recovers 5184 from the third pole and identifies
+  a substituted theorem name that passes the original name check.
+  Four altered copies of the initial module fail on the leading
+  numerator, pole sign, scale and bracket.
+- Neon Medium and Muse Ember Free identify the loss of local uniqueness
+  in the existential column witness. Revision 69a55b6cf retains the
+  analytic maps, their values at zero, recovery and equations at the
+  scaled input. The two neighborhoods intersect at a fixed parameter.
+  A uniform complex parameter neighborhood remains a separate obligation.
+- Neon identifies the missing reverse derivative transformation and
+  the distinction between zero derivative and constancy. The revision
+  proves the reverse under the local logarithm derivative, the indicial
+  identity and Wronskian constancy on connected open domains. The
+  continued product identity has its own ledger row.
+- Both readers distinguish conditional theorems from the application.
+  The graph records application prerequisites. For example, the operator
+  theorem assumes continuity. The kernel and substitution rows require
+  the physical instance. The same separation applies to local flux
+  equations, coefficient extraction and the normalized zero estimates.
+- The readers reproduce weak source checks. The revision binds each
+  obligation, prerequisite list and declaration header by digest,
+  checks distinct links and emits qualified names for Lean. Nine
+  negative graph and binding tests accompany a positive control.
+  A reviewed digest detects subsequent drift. It cannot establish
+  that the original mathematical interpretation is sound.
+
+The warning-strict build and single-module kernel replay pass for the
+revised potential. Fourteen axiom reports use only propext, Classical.choice
+and Quot.sound. Lean resolves all 21 ledger names in the imported modules.
+Five mutations of the revision fail, including a sign change in the
+inverse transformation. SubQ Savant Free times out on the original
+packet and its retry. Both attempts supply no verdict.
