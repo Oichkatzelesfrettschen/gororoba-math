@@ -13,6 +13,7 @@ A5QuarticSource.v
 A5QuarticTower.v
 A5W8ArcMatrixRanks.v
 A5W8ArcMatrixRanksBridge.v
+CataldoImpedance.v
 CdAnnihilatorSymmetry.v
 CdAnnihilatorSymmetryReal.v
 CdAssociatorAnf.v
