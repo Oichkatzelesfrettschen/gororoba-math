@@ -7,6 +7,7 @@ public import GororobaMath.CayleyDickson.TwoTerm
 public import GororobaMath.CayleyDickson.TwoTermNullity
 public import GororobaMath.CayleyDickson.TwoTermRecursion
 public import GororobaMath.CayleyDickson.AlignedPairSpectrum
+public import GororobaMath.CayleyDickson.AnnihilatorSpectrum
 public import GororobaMath.CayleyDickson.AlignedPairClosedForm
 public import GororobaMath.CayleyDickson.AssociatorSpace
 public import GororobaMath.CayleyDickson.AnnihilatorSymmetry
@@ -74,6 +75,7 @@ public import GororobaMath.CayleyDickson.GramProjection
 public import GororobaMath.CayleyDickson.GramDiagonal
 public import GororobaMath.CayleyDickson.GramClip
 public import GororobaMath.CayleyDickson.GramExtremum
+public import GororobaMath.CayleyDickson.ComplexPairKernel
 public import GororobaMath.CayleyDickson.GramStrict
 public import GororobaMath.CayleyDickson.GramApproximation
 public import GororobaMath.CayleyDickson.GramKernel

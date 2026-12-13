@@ -67,3 +67,21 @@ for k ≥ 4. Classification of real composition algebras, the maximum
 size of a Hurwitz–Radon family and the sharp continuous vector field
 bound on spheres each require additional arguments.
 `Surreal/Dyadic` models dyadic arithmetic.
+
+## Real tower results outside the headline registry
+
+These Lean declarations have individual kernel checks. Matching Rocq
+proofs and challenge modules remain necessary for headline registration.
+The references to Biss, Dugger and Isaksen use arXiv:math/0511691v1.
+At level n, i denotes the last adjoined unit (0,1). Complex coefficients
+belong to the real span of 1 and i at the level of a.
+
+| CayleyDickson module | Lean declaration | Scope |
+|---|---|---|
+| AntiAssociatorGraph | mk_mul_eq_zero_iff_anti_graph | Proposition 11.1 gives the graph x ↦ (ax)b over the anti-associator kernel. The proof uses imaginary a and b with left multiplication by a and right multiplication by b squaring to minus the identity. |
+| ComplexPairKernel | mk_cs_mul_eq_zero_iff, finrank_ker_mk_cs | Theorem 10.1 gives Ann(a) × Ann(a) for (αa, βa) when a is perpendicular to 1 and i and α² + β² ≠ 0. Two squared length balances force equality. |
+| AnnihilatorBound | isotropic_kernel_iff, isotropic_kernel_neg_iff, isotropic_sum_unique | Theorem 10.2 gives the two graphs with unique parameters for nonzero a perpendicular to 1 and i at n ≥ 2. Reflection exchanges the signs. |
+| AnnihilatorBound | finrank_ker_isotropic, finrank_ker_isotropic_neg | The projection bound and divisibility by four force nullity 2ⁿ − 4 + dim Ann(a) for (a, ±ia) under the same hypotheses. |
+| AnnihilatorMaximum | exists_maximal_annihilator, zero_annihilator_gap | Doubling preserves maximum attainment from the octonions onward. For a = 0 at n ≥ 2 the full kernel exceeds the formula by four. |
+| AnnihilatorSpectrum | exists_annihilator_finrank_iff | Theorems 1.2 and 13.2 give precisely the multiples d of four with d + 4n ≤ 2ⁿ + 4 for nonzero elements at n ≥ 1. Two basis terms cover the lower interval in the induction. The upper interval uses Theorem 10.2. |
+| DerivationRestriction | derivationLieEquiv, finrank_real_derivations | Schafer (1954), Theorems 3 and 4. Componentwise extension identifies the real Lie algebra at every level from three with the 14-dimensional octonion derivation algebra. The [coefficient proof](derivation-coefficients.md) also treats failure of surjectivity in characteristic three. Central simplicity and the root classification remain open. |

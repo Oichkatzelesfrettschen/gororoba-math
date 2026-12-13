@@ -22,8 +22,8 @@ uses.
   intersect trivially when 2 is regular. Over a field of
   characteristic different from two, `Tower.finrank_ker_mixed_eq_antiAssocSpace` gives the dimension
   statement of Biss, Dugger and Isaksen (arXiv:math/0511691v1,
-  Proposition 11.1) for distinct imaginary basis operands. The graph
-  description remains open.
+  Proposition 11.1) for distinct imaginary basis operands. The
+  [literature crosswalk](docs/literature-crosswalk.md) gives the real graph hypotheses.
 
 ## Lean library
 
