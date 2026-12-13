@@ -232,6 +232,7 @@ private theorem lagBlock_add_smul (n : ℕ) (bits : Fin n → Bool)
     · exact ih _ v.im w.im
     · exact ih _ v.re w.re
 
+omit [TrivialStar R] in
 /-- Each lag selects exactly the coefficients of its set bits. -/
 theorem affinePair_blocks (x w : Tower R 2) (offset : R) (n : ℕ) (c : Fin n → R)
     (bits : Fin n → Bool) :
