@@ -144,7 +144,15 @@ nonzero. Projection onto the real part detects P. The theorem
 Row zero and negative row four give off-diagonal pairings −3 and −1.
 Every signed row lies in their positive or negative integral cone.
 
-The type classification still requires a proof that the two axes exhaust
-the centralizer, the identification of the actual roots with the rows,
-and the passage from the connected pairing calculation to arbitrary
-ideals. Central simplicity also requires the centroid argument.
+The two axes act independently on rows zero and one. Rank-nullity
+leaves exactly two dimensions in the kernel of the separating action.
+The theorem `RootPlane.centralizer` identifies this kernel with the span
+of the axes. Each weight vector lies in the image of its own line
+under the action. The action therefore preserves the dimension of
+their span. Theorems `RootPlane.disjoint` and `RootPlane.exhaust`
+give the direct sum of that span with the two axes.
+
+The type classification still requires the Cartan and root-system
+identifications and the passage from the connected pairing calculation
+to arbitrary ideals. Central simplicity also requires the centroid
+argument.

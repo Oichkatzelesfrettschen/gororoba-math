@@ -91,7 +91,8 @@ theorem action_bracket (a b : Column) :
     ⁅action K a, action K b⁆ = action K (bracket a b) := by
   apply (basis K 3).ext
   intro i
-  rw [basis_apply, LieRing.of_associative_ring_bracket, LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply]
+  rw [basis_apply, LieRing.of_associative_ring_bracket, LinearMap.sub_apply,
+    Module.End.mul_apply, Module.End.mul_apply]
   rw [action_e, action_e, map_zsmul, map_zsmul, action_e, action_e,
     action_e, smul_smul, smul_smul, BitVec.xor_assoc, BitVec.xor_assoc,
     BitVec.xor_comm b.shift, ← sub_smul]
@@ -192,12 +193,14 @@ theorem vector_ne (r : Fin 6) {z : ℂ} (hz : z.re = 0) : vector r z ≠ 0 := by
   let f := (TensorProduct.lid ℝ (derivationLie ℝ 3)).toLinearMap.comp
     (TensorProduct.map Complex.reLm (LinearMap.id : derivationLie ℝ 3 →ₗ[ℝ] derivationLie ℝ 3))
   have h0 := congrArg f h
-  simp [vector, lift, f, TensorProduct.smul_tmul', hz] at h0
+  have hx : X ℝ r false = 0 := by
+    simpa [vector, lift, f, TensorProduct.smul_tmul', hz] using h0
   obtain ⟨i, hi⟩ := plane_detected r
-  have hh := congrArg (fun d : derivationLie ℝ 3 => d.val (e ℝ 3 i)) h0
+  have hh := congrArg (fun d : derivationLie ℝ 3 => d.val (e ℝ 3 i)) hx
   change action ℝ (plane r false) (e ℝ 3 i) = 0 at hh
   rw [action_e, ← Int.cast_smul_eq_zsmul ℝ] at hh
-  exact (smul_ne_zero (Int.cast_ne_zero.mpr hi) (by rw [← basis_apply]; exact (basis ℝ 3).ne_zero _)) hh
+  exact (smul_ne_zero (Int.cast_ne_zero.mpr hi)
+    (by rw [← basis_apply]; exact (basis ℝ 3).ne_zero _)) hh
 
 def signedSpeed (p : Fin 6 × Bool) : ℤ :=
   (if p.2 then -1 else 1) * (speed p.1 false + 6 * speed p.1 true)
@@ -255,5 +258,92 @@ theorem independent : LinearIndependent ℂ rootVector := by
     exact (separates p).2 q (Int.cast_injective (mul_left_cancel₀ Complex.I_ne_zero h))
   · intro p
     exact ⟨Module.End.mem_eigenspace_iff.mpr (regular_eigen p), rootVector_ne p⟩
+
+noncomputable def axes (j : Fin 2) := lift (H ℝ (decide (j = 1)))
+
+theorem axes_independent : LinearIndependent ℂ axes := by
+  rw [linearIndependent_fin2]
+  constructor
+  · intro h
+    have a := eigen 1 true Complex.I_mul_I
+    change lift (H ℝ true) = 0 at h
+    rw [h, zero_lie, show speed 1 true = 1 by decide, Int.cast_one, mul_one] at a
+    exact smul_ne_zero Complex.I_ne_zero (vector_ne 1 Complex.I_re) a.symm
+  · intro c h
+    change c • lift (H ℝ true) = lift (H ℝ false) at h
+    have a := eigen 0 false Complex.I_mul_I
+    have b := eigen 0 true Complex.I_mul_I
+    rw [show speed 0 true = 0 by decide, Int.cast_zero, mul_zero, zero_smul] at b
+    rw [← h, smul_lie c (lift (H ℝ true)) (vector 0 Complex.I), b, smul_zero,
+      show speed 0 false = 1 by decide, Int.cast_one, mul_one] at a
+    exact smul_ne_zero Complex.I_ne_zero (vector_ne 0 Complex.I_re) a.symm
+
+theorem complex_dimension : Module.finrank ℂ ComplexLie = 14 := by
+  unfold ComplexLie
+  rw [Module.finrank_baseChange]
+  exact finrank_real_octonion_derivations
+
+theorem vectors_in_range : Submodule.span ℂ (Set.range rootVector) ≤
+    LinearMap.range adRegular := by
+  apply Submodule.span_le.mpr
+  rintro _ ⟨p, rfl⟩
+  have hn : Complex.I * (signedSpeed p : ℂ) ≠ 0 :=
+    mul_ne_zero Complex.I_ne_zero (Int.cast_ne_zero.mpr (separates p).1)
+  refine ⟨(Complex.I * signedSpeed p)⁻¹ • rootVector p, ?_⟩
+  rw [map_smul, show adRegular (rootVector p) = _ from regular_eigen p, inv_smul_smul₀ hn]
+
+theorem axes_in_kernel : Submodule.span ℂ (Set.range axes) ≤ LinearMap.ker adRegular := by
+  apply Submodule.span_le.mpr
+  rintro _ ⟨j, rfl⟩
+  change ⁅regular, axes j⁆ = 0
+  have expand (u v w : ComplexLie) :
+      ⁅u + (6 : ℂ) • v, w⁆ = ⁅u, w⁆ + (6 : ℂ) • ⁅v, w⁆ :=
+    (add_lie u ((6 : ℂ) • v) w).trans (congrArg (⁅u, w⁆ + ·) (smul_lie (6 : ℂ) v w))
+  have h : ⁅lift (H ℝ false), lift (H ℝ true)⁆ = 0 := by
+    rw [lift, lift, bracket_tmul, lie_axes, TensorProduct.tmul_zero]
+  have h' : ⁅lift (H ℝ true), lift (H ℝ false)⁆ = 0 :=
+    by rw [← lie_skew, h, neg_zero]
+  rw [regular, expand]
+  fin_cases j
+  · change ⁅lift (H ℝ false), lift (H ℝ false)⁆ + (6 : ℂ) • ⁅_, lift (H ℝ false)⁆ = 0
+    rw [lie_self, h', smul_zero, add_zero]
+  · change ⁅lift (H ℝ false), lift (H ℝ true)⁆ + (6 : ℂ) • ⁅_, lift (H ℝ true)⁆ = 0
+    rw [lie_self, h, smul_zero, add_zero]
+
+theorem centralizer : LinearMap.ker adRegular = Submodule.span ℂ (Set.range axes) := by
+  have h := adRegular.finrank_range_add_finrank_ker
+  rw [complex_dimension] at h
+  have h₁ := Submodule.finrank_mono vectors_in_range
+  have h₂ := Submodule.finrank_mono axes_in_kernel
+  rw [finrank_span_eq_card independent] at h₁
+  rw [finrank_span_eq_card axes_independent] at h₂
+  apply Eq.symm
+  apply Submodule.eq_of_le_of_finrank_eq axes_in_kernel
+  rw [finrank_span_eq_card axes_independent]
+  simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_fin] at h₁ h₂ ⊢
+  omega
+
+theorem disjoint :
+    Disjoint (Submodule.span ℂ (Set.range rootVector)) (Submodule.span ℂ (Set.range axes)) := by
+  rw [← centralizer]
+  apply Submodule.disjoint_ker_of_finrank_le
+  apply Submodule.finrank_mono
+  apply Submodule.span_le.mpr
+  rintro _ ⟨p, rfl⟩
+  have hn : Complex.I * (signedSpeed p : ℂ) ≠ 0 :=
+    mul_ne_zero Complex.I_ne_zero (Int.cast_ne_zero.mpr (separates p).1)
+  refine ⟨(Complex.I * signedSpeed p)⁻¹ • rootVector p,
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩), ?_⟩
+  rw [map_smul, show adRegular (rootVector p) = _ from regular_eigen p, inv_smul_smul₀ hn]
+
+theorem exhaust :
+    Submodule.span ℂ (Set.range rootVector) ⊔ Submodule.span ℂ (Set.range axes) = ⊤ := by
+  apply Submodule.eq_top_of_finrank_eq
+  have h := Submodule.finrank_sup_add_finrank_inf_eq
+    (Submodule.span ℂ (Set.range rootVector)) (Submodule.span ℂ (Set.range axes))
+  rw [disjoint.eq_bot, finrank_bot, add_zero, finrank_span_eq_card independent,
+    finrank_span_eq_card axes_independent] at h
+  rw [h, complex_dimension]
+  simp
 
 end CayleyDickson.Tower.RootPlane
