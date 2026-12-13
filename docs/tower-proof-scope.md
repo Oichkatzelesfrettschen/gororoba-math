@@ -59,9 +59,11 @@ only at zero. Half their sum recovers the ordered generator.
 [AssociatorSplit](../lean/GororobaMath/CayleyDickson/AssociatorSplit.lean)
 proves the rank addition at every level over the reals.
 
-Two finite calculations use integer elimination in XOR blocks and
-rational elimination on flattened matrices from recursive pair products.
-Each column below counts independent operators. The first column of
+Run `PYTHON=${PYTHON:-python3}` and
+`"$PYTHON" -B -W error ci/claims/ordered_ranks.py` from the repository
+root. Recursive pair products give sparse matrices. Rational elimination
+on the flattened coordinates gives the real ranks because all entries
+are integers. Each column below counts independent operators. The first column of
 ranks keeps one orientation in binary index order. The last uses both.
 
 | Dimension | i < j | Self-adjoint sums | Skew differences | Ordered |
