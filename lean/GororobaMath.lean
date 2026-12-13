@@ -215,3 +215,7 @@ public import GororobaMath.CayleyDickson.EuclideanTower
 public import GororobaMath.CayleyDickson.DefectSphereAverage
 public import GororobaMath.Analysis.CataldoImpedance
 public import GororobaMath.Analysis.CataldoWigner
+public import GororobaMath.Analysis.CataldoExterior
+public import GororobaMath.Analysis.CataldoBidisk
+public import GororobaMath.Analysis.CataldoVolterra
+public import GororobaMath.Analysis.CataldoWidth

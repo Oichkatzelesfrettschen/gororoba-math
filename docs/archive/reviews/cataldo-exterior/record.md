@@ -1,0 +1,81 @@
+# Exterior analysis review
+
+The T3 review tests the analytic statements against their intended use
+in the radial equation. Neon high reads the public packet at 42a0a708e.
+The in-session checks cover the revisions through 83e355e11.
+
+## Findings and disposition
+
+1. The initial kernel theorem hides the operator after proving uniqueness.
+   `KernelSolution` now exposes a common witness for the integral formula,
+   triangular estimate, analytic inverse applied to the data and solution
+   equivalence. Frequency analyticity of the operator remains an input.
+2. The width limit needs a real phase, nonzero imaginary amplitude and
+   slope, and bounded normalized slope and imaginary amplitude errors. The theorem map gives
+   the precise expansions. The real solution of the phase limit does not
+   control a complex correction by itself.
+3. Row continuity includes the endpoint at infinity. An inverse-square
+   bound permits an oscillating scaled residual. The application must
+   also establish the continuous extension of each row.
+4. The inverse initially loses local recovery in the bidisk specialization.
+   The theorem now retains that implication. Weight addition proves that
+   diagonal factors commute with every bounded weight multiplier. The two
+   projection equations follow for the constructed solution.
+5. A bound of 12 on the real bracket fails on its complex neighborhood.
+   For r = 4.91, s = 4.95 and n = −5 the reciprocal has norm 20.
+   The revised multiplier accepts arbitrary bounded complex symbols.
+   The gap theorem gives 20 throughout the closed perturbation disk.
+6. The carrier integral requires Re c ≤ y. The matching radius a ≤ y
+   makes Re c ≤ a sufficient. The decay exponent −2 applies on the
+   scaled real ray. The continuation theorem assumes analytic data.
+7. The theorem map identifies the missing improper substitution and
+   differential equation and gives the hypotheses of the sign theorem.
+
+## Independent checks and limits
+
+The in-session review traces the Jacobian a/t² against the residual
+B/(a/t)², the diagonal divisor 1/s, and the conversion from the energy
+−k²/3. Kernel replay passes separately for the four modules and
+CataldoWigner. The 28 public theorem reports in the four new modules
+use only propext, Classical.choice and Quot.sound.
+
+Lean rejects each isolated change to the theorem statements with
+unchanged proofs. The controls replace 2D by D, erase the resonant
+symbol, double the projected exponent, increase the complex gap to
+0.06, shift n! to (n+1)!, reverse the decay sign and replace −γ/3
+by −γ/2. These are proof sensitivity tests. The gap endpoint also
+gives an explicit mathematical counterexample.
+
+The radial application still needs the complex differential identities,
+opposite exponents from the Wronskian, extraction of the (2,2) coefficient
+from the solution, joint parameter analyticity and the physical matching
+and error estimates in the [theorem map](../../../cataldo-exterior-analysis.md).
+
+## Review of the revised estimates
+
+The in-session review, Neon High, Muse Ember 1.1 Free and SubQ Savant
+1.4 Free examine the public proofs at 2d9920265. The external readers
+inspect text. The build, kernel replay, axiom audit and mutation tests
+come from local runs. The packet supplies no independent numerical replay.
+
+- Neon and Muse identify missing conditions on local recovery, the initial
+  radius, the rescaling and continuation. The map now specifies the joint
+  neighborhood, bounded multipliers, unit scale restriction, interior
+  accumulation and continuity of the two products at the boundary.
+- Neon clarifies that the second multiplier acts on H directly. The
+  docstring now identifies the composition. The map separates fixed
+  parameters from functions and the generic scale from the running power.
+- Muse distinguishes the matching radius from the Coulomb coefficient,
+  and the operator argument from frequency. The map gives the complete
+  carrier integrand, the two solver names and the identifications needed
+  for the gap, recurrence, Whittaker matching and sign.
+- SubQ questions the scaling of the carrier equation. With y = κ(x−h),
+  differentiation in x gives uₓₓ = κ²uᵧᵧ. Multiplying the original
+  residual by w/κ² gives (w²f′)′ − w²Sf with primes in y. SymPy 1.14
+  simplifies the difference to zero for arbitrary w and f. For the free
+  equation the proposed u = exp(κy) gives (uₓₓ − κ²u)/u = κ²(κ²−1),
+  whereas exp(y) gives zero. The proposed counterexample fails the
+  original equation for positive κ other than one.
+- SubQ also identifies the unrestricted real part of e. Only the
+  normalized imaginary error and normalized slope error require bounds.
+  The physical application remains conditional.
