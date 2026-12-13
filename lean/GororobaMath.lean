@@ -16,6 +16,7 @@ public import GororobaMath.CayleyDickson.Map
 public import GororobaMath.CayleyDickson.RingLaws
 public import GororobaMath.CayleyDickson.ScalarAction
 public import GororobaMath.CayleyDickson.Derivation
+public import GororobaMath.CayleyDickson.DerivationLifts
 public import GororobaMath.CayleyDickson.RegularDerivationBasis
 public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.DerivationRestriction
