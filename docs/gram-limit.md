@@ -449,7 +449,10 @@ alone would still require a transfer argument for this application.
 
 [Rocq](../rocq/quantum/GramPassage.v) checks the finite truncation,
 the scalar limit passage at dyadic cutoffs, the finite cubic bound
-and the rational comparison. It does not yet construct the measure.
+and the rational comparison. `row_passage` applies the loss estimate
+to normalized nonnegative rows with positive sizes and converging
+raw, doubled and capped moments. `row_upper` bounds their strict
+fraction. The measure construction remains open in Rocq.
 
 ## A six-moment bound above four
 
@@ -477,7 +480,7 @@ study the normalized left Gram operator. Corollary 4.8 bounds its
 eigenvalues by d/8. Theorem 8.2 gives the full spectrum for a nonzero
 operand of maximal nullity. Squaring and summing those eigenvalues gives
 8 + 4 Σ_{j=1}^{n−3} 4^j = (d²+32)/12 at d = 2^n. This yields the
-written converse directly. Their proof uses a classification by signed
+converse on paper for unit operands at levels n ≥ 4. Their proof uses a classification by signed
 lifts above dimension 16. [GramSigns](../lean/GororobaMath/CayleyDickson/GramSigns.lean)
 proves invariance of the quartic under reflection of the second half
 and reduces the converse to that signed form. The geometric classification
@@ -505,7 +508,7 @@ symmetric function vanishes.
 | 7 | 66056 | 16513 | 8257/4 |
 
 Rescaling to squared norm N multiplies the kth trace by N^k.
-The A₅ cap is exactly four, so every unit operand has zero mass
+By `GramClip.a5_prefix` on singletons the A₅ cap is four, so every unit operand has zero mass
 strictly above four in this dimension. A high-dimensional limiting
 tail cannot be read off this table.
 
@@ -521,8 +524,8 @@ Theorem 1, give a signed XOR multiplication formula. The basis
 convention matters when transporting individual signs.
 
 Within these five comparisons, the distinct calculation is the signed
-walk average across doublings, including the fourth and fifth sphere
-limits 2216/155 and 87970/1953. The comparison establishes neither
+walk average across doublings, including the fourth through sixth sphere
+limits 2216/155, 87970/1953 and 63332348/413385. The comparison establishes neither
 priority nor a kernel proof of positive mass past 4.3933 without the
 remaining seventh-order input.
 

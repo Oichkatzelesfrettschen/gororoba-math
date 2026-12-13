@@ -92,4 +92,44 @@ Lemma sixth_cut :
   < 4624*(2886/100000).
 Proof. lra. Qed.
 
+(** A row of length d n has the same normalizing mass in each test. *)
+Section Rows.
+Variables (x : nat -> nat -> R) (d : nat -> nat).
+Hypothesis size : forall n, 0 < INR (d n).
+
+Definition mean k n := power (x n) (d n) k / INR (d n).
+Definition clipped k j n :=
+  total (fun i => cap (2^j) (x n i ^ k)) (d n) / INR (d n).
+
+Theorem row_passage k a b L :
+  (forall n i, (i < d n)%nat -> 0 <= x n i) ->
+  Un_cv (mean k) a -> Un_cv (mean (k+k)%nat) b ->
+  (forall j, Un_cv (clipped k j) (L j)) -> Un_cv L a.
+Proof.
+  intros hx ha hb hc. eapply passage; [exact ha|exact hb|exact hc|].
+  intros j n. unfold mean, clipped, power.
+  pose proof (finite_loss (x n) k (d n) (2^j) (pow_lt 2 j ltac:(lra)) (hx n)) as h.
+  assert (recip : (1/2)^j = / (2^j)).
+  { clear h. induction j; cbn [pow].
+    - rewrite Rinv_1. reflexivity.
+    - rewrite IHj, Rinv_mult. unfold Rdiv. ring. }
+  rewrite recip. specialize (size n).
+  destruct h as [h1 h2].
+  assert (hr : 0 <= / INR (d n)) by (left; now apply Rinv_0_lt_compat).
+  apply Rmult_le_compat_r with (r := / INR (d n)) in h1, h2; try assumption.
+  unfold Rdiv in *. split; nra.
+Qed.
+
+Theorem row_upper n :
+  4624 * (total (fun i => above (x n i)) (d n) / INR (d n)) <=
+  9*mean 6%nat n - 54*mean 5%nat n + 111*mean 4%nat n -
+  90*mean 3%nat n + 25*mean 2%nat n.
+Proof.
+  unfold mean, Rdiv.
+  pose proof (Rmult_le_compat_r _ _ _ (Rlt_le _ _ (Rinv_0_lt_compat _ (size n)))
+    (finite_upper (x n) (d n))).
+  nra.
+Qed.
+
+End Rows.
 End TracePassage.
