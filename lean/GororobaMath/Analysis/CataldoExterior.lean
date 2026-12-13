@@ -72,7 +72,8 @@ private theorem vanish_product {u v : E → A}
     simp [Function.comp_def, u0, v0]
 
 /-- Augment the unknown column and exponent with the input potential.
-The second multiplier acts on the logarithmic derivative. The diagonal
+In the column equations the second multiplier composes the inverse
+with the logarithmic derivative and acts directly on h. The diagonal
 multiplier includes division by twice the unperturbed exponent. -/
 noncomputable def columnMap (a b j : A →L[ℂ] A) (n : ℂ) (x : A × A × A) :
     A × A × A :=

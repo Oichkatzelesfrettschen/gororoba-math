@@ -11,7 +11,7 @@ The in-session checks cover the revisions through 83e355e11.
    triangular estimate, analytic inverse applied to the data and solution
    equivalence. Frequency analyticity of the operator remains an input.
 2. The width limit needs a real phase, nonzero imaginary amplitude and
-   slope, and bounded normalized imaginary errors. The theorem map gives
+   slope, and bounded normalized slope and imaginary amplitude errors. The theorem map gives
    the precise expansions. The real solution of the phase limit does not
    control a complex correction by itself.
 3. Row continuity includes the endpoint at infinity. An inverse-square
@@ -19,7 +19,7 @@ The in-session checks cover the revisions through 83e355e11.
    also establish the continuous extension of each row.
 4. The inverse initially loses local recovery in the bidisk specialization.
    The theorem now retains that implication. Weight addition proves that
-   diagonal factors commute with every weight multiplier. The two
+   diagonal factors commute with every bounded weight multiplier. The two
    projection equations follow for the constructed solution.
 5. A bound of 12 on the real bracket fails on its complex neighborhood.
    For r = 4.91, s = 4.95 and n = −5 the reciprocal has norm 20.
@@ -50,3 +50,32 @@ The radial application still needs the complex differential identities,
 opposite exponents from the Wronskian, extraction of the (2,2) coefficient
 from the solution, joint parameter analyticity and the physical matching
 and error estimates in the [theorem map](../../../cataldo-exterior-analysis.md).
+
+## Review of the revised estimates
+
+The in-session review, Neon High, Muse Ember 1.1 Free and SubQ Savant
+1.4 Free examine the public proofs at 2d9920265. The external readers
+inspect text. The build, kernel replay, axiom audit and mutation tests
+come from local runs. The packet supplies no independent numerical replay.
+
+- Neon and Muse identify missing conditions on local recovery, the initial
+  radius, the rescaling and continuation. The map now specifies the joint
+  neighborhood, bounded multipliers, unit scale restriction, interior
+  accumulation and continuity of the two products at the boundary.
+- Neon clarifies that the second multiplier acts on H directly. The
+  docstring now identifies the composition. The map separates fixed
+  parameters from functions and the generic scale from the running power.
+- Muse distinguishes the matching radius from the Coulomb coefficient,
+  and the operator argument from frequency. The map gives the complete
+  carrier integrand, the two solver names and the identifications needed
+  for the gap, recurrence, Whittaker matching and sign.
+- SubQ questions the scaling of the carrier equation. With y = κ(x−h),
+  differentiation in x gives uₓₓ = κ²uᵧᵧ. Multiplying the original
+  residual by w/κ² gives (w²f′)′ − w²Sf with primes in y. SymPy 1.14
+  simplifies the difference to zero for arbitrary w and f. For the free
+  equation the proposed u = exp(κy) gives (uₓₓ − κ²u)/u = κ²(κ²−1),
+  whereas exp(y) gives zero. The proposed counterexample fails the
+  original equation for positive κ other than one.
+- SubQ also identifies the unrestricted real part of e. Only the
+  normalized imaginary error and normalized slope error require bounds.
+  The physical application remains conditional.

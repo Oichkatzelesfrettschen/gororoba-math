@@ -1,7 +1,7 @@
 # Exterior columns, outgoing data and the running width
 
 The [Wigner calculation](../lean/GororobaMath/Analysis/CataldoWigner.lean)
-supplies the indicial gap and the algebraic exponent coefficient.
+supplies the indicial gap and the conditional coefficient identity.
 Four Lean modules separate the analytic estimates from their application
 to the rational radial equation. All declarations use the namespace
 `GororobaMath.Cataldo`.
@@ -21,56 +21,75 @@ real center r with 4.90 ≤ |r| ≤ 4.91, `strip_gap` gives |n+r| ≥ 0.09.
 For each fixed complex s within 0.04 of r, `complex_gap` gives
 |n+s| ≥ 0.05. Thus the reciprocal has norm at most 20. Off the diagonal A divides by n(n+s)
 and B divides by n+s. Both vanish on the diagonal. J keeps only the
-diagonal and **includes** division by s. Thus `bidisk_columns` gives
+diagonal and **includes** division by s. For U near zero in the sum norm,
+`bidisk_columns` gives
 
     H = A(U + UH) − 2D BH − (sD + D²) AH
     D = J(U + UH − D²).
 
-The weight of a product adds. A diagonal factor has weight zero, so
-`diagonal_commutes` moves any weight multiplier through multiplication
+Local uniqueness holds among triples (U,H,D) in a neighborhood of
+(0,0,0) solving the augmented equation. Monomial weights add under
+multiplication. A diagonal factor has weight zero, so
+`diagonal_commutes` moves any bounded weight multiplier through multiplication
 by that factor. Consequently `column_normalization` gives JH = 0 and
 s JD = D for the nonlinear solution.
 
 The convolution product evaluates multiplicatively on the closed unit
 bidisk by `bidisk_evaluation`. The smallness neighborhood concerns the
 sum norm of U. A pointwise bound alone does not supply this hypothesis.
-For a summable family on an initial bidisk, `scaled_mode` removes the
-constant and multiplies coefficient (i,j) by ε^(i+j). For |ε| ≤ 1,
-`scaled_bound` bounds the resulting norm by |ε| times the initial norm.
-Thus `scaled_small` places the scaled tail in every neighborhood of zero.
+The input to `scaled_mode` already contains the powers of an initial
+radius ρ > 0 that place the series on the unit bidisk. For |ε| ≤ 1,
+`scaled_mode` removes the constant and multiplies coefficient (i,j)
+by ε^(i+j). Under the same restriction `scaled_bound` bounds the new
+norm by |ε| times the initial norm. For fixed input, `scaled_small`
+places the tail in every neighborhood of zero as ε tends to zero.
+The physical radius after both scalings is ρε for positive ε.
 
 ## From infinity to a finite interval
 
 [Volterra](../lean/GororobaMath/Analysis/CataldoVolterra.lean) sets
 x = a/y and t = a/s, where a is the positive matching radius in the
-scaled variable. For 0 < y ≤ s and Re c ≤ y, `carrier_integral` bounds the integrated
-ratio with decay exp(−2(s−v)) by one. Re c ≤ a suffices for all y ≥ a. In `solve_carrier`, the residual bound B/s² times
+scaled variable. For 0 < y ≤ s and Re c ≤ y, `carrier_integral` bounds
+the norm of the integral from y to s of exp(−2(s−v) + c log(s/v))
+by one. Re c ≤ a suffices for all y ≥ a. In `solve_carrier`, the
+residual bound B/s² times
 the Jacobian a/t² equals B/a. The triangular operator therefore gains
 a factorial at each iteration, even when B/a exceeds one.
 Each row must extend continuously to all real t, including t = 0.
 The bound alone does not ensure this limit. Each column must be
 continuous in x for 0 < t ≤ 1.
-It permits a singular corner at (0,0). Both solvers return `KernelSolution`, which identifies the integral
-operator, its bound, the unique solution and the analytic inverse
-applied to the forcing. Analyticity concerns the operator norm.
+The corner (0,0) can have different directional limits. Both
+`solve_kernel` and `solve_carrier` return `KernelSolution`. One witness T
+determines the integral operator, its bound and the unique solution.
+For fixed forcing g (one in `solve_carrier`), the map S ↦ (1 − S)⁻¹g
+is analytic at T in the operator norm. Dependence of T on frequency
+requires a separate proof.
 
 ## From a boundary zero to the logarithm
 
-[Width](../lean/GororobaMath/Analysis/CataldoWidth.lean) continues a
-vanishing cross product from accumulating matches to a boundary point.
-Identifying two lines also requires nonzero data vectors.
-For k approaching zero from above, set W = k^(2μ(k)) in `boundary_width`.
-Write q for the real energy slope and A for the complex outgoing amplitude.
-The theorem assumes real Y, W, ν, μ, d, r and q, with q and Im A
-nonzero. Eventually W is nonzero, Q + T = 0 and
+[Width](../lean/GororobaMath/Analysis/CataldoWidth.lean) proves
+`continue_matching` for four functions analytic on a neighborhood of
+a preconnected set U. Their cross product vanishes at points accumulating
+at z₀ ∈ U in the punctured neighborhood. At a point z in the closure
+of U, both products must be continuous at z within U. The conclusion
+is equality of the products at z. Identifying lines requires nonzero
+data vectors.
+
+In `boundary_width`, A is a constant complex amplitude. The energy slope q,
+rotation r, limit γ and error bound B are real constants. Both q and
+Im A are nonzero. Y, W, ν, μ and d are real functions of k, while Q, T
+and e are complex functions. The theorem allows any eventually nonzero
+W satisfying the following equations as k approaches zero from above.
+The physical application takes W(k) = k^(2μ(k)). Eventually Q + T = 0 and
 
     Im Q = Y(q + k²d)
     T = W((1 + i r k) A exp(p) + k²e)
     p = 2(ν − μ) log(k/√3).
 
-Here r is the real rotation coefficient. The ratios d/q and Im e/Im A
-are bounded. Any complex phase correction outside p must fit this
-expansion. The imaginary part of the zero gives the leading factor −Im A/q and
+The theorem assumes bounded d/q and Im e/Im A. It places no bound on
+Re e. The application must incorporate any additional phase correction
+into the expansion while preserving these bounds. The imaginary part
+of the zero gives the leading factor −Im A/q and
 the relative linear coefficient r Re A/Im A. If 2(ν−μ)/(−k²/3) tends
 to γ, the relative residual after removing the constant and linear terms,
 divided by k² log k, tends to −γ/3. Quadratic errors with bounded
@@ -83,21 +102,32 @@ conclude −PF/Q > 0. Q here denotes the real slope.
 
 ## Application obligations
 
-1. Prove absolute summability on an initial bidisk for the translated
-   rational potential. Identify the constant removed by scaling. Establish
-   parity and the differentiated radial equation for the evaluated columns.
-   Extend fixed complex s to joint analytic dependence on the physical parameter.
-2. Prove the residual estimate and continuity hypotheses for the actual
-   carrier kernel. Justify the improper integral substitution, recover
-   the equation (w²f′)′ = w²Sf and control continuation off the scaled
-   real ray. Establish operator analyticity in frequency, recover
-   derivative data and identify the normalized Whittaker ratio and its
-   first derivative. Verify continuation and nonvanishing for the two
-   physical data vectors.
-3. Derive the slope, phase limit and bounded amplitude errors at the
-   physical zero, with the running power and the physical branch of the
-   logarithm. These inputs distinguish the physical conclusion from
-   the conditional transfer theorem.
+1. Prove absolute summability of the translated rational potential at
+   the first radius ρ. Identify the constant removed by scaling. For
+   each sign set r = ±2μ_* and s = 2ν₀ with the corresponding sign.
+   Verify the real bracket and |s−r| ≤ 0.04. Prove parity in y, joint
+   parameter analyticity and termwise radial differentiation. Extend
+   the real differential identities to complex data. Derive opposite
+   exponents from the Wronskian. Extract the (2,2) equation and verify
+   `shift`, `tail`, `left`, `right` and `diag` in `wigner_log`.
+2. Use c = −(4/3)κ in the carrier. The Coulomb coefficient 4/3 differs
+   in meaning from the matching radius a. Prove a uniform residual bound
+   and both continuity hypotheses. Justify the improper integral
+   substitution and recover (w²f′)′ = w²Sf with derivatives in y. The
+   change y = κ(x−h) gives uₓₓ = κ²uᵧᵧ. Establish operator analyticity
+   in frequency and derivative data. Identify the normalized Whittaker
+   ratio g and its first derivative. Verify the matching hypotheses on
+   the right half disk. For the rotated ray away from zero, establish
+   boundary continuity of the products or construct the continued line
+   from the explicit matched data. Interior decay alone gives no uniform
+   estimate as Re κ decreases to zero. Check nonvanishing of both vectors.
+3. Identify the theorem's T with the entire outgoing term, including the
+   throat factor P. At neutrality take q = Q_z and
+   A = P g(0) 3^(−μ_*) exp(iπμ_*). Thus the sign theorem uses Q = q and
+   F = g(0) 3^(−μ_*) sin(πμ_*), giving PF = Im A. Establish the slope,
+   phase limit and choice of logarithm at the physical zero. Absorb
+   quadratic variations of the amplitude, rotation and slope into e and
+   d with the required normalized bounds.
 
 ## Replay
 
