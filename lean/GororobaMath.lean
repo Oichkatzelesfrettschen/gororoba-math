@@ -172,3 +172,4 @@ public import GororobaMath.QuantumEnergy.TwoQubitTeleportation
 public import GororobaMath.Analysis.SphereMoments
 public import GororobaMath.CayleyDickson.EuclideanTower
 public import GororobaMath.CayleyDickson.DefectSphereAverage
+public import GororobaMath.Analysis.CataldoImpedance
