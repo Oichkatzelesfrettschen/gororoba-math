@@ -68,8 +68,10 @@ theorem phase_sign (a b : BitVec k) (ha : a ≠ 0#k) (hb : b ≠ 0#k) (hab : a �
     rw [ih p q]
     simp only [phaseI, Pi.add_apply, flag_add]
     change _ = _ * (_ * phaseI h (p + q))
-    cases flag (u 0) <;> cases flag (v 0) <;> simp [p, q] <;> ring_nf <;>
-      simp [Complex.I_sq]
+    cases flag (u 0) <;> cases flag (v 0) <;>
+      simp only [Bool.or_self, Bool.or_true, Bool.or_false, Bool.false_eq_true, ↓reduceIte,
+        neg_mul, one_mul, bne_self_eq_false, Bool.bne_true, Bool.bne_false, Bool.not_false,
+        p, q] <;> ring_nf <;> simp [Complex.I_sq]
 
 theorem phase_ne (u : Bits h) : phaseI h u ≠ 0 := by
   induction h with
