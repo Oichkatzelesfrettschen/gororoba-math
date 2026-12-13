@@ -7,7 +7,7 @@ public import GororobaMath.CayleyDickson.HistoricalOperators
 # The full associator span on real octonions
 
 Bilinearity reduces the two inputs to basis units. The scalar axis
-vanishes and reversing an unordered pair changes the sign.
+vanishes and reversing an ordered pair changes the sign.
 -/
 
 @[expose] public section
