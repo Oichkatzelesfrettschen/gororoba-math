@@ -2,6 +2,8 @@
 module
 
 public import GororobaMath.Analysis.CataldoBidisk
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # The translated rational potential
@@ -266,44 +268,119 @@ theorem complex_wronskian_derivative (u v p q : ℂ → ℂ) (x V : ℂ)
   convert (hu.mul hq).sub (hp.mul hv) using 1
   ring
 
-/-- A normalized column at one input, including the action of all
-three multipliers on the monomial basis. -/
-def HasColumn (s : ℂ) (u : Bidisk) : Prop :=
-  ∃ (a b j : Bidisk →L[ℂ] Bidisk) (h d : Bidisk),
+/-- The static constant and the logarithmic change of variable recover
+the square of the indicial root. -/
+theorem indicial_identity (C : ℂ) :
+    indicialBase C + 1 / 4 = 6 + (C - 4) ^ 2 / 64 := by
+  unfold indicialBase
+  ring
+
+/-- Recover the radial solution from its logarithmic system at any
+regular point of a local logarithm L. -/
+theorem complex_radial_pushforward (v q L : ℂ → ℂ) (r V : ℂ) (hr : r ≠ 0)
+    (hl : HasDerivAt L r⁻¹ r)
+    (hv : HasDerivAt v (q (L r)) (L r))
+    (hq : HasDerivAt q ((1 / 4 + r ^ 2 * V) * v (L r)) (L r)) :
+    let u := fun t => exp (L t / 2) * v (L t)
+    let p := fun t => exp (L t / 2) / t * (q (L t) + v (L t) / 2)
+    HasDerivAt u (p r) r ∧ HasDerivAt p (V * u r) r := by
+  have he := (hl.div_const 2).cexp
+  have h := hv.comp r hl
+  dsimp only
+  constructor
+  · convert he.mul h using 1
+    · funext t
+      simp [Function.comp_def]
+    simp only [Function.comp_apply]
+    ring
+  · convert (he.div (hasDerivAt_id' r) hr).mul ((hq.comp r hl).add (h.div_const 2)) using 1
+    · funext t
+      simp [Function.comp_def]
+    simp only [Function.comp_apply, Pi.add_apply, Pi.div_apply]
+    field_simp
+    ring
+
+/-- The two correction terms satisfy all normalized equations at one input. -/
+def ColumnAt (s : ℂ) (u h d : Bidisk) : Prop :=
+  ∃ a b j : Bidisk →L[ℂ] Bidisk,
     (∀ i : ℕ × ℕ, let k := (i.2 : ℤ) - i.1
                   let v := (((k : ℂ) + s)⁻¹ : ℂ)
                   a (monomial i) = (v / k) • monomial i ∧
                   b (monomial i) = (if k = 0 then 0 else v) • monomial i ∧
                   j (monomial i) = (if k = 0 then v else 0) • monomial i) ∧
-    h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
-      cauchyProduct (s • d + cauchyProduct d d) (a h) ∧
-    d = j (u + cauchyProduct u h - cauchyProduct d d) ∧
-    j h = 0 ∧ s • j d = d
+      h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
+        cauchyProduct (s • d + cauchyProduct d d) (a h) ∧
+      d = j (u + cauchyProduct u h - cauchyProduct d d) ∧
+      j h = 0 ∧ s • j d = d
 
-private theorem small_column (s : ℂ) (gap : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + s‖) :
-    ∀ᶠ u in 𝓝 0, HasColumn s u := by
-  obtain ⟨a, b, j, act, H, D, _, _, _, _, _, sol⟩ := bidisk_columns s gap
-  filter_upwards [sol] with u hu using ⟨a, b, j, H u, D u, act, hu⟩
+/-- The analytic branch, local recovery and normalized equations share
+one choice of multipliers and solution maps throughout a neighborhood. -/
+def ColumnBranch (s : ℂ) (H D : Bidisk → Bidisk) : Prop :=
+  ∃ a b j : Bidisk →L[ℂ] Bidisk,
+    (∀ i : ℕ × ℕ, let k := (i.2 : ℤ) - i.1
+                  let v := (((k : ℂ) + s)⁻¹ : ℂ)
+                  a (monomial i) = (v / k) • monomial i ∧
+                  b (monomial i) = (if k = 0 then 0 else v) • monomial i ∧
+                  j (monomial i) = (if k = 0 then v else 0) • monomial i) ∧
+    AnalyticAt ℂ H 0 ∧ AnalyticAt ℂ D 0 ∧ H 0 = 0 ∧ D 0 = 0 ∧
+    (∀ᶠ x : Bidisk × Bidisk × Bidisk in 𝓝 0,
+      columnMap cauchyProduct a b j s x = (x.1, a x.1, j x.1) →
+        (H x.1, D x.1) = x.2) ∧
+    ∀ᶠ u in 𝓝 0,
+      let h := H u
+      let d := D u
+      h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
+        cauchyProduct (s • d + cauchyProduct d d) (a h) ∧
+      d = j (u + cauchyProduct u h - cauchyProduct d d) ∧
+      j h = 0 ∧ s • j d = d
+
+theorem ColumnBranch.eventually {s : ℂ} {H D : Bidisk → Bidisk}
+    (hb : ColumnBranch s H D) : ∀ᶠ u in 𝓝 0, ColumnAt s u (H u) (D u) := by
+  obtain ⟨a, b, j, act, _, _, _, _, _, sol⟩ := hb
+  filter_upwards [sol] with u hu using ⟨a, b, j, act, hu⟩
+
+private theorem signed_branch (s : ℂ) (gap : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + s‖) :
+    ∃ H D, ColumnBranch s H D := by
+  obtain ⟨a, b, j, act, H, D, rest⟩ := bidisk_columns s gap
+  exact ⟨H, D, a, b, j, act, rest⟩
 
 /-- The same radius and the same coefficient family serve both signs
 of the indicial root. The smallness neighborhood can depend on C and h. -/
 theorem translated_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
-    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ u : Bidisk, ∀ᶠ ε : ℂ in 𝓝 0,
-      HasColumn (↑(2 * μ : ℝ)) (scaledTail u ε) ∧
-      HasColumn (↑(2 * -μ : ℝ)) (scaledTail u ε) ∧
+    ∃ H D G E, ColumnBranch (↑(2 * μ : ℝ)) H D ∧ ColumnBranch (↑(2 * -μ : ℝ)) G E ∧
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ u : Bidisk, Tendsto (scaledTail u) (𝓝 0) (𝓝 0) ∧
+      ∀ᶠ ε : ℂ in 𝓝 0,
+      let v := scaledTail u ε
+      ColumnAt (↑(2 * μ : ℝ)) v (H v) (D v) ∧ ColumnAt (↑(2 * -μ : ℝ)) v (G v) (E v) ∧
       ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
         HasSum (fun i : ℕ × ℕ => scaledTail u ε i * (t ^ i.1 * y ^ i.2))
           (translatedTail C h (ρ * ε * t) (ρ * ε * y)) := by
   have signed (m : ℝ) (eq : m ^ 2 = 6 + (C - 4) ^ 2 / 64) :=
-    small_column (↑(2 * m : ℝ)) (neutral_gap lo hi eq (by norm_num))
+    signed_branch (↑(2 * m : ℝ)) (neutral_gap lo hi eq (by norm_num))
+  obtain ⟨H, D, hp⟩ := signed μ hm
+  obtain ⟨G, E, hn⟩ := signed (-μ) (by simpa using hm)
+  refine ⟨H, D, G, E, hp, hn, ?_⟩
   filter_upwards [translated_scaling C h] with ρ hr
   obtain ⟨u, lim, ev⟩ := hr
-  refine ⟨u, ?_⟩
+  refine ⟨u, lim, ?_⟩
   have unit : ∀ᶠ ε : ℂ in 𝓝 0, ‖ε‖ < 1 :=
     continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp))
-  filter_upwards [lim.eventually (signed μ hm), lim.eventually (signed (-μ) (by simpa using hm)),
-    unit] with ε hp hn he
-  exact ⟨hp, hn, fun t y => ev ε t y he.le⟩
+  filter_upwards [unit, lim.eventually hp.eventually, lim.eventually hn.eventually] with ε he p n
+  exact ⟨p, n, fun t y => ev ε t y he.le⟩
+
+/-- Solutions of the same equation preserve their Wronskian on each
+connected open domain. Nonvanishing still requires independent data. -/
+theorem complex_wronskian_constant {U : Set ℂ} (ho : IsOpen U) (hc : IsPreconnected U)
+    (u v p q V : ℂ → ℂ)
+    (hu : ∀ t ∈ U, HasDerivAt u (p t) t) (hv : ∀ t ∈ U, HasDerivAt v (q t) t)
+    (hp : ∀ t ∈ U, HasDerivAt p (V t * u t) t) (hq : ∀ t ∈ U, HasDerivAt q (V t * v t) t)
+    {x y : ℂ} (hx : x ∈ U) (hy : y ∈ U) :
+    u x * q x - p x * v x = u y * q y - p y * v y := by
+  have hd (t) (ht : t ∈ U) :=
+    complex_wronskian_derivative u v p q t (V t) (hu t ht) (hv t ht) (hp t ht) (hq t ht)
+  exact ho.is_const_of_deriv_eq_zero (f := fun t => u t * q t - p t * v t) hc
+    (fun t ht => (hd t ht).differentiableAt.differentiableWithinAt)
+    (fun t ht => (hd t ht).deriv) hx hy
 
 end GororobaMath.Cataldo

@@ -138,7 +138,7 @@ With the recurrence and boundary hypotheses, the relative coefficient is
 The theorem `rotation_slope` assumes a real factor L with amplitude
 components L cos θ and L sin θ, both sine and cosine nonzero, and
 r = aπ tan θ/(2√3). Then r Re A/Im A = aπ/(2√3). The physical
-identification uses θ = πμ_* and the Whittaker derivative below.
+identification uses θ = πμ_* and the Whittaker derivative in the ledger.
 
 The application sets m = μ_* and identifies a, b and c from the
 potential. The recurrence, the continuous correction and the physical
@@ -151,7 +151,10 @@ Each row names one mathematical obligation. A theorem locator expands from
 `Potential.translated_bidisk` to `CataldoPotential.lean` and the declaration
 `GororobaMath.Cataldo.translated_bidisk`. A dash in the theorem field marks
 an obligation without a linked proof. A dash in the dependency field marks
-an independent input. The quick gate checks the graph and source names.
+a starting theorem or task. The edges describe the application plan.
+A theorem can carry hypotheses even when it starts a path. The quick gate
+checks the graph and the reviewed binding of each row to its source
+statement. The build resolves each linked name in the compiled namespace.
 Lean checks the theorem statements. The mathematical correspondence between
 a statement and its application requires review.
 
@@ -162,7 +165,17 @@ and h, choose ρ positive with |ρ d| < 1 for each d. Each reciprocal has a
 geometric series in the sum norm. Convolution and finite sums therefore
 represent the full tail. Its static constant is (C² − 8C + 384)/64.
 The second scaling evaluates this same tail at radius ρε and drives the
-coefficient norm to zero. This construction treats each parameter separately.
+coefficient norm to zero. For fixed real C in [3.27, 3.28], `translated_columns`
+retains both analytic maps in the coefficient input, local recovery near
+the origin and their equations at the same scaled input. Analyticity in C
+requires a common parameter neighborhood.
+
+Run `python3 -I ci/check_cataldo.py` from the root to list the next
+obligations. After reviewing a change to an obligation, its prerequisites
+or a theorem statement, run the same command with `--render` into a
+temporary file. Inspect its diff before replacing the ledger. The last
+column hashes the first four fields and the normalized declaration
+header. It detects drift between reviews.
 
 ## Replay
 

@@ -246,6 +246,7 @@ echo "check: $(wc -l <"$work/modules.txt") tracked module(s) built with no warni
   echo "import GororobaMath"
   sed 's/^/import /' "$work/modules.txt"
   echo "import AxiomAudit"
+  "$PYTHON" -I "$root/ci/check_cataldo.py" --lean
   echo "#audit_axioms GororobaMath"
 } >"$work/AllModules.lean"
 lake env lean -DwarningAsError=true audit/GramFourth.lean
