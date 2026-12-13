@@ -33,8 +33,8 @@ lower bound proves positivity and gives a poor numerical estimate.
 For a single limiting measure, `GramLimit.gramTail` needs only the
 seven moments, total mass one and integrability.
 
-The uniform-sphere specialization `tail_of_three_limits` supplies every
-input except convergence of the mean at orders five, six and seven.
+The uniform-sphere specialization `tail_of_two_limits` supplies every
+input except convergence of the mean at orders six and seven.
 
 ## Finite computation and proof boundary
 
@@ -91,7 +91,7 @@ counts and integer sums after clearing denominators. For a nonempty
 core of length 2j the multiplicity check uses the size of the dihedral
 orbit times binomial(2k,k-j). The empty core has Catalan multiplicity.
 The agreement with enumeration covers k through seven. The general
-counting formula and the exhaustive pairing proofs for orders five through seven
+counting formula and the exhaustive pairing proofs for orders six and seven
 remain outside the kernel.
 
 `GramLimit.Transfer.converges` proves convergence from local row
@@ -171,6 +171,70 @@ concentration.
    by d³/((d+2)(d+4)(d+6)) preserves the limit. The excess over 14 tends
    to 46/155. The finite Gaussian numerator remains a separate claim.
 
+8. [GramFifthMean.lean](../lean/GororobaMath/CayleyDickson/GramFifthMean.lean)
+   proves `uniform_fifth_limit`. The trace start and five independent
+   labels give 64 possible bit rows. The partner indices take
+   9 × 7 × 5 × 3 values. The normalization after dividing the assignment
+   sum by 64ⁿ is d⁴/((d+2)(d+4)(d+6)(d+8)). This tends to one.
+   The limit is 87970/1953. Its gap below 5520797/120125 is
+   6926461/7567875. The numerical comparison leaves the support
+   interpretation of that cap separate.
+
+### Fifth pairing reduction
+
+[GramFifthPartition.lean](../lean/GororobaMath/CayleyDickson/GramFifthPartition.lean)
+checks a witness for each of the 945 partner tuples. An explicit negative
+terminal character gives a zero limit. A cyclic rotation moves an adjacent
+pair to the front, including a pair across the trace boundary. Relabeling
+permutes the entire assignment space and fixes the starting coordinate.
+Deleting the adjacent pair frees one coordinate with d possible values.
+The denominator changes from 64ⁿ to 32ⁿ by the same factor. The remaining
+ten-letter words rotate and relabel directly to four representatives.
+
+| Reduction or directed distances | Multiplicity | Limit |
+|---|---:|---:|
+| Negative terminal character | 825 | 0 |
+| Empty | 42 | 1 |
+| 333333 | 45 | 0 |
+| 35353535 | 20 | 23/155 |
+| 3357733577 | 5 | 0 |
+| 3557535575 | 5 | 74/1953 |
+| 3737373737 | 2 | −74/1953 |
+| 5555555555 | 1 | −74/1953 |
+
+The last four rows contribute (5−2−1)·74/1953. Adding the shorter
+terms gives 42 + 20·23/155 + 148/1953 = 87970/1953. Lean sums the
+individual contributions at denominator 9765. The Python enumeration
+also checks the multiplicities independently of that sum.
+
+### Signed transition equivalence
+
+[GramQuotient.lean](../lean/GororobaMath/CayleyDickson/GramQuotient.lean)
+uses the weighted transition principle of Dorsch, Milius, Schröder and
+Wißmann, [Efficient Coalgebraic Partition Refinement](https://doi.org/10.4230/LIPIcs.CONCUR.2017.32).
+The generator starts with the number of surviving forms. Each split
+distinguishes states by the multiset of pairs (child class, sign).
+This preserves the counts of positive and negative transitions into
+each class. Even an exact cancellation retains both raw transitions.
+
+The four state counts are 550, 555, 555 and 555. The stable partition
+reduces 2215 fixed-point equations to 168. The generator packs each
+class row in nine bits, with the sign in the low bit. Each state stores
+64 six-bit target slots and their inverse. A left inverse on a finite
+set gives a permutation. For every one of the 141760 raw transitions,
+[GramFifthRows.lean](../lean/GororobaMath/CayleyDickson/GramFifthRows.lean)
+checks child presence, the child class, the sign from the doubling rule
+and the inverse slot. The quotient checks the initial error, potential
+halving and signed integer equation for each class.
+
+The common initial value is one. Reindexing the next sum by the
+checked permutation proves agreement at every iteration. In particular,
+`Fifth.negative_pair` identifies the two negative representatives at
+every level, including before convergence. The shared recurrence
+concerns assignment averages. Individual paths can have different signs.
+The class count measures compression of the recurrence. It gives no
+timing guarantee. Regenerate with `ci/gram_transfer.py --emit-fifth`.
+
 ### Transition certificates
 
 `Projection.walk_replay` proves that the projected sign recurrence agrees
@@ -232,8 +296,8 @@ rocq check -silent -o Core
 
 ## Open proof obligations
 
-`tail_of_three_limits` reduces the almost sure positive fraction above
-4.3933 to the deterministic mean limits at orders five through seven.
+`tail_of_two_limits` reduces the almost sure positive fraction above
+4.3933 to the deterministic mean limits at orders six and seven.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
 and exact enumeration supply evidence for those values. The proof still
 needs to instantiate the assignment bijection for the remaining

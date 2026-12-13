@@ -531,6 +531,147 @@ def render_fourth() -> str:
     return "\n".join(lines)
 
 
+def pack(fields: list[int], width: int) -> int:
+    require(all(0 <= x < 1 << width for x in fields), "field overflow")
+    return sum(x << (width * i) for i, x in enumerate(fields))
+
+
+def render_fifth() -> str:
+    """Refine by potential and the multiset of signed successor colors."""
+    keys = sorted({orbit(core(p)) for p in survivors(5) if len(core(p)) == 10})
+    require(len(keys) == 4, "fifth cores")
+    rows: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    values: dict[tuple[int, int], Fraction] = {}
+    words = []
+    masks = [sum(1 << x for x in range(64) if (x & r).bit_count() % 2 == 0) for r in range(64)]
+    for i, key in enumerate(keys):
+        records: dict[tuple[int, ...], Fraction] = {}
+        value, count = trace(key, records)
+        labels: dict[int, int] = {}
+        word = []
+        edges = []
+        v = 1
+        for j, delta in enumerate(key):
+            label = labels.setdefault(min(j, (j + delta) % len(key)), len(labels) + 1)
+            word.append(label)
+            a = 1 << label
+            b = v if j % 2 == 0 else v ^ a
+            edges.append((1 << a, 1 << b, 1 << (a ^ b)))
+            v ^= a
+        root = sum({x for edge in edges for x in edge})
+        words.append((word, root))
+        for forms, val in records.items():
+            s = sum(1 << x for x in forms)
+            values[i, s] = val
+            row = []
+            for mask in masks:
+                parity = 0
+                for a, b, c in edges:
+                    ra, rb = not (mask & a), not (mask & b)
+                    parity ^= (ra and rb) if s & b else (ra and not rb) if s & (a | c) else (ra or rb)
+                row.append((s & mask, parity))
+            rows[i, s] = row
+        require(values[i, root] == value and count == len(records), "fifth root")
+        seen = {root}
+        todo = [root]
+        while todo:
+            for child, _ in rows[i, todo.pop()]:
+                if child not in seen:
+                    seen.add(child)
+                    todo.append(child)
+        require(len(seen) == count, "unreachable state")
+    colors = {k: k[1].bit_count() for k in rows}
+
+    def moves(i: int, s: int) -> list[int]:
+        return [2 * colors[i, u] + sign for u, sign in rows[i, s]]
+
+    while True:
+        names: dict[tuple[int, tuple[int, ...]], int] = {}
+        updated = {}
+        for k in sorted(rows):
+            signature = colors[k], tuple(sorted(moves(*k)))
+            updated[k] = names.setdefault(signature, len(names))
+        if updated == colors:
+            break
+        colors = updated
+    require(len(colors) == 2215 and len(names) == 168, "fifth partition")
+    require(colors[2, words[2][1]] == colors[3, words[3][1]], "negative pair")
+    scale = lcm(*(v.denominator for v in values.values()))
+    blocks: dict[int, tuple[int, int, int]] = {}
+    trees: list[list[tuple[int, int, int]]] = [[] for _ in words]
+    for k, color in colors.items():
+        i, s = k
+        codes = moves(i, s)
+        order = sorted(range(64), key=codes.__getitem__)
+        permutation = [order.index(r) for r in range(64)]
+        v = scale * values[k]
+        require(v.denominator == 1, "fifth scale")
+        block = v.numerator, s.bit_count(), pack(sorted(codes), 9)
+        require(blocks.setdefault(color, block) == block, "inconsistent class")
+        trees[i].append((s, pack(permutation + order, 6), color))
+
+    def chunks(n: int, pad: str) -> str:
+        digits = [f"0x{(n >> j) & ((1 << 192) - 1):x}" for j in range(0, 768, 192)]
+        return "(joinBits\n" + pad + ("\n" + pad).join(digits) + ")"
+
+    def tree(entries: list[tuple[int, int, int]], pad: str, depth: int) -> str:
+        if not entries:
+            return ".empty"
+        if depth == 3:
+            name = f"branch{i}_{len(parts)}"
+            parts.append(name)
+            lines.extend([f"def {name} : Mask.Tree :=", "  " + tree(entries, "  ", depth + 1), ""])
+            return name
+        j = len(entries) // 2
+        state, perm, color = entries[j]
+        space = pad + "  "
+        left = tree(entries[:j], space, depth + 1)
+        right = tree(entries[j + 1 :], space, depth + 1)
+        digits = chunks(perm, space + "  ")
+        return f"(.node\n{space}{left}\n{space}{state}\n{space}(Int.ofNat {digits}) {color}\n{space}{right})"
+
+    lines = [
+        "/- SPDX-License-Identifier: Apache-2.0 -/",
+        "module",
+        "",
+        "public import GororobaMath.CayleyDickson.GramQuotient",
+        "",
+        "/-!",
+        "# Fifth-order signed row permutations",
+        "",
+        "Generate with ci/gram_transfer.py --emit-fifth.",
+        "-/",
+        "",
+        "@[expose] public section",
+        "",
+        "namespace CayleyDickson.Tower.Projection.Fifth",
+        "open CayleyDickson.Tower.Projection.Quotient",
+        "",
+        "def joinBits (a b c d : ℕ) := a + (b <<< 192) + (c <<< 384) + (d <<< 576)",
+        "",
+        f"def scale : ℤ := {scale}",
+        "",
+        "def keep (r : Row) : ℕ :=",
+        "  [",
+    ]
+    lines.extend("    " + ", ".join(map(str, masks[i : i + 4])) + ("," if i < 60 else "") for i in range(0, 64, 4))
+    lines += ["  ][r.val]!", "", "def blocks (i : Color) : Block :=", "  ["]
+    for i in range(len(blocks)):
+        v, weight, packed = blocks[i]
+        lines.append(f"    ⟨{v}, {weight}, {chunks(packed, '      ')}⟩" + ("," if i + 1 < len(blocks) else ""))
+    lines += ["  ][i.val]!", ""]
+    parts: list[str] = []
+    for i, (word, root) in enumerate(words):
+        lines += [
+            f"def word{i} : List (Fin 6) := {word}",
+            f"def root{i} : ℕ := {root}",
+            f"def table{i} : Mask.Tree :=",
+            "  " + tree(trees[i], "  ", 0),
+            "",
+        ]
+    return "\n".join(lines + ["end CayleyDickson.Tower.Projection.Fifth", ""])
+
+
 def check() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emit", action="store_true", help="print the generated Lean file")
@@ -539,12 +680,14 @@ def check() -> None:
     parser.add_argument("--emit-rows", action="store_true", help="print the Rocq transfer tables")
     parser.add_argument("--emit-core", metavar="KEY", help="print one Rocq table for a hex chord key")
     parser.add_argument("--emit-fourth", action="store_true", help="print the fourth binary table")
+    parser.add_argument("--emit-fifth", action="store_true", help="print the fifth signed quotient")
     args = parser.parse_args()
     targets = (
         args.emit,
         args.emit_rocq,
         args.emit_triangle,
         args.emit_fourth,
+        args.emit_fifth,
         args.emit_rows,
         args.emit_core is not None,
     )
@@ -552,6 +695,9 @@ def check() -> None:
         parser.error("choose one target")
     if args.emit_rows or args.emit_core is not None:
         print(render_rows(args.emit_core), end="")
+        return
+    if args.emit_fifth:
+        print(render_fifth(), end="")
         return
     if args.emit_fourth:
         print(render_fourth(), end="")
@@ -614,6 +760,8 @@ def check() -> None:
         module = Path(__file__).resolve().parents[1] / "lean/GororobaMath/CayleyDickson/GramOrbits.lean"
         other = Path(__file__).resolve().parents[1] / "rocq/quantum/GramOrbitSums.v"
         fourth = module.with_name("GramFourthData.lean")
+        fifth = module.with_name("GramFifthData.lean")
+        require(fifth.read_bytes() == render_fifth().encode(), "fifth module drift")
         require(fourth.read_bytes() == render_fourth().encode(), "fourth module drift")
         triangle = module.with_name("GramTriangle.lean")
         require(triangle.read_bytes() == render_triangle().encode(), "triangle module drift")

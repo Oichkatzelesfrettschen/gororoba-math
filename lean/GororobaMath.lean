@@ -98,6 +98,13 @@ public import GororobaMath.CayleyDickson.GramRank
 public import GororobaMath.CayleyDickson.GramFourthData
 public import GororobaMath.CayleyDickson.GramFourth
 public import GororobaMath.CayleyDickson.GramFourthMean
+public import GororobaMath.CayleyDickson.GramQuotient
+public import GororobaMath.CayleyDickson.GramFifthData
+public import GororobaMath.CayleyDickson.GramFifthRows
+public import GororobaMath.CayleyDickson.GramFifthBase
+public import GororobaMath.CayleyDickson.GramFifthPartition
+public import GororobaMath.CayleyDickson.GramFifthCore
+public import GororobaMath.CayleyDickson.GramFifthMean
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
