@@ -562,6 +562,7 @@ def render_fifth() -> str:
         words.append((word, root))
         for forms, val in records.items():
             s = sum(1 << x for x in forms)
+            require(len(forms) == s.bit_count() and (i, s) not in values, "duplicate form or state")
             values[i, s] = val
             row = []
             for mask in masks:
@@ -599,7 +600,7 @@ def render_fifth() -> str:
     scale = lcm(*(v.denominator for v in values.values()))
     blocks: dict[int, tuple[int, int, int]] = {}
     trees: list[list[tuple[int, int, int]]] = [[] for _ in words]
-    for k, color in colors.items():
+    for k, color in sorted(colors.items()):
         i, s = k
         codes = moves(i, s)
         order = sorted(range(64), key=codes.__getitem__)
@@ -611,6 +612,7 @@ def render_fifth() -> str:
         trees[i].append((s, pack(permutation + order, 6), color))
 
     def chunks(n: int, pad: str) -> str:
+        require(0 <= n < 1 << 768, "packed integer overflow")
         digits = [f"0x{(n >> j) & ((1 << 192) - 1):x}" for j in range(0, 768, 192)]
         return "(joinBits\n" + pad + ("\n" + pad).join(digits) + ")"
 

@@ -37,3 +37,30 @@ example : verifies word2 (.full 0 id 2) = true := by decide
 example : verifies word2 (.full 0 id 3) = false := by decide
 example : verifies word2 (.full 0 (fun _ => 0) 2) = false := by decide
 example : verifies word2 (.reject 2) = false := by decide
+
+-- Flipping only the inverse entry preserves the forward child and sign.
+private def badInverse := witness ^^^ (1 <<< (384 + 6 * (slot witness 1).val))
+example : slot badInverse 1 = slot witness 1 := by decide
+example : matchesRow (walk word0) keep table0 source badInverse 2 1 = false := by decide
+
+-- A cyclic shift of the labels moves the trace origin.
+example : permutes (fun i => i + 1) = false := by decide
+
+private def short : List (Fin 5) := [1,1,2,2,3,3,4,4]
+private def wrapped : Word := [5,1,1,2,2,3,3,4,4,5]
+example : verifies wrapped (.shorten 9 id short) = true := by decide
+example : verifies wrapped (.shorten 0 id short) = false := by decide
+example : verifies [1,2,1,2,3,3,4,4,5,5] (.reject 2) = true := by decide
+example : verifies [1,2,1,2,3,3,4,4,5] (.reject 2) = false := by decide
+
+-- The antipodal word repeats its first half under every relabeling.
+example (k : ℕ) (f : Fin 6 → Fin 6) : word2.rotate k ≠ word3.map f := by
+  have h : ∀ i : Fin 10, (word2.rotate i.val).take 5 ≠ (word2.rotate i.val).drop 5 := by
+    decide
+  have hn := h ⟨k % word2.length, Nat.mod_lt _ (by decide : 0 < word2.length)⟩
+  change (word2.rotate (k % word2.length)).take 5 ≠
+    (word2.rotate (k % word2.length)).drop 5 at hn
+  rw [List.rotate_mod] at hn
+  intro e
+  rw [e] at hn
+  exact hn rfl
