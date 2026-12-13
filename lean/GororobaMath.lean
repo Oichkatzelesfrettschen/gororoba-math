@@ -121,6 +121,7 @@ public import GororobaMath.CayleyDickson.CommonKernelParity
 public import GororobaMath.KernelMap.EstimatorReadings
 public import GororobaMath.CayleyDickson.SandwichTrace
 public import GororobaMath.KernelMap.EstimatorWalsh
+public import GororobaMath.KernelMap.GramDecision
 public import GororobaMath.CayleyDickson.TwoTermScalar
 public import GororobaMath.CayleyDickson.AlignedPairEndpoints
 public import GororobaMath.LinearAlgebra.Pfaffian
