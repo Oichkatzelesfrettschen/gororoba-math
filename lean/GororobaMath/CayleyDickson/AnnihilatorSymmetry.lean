@@ -14,9 +14,9 @@ corresponding coordinates, and `Tower.re k x` is the coordinate of `1`.
 
 Over a commutative ring with no zero divisors, a partial order compatible with
 addition, and nonnegative squares (`ℤ`, `ℚ`, `ℝ`, every ordered field), `dot k x x`
-is a sum of squares and vanishes only at `x = 0`. The proof is that of Biss,
-Dugger and Isaksen, Large annihilators in Cayley-Dickson algebras
-(arXiv:math/0511691), Lemma 9.4 and Corollary 9.3: the norm law
+is a sum of squares and vanishes only at `x = 0`. The symmetry and purity results correspond
+to Biss, Dugger and Isaksen, Large annihilators in Cayley-Dickson algebras
+(arXiv:math/0511691v1), Lemma 9.4 and Corollary 9.3. The proof here uses the norm law
 `x * star x = star x * x = dot x x • 1` (`Tower.mul_star_eq_dot`), the
 adjoint identities `dot (x * y) z = dot y (star x * z) = dot x (z * star y)`
 (`Tower.dot_mul_adjoint`), and the products `dot (a * z) z = dot z z * re a`

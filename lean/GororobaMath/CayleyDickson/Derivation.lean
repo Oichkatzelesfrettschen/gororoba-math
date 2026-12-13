@@ -13,9 +13,10 @@ Convention: `CayleyDickson A` is the double of `GororobaMath.CayleyDickson.Basic
 halves, `(a, b) ↦ (D a, D b)`.
 
 A derivation `D` of `A` (an additive map with `D (x * y) = D x * y + x * D y`) that commutes
-with the star extends to a derivation of the double. The hypotheses are those of Schafer 1954,
-Theorem 2, stated over every nonassociative star ring `A`; over an `R`-module `A` with `D`
-linear, `CayleyDickson.map_smul` gives the `R`-linear form.
+with the star extends to a derivation of the double. Schafer (1954), Lemma 7, equation (26),
+derives star commutation in the tower. Here `mapAdd_leibniz` assumes it explicitly
+to extend the argument of Theorem 2 to a nonassociative star ring `A`.
+For linear `D`, `CayleyDickson.map_smul` gives the linear form.
 
 ## Main results
 
@@ -113,8 +114,9 @@ end Tower
 commutes with the star, the derivations of the sedenions are exactly the componentwise extensions
 of octonion derivations. The Rocq original is
 `schafer1954_theorem4_octonion_sedenion_identification` of `rocq/open/theories/Schafer1954.v`,
-whose premise `Hbackward` is the hypothesis `hback` here;
-the unconditional Theorem 4 of Schafer (1954) has no counterpart. -/
+whose premise `Hbackward` is the hypothesis `hback` here. That hypothesis supplies
+the level-three instance of Schafer (1954), Theorem 3, with star commutation.
+Theorem 4 also requires the Lie algebra identification and dimension 14. -/
 theorem leibniz_four_iff_of_restricts {K : Type*} [Field K] [StarRing K] [TrivialStar K]
     (D : Tower K 4 →ₗ[K] Tower K 4)
     (hback : (∀ x y, D (x * y) = D x * y + x * D y) →

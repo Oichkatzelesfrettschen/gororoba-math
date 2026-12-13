@@ -25,8 +25,9 @@ conj y conj x`, so `x a = conj (conj a conj x)` and right multiplication by `a` 
 multiplication by `conj a` conjugated by the linear involution `conj`; the matrix of left
 multiplication by `conj a` is the transpose of that of `a` (`Tower.toMatrix_mulLeft_star`).
 This is the step of the determinant factorization of Koebisu, "Determinant Factorization of Left
-Multiplication in the 32-Dimensional Cayley-Dickson Algebra" (2026, Lemma 8.2) that holds at every
-level; the factorization `det L_x = N^2 D14^2` at dimension 32 is a fixed-dimension polynomial
+Multiplication in the 32-Dimensional Cayley-Dickson Algebra" (arXiv:2608.08232v1, Lemma 8.2)
+at every level.
+The factorization `det L_x = N^2 D14^2` at dimension 32 is a fixed-dimension polynomial
 identity and is not stated here.
 
 ## Main results
