@@ -27,7 +27,11 @@ private theorem mixRow (t : ℝ) (ht : 0 < t) :
   refine ⟨(hj.integrable.sub hk).const_mul _, ?_⟩
   rw [integral_const_mul, integral_sub hj hk, integral_re hi, integral_exp_mul_complex_Ioi ha,
       integral_exp_mul_Ioi (neg_lt_zero.mpr ht)]
-  simp [a, RCLike.re_to_complex, Complex.div_re, Complex.normSq_apply]
+  simp only [mul_zero, exp_zero, neg_div_neg_eq, one_div, Complex.ofReal_zero, Complex.exp_zero,
+    RCLike.re_to_complex, Complex.div_re, Complex.neg_re, Complex.one_re, Complex.add_re,
+    Complex.ofReal_re, Complex.I_re, add_zero, mul_neg, neg_mul, one_mul, neg_neg,
+    Complex.normSq_apply, Complex.add_im, Complex.neg_im, Complex.ofReal_im, neg_zero,
+    Complex.I_im, zero_add, mul_one, Complex.one_im, zero_div, a]
   field_simp
   ring
 
