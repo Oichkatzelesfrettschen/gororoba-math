@@ -63,6 +63,7 @@ public import GororobaMath.CayleyDickson.GramOrbits
 public import GororobaMath.CayleyDickson.GramDeterminacy
 public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramStrict
+public import GororobaMath.CayleyDickson.GramApproximation
 public import GororobaMath.CayleyDickson.GramWitnessTransfer
 public import GororobaMath.CayleyDickson.GramTail
 public import GororobaMath.CayleyDickson.GramTransfer

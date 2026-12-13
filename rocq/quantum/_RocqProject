@@ -82,6 +82,7 @@ GramPrefix.v
 GramRows.v
 GramRowTables.v
 GramStrict.v
+GramTaper.v
 GramWitnessTransfer.v
 HilbertCellA5_108.v
 HilbertCellA5_111.v
