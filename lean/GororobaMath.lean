@@ -59,6 +59,9 @@ public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramConcentration
 public import GororobaMath.CayleyDickson.GramPairing
 public import GororobaMath.CayleyDickson.GramOrbits
+public import GororobaMath.CayleyDickson.GramDeterminacy
+public import GororobaMath.CayleyDickson.GramPrefix
+public import GororobaMath.CayleyDickson.GramStrict
 public import GororobaMath.CayleyDickson.GramTail
 public import GororobaMath.CayleyDickson.GramTransfer
 public import GororobaMath.CayleyDickson.GramSupport
@@ -67,6 +70,7 @@ public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
 public import GororobaMath.CayleyDickson.SphereIntegral
+public import GororobaMath.CayleyDickson.GramWalsh
 public import GororobaMath.CayleyDickson.GramWalk
 public import GororobaMath.CayleyDickson.GramTransition
 public import GororobaMath.CayleyDickson.GramCrossing

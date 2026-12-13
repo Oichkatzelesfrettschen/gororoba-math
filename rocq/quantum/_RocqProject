@@ -77,7 +77,10 @@ FoldAverageDescent.v
 GaussianIntegerHom.v
 GramOrbitCount.v
 GramOrbitSums.v
+GramPhase.v
+GramPrefix.v
 GramRows.v
+GramStrict.v
 GramRowTables.v
 HilbertCellA5_108.v
 HilbertCellA5_111.v

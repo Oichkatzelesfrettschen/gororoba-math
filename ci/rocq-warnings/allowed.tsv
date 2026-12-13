@@ -839,6 +839,12 @@ quantum	E8RootExchange.v	using-fallback-loc
 quantum	GaussianIntegerHom.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GaussianIntegerHom.v	disj-pattern-notation
 quantum	GaussianIntegerHom.v	using-fallback-loc
+quantum	GramPhase.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramPhase.v	disj-pattern-notation
+quantum	GramPrefix.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramPrefix.v	disj-pattern-notation
+quantum	GramStrict.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramStrict.v	disj-pattern-notation
 quantum	HilbertCellA5_108.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	HilbertCellA5_108.v	disj-pattern-notation
 quantum	HilbertCellA5_111.v	deprecated-transitive-library-file-since-Stdlib-9.0
