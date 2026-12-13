@@ -35,8 +35,14 @@ a unit, the element `ε • 1` squares to zero with `re = ε ≠ 0`.
 * `Tower.mul_self_eq_self_iff_of_two_eq_zero`: when `2 = 0` the only idempotents are `0` and
   `1`.
 
-These are the statements of gororoba-quantum's findings row A5-661 over every such ring;
-its enumerated counts over `F_p` are not stated here.
+* `Tower.mul_self_eq_self_iff_of_anisotropic` excludes the exceptional branch when
+  zero norm forces the vector to vanish.
+* `Tower.mul_self_eq_self_iff_of_ordered` applies this criterion to the standard tower.
+* `splitComplex_idempotent` exhibits a nontrivial idempotent of zero norm when the
+  generator squares to one.
+
+The square-zero results cover gororoba-quantum's findings row A5-661 over every such ring.
+Its enumerated counts over `F_p` are not stated here.
 -/
 
 @[expose] public section
@@ -189,6 +195,42 @@ theorem mul_self_eq_self_iff_of_two_eq_zero (h2 : (2 : F) = 0) (x : Tower F k) :
     rw [h2, zero_mul] at ha
     rw [← one_smul F x, ← ha, zero_smul]
 
+/-- An anisotropic norm eliminates the exceptional branch of the idempotent equation. -/
+theorem mul_self_eq_self_iff_of_anisotropic
+    (hN : ∀ y : Tower F k, dot k y y = 0 → y = 0) (x : Tower F k) :
+    x * x = x ↔ x = 0 ∨ x = 1 := by
+  rw [mul_self_eq_self_iff]
+  refine ⟨?_, fun h => h.elim Or.inl (Or.inr ∘ Or.inl)⟩
+  rintro (h | h | ⟨_, h⟩)
+  · exact Or.inl h
+  · exact Or.inr h
+  · exact Or.inl (hN x h)
+
+/-- Nonnegative coordinate squares give the idempotent assertion of C-221 and C-416
+in the standard tower over every ordered domain, including the reals. -/
+theorem mul_self_eq_self_iff_of_ordered [PartialOrder F] [IsOrderedAddMonoid F]
+    (hsq : ∀ a : F, 0 ≤ a * a) (x : Tower F k) :
+    x * x = x ↔ x = 0 ∨ x = 1 :=
+  mul_self_eq_self_iff_of_anisotropic (fun _ => eq_zero_of_dot_self_eq_zero hsq) x
+
 end Tower
+
+/-- The split complex algebra has generator `j` with `j² = 1`. Its element
+`(1 + j) / 2` is a nontrivial idempotent of norm zero, so the ordered-tower
+conclusion depends on the doubling sign even over the reals. -/
+theorem splitComplex_idempotent :
+    let u : QuadraticAlgebra ℝ 1 0 := ⟨1 / 2, 1 / 2⟩
+    u * u = u ∧ u ≠ 0 ∧ u ≠ 1 ∧ u.norm = 0 := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext <;> norm_num
+  · intro h
+    have := congrArg QuadraticAlgebra.im h
+    norm_num at this
+  · intro h
+    have := congrArg QuadraticAlgebra.im h
+    change (1 : ℝ) / 2 = 0 at this
+    norm_num at this
+  · norm_num [QuadraticAlgebra.norm_def]
 
 end CayleyDickson

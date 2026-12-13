@@ -75,7 +75,8 @@ theorem amExponent_cons (k : ℕ) (P Q : Bool) (p q : BitVec k) :
         (xor (Q && amExponent k p p) (P && Q)) := by
   simp [amExponent]
 
-/-- The recursion of Albuquerque and Majid (Corollary 4.3) gives `negSign k b a`. The Rocq original
+/-- The recursion of Albuquerque and Majid (Corollary 4.3) gives `negSign k b a`.
+The reversed inputs express the product in the opposite algebra. The Rocq original
 is `am_sign` of `rocq/quantum/CdTowerBasisSign.v`, whose `am_exponent k a b` is
 `amExponent k a b`. -/
 theorem amExponent_eq : ∀ (k : ℕ) (a b : BitVec k), amExponent k a b = negSign k b a
