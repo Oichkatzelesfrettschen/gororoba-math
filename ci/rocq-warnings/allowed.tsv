@@ -711,8 +711,6 @@ quantum	A5QuarticTower.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanks.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	A5W8ArcMatrixRanks.v	disj-pattern-notation
 quantum	A5W8ArcMatrixRanksBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
-quantum	CataldoImpedance.v	deprecated-transitive-library-file-since-Stdlib-9.0
-quantum	CataldoImpedance.v	disj-pattern-notation
 quantum	CdAnnihilatorSymmetry.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdAnnihilatorSymmetry.v	disj-pattern-notation
 quantum	CdAnnihilatorSymmetryReal.v	deprecated-transitive-library-file-since-Stdlib-9.0

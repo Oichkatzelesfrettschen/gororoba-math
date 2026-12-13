@@ -1,7 +1,7 @@
 # Scalar impedance certificates
 
 The T3 review covers the four real inequalities in
-[CataldoImpedance.v](../../../../rocq/quantum/CataldoImpedance.v) at
+the initial Rocq source at
 5ba9b2fdaab19d1526014700eafe098d3962bdd8.
 The brief requests arithmetic checks at the endpoints, sign counterexamples
 and a comparison with the external analytic hypotheses. The review tests
@@ -25,3 +25,15 @@ The two transitive library diagnostics match existing warning causes.
 The default `rocq check -silent -o CataldoImpedance` reports predicative Set,
 disabled rewrite rules and a subset of the quantum assumption ledger.
 The extended assumption prints contain no theory override.
+
+## Hosted placement correction
+
+Hosted review identifies the statement rule in
+[the proof reference](../../../statements-and-proofs.md).
+These symbolic real inequalities belong in Lean. The
+[Lean module](../../../../lean/GororobaMath/Analysis/CataldoImpedance.lean)
+supersedes the Rocq source. Its four statements retain the constants and
+signs. The transverse theorem drops an unused lower bound on the tail.
+The source comparison checks the principal-root restriction explicitly.
+The new module builds with warnings fatal. Each axiom report lists only
+propext, Classical.choice and Quot.sound.
