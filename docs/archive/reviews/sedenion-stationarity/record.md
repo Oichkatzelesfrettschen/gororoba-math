@@ -75,3 +75,22 @@ Quot.sound. Specialization excludes 20.
 Muse Ember 1.1 independently compares the two statements on the free
 route. Its check agrees on the quotient derivative, the projections
 and the witness indices. The revised Rocq source passes kernel replay.
+
+## Comparison of the two encodings
+
+At eaec6beb2, `sh ci/compare_sedenion.sh` with ROCQ_BUILD_TREE set
+to a build tree checks x_i = i+1 and v = e0+e1-e9. Both kernels prove
+the same squared length 1496, pairing -7, block product 483, determinant
+12544, directional derivative of the determinant -6944 and normalized
+moment 36209664/2238016. Rocq proves that swapping either scalar with
+its next coordinate changes the determinant. Repeating the comparison
+with entries 0 and 1 exchanged on the Rocq side fails at the equality.
+A source newer than its object stops the script with status 2.
+
+The comparison tests a single input pair. The two classifications
+remain separate universal proofs. The script expects an intact built
+dependency tree and checks freshness of the two direct Rocq sources.
+
+The additional free static readings of the comparison script yield
+no verdict. Muse and SubQ time out. DeepSeek and Nemotron reach their
+free limits. The local checks above exercise the script directly.
