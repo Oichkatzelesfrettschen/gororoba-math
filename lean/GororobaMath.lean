@@ -163,6 +163,7 @@ public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
+public import GororobaMath.CayleyDickson.GramPlane
 public import GororobaMath.CayleyDickson.GramQuarticCoordinates
 public import GororobaMath.CayleyDickson.GramQuarticEntries0
 public import GororobaMath.CayleyDickson.GramQuarticEntries1

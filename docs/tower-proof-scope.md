@@ -111,11 +111,15 @@ columns and spanning relations for both parts.
    Check the degree-32 identity det L = N² D₁₄² as a polynomial.
    Evaluate at the identity to fix normalization, and at a singular
    operand to test the zero locus. A squared identity alone loses sign.
-6. **Moreno and BCDI (partial).** Construct the quaternion span with its actual
-   multiplication. Split off the unit eigenspace contribution before
-   applying the quaternion-module argument. Check the degenerate
-   complex line separately. Match the spectral decomposition to Moreno
-   1.13, 1.15, 1.16 and BCDI 3.13 with the same normalization.
+6. **Moreno and BCDI (partial).** [GramPlane](../lean/GororobaMath/CayleyDickson/GramPlane.lean)
+   splits the fixed space of the unnormalized operator LₐᵀLₐ for a
+   quaternion pair (a,b). Associativity on its image H gives the identity
+   there. Every other eigenspace lies in H⊥ by self-adjointness. At
+   eigenvalue one, subtracting dim H = 4 preserves divisibility by four
+   on H⊥. A unit with imaginary halves pairs with the adjoined unit.
+   For a complex scalar r + si the operator equals (r² + s²)I.
+   Construct the full orthogonal spectral sum and match the parameter
+   conventions of Moreno 1.13, 1.15, 1.16 and BCDI 3.13.
 7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
