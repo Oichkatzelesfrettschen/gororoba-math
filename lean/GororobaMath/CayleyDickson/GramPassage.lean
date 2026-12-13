@@ -160,6 +160,38 @@ theorem gramLimit (hu : ∀ n, dot n (u n) (u n) = 1) (hm : TraceLimits u m)
   exact hn (θ i) hi
 
 open SphereMoment
+/-- A common probability-one event controls every omitted moment.
+The starting index may depend on the sample and order, but not the radius. -/
+theorem omittedMoments {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (v : ∀ n : ℕ, Ω → Surface (Ambient n))
+    (law : ∀ n, MeasurePreserving (v n) P (uniformSphere (Ambient n))) :
+    ∀ᵐ x ∂P, ∀ k : ℕ, ∀ᶠ n in atTop, ∀ R : ℝ, 0 < R →
+      let a := unitOperand n (v n x)
+      (∫ y : ℝ, (Ioi R).indicator (fun z => z^k) y ∂gramMeasure a) ≤
+        (pairCount (k+1) + 1) / R := by
+  filter_upwards [trace_concentration v law] with x hx k
+  filter_upwards [(hx (k+1)).eventually (gt_mem_nhds zero_lt_one)] with n hn R hr a
+  have ht : (∫ y : ℝ, y^(k+1) ∂gramMeasure a) ≤ pairCount (k+1) + 1 := by
+    rw [gramMeasure_power]
+    have hu : target (k+1) n ≤ pairCount (k+1) := mean_upper (labels n) _
+    change (gram a ^ (k+1)).trace / 2^n - target (k+1) n < 1 at hn
+    linarith
+  rw [le_div_iff₀ hr, ← integral_mul_const]
+  apply le_trans _ ht
+  rw [gramMeasure_integral, gramMeasure_integral]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply Finset.sum_le_sum
+  intro i _
+  have hp : (gram a).PosSemidef := by
+    unfold gram
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact Matrix.posSemidef_conjTranspose_mul_self _
+  have hi : 0 ≤ (gram_isHermitian a).eigenvalues i := hp.eigenvalues_nonneg i
+  rw [indicator, pow_succ]
+  split
+  next h => exact mul_le_mul_of_nonneg_left (mem_Ioi.mp h).le (pow_nonneg hi _)
+  next => rw [zero_mul]; positivity
+
 
 /-- All couplings of uniform operands share the same limit once the deterministic
 sphere means converge with factorial bounds. -/

@@ -432,6 +432,12 @@ integrability, then the exact moment. The open negative half-line has
 zero mass by Portmanteau. This proves `GramLimit.limitMoments` without
 assuming compact support.
 
+`omittedMoments` gives a separate uniform tail estimate without assuming
+mean convergence. On one probability-one event, for each k and all
+sufficiently large n, the integral of x^k over x > R is at most
+(pairCount(k+1)+1)/R simultaneously for all R > 0. The next trace
+moment controls the loss. The cutoff index may depend on k and the sample.
+
 `uniformLimit` combines tightness, this argument, factorial determinacy
 and trace concentration. It takes convergence of every deterministic
 sphere mean and m_k ≤ k! as inputs. It produces one probability law
