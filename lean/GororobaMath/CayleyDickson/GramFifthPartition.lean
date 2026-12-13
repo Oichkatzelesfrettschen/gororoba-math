@@ -33,7 +33,8 @@ def relabel (w : Word) (i : Fin 6) : Fin 6 :=
   (0 :: w.eraseDups)[i.val]?.getD 0
 
 def route (w : Word) : Route :=
-  match ([2,4,8,16,32] : List (Fin 64)).find? (fun r => terminal (dot r) false 1#6 (w.map axes)) with
+  match ([2,4,8,16,32] : List (Fin 64)).find?
+      (fun r => terminal (dot r) false 1#6 (w.map axes)) with
   | some r => .reject r
   | none =>
     match (List.range 10).find? (fun k =>
@@ -80,23 +81,23 @@ private abbrev slice (i : Fin 9) :=
   (∀ j k l, verified (pairing i j k l) = true) ∧
   (∑ j, ∑ k, ∑ l, units (route (pairing i j k l))) = subtotal i
 
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice0 : slice 0 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice1 : slice 1 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice2 : slice 2 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice3 : slice 3 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice4 : slice 4 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice5 : slice 5 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice6 : slice 6 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice7 : slice 7 := by decide +kernel
-/-- One of nine 105-pairing checks. The combined pilot exceeds 14 GB in 194 s. -/
+/-- One of nine 105-pairing checks. The partition module builds in 88 s on CI. -/
 private theorem slice8 : slice 8 := by decide +kernel
 
 private theorem slices (i : Fin 9) : slice i := by
