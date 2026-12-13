@@ -99,11 +99,11 @@ The aligned-pair count N gives A = 2N + 4. It runs through the multiples
 of four from zero to 2ⁿ⁻¹ − 4. The complementary dimension B therefore
 runs through the same values as A in reverse order. The theorem
 `exists_joint_assoc_finrank_iff` works over fields with trivial star and
-characteristic different from two. The real corollary
+characteristic different from two. The corollary
 `exists_both_assoc_finrank` realizes either dimension up to 2ⁿ − 4.
 At level five the ordered pairs are (4,28), (12,20), (20,12), (28,4).
 
-The real theorem `assoc_finrank_lifts` sends (A,B) to (2A − 4,2B + 4)
+Over the same fields, `assoc_finrank_lifts` sends (A,B) to (2A − 4,2B + 4)
 for the low-low lift and (2B + 4,2A − 4) for the low-high lift. These
 equalities use the bit recursion. The subspace descriptions for general
 quaternionic pairs remain separate obligations.

@@ -84,34 +84,36 @@ theorem finrank_ker_mixed_of_graph {a b : BitVec k} (ha : a ≠ 0#k) (hb : b ≠
 
 /-- Proposition 8.11 with each dimension prescribed separately, up to
 the largest possible value for distinct imaginary basis operands. -/
-theorem exists_both_assoc_finrank (hk : 3 ≤ k) {d : ℕ} (hd : d % 8 = 4)
+theorem exists_both_assoc_finrank (K : Type*) [Field K] [StarRing K] [TrivialStar K]
+    [NeZero (2 : K)] (hk : 3 ≤ k) {d : ℕ} (hd : d % 8 = 4)
     (hle : d + 4 ≤ 2 ^ k) :
     (∃ a b : BitVec k, a ≠ 0#k ∧ b ≠ 0#k ∧ a ≠ b ∧
-      finrank ℝ (assocSpace ℝ k (e ℝ k a) (e ℝ k b)) = d) ∧
+      finrank K (assocSpace K k (e K k a) (e K k b)) = d) ∧
     (∃ a b : BitVec k, a ≠ 0#k ∧ b ≠ 0#k ∧ a ≠ b ∧
-      finrank ℝ (antiAssocSpace ℝ k (e ℝ k a) (e ℝ k b)) = d) := by
+      finrank K (antiAssocSpace K k (e K k a) (e K k b)) = d) := by
   have h8 : 8 ∣ 2 ^ k := pow_dvd_pow 2 hk
   obtain ⟨a, b, ha, hb, hab, h, -⟩ :=
-    (exists_joint_assoc_finrank_iff ℝ hk d (2 ^ k - d)).mpr (by omega)
+    (exists_joint_assoc_finrank_iff K hk d (2 ^ k - d)).mpr (by omega)
   obtain ⟨u, v, hu, hv, huv, -, g⟩ :=
-    (exists_joint_assoc_finrank_iff ℝ hk (2 ^ k - d) d).mpr (by omega)
+    (exists_joint_assoc_finrank_iff K hk (2 ^ k - d) d).mpr (by omega)
   exact ⟨⟨a, b, ha, hb, hab, h⟩, ⟨u, v, hu, hv, huv, g⟩⟩
 
 /-- The dimension clauses of BDI Lemmas 8.7 to 8.10 for basis units.
 The low-low and low-high lifts exchange the two parent dimensions.
 The four-coordinate correction has opposite signs in the two kernels. -/
-theorem assoc_finrank_lifts {a b : BitVec k} (ha : a ≠ 0#k) (hb : b ≠ 0#k)
+theorem assoc_finrank_lifts (K : Type*) [Field K] [StarRing K] [TrivialStar K]
+    [NeZero (2 : K)] {a b : BitVec k} (ha : a ≠ 0#k) (hb : b ≠ 0#k)
     (hab : a ≠ b) :
     let A := fun {n : ℕ} (u v : BitVec n) =>
-      finrank ℝ (assocSpace ℝ n (e ℝ n u) (e ℝ n v))
+      finrank K (assocSpace K n (e K n u) (e K n v))
     let B := fun {n : ℕ} (u v : BitVec n) =>
-      finrank ℝ (antiAssocSpace ℝ n (e ℝ n u) (e ℝ n v))
+      finrank K (antiAssocSpace K n (e K n u) (e K n v))
     let x := BitVec.cons false a
     let y := BitVec.cons false b
     let z := BitVec.cons true b
     A x y + 4 = 2 * A a b ∧ A x z = 2 * B a b + 4 ∧
     B x y = 2 * B a b + 4 ∧ B x z + 4 = 2 * A a b := by
-  have h2 : IsLeftRegular (2 : ℝ) := fun _ _ h => mul_left_cancel₀ two_ne_zero h
+  have h2 : IsLeftRegular (2 : K) := fun _ _ h => mul_left_cancel₀ (NeZero.ne 2) h
   have hx : BitVec.cons false a ≠ 0#(k + 1) := by
     intro t; exact ha (by simpa using congrArg (BitVec.setWidth k) t)
   have hy : BitVec.cons false b ≠ 0#(k + 1) := by

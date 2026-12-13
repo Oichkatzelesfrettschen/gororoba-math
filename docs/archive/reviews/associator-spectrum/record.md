@@ -10,3 +10,9 @@ The joint spectrum uses distinct indices. The lift formulas give
 dimensions and leave general subspace decompositions open.
 
 The module passes Lean with warnings fatal and individual kernel replay.
+
+Hosted review observes that the lift arithmetic uses only the field
+hypotheses of the joint spectrum. The four identities and the separate
+existence statements now use those same hypotheses. The revised source
+passes Lean with warnings fatal. The graph equivalence uses the real
+graph theorem and retains its real domain.
