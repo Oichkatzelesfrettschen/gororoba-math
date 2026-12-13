@@ -10,7 +10,8 @@ public import GororobaMath.CayleyDickson.AnnihilatorBound
 Biss, Dugger and Isaksen, arXiv:math/0511691v1, Proposition 11.1.
 The graph argument uses the square of left multiplication by a and
 right multiplication by b. For imaginary alternative unit vectors
-both squares are minus the identity. Orthogonality between a and b
+both squares are minus the identity. Left alternativity of a and right
+alternativity of b suffice for the dimension equality. Orthogonality between a and b
 plays no role. In the reverse direction the two bracketings of each
 triple have equal real parts. Their opposite signs force purity of
 both graph coordinates.
@@ -25,7 +26,8 @@ variable {k : ℕ} {a b x y : Tower ℝ k}
 private theorem re_graph_zero (h : a * x * b + a * (x * b) = 0) :
     re k (a * x * b) = 0 := by
   have e := congrArg (re k) h
-  rw [re_add, re_mul_assoc, show re k (0 : Tower ℝ k) = 0 by rw [← dot_one_right, dot_zero_left]] at e
+  have rz : re k (0 : Tower ℝ k) = 0 := by rw [← dot_one_right, dot_zero_left]
+  rw [re_add, re_mul_assoc, rz] at e
   rw [re_mul_assoc]
   linarith
 
@@ -48,8 +50,8 @@ theorem mk_mul_eq_zero_iff_anti_graph (ha : star a = -a) (hb : star b = -b)
       rw [zero_eq_mk, mk_inj] at e
       have t := la x
       have u := la y
-      simp [e.1] at t u
-      exact hw (by rw [zero_eq_mk, mk_inj]; exact ⟨t, u⟩)
+      rw [e.1, zero_mul] at t u
+      exact hw (by rw [zero_eq_mk, mk_inj]; exact ⟨neg_eq_zero.mp t.symm, neg_eq_zero.mp u.symm⟩)
     obtain ⟨-, -, rx, ry⟩ := re_halves_eq_zero_of_mk_mul_eq_zero
       (fun z : ℝ => mul_self_nonneg z) h hu hw
     have hx := star_eq_neg_of_re_eq_zero rx
