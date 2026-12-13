@@ -94,8 +94,12 @@ columns and spanning relations for both parts.
    upper-interval transition at level five with nullity sixteen.
    Replay both signs, the direct sum and the spectrum in Rocq.
 3. **Associator geometry (partial).** Separate signed basis counts from general
-   quaternionic pairs. Prove invariance of the quaternion span and its
-   orthogonal complement, then identify the actual summands of BDI
+   quaternionic pairs. [QuaternionPlane](../lean/GororobaMath/CayleyDickson/QuaternionPlane.lean)
+   embeds level two on the axes 1, a, b, ab. Orthogonal imaginary units
+   need only satisfy a(ab) = −b and (ab)b = −a. The dot products
+   recover the four coordinates. The complementary submodule stays
+   invariant under left and right multiplication by the image because
+   both adjoints multiply by conjugates in the image. Identify the actual summands of BDI
    8.4–8.10. Matching dimensions alone cannot determine a subspace.
 4. **Complex coefficients (Lean proved, Rocq open).** The norm balances in ComplexPairKernel
    use two different adjoined units. Preserve their levels in the Rocq
