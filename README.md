@@ -28,6 +28,7 @@ uses.
 ## Lean library
 
 `lean/` is a Lake package, `GororobaMath`, over Mathlib.
+The [literature crosswalk](docs/literature-crosswalk.md) gives the annihilator and Gram bounds, corrected Cataldo equation numbers, Hotta conventions and the scope of the Hurwitz arithmetic.
 
 | Module | Result | Reads on |
 |---|---|---|
