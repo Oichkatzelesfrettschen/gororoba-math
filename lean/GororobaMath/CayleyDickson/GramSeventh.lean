@@ -181,7 +181,8 @@ theorem seventh_limit : Tendsto (target 7) atTop (𝓝 moment) := by
           tendsto_finsetSum Finset.univ fun m _ =>
             tendsto_finsetSum Finset.univ fun p _ =>
               (converges _ (paired i j k l m p)).choose_spec.1
-  let f := fun t : ℝ => 1 / ((1 + 2*t) * (1 + 4*t) * (1 + 6*t) * (1 + 8*t) * (1 + 10*t) * (1 + 12*t))
+  let f := fun t : ℝ =>
+    1 / ((1 + 2*t) * (1 + 4*t) * (1 + 6*t) * (1 + 8*t) * (1 + 10*t) * (1 + 12*t))
   have hc : ContinuousAt f 0 := by
     unfold f
     fun_prop (disch := norm_num)
