@@ -55,3 +55,23 @@ The kernel checks the terms separately.
 - SubQ Savant 1.4 reaches the 180-second timeout after its start
   event. Nemotron 3.5 Lightning returns HTTP 429 at the free limit.
   Neither supplies a verdict.
+
+## Analytic counterpart
+
+The placement rule in `docs/statements-and-proofs.md` assigns real
+analysis to Lean. At f45b31f8f the analytic theorem
+`CayleyDickson.Sedenion.stationary_values` starts from the polynomial.
+The Rocq instance also checks the finite trace expansion. The shared
+convention uses scalar indices 0 and 8 and imaginary blocks 1 through 7
+and 9 through 15. The comparison checks the same normalized quotient,
+the derivative along every orthogonal velocity, the zero determinant
+branch and both witnesses. The two kernels check their own statements
+independently. The correspondence between encodings is a source review.
+
+Lean 4.35.0 builds the module with warnings as errors. The module
+passes leanchecker. The theorem uses propext, Classical.choice and
+Quot.sound. Specialization excludes 20.
+
+Muse Ember 1.1 independently compares the two statements on the free
+route. Its check agrees on the quotient derivative, the projections
+and the witness indices. The revised Rocq source passes kernel replay.
