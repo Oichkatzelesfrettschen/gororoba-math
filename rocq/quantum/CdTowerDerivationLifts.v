@@ -92,10 +92,10 @@ Proof.
   - now rewrite IH, TB.lift_add.
 Qed.
 
-(** Independent Rocq proof of the specialization of
+(** Independent Rocq counterpart of
     CayleyDickson.Tower.independent_sedenion_columns in
     lean/GororobaMath/CayleyDickson/DerivationLifts.lean with R = D (identity star),
-    F t = target_map 4 (table t), h = derivations_independent n = k,
+    F t = target_map 4 (table t), h = derivations_independent, n = k,
     and the same coefficient function a.
     Bounded indices t < 14 encode Fin 14. The pair recursion writes
     k + 4 for the level that Lean writes 4 + k. *)
