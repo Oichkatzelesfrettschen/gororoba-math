@@ -30,7 +30,8 @@ theorem radialDeriv (x : ℝ) : HasDerivAt radial (-centered x) x := by
     ((((hasDerivAt_id' x).pow 2).neg.div_const 2).exp)
   convert h using 1
   · rfl
-  · simp [centered]
+  · simp only [centered, Pi.neg_apply, Pi.pow_apply, one_mul, Nat.cast_ofNat,
+      Nat.add_one_sub_one, pow_one, mul_one]
     ring
 
 theorem gaussianParts (f g : ℝ → ℝ) (hd : ∀ x, HasDerivAt f (g x) x)

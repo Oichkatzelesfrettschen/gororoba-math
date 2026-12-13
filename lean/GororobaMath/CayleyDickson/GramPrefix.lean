@@ -44,7 +44,8 @@ theorem full (n k : ℕ) (hk : n + 2 ≤ k) : pref (target n) k = 2 * 2 ^ n := b
     have h := mass n
     unfold pref at *
     rw [sum_range_succ, sum_range_succ, h]
-    simp [target]
+    simp only [target, lt_self_iff_false, ↓reduceIte, le_add_iff_nonneg_right, zero_le,
+      add_lt_iff_neg_left, not_lt_zero, Std.le_refl]
     ring
   | succ k hk ih =>
     unfold pref at *
