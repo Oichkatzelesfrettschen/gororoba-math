@@ -35,3 +35,19 @@ Replacing subtraction by addition in the dual transformation breaks
 the second identity. The proof uses the standard doubling sign and
 the real instance of the ordered domain. Transport to every higher
 level and classification of the Lie algebra require separate proofs.
+
+## The regular scalar bridge
+
+`Tower.derivationBasis_of_regular` in
+`lean/GororobaMath/CayleyDickson/RegularDerivationBasis.lean`
+cancels d coordinate by coordinate. The hypothesis on the expansion
+places d inside every coefficient. Over the integers, 2 times the
+identity belongs to the span of twice the identity, yet the identity
+itself lies outside that span. This explains why scaled membership
+alone would require a stronger hypothesis on d.
+
+`rocq/quantum/CdTowerIntegralBridge.v` supplies the expansion as
+`IntegralBridge.scaled_split`. The coefficients before scaling are
+the entries of Cx. Its `derivation_basis` specializes the Lean
+conclusion to the 14 tables at level four and d = 6. The real
+specialization uses injectivity of multiplication by six.
