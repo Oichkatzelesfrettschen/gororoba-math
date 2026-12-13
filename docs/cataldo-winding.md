@@ -1,7 +1,7 @@
 # One turn on the refined Cataldo bracket
 
 At C = 105/32 and outer radius 2000 the Robin matching values give one
-positive turn on each sampled boundary in the s² plane. The finite result
+positive turn on both nested grids of one boundary in the s² plane. The finite result
 has two inputs. Python identifies an ordered list of quadrants from the
 binary64 samples. Lean proves the phase sum for **every** closed sequence
 off the axes with that compressed list.
@@ -25,6 +25,15 @@ All quantum paths refer to gororoba-quantum at
 - `impedance.md` develops Newton disks for the impedance through 105/32.
   A location above the real axis alone leaves the distance to the
   positive bottom of this particular rectangle undecided.
+
+Wenda Li and Lawrence C. Paulson,
+[Evaluating Winding Numbers and Counting Complex Roots through Cauchy
+Indices in Isabelle/HOL](https://arxiv.org/abs/1804.03922), formalize
+a Cauchy-index method. They combine it with the argument principle and
+remainder sequences to count polynomial roots in regions including a
+rectangle. Here the input is a sampled shooting function. Its quadrant
+changes provide signed crossings for shorter turns. A polynomial root
+counter would require a separate reduction of the shooting problem.
 
 ## Why the sign calculation works
 
@@ -55,6 +64,14 @@ makes the sampled increment equal the actual lift displacement.
 `aliasing` uses Mathlib's integer-turn loop to show the gap. At times
 k/n a loop making n turns returns to its starting direction every time.
 
+The maximum relative chord |Wᵢ₊₁ − Wᵢ| / |Wᵢ| measures the endpoint
+distance in units of the starting modulus. It reaches 1.2927 on the
+coarse grid and 0.7388 on the fine grid. The coarse value already rules
+out the disk test below for those samples. The fine value leaves it open.
+The smallest absolute real and imaginary components on the fine grid
+are about 6.79 × 10⁻¹² and 4.28 × 10⁻¹¹. These measure the sensitivity
+of the recorded signs. They supply no bound on the shooting error.
+
 The replay checks neither exact shooting errors nor arc interiors.
 One sufficient next check is a rigorous disk around each starting value
 of radius strictly smaller than its modulus containing the whole image
@@ -69,11 +86,15 @@ Use the quantum Python environment and set GOROROBA_QUANTUM to the
 checkout above. The script checks the retained summary and a SHA-256 of
 6461 little-endian complex128 values, including the repeated endpoint.
 A platform-dependent change in any bit requires investigation.
+The script submits each compressed word and its reversal to Lean on
+standard input. Lean compares them with the compiled itinerary, checks
+both signed counts and an opposite-sector control, and prints the axioms.
 
 ```sh
 PYTHON=${PYTHON:-python3}
-PYTHONPATH="$GOROROBA_QUANTUM/scripts" "$PYTHON" ci/cataldo_winding.py
 cd lean
 lake build --wfail GororobaMath.Analysis.CataldoWinding
 lake env leanchecker GororobaMath.Analysis.CataldoWinding
+cd ..
+PYTHONPATH="$GOROROBA_QUANTUM/scripts" "$PYTHON" ci/cataldo_winding.py
 ```
