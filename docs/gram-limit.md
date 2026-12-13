@@ -286,7 +286,10 @@ starts at the union of the edge forms. Every state visits 64 rows.
 It requires the child even when signs cancel. The value bound and
 the value at the empty state imply the initial error inequality.
 The theorem `fifth_instance` joins those checks to `orbit_sum_5`.
-Shorter words use the earlier tables. The sphere expansion and the
+The empty orbit requires a positive denominator and equal numerator.
+The triangle and fourth core use the earlier tables with the fractions
+from the corresponding fifth-order entries. Unknown distances fail.
+The checker bounds each mask by its form width and excludes self-pairs. The sphere expansion and the
 945 individual pairing witnesses remain Lean proofs.
 
 Regenerate with `ci/gram_transfer.py --emit-fifth-rows`. Both generators

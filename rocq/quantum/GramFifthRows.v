@@ -1,22 +1,30 @@
 (** Generate with ci/gram_transfer.py --emit-fifth-rows.
-    Integer instances of Projection.accepts and the initial membership
+    Sufficient integer checks for Projection.accepts and the initial membership
     premise of Projection.certificate_limit in
     lean/GororobaMath/CayleyDickson/GramCertificate.lean.
-    Substitute A = BitVec 6, R = Fin 64, row = Fifth.dot,
+    For the four new cores substitute A = BitVec 6, R = Fin 64, row = Fifth.dot,
     w = Fifth.walk applied to word0 through word3 and the displayed mask trees and scales.
     The initial state contains all edge forms. Each paired label
     has the partner specified by the cyclic distances of its orbit.
     The root fraction comes from GramOrbitSums.orbits5. *)
 
 From Stdlib Require Import Lists.List Arith.PeanoNat Bool.Bool NArith.BinNatDef ZArith.BinIntDef.
-Require Import GramRows GramOrbitCount GramOrbitSums.
+Require Import GramRows GramRowTables GramOrbitCount GramOrbitSums.
 Import ListNotations.
 
-Definition bound5 (o : Orbit) (w : list N) (t : Tree) (d : Z) : bool :=
+Fixpoint fits (n : nat) (t : Tree) : bool :=
+  match t with
+  | empty => true
+  | branch l s _ r =>
+    N.eqb (N.shiftr s (N.of_nat n)) 0%N && fits n l && fits n r
+  end.
+
+Definition bound5 (o : Orbit) (n : nat) (w : list N) (t : Tree) (d : Z) : bool :=
   let xs := distances o in
-  Nat.eqb (length xs) 10 &&
-  forallb (fun i => N.eqb (nth i w 0%N) (nth (partner xs i) w 0%N)) (seq 0 10) &&
-  accepts 64 w t d (num o) (den o).
+  Nat.eqb (length xs) (length w) && fits n t &&
+  forallb (fun i => negb (Nat.eqb i (partner xs i)) &&
+    N.eqb (nth i w 0%N) (nth (partner xs i) w 0%N)) (seq 0 (length xs)) &&
+  accepts n w t d (num o) (den o).
 
 Local Open Scope N_scope.
 
@@ -6683,16 +6691,26 @@ Definition states5_3 : Tree :=
 
 Definition check5 (o : Orbit) : bool :=
   let xs := distances o in
-  if Nat.ltb (length xs) 10 then true else
+  if list_eq_dec Nat.eq_dec xs [] then
+    Z.eqb (num o) (den o) && Z.ltb 0%Z (den o) else
+  if list_eq_dec Nat.eq_dec xs [3%nat;3%nat;3%nat;3%nat;3%nat;3%nat] then
+    bound5 o 16 [2;4;8;2;4;8] states3 21%Z else
+  if list_eq_dec Nat.eq_dec xs [3%nat;5%nat;3%nat;5%nat;3%nat;5%nat;3%nat;5%nat] then
+    bound5 o 32 [2;4;8;2;16;8;4;16] states4 3255%Z else
   if list_eq_dec Nat.eq_dec xs [3%nat;3%nat;5%nat;7%nat;7%nat;3%nat;3%nat;5%nat;7%nat;7%nat] then
-    bound5 o [2; 4; 8; 2; 4; 16; 32; 8; 16; 32] states5_0 9765%Z else
+    bound5 o 64 [2; 4; 8; 2; 4; 16; 32; 8; 16; 32] states5_0 9765%Z else
   if list_eq_dec Nat.eq_dec xs [3%nat;5%nat;5%nat;7%nat;5%nat;3%nat;5%nat;5%nat;7%nat;5%nat] then
-    bound5 o [2; 4; 8; 2; 16; 32; 4; 8; 32; 16] states5_1 9765%Z else
+    bound5 o 64 [2; 4; 8; 2; 16; 32; 4; 8; 32; 16] states5_1 9765%Z else
   if list_eq_dec Nat.eq_dec xs [3%nat;7%nat;3%nat;7%nat;3%nat;7%nat;3%nat;7%nat;3%nat;7%nat] then
-    bound5 o [2; 4; 8; 2; 16; 8; 32; 16; 4; 32] states5_2 9765%Z else
+    bound5 o 64 [2; 4; 8; 2; 16; 8; 32; 16; 4; 32] states5_2 9765%Z else
   if list_eq_dec Nat.eq_dec xs [5%nat;5%nat;5%nat;5%nat;5%nat;5%nat;5%nat;5%nat;5%nat;5%nat] then
-    bound5 o [2; 4; 8; 16; 32; 2; 4; 8; 16; 32] states5_3 9765%Z else
+    bound5 o 64 [2; 4; 8; 16; 32; 2; 4; 8; 16; 32] states5_3 9765%Z else
   false.
+
+Example bad_fifth_inputs :
+  fits 64 (branch empty (N.shiftl 1 64) 0%Z empty) = false /\
+  check5 (row [] 42 650%Z 651%Z 9750%Z) = false.
+Proof. split; reflexivity. Qed.
 
 Theorem fifth_rows : forallb check5 orbits5 = true.
 Proof. vm_compute. reflexivity. Qed.
