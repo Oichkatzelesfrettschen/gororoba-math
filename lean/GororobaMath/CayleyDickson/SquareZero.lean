@@ -35,8 +35,14 @@ a unit, the element `ε • 1` squares to zero with `re = ε ≠ 0`.
 * `Tower.mul_self_eq_self_iff_of_two_eq_zero`: when `2 = 0` the only idempotents are `0` and
   `1`.
 
-These are the statements of gororoba-quantum's findings row A5-661 over every such ring;
-its enumerated counts over `F_p` are not stated here.
+* `Tower.mul_self_eq_self_iff_of_anisotropic` excludes the exceptional branch when
+  zero norm forces the vector to vanish.
+* `Tower.mul_self_eq_self_iff_of_ordered` applies this criterion to the standard tower.
+* `splitComplex_idempotent` exhibits a nontrivial idempotent of zero norm when the
+  generator squares to one.
+
+The square-zero results cover gororoba-quantum's findings row A5-661 over every such ring.
+Its enumerated counts over `F_p` are not stated here.
 -/
 
 @[expose] public section

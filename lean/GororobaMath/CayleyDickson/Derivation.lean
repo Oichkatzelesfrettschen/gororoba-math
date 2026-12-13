@@ -115,7 +115,7 @@ commutes with the star, the derivations of the sedenions are exactly the compone
 of octonion derivations. The Rocq original is
 `schafer1954_theorem4_octonion_sedenion_identification` of `rocq/open/theories/Schafer1954.v`,
 whose premise `Hbackward` is the hypothesis `hback` here. That hypothesis supplies
-the level-three instance of Schafer (1954), Theorem 3, with star commutation.
+the sedenion-to-octonion restriction in Schafer (1954), Theorem 3, with star commutation.
 Theorem 4 also requires the Lie algebra identification and dimension 14. -/
 theorem leibniz_four_iff_of_restricts {K : Type*} [Field K] [StarRing K] [TrivialStar K]
     (D : Tower K 4 →ₗ[K] Tower K 4)
