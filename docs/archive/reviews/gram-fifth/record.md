@@ -49,3 +49,35 @@ OpenCode Go Muse Ember and OpenCode Flint return reports. OpenCode Go
 SubQ Savant and OpenCode DeepSeek Flash time out. Direct NVIDIA
 Nemotron Ultra and MiniMax Flash time out. NVIDIA GLM Flash reaches
 its token ceiling with an empty answer. These attempts supply no verdict.
+
+## Raw Rocq instances
+
+The hosted review on 8d17844b7 calls for the evaluated certificate
+and instance bridge in Rocq. The acting review and Neon high inspect
+fd1793e2c against the four distance keys, the raw checker, orbit fractions
+and the Lean table hypotheses. The kernel receives all 141760 raw
+transitions through direct enumeration. Lean retains its own checks
+because an external receipt cannot discharge a Lean premise.
+
+Neon identifies compensating errors in the shorter fractions. Changing
+the unit by −15 scaled units and the triangle by +14 preserves the sum
+since 42·15 = 45·14. Commit 8139a04b5 checks all seven fractions.
+The checker bounds mask widths and excludes self-pairs. The stored
+controls reject an extra high bit and the altered unit. Separate runs
+on fd1793e2c reject swapping the first two letters of the first core
+and changing its scale to 9766 at the fifth_rows equality.
+
+The stronger bound on the absolute value suffices for the Lean error
+bound, with equality to the scale at the empty state. The two kernels
+evaluate distinct definitions. Equivalence of those definitions and a
+second proof of pairing coverage remain open. The separate orbit sum
+theorem alone leaves the transfer values external.
+
+On 8139a04b5 with Rocq 9.3.0, `rocq compile -w all,+default GramFifthRows.v`
+takes 14.261 s after the imports compile. The default
+`rocq check -silent -o GramFifthRows` takes 94.730 s and reports an empty
+axiom list. Print Assumptions on fifth_instance reports closure under
+the global context. The expanded report lists only the standard
+equality index convention. The Lean 4.35.0 warning-free build checks
+the mean, the integrated audit passes and the four Lean results use
+only propext, Classical.choice and Quot.sound.
