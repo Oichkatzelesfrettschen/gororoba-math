@@ -405,16 +405,49 @@ tables. Lean sums 693 groups of 15 tuples. Rocq checks the fractions
 against the orbit list and its weighted sum. Both consume the same
 generated numerators.
 
+### Seventh moment convergence
+
+`GramSeventh.lean` proves convergence of the normalized seventh trace
+both in uniform mean and almost surely under any coupling of uniform
+sphere marginals. The limit `Projection.Seventh.moment` is the sum of
+135,135 real limits. Each summand uses the limit of its own signed walk.
+The proof of existence uses neither a proposed rational value nor
+a transition table.
+
+* The six partner choices have sizes 13, 11, 9, 7, 5 and 3. Inserting
+  the second endpoint permutes a doubled label list. The last pair
+  has one choice. The resulting walk closes by XOR cancellation.
+* A row assigns eight bits independently. The first bit selects the
+  starting vertex and the seven others select the chord labels. Every
+  vertex retains its first bit as a linear form because each chord
+  omits that coordinate. The first coordinate therefore separates
+  both endpoints of every edge from zero. Each chord has its own
+  separating coordinate. This proves the separation hypothesis of
+  `paired_limit` for every partner tuple at once.
+* With d = 2ⁿ, the eight assignments contribute d⁸. The trace divides
+  by d and the sphere denominator contributes d(d+2)⋯(d+12).
+  The residual factor ∏ⱼ₌₁⁶ (1+2j/d)⁻¹ tends to one.
+* `cancel_iterate` (in the projection namespace) applies
+  when the terminal sign is positive on every row. A row that vanishes
+  on the surviving forms and has negative current sign translates
+  every row to one with the same child and opposite sign. The signed
+  average vanishes for every continuation after any positive number of
+  steps. At step zero the initial continuation still applies.
+  `Seventh.zero_continuation` specializes the argument to the 256 rows.
+
 ## Open proof obligations
 
-`tail_of_one_limit` reduces the almost sure positive fraction above
-4.3933 to the deterministic seventh mean limit 5019681961/9035415.
+`tail_of_seventh_value` reduces the eventual fraction above 4.3933
+to the equality `Projection.Seventh.moment = 5019681961 / 9035415`.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
-and exact enumeration supply evidence for that value. The proof still
-needs to instantiate the assignment bijection for the remaining
-bit rows, verify the character test for each discarded pairing, transport all
-contractions to the orbit multiplicities, and bind every required
-rational table to its corresponding limit. The general counting formula
+and the exact enumeration supply evidence for that equality.
+The finite replay checks 130,095 discarded pairings and 5,040
+survivors, 676 reduced words and 59 orbits. The 43 new orbits
+account for 277,816 states and 71,120,896 raw transitions.
+The kernel still needs the rejection witnesses, transport to the
+orbit multiplicities and the rational fixed points for the new
+orbits. Retain child coverage even when signs cancel.
+The general counting formula
 remains open. Almost sure weak convergence additionally requires the
 all-order mean limits, tightness, passage of moments and identification of a unique limit.
 `GramDeterminacy.lean` gives uniqueness under its factorial growth hypotheses.
