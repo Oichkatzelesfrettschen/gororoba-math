@@ -80,6 +80,7 @@ public import GororobaMath.CayleyDickson.GramDescent
 public import GororobaMath.CayleyDickson.GramDeterminacy
 public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramConvex
+public import GororobaMath.CayleyDickson.GramConvexComparison
 public import GororobaMath.CayleyDickson.GramProjection
 public import GororobaMath.CayleyDickson.GramDiagonal
 public import GororobaMath.CayleyDickson.GramClip
