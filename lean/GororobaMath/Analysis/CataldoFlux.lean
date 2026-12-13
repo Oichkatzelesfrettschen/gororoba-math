@@ -124,4 +124,15 @@ theorem running_width (Y d ν μ : ℝ → ℝ) (Q T e : ℝ → ℂ)
   · filter_upwards [hz, self_mem_nhdsWithin] with k hk hk0
     exact ⟨(Real.rpow_pos_of_pos hk0 _).ne', hk⟩
 
+/-- The Whittaker rotation contributes a tangent. Taking imaginary
+parts supplies its reciprocal through the amplitude phase. -/
+theorem rotation_slope (A : ℂ) (L θ r a : ℝ) (hc : Real.cos θ ≠ 0)
+    (ha : A.im ≠ 0) (hr : r = a * Real.pi / (2 * Real.sqrt 3) * Real.tan θ)
+    (hx : A.re = L * Real.cos θ) (hy : A.im = L * Real.sin θ) :
+    r * A.re / A.im = a * Real.pi / (2 * Real.sqrt 3) := by
+  rw [hr, hx, Real.tan_eq_sin_div_cos]
+  apply (div_eq_iff ha).mpr
+  rw [hy]
+  field_simp
+
 end GororobaMath.Cataldo

@@ -135,6 +135,11 @@ With the recurrence and boundary hypotheses, the relative coefficient is
 
     [c/(2m(m²−1)) + 2ab/(m(4m²−1)) − 3b²/(2m(m²−1)(4m²−1))]/3.
 
+The theorem `rotation_slope` assumes a real factor L with amplitude
+components L cos θ and L sin θ, both sine and cosine nonzero, and
+r = aπ tan θ/(2√3). Then r Re A/Im A = aπ/(2√3). The physical
+identification uses θ = πμ_* and the Whittaker derivative below.
+
 The application sets m = μ_* and identifies a, b and c from the
 potential. The recurrence, the continuous correction and the physical
 zero estimates enter as inputs.
