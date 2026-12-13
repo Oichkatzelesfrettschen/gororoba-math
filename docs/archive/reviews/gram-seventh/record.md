@@ -65,3 +65,38 @@ separate kernel replays pass for GramFiber and GramSeventh. The two
 limit results, tail specialization, same-parity rejection and positive
 iterate cancellation use only propext, Classical.choice and Quot.sound.
 The additional controls pass with warnings fatal.
+
+## Carry criterion
+
+The acting review and Neon medium examine b3717a236 against 673720095.
+The brief tests invariance under adjacent swaps, the vertex bit, the
+converse and the difference between words and partner tuples. Neon
+identifies two scope risks. The converse needs seven distinct labels
+in the base list and independent coordinate tests. A base list with
+two copies each of two labels permits four occurrences of each in
+the doubled word. The two endpoint lists may then differ despite
+agreeing modulo two. The revision states the multiplicity hypothesis.
+
+The proposed missing map from tuples to words already appears as
+`pairing`. The theorem `paired` supplies the doubled-word hypothesis.
+Neither result counts canonical representatives. The count 5040
+requires the remaining bijection and differs from the square of 7!
+for freely labeled survivor words.
+
+The warning-fatal build, the parity audit and three kernel replays
+pass at b3717a236. The survivor criterion has the same three standard
+axioms as the convergence results. A separate finite check compares
+the OR recurrence with the odd-position XOR plus the XOR of all seven
+labels over every tuple and row. All 34,594,560 comparisons agree.
+Each rejected tuple has 128 negative rows. Changing one label column
+in the prediction breaks agreement.
+
+Muse checks the eight Boolean cases of the adjacent swap and the
+two-step identity. The follow-up excerpt omits some dependencies.
+At b3717a236, `terminal_cons` in `GramFiber.lean`
+uses a linear row, contributes the OR of step and vertex and updates
+the vertex by XOR. The declarations `labels7` and `survives` in
+`GramSeventh.lean` fix the labels 1 through 7 and quantify over all
+rows. `GramCharacter.lean` proves `bitsum_perm`. The module replay
+checks the application of these imports. The tuple count and orbit
+transport remain separate obligations.

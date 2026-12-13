@@ -472,7 +472,8 @@ For a row, write b for the vertex bit and p for the current step bit.
 A bit addition changes b to b XOR p and produces carry b AND p.
 For two steps p and q, the terminal sign exponent equals q XOR the
 two carries. Swapping adjacent steps preserves the parity of the
-carries and the outgoing vertex bit. Rearrange a doubled word into
+carries and the outgoing vertex bit. Rearrange a word containing exactly two copies of each of the seven
+distinct labels into
 adjacent equal pairs. Each pair contributes its label bit to the
 carry parity. Consequently the terminal exponent compares the XOR
 of the odd-position label bits against the XOR of one copy of
@@ -483,7 +484,9 @@ detects a mismatch. Seven odd positions leave room for each of
 the seven labels exactly once. The complementary list then has
 the same property. Conversely two permutations give equal XORs
 on all 256 rows. `Seventh.survivor_iff` proves this for every
-permutation of the doubled label list. The kernel still needs the
+permutation of the doubled label list. The theorem `paired` supplies
+this hypothesis for `pairing` at every input tuple. Freely labeled
+survivor words allow (7!)² choices. The kernel still needs the
 bijection from surviving partner tuples to permutations, transport to the
 orbit multiplicities and the rational fixed points for the new
 orbits. Retain child coverage even when signs cancel.
