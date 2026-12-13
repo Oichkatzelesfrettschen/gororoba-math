@@ -50,7 +50,8 @@ on (x,0) recovers D and proves injectivity. Iteration gives
 
 At a doubling step with lower level k ≥ 3, write L i and H i for the
 indices with low and high leading bit. Work over a field of characteristic other than two and three
-with trivial star. The argument uses two different positions of the
+with trivial star. The coefficient equations alone use only the field
+structure and characteristic bounds. The argument uses two positions of the
 free variable in the associator. The distinction matters beyond level three.
 
 For a shift H p put f(i) = d(L i). The equation on two lower inputs,
@@ -58,7 +59,8 @@ with j nonzero, reads
 
     s(i,j) f(i XOR j) = -s(i XOR p,j) f(i) + s(j XOR p,i) f(j).
 
-Conjugation of the second input supplies the minus sign. Compare the row
+For nonzero j, `negSign_cons` encodes conjugation of the second input
+as the minus sign in `odd_row`. Compare the row
 at i with the row at i XOR j. Right multiplication twice by e_j negates
 each unit. Eliminating f(i) and f(i XOR j) leaves twice a signed f(j)
 when the associator of e_(j XOR p), e_i and e_j is nonzero.
@@ -106,3 +108,7 @@ L i and H i to 1 and -1 respectively. The line equation becomes
 checks all 256 ordered basis pairs by integer divisibility and
 transports the solution to every field of characteristic three.
 Its nonzero value on L 1 precludes componentwise extension.
+The theorem `extendDerivation_not_surjective_of_char_three` places
+this solution in one shift and sets every other shift to zero.
+Reconstruction gives a derivation whose value on L 1 has coefficient
+one at H 1. Every componentwise extension has coefficient zero there.

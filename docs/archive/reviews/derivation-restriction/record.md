@@ -55,3 +55,18 @@ con-ron and nanoda. The targeted run uses the calibration and export
 checks of ci/check_external_kernels.sh with a three-module target list
 and an isolated search path for the candidate objects. The restriction
 export contains 31267 declarations and the same three allowed axioms.
+
+## Integration review at a73e06b6d01bfecbec9797d7733437c522e74ed9
+
+The in-session review checks the shift decomposition and the bracket.
+Neon medium and free Muse Ember accept the import join and the proof.
+Free GLM completes the independent review and distinguishes the field
+assumptions on coefficient rows from the star instances on the tower.
+The derivation notes name the sign reduction in odd_row explicitly.
+Two additional free endpoints report quota limits.
+
+Neon asks whether the exceptional shift produces an actual obstruction.
+The new nonsurjectivity theorem reconstructs the full map and reads its
+upper coefficient at the first imaginary input. The control is the same
+coordinate of an arbitrary componentwise extension, which vanishes by
+linearity. Lean checks the added theorem with warnings fatal.

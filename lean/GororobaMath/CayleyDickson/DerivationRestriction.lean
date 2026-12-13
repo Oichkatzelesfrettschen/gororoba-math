@@ -340,4 +340,26 @@ theorem exceptional_shift (F : Type*) [Field F] [CharP F 3] :
     rw [show exceptional 1#4 = 1 from by decide]
     simp
 
+/-- In characteristic three the extra upper entry prevents surjectivity already
+from octonions to sedenions. -/
+theorem extendDerivation_not_surjective_of_char_three (F : Type*) [Field F]
+    [StarRing F] [TrivialStar F] [CharP F 3] [NeZero (2 : F)] :
+    ¬ Function.Surjective (extendDerivation F 3) := by
+  classical
+  intro hs
+  obtain ⟨d, hd, hn⟩ := exceptional_shift F
+  let p := BitVec.cons true 0#3
+  let g : (q : BitVec 4) → shiftSpace F q := Pi.single p ⟨d, hd⟩
+  obtain ⟨D, hD⟩ := (leibnizEquivShifts F 4).surjective g
+  obtain ⟨E, rfl⟩ := hs D
+  have h := congrArg (fun u : shiftSpace F p => u.val 1#4) (congrFun hD p)
+  have hg : g p = ⟨d, hd⟩ := by simp [g]
+  rw [hg] at h
+  change shiftEntry (extendDerivation F 3 E).val p 1#4 = d 1#4 at h
+  apply hn
+  rw [← h, shiftEntry, ← dot_e_right, e_succ_of_not_msb (by decide : (1#4).msb = false),
+    e_succ_of_msb (by unfold p; decide : (1#4 ^^^ p).msb = true)]
+  change dot 4 (mk (E.val _) (E.val 0)) (mk 0 _) = 0
+  rw [map_zero, dot_mk, dot_zero_right, dot_zero_left, add_zero]
+
 end CayleyDickson.Tower
