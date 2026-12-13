@@ -93,14 +93,16 @@ columns and spanning relations for both parts.
    inputs. The zero input gives the whole kernel. Test the first
    upper-interval transition at level five with nullity sixteen.
    Replay both signs, the direct sum and the spectrum in Rocq.
-3. **Associator geometry (partial).** Separate signed basis counts from general
+3. **Associator geometry (Lean subspaces proved).** Separate signed basis counts from general
    quaternionic pairs. [QuaternionPlane](../lean/GororobaMath/CayleyDickson/QuaternionPlane.lean)
    embeds level two on the axes 1, a, b, ab. Orthogonal imaginary units
    need only satisfy a(ab) = −b and (ab)b = −a. The dot products
    recover the four coordinates. The complementary submodule stays
    invariant under left and right multiplication by the image because
-   both adjoints multiply by conjugates in the image. Identify the actual summands of BDI
-   8.4–8.10. Matching dimensions alone cannot determine a subspace.
+   both adjoints multiply by conjugates in the image.
+   [AssociatorPlane](literature-crosswalk.md#quaternionic-pairs) gives the
+   real kernel splittings and the four doubled subspaces of BDI
+   8.4–8.10. The Rocq counterpart of the graph and dimension bridge remains open.
 4. **Complex coefficients (Lean proved, Rocq open).** The norm balances in ComplexPairKernel
    use two different adjoined units. Preserve their levels in the Rocq
    bridge. Test scalars (1,i) against the isotropic replacement and

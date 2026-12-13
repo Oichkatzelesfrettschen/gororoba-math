@@ -115,3 +115,37 @@ twice with every basis element gives the square −I. The resulting
 `basisAntiGraph` equivalence gives `finrank_ker_mixed_of_graph` without
 the mixed recurrence, even for equal imaginary indices. The joint
 spectrum itself requires distinct indices.
+
+## Quaternionic pairs
+
+[AssociatorPlane](../lean/GororobaMath/CayleyDickson/AssociatorPlane.lean)
+treats real quaternionic pairs in Biss, Dugger and Isaksen,
+arXiv math/0511691v1, Lemmas 8.4–8.10. The local pair laws come from
+[QuaternionPlane](../lean/GororobaMath/CayleyDickson/QuaternionPlane.lean).
+Write H for the quaternion image, P for its perpendicular space,
+S for the span of 1 and a, and T for the span of b and ab.
+Write A and B for the associator and anti-associator kernels and
+A₀ for A ∩ P.
+
+The four generators preserve both H and P. Induction under addition,
+composition and scalar multiplication yields the kernel decomposition
+in `kernel_split` and `kernel_disjoint` (8.4). At level three
+`octonion_assoc` and `octonion_anti` identify A with H and B with P
+(8.5). The four expansions in `doubled_bracketings` need only
+an imaginary second input b (8.6).
+
+| Lemma | Theorem | First coordinate | Second coordinate | Dimension |
+|---|---|---|---|---|
+| 8.7 | `doubled_iff` | A | A₀ | 2 dim A − 4 |
+| 8.8 | `mixed_iff` | B ⊕ S | B ⊕ T | 2 dim B + 4 |
+| 8.9 | `anti_doubled_iff` | B | B ⊕ H | 2 dim B + 4 |
+| 8.10 | `anti_mixed_iff` | A₀ ⊕ T | A₀ ⊕ S | 2 dim A − 4 |
+
+For 8.7, pairing the right commutator equation with each z in H
+gives twice the pairing with z(ab). Right multiplication by ab
+squares to minus the identity on H. This forces the second coordinate
+into P. For the mixed equations, multiplication by a commutes on S
+and anticommutes on T. The rejected component contributes twice a
+product by two units in H. The surviving component in P satisfies
+the opposite choice of bracketing sign. These arguments use real
+scalars. The basis-pair counting argument has separate field hypotheses.
