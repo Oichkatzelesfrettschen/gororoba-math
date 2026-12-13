@@ -278,6 +278,22 @@ and exact integers. The checker requires exactly two copies of each
 label bit and one extra bit for the starting vertex. Lean and Rocq have distinct definitions. The Rocq
 results do not discharge hypotheses in Lean.
 
+[GramFifthRows.v](../rocq/quantum/GramFifthRows.v) checks the four new
+ten-letter cores directly. For each length-ten entry of `orbits5`,
+`bound5` checks the partner positions against the word and supplies
+the orbit numerator and denominator to `GramRows.accepts`. That check
+starts at the union of the edge forms. Every state visits 64 rows.
+It requires the child even when signs cancel. The value bound and
+the value at the empty state imply the initial error inequality.
+The theorem `fifth_instance` joins those checks to `orbit_sum_5`.
+Shorter words use the earlier tables. The sphere expansion and the
+945 individual pairing witnesses remain Lean proofs.
+
+Regenerate with `ci/gram_transfer.py --emit-fifth-rows`. Both generators
+read the same rational state values. Rocq checks them directly while
+Lean proves the permutation identity and convergence. The two kernels
+share inputs and implement the sign and child rules separately.
+
 The Python replay checks the generated Lean and Rocq tables byte for byte. To render a larger table separately, run the following commands
 from the repository root with the project Rocq switch active. The key
 is a canonical cyclic distance string from `GramOrbits.lean`, without 0x.
