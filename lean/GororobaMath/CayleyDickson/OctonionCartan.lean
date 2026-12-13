@@ -214,6 +214,9 @@ theorem eval_dual (p q : Row) : root q (dualH p) =
   congr 1
   cases hp : p.2 <;> cases hq : q.2 <;> simp
 
+theorem dual_normalization (p : Row) : root p (dualH p) = 2 := by
+  simp [eval_dual, normalized]
+
 theorem cartan_entries :
     root short (dualH short) = 2 ∧ root long (dualH short) = -3 ∧
     root short (dualH long) = -1 ∧ root long (dualH long) = 2 := by

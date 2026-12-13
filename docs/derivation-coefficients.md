@@ -96,8 +96,7 @@ two cross terms cancel in each order. Extension commutes with both
 composition and subtraction, hence with the bracket.
 `derivationLieEquiv` iterates the inverse extension down to level
 three. `finrank_real_derivations` gives dimension 14 for every real
-level k ≥ 3. Central simplicity and identification of the complex
-root system remain separate classification questions.
+level k ≥ 3. The ideal and root arguments below use this equivalence.
 
 ## The characteristic-three obstruction
 
