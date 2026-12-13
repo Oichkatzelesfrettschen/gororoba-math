@@ -2,7 +2,7 @@
 
 The [Wigner calculation](../lean/GororobaMath/Analysis/CataldoWigner.lean)
 supplies the indicial gap and the conditional coefficient identity.
-Four Lean modules separate the analytic estimates from their application
+Five additional Lean modules separate the analytic estimates from their application
 to the rational radial equation. All declarations use the namespace
 `GororobaMath.Cataldo`.
 
@@ -100,6 +100,40 @@ The separate `width_sign` proof requires μ > 0, the throat identity
 3SP/2 = 2μ, a positive slope ratio Q/S and a negative factor F to
 conclude −PF/Q > 0. Q here denotes the real slope.
 
+## Complex flux and coefficient transfer
+
+[Flux](../lean/GororobaMath/Analysis/CataldoFlux.lean) takes the radial
+solution u and its derivative p at x = y/κ + h. For nonzero κ and w(y),
+write U(y) = u(x) and f = U/w. Then
+
+    F = w p(x)/κ − w′ U
+    f′ = F/w²
+    F′ = w² (1 + aκ/(y+hκ) + V/κ² − W) f.
+
+The proof of `scaled_flux` differentiates U and p(x) in y. Each
+derivative contributes 1/κ. The two mixed terms cancel in F′. The
+hypotheses supply the radial equation and w″ = Ww at the evaluation
+point. For the physical application choose a regular point with
+y+hκ ≠ 0. Lean uses total division even at a pole.
+
+For w′ = (−1−b/y)w, `coulomb_curvature` gives the derivative of that
+right side at y ≠ 0. Taking b = aκ/2 yields W = 1 + aκ/y + (b+b²)/y²
+when the first-order identity holds locally. This b denotes the carrier
+parameter, distinct from the inverse-cube coefficient in `wigner_log`.
+
+The theorem `running_width` uses W(k) = k^(2μ(k)) as the running power.
+Here W has a different role from the curvature above. Assume
+ν(k) = μ(k) − k²g(k²)/6 eventually, where g is continuous at zero and
+g(0) = γ. This g denotes the exponent correction, distinct from the
+Whittaker ratio. Cancelling the nonzero k² recovers the phase limit.
+With the recurrence and boundary hypotheses, the relative coefficient is
+
+    [c/(2m(m²−1)) + 2ab/(m(4m²−1)) − 3b²/(2m(m²−1)(4m²−1))]/3.
+
+The application sets m = μ_* and identifies a, b and c from the
+potential. The recurrence, the continuous correction and the physical
+zero estimates enter as inputs.
+
 ## Application obligations
 
 1. Prove absolute summability of the translated rational potential at
@@ -113,8 +147,8 @@ conclude −PF/Q > 0. Q here denotes the real slope.
 2. Use c = −(4/3)κ in the carrier. The Coulomb coefficient 4/3 differs
    in meaning from the matching radius a. Prove a uniform residual bound
    and both continuity hypotheses. Justify the improper integral
-   substitution and recover (w²f′)′ = w²Sf with derivatives in y. The
-   change y = κ(x−h) gives uₓₓ = κ²uᵧᵧ. Establish operator analyticity
+   substitution and identify the outgoing solution with the differentiable
+   data of `scaled_flux` on the scaled ray. Establish operator analyticity
    in frequency and derivative data. Identify the normalized Whittaker
    ratio g and its first derivative. Verify the matching hypotheses on
    the right half disk. For the rotated ray away from zero, establish
@@ -135,7 +169,7 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Volterra Width
+for name in Wigner Exterior Bidisk Volterra Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
