@@ -116,10 +116,12 @@ columns and spanning relations for both parts.
    quaternion pair (a,b). Associativity on its image H gives the identity
    there. Every other eigenspace lies in H⊥ by self-adjointness. At
    eigenvalue one, subtracting dim H = 4 preserves divisibility by four
-   on H⊥. A unit with imaginary halves pairs with the adjoined unit.
-   For a complex scalar r + si the operator equals (r² + s²)I.
-   Construct the full orthogonal spectral sum and match the parameter
-   conventions of Moreno 1.13, 1.15, 1.16 and BCDI 3.13.
+   on H⊥ at levels k + 1 with k ≥ 1. The ambient multiplicity comes
+   from `four_dvd_finrank_eigenspace_gramEnd` in GramEigenspaceQuaternion
+   in the tower namespace. A unit with imaginary halves pairs with
+   the adjoined unit ι = (0,1). For `cs r s` = r + sι the operator
+   equals (r² + s²)I. The full orthogonal spectral sum and the parameter
+   identifications for Moreno 1.13, 1.15, 1.16 and BCDI 3.13 remain open.
 7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
