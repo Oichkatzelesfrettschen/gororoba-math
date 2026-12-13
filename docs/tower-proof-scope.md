@@ -36,12 +36,47 @@ Thus C-178, C-224 and C-1800 measure scalar multiples on octonions.
 Their common 21-dimensional span contains maps that fail Leibniz.
 C-337 uses the sum of left, mixed and right commutators and has
 dimension 14. The three-halves factor in C-178 uses alternation.
-Recompute the larger ranks from the original three-term formula.
-The level-four and level-five samples cannot inherit the factor.
+The level-four and level-five samples require the original operator.
 At every level from four, `three_term_diagonal_separates` chooses a
 repeated input a. The alternating map vanishes, while the three-term
 map reduces to A(x,a,a), a nonzero right alternative defect for some x.
 The theorem `Tower.commutator_product` states C-200 directly.
+
+### Ordered pairs and transposition
+
+Write F(a,b)x = A(a,b,x). Flexibility gives A(x,a,b) = −A(b,a,x).
+Moving left multiplication across the trace form conjugates its
+multiplier. The scalar parts vanish inside the associator, so the two
+conjugations give two minus signs. Hence F(a,b)ᵀ = F(b,a).
+
+    D(a,b) = F(a,b) − 2 F(b,a)
+    D(a,b) − D(b,a) = 3 (F(a,b) − F(b,a))
+    D(a,b) + D(b,a) = −F(a,b) − F(b,a)
+
+The sum also equals D(a+b,a+b) − D(a,a) − D(b,b). The difference
+is skew-adjoint and the sum is self-adjoint. Their spans intersect
+only at zero. Half their sum recovers the ordered generator.
+[AssociatorSplit](../lean/GororobaMath/CayleyDickson/AssociatorSplit.lean)
+proves the rank addition at every level over the reals.
+
+Two finite calculations use integer elimination in XOR blocks and
+rational elimination on flattened matrices from recursive pair products.
+Each column below counts independent operators. The first column of
+ranks keeps one orientation in binary index order. The last uses both.
+
+| Dimension | i < j | Self-adjoint sums | Skew differences | Ordered |
+|---|---:|---:|---:|---:|
+| 4 | 0 | 0 | 0 | 0 |
+| 8 | 21 | 0 | 21 | 21 |
+| 16 | 91 | 21 | 77 | 98 |
+| 32 | 361 | 126 | 257 | 383 |
+| 64 | 1415 | 591 | 877 | 1468 |
+
+The ordered ranks reproduce the two larger C-178 counts. Each single
+basis diagonal vanishes in the samples, yet at dimension sixteen
+D(e₁ + e₁₀,e₁ + e₁₀)e₄ = −2e₁₅. The individual higher ranks remain
+finite computations. A formal rank certificate must supply independent
+columns and spanning relations for both parts.
 
 ## Verification order and distinguishing cases
 
