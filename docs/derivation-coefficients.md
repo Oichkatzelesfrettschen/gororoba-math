@@ -49,8 +49,8 @@ on (x,0) recovers D and proves injectivity. Iteration gives
 ## Restriction and the commutator
 
 At a doubling step with lower level k ≥ 3, write L i and H i for the
-indices with low and high leading bit. Work over a field of characteristic
-zero with trivial star. The argument uses two different positions of the
+indices with low and high leading bit. Work over a field of characteristic other than two and three
+with trivial star. The argument uses two different positions of the
 free variable in the associator. The distinction matters beyond level three.
 
 For a shift H p put f(i) = d(L i). The equation on two lower inputs,
@@ -96,3 +96,13 @@ composition and subtraction, hence with the bracket.
 three. `finrank_real_derivations` gives dimension 14 for every real
 level k ≥ 3. Central simplicity and identification of the complex
 root system remain separate classification questions.
+
+## The characteristic-three obstruction
+
+At level four, take the shift H 0. Set the coefficients on L 0 and H 0
+to zero. For every imaginary lower index i, set the coefficients on
+L i and H i to 1 and -1 respectively. The line equation becomes
+1 = -2 in characteristic three. The theorem `exceptional_shift`
+checks all 256 ordered basis pairs by integer divisibility and
+transports the solution to every field of characteristic three.
+Its nonzero value on L 1 precludes componentwise extension.

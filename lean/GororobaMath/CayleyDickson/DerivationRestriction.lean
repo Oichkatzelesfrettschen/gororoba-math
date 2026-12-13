@@ -49,16 +49,17 @@ private theorem right_flip (i j : BitVec k) (hj : j ≠ 0) :
   have h := negSign_xor_left_right i j hj
   cases hi : negSign k i j <;> simp_all
 
-private theorem paired_rows [CharZero K] (u v w z : Bool) (a b c : K)
+private theorem paired_rows [NeZero (2 : K)] (u v w z : Bool) (a b c : K)
     (phase : (w ^^ (!v) ^^ u ^^ z) = true)
     (first : ((if u then -1 else 1 : ℤ) : K) * c =
       -((if v then -1 else 1 : ℤ) : K) * a + ((if w then -1 else 1 : ℤ) : K) * b)
     (second : ((if !u then -1 else 1 : ℤ) : K) * a =
       -((if !v then -1 else 1 : ℤ) : K) * c + ((if z then -1 else 1 : ℤ) : K) * b) :
     b = 0 := by
+  have h2 := NeZero.ne (2 : K)
   cases u <;> cases v <;> cases w <;> cases z <;> norm_num at * <;> grind
 
-theorem odd_off_axis [CharZero K] (hk : 3 ≤ k) {p : BitVec k} {d : BitVec (k + 1) → K}
+theorem odd_off_axis [NeZero (2 : K)] (hk : 3 ≤ k) {p : BitVec k} {d : BitVec (k + 1) → K}
     (h : ShiftLeibniz (BitVec.cons true p) d) (hp : p ≠ 0) (j : BitVec k)
     (hj : j ≠ 0) (hjp : j ≠ p) : d (BitVec.cons false j) = 0 := by
   obtain ⟨i, phase⟩ := exists_middle_phase hk (a := j ^^^ p) (by simpa) hj
@@ -86,7 +87,7 @@ private theorem outside_line (hk : 3 ≤ k) (i j : BitVec k) :
   obtain ⟨x, _, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card lt
   exact ⟨x, by simpa using hx⟩
 
-private theorem line_zero [CharZero K] (hk : 3 ≤ k) (f : BitVec k → K)
+private theorem line_zero [NeZero (2 : K)] [NeZero (3 : K)] (hk : 3 ≤ k) (f : BitVec k → K)
     (line : ∀ i j, i ≠ 0 → j ≠ 0 → i ≠ j → f (i ^^^ j) = -f i - f j)
     (i : BitVec k) (hi : i ≠ 0) : f i = 0 := by
   have same (j : BitVec k) (hj : j ≠ 0) (hne : i ≠ j) : f i = f j := by
@@ -101,19 +102,21 @@ private theorem line_zero [CharZero K] (hk : 3 ≤ k) (f : BitVec k → K)
       rw [he, BitVec.xor_assoc, BitVec.xor_self, BitVec.xor_zero])
     rw [BitVec.xor_assoc, line i x hi hx hxi.symm] at l
     rw [line x j hx hj hxj] at r
+    have h2 := NeZero.ne (2 : K)
     grind
   obtain ⟨j, hj, hji, _⟩ := outside_line hk i i
   have a := same j hj hji.symm
   have b := same (i ^^^ j) (by simp [hji.symm]) (by
     intro h; apply hj; simpa using congrArg (fun a => i ^^^ a) h.symm)
   rw [line i j hi hj hji.symm] at b
+  have h3 := NeZero.ne (3 : K)
   grind
 
 private theorem sign_unit (i j : BitVec k) : (sign k i j : K) ≠ 0 := by
   unfold sign
   split <;> simp
 
-theorem odd_low_zero [CharZero K] (hk : 3 ≤ k) {p : BitVec k}
+theorem odd_low_zero [NeZero (2 : K)] [NeZero (3 : K)] (hk : 3 ≤ k) {p : BitVec k}
     {d : BitVec (k + 1) → K} (h : ShiftLeibniz (BitVec.cons true p) d)
     (i : BitVec k) : d (BitVec.cons false i) = 0 := by
   by_cases hi : i = 0
@@ -143,7 +146,7 @@ theorem odd_low_zero [CharZero K] (hk : 3 ≤ k) {p : BitVec k}
   exact odd_off_axis hk h hp i hi hip
 
 
-theorem odd_shift_zero [CharZero K] (hk : 3 ≤ k) {p : BitVec k}
+theorem odd_shift_zero [NeZero (2 : K)] [NeZero (3 : K)] (hk : 3 ≤ k) {p : BitVec k}
     {d : BitVec (k + 1) → K} (h : ShiftLeibniz (BitVec.cons true p) d) : d = 0 := by
   have hu : d 0#(k + 1) = 0 := by
     simpa [sign, negSign_zero_left, negSign_zero_right] using h 0 0
@@ -152,7 +155,7 @@ theorem odd_shift_zero [CharZero K] (hk : 3 ≤ k) {p : BitVec k}
     BitVec.ofNat_eq_ofNat, hu, mul_zero, negSign_zero_left, Bool.false_eq_true, ↓reduceIte, one_mul,
     negSign_zero_right] at ht
   rw [← two_mul] at ht
-  have hp := (mul_eq_zero.mp ht.symm).resolve_left (by norm_num)
+  have hp := (mul_eq_zero.mp ht.symm).resolve_left (NeZero.ne 2)
   funext x
   obtain ⟨b, i, rfl⟩ : ∃ b i, x = BitVec.cons b i :=
     ⟨_, _, (BitVec.cons_msb_setWidth x).symm⟩
@@ -184,14 +187,15 @@ private theorem phase_last (hk : 3 ≤ k) {p j : BitVec k} (hp : p ≠ 0)
   omega
 
 
-private theorem phase_cancel [CharZero K] (a b c d : Bool) (x : K)
+private theorem phase_cancel [NeZero (2 : K)] (a b c d : Bool) (x : K)
     (h : (a ^^ b ^^ c ^^ d) = true)
     (e : ((if c then -1 else 1 : ℤ) : K) * (((if d then -1 else 1 : ℤ) : K) * x) =
       ((if b then -1 else 1 : ℤ) : K) * (((if a then -1 else 1 : ℤ) : K) * x)) :
     x = 0 := by
+  have h2 := NeZero.ne (2 : K)
   cases a <;> cases b <;> cases c <;> cases d <;> norm_num at * <;> grind
 
-theorem even_shift_injective [CharZero K] (hk : 3 ≤ k) {p : BitVec k}
+theorem even_shift_injective [NeZero (2 : K)] (hk : 3 ≤ k) {p : BitVec k}
     {d : BitVec (k + 1) → K} (h : ShiftLeibniz (BitVec.cons false p) d)
     (low : ∀ i, d (BitVec.cons false i) = 0) : d = 0 := by
   by_cases hp : p = 0
@@ -226,7 +230,7 @@ private def lowShift (K : Type*) [Field K] (p : BitVec k) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-variable [StarRing K] [TrivialStar K] [CharZero K]
+variable [StarRing K] [TrivialStar K] [NeZero (2 : K)] [NeZero (3 : K)]
 
 theorem finrank_derivations_step (hk : 3 ≤ k) :
     Module.finrank K (leibnizSubmodule K (k + 1)) =
@@ -249,7 +253,8 @@ theorem finrank_derivations_step (hk : 3 ≤ k) :
   exact Subtype.ext (even_shift_injective hk d.property fun i =>
     congrArg (fun a : shiftSpace K p => a.val i) hd)
 
-/-- Schafer's extension theorem for the standard tower in characteristic zero. -/
+/-- Schafer's extension theorem for the standard tower with trivial base star
+and nonzero two and three. -/
 theorem extendDerivation_bijective (hk : 3 ≤ k) :
     Function.Bijective (extendDerivation K k) :=
   ⟨extendDerivation_injective, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
@@ -281,6 +286,10 @@ noncomputable def derivationLie (K : Type*) [Field K] [StarRing K] [TrivialStar 
     rw [hE x y, hD x y, map_add, map_add, hD, hD, hE, hE, sub_mul, mul_sub]
     abel
 
+omit [NeZero (2 : K)] [NeZero (3 : K)] in
+theorem derivationLie_bracket (D E : derivationLie K k) (x : Tower K k) :
+    (⁅D, E⁆ : derivationLie K k).val x = D.val (E.val x) - E.val (D.val x) := rfl
+
 /-- Componentwise extension preserves composition and subtraction. -/
 noncomputable def derivationLieStep (hk : 3 ≤ k) :
     derivationLie K k ≃ₗ⁅K⁆ derivationLie K (k + 1) :=
@@ -289,9 +298,10 @@ noncomputable def derivationLieStep (hk : 3 ≤ k) :
       map_lie' := by intro D E; rfl }
     (extendDerivation_bijective hk)
 
-/-- Schafer (1954), Theorem 4, Lie equivalence with the octonion derivations. -/
+/-- The Lie equivalence clause of Schafer (1954), Theorem 4, for the standard tower
+over fields with trivial star and characteristic other than two and three. -/
 noncomputable def derivationLieEquiv (K : Type*) [Field K] [StarRing K] [TrivialStar K]
-    [CharZero K] (k : ℕ) (hk : 3 ≤ k) :
+    [NeZero (2 : K)] [NeZero (3 : K)] (k : ℕ) (hk : 3 ≤ k) :
     derivationLie K k ≃ₗ⁅K⁆ derivationLie K 3 := by
   match k with
   | 0 | 1 | 2 => omega
@@ -299,5 +309,35 @@ noncomputable def derivationLieEquiv (K : Type*) [Field K] [StarRing K] [Trivial
   | n + 4 =>
     exact (derivationLieStep (by omega : 3 ≤ n + 3)).symm.trans
       (derivationLieEquiv K (n + 3) (by omega))
+
+
+/-- The real Lie identification as an existence statement for theorem export. -/
+theorem real_derivationLie_nonempty (hk : 3 ≤ k) :
+    Nonempty (derivationLie ℝ k ≃ₗ⁅ℝ⁆ derivationLie ℝ 3) :=
+  ⟨derivationLieEquiv ℝ k hk⟩
+
+private def exceptional (i : BitVec 4) : ℤ :=
+  if i.setWidth 3 = 0 then 0 else if i.msb then -1 else 1
+
+/-- The 256 ordered pairs of four-bit indices take 185 ms in type checking
+with asynchronous elaboration off on Lean 4.35. -/
+private theorem exceptional_rows : ∀ i j : BitVec 4, 3 ∣
+    sign 4 i j * exceptional (i ^^^ j) -
+      (sign 4 (i ^^^ 8#4) j * exceptional i + sign 4 i (j ^^^ 8#4) * exceptional j) := by
+  decide +kernel
+
+/-- Characteristic three admits a nonzero shift between the two octonion halves. -/
+theorem exceptional_shift (F : Type*) [Field F] [CharP F 3] :
+    ∃ d : BitVec 4 → F, ShiftLeibniz (BitVec.cons true 0#3) d ∧ d 1#4 ≠ 0 := by
+  refine ⟨fun i => (exceptional i : F), ?_, ?_⟩
+  · intro i j
+    obtain ⟨n, hn⟩ := exceptional_rows i j
+    have he := congrArg (fun z : ℤ => (z : F)) hn
+    simp only [Int.cast_sub, Int.cast_mul, Int.cast_add, Int.cast_ofNat] at he
+    rw [show (3 : F) = 0 from by simpa using CharP.cast_eq_zero F 3, zero_mul] at he
+    exact sub_eq_zero.mp he
+  · change (exceptional 1#4 : F) ≠ 0
+    rw [show exceptional 1#4 = 1 from by decide]
+    simp
 
 end CayleyDickson.Tower
