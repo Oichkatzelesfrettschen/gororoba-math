@@ -113,6 +113,9 @@ if __name__ == "__main__":
     control.push({0: 3, 1: 5})
     if len(control) != 2:
         raise ArithmeticError("independent rows")
+    control.push({0: 5, 1: 8})
+    if len(control) != 2:
+        raise ArithmeticError("dependent sum after two reductions")
     print("n forward reverse full alt sym skew both overlap")
     # Regression values from an independent integer elimination grouped by XOR shift.
     for size, ranks in {
