@@ -415,8 +415,8 @@ needs to instantiate the assignment bijection for the remaining
 bit rows, verify the character test for each discarded pairing, transport all
 contractions to the orbit multiplicities, and bind every required
 rational table to its corresponding limit. The general counting formula
-remains open. The all-order mean limits and factorial growth bound
-remain the analytical inputs to the weak convergence theorem.
+remains open. Weak convergence still requires all-order mean limits.
+The quantitative tail readout also uses the sharp factorial bound.
 
 ## From traces to a law
 
