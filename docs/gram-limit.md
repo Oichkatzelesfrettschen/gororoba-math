@@ -466,6 +466,9 @@ the remaining classes by a bijection. The count is
 once. For k = 0, 1, 2, 3 the counts are 5,040, 52,920, 66,150 and
 11,025. The last three sum to 130,095. This counting argument
 cross-checks the finite enumeration outside Lean.
+The replay tests all 256 rows for each matching. Every k = 0 matching
+passes. Lean proves the single-coordinate rejection for k > 0 and the
+filtered sum. The converse for all k = 0 inputs remains open in Lean.
 The kernel still needs the rejection witnesses, transport to the
 orbit multiplicities and the rational fixed points for the new
 orbits. Retain child coverage even when signs cancel.
