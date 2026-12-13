@@ -484,15 +484,20 @@ each clip gap to vanish. The same recurrence then gives L(g) = 0 for
 every real test function g, including indicators of single values.
 Conversely the quartic equality gives every clip equality by
 GramClip.quartic. Thus strict_convex_eq identifies precisely the
-quartic maximizers. An affine function gives equality everywhere.
+quartic maximizers. For an affine function, direct substitution cancels both terms by
+dimension and trace.
 The theorem common_witness chooses one operand for all functions using
 the quartic maximum. This establishes simultaneous attainment for convex f.
 
-For descending enumerations x and b representing both distributions,
-spectral_distance gives Σ(bᵢ − xᵢ)² ≤ Σbᵢ² − Σxᵢ². At prefix length k
+This is the finite majorization inequality of Karamata.
+The theorems descending_spectrum and descending_model construct descending
+enumerations x and b by sorting negated eigenvalues and repeating the final
+entry at indices i ≥ d. For any such enumerations,
+spectral_distance gives Σ(bᵢ − xᵢ)² ≤ Σbᵢ² − Σxᵢ². At prefix length 0 ≤ k ≤ d
 the convex hinge max(v − bₖ, 0) bounds the observed excess by the model
 excess. Adding k bₖ gives the prefix inequality even at ties. Writing
 Bₖ = Σ_{i<k}(bᵢ − xᵢ), the cross term left after subtracting squared
 distance is 2 Σᵢ (xᵢ − xᵢ₊₁) Bᵢ₊₁ ≥ 0 by summation by parts.
-The theorem takes the enumerations as hypotheses. A bound on the distance
+The sum uses 0 ≤ i < d. Its last term vanishes since B_d = 0.
+A bound on the distance
 between operands or frames requires a separate geometric argument.

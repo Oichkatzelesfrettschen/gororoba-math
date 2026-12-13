@@ -3,6 +3,7 @@ module
 public import GororobaMath.CayleyDickson.GramOrdered
 public import GororobaMath.CayleyDickson.GramExtremum
 public import Mathlib.Analysis.Convex.Slope
+public import Mathlib.Data.Fin.Tuple.Sort
 
 /-! # Convex comparison on a finite spectral grid
 
@@ -99,7 +100,7 @@ private theorem grid (L : (ℝ → ℝ) →ₗ[ℝ] ℝ) (S : Finset ℝ) (u : �
     (endpt g).trans (strict hs ((endpt f).symm.trans he) g),
     fun ht g => (endpt g).trans (flat ht g)⟩
 
-/-- The zero block contributes to every function with nonzero intercept. -/
+/-- The zero block contributes its multiplicity times the intercept. -/
 def modelSum (n : ℕ) (f : ℝ → ℝ) : ℝ :=
   (2 ^ (n + 3) - 8 - 4 * (n : ℝ)) * f 0 + 8 * f 1 +
     4 * ∑ j ∈ range n, f (2 ^ (j + 1))
@@ -222,9 +223,36 @@ theorem common_witness (n : ℕ) :
 /-- A descending enumeration records every spectral value with its multiplicity. -/
 def descending (d : ℕ) (x : ℕ → ℝ) (F : (ℝ → ℝ) → ℝ) : Prop :=
   Antitone x ∧ ∀ g, (∑ i ∈ range d, g (x i)) = F g
+/-- Sorting the negated spectrum and repeating its last value gives a global
+antitone extension even when the last entry is positive. -/
+theorem descending_spectrum (k : ℕ) (a : Tower ℝ k) :
+    ∃ x, descending (2 ^ k) x (spectralSum a) := by
+  let d := 2 ^ k
+  have hd : 0 < d := by unfold d; positivity
+  let e : Fin d ≃ BitVec k := (Fintype.equivFinOfCardEq (card_bitVec k)).symm
+  let y (i : Fin d) := (gram_isHermitian a).eigenvalues (e i)
+  let z (i : Fin d) := -y i
+  let idx (i : ℕ) : Fin d := ⟨min i (d - 1), by omega⟩
+  refine ⟨fun i => y (Tuple.sort z (idx i)), ?_, ?_⟩
+  · intro i j hij
+    have h : idx i ≤ idx j := Fin.mk_le_mk.mpr (min_le_min_right _ hij)
+    exact neg_le_neg_iff.mp (Tuple.monotone_sort z h)
+  · intro g
+    rw [← Fin.sum_univ_eq_sum_range]
+    have hi (i : Fin d) : idx i.val = i := Fin.ext (min_eq_left (by omega))
+    simp_rw [hi]
+    exact (Equiv.sum_comp (Tuple.sort z) (fun i => g (y i))).trans
+      (e.sum_comp (fun i => g ((gram_isHermitian a).eigenvalues i)))
+
+theorem descending_model (n : ℕ) :
+    ∃ b, descending (2 ^ (n + 3)) b (modelSum n) := by
+  obtain ⟨a, _, ha⟩ := common_witness n
+  obtain ⟨b, hb, eq⟩ := descending_spectrum _ a
+  exact ⟨b, hb, fun g => (eq g).trans (ha g)⟩
+
 
 /-- Squared distance between descending spectra costs at most the square deficit.
-The enumeration beyond the dimension contributes zero terms to each sum. -/
+The sums stop before the dimension. The last prefix uses the antitone extension. -/
 theorem spectral_distance (n : ℕ) (a : Tower ℝ (n + 3)) (ha : dot _ a a = 1)
     (x b : ℕ → ℝ) (hx : descending (2 ^ (n + 3)) x (spectralSum a))
     (hb : descending (2 ^ (n + 3)) b (modelSum n)) :
