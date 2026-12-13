@@ -21,7 +21,7 @@ Without an option the script checks, for every listed source:
 1. it resolves at its commit, and the digest equals the listed one;
 2. a line locator names a nonempty line that is no first-level heading, and a
    label of the form A5-NNN is the first cell of its line;
-3. the commit is the one PINS names for its file;
+3. the commit matches the pin for its claim or file;
 4. every row of a findings ledger (a .tsv source file) at its commit is listed,
    so the list holds the whole file and not a part of it;
 5. the ledger statement of a registry claim is the registry statement with
@@ -30,12 +30,12 @@ Without an option the script checks, for every listed source:
 6. a registry claim whose status is Refuted, Superseded or begins `Closed`
    does not read `proved` in the ledger.
 
-`--write` writes the list again from the sources of the ledger: commits from
-PINS, digests from the repositories. A claim joins the ledger by a new ledger
-row and a `--write`; the commit of a file moves by an edit of PINS.
+`--write` rebuilds the list from the ledger using the pinned commits and
+digests of their source texts. TOWER_CLAIMS selects the registry entries
+at TOWER_COMMIT. Other registry entries use OPEN_COMMIT.
 
 Calibration. Before a verdict counts the checks run on known-bad copies (a
-changed digest, a listed line moved to a heading, a findings-ledger row left
+changed digest, a stale registry commit, a listed line moved to a heading, a findings-ledger row left
 out, a drifted ledger statement, a refuted claim marked proved) and must
 report each.
 
@@ -61,6 +61,8 @@ LEDGER = ROOT / "ci" / "claims" / "ledger.tsv"
 EXPECTED = ROOT / "ci" / "claims" / "expected-sources.tsv"
 HEADER = ["source", "commit", "sha256"]
 OPEN_COMMIT = "3c04c2eb0cb0580cd0eaab26992e092e7d6fa283"
+TOWER_COMMIT = "4bdaf9c33c4ae9e3560c5211757b4f8af460956b"
+TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
@@ -127,6 +129,11 @@ def show(repository: Path, commit: str, path: str) -> str:
     return done.stdout.decode("utf-8")
 
 
+def registry_pin(claim_id: str) -> str:
+    """Keep unrelated claims and document locators at the original revision."""
+    return TOWER_COMMIT if claim_id in TOWER_CLAIMS else OPEN_COMMIT
+
+
 class Repositories:
     """The two checkouts, read at the pinned commits."""
 
@@ -136,8 +143,13 @@ class Repositories:
 
     @cache  # noqa: B019 - one instance per run
     def claims(self) -> dict[str, dict[str, str]]:
-        table = tomllib.loads(show(self.open, OPEN_COMMIT, "registry/claims.toml"))
-        return {claim["id"]: claim for claim in table["claim"]}
+        claims = {}
+        for commit in (OPEN_COMMIT, TOWER_COMMIT):
+            table = tomllib.loads(show(self.open, commit, "registry/claims.toml"))
+            for claim in table["claim"]:
+                if registry_pin(claim["id"]) == commit:
+                    claims[claim["id"]] = claim
+        return claims
 
     def lines(self, repository: Path, commit: str, path: str) -> list[str]:
         return show(repository, commit, path).split("\n")
@@ -148,7 +160,7 @@ class Repositories:
             claim = self.claims().get(match.group(1))
             if claim is None or "statement" not in claim:
                 raise SourceError(f"{source}: registry/claims.toml holds no such claim with a statement")
-            return OPEN_COMMIT, claim["statement"]
+            return registry_pin(match.group(1)), claim["statement"]
         if match := DOCUMENT.match(source):
             return OPEN_COMMIT, self.line(self.open, OPEN_COMMIT, "docs/" + match.group(1), int(match.group(2)), source)
         if match := QUANTUM.match(source):
@@ -197,7 +209,7 @@ def check(repositories: Repositories, expected: list[list[str]], ledger: list[li
             failures.append(f"{where}: {error}")
             continue
         if commit != pinned:
-            failures.append(f"{where}: {source} lists commit {commit}, and PINS names {pinned}")
+            failures.append(f"{where}: {source} lists commit {commit}, and the source pin names {pinned}")
         if digest(text) != listed:
             failures.append(f"{where}: the text of {source} at {pinned} has another sha256")
         if match := QUANTUM.match(source):
@@ -250,6 +262,12 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
     changed = [list(row) for row in expected]
     changed[1][2] = changed[1][2][:-1] + ("0" if changed[1][2][-1] != "0" else "1")
     cases["a changed digest"] = (changed, ledger)
+    stale = [list(row) for row in expected]
+    stale[index_of(stale, re.compile(r"^gororoba-open:C-337$"))][1] = OPEN_COMMIT
+    cases["the corrected inner operator at the historical commit"] = (stale, ledger)
+    advanced = [list(row) for row in expected]
+    advanced[index_of(advanced, re.compile(r"^gororoba-open:C-576$"))][1] = TOWER_COMMIT
+    cases["an unchanged claim moved to the tower commit"] = (advanced, ledger)
     heading = [list(row) for row in expected]
     line = index_of(heading, re.compile(r"^gororoba-quantum:docs/[^#]+\.md:[0-9]+#"))
     heading[line][0] = re.sub(r":[0-9]+#", ":1#", heading[line][0], count=1)

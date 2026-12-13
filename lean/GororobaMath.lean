@@ -17,6 +17,8 @@ public import GororobaMath.CayleyDickson.ScalarAction
 public import GororobaMath.CayleyDickson.Derivation
 public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.DerivationRestriction
+public import GororobaMath.CayleyDickson.OctonionOperators
+public import GororobaMath.CayleyDickson.HistoricalOperators
 public import GororobaMath.CayleyDickson.TraceForm
 public import GororobaMath.CayleyDickson.AssociatorPhase
 public import GororobaMath.CayleyDickson.AntiAssociator
@@ -63,9 +65,13 @@ public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramConcentration
 public import GororobaMath.CayleyDickson.GramPairing
 public import GororobaMath.CayleyDickson.GramOrbits
+public import GororobaMath.CayleyDickson.GramOrdered
 public import GororobaMath.CayleyDickson.GramDeterminacy
 public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramProjection
+public import GororobaMath.CayleyDickson.GramDiagonal
+public import GororobaMath.CayleyDickson.GramClip
+public import GororobaMath.CayleyDickson.GramExtremum
 public import GororobaMath.CayleyDickson.GramStrict
 public import GororobaMath.CayleyDickson.GramApproximation
 public import GororobaMath.CayleyDickson.GramKernel
@@ -105,6 +111,13 @@ public import GororobaMath.CayleyDickson.GramRank
 public import GororobaMath.CayleyDickson.GramFourthData
 public import GororobaMath.CayleyDickson.GramFourth
 public import GororobaMath.CayleyDickson.GramFourthMean
+public import GororobaMath.CayleyDickson.GramQuotient
+public import GororobaMath.CayleyDickson.GramFifthData
+public import GororobaMath.CayleyDickson.GramFifthRows
+public import GororobaMath.CayleyDickson.GramFifthBase
+public import GororobaMath.CayleyDickson.GramFifthPartition
+public import GororobaMath.CayleyDickson.GramFifthCore
+public import GororobaMath.CayleyDickson.GramFifthMean
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion

@@ -75,12 +75,14 @@ E8ReesPfaffian.v
 E8RootExchange.v
 FoldAverageDescent.v
 GaussianIntegerHom.v
+GramDiagonal.v
 GramOrbitCount.v
 GramOrbitSums.v
 GramPhase.v
 GramPrefix.v
 GramRows.v
 GramRowTables.v
+GramFifthRows.v
 GramStrict.v
 GramTaper.v
 GramWindow.v

@@ -408,8 +408,8 @@ def render_triangle() -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_rows(core_key: str | None = None) -> str:
-    """Export a canonical core or both nonempty cores through order four."""
+def render_rows(core_key: str | None = None, *, fifth: bool = False) -> str:
+    """Export one canonical core, the two earlier cores, or the four new fifth cores."""
 
     def tree(entries: list[tuple[int, int]], indent: str) -> str:
         if not entries:
@@ -434,7 +434,42 @@ def render_rows(core_key: str | None = None) -> str:
         "",
     ]
     keys = [core_key] if core_key is not None else ["333333", "35353535"]
-    for key in keys:
+    if fifth:
+        keys = ["".join(map(str, key)) for key in fifth_keys()]
+        lines = [
+            "(** Generate with ci/gram_transfer.py --emit-fifth-rows.",
+            "    Sufficient integer checks for Projection.accepts and the initial membership",
+            "    premise of Projection.certificate_limit in",
+            "    lean/GororobaMath/CayleyDickson/GramCertificate.lean.",
+            "    For the four new cores substitute A = BitVec 6, R = Fin 64, row = Fifth.dot,",
+            "    w = Fifth.walk applied to word0 through word3 and the displayed mask trees and scales.",
+            "    The initial state contains all edge forms. Each paired label",
+            "    has the partner specified by the cyclic distances of its orbit.",
+            "    The root fraction comes from GramOrbitSums.orbits5. *)",
+            "",
+            "From Stdlib Require Import Lists.List Arith.PeanoNat Bool.Bool NArith.BinNatDef ZArith.BinIntDef.",
+            "Require Import GramRows GramRowTables GramOrbitCount GramOrbitSums.",
+            "Import ListNotations.",
+            "",
+            "Fixpoint fits (n : nat) (t : Tree) : bool :=",
+            "  match t with",
+            "  | empty => true",
+            "  | branch l s _ r =>",
+            "    N.eqb (N.shiftr s (N.of_nat n)) 0%N && fits n l && fits n r",
+            "  end.",
+            "",
+            "Definition bound5 (o : Orbit) (n : nat) (w : list N) (t : Tree) (d : Z) : bool :=",
+            "  let xs := distances o in",
+            "  Nat.eqb (length xs) (length w) && fits n t &&",
+            "  forallb (fun i => negb (Nat.eqb i (partner xs i)) &&",
+            "    N.eqb (nth i w 0%N) (nth (partner xs i) w 0%N)) (seq 0 (length xs)) &&",
+            "  accepts n w t d (num o) (den o).",
+            "",
+            "Local Open Scope N_scope.",
+            "",
+        ]
+    instances = []
+    for index, key in enumerate(keys):
         require(len(key) in range(6, 15, 2) and all(c in "3579bd" for c in key), "core key")
         chords = tuple(int(c, 16) for c in key)
         k = len(key) // 2
@@ -452,6 +487,12 @@ def render_rows(core_key: str | None = None) -> str:
         scale = lcm(*(x.denominator for x in table.values()))
         entries = sorted((sum(1 << i for i in s), int(x * scale)) for s, x in table.items())
         word = "; ".join(map(str, labels))
+        if fifth:
+            name = f"states5_{index}"
+            lines += [f"Definition {name} : Tree :=", "  " + tree(entries, "  ") + ".", ""]
+            tests = "list_eq_dec Nat.eq_dec xs [" + ";".join(f"{x}%nat" for x in chords) + "]"
+            instances.append((tests, f"bound5 o 64 [{word}] {name} {scale}%Z"))
+            continue
         numerator = str(v.numerator) if v >= 0 else f"({v.numerator})"
         lines += [
             f"Definition states{k} : Tree :=",
@@ -460,6 +501,36 @@ def render_rows(core_key: str | None = None) -> str:
             f"Theorem rows{k} : accepts {2 << k} [{word}] states{k}",
             f"    {scale}%Z {numerator}%Z {v.denominator}%Z = true.",
             "Proof. vm_compute. reflexivity. Qed.",
+            "",
+        ]
+    if fifth:
+        lines += [
+            "Definition check5 (o : Orbit) : bool :=",
+            "  let xs := distances o in",
+            "  if list_eq_dec Nat.eq_dec xs [] then",
+            "    Z.eqb (num o) (den o) && Z.ltb 0%Z (den o) else",
+            "  if list_eq_dec Nat.eq_dec xs [3%nat;3%nat;3%nat;3%nat;3%nat;3%nat] then",
+            "    bound5 o 16 [2;4;8;2;4;8] states3 21%Z else",
+            "  if list_eq_dec Nat.eq_dec xs [3%nat;5%nat;3%nat;5%nat;3%nat;5%nat;3%nat;5%nat] then",
+            "    bound5 o 32 [2;4;8;2;16;8;4;16] states4 3255%Z else",
+        ]
+        for tests, body in instances:
+            lines += [f"  if {tests} then", f"    {body} else"]
+        lines += [
+            "  false.",
+            "",
+            "Example bad_fifth_inputs :",
+            "  fits 64 (branch empty (N.shiftl 1 64) 0%Z empty) = false /\\",
+            "  check5 (row [] 42 650%Z 651%Z 9750%Z) = false.",
+            "Proof. split; reflexivity. Qed.",
+            "",
+            "Theorem fifth_rows : forallb check5 orbits5 = true.",
+            "Proof. vm_compute. reflexivity. Qed.",
+            "",
+            "Theorem fifth_instance : forallb check5 orbits5 = true /\\",
+            "  accepted 9765%Z 5 orbits5 = true /\\",
+            "  Z.mul (weighted orbits5) 1953%Z = Z.mul 9765%Z 87970%Z.",
+            "Proof. split. exact fifth_rows. exact orbit_sum_5. Qed.",
             "",
         ]
     return "\n".join(lines)
@@ -531,6 +602,160 @@ def render_fourth() -> str:
     return "\n".join(lines)
 
 
+def pack(fields: list[int], width: int) -> int:
+    require(all(0 <= x < 1 << width for x in fields), "field overflow")
+    return sum(x << (width * i) for i, x in enumerate(fields))
+
+
+def fifth_keys() -> list[tuple[int, ...]]:
+    observed = survivors(5)
+    coverage(observed, 5)
+    counts = Counter(orbit(core(p)) for p in observed)
+    keys = sorted(key for key in counts if len(key) == 10)
+    multiplicities = [counts[k] for k in sorted(counts, key=lambda k: (len(k), k))]
+    require(multiplicities == [42, 45, 20, 5, 5, 2, 1], "fifth multiplicities")
+    require(len(keys) == 4, "fifth cores")
+    return keys
+
+
+def render_fifth() -> str:
+    """Refine by potential and the multiset of signed successor colors."""
+    keys = fifth_keys()
+    rows: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    values: dict[tuple[int, int], Fraction] = {}
+    words = []
+    masks = [sum(1 << x for x in range(64) if (x & r).bit_count() % 2 == 0) for r in range(64)]
+    for i, key in enumerate(keys):
+        records: dict[tuple[int, ...], Fraction] = {}
+        value, count = trace(key, records)
+        labels: dict[int, int] = {}
+        word = []
+        edges = []
+        v = 1
+        for j, delta in enumerate(key):
+            label = labels.setdefault(min(j, (j + delta) % len(key)), len(labels) + 1)
+            word.append(label)
+            a = 1 << label
+            b = v if j % 2 == 0 else v ^ a
+            edges.append((1 << a, 1 << b, 1 << (a ^ b)))
+            v ^= a
+        root = sum({x for edge in edges for x in edge})
+        words.append((word, root))
+        for forms, val in records.items():
+            s = sum(1 << x for x in forms)
+            require(len(forms) == s.bit_count() and (i, s) not in values, "duplicate form or state")
+            values[i, s] = val
+            row = []
+            for mask in masks:
+                parity = 0
+                for a, b, c in edges:
+                    ra, rb = not (mask & a), not (mask & b)
+                    parity ^= (ra and rb) if s & b else (ra and not rb) if s & (a | c) else (ra or rb)
+                row.append((s & mask, parity))
+            rows[i, s] = row
+        require(values[i, root] == value and count == len(records), "fifth root")
+        seen = {root}
+        todo = [root]
+        while todo:
+            for child, _ in rows[i, todo.pop()]:
+                if child not in seen:
+                    seen.add(child)
+                    todo.append(child)
+        require(len(seen) == count, "unreachable state")
+    colors = {k: k[1].bit_count() for k in rows}
+
+    def moves(i: int, s: int) -> list[int]:
+        return [2 * colors[i, u] + sign for u, sign in rows[i, s]]
+
+    while True:
+        names: dict[tuple[int, tuple[int, ...]], int] = {}
+        updated = {}
+        for k in sorted(rows):
+            signature = colors[k], tuple(sorted(moves(*k)))
+            updated[k] = names.setdefault(signature, len(names))
+        if updated == colors:
+            break
+        colors = updated
+    require(all(len(row) == 64 for row in rows.values()), "fifth raw row count")
+    require(len(colors) == 2215 and len(names) == 168, "fifth partition")
+    require(colors[2, words[2][1]] == colors[3, words[3][1]], "negative pair")
+    scale = lcm(*(v.denominator for v in values.values()))
+    blocks: dict[int, tuple[int, int, int]] = {}
+    trees: list[list[tuple[int, int, int]]] = [[] for _ in words]
+    for k, color in sorted(colors.items()):
+        i, s = k
+        codes = moves(i, s)
+        order = sorted(range(64), key=codes.__getitem__)
+        permutation = [order.index(r) for r in range(64)]
+        v = scale * values[k]
+        require(v.denominator == 1, "fifth scale")
+        block = v.numerator, s.bit_count(), pack(sorted(codes), 9)
+        require(blocks.setdefault(color, block) == block, "inconsistent class")
+        trees[i].append((s, pack(permutation + order, 6), color))
+
+    def chunks(n: int, pad: str) -> str:
+        require(0 <= n < 1 << 768, "packed integer overflow")
+        digits = [f"0x{(n >> j) & ((1 << 192) - 1):x}" for j in range(0, 768, 192)]
+        return "(joinBits\n" + pad + ("\n" + pad).join(digits) + ")"
+
+    def tree(entries: list[tuple[int, int, int]], pad: str, depth: int) -> str:
+        if not entries:
+            return ".empty"
+        if depth == 3:
+            name = f"branch{i}_{len(parts)}"
+            parts.append(name)
+            lines.extend([f"def {name} : Mask.Tree :=", "  " + tree(entries, "  ", depth + 1), ""])
+            return name
+        j = len(entries) // 2
+        state, perm, color = entries[j]
+        space = pad + "  "
+        left = tree(entries[:j], space, depth + 1)
+        right = tree(entries[j + 1 :], space, depth + 1)
+        digits = chunks(perm, space + "  ")
+        return f"(.node\n{space}{left}\n{space}{state}\n{space}(Int.ofNat {digits}) {color}\n{space}{right})"
+
+    lines = [
+        "/- SPDX-License-Identifier: Apache-2.0 -/",
+        "module",
+        "",
+        "public import GororobaMath.CayleyDickson.GramQuotient",
+        "",
+        "/-!",
+        "# Fifth-order signed row permutations",
+        "",
+        "Generate with ci/gram_transfer.py --emit-fifth.",
+        "-/",
+        "",
+        "@[expose] public section",
+        "",
+        "namespace CayleyDickson.Tower.Projection.Fifth",
+        "open CayleyDickson.Tower.Projection.Quotient",
+        "",
+        "def joinBits (a b c d : ℕ) := a + (b <<< 192) + (c <<< 384) + (d <<< 576)",
+        "",
+        f"def scale : ℤ := {scale}",
+        "",
+        "def keep (r : Row) : ℕ :=",
+        "  [",
+    ]
+    lines.extend("    " + ", ".join(map(str, masks[i : i + 4])) + ("," if i < 60 else "") for i in range(0, 64, 4))
+    lines += ["  ][r.val]!", "", "def blocks (i : Color) : Block :=", "  ["]
+    for i in range(len(blocks)):
+        v, weight, packed = blocks[i]
+        lines.append(f"    ⟨{v}, {weight}, {chunks(packed, '      ')}⟩" + ("," if i + 1 < len(blocks) else ""))
+    lines += ["  ][i.val]!", ""]
+    parts: list[str] = []
+    for i, (word, root) in enumerate(words):
+        lines += [
+            f"def word{i} : List (Fin 6) := {word}",
+            f"def root{i} : ℕ := {root}",
+            f"def table{i} : Mask.Tree :=",
+            "  " + tree(trees[i], "  ", 0),
+            "",
+        ]
+    return "\n".join(lines + ["end CayleyDickson.Tower.Projection.Fifth", ""])
+
+
 def check() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emit", action="store_true", help="print the generated Lean file")
@@ -539,12 +764,16 @@ def check() -> None:
     parser.add_argument("--emit-rows", action="store_true", help="print the Rocq transfer tables")
     parser.add_argument("--emit-core", metavar="KEY", help="print one Rocq table for a hex chord key")
     parser.add_argument("--emit-fourth", action="store_true", help="print the fourth binary table")
+    parser.add_argument("--emit-fifth", action="store_true", help="print the fifth signed quotient")
+    parser.add_argument("--emit-fifth-rows", action="store_true", help="print raw Rocq fifth tables")
     args = parser.parse_args()
     targets = (
         args.emit,
         args.emit_rocq,
         args.emit_triangle,
         args.emit_fourth,
+        args.emit_fifth,
+        args.emit_fifth_rows,
         args.emit_rows,
         args.emit_core is not None,
     )
@@ -552,6 +781,12 @@ def check() -> None:
         parser.error("choose one target")
     if args.emit_rows or args.emit_core is not None:
         print(render_rows(args.emit_core), end="")
+        return
+    if args.emit_fifth_rows:
+        print(render_rows(fifth=True), end="")
+        return
+    if args.emit_fifth:
+        print(render_fifth(), end="")
         return
     if args.emit_fourth:
         print(render_fourth(), end="")
@@ -614,9 +849,13 @@ def check() -> None:
         module = Path(__file__).resolve().parents[1] / "lean/GororobaMath/CayleyDickson/GramOrbits.lean"
         other = Path(__file__).resolve().parents[1] / "rocq/quantum/GramOrbitSums.v"
         fourth = module.with_name("GramFourthData.lean")
+        fifth = module.with_name("GramFifthData.lean")
+        require(fifth.read_bytes() == render_fifth().encode(), "fifth module drift")
         require(fourth.read_bytes() == render_fourth().encode(), "fourth module drift")
         triangle = module.with_name("GramTriangle.lean")
         require(triangle.read_bytes() == render_triangle().encode(), "triangle module drift")
+        raw = other.with_name("GramFifthRows.v")
+        require(raw.read_bytes() == render_rows(fifth=True).encode(), "fifth Rocq drift")
         rows = other.with_name("GramRowTables.v")
         require(rows.read_bytes() == render_rows().encode(), "row table drift")
         require(other.read_bytes() == rocq.encode(), "Rocq module drift")
