@@ -72,3 +72,12 @@ zero. Applying `derivations_independent` at level four recovers all
 ring. The module `RealLifts` specializes the result to the reals.
 This gives the lower bound. Spanning above level four requires a
 restriction theorem for an arbitrary derivation.
+
+The Lean theorem `Tower.independent_liftEnd` in
+`lean/GororobaMath/CayleyDickson/DerivationLifts.lean` takes an
+independent family of endomorphisms at any level. Evaluation at
+(x,0) followed by projection recovers the original action on x.
+Iteration therefore gives an injective linear map on endomorphisms.
+The specialization `independent_sedenion_lifts` sets the level to
+four and the index type to `Fin 14`. The Rocq theorem `independent`
+supplies the integer table family and its base independence proof.

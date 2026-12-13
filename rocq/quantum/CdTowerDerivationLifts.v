@@ -92,6 +92,11 @@ Proof.
   - now rewrite IH, TB.lift_add.
 Qed.
 
+(** Instance of CayleyDickson.Tower.independent_sedenion_lifts in
+    lean/GororobaMath/CayleyDickson/DerivationLifts.lean with R = D,
+    F t = target_map 4 (table t), h = derivations_independent and n = k.
+    Bounded indices t < 14 encode Fin 14. The pair recursion writes
+    k + 4 for the level that Lean writes 4 + k. *)
 Theorem independent k (a : nat -> D.t) :
   (forall x, SB.tsum (k + 4) 14 (fun t => TB.scale (k + 4) (a t) (column k t x)) =
     TB.zero (k + 4)) -> forall t, t < 14 -> a t = D.zero.
