@@ -15,8 +15,10 @@ public import GororobaMath.CayleyDickson.Map
 public import GororobaMath.CayleyDickson.RingLaws
 public import GororobaMath.CayleyDickson.ScalarAction
 public import GororobaMath.CayleyDickson.Derivation
+public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.TraceForm
 public import GororobaMath.CayleyDickson.AssociatorPhase
+public import GororobaMath.CayleyDickson.AntiAssociator
 public import GororobaMath.CayleyDickson.AssociatorCensus
 public import GororobaMath.CayleyDickson.AssociatorPhaseNonzero
 public import GororobaMath.CayleyDickson.AnticommutingAssociator

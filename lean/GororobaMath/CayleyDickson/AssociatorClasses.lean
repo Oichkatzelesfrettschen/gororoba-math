@@ -35,8 +35,8 @@ ones, and it equals a sum of three commutation phases at every level.
 * `Tower.class_parity_of_independent`: for distinct nonzero `b, c, d` with `b ^^^ c ≠ d` the sum
   is `true`.
 * `Tower.class_parity_of_dependent`: for `d = b ^^^ c` the sum is `false`.
-* `Tower.nonassociative_classes`: Wilmot's Theorem 5 on an independent triad: no triad is
-  associative in all three classes, and exactly two classes never fail.
+* `Tower.nonassociative_classes`: Wilmot's Theorem 5. On each independent triad
+  exactly one class or all three classes fail.
 * `Tower.card_triads_all_fail_four`, `Tower.card_triads_exactly_one_fail_four`: the counts at
   level 4.
 -/

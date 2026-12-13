@@ -42,6 +42,8 @@ equivalent.
   symmetrized associator `Tower.flexSum`, over a ring in which `2` is left regular.
 * `Tower.mul_dot_smul_sub_star_eq_zero`, `Tower.exists_eq_inv_dot_smul_star_add`: the right
   inverses of `a` lie in `(dot a a)⁻¹ • star a` plus the kernel of left multiplication by `a`.
+* `Tower.norm_add_eq_trace`, `Tower.norm_sub_eq_trace`: Brown's polarization identity
+  and its difference form with scalar trace `2 * re k`.
 * `Tower.dot_star_mul_self`, `Tower.dot_mul_self_comm`, `Tower.dot_add_self_add_dot_sub_self`:
   `|star x * y|^2 = |x * y|^2 = |y * x|^2` and the parallelogram law, for `|z|^2 = dot z z`.
 * `Tower.re_eq_zero_of_mul_eq_zero_rev`, `Tower.dot_eq_zero_of_mul_eq_zero`,
@@ -263,12 +265,26 @@ theorem mul_mul_self_eq (h2 : IsLeftRegular (2 : R)) {k : ℕ} (x y : Tower R k)
   exact (sub_eq_zero.1 (eq_zero_of_add_self_eq_zero h2 hD)).symm
 
 omit [TrivialStar R] in
-/-- The parallelogram law `|x + y|^2 + |x - y|^2 = 2 (|x|^2 + |y|^2)` for `|z|^2 = dot z z`
-(Brown 1972, Lemma 3.10). The Rocq original is `brown1972_lemma_3_10` of
-`rocq/open/theories/Brown1972ChapterIII.v`. -/
+/-- Symmetry identifies the two cross terms in the norm of a sum. -/
+theorem dot_add_self {k : ℕ} (x y : Tower R k) :
+    dot k (x + y) (x + y) = dot k x x + dot k y y + 2 * dot k x y := by
+  simp only [dot_add_left, dot_add_right, dot_comm k y x]
+  ring
+
+omit [TrivialStar R] in
+/-- The two cross terms enter with opposite sign in the norm of a difference. -/
+theorem dot_sub_self {k : ℕ} (x y : Tower R k) :
+    dot k (x - y) (x - y) = dot k x x + dot k y y - 2 * dot k x y := by
+  simp only [dot_sub_left, dot_sub_right, dot_comm k y x]
+  ring
+
+omit [TrivialStar R] in
+/-- Adding the polarization identities gives the parallelogram law.
+The Rocq declaration `brown1972_lemma_3_10` in `rocq/open/theories/Brown1972ChapterIII.v`
+states this consequence of the dissertation lemma. -/
 theorem dot_add_self_add_dot_sub_self {k : ℕ} (x y : Tower R k) :
     dot k (x + y) (x + y) + dot k (x - y) (x - y) = 2 * (dot k x x + dot k y y) := by
-  simp only [dot_add_left, dot_add_right, dot_sub_left, dot_sub_right]
+  rw [dot_add_self, dot_sub_self]
   ring
 
 
@@ -303,6 +319,17 @@ theorem re_mul_star (a b : Tower R k) : re k (a * star b) = dot k a b := by
   have h := (dot_mul_adjoint k 1 b a).2
   rw [one_mul, dot_comm k 1, dot_one_right] at h
   rw [← h, dot_comm]
+
+/-- H. C. Brown, doctoral dissertation (1972), Lemma 3.10, with scalar trace
+`T(z) = 2 * re k z`. Conjugation of the second factor identifies the trace term. -/
+theorem norm_add_eq_trace (x y : Tower R k) :
+    dot k (x + y) (x + y) = dot k x x + dot k y y + 2 * re k (x * star y) := by
+  rw [dot_add_self, re_mul_star]
+
+/-- Subtracting the second vector reverses the sign of Brown's trace term. -/
+theorem norm_sub_eq_trace (x y : Tower R k) :
+    dot k (x - y) (x - y) = dot k x x + dot k y y - 2 * re k (x * star y) := by
+  rw [dot_sub_self, re_mul_star]
 
 omit [TrivialStar R] in
 /-- The Gram matrix of the standard basis under the trace form is the identity matrix, at every

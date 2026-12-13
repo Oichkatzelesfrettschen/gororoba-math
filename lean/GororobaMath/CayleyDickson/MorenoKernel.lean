@@ -38,7 +38,7 @@ The proof needs no associativity, no norm condition and no order on the tower.
   the complex nullity of `A + i B`.
 * `Tower.four_dvd_finrank_ker_mulLeft_mk`: for pure `p` and `q` at `k ≥ 1`, the real nullity of
   `(p, q)` is divisible by four.
-* `Tower.four_dvd_finrank_ker_mulLeft`: Moreno 1997, Corollary 1.17 (i), at every level, for the
+* `Tower.four_dvd_finrank_ker_mulLeft`: the divisibility in Moreno (1997), Corollary 1.17, for the
   actual kernels. It is a concrete strengthening of `cor_1_17_mod4` of
   `rocq/open/theories/C1543_MorMod4Bound.v`, not its restatement: the Rocq declaration proves
   divisibility by four for every dimension that satisfies the abstract hypothesis `is_h_module_dim`
@@ -274,7 +274,7 @@ theorem four_dvd_finrank_ker_mulLeft_mk {p q : Tower ℝ k} (hk : 1 ≤ k) (hp :
   obtain ⟨m, hm⟩ := (Nat.even_add.1 h).2 hc
   omega
 
-/-- Moreno 1997, Corollary 1.17 (i), at every level: for a unit `a` orthogonal to `1` and to the
+/-- The divisibility in Moreno (1997), Corollary 1.17, for a unit `a` orthogonal to `1` and to the
 adjoined unit, the kernel of left multiplication by `a` has real dimension divisible by four. The
 Rocq original is `cor_1_17_mod4` of `rocq/open/theories/C1543_MorMod4Bound.v`, which assumes that
 the kernel dimension is an `is_h_module_dim` value. -/
