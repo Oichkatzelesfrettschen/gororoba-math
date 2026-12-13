@@ -20,6 +20,8 @@ CdAssociatorCensus.v
 CdAssociatorPointIndicators.v
 CdHalfFold.v
 CdImaginarySumConference.v
+CdSedenionGram.v
+CdSedenionStationary.v
 CdSignAstTranslation.v
 CdSignPythonSemantics.v
 CdSignRowAnf.v

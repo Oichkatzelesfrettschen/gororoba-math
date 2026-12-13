@@ -725,6 +725,10 @@ quantum	CdHalfFold.v	disj-pattern-notation
 quantum	CdImaginarySumConference.v	bad-template-constraint
 quantum	CdImaginarySumConference.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdImaginarySumConference.v	disj-pattern-notation
+quantum	CdSedenionGram.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdSedenionGram.v	disj-pattern-notation
+quantum	CdSedenionStationary.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdSedenionStationary.v	disj-pattern-notation
 quantum	CdSignAstTranslation.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdSignAstTranslation.v	disj-pattern-notation
 quantum	CdSignPythonSemantics.v	deprecated-transitive-library-file-since-Stdlib-9.0
