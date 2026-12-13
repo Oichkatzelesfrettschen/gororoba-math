@@ -18,6 +18,7 @@ public import GororobaMath.CayleyDickson.Derivation
 public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.OctonionOperators
 public import GororobaMath.CayleyDickson.HistoricalOperators
+public import GororobaMath.CayleyDickson.AssociatorSpan
 public import GororobaMath.CayleyDickson.TraceForm
 public import GororobaMath.CayleyDickson.AssociatorPhase
 public import GororobaMath.CayleyDickson.AntiAssociator
