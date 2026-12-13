@@ -160,6 +160,7 @@ public import GororobaMath.CayleyDickson.GramSixthRows8
 public import GororobaMath.CayleyDickson.GramSixthCore
 public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramSeventh
+public import GororobaMath.CayleyDickson.GramCarry
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion

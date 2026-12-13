@@ -466,10 +466,25 @@ the remaining classes by a bijection. The count is
 once. For k = 0, 1, 2, 3 the counts are 5,040, 52,920, 66,150 and
 11,025. The last three sum to 130,095. This counting argument
 cross-checks the finite enumeration outside Lean.
-The replay tests all 256 rows for each matching. Every k = 0 matching
-passes. Lean proves the single-coordinate rejection for k > 0 and the
-filtered sum. The converse for all k = 0 inputs remains open in Lean.
-The kernel still needs the rejection witnesses, transport to the
+
+`GramCarry.lean` proves the terminal criterion in both directions.
+For a row, write b for the vertex bit and p for the current step bit.
+A bit addition changes b to b XOR p and produces carry b AND p.
+For two steps p and q, the terminal sign exponent equals q XOR the
+two carries. Swapping adjacent steps preserves the parity of the
+carries and the outgoing vertex bit. Rearrange a doubled word into
+adjacent equal pairs. Each pair contributes its label bit to the
+carry parity. Consequently the terminal exponent compares the XOR
+of the odd-position label bits against the XOR of one copy of
+every label, with positions numbered from zero.
+
+If a label is absent at odd positions, selecting that coordinate
+detects a mismatch. Seven odd positions leave room for each of
+the seven labels exactly once. The complementary list then has
+the same property. Conversely two permutations give equal XORs
+on all 256 rows. `Seventh.survivor_iff` proves this for every
+permutation of the doubled label list. The kernel still needs the
+bijection from surviving partner tuples to permutations, transport to the
 orbit multiplicities and the rational fixed points for the new
 orbits. Retain child coverage even when signs cancel.
 The general counting formula
