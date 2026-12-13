@@ -33,8 +33,8 @@ lower bound proves positivity and gives a poor numerical estimate.
 For a single limiting measure, `GramLimit.gramTail` needs only the
 seven moments, total mass one and integrability.
 
-The uniform-sphere specialization `tail_of_two_limits` supplies every
-input except convergence of the mean at orders six and seven.
+The uniform-sphere specialization `tail_of_one_limit` requires only the
+seventh mean limit beyond the marginal law.
 
 ## Finite computation and proof boundary
 
@@ -91,7 +91,7 @@ counts and integer sums after clearing denominators. For a nonempty
 core of length 2j the multiplicity check uses the size of the dihedral
 orbit times binomial(2k,k-j). The empty core has Catalan multiplicity.
 The agreement with enumeration covers k through seven. The general
-counting formula and the exhaustive pairing proofs for orders six and seven
+counting formula and the exhaustive pairing proof for order seven
 remain outside the kernel.
 
 `GramLimit.Transfer.converges` proves convergence from local row
@@ -313,12 +313,97 @@ rocq compile -w all,+default Core.v
 rocq check -silent -o Core
 ```
 
+### Sixth pairing reduction
+
+[GramSixthMean.lean](../lean/GororobaMath/CayleyDickson/GramSixthMean.lean)
+connects the deterministic mean to the integral in `uniform_sixth_limit`.
+Adding the vanishing centered trace from `trace_concentration` gives
+`almost_sure_sixth_limit` for any coupling of uniform sphere marginals.
+The argument uses no independence across levels.
+
+[GramSixthBase.lean](../lean/GororobaMath/CayleyDickson/GramSixthBase.lean)
+expands the sphere contractions by choosing the partner of the first
+remaining position. Removing this pair recovers the smaller matching and
+the partner index uniquely. Thus the five free indices have sizes
+11, 9, 7, 5 and 3, with the last pair forced. The six labels and the
+trace start range independently over d = 2ⁿ basis indices. Dividing
+their sum by 128ⁿ = d⁷ leaves the factor
+
+    d⁵ / ((d+2)(d+4)(d+6)(d+8)(d+10)),
+
+which tends to one. Each pairing has a bounded signed average, so the
+finite sum commutes with the limit.
+
+The terminal character is negative on an axis exactly when the two
+occurrences of that label occupy positions of the same parity. A row
+translation by that axis cancels the terminal average. The probability
+that any edge form still survives after n levels is at most 36/2ⁿ
+by the union bound on the three forms per edge. Each form is nonzero
+because a vertex contains the trace start and each label is a separate
+coordinate. This leaves 6! ways to match odd positions to even positions.
+The other 9675 terms tend to zero.
+
+A cyclic shift preserves the closed trace. Reversal preserves the sum
+for even length. A bijection fixing the starting coordinate permutes
+assignments. An adjacent pair cancels and its free coordinate supplies
+exactly the factor d needed to lower the normalization. The route checker
+uses these identities on each tuple. A reflected representative is
+necessary for one orientation of the distance key 335995373979.
+
+The generator independently groups the surviving tuples by cyclic
+distances after cancellation. The multiplicities sum to 720.
+
+| Reduced distances | Count | Limit per matching |
+|---|---:|---:|
+| Empty | 132 | 1 |
+| 333333 | 220 | 0 |
+| 35353535 | 132 | 23/155 |
+| 3357733577 | 60 | 0 |
+| 3557535575 | 60 | 74/1953 |
+| 3737373737, 5555555555 | 24 + 12 | −74/1953 |
+| 333999333999, 335995373979 | 6 + 24 | 0 |
+| 355955773779 | 12 | −2078/137795 |
+| 357973739595, 375955575777 | 12 + 12 | 2078/137795 |
+| 357935793579, 575757575757 | 4 + 2 | 5798/413385 |
+| 375975375975, 393939393939 | 6 + 2 | 1525/27559 |
+
+The signed multiplicities reduce the sum to
+
+    132 + 132·23/155 + 24·74/1953 + 12·2078/137795
+        + 6·5798/413385 + 8·1525/27559
+      = 3989937924/26043255 = 63332348/413385.
+
+The nine new representatives use 16849 states and 2156672 transitions.
+For each state s and each of 128 rows r the child is the intersection
+of s with the kernel of r. The weight counts surviving forms. Each
+nonzero form survives exactly half the rows, so the average weight
+halves. Write V for the integer numerator, D for 26043255 and σ for
+the sign. The checked equations give
+
+    128 V(s) = Σᵣ σ(s,r) V(child(s,r)),
+    |D − V(s)| ≤ 2 D weight(s).
+
+Iterating bounds the difference between the signed average started
+at one and V(s)/D by 2 weight(s)/2ⁿ. This proves convergence at each
+root. The smaller orbit denominator 1240155 in Rocq clears root
+values alone. The larger D also clears intermediate values.
+
+[GramPacked.lean](../lean/GororobaMath/CayleyDickson/GramPacked.lean)
+computes 128 sign bits at once. For edge columns p and q the three
+cases use intersection, difference and union, respectively. XOR across
+edges gives the parity. The bit theorem recovers each scalar sign and
+the lookup checks retain children even when opposite signs cancel.
+Run `python3 -I -B -Werror ci/gram_sixth.py` to compare all generated
+tables. Lean sums 693 groups of 15 tuples. Rocq checks the fractions
+against the orbit list and its weighted sum. Both consume the same
+generated numerators.
+
 ## Open proof obligations
 
-`tail_of_two_limits` reduces the almost sure positive fraction above
-4.3933 to the deterministic mean limits at orders six and seven.
+`tail_of_one_limit` reduces the almost sure positive fraction above
+4.3933 to the deterministic seventh mean limit 5019681961/9035415.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
-and exact enumeration supply evidence for those values. The proof still
+and exact enumeration supply evidence for that value. The proof still
 needs to instantiate the assignment bijection for the remaining
 bit rows, verify the character test for each discarded pairing, transport all
 contractions to the orbit multiplicities, and bind every required
