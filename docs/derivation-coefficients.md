@@ -112,3 +112,39 @@ The theorem `extendDerivation_not_surjective_of_char_three` places
 this solution in one shift and sets every other shift to zero.
 Reconstruction gives a derivation whose value on L 1 has coefficient
 one at H 1. Every componentwise extension has coefficient zero there.
+
+## Rotation planes and the complex tensor product
+
+[OctonionRootPlanes](../lean/GororobaMath/CayleyDickson/OctonionRootPlanes.lean)
+uses integer columns before extending scalars. A column of shift p
+and coefficient a sends eᵢ to a(i)eᵢ₊ₚ, with binary addition. The
+commutator with a second column of shift q and coefficient b has
+shift p XOR q and coefficient
+
+    b(i) a(i XOR q) − a(i) b(i XOR p).
+
+The two shift-one rotations H₀ and H₁ commute. In each plane write P
+and Q for its first and second generator. The checked equations are
+[Hⱼ,P] = −wⱼ Q, [Hⱼ,Q] = wⱼ P and [P,Q] = −2(d₀ H₀ + d₁ H₁).
+The dot product of w and d is two in each row.
+
+| Plane | Weight w | Dual d | w₀ + 6w₁ |
+|---|---|---|---:|
+| 0 | (1, 0) | (2, −1) | 1 |
+| 1 | (0, 1) | (−1, 2) | 6 |
+| 2 | (1, 1) | (1, 1) | 7 |
+| 3 | (1, 2) | (0, 1) | 13 |
+| 4 | (2, 1) | (1, 0) | 8 |
+| 5 | (−1, 1) | (−1, 1) | 5 |
+
+In ℂ ⊗ℝ Der(𝕆), P ± iQ has eigenvalue ±i(w₀ + 6w₁) for the
+adjoint action of H₀ + 6H₁. The twelve eigenvalues are distinct and
+nonzero. Projection onto the real part detects P. The theorem
+`RootPlane.independent` proves linear independence of the twelve vectors.
+Row zero and negative row four give off-diagonal pairings −3 and −1.
+Every signed row lies in their positive or negative integral cone.
+
+The type classification still requires a proof that the two axes exhaust
+the centralizer, the identification of the actual roots with the rows,
+and the passage from the connected pairing calculation to arbitrary
+ideals. Central simplicity also requires the centroid argument.
