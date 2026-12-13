@@ -2,7 +2,7 @@
 
 The [Wigner calculation](../lean/GororobaMath/Analysis/CataldoWigner.lean)
 supplies the indicial gap and the conditional coefficient identity.
-Six additional Lean modules separate the analytic estimates from their application
+The remaining Lean modules separate the analytic estimates from their application
 to the rational radial equation. All declarations use the namespace
 `GororobaMath.Cataldo`.
 
@@ -180,7 +180,7 @@ fixes both column corrections and both exponent corrections under reflection.
 The proof constructs an even representation and needs no uniqueness theorem
 for expansions from pointwise values.
 
-The translated static coefficients are b − 2Bh and c − 3bh + 3Bh².
+Near t = 0 the translated static coefficients are b − 2Bh and c − 3bh + 3Bh².
 The physical shift leaves c − 3bh/2 as the quadratic coefficient of the
 static tail. The remainder equals t³ times a function continuous at zero.
 The [residual proof](../lean/GororobaMath/Analysis/CataldoResidual.lean)

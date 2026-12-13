@@ -143,7 +143,7 @@ private theorem even_sum {u : Bidisk} {t y z : ℂ}
 
 private theorem scaled_even (C h : ℂ) :
     ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ v : ℂ → Bidisk, Tendsto v (𝓝 0) (𝓝 0) ∧
-      ∀ᶠ ε : ℂ in 𝓝 0, reflectY (v ε) = v ε ∧
+      ∀ᶠ ε : ℂ in 𝓝 0, reflectY (v ε) = v ε ∧ v ε (0, 0) = 0 ∧
         ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
           HasSum (fun i : ℕ × ℕ => v ε i * (t ^ i.1 * y ^ i.2))
             (translatedTail C h (ρ * ε * t) (ρ * ε * y)) := by
@@ -155,7 +155,10 @@ private theorem scaled_even (C h : ℂ) :
   have unit : ∀ᶠ ε : ℂ in 𝓝 0, ‖ε‖ < 1 :=
     continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp))
   filter_upwards [unit] with ε he
-  refine ⟨even_fixed _, fun t y ht hy => even_sum (ev ε t y he.le ht hy) ?_⟩
+  refine ⟨even_fixed _, ?_, fun t y ht hy => even_sum (ev ε t y he.le ht hy) ?_⟩
+  · simp only [evenPart, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply,
+      reflect_mode, scaled_mode u he.le, ite_eq_left (show ((0, 0) : ℕ × ℕ) = 0 from rfl)]
+    simp
   simpa only [mul_neg, translated_even] using ev ε t (-y) he.le ht (by simpa)
 
 /-- For both signs the normalized correction and the exponent correction
@@ -167,6 +170,7 @@ theorem translated_parity {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 
     ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ v : ℂ → Bidisk, Tendsto v (𝓝 0) (𝓝 0) ∧
       ∀ᶠ ε : ℂ in 𝓝 0,
         let u := v ε
+        reflectY u = u ∧ u (0, 0) = 0 ∧
         ColumnAt (↑(2 * μ : ℝ)) u (H u) (D u) ∧ ColumnAt (↑(2 * -μ : ℝ)) u (G u) (E u) ∧
         reflectY (H u) = H u ∧ reflectY (D u) = D u ∧
         reflectY (G u) = G u ∧ reflectY (E u) = E u ∧
@@ -181,6 +185,6 @@ theorem translated_parity {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 
   filter_upwards [ev, lim.eventually hp.eventually, lim.eventually hn.eventually,
     lim.eventually (reflect_branch hp), lim.eventually (reflect_branch hn)] with ε he p n a b
   rw [he.1] at a b
-  exact ⟨p, n, a.1.symm, a.2.symm, b.1.symm, b.2.symm, he.2⟩
+  exact ⟨he.1, he.2.1, p, n, a.1.symm, a.2.symm, b.1.symm, b.2.symm, he.2.2⟩
 
 end GororobaMath.Cataldo
