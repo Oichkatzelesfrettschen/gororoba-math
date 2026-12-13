@@ -260,3 +260,4 @@ public import GororobaMath.Analysis.CataldoBidisk
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
+public import GororobaMath.ConditionalSupport
