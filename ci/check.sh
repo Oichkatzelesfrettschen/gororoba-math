@@ -210,6 +210,7 @@ cmp "$work/fourth.lean" lean/GororobaMath/CayleyDickson/GramFourthData.lean
 cmp "$work/fifth.lean" lean/GororobaMath/CayleyDickson/GramFifthData.lean
 "$PYTHON" -I -B -Werror ci/gram_transfer.py --emit-fifth-rows >"$work/fifth.v"
 cmp "$work/fifth.v" rocq/quantum/GramFifthRows.v
+"$PYTHON" -I -B -Werror ci/gram_sixth.py
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 
@@ -248,6 +249,7 @@ echo "check: $(wc -l <"$work/modules.txt") tracked module(s) built with no warni
 } >"$work/AllModules.lean"
 lake env lean -DwarningAsError=true audit/GramFourth.lean
 lake env lean -DwarningAsError=true audit/GramFifth.lean
+lake env lean -DwarningAsError=true audit/GramSixth.lean
 lake env lean "$work/AllModules.lean" >"$work/audit.out" 2>&1 || {
   cat "$work/audit.out" >&2
   exit 1
@@ -393,8 +395,23 @@ fi
 
 replay_jobs=$(nproc 2>/dev/null || echo 1)
 [ "$replay_jobs" -le 4 ] || replay_jobs=4
+# Spread the finite Gram checks across batches. Consecutive row modules
+# otherwise serialize up to eight tables in one worker. The sorted PASS
+# comparison below still uses the original module list.
+awk '
+  /[.]Gram(FifthRows|Sixth(Rows|Group)[0-9]+)$/ { tables[++n] = $0; next }
+  { other[++m] = $0 }
+  END {
+    j = 1
+    for (i = 1; i <= n; i++) {
+      print tables[i]
+      for (k = 0; k < 7 && j <= m; k++) print other[j++]
+    }
+    while (j <= m) print other[j++]
+  }
+' "$work/modules.txt" >"$work/replay-order.txt"
 xargs -n 8 -P "$replay_jobs" lake env lean --run "$root/ci/replay_modules.lean" \
-  <"$work/modules.txt" >"$work/replay.out" 2>&1 || {
+  <"$work/replay-order.txt" >"$work/replay.out" 2>&1 || {
   cat "$work/replay.out" >&2
   echo "check: the kernel replay rejected a tracked module" >&2
   exit 1
