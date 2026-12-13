@@ -2,6 +2,16 @@
 module
 public import GororobaMath.CayleyDickson.GramClip
 
+/-!
+# Ordered sums for left multiplication
+
+At level n + 3 the real operand has squared norm one. The Gram matrix
+is the transpose of left multiplication times left multiplication in
+the tower basis. The set s selects arbitrary eigenvalue indices.
+Choosing indices of the largest values gives the descending partial
+sum for any choice among equal values.
+-/
+
 @[expose] public section
 open Finset Matrix CayleyDickson CayleyDickson.Tower
 namespace GramClip
