@@ -82,7 +82,7 @@ columns and spanning relations for both parts.
 
 ## Verification order and distinguishing cases
 
-1. **Lie classification (partial).** Identify the quaternion bracket with the
+1. **Lie classification (Lean proved, Rocq partial).** Restriction to the imaginary axes identifies quaternion derivations with the
    real skew matrices in dimension three. For levels three and above
    [the ideal proof](derivation-coefficients.md#central-simplicity) gives
    simplicity and the scalar centroid. The [root calculation](derivation-coefficients.md#type-g₂-in-simple-coordinates)
