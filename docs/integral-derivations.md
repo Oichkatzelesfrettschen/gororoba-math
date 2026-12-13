@@ -33,7 +33,7 @@ spanning even though the full product table supplies many more.
 
 Replacing subtraction by addition in the dual transformation breaks
 the second identity. The proof uses the standard doubling sign and
-the real instance of the ordered domain. Transport to every higher
+the real instance of the ordered domain. Spanning at every higher
 level and classification of the Lie algebra require separate proofs.
 
 ## The regular scalar bridge
@@ -51,3 +51,23 @@ alone would require a stronger hypothesis on d.
 the entries of Cx. Its `derivation_basis` specializes the Lean
 conclusion to the 14 tables at level four and d = 6. The real
 specialization uses injectivity of multiplication by six.
+
+## Independent derivations at every level from four
+
+In `rocq/quantum/CdTowerDerivationLifts.v`, `table_star` tests
+conjugation on all 16 basis vectors for each of the 14 integer maps.
+Base change and linearity extend the identities to the coefficient
+ring. Conjugation enters twice in the doubled product, on the right
+operand's upper half in the first component and its lower half in
+the second component. Commutation with conjugation lets the product
+rule pass through both terms. The theorem `column_laws` iterates
+the resulting step. The theorem `extend_commutator` preserves the
+order of composition and the minus sign.
+
+A relation between lifted maps vanishes on every embedded sedenion.
+The sum there equals the embedding of the original relation by
+`column_lift` and `lift_sum`. The embedding reflects zero, so
+`independent` recovers all 14 zero coefficients over any commutative
+ring. The module `RealLifts` specializes the result to the reals.
+This gives the lower bound. Spanning above level four requires a
+restriction theorem for an arbitrary derivation.
