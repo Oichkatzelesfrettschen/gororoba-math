@@ -179,6 +179,11 @@ Proof.
   - unfold moment. rewrite trace_identity, U, <- V. field.
 Qed.
 
+(** Instance of CayleyDickson.Sedenion.stationary_values in
+    lean/GororobaMath/CayleyDickson/SedenionStationary.lean at the same
+    real r. Point fields s,t,a,b correspond to x 0, x 8, leftIm x and
+    rightIm x. Both blocks have length seven. Here trace_identity also
+    identifies the polynomial numerator with the level-four Gram trace. *)
 Theorem stationary_values r :
   (exists x, inner x x = 1 /\ stationary x /\ moment x = r) <->
   r = 16 \/ r = 24.
