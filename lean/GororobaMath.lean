@@ -23,6 +23,7 @@ public import GororobaMath.CayleyDickson.OctonionRootPlanes
 public import GororobaMath.CayleyDickson.OctonionIdeals
 public import GororobaMath.CayleyDickson.OctonionCartan
 public import GororobaMath.CayleyDickson.DerivationProfile
+public import GororobaMath.CayleyDickson.QuaternionRotations
 public import GororobaMath.CayleyDickson.AssociatorSplit
 public import GororobaMath.CayleyDickson.OctonionOperators
 public import GororobaMath.CayleyDickson.HistoricalOperators
@@ -51,6 +52,7 @@ public import GororobaMath.CayleyDickson.TowerInverse
 public import GororobaMath.CayleyDickson.LeftMulMatrix
 public import GororobaMath.CayleyDickson.Hurwitz
 public import GororobaMath.CayleyDickson.Quaternion
+public import GororobaMath.CayleyDickson.QuaternionPlane
 public import GororobaMath.CayleyDickson.QuaternionModule
 public import GororobaMath.CayleyDickson.Associator
 public import GororobaMath.CayleyDickson.Alternative
@@ -75,9 +77,12 @@ public import GororobaMath.CayleyDickson.GramPairing
 public import GororobaMath.CayleyDickson.GramOrbits
 public import GororobaMath.CayleyDickson.GramOrdered
 public import GororobaMath.CayleyDickson.GramDescent
+public import GororobaMath.CayleyDickson.GramSigns
+public import GororobaMath.CayleyDickson.GramPower
 public import GororobaMath.CayleyDickson.GramDeterminacy
 public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramConvex
+public import GororobaMath.CayleyDickson.GramConvexComparison
 public import GororobaMath.CayleyDickson.GramProjection
 public import GororobaMath.CayleyDickson.GramDiagonal
 public import GororobaMath.CayleyDickson.GramClip
@@ -93,6 +98,7 @@ public import GororobaMath.CayleyDickson.GramTransfer
 public import GororobaMath.CayleyDickson.GramSupport
 public import GororobaMath.CayleyDickson.GramEmpirical
 public import GororobaMath.CayleyDickson.GramTight
+public import GororobaMath.CayleyDickson.GramPassage
 public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
@@ -161,6 +167,7 @@ public import GororobaMath.CayleyDickson.GramSixthCore
 public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramSeventh
 public import GororobaMath.CayleyDickson.GramCarry
+public import GororobaMath.CayleyDickson.GramUpper
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
@@ -258,6 +265,8 @@ public import GororobaMath.Analysis.CataldoImpedance
 public import GororobaMath.Analysis.CataldoWigner
 public import GororobaMath.Analysis.CataldoExterior
 public import GororobaMath.Analysis.CataldoBidisk
+public import GororobaMath.Analysis.CataldoPotential
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
+public import GororobaMath.Analysis.CataldoWinding

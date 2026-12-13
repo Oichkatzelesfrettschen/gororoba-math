@@ -491,10 +491,124 @@ bijection from surviving partner tuples to permutations, transport to the
 orbit multiplicities and the rational fixed points for the new
 orbits. Retain child coverage even when signs cancel.
 The general counting formula
-remains open. Almost sure weak convergence additionally requires the
-all-order mean limits, tightness, passage of moments and identification of a unique limit.
-`GramDeterminacy.lean` gives uniqueness under its factorial growth hypotheses.
-The support bound alone determines neither the edge nor an atom at four.
+remains open. Weak convergence still requires all-order mean limits.
+The quantitative tail readout also uses the sharp factorial bound.
+
+## From traces to a law
+
+[GramPassage](../lean/GororobaMath/CayleyDickson/GramPassage.lean)
+uses the actual empirical laws. For x ≥ 0 and R > 0,
+
+    x^k − x^(2k)/R ≤ min(x^k,R) ≤ x^k.
+
+For each fixed R, weak convergence passes the bounded continuous test
+min(max(x,0)^k,R) to the limit. The two trace limits bound its integral
+between m_k − m_(2k)/R and m_k. Monotone convergence first gives
+integrability, then the exact moment. The open negative half-line has
+zero mass by Portmanteau. This proves `GramLimit.limitMoments` without
+assuming compact support.
+
+`omittedMoments` gives a separate uniform tail estimate without assuming
+mean convergence. On one probability-one event, for each k and all
+sufficiently large n, the integral of x^k over x > R is at most
+(pairCount(k+1)+1)/R simultaneously for all R > 0. The next trace
+moment controls the loss. The cutoff index may depend on k and the sample.
+
+`uniformLimit` combines tightness, this argument, factorial determinacy
+and trace concentration. It assumes convergence of every deterministic
+sphere mean. The finite bound (2k−1)!! ≤ 2^k k! suffices for
+uniqueness. Scaling by one half gives factorial moment bounds,
+so `FactorialLaw.determinate` identifies the scaled laws. Multiplication
+by two recovers the original laws. This produces one probability law
+for almost every sample of any coupling with the required marginals.
+`towerTail` additionally needs m_k ≤ k! at the original scale and
+an eventual empirical compression bound.
+It gives absence of an atom at four, convergence of the strict fraction
+and error at most 50/4^n for the moment readout. A bound in expectation
+alone would still require a transfer argument for this application.
+
+[Rocq](../rocq/quantum/GramPassage.v) checks the finite truncation,
+the scalar limit passage at dyadic cutoffs, the finite cubic bound
+and the rational comparison. `row_passage` applies the loss estimate
+to normalized nonnegative rows with positive sizes and converging
+raw, doubled and capped moments. `row_upper` bounds their strict
+fraction strictly above four for each finite row, even with negative
+entries. The measure construction remains open in Rocq.
+
+## A six-moment bound above four
+
+For q(x) = 3x³ − 9x² + 5x, q(4) = 68 and
+
+    q(x) − 68 = (x−4)(3x² + 3x + 17).
+
+Thus q²/4624 majorizes the strict indicator of (4,∞). Its integral
+converges almost surely to
+
+    (9m₆ − 54m₅ + 111m₄ − 90m₃ + 25m₂)/4624
+    = (18386008/137795)/4624 < 0.02886.
+
+[GramUpper](../lean/GororobaMath/CayleyDickson/GramUpper.lean)
+proves the empirical fraction is eventually below 0.02886 almost
+surely. Every subsequential weak limit then has mass at most 0.02886
+on that open interval. Neither claim requires a seventh moment,
+uniqueness of the weak limit or regularity at four. This is an upper
+bound. It leaves the decimal value of the limiting probability open.
+
+## The dimension-32 trace convention and prior work
+
+[Biss, Christensen, Dugger and Isaksen](https://arxiv.org/abs/0905.2987v1)
+study the normalized left Gram operator. Corollary 4.8 bounds its
+eigenvalues by d/8. Theorem 8.2 gives the full spectrum for a nonzero
+operand of maximal nullity. Squaring and summing those eigenvalues gives
+8 + 4 Σ_{j=1}^{n−3} 4^j = (d²+32)/12 at d = 2^n. This yields the
+converse on paper for unit operands at levels n ≥ 4. Their proof uses a classification by signed
+lifts above dimension 16. Dimension 16 supplies the base case. [GramSigns](../lean/GororobaMath/CayleyDickson/GramSigns.lean)
+proves invariance of the quartic under reflection of the second half
+and reduces the converse to that signed form. The geometric classification
+remains a hypothesis in `signed_converse`.
+
+For A₅ let B = LᵀL and N be the squared operand norm.
+[Koebisu](https://arxiv.org/abs/2608.08232v1), Definition 3.1,
+Lemma 4.1 and Proposition 4.3, uses q_k = tr(B^k)/4 − N^k.
+The eight quartet representatives include N. The subtraction leaves
+seven representatives for the Newton recursion. For a unit attaining
+88, [GramPower](../lean/GororobaMath/CayleyDickson/GramPower.lean)
+proves tr(B^k) = 4(2 + 2^k + 4^k) for every positive k by finite
+interpolation of clipped sums. The representatives are 0,0,0,0,1,1,2,4.
+Removing one unit leaves four zeros, so the seventh elementary
+symmetric function vanishes.
+
+| k | tr(B^k) | q_k | Empirical moment tr(B^k)/32 |
+|---:|---:|---:|---:|
+| 1 | 32 | 7 | 1 |
+| 2 | 88 | 21 | 11/4 |
+| 3 | 296 | 73 | 37/4 |
+| 4 | 1096 | 273 | 137/4 |
+| 5 | 4232 | 1057 | 529/4 |
+| 6 | 16648 | 4161 | 2081/4 |
+| 7 | 66056 | 16513 | 8257/4 |
+
+Rescaling to squared norm N multiplies the kth trace by N^k.
+By `GramClip.a5_prefix` on singletons the A₅ cap is four, so every unit operand has zero mass
+strictly above four in this dimension. A high-dimensional limiting
+tail cannot be read off this table.
+
+[Bose, Gangopadhyay and Sen](https://doi.org/10.1214/09-AIHP329),
+Theorem 6, isolate pair-matched words for patterned Gram matrices
+under their link and input hypotheses. [Meckes](https://arxiv.org/abs/1109.5675v2),
+Theorem 4.1, gives a control for unsigned group convolution. On binary
+groups every element squares to the identity. For real inputs satisfying
+the theorem the spectral limit is real Gaussian. Squaring gives the
+unsigned Gram control with second moment three, versus two for the
+signed tower. [Ren and Zhao](https://arxiv.org/abs/2205.07986v2),
+Theorem 1, give a signed XOR multiplication formula. The basis
+convention matters when transporting individual signs.
+
+Within these five comparisons, the distinct calculation is the signed
+walk average across doublings, including the fourth through sixth sphere
+limits 2216/155, 87970/1953 and 63332348/413385. The comparison establishes neither
+priority nor a kernel proof of positive mass past 4.3933 without the
+remaining seventh-order input.
 
 ## Convex comparison at dimension 32
 
@@ -532,13 +646,49 @@ alone does not prove attainment for a general convex function. A finite derivati
 is unnecessary. The separate `GramPrefix.supporting_gap` keeps the
 supporting-line remainder when slopes exist.
 
-### Scope and next checks
+### Convex comparison at every finite level
 
-1. Preserve the rank bound for arbitrary subsets. A test at ranks
-   4, 8 and 16 must give 16, 24 and 32 respectively.
-2. For higher levels, use the dyadic knots of `GramClip.model`. Prove
-   the chord identity by induction and account for the zero multiplicity
-   by dimension. The dimension-32 theorem alone gives no such induction.
-3. For strict convexity, characterize equality by vanishing chord gaps
-   and tight clipping at every knot. Check the connection to maximal
-   nullity separately from existence of an attaining operand.
+[GramConvexComparison](../lean/GororobaMath/CayleyDickson/GramConvexComparison.lean)
+extends the bound to a unit real operand at level n + 3. Put d = 2^(n + 3).
+The singleton estimate at t = 2^n bounds each squared singular value x by
+2^n. The eight units and n quartets leave d − 8 − 4n zero entries.
+For f convex on [0,2^n], GramClip.convex_trace gives
+
+    Σ f(x) ≤ (d − 8 − 4n) f(0) + 8 f(1) + 4 Σ_{j=1}^n f(2^j).
+
+Let L denote the right side minus the left. Dimension kills constants,
+and trace gives L(id) = 0. Put mₜ(v) = min(v,t). The clipped bound gives
+L(mₜ) ≤ 0. Form the finite union of both supports and the endpoints.
+For consecutive grid points a < b, put s = (f(b) − f(a))/(b − a).
+Every support point lies at or below a or at or above b. Hence
+
+    L(f ∘ mᵦ) − L(f ∘ mₐ) = s (L(mᵦ) − L(mₐ)).
+
+Summation cancels the endpoint terms. Each interior knot contributes
+the increase in secant slope times −L(mₐ). The empty interior for the
+unit octonion spectrum gives equality. A repeated eigenvalue adds mass
+at one knot and introduces no division by zero.
+
+Strict convexity makes every interior weight positive. Equality forces
+each clip gap to vanish. The same recurrence then gives L(g) = 0 for
+every real test function g, including indicators of single values.
+Conversely the quartic equality gives every clip equality by
+GramClip.quartic. Thus strict_convex_eq identifies precisely the
+quartic maximizers. For an affine function, direct substitution cancels both terms by
+dimension and trace.
+The theorem common_witness chooses one operand for all functions using
+the quartic maximum. This establishes simultaneous attainment for convex f.
+
+This is the finite majorization inequality of Karamata.
+The theorems descending_spectrum and descending_model construct descending
+enumerations x and b. The model uses the operand supplied by common_witness.
+Both constructions sort negated eigenvalues and repeat the final
+entry at indices i ≥ d. For any such enumerations,
+spectral_distance gives Σ(bᵢ − xᵢ)² ≤ Σbᵢ² − Σxᵢ². At prefix length 0 ≤ k ≤ d
+the convex hinge max(v − bₖ, 0) bounds the observed excess by the model
+excess. Adding k bₖ gives the prefix inequality even at ties. Writing
+Bₖ = Σ_{i<k}(bᵢ − xᵢ), the cross term left after subtracting squared
+distance is 2 Σᵢ (xᵢ − xᵢ₊₁) Bᵢ₊₁ ≥ 0 by summation by parts.
+The sum uses 0 ≤ i < d. Its last term vanishes since B_d = 0.
+A bound on the distance
+between operands or frames requires a separate geometric argument.
