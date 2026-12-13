@@ -1,0 +1,107 @@
+# Real tower proofs and remaining tests
+
+Level n means dimension 2ⁿ. The standard tower uses the identity
+involution on real coefficients. A split doubling changes the norm
+and invalidates arguments that use positivity. The
+[literature crosswalk](literature-crosswalk.md) locates the individual
+Lean statements. The claims ledger records source coverage. The headline
+registry adds a Rocq partner and a statement challenge. Each test below
+names the missing evidence separately from the available proof.
+
+## Derivation coefficients and a second operator distinction
+
+For the XOR shift p, the coefficient d(i) goes from input i to output
+i XOR p. The (0,0) product gives d(0) = 2d(0). The (p,p) product then
+gives 2d(p) = 0. At levels zero and one the zero shift vanishes and
+these equations exhaust every other shift. At level two the two
+remaining imaginary indices form one pair per nonzero shift. One axis
+determines the other by the product rule. The signed rotation on the
+pair realizes a nonzero axis reading. Three shifts give dimension three.
+
+At level three each of seven shifts has two free readings. The
+[restriction argument](derivation-coefficients.md) propagates those
+fourteen degrees of freedom. The level-four
+[integral certificate](integral-derivations.md) checks a separate
+real basis in Rocq. The theorem `finrank_real_derivation_profile`
+assembles the dimensions for all levels. A dimension count alone
+leaves the Lie type undecided.
+
+Write A for the associator. On levels through three, alternation gives
+
+    A(a,b,x) − A(b,a,x) + A(x,a,b) = 3 A(a,b,x).
+    A(a,b,x) − A(b,a,x)            = 2 A(a,b,x).
+    [L_a,L_b]x − L_[a,b]x          = −2 A(a,b,x).
+
+Thus C-178, C-224 and C-1800 measure scalar multiples on octonions.
+Their common 21-dimensional span contains maps that fail Leibniz.
+C-337 uses the sum of left, mixed and right commutators and has
+dimension 14. The three-halves factor in C-178 uses alternation.
+Recompute the larger ranks from the original three-term formula.
+The level-four and level-five samples cannot inherit the factor.
+C-200 follows by rearranging `CayleyDickson.commutator_mul_sub`.
+
+## Verification order and distinguishing cases
+
+1. **Lie classification.** Identify the quaternion bracket with the
+   real skew matrices in dimension three. For the octonions, compute
+   the bracket in shift coordinates. A bracket of shifts p and q
+   has shift p XOR q. Test central simplicity by proving the centroid
+   scalar and eliminating proper ideals. After complexification,
+   exhibit a Cartan subalgebra, twelve one-dimensional nonzero root
+   spaces and a simple system with off-diagonal Cartan entries −1
+   and −3. Prove the root decomposition exhausts the algebra. Transfer
+   the result through the tower equivalence. Test the obstruction
+   in characteristic three before generalizing the field.
+2. **Annihilator dimensions.** The real spectrum concerns nonzero
+   inputs. The zero input gives the whole kernel. Test the first
+   upper-interval transition at level five with nullity sixteen.
+   Replay both signs, the direct sum and the spectrum in Rocq.
+3. **Associator geometry.** Separate signed basis counts from general
+   quaternionic pairs. Prove invariance of the quaternion span and its
+   orthogonal complement, then identify the actual summands of BDI
+   8.4–8.10. Matching dimensions alone cannot determine a subspace.
+4. **Complex coefficients.** The norm balances in ComplexPairKernel
+   use two different adjoined units. Preserve their levels in the Rocq
+   bridge. Test scalars (1,i) against the isotropic replacement and
+   scalars (1,0) against the doubled ordinary kernel.
+5. **Koebisu determinant.** At level five derive spectral multiplicities,
+   remove the norm factor and construct the degree-14 polynomial.
+   Check the degree-32 identity det L = N² D₁₄² as a polynomial.
+   Evaluate at the identity to fix normalization, and at a singular
+   operand to test the zero locus. A squared identity alone loses sign.
+6. **Moreno and BCDI.** Construct the quaternion span with its actual
+   multiplication. Split off the unit eigenspace contribution before
+   applying the quaternion-module argument. Check the degenerate
+   complex line separately. Match the spectral decomposition to Moreno
+   1.13, 1.15, 1.16 and BCDI 3.13 with the same normalization.
+7. **Automorphisms.** Normalize the order-three operator, prove the
+   reflection relations, identify commuting lifts, then prove
+   existence and uniqueness of normal forms. The direct product
+   requires a group equivalence including surjectivity.
+8. **Extremal spectra.** Derive eigenvalues with multiplicities for
+   maximal annihilators and construct normalized witnesses throughout
+   the interval of BCDI 8.2–8.3. Distinguish this interval of eigenvalues
+   from the discrete nullity spectrum.
+9. **Topology.** Construct both continuous maps for the maximal unit
+   locus and its disjoint union of Stiefel manifolds. Check the
+   component count at levels four and five. The normalized space of
+   zero-product pairs has two coordinates and requires a separate
+   identification with the automorphism group. Check inverse continuity
+   and the normalization in Moreno 2.14.
+10. **Composition and vector fields.** Classify unital real composition
+    algebras with nondegenerate norm by dimension and signature. Include
+    the split idempotent test. Construct extremal Clifford families,
+    prove the matrix-family upper bound, and turn the families into
+    continuous independent tangent fields. Adams's converse concerns
+    arbitrary continuous fields. It requires a topological obstruction
+    beyond matrix relations. Check dimensions 1, 2, 4, 8 and 16 against
+    the arithmetic function before the general periodic argument.
+
+## Release checks
+
+For each headline compare the Lean and Rocq propositions after
+substitution of their actual products, scalars and normalizations.
+Run the statement challenge, independent kernel replay and the negative
+controls for changed signs or dropped hypotheses. Reconcile source
+digests before promoting a registry entry. The full release requires
+all ten tracks. Each isolated proof retains its narrower scope.
