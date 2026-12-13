@@ -65,11 +65,14 @@ public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramProjection
 public import GororobaMath.CayleyDickson.GramStrict
 public import GororobaMath.CayleyDickson.GramApproximation
+public import GororobaMath.CayleyDickson.GramKernel
+public import GororobaMath.CayleyDickson.GramWindow
 public import GororobaMath.CayleyDickson.GramWitnessTransfer
 public import GororobaMath.CayleyDickson.GramTail
 public import GororobaMath.CayleyDickson.GramTransfer
 public import GororobaMath.CayleyDickson.GramSupport
 public import GororobaMath.CayleyDickson.GramEmpirical
+public import GororobaMath.CayleyDickson.GramTight
 public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
