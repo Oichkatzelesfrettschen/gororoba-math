@@ -189,3 +189,19 @@ For the findings ledger of gororoba-quantum the list is the whole file.
   present, `docs/notes/topics/box-kites/`, `finite-field-qlsa-alternatives.md`
   and `cd-annihilator-varieties-prior-art.md` (a literature survey). A row is
   added when one of these sources states a claim; none is added by sampling.
+
+## Registry revisions
+
+The operator and idempotent corrections share one registry revision.
+`TOWER_CLAIMS` selects C-203, C-221, C-224, C-337, C-416 and C-1800
+at `TOWER_COMMIT`. Other registry entries and document lines retain
+`OPEN_COMMIT`. The source check changes the commit alone on a copy of
+C-337 and moves C-576 in the opposite direction on a second copy.
+Both changes require rejection even with the correct statement digests.
+
+C-337 uses the three commutators that span the real octonion derivations.
+C-1800 preserves the original operator and its 21 independent failures
+of Leibniz. C-203 and C-224 retain separate numerical survey clauses.
+C-221 specializes the ordered theorem to the real survey dimensions.
+C-416 quantifies over the standard doubling sign at every level.
+The split complex idempotent explains why that sign matters.
