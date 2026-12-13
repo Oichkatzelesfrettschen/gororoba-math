@@ -37,7 +37,7 @@ the readings (1,0) and (0,1). Seven independent shifts each supply
 two parameters. `Tower.finrank_real_octonion_derivations` specializes
 the result to the real octonions.
 
-## Extension and remaining restriction problem
+## Extension
 
 At any level d_p(p) is the scalar coordinate of D(e_p). Its vanishing
 gives zero real part on every output. Since star x = 2 re(x) 1 - x,
@@ -46,19 +46,53 @@ therefore preserves Leibniz on the double. Reading the first component
 on (x,0) recovers D and proves injectivity. Iteration gives
 `Tower.fourteen_le_finrank_derivations`.
 
-Schafer's converse requires surjectivity at every step from level three.
-Two specific checks would suffice. Show that shifts using the new high
-bit vanish. Then show that a low shift is fixed by its restriction to
-low inputs. Subtracting the componentwise extension reduces the second
-check to maps zero on low inputs. Such maps are determined by the image
-of the new generator because (0,x) = (x,0)(0,1).
+## Restriction and the commutator
 
-A candidate reduction uses signed copies of the sedenion basis. An
-XOR-preserving embedding lets a shift equation restrict to the copy
-when the shift belongs to its image. A change of basis signs also
-changes each coefficient by the ratio of its input and output signs.
-The reduction needs a proof that the required copies cover each tested
-input and shift together, with the new generator fixed. An uncovered
-pair or incompatible orientation defeats this route. Surjectivity,
-the Lie bracket identification, central simplicity and the complex
-root calculation remain separate obligations.
+At a doubling step with lower level k ≥ 3, write L i and H i for the
+indices with low and high leading bit. Work over a field of characteristic
+zero with trivial star. The argument uses two different positions of the
+free variable in the associator. The distinction matters beyond level three.
+
+For a shift H p put f(i) = d(L i). The equation on two lower inputs,
+with j nonzero, reads
+
+    s(i,j) f(i XOR j) = -s(i XOR p,j) f(i) + s(j XOR p,i) f(j).
+
+Conjugation of the second input supplies the minus sign. Compare the row
+at i with the row at i XOR j. Right multiplication twice by e_j negates
+each unit. Eliminating f(i) and f(i XOR j) leaves twice a signed f(j)
+when the associator of e_(j XOR p), e_i and e_j is nonzero.
+For p nonzero and j distinct from zero and p, the outer indices
+are distinct and imaginary. If all middle indices associated, their
+count would be 2^k. The aligned-pair bound and the associator count
+give at most 2^k - 4. This supplies the witness in
+`exists_middle_phase`. The row at p and any other imaginary index
+then kills f(p).
+
+For p zero the same rows give f(i XOR j) = -f(i) - f(j) on distinct
+imaginary indices. Choose x outside the binary span of i and j.
+Expanding f(i XOR x XOR j) in both groupings gives 2(f(i)-f(j)) = 0.
+Thus the common value satisfies 3f(i) = 0. The unit and the shift
+itself have zero coefficient. Multiplying the shift unit by lower
+units reaches every upper input. This proves `odd_shift_zero`.
+
+For a shift L p with zero restriction, put t = d(H 0). The mixed row
+gives d(H i) = s(p,i)t. A second mixed row requires
+
+    s(j,i) s(p,j XOR i) t = s(j XOR p,i) s(p,j) t.
+
+For nonzero p choose j distinct from zero and p. The phase with
+variable last input i has algebraic degree at least one by
+`anfDegree_assocPhase`. It therefore takes the value true somewhere,
+forcing t = 0. The zero shift already vanishes. Restriction on
+each low shift is injective by `even_shift_injective`.
+
+Summing these bounds gives the reverse dimension inequality to
+componentwise extension. Equal finite dimensions give bijectivity.
+The commutator of linear derivations satisfies Leibniz because the
+two cross terms cancel in each order. Extension commutes with both
+composition and subtraction, hence with the bracket.
+`derivationLieEquiv` iterates the inverse extension down to level
+three. `finrank_real_derivations` gives dimension 14 for every real
+level k ≥ 3. Central simplicity and identification of the complex
+root system remain separate classification questions.
