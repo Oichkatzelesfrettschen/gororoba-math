@@ -106,20 +106,20 @@ theorem cauchy_monomial (i j : ℕ × ℕ) :
   rw [lift_monomial]
 
 /-- The coefficient multiplier with symbol w. -/
-noncomputable def multiplier (w : ℤ → ℝ) (hw : ∀ k, |w k| ≤ 12) : Bidisk →L[ℂ] Bidisk :=
-  liftFamily (fun i => (w (i.2 - (i.1 : ℤ)) : ℂ) • monomial i) (B := 12) (by
+noncomputable def multiplier {B : ℝ} (w : ℤ → ℂ) (hw : ∀ k, ‖w k‖ ≤ B) : Bidisk →L[ℂ] Bidisk :=
+  liftFamily (fun i => (w (i.2 - (i.1 : ℤ)) : ℂ) • monomial i) (B := B) (by
     intro i
-    rw [norm_smul, mono_norm, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    rw [norm_smul, mono_norm, mul_one]
     exact hw _)
 
 /-- Weight j − i on the monomial tⁱ yʲ. -/
-theorem multiplier_mode (w : ℤ → ℝ) (hw : ∀ k, |w k| ≤ 12) (i : ℕ × ℕ) :
+theorem multiplier_mode {B : ℝ} (w : ℤ → ℂ) (hw : ∀ k, ‖w k‖ ≤ B) (i : ℕ × ℕ) :
     multiplier w hw (monomial i) = (w (i.2 - (i.1 : ℤ)) : ℂ) • monomial i :=
   lift_monomial _ _ i
 
 /-- Both signs of the indicial gap stay separated from every integer. -/
-theorem strip_inverse {s : ℝ} (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
-    (k : ℤ) : |((k : ℝ) + s)⁻¹| ≤ 12 := by
+theorem strip_gap {s : ℝ} (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
+    (k : ℤ) : 9 / 100 ≤ |(k : ℝ) + s| := by
   have aux (n : ℤ) : 9 / 100 ≤ |(n : ℝ) + abs s| := by
     by_cases hn : n = 0
     · subst n
@@ -129,13 +129,22 @@ theorem strip_inverse {s : ℝ} (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
     rw [show ((n : ℝ) + |s| / 2) ^ 2 - (|s| / 2) ^ 2 = ((n : ℝ) + |s|) * n by ring,
       abs_mul] at h
     exact le_of_mul_le_mul_right h (abs_pos.mpr (by exact_mod_cast hn))
-  have h : 9 / 100 ≤ |(k : ℝ) + s| := by
-    rcases le_total 0 s with hs | hs
-    · simpa only [abs_of_nonneg hs] using aux k
-    · have ht := aux (-k)
-      rw [Int.cast_neg, abs_of_nonpos hs, ← neg_add, abs_neg] at ht
-      exact ht
-  rw [abs_inv, inv_le_iff_one_le_mul₀ (by linarith : 0 < |(k : ℝ) + s|)]
+  rcases le_total 0 s with hs | hs
+  · simpa only [abs_of_nonneg hs] using aux k
+  · have ht := aux (-k)
+    rw [Int.cast_neg, abs_of_nonpos hs, ← neg_add, abs_neg] at ht
+    exact ht
+
+/-- A perturbation of radius 0.04 leaves a gap of at least 0.05. -/
+theorem complex_gap {r : ℝ} (lo : 49 / 10 ≤ |r|) (hi : |r| ≤ 491 / 100)
+    {s : ℂ} (hr : ‖s - r‖ ≤ 4 / 100) (k : ℤ) : 1 / 20 ≤ ‖(k : ℂ) + s‖ := by
+  have h : 9 / 100 ≤ ‖(k : ℂ) + r‖ := by
+    simpa only [Complex.ofReal_add, Complex.ofReal_intCast] using
+      (show 9 / 100 ≤ ‖(((k : ℝ) + r : ℝ) : ℂ)‖ by
+        rw [Complex.norm_real, Real.norm_eq_abs]
+        exact strip_gap lo hi k)
+  have ht := norm_sub_le ((k : ℂ) + s) (s - r)
+  rw [show (k : ℂ) + s - (s - r) = k + r by abel] at ht
   linarith
 
 private theorem ext_monomials {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
@@ -269,37 +278,44 @@ theorem column_normalization (a b j : Bidisk →L[ℂ] Bidisk) (s : ℂ)
 
 /-- The three symbols implement the inverse, its logarithmic derivative
 and the scaled resonant projection. Division at zero gives zero for a. -/
-theorem bidisk_columns (s : ℝ) (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100) :
+theorem bidisk_columns (s : ℂ) (gap : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + s‖) :
     ∃ a b j : Bidisk →L[ℂ] Bidisk,
       (∀ i : ℕ × ℕ, let k := (i.2 : ℤ) - i.1
-                    let u := (((k : ℝ) + s)⁻¹ : ℂ)
+                    let u := (((k : ℂ) + s)⁻¹ : ℂ)
                     a (monomial i) = (u / k) • monomial i ∧
                     b (monomial i) = (if k = 0 then 0 else u) • monomial i ∧
                     j (monomial i) = (if k = 0 then u else 0) • monomial i) ∧
       ∃ H D : Bidisk → Bidisk, AnalyticAt ℂ H 0 ∧ AnalyticAt ℂ D 0 ∧
         H 0 = 0 ∧ D 0 = 0 ∧
+        (∀ᶠ x : Bidisk × Bidisk × Bidisk in 𝓝 0,
+          columnMap cauchyProduct a b j s x = (x.1, a x.1, j x.1) →
+            (H x.1, D x.1) = x.2) ∧
         ∀ᶠ u in 𝓝 0, let h := H u
                        let d := D u
                        h = a (u + cauchyProduct u h) - cauchyProduct (d + d) (b h) -
                          cauchyProduct ((s : ℂ) • d + cauchyProduct d d) (a h) ∧
                        d = j (u + cauchyProduct u h - cauchyProduct d d) ∧
                        j h = 0 ∧ (s : ℂ) • j d = d := by
-  let w := fun k : ℤ => ((k : ℝ) + s)⁻¹
-  have hw : ∀ k, |w k| ≤ 12 := strip_inverse lo hi
-  let a := multiplier (fun k => w k / k) (by
+  let w := fun k : ℤ => ((k : ℂ) + s)⁻¹
+  have hw : ∀ k, ‖w k‖ ≤ 20 := by
+    intro k
+    unfold w
+    rw [norm_inv, inv_le_iff_one_le_mul₀ (by linarith [gap k] : 0 < ‖(k : ℂ) + s‖)]
+    linarith [gap k]
+  let a := multiplier (B := 20) (fun k => w k / k) (by
     intro k
     by_cases hk : k = 0
     · simp [hk]
     have hn : 1 ≤ |k| := Int.one_le_abs hk
     have hn' : 1 ≤ |(k : ℝ)| := by exact_mod_cast hn
-    rw [abs_div]
-    exact (div_le_self (abs_nonneg _) hn').trans (hw k))
-  let b := multiplier (fun k => if k = 0 then 0 else w k) (by
+    rw [norm_div, ← Complex.ofReal_intCast, Complex.norm_real, Real.norm_eq_abs]
+    exact (div_le_self (norm_nonneg _) hn').trans (hw k))
+  let b := multiplier (B := 20) (fun k => if k = 0 then 0 else w k) (by
     intro k
     split
     · norm_num
     · exact hw k)
-  let j := multiplier (fun k => if k = 0 then w k else 0) (by
+  let j := multiplier (B := 20) (fun k => if k = 0 then w k else 0) (by
     intro k
     split
     · exact hw k
@@ -307,7 +323,7 @@ theorem bidisk_columns (s : ℝ) (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
   refine ⟨a, b, j, ?_, ?_⟩
   · intro i
     by_cases hk : (i.2 : ℤ) - i.1 = 0 <;> simp [a, b, j, multiplier_mode, w, hk]
-  obtain ⟨G, ha, hz, _, he⟩ := exterior_columns cauchyProduct a b j s
+  obtain ⟨G, ha, hz, hl, he⟩ := exterior_columns cauchyProduct a b j s
   let P := fun u => G (u, a u, j u)
   have hp : AnalyticAt ℂ P 0 := by
     have hin := (analyticAt_id (𝕜 := ℂ) (z := (0 : Bidisk))).prod
@@ -315,11 +331,17 @@ theorem bidisk_columns (s : ℝ) (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
     exact AnalyticAt.comp (by simpa using! ha) hin
   refine ⟨fun u => (P u).2.1, fun u => (P u).2.2,
     analyticAt_fst.comp (analyticAt_snd.comp hp),
-    analyticAt_snd.comp (analyticAt_snd.comp hp), ?_, ?_, ?_⟩
+    analyticAt_snd.comp (analyticAt_snd.comp hp), ?_, ?_, ?_, ?_⟩
   · simpa [P] using! congrArg (fun x : Bidisk × Bidisk × Bidisk => x.2.1) hz
   · simpa [P] using! congrArg (fun x : Bidisk × Bidisk × Bidisk => x.2.2) hz
+  · filter_upwards [hl] with x hx
+    intro h
+    rw [h] at hx
+    exact congrArg Prod.snd hx
   have hs : (s : ℂ) ≠ 0 := by
-    exact_mod_cast (abs_pos.mp (by linarith : 0 < |s|))
+    have h := gap 0
+    rw [Int.cast_zero, zero_add] at h
+    exact norm_pos_iff.mp (by linarith)
   filter_upwards [he] with u hu
   refine ⟨hu.2.1, hu.2.2, column_normalization a b j s ?_ u _ _ hu.2.1 hu.2.2 hs⟩
   intro i

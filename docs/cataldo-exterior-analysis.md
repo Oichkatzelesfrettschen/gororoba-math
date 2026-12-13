@@ -17,8 +17,9 @@ both the equations and local recovery of the input.
 
 [Bidisk](../lean/GororobaMath/Analysis/CataldoBidisk.lean) takes the
 sum norm on complex coefficient families. For weight n = j − i and
-fixed real s = ±2μ with 4.90 ≤ |s| ≤ 4.91, `strip_inverse` bounds
-1/(n+s) in absolute value by 12. Off the diagonal A divides by n(n+s)
+real center r with 4.90 ≤ |r| ≤ 4.91, `strip_gap` gives |n+r| ≥ 0.09.
+For each fixed complex s within 0.04 of r, `complex_gap` gives
+|n+s| ≥ 0.05. Thus the reciprocal has norm at most 20. Off the diagonal A divides by n(n+s)
 and B divides by n+s. Both vanish on the diagonal. J keeps only the
 diagonal and **includes** division by s. Thus `bidisk_columns` gives
 
@@ -42,13 +43,16 @@ Thus `scaled_small` places the scaled tail in every neighborhood of zero.
 
 [Volterra](../lean/GororobaMath/Analysis/CataldoVolterra.lean) sets
 x = a/y and t = a/s, where a is the positive matching radius in the
-scaled variable. For Re c ≤ a, `carrier_integral` bounds the integrated
-carrier ratio by one. In `solve_carrier`, the residual bound B/s² times
+scaled variable. For 0 < y ≤ s and Re c ≤ y, `carrier_integral` bounds the integrated
+ratio with decay exp(−2(s−v)) by one. Re c ≤ a suffices for all y ≥ a. In `solve_carrier`, the residual bound B/s² times
 the Jacobian a/t² equals B/a. The triangular operator therefore gains
 a factorial at each iteration, even when B/a exceeds one.
-The theorem assumes continuous rows and continuous columns for t > 0.
-It permits a singular corner at (0,0). The inverse in
-`outgoing_solution` depends analytically on the operator in norm.
+Each row must extend continuously to all real t, including t = 0.
+The bound alone does not ensure this limit. Each column must be
+continuous in x for 0 < t ≤ 1.
+It permits a singular corner at (0,0). Both solvers return `KernelSolution`, which identifies the integral
+operator, its bound, the unique solution and the analytic inverse
+applied to the forcing. Analyticity concerns the operator norm.
 
 ## From a boundary zero to the logarithm
 
@@ -57,21 +61,36 @@ vanishing cross product from accumulating matches to a boundary point.
 Identifying two lines also requires nonzero data vectors.
 For k approaching zero from above, set W = k^(2μ(k)) in `boundary_width`.
 Write q for the real energy slope and A for the complex outgoing amplitude.
-The imaginary part of the zero gives the leading factor −Im A/q and
+The theorem assumes real Y, W, ν, μ, d, r and q, with q and Im A
+nonzero. Eventually W is nonzero, Q + T = 0 and
+
+    Im Q = Y(q + k²d)
+    T = W((1 + i r k) A exp(p) + k²e)
+    p = 2(ν − μ) log(k/√3).
+
+Here r is the real rotation coefficient. The ratios d/q and Im e/Im A
+are bounded. Any complex phase correction outside p must fit this
+expansion. The imaginary part of the zero gives the leading factor −Im A/q and
 the relative linear coefficient r Re A/Im A. If 2(ν−μ)/(−k²/3) tends
 to γ, the relative residual after removing the constant and linear terms,
 divided by k² log k, tends to −γ/3. Quadratic errors with bounded
 coefficients vanish on that scale. The limit alone gives neither a rate
 of convergence nor a bound at a finite frequency.
 
+The separate `width_sign` proof requires μ > 0, the throat identity
+3SP/2 = 2μ, a positive slope ratio Q/S and a negative factor F to
+conclude −PF/Q > 0. Q here denotes the real slope.
+
 ## Application obligations
 
 1. Prove absolute summability on an initial bidisk for the translated
    rational potential. Identify the constant removed by scaling. Establish
    parity and the differentiated radial equation for the evaluated columns.
-   Extend fixed real s to analytic dependence on the physical parameter.
+   Extend fixed complex s to joint analytic dependence on the physical parameter.
 2. Prove the residual estimate and continuity hypotheses for the actual
-   carrier kernel. Establish operator analyticity in frequency, recover
+   carrier kernel. Justify the improper integral substitution, recover
+   the equation (w²f′)′ = w²Sf and control continuation off the scaled
+   real ray. Establish operator analyticity in frequency, recover
    derivative data and identify the normalized Whittaker ratio and its
    first derivative. Verify continuation and nonvanishing for the two
    physical data vectors.

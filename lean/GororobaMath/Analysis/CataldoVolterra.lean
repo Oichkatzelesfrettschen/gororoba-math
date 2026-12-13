@@ -107,6 +107,18 @@ theorem outgoing_solution (hm : 0 ≤ M) (ht : VolterraBound T M) (g : TailData)
 
 open MeasureTheory
 
+/-- The concrete integral operator, its triangular estimate and its analytic
+resolvent share a single witness. -/
+def KernelSolution (K : Set.Icc (0 : ℝ) 1 → ℝ → ℂ) (M : ℝ) (g : TailData) : Prop :=
+  ∃ T : TailData →L[ℂ] TailData, VolterraBound T M ∧
+    (∀ f x, T f x = ∫ t in (0 : ℝ)..x.1, K x t * Set.IccExtend zero_le_one f t) ∧
+    AnalyticAt ℂ (fun S : TailData →L[ℂ] TailData => Ring.inverse (1 - S) g) T ∧
+    (∀ f : TailData, (∀ x, f x = g x +
+      ∫ t in (0 : ℝ)..x.1, K x t * Set.IccExtend zero_le_one f t) ↔
+        f = Ring.inverse (1 - T) g) ∧
+    ∃! f : TailData, ∀ x, f x = g x +
+      ∫ t in (0 : ℝ)..x.1, K x t * Set.IccExtend zero_le_one f t
+
 /-- Solve the compactified outgoing equation for a bounded triangular kernel.
 Continuity in the first variable is required only at positive integration
 coordinates. The corner at infinity may have different directional limits. -/
@@ -115,8 +127,7 @@ theorem solve_kernel (K : Set.Icc (0 : ℝ) 1 → ℝ → ℂ) (g : TailData)
     (hx : ∀ t ∈ Set.Ioc (0 : ℝ) 1, Continuous (fun x => K x t))
     (hb : ∀ x, ∀ t ∈ Set.Ioc (0 : ℝ) 1, ‖K x t‖ ≤ M)
     (hz : ∀ x, ∀ t ∈ Set.Ioc x.1 1, K x t = 0) :
-    ∃! f : TailData, ∀ x, f x = g x +
-      ∫ t in (0 : ℝ)..x.1, K x t * Set.IccExtend zero_le_one f t := by
+    KernelSolution K M g := by
   let F := fun (f : TailData) x t => K x t * Set.IccExtend zero_le_one f t
   have cont (f : TailData) (x) : Continuous (F f x) :=
     (hc x).mul (continuous_IccExtend_iff.mpr f.continuous)
@@ -189,7 +200,8 @@ theorem solve_kernel (K : Set.Icc (0 : ℝ) 1 → ℝ → ℂ) (g : TailData)
       f = Ring.inverse (1 - T) g := by
     rw [← (outgoing_solution hm ht g).2, ContinuousMap.ext_iff]
     simp only [ContinuousMap.add_apply, trunc]
-  exact ⟨_, (eqv _).mpr rfl, fun f h => (eqv f).mp h⟩
+  exact ⟨T, ht, trunc, (outgoing_solution hm ht g).1, eqv, _, (eqv _).mpr rfl,
+    fun f h => (eqv f).mp h⟩
 
 /-- The square of the decaying carrier ratio integrates to at most one.
 The real part of the frequency correction may have either sign. -/
@@ -231,8 +243,7 @@ theorem solve_carrier (a B : ℝ) (c : ℂ) (S : ℝ → ℂ)
         (∫ v in a / x.1..a / t, Complex.exp ((-2 : ℂ) * (a / t - v : ℝ) +
           c * Real.log (a / t / v))) * S (a / t) * (↑(a / t ^ 2) : ℂ)
       else 0) :
-    ∃! f : TailData, ∀ x, f x = 1 +
-      ∫ t in (0 : ℝ)..x.1, K x t * Set.IccExtend zero_le_one f t := by
+    KernelSolution K (B / a) 1 := by
   apply solve_kernel (M := B / a) K (1 : TailData) (by positivity) hr hx
   · intro x t ht
     rw [hk x t ht]
