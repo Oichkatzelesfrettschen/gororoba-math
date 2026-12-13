@@ -40,3 +40,9 @@ explicit level and scalar conventions. The table identifies i at the
 level of a and gives the real span of 1 and i as the scalar domain.
 The checks of the three earlier modules use the merged declarations
 in AntiAssociatorGraph, AnnihilatorMaximum and DerivationRestriction.
+
+Hosted review identifies the remaining distinction between module
+prose and headline registration. The literature crosswalk now carries
+all six additions, with declaration names and outstanding partner
+requirements. The README points readers there from the earlier graph
+discussion. The headline table and registry retain their prior scope.
