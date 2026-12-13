@@ -75,6 +75,8 @@ public import GororobaMath.CayleyDickson.GramPairing
 public import GororobaMath.CayleyDickson.GramOrbits
 public import GororobaMath.CayleyDickson.GramOrdered
 public import GororobaMath.CayleyDickson.GramDescent
+public import GororobaMath.CayleyDickson.GramSigns
+public import GororobaMath.CayleyDickson.GramPower
 public import GororobaMath.CayleyDickson.GramDeterminacy
 public import GororobaMath.CayleyDickson.GramPrefix
 public import GororobaMath.CayleyDickson.GramConvex
@@ -93,6 +95,7 @@ public import GororobaMath.CayleyDickson.GramTransfer
 public import GororobaMath.CayleyDickson.GramSupport
 public import GororobaMath.CayleyDickson.GramEmpirical
 public import GororobaMath.CayleyDickson.GramTight
+public import GororobaMath.CayleyDickson.GramPassage
 public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
@@ -158,6 +161,7 @@ public import GororobaMath.CayleyDickson.GramSixthRows7
 public import GororobaMath.CayleyDickson.GramSixthRows8
 public import GororobaMath.CayleyDickson.GramSixthCore
 public import GororobaMath.CayleyDickson.GramSixthMean
+public import GororobaMath.CayleyDickson.GramUpper
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion

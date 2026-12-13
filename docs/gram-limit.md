@@ -415,10 +415,110 @@ needs to instantiate the assignment bijection for the remaining
 bit rows, verify the character test for each discarded pairing, transport all
 contractions to the orbit multiplicities, and bind every required
 rational table to its corresponding limit. The general counting formula
-remains open. Almost sure weak convergence additionally requires the
-all-order mean limits, tightness, passage of moments and identification of a unique limit.
-`GramDeterminacy.lean` gives uniqueness under its factorial growth hypotheses.
-The support bound alone determines neither the edge nor an atom at four.
+remains open. The all-order mean limits and factorial growth bound
+remain the analytical inputs to the weak convergence theorem.
+
+## From traces to a law
+
+[GramPassage](../lean/GororobaMath/CayleyDickson/GramPassage.lean)
+uses the actual empirical laws. For x ≥ 0 and R > 0,
+
+    x^k − x^(2k)/R ≤ min(x^k,R) ≤ x^k.
+
+For each fixed R, weak convergence passes the bounded continuous test
+min(max(x,0)^k,R) to the limit. The two trace limits bound its integral
+between m_k − m_(2k)/R and m_k. Monotone convergence first gives
+integrability, then the exact moment. The open negative half-line has
+zero mass by Portmanteau. This proves `GramLimit.limitMoments` without
+assuming compact support.
+
+`uniformLimit` combines tightness, this argument, factorial determinacy
+and trace concentration. It takes convergence of every deterministic
+sphere mean and m_k ≤ k! as inputs. It produces one probability law
+for almost every sample of any coupling with the required marginals.
+`towerTail` takes an additional eventual empirical compression bound.
+It gives absence of an atom at four, convergence of the strict fraction
+and error at most 50/4^n for the moment readout. A bound in expectation
+alone would still require a transfer argument for this application.
+
+[Rocq](../rocq/quantum/GramPassage.v) checks the finite truncation,
+the scalar limit passage at dyadic cutoffs, the finite cubic bound
+and the rational comparison. It does not yet construct the measure.
+
+## A six-moment bound above four
+
+For q(x) = 3x³ − 9x² + 5x, q(4) = 68 and
+
+    q(x) − 68 = (x−4)(3x² + 3x + 17).
+
+Thus q²/4624 majorizes the strict indicator of (4,∞). Its integral
+converges almost surely to
+
+    (9m₆ − 54m₅ + 111m₄ − 90m₃ + 25m₂)/4624
+    = (18386008/137795)/4624 < 0.02886.
+
+[GramUpper](../lean/GororobaMath/CayleyDickson/GramUpper.lean)
+proves the empirical fraction is eventually below 0.02886 almost
+surely. Every subsequential weak limit then has mass at most 0.02886
+on that open interval. Neither claim requires a seventh moment,
+uniqueness of the weak limit or regularity at four. This is an upper
+bound. It leaves the decimal value of the limiting probability open.
+
+## The dimension-32 trace convention and prior work
+
+[Biss, Christensen, Dugger and Isaksen](https://arxiv.org/abs/0905.2987v1)
+study the normalized left Gram operator. Corollary 4.8 bounds its
+eigenvalues by d/8. Theorem 8.2 gives the full spectrum for a nonzero
+operand of maximal nullity. Squaring and summing those eigenvalues gives
+8 + 4 Σ_{j=1}^{n−3} 4^j = (d²+32)/12 at d = 2^n. This yields the
+written converse directly. Their proof uses a classification by signed
+lifts above dimension 16. [GramSigns](../lean/GororobaMath/CayleyDickson/GramSigns.lean)
+proves invariance of the quartic under reflection of the second half
+and reduces the converse to that signed form. The geometric classification
+remains a hypothesis in `signed_converse`.
+
+For A₅ let B = LᵀL and N be the squared operand norm.
+[Koebisu](https://arxiv.org/abs/2608.08232v1), Definition 3.1,
+Lemma 4.1 and Proposition 4.3, uses q_k = tr(B^k)/4 − N^k.
+The eight quartet representatives include N. The subtraction leaves
+seven representatives for the Newton recursion. For a unit attaining
+88, [GramPower](../lean/GororobaMath/CayleyDickson/GramPower.lean)
+proves tr(B^k) = 4(2 + 2^k + 4^k) for every positive k by finite
+interpolation of clipped sums. The representatives are 0,0,0,0,1,1,2,4.
+Removing one unit leaves four zeros, so the seventh elementary
+symmetric function vanishes.
+
+| k | tr(B^k) | q_k | Empirical moment tr(B^k)/32 |
+|---:|---:|---:|---:|
+| 1 | 32 | 7 | 1 |
+| 2 | 88 | 21 | 11/4 |
+| 3 | 296 | 73 | 37/4 |
+| 4 | 1096 | 273 | 137/4 |
+| 5 | 4232 | 1057 | 529/4 |
+| 6 | 16648 | 4161 | 2081/4 |
+| 7 | 66056 | 16513 | 8257/4 |
+
+Rescaling to squared norm N multiplies the kth trace by N^k.
+The A₅ cap is exactly four, so every unit operand has zero mass
+strictly above four in this dimension. A high-dimensional limiting
+tail cannot be read off this table.
+
+[Bose, Gangopadhyay and Sen](https://doi.org/10.1214/09-AIHP329),
+Theorem 6, isolate pair-matched words for patterned Gram matrices
+under their link and input hypotheses. [Meckes](https://arxiv.org/abs/1109.5675v2),
+Theorem 4.1, gives a control for unsigned group convolution. On binary
+groups every element squares to the identity. For real inputs satisfying
+the theorem the spectral limit is real Gaussian. Squaring gives the
+unsigned Gram control with second moment three, versus two for the
+signed tower. [Ren and Zhao](https://arxiv.org/abs/2205.07986v2),
+Theorem 1, give a signed XOR multiplication formula. The basis
+convention matters when transporting individual signs.
+
+Within these five comparisons, the distinct calculation is the signed
+walk average across doublings, including the fourth and fifth sphere
+limits 2216/155 and 87970/1953. The comparison establishes neither
+priority nor a kernel proof of positive mass past 4.3933 without the
+remaining seventh-order input.
 
 ## Convex comparison at dimension 32
 
