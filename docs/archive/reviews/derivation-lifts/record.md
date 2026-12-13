@@ -39,3 +39,18 @@ parameters. Free Nemotron Lightning accepts the bounded translation.
 Free Muse Ember accepts the separate statements and requests explicit
 wording about the translation. The Rocq comment names the independent
 counterpart and separates the parameter assignments.
+
+## Integral certificate imports
+
+The expanded warning check flags a repeated transitive dependency
+and the generated ring registration in the separate source.
+The review of d8709ff7633f58c7a77ae9cd25e6b9bde8d894fc checks the
+module inside the original certificate file. The tower tactic
+`TB.dring` reuses the ring structure. Free Nemotron Ultra accepts
+the move. Neon medium and free Muse Ember request consumer and
+assumption checks. The removed path existed only on the topic branch.
+The tracked tree contains no remaining reference to that path.
+The certificate and its bridge compile with `-w all,+default`.
+The warning checker accepts the four existing pairs across the two
+sources. The assumption reports match before and after the move,
+and bytecode-assisted kernel checking accepts the combined module.
