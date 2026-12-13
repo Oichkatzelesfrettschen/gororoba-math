@@ -424,7 +424,9 @@ a transition table.
   both endpoints of every edge from zero. The all-ones row selects each chord
   through its unique coordinate. This proves the separation hypothesis of
   `paired_limit` for every partner tuple at once.
-* `Seventh.same_parity` proves cancellation for any chord with an odd
+* `Seventh.surviving_sum` restricts the sum to tuples whose terminal
+  sign is positive on all rows. A survivor may still have zero limit.
+  `Seventh.same_parity` proves cancellation for any chord with an odd
   number of interior edges. Select only its label. The endpoints
   flip twice and every interior edge flips once. Outside that interval
   the selected bit stays zero. The parity audit in `lean/audit/GramSeventh.lean`
@@ -439,12 +441,15 @@ a transition table.
   average vanishes for every continuation after any positive number of
   steps. At step zero the initial continuation still applies.
   `Seventh.zero_continuation` specializes the argument to the 256 rows.
+  This optimization serves future table checks. Convergence uses `paired_limit`.
 
 ## Open proof obligations
 
 `tail_of_seventh_value` reduces the almost sure eventual lower bound
 of 10⁻¹⁵⁴ on the fraction strictly above 4.3933
 to the equality `Projection.Seventh.moment = 5019681961 / 9035415`.
+The imported `tail_of_one_limit` uses the lower moments, the eighth
+moment bound and concentration to apply the polynomial in `GramTail.lean`.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
 and the exact enumeration supply evidence for that equality.
 Run `python3 -B ci/gram_transfer.py` at 4662224d3 to reproduce the
@@ -453,6 +458,14 @@ totals to count the new orbits and their states. Each new state
 has 256 rows. The replay checks 130,095 discarded pairings and 5,040
 survivors, 676 reduced words and 59 orbits. The 43 new orbits
 account for 277,816 states and 71,120,896 raw transitions.
+The discard count also follows from the endpoint classes. If k chords
+join two even positions, k others must join two odd positions. Choose
+2k endpoints from each class, pair within each chosen set and match
+the remaining classes by a bijection. The count is
+`binom(7,2k)^2 ((2k−1)!!)^2 (7−2k)!`, with the empty matching counted
+once. For k = 0, 1, 2, 3 the counts are 5,040, 52,920, 66,150 and
+11,025. The last three sum to 130,095. This counting argument
+cross-checks the finite enumeration outside Lean.
 The kernel still needs the rejection witnesses, transport to the
 orbit multiplicities and the rational fixed points for the new
 orbits. Retain child coverage even when signs cancel.
