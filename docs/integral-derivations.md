@@ -54,7 +54,7 @@ specialization uses injectivity of multiplication by six.
 
 ## Independent derivations at every level from four
 
-In `rocq/quantum/CdTowerDerivationLifts.v`, `table_star` tests
+In `rocq/quantum/CdTowerIntegralDerivations.v`, `table_star` tests
 conjugation on all 16 basis vectors for each of the 14 integer maps.
 Base change and linearity extend the identities to the coefficient
 ring. Conjugation enters twice in the doubled product, on the right

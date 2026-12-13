@@ -8,7 +8,7 @@ public import GororobaMath.CayleyDickson.Derivation
 
 The projection on the first half recovers an endomorphism from its
 componentwise action on pairs. The argument uses only the module structure.
-The independent Rocq proof in CdTowerDerivationLifts.v uses the 14 integral
+The independent Rocq proof in CdTowerIntegralDerivations.v uses the 14 integral
 derivations at level four and verifies the product rule separately.
 -/
 
