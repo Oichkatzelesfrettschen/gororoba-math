@@ -211,6 +211,41 @@ def affinePair (x w : Tower R 2) (offset : R) :
     let t := affinePair x w offset n (fun j => c j.castSucc)
     (mk t.1 (t.1 + c (Fin.last n) • t.2), mk t.2 t.2)
 
+/-- Follow lag bits from the highest doubling down to the quaternion block. -/
+def lagBlock : (n : ℕ) → (Fin n → Bool) → Tower R (2 + n) → Tower R 2
+  | 0, _, v => v
+  | n + 1, bits, v =>
+    let pair : CayleyDickson (Tower R (2 + n)) := v
+    lagBlock n (fun j => bits j.castSucc)
+      (if bits (Fin.last n) then pair.im else pair.re)
+
+omit [TrivialStar R] in
+private theorem lagBlock_add_smul (n : ℕ) (bits : Fin n → Bool)
+    (v w : Tower R (2 + n)) (a : R) :
+    lagBlock n bits (v + a • w) = lagBlock n bits v + a • lagBlock n bits w := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change CayleyDickson (Tower R (2 + n)) at v w
+    simp only [lagBlock]
+    split
+    · exact ih _ v.im w.im
+    · exact ih _ v.re w.re
+
+/-- Each lag selects exactly the coefficients of its set bits. -/
+theorem affinePair_blocks (x w : Tower R 2) (offset : R) (n : ℕ) (c : Fin n → R)
+    (bits : Fin n → Bool) :
+    let t := affinePair x w offset n c
+    lagBlock n bits t.1 = x + (offset + ∑ i, if bits i then c i else 0) • w ∧
+      lagBlock n bits t.2 = w := by
+  induction n with
+  | zero => simp [affinePair, lagBlock]
+  | succ n ih =>
+    have h := ih (fun j => c j.castSucc) (fun j => bits j.castSucc)
+    simp only [affinePair, lagBlock, Fin.sum_univ_castSucc]
+    cases hb : bits (Fin.last n) <;>
+      simp [mk, lagBlock_add_smul, h.1, h.2, ← add_assoc, add_smul]
+
 private theorem affineInduction (x w : Tower R 2) (offset : R) (n : ℕ) (c : Fin n → R) :
     let t := affinePair x w offset n c
     Closed (twoGenSpan t.1 t.2) ∧ AssocOn (twoGenSpan t.1 t.2) := by
