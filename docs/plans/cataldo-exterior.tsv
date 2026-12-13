@@ -7,8 +7,10 @@ scaling	summability	Potential.translated_scaling	Evaluate the rescaled input at 
 gap	-	Potential.neutral_gap	For 3.27 ≤ C ≤ 3.28 and either real root bound all complex denominators for |s − 2μ| ≤ 0.04	b8122856f58185d2378fda2dd1745735e1ff6f83b01d3b8647faacf7986b7653
 inverse	-	Bidisk.bidisk_columns	Construct normalized column solutions for each fixed complex gap and sufficiently small input	a1456fae7b594e3653656554582cf84c1a6dd976e45ecadc3757e9fde8070194
 columns	scaling,gap,inverse	Potential.translated_columns	Retain both analytic branches and local uniqueness at fixed real C with a common scaled input	e68282a7641a4f67b918400cbaca7d7120a88f8c7cf77a2a58b992abd74a23fc
-parity	columns,even-input	-	Prove evenness of both normalized columns and diagonal exponent corrections by uniqueness	18d20e5a53d8be019bc2305c323e4963e95aabed295749460f836b82ee8e55ce
-parameters	columns	-	Choose a common radius and prove joint analyticity in the closure parameter and scaled variables	aea55b57f9f6d12381a9319304f0733addf1642cd86b0b653fc3712b01f556fd
+parity	columns,even-input	Symmetry.translated_parity	For each fixed real closure in the neutral bracket obtain both normalized branches and even corrections at one even representation of the scaled tail	49a7f3e9306a652eb00a5fa40ae4d84735529fc677f45964a52b67d41fb1721a
+common-radius	summability	Translation.physical_bidisk	Choose a parameter neighborhood and a common radius for absolutely summable physical inputs away from B = 0	b4e166e0dfb7050fc798c0d5fd703df0a9e428b4209653884b69dc259c221946
+input-analytic	equation	Translation.input_analytic	Prove joint analyticity of the rational input in C, t and y at a regular center	092a0fff4cfc43281357073f22872ccf170dc06f8176fc7237055b504001b66d
+parameters	columns,common-radius,input-analytic	-	Prove coefficient-norm analyticity with uniform smallness, analytic dependence on the complex indicial gap and joint analyticity of the evaluated columns	b93568f8d14ea67a17ffabd56c14584650b52aca63c8c3a941d742204d3a39bb
 indicial	-	Potential.indicial_identity	Recover μ² from the static constant and the logarithmic correction	49f183cad0075b9fee4e5bab2b0e6a8daf98b2fb9c1e17d85efa01fe6b25f65f
 pullback	-	Potential.complex_radial_pullback	Transform the complex radial equation under the logarithmic change of variable	a1235a91afc533948986520cb1cb595e7fa774df1f82031b804ddd696085ad22
 carrier	-	Potential.complex_carrier	Recover the complex solution from the first order system after conjugation	20dcc060195a7cafd940ba5dcf10a4e001e39bfa00745cc449a1cb966453d2d8
@@ -17,11 +19,12 @@ radial	parity,parameters,pullback,carrier,pushforward,indicial	-	Differentiate b
 wronskian	-	Potential.complex_wronskian_derivative	Show the complex Wronskian derivative vanishes for a common potential	fb3ecb9637f7b52508556f616cdea8176a74337aa86768d1c95e7ef4236819d1
 constancy	wronskian	Potential.complex_wronskian_constant	Prove constancy on a connected open solution domain	01323d2cf462aa3f79af331366253111f4bd7314f72ba997d4b642d77accfe21
 opposite	radial,constancy	-	Prove independence and opposite exponents from the nonzero constant Wronskian	2fe57f1a889984058ea57c64cab1fa7691880f7530fb98d597a5b0ed4829edb9
-translation	equation	-	Extract the inverse cube and quartic and prove shift and tail for h = b/(2B)	f7de71c6024fc9be288c43673a38b9fba4ea9342c4ab96b4a81763461be6fdcf
+static-coefficients	equation	Translation.translated_coefficients	Expand the translated static rational expression through order two with continuous cubic remainder	ff8e2510da64f3a852dfda9b1882d34d2b1f99724bf808f3584bcac9a1d33cb8
+translation	static-coefficients	Translation.translated_shift	At h = b/(2B) with B ≠ 0 verify shift, cancel the linear term and obtain the quartic c − 3bh/2	1bf562933236060da498c27dfdea51958c0864d09afbde60ab729b0bf834427c
 forcing	radial,translation	-	Extract the (2,0) and (0,2) equations left and right	cead4c035128b3f454c93f9644cd5d7d8fba8ff5f746d109fb7f7e813b67bf81
 resonance	forcing,opposite	-	Extract the (2,2) diagonal relation diag and a continuous exponent correction at zero	72a367b5e1aafff698b6cb52d1fc00ec5c3337a15675347fd44142c3c1f28927
 curvature	-	Flux.coulomb_curvature	Differentiate the Coulomb carrier law away from zero	3800a71c87dc746d9ecfa3c5c28c68472e8bf080fe2056277ef9326613d1cb60
-residual	equation,curvature	-	Bound the residual uniformly by B′/s² for c = −4κ/3 on the exterior ray	690522c6857d8e257210190cb799c4eaeff56740d6baa0af95a4bfdba28b76b6
+residual	equation,curvature	Residual.physical_residual	For fixed C and h and positive a bound the residual uniformly for y ≥ a and small complex κ, with c = −4κ/3 and regular physical poles for κ ≠ 0	0f09346c0047ae891161210fc818a227bbf6eb87211433153dc69ab9231ab518
 kernel	residual	-	Establish continuous kernel rows at the compactified endpoint and continuity of the integrated operator	d07255f94cbcccc59602ac91de4ad099f760dac291563523a52a3f4db60ce0c0
 volterra	-	Volterra.solve_carrier	Solve the compactified equation under the two continuity hypotheses and residual bound	be117005a6b5738e54dba34183aaca85445ff35fa7ebf0f6cd1a8f8d390e7415
 substitution	kernel,volterra	-	Justify the improper substitution and recover the normalized outgoing solution	9d82d60150f483d5cea7ebb8b474617cda6c251cfc8c4fc22f7ed30a5c346dd7

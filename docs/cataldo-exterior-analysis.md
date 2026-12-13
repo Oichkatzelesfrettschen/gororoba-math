@@ -167,8 +167,28 @@ represent the full tail. Its static constant is (C² − 8C + 384)/64.
 The second scaling evaluates this same tail at radius ρε and drives the
 coefficient norm to zero. For fixed real C in [3.27, 3.28], `translated_columns`
 retains both analytic maps in the coefficient input, local recovery near
-the origin and their equations at the same scaled input. Analyticity in C
-requires a common parameter neighborhood.
+the origin and their equations at the same scaled input. The [translation proof](../lean/GororobaMath/Analysis/CataldoTranslation.lean)
+chooses one neighborhood before the radius for the physical shift h = b/(2B)
+at B ≠ 0. It proves joint analyticity of the rational input at (C,0,0).
+Analyticity of the columns in C still requires estimates in the sum norm
+and analytic control of the changing gap.
+
+[Reflection](../lean/GororobaMath/Analysis/CataldoSymmetry.lean) multiplies
+mode (i,j) by (−1)^j. Averaging the input with its reflection preserves the
+even potential. The character respects convolution. Local recovery then
+fixes both column corrections and both exponent corrections under reflection.
+The proof constructs an even representation and needs no uniqueness theorem
+for expansions from pointwise values.
+
+The translated static coefficients are b − 2Bh and c − 3bh + 3Bh².
+The physical shift leaves c − 3bh/2 as the quadratic coefficient of the
+static tail. The remainder equals t³ times a function continuous at zero.
+The [residual proof](../lean/GororobaMath/Analysis/CataldoResidual.lean)
+uses t = κ/y. Multiplying the residual by y² leaves a function continuous
+at (κ,t) = (0,0) with value B. Since |t| ≤ |κ|/a on y ≥ a > 0, one
+frequency neighborhood gives the bound (|B| + 1)/y² on the entire ray
+for fixed C and h. Continuity of the compactified kernel at its endpoint
+requires a separate limit.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -183,7 +203,7 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Potential Volterra Width Flux
+for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
