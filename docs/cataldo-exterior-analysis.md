@@ -33,6 +33,10 @@ s JD = D for the nonlinear solution.
 The convolution product evaluates multiplicatively on the closed unit
 bidisk by `bidisk_evaluation`. The smallness neighborhood concerns the
 sum norm of U. A pointwise bound alone does not supply this hypothesis.
+For a summable family on an initial bidisk, `scaled_mode` removes the
+constant and multiplies coefficient (i,j) by ε^(i+j). For |ε| ≤ 1,
+`scaled_bound` bounds the resulting norm by |ε| times the initial norm.
+Thus `scaled_small` places the scaled tail in every neighborhood of zero.
 
 ## From infinity to a finite interval
 
@@ -62,8 +66,8 @@ of convergence nor a bound at a finite frequency.
 
 ## Application obligations
 
-1. Expand the translated rational potential in the coefficient norm and
-   prove smallness under scaling. Establish
+1. Prove absolute summability on an initial bidisk for the translated
+   rational potential. Identify the constant removed by scaling. Establish
    parity and the differentiated radial equation for the evaluated columns.
    Extend fixed real s to analytic dependence on the physical parameter.
 2. Prove the residual estimate and continuity hypotheses for the actual

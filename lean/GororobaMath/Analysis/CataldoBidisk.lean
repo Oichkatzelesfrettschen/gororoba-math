@@ -326,4 +326,56 @@ theorem bidisk_columns (s : ℝ) (lo : 49 / 10 ≤ |s|) (hi : |s| ≤ 491 / 100)
   refine ⟨(w ((i.2 : ℤ) - i.1) : ℂ), ?_⟩
   by_cases hk : (i.2 : ℤ) - i.1 = 0 <;> simp [a, b, j, multiplier_mode, w, hk]
 
+/-- Scale both variables in the nonconstant part of the potential. -/
+noncomputable def scaledTail (u : Bidisk) (ε : ℂ) : Bidisk :=
+  ∑' i : ℕ × ℕ, u i • (if i = 0 then (0 : Bidisk)
+    else ε ^ (i.1 + i.2) • monomial i)
+
+private theorem scaled_mode_bound {ε : ℂ} (he : ‖ε‖ ≤ 1) :
+    ∀ i : ℕ × ℕ, ‖if i = 0 then (0 : Bidisk)
+      else ε ^ (i.1 + i.2) • monomial i‖ ≤ ‖ε‖ := by
+  intro i
+  split
+  · rw [norm_zero]
+    exact norm_nonneg _
+  next hi =>
+    have h : 1 ≤ i.1 + i.2 := by
+      by_contra! h
+      exact hi (Prod.ext (show i.1 = 0 by omega) (show i.2 = 0 by omega))
+    rw [norm_smul, mono_norm, mul_one, norm_pow]
+    exact (pow_le_pow_of_le_one (norm_nonneg _) he h).trans_eq (pow_one _)
+
+/-- Rescaling multiplies each nonconstant coefficient by the corresponding
+power of the scale. -/
+theorem scaled_mode (u : Bidisk) {ε : ℂ} (he : ‖ε‖ ≤ 1) (i : ℕ × ℕ) :
+    scaledTail u ε i = if i = 0 then 0 else u i * ε ^ (i.1 + i.2) := by
+  let K := fun j : ℕ × ℕ => if j = 0 then (0 : Bidisk)
+    else ε ^ (j.1 + j.2) • monomial j
+  let e := lp.evalCLM ℂ (fun _ : ℕ × ℕ => ℂ) 1 i
+  change e (∑' j, u j • K j) = _
+  rw [e.map_tsum (lift_summable K (scaled_mode_bound he) u), tsum_eq_single i]
+  · change (u i • K i) i = _
+    by_cases hi : i = 0 <;> simp [K, hi, monomial]
+  · intro j hj
+    change (u j • K j) i = 0
+    by_cases h : j = 0
+    · simp [K, h]
+    · simp [K, h, monomial, Pi.single_eq_of_ne (Ne.symm hj)]
+
+/-- Every nonconstant mode gains at least one power of the scale. -/
+theorem scaled_bound (u : Bidisk) {ε : ℂ} (he : ‖ε‖ ≤ 1) :
+    ‖scaledTail u ε‖ ≤ ‖ε‖ * ‖u‖ := by
+  exact lift_norm _ (scaled_mode_bound he) u
+
+/-- Any potential with summable coefficients on an initial bidisk enters
+the local inverse neighborhood after removing its constant and rescaling. -/
+theorem scaled_small (u : Bidisk) : Tendsto (scaledTail u) (𝓝 0) (𝓝 0) := by
+  have h : Tendsto (fun ε : ℂ => ‖ε‖ * ‖u‖) (𝓝 0) (𝓝 0) := by
+    simpa using! (continuous_norm.mul continuous_const :
+      Continuous (fun ε : ℂ => ‖ε‖ * ‖u‖)).tendsto 0
+  apply squeeze_zero_norm' _ h
+  filter_upwards [continuous_norm.continuousAt.eventually
+    (gt_mem_nhds (show ‖(0 : ℂ)‖ < 1 by simp))] with ε he
+  exact scaled_bound u he.le
+
 end GororobaMath.Cataldo
