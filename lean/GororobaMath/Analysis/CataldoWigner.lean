@@ -36,12 +36,13 @@ theorem radial_pullback (u p : ℝ → ℝ) (x V : ℝ)
   · convert hw.mul (hu.comp x he) using 1
     · funext t
       simp [Function.comp_def]
-    simp
+    simp only [Pi.neg_apply, Function.comp_apply]
     ring
   · convert hw.mul ((he.mul (hp.comp x he)).sub ((hu.comp x he).div_const 2)) using 1
     · funext t
       simp [Function.comp_def]
-    simp [Function.comp_def]
+    simp only [one_div, Pi.neg_apply, Function.comp_def, Function.comp_apply, Pi.sub_apply,
+      Pi.mul_apply]
     ring
 
 
