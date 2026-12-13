@@ -168,6 +168,7 @@ public import GororobaMath.CayleyDickson.CharTwoSquareZero
 public import GororobaMath.CayleyDickson.OddFieldCounts
 public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
 public import GororobaMath.CayleyDickson.AnnihilatorBound
+public import GororobaMath.CayleyDickson.AnnihilatorMaximum
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.SedenionCriterion
 public import GororobaMath.CayleyDickson.Strata
