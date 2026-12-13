@@ -85,3 +85,32 @@ belong to the real span of 1 and i at the level of a.
 | AnnihilatorMaximum | exists_maximal_annihilator, zero_annihilator_gap | Doubling preserves maximum attainment from the octonions onward. For a = 0 at n ≥ 2 the full kernel exceeds the formula by four. |
 | AnnihilatorSpectrum | exists_annihilator_finrank_iff | Theorems 1.2 and 13.2 give precisely the multiples d of four with d + 4n ≤ 2ⁿ + 4 for nonzero elements at n ≥ 1. Two basis terms cover the lower interval in the induction. The upper interval uses Theorem 10.2. |
 | DerivationRestriction | derivationLieEquiv, finrank_real_derivations | Schafer (1954), Theorems 3 and 4. Componentwise extension identifies the real Lie algebra at every level from three with the 14-dimensional octonion derivation algebra. The [coefficient proof](derivation-coefficients.md) also treats failure of surjectivity in characteristic three. Central simplicity and the root classification remain open. |
+
+## Basis-pair spectrum and doubling
+
+`CayleyDickson/AssociatorSpectrum.lean` treats BDI Proposition 8.11
+and the dimension clauses of Lemmas 8.7 through 8.10. For distinct
+imaginary basis units at level n ≥ 3, write A and B for the dimensions
+of the associator and anti-associator kernels. The joint spectrum is
+
+    A + B = 2ⁿ,    A ≡ B ≡ 4 (mod 8).
+
+The aligned-pair count N gives A = 2N + 4. It runs through the multiples
+of four from zero to 2ⁿ⁻¹ − 4. The complementary dimension B therefore
+runs through the same values as A in reverse order. The theorem
+`exists_joint_assoc_finrank_iff` works over fields with trivial star and
+characteristic different from two. The corollary
+`exists_both_assoc_finrank` realizes either dimension up to 2ⁿ − 4.
+At level five the ordered pairs are (4,28), (12,20), (20,12), (28,4).
+
+Over the same fields, `assoc_finrank_lifts` sends (A,B) to (2A − 4,2B + 4)
+for the low-low lift and (2B + 4,2A − 4) for the low-high lift. These
+equalities use the bit recursion. The subspace descriptions for general
+quaternionic pairs remain separate obligations.
+
+The graph argument gives an independent check on the mixed nullity.
+An imaginary basis unit acts by a skew isometry on each side. Pairing
+twice with every basis element gives the square −I. The resulting
+`basisAntiGraph` equivalence gives `finrank_ker_mixed_of_graph` without
+the mixed recurrence, even for equal imaginary indices. The joint
+spectrum itself requires distinct indices.
