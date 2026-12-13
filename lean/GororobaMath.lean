@@ -17,6 +17,7 @@ public import GororobaMath.CayleyDickson.RingLaws
 public import GororobaMath.CayleyDickson.ScalarAction
 public import GororobaMath.CayleyDickson.Derivation
 public import GororobaMath.CayleyDickson.LeibnizShift
+public import GororobaMath.CayleyDickson.DerivationRestriction
 public import GororobaMath.CayleyDickson.OctonionOperators
 public import GororobaMath.CayleyDickson.HistoricalOperators
 public import GororobaMath.CayleyDickson.AssociatorSpan
@@ -168,6 +169,7 @@ public import GororobaMath.CayleyDickson.CharTwoSquareZero
 public import GororobaMath.CayleyDickson.OddFieldCounts
 public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
 public import GororobaMath.CayleyDickson.AnnihilatorBound
+public import GororobaMath.CayleyDickson.AnnihilatorMaximum
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.SedenionCriterion
 public import GororobaMath.CayleyDickson.Strata
