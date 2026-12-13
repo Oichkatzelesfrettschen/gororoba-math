@@ -92,6 +92,11 @@ public import GororobaMath.CayleyDickson.GramEdge
 public import GororobaMath.CayleyDickson.GramCertificate
 public import GororobaMath.CayleyDickson.GramTriangle
 public import GororobaMath.CayleyDickson.GramRowMean
+public import GororobaMath.CayleyDickson.GramMask
+public import GororobaMath.CayleyDickson.GramRank
+public import GororobaMath.CayleyDickson.GramFourthData
+public import GororobaMath.CayleyDickson.GramFourth
+public import GororobaMath.CayleyDickson.GramFourthMean
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion

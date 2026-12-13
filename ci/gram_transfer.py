@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from fractions import Fraction
 from functools import cache
 from itertools import permutations
-from math import factorial, lcm
+from math import factorial, lcm, prod
 from pathlib import Path
 
 
@@ -194,6 +194,21 @@ def trace(chords: tuple[int, ...], records: dict[tuple[int, ...], Fraction] | No
     columns = [masks[1 << i] for i in range(size.bit_length() - 1)]
 
     @cache
+    def basis(state: int) -> tuple[int, ...]:
+        pivots: dict[int, int] = {}
+        while state:
+            low = state & -state
+            state ^= low
+            x = forms[low.bit_length() - 1]
+            while x:
+                j = x.bit_length()
+                if j not in pivots:
+                    pivots[j] = x
+                    break
+                x ^= pivots[j]
+        return tuple(pivots[j] for j in sorted(pivots, reverse=True))
+
+    @cache
     def solve(state: int) -> Fraction:
         correction = raw = 0
         for ab, b, right, others, both, left, either in moves:
@@ -212,7 +227,19 @@ def trace(chords: tuple[int, ...], records: dict[tuple[int, ...], Fraction] | No
             child = state & mask
             potential += child.bit_count()
             grouped[child] += 1 - 2 * ((correction & r).bit_count() % 2)
+        # Grouping forgets the row within a fiber. Elimination independently
+        # predicts the fiber size and whether translation cancels every sign.
+        pivots = basis(state)
+        rank = len(pivots)
+        residue = correction
+        for pivot in pivots:
+            residue = min(residue, residue ^ pivot)
+        magnitude = 0 if residue else size >> rank
+        require(len(grouped) == 1 << rank, "binary image size")
+        require(all(abs(w) == magnitude for w in grouped.values()), "character fiber")
         stay = grouped.pop(state)
+        require(stay == magnitude, "self-loop sign")
+        require(all(len(basis(t)) < rank for t in grouped), "strict rank descent")
         if state:
             require(abs(stay) * 2 <= size, "self loop")
             value = sum((w * solve(t) for t, w in grouped.items()), Fraction()) / (size - stay)
@@ -232,6 +259,8 @@ def trace(chords: tuple[int, ...], records: dict[tuple[int, ...], Fraction] | No
         for t, w in replay.items():
             rhs += w * solve(t)
         equation(value, rhs, size, state.bit_count(), potential)
+        divisor = prod((1 << j) - 1 for j in range(1, rank + 1))
+        require(divisor % value.denominator == 0, "rank denominator")
         if records is not None:
             records[tuple(i for i in forms if state & bits[i])] = value
         return value
@@ -239,6 +268,7 @@ def trace(chords: tuple[int, ...], records: dict[tuple[int, ...], Fraction] | No
     result = solve(keep[0])
     states = solve.cache_info().currsize
     solve.cache_clear()
+    basis.cache_clear()
     return result, states
 
 
@@ -435,6 +465,72 @@ def render_rows(core_key: str | None = None) -> str:
     return "\n".join(lines)
 
 
+def render_fourth() -> str:
+    """Pack the fourth core by form number, including zero-net children."""
+    chords = (3, 5) * 4
+    records: dict[tuple[int, ...], Fraction] = {}
+    value, count = trace(chords, records)
+    scale = lcm(*(x.denominator for x in records.values()))
+
+    def scaled(v: Fraction) -> int:
+        exact = v * scale
+        require(exact.denominator == 1, "inexact fourth scale")
+        return exact.numerator
+
+    entries = sorted((sum(1 << a for a in s), scaled(v), len(s)) for s, v in records.items())
+    root = max(entries)[0]
+    labels: dict[int, int] = {}
+    word = [labels.setdefault(min(i, (i + x) % len(chords)), 2 << len(labels)) for i, x in enumerate(chords)]
+    size = 2 << len(labels)
+    masks = [sum(1 << a for a in range(size) if (r & a).bit_count() % 2 == 0) for r in range(size)]
+
+    def tree(lo: int, hi: int, indent: str) -> str:
+        if lo == hi:
+            return ".empty"
+        mid = (lo + hi) // 2
+        s, v, weight = entries[mid]
+        pad = indent + "  "
+        return f"(.node\n{pad}{tree(lo, mid, pad)}\n{pad}{s} ({v}) {weight}\n{pad}{tree(mid + 1, hi, pad)})"
+
+    lines = [
+        "/- SPDX-License-Identifier: Apache-2.0 -/",
+        "module",
+        "",
+        "public import GororobaMath.CayleyDickson.GramMask",
+        "",
+        "/-!",
+        "# Fourth-order transfer data for chord distances 35353535",
+        "",
+        "Generate with ci/gram_transfer.py --emit-fourth. Bit zero selects the starting vertex.",
+        "-/",
+        "",
+        "@[expose] public section",
+        "",
+        "namespace CayleyDickson.Tower.Projection.Fourth",
+        "",
+        f"def word : List (BitVec {len(labels) + 1}) := {word}",
+        f"def root : ℕ := {root}",
+        f"def scale : ℤ := {scale}",
+        f"def numerator : ℤ := {scaled(value)}",
+        "",
+        f"def keep (r : Fin {size}) : ℕ :=",
+        "  [",
+    ]
+    for i in range(0, size, 4):
+        lines.append("    " + ", ".join(map(str, masks[i : i + 4])) + ("," if i + 4 < size else ""))
+    lines += [
+        "  ][r.val]!",
+        "",
+        f"/-- {count} reachable states. -/",
+        "def table : Mask.Tree :=",
+        "  " + tree(0, count, "  "),
+        "",
+        "end CayleyDickson.Tower.Projection.Fourth",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def check() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emit", action="store_true", help="print the generated Lean file")
@@ -442,12 +538,23 @@ def check() -> None:
     parser.add_argument("--emit-triangle", action="store_true", help="print the order-three transfer")
     parser.add_argument("--emit-rows", action="store_true", help="print the Rocq transfer tables")
     parser.add_argument("--emit-core", metavar="KEY", help="print one Rocq table for a hex chord key")
+    parser.add_argument("--emit-fourth", action="store_true", help="print the fourth binary table")
     args = parser.parse_args()
-    targets = (args.emit, args.emit_rocq, args.emit_triangle, args.emit_rows, args.emit_core is not None)
+    targets = (
+        args.emit,
+        args.emit_rocq,
+        args.emit_triangle,
+        args.emit_fourth,
+        args.emit_rows,
+        args.emit_core is not None,
+    )
     if sum(targets) > 1:
         parser.error("choose one target")
     if args.emit_rows or args.emit_core is not None:
         print(render_rows(args.emit_core), end="")
+        return
+    if args.emit_fourth:
+        print(render_fourth(), end="")
         return
     if args.emit_triangle:
         print(render_triangle(), end="")
@@ -456,20 +563,21 @@ def check() -> None:
     records: list[list[tuple[int, int, Fraction]]] = []
     values = ("1", "1", "2", "5", "2216/155", "87970/1953", "63332348/413385", "5019681961/9035415")
     check_signs(0b0110, 3, [0b1010, 0b1100])
-    for mutation in (
-        lambda: equation(Fraction(1), Fraction(1), 2, 1, 1),
-        lambda: equation(Fraction(1), Fraction(2), 2, 1, 0),
-        lambda: trace((1, 1, 2, 2)),
-        lambda: check_signs(0b0111, 3, [0b1010, 0b1100]),
-        lambda: check_signs(0b0110, 1, [0b1010, 0b1100]),
-        lambda: equation(Fraction(-1), Fraction(-2), 2, 0, 0),
-        lambda: coverage({(0, 1)}, 2),
-        lambda: moment(Fraction(5), "4"),
-        lambda: equation(Fraction(-1), Fraction(2), 2, 1, 1),
+    for reason, mutation in (
+        ("signed row equation", lambda: equation(Fraction(1), Fraction(1), 2, 1, 1)),
+        ("surviving form count", lambda: equation(Fraction(1), Fraction(2), 2, 1, 0)),
+        ("invalid pairing", lambda: trace((1, 1, 2, 2))),
+        ("row sign", lambda: check_signs(0b0111, 3, [0b1010, 0b1100])),
+        ("row sign", lambda: check_signs(0b0110, 1, [0b1010, 0b1100])),
+        ("initial error", lambda: equation(Fraction(-1), Fraction(-2), 2, 0, 0)),
+        ("missing or extra bijection", lambda: coverage({(0, 1)}, 2)),
+        ("moment mismatch", lambda: moment(Fraction(5), "4")),
+        ("signed row equation", lambda: equation(Fraction(-1), Fraction(2), 2, 1, 1)),
     ):
         try:
             mutation()
-        except ValueError:
+        except ValueError as exc:
+            require(str(exc) == reason, f"expected {reason}, got {exc}")
             continue
         raise ValueError("accepted mutant")
     for k, expected in enumerate(values):
@@ -505,6 +613,8 @@ def check() -> None:
     else:
         module = Path(__file__).resolve().parents[1] / "lean/GororobaMath/CayleyDickson/GramOrbits.lean"
         other = Path(__file__).resolve().parents[1] / "rocq/quantum/GramOrbitSums.v"
+        fourth = module.with_name("GramFourthData.lean")
+        require(fourth.read_bytes() == render_fourth().encode(), "fourth module drift")
         triangle = module.with_name("GramTriangle.lean")
         require(triangle.read_bytes() == render_triangle().encode(), "triangle module drift")
         rows = other.with_name("GramRowTables.v")
