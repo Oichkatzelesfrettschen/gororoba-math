@@ -88,7 +88,7 @@ theorem aligned_iff :
   unfold agreement vote
   omega
 
-/-- A sufficient favorable-sector bound holds irrespective of the other six counts. -/
+/-- Nonnegative complementary totals suffice for the worst-case margin. -/
 theorem favorable_margin (p : 0 ≤ z.a + z.g) (q : 0 ≤ z.c + z.e)
     (r : 0 ≤ z.d + z.f)
     (h : 3 * (z.equal + z.opposite) < 4 * (z.b + z.h)) :
@@ -123,8 +123,58 @@ theorem opposite_boundary :
 
 end Bins
 
-/-- Scores are signed toward the true label. Strict agreement either succeeds
-or both scores are wrong. A tie on either coordinate defers. -/
+/-- Negative sign indicator for gororoba-quantum gram_decoder.WALSH. -/
+def oddMask (w : Fin 16) (m : Nat) : Nat :=
+  let n := w.val &&& m
+  (n % 2 + n / 2 % 2 + n / 4 % 2 + n / 8 % 2) % 2
+
+/-- Index in gororoba-quantum gram_contrast.sectors. -/
+def sector (w : Fin 16) : Fin 8 :=
+  ⟨4 * oddMask w 5 + 2 * oddMask w 9 + oddMask w 3, by simp only [oddMask]; omega⟩
+
+def walsh (w : Fin 16) (m : Nat) : Int := 1 - 2 * (oddMask w m : Int)
+
+def single (w : Fin 16) : Bins :=
+  let atBin := fun i : Nat => if (sector w).val = i then (1 : Int) else 0
+  ⟨atBin 0, atBin 1, atBin 2, atBin 3, atBin 4, atBin 5, atBin 6, atBin 7⟩
+
+/-- Each word contributes the four signed coefficients in the sector formulas. -/
+theorem word_basis : ∀ w : Fin 16,
+    (single w).mask5 = walsh w 5 ∧ (single w).mask9 = walsh w 9 ∧
+    (single w).selector = walsh w 12 ∧ (single w).joint = walsh w 15 := by
+  decide +kernel
+
+/-- Single-word contribution to gororoba-quantum gram_decoder.decode score zero. -/
+def original (w : Fin 16) : Int := if w.val < 4 then 5 else -3
+
+/-- Complementing all bits preserves the sector and can change the original decision. -/
+theorem original_collision : sector 0 = sector 15 ∧ original 0 ≠ original 15 := by
+  decide
+
+theorem exact_halves (z : Bins) :
+    (z.mask5 + z.mask9) / 2 = z.common ∧ (z.mask5 - z.mask9) / 2 = z.differential ∧
+    (z.selector - z.joint) / 2 = z.vote := by
+  have h := z.split
+  have k := z.scores
+  omega
+
+/-- The shared strict sign in gororoba-quantum gram_contrast.consensus defers ties and splits. -/
+def consensus (a v : Int) : Int :=
+  if 0 < a ∧ 0 < v then 1 else if a < 0 ∧ v < 0 then -1 else 0
+
+/-- Multiplication by the label orients the decision toward correctness. -/
+theorem signed_consensus (a v s : Int) (hs : s = 1 ∨ s = -1) :
+    consensus a v * s = consensus (a * s) (v * s) := by
+  rcases hs with rfl | rfl <;> simp only [consensus, Int.mul_one, Int.mul_neg] <;>
+    grind
+
+/-- The union of failures splits into wrong accepted labels and deferrals. -/
+theorem selective_failure (a v : Int) :
+    (a ≤ 0 ∨ v ≤ 0) ↔ (consensus a v = -1 ∨ consensus a v = 0) := by
+  unfold consensus
+  grind
+
+/-- A tie or a split defers. Two strictly negative oriented scores misclassify. -/
 theorem failure_partition (a v : Int) :
     (a ≤ 0 ∨ v ≤ 0) ↔ ((a < 0 ∧ v < 0) ∨
       (a = 0 ∨ v = 0 ∨ (a < 0 ∧ 0 < v) ∨ (v < 0 ∧ 0 < a))) := by
@@ -136,13 +186,31 @@ theorem projection_energy (x y u v : Int) :
       (x ^ 2 + y ^ 2) * (u ^ 2 + v ^ 2) := by
   grind
 
-/-- For a point on the endpoint line, the projection numerator recovers
-the mixture fraction p/q after cross multiplication. -/
+/-- For a point on the endpoint line, cross multiplication gives a polynomial identity. -/
 theorem affine_recovery (x y u v p q : Int) (hu : q * u = p * x) (hv : q * v = p * y) :
     q * (x * u + y * v) = p * (x ^ 2 + y ^ 2) ∧ q * (x * v - y * u) = 0 := by
   grind
 
-/-- Off the endpoint line the oriented area controls disagreement between
+/-- Oriented endpoints give a positive span. On the line with a nonzero
+denominator, the projection has zero residual and a unique numerator. -/
+theorem oriented_recovery (x y u v p q : Int) (hx : 0 < x) (hy : y < 0)
+    (hq : q ≠ 0) (hu : q * u = p * x) (hv : q * v = p * y) :
+    0 < x ^ 2 + y ^ 2 ∧ x * v - y * u = 0 ∧
+    ∀ k : Int, q * (x * u + y * v) = k * (x ^ 2 + y ^ 2) ↔ k = p := by
+  have hs : 0 < x ^ 2 + y ^ 2 := by
+    simp only [Int.pow_succ, Int.pow_zero, Int.one_mul]
+    exact Int.add_pos (Int.mul_pos hx hx) (Int.mul_pos_of_neg_of_neg hy hy)
+  obtain ⟨h, ha⟩ := affine_recovery x y u v p q hu hv
+  refine ⟨hs, (Int.mul_eq_zero.mp ha).resolve_left hq, ?_⟩
+  intro k
+  rw [h]
+  constructor
+  · intro eq
+    exact (Int.eq_of_mul_eq_mul_right (Int.ne_of_gt hs) eq).symm
+  · rintro rfl
+    rfl
+
+/-- The oriented area enters the exact difference between
 the projection and each single-coordinate interpolation. -/
 theorem projection_discrepancy (x y u v : Int) :
     x * (x * u + y * v) - u * (x ^ 2 + y ^ 2) = y * (x * v - y * u) ∧

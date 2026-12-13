@@ -19,10 +19,24 @@ import numpy as np
 def main() -> None:
     root = Path(os.environ["GOROROBA_QUANTUM"]).resolve(strict=True)
     sys.path.insert(0, str(root / "gororoba_quantum"))
-    from gram_contrast import sectors
+    from gram_contrast import consensus, sectors
 
     cases = [sectors(np.array([i])) for i in range(16)]
-    jobs = json.loads((root / "docs/evidence/gram-pattern-contrast/result.json").read_bytes())["jobs"]
+    for word, case in enumerate(cases):
+        selector3, selector2, reference, data = map(int, f"{word:04b}")
+        index = 4 * (data ^ selector2) + 2 * (data ^ selector3) + (data ^ reference)
+        if case["counts"] != [int(i == index) for i in range(8)]:
+            raise ValueError("word-to-sector mismatch")
+    recorded = (root / "docs/evidence/gram-pattern-contrast/result.json").read_bytes()
+    replay = subprocess.run(  # noqa: S603 -- trusted checkout and fixed script
+        [sys.executable, "-B", "-Werror", "scripts/gram_contrast_replay.py"],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        check=True,
+    )
+    if replay.stdout != recorded:
+        raise ValueError("stale Gram replay")
+    jobs = json.loads(recorded)["jobs"]
     if len(jobs) != 5 or len({j["job"] for j in jobs}) != 5:
         raise ValueError("expected five distinct jobs")
     for job in jobs:
@@ -37,7 +51,12 @@ def main() -> None:
                 raise ValueError("exposure mismatch")
             cases.append(record)
     lines = "".join(" ".join(map(str, case["counts"])) + "\n" for case in cases)
-    expected = [case["scores"] for case in cases]
+    scores = [case["scores"] for case in cases]
+    if any(len(row) != 6 or any(type(x) is not int for x in row) for row in scores):
+        raise ValueError("invalid scores")
+    matrix = np.array(scores, dtype=np.int64)
+    labels = consensus(matrix[:, 2], matrix[:, 3]).tolist()
+    expected = [row + [label] for row, label in zip(scores, labels, strict=True)]
     lean = shutil.which("lean")
     if lean is None:
         raise RuntimeError("lean missing from PATH")
@@ -65,12 +84,18 @@ def main() -> None:
     rows = [list(map(int, line.split())) for line in result.stdout.splitlines()]
     if rows != expected:
         raise ValueError("Lean and Python differ")
-    mutant = [row.copy() for row in expected]
-    for row in mutant:
-        row[2] = row[4]
+    columns = list(zip(*rows, strict=True))
+    if len(set(columns)) != len(columns):
+        raise ValueError("indistinguishable output columns")
+    # The mutated reference counts every selector agreement with a 1:1 threshold.
+    mutant = []
+    for case, row in zip(cases, expected, strict=True):
+        a, b, c, d, e, f, g, h = case["counts"]
+        score = a + b + g + h - (c + d + e + f)
+        mutant.append([*row[:2], score, *row[3:]])
     if rows == mutant:
-        raise ValueError("selector parity accepted as agreement")
-    print(f"{len(rows)} rows agree on six scores, threshold mutant rejected")
+        raise ValueError("accepted the 1:1 reference")
+    print(f"{len(rows)} rows agree on six scores and consensus, 1:1 reference rejected")
 
 
 if __name__ == "__main__":
