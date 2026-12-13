@@ -93,7 +93,7 @@ theorem plane_le_assoc (h : QuaternionPair a b) :
   exact mem_assocSpace.mpr (h.associative first_mem hz second_mem)
 
 noncomputable def splitEquiv (S T : Submodule ℝ (Tower ℝ k))
-    (U : Submodule ℝ (Tower ℝ (k+1)))
+    (U : Submodule ℝ (Tower ℝ (k + 1)))
     (he : ∀ x y, Tower.mk x y ∈ U ↔ x ∈ S ∧ y ∈ T) :
     (S × T) ≃ₗ[ℝ] U where
   toFun p := ⟨Tower.mk p.1.val p.2.val, (he _ _).mpr ⟨p.1.property, p.2.property⟩⟩
@@ -106,7 +106,7 @@ noncomputable def splitEquiv (S T : Submodule ℝ (Tower ℝ k))
   map_smul' _ _ := rfl
 
 theorem doubled_finrank (h : QuaternionPair a b) :
-    Module.finrank ℝ (assocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk b 0)) =
+    Module.finrank ℝ (assocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk b 0)) =
       2 * Module.finrank ℝ (assocSpace ℝ k a b) - 4 := by
   let H := LinearMap.range (embed a b)
   let A := assocSpace ℝ k a b
@@ -169,7 +169,7 @@ theorem anti_commutator_iff (h : QuaternionPair a b) :
     exact (aux u z (h.anti_perp hu) hv).mpr hu
 
 theorem anti_doubled_iff (h : QuaternionPair a b) :
-    Tower.mk x y ∈ antiAssocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk b 0) ↔
+    Tower.mk x y ∈ antiAssocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk b 0) ↔
     x ∈ antiAssocSpace ℝ k a b ∧ y ∈ antiAssocSpace ℝ k a b ⊔ LinearMap.range (embed a b) := by
   rw [mem_antiAssocSpace, mem_antiAssocSpace, ← h.anti_commutator_iff]
   simp only [mk_mul_mk, star_zero, zero_mul, mul_zero, add_zero, sub_zero, zero_add,
@@ -178,7 +178,7 @@ theorem anti_doubled_iff (h : QuaternionPair a b) :
   rw [mk_inj, ← neg_add, neg_eq_zero]
 
 theorem anti_doubled_finrank (h : QuaternionPair a b) :
-    Module.finrank ℝ (antiAssocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk b 0)) =
+    Module.finrank ℝ (antiAssocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk b 0)) =
       2 * Module.finrank ℝ (antiAssocSpace ℝ k a b) + 4 := by
   have hd : Module.finrank ℝ (LinearMap.range (embed a b)) = 4 := by
     rw [LinearMap.finrank_range_of_inj h.injective, finrank_eq]
@@ -191,7 +191,7 @@ theorem anti_doubled_finrank (h : QuaternionPair a b) :
   omega
 
 noncomputable def firstPlane (a : Tower ℝ k) := Submodule.span ℝ ({1, a} : Set (Tower ℝ k))
-noncomputable def secondPlane (a b : Tower ℝ k) := Submodule.span ℝ ({b, a*b} : Set (Tower ℝ k))
+noncomputable def secondPlane (a b : Tower ℝ k) := Submodule.span ℝ ({b, a * b} : Set (Tower ℝ k))
 
 theorem plane_sum (h : QuaternionPair a b) :
     firstPlane a ⊔ secondPlane a b = LinearMap.range (embed a b) := by
@@ -221,7 +221,7 @@ theorem plane_sum (h : QuaternionPair a b) :
     · exact le_sup_right (a := firstPlane a) (b := secondPlane a b)
         (show b ∈ secondPlane a b from Submodule.subset_span (by simp))
     · exact le_sup_right (a := firstPlane a) (b := secondPlane a b)
-        (show a*b ∈ secondPlane a b from Submodule.subset_span (by simp))
+        (show a * b ∈ secondPlane a b from Submodule.subset_span (by simp))
 
 theorem first_comm (hx : x ∈ firstPlane a) : a * x = x * a := by
   obtain ⟨s,t,rfl⟩ := Submodule.mem_span_pair.mp hx
@@ -231,7 +231,7 @@ theorem first_comm (hx : x ∈ firstPlane a) : a * x = x * a := by
 theorem second_neg (h : QuaternionPair a b) (hx : x ∈ secondPlane a b) :
     a * x = -(x * a) := by
   obtain ⟨s,t,rfl⟩ := Submodule.mem_span_pair.mp hx
-  have da : dot k a (a*b) = 0 := by rw [dot_comm, dot_mul_self_left, h.right_pure, mul_zero]
+  have da : dot k a (a * b) = 0 := by rw [dot_comm, dot_mul_self_left, h.right_pure, mul_zero]
   rw [mul_add, add_mul, mul_smul_comm', mul_smul_comm', smul_mul_assoc', smul_mul_assoc',
     mul_comm_neg_of_dot_eq_zero h.left_pure h.product_pure da,
     mul_comm_neg_of_dot_eq_zero h.left_pure h.right_pure h.orthogonal,
@@ -268,7 +268,7 @@ theorem planes_disjoint (h : QuaternionPair a b) :
 private theorem split_kernel (h : QuaternionPair a b)
     (S T U : Submodule ℝ (Tower ℝ k)) (f : Tower ℝ k → Tower ℝ k)
     (hs : S ⊔ T = LinearMap.range (embed a b)) (hu : U ≤ perp a b)
-    (add : ∀ x y, f (x+y) = f x + f y)
+    (add : ∀ x y, f (x + y) = f x + f y)
     (zero : ∀ x ∈ S, f x = 0)
     (inj : ∀ x ∈ T, f x ∈ LinearMap.range (embed a b) ∧ (f x = 0 → x = 0))
     (rest : ∀ x ∈ perp a b, f x ∈ perp a b ∧ (f x = 0 ↔ x ∈ U)) :
@@ -297,8 +297,8 @@ private theorem left_on_plane (h : QuaternionPair a b) (hx : x ∈ LinearMap.ran
     mul_comm_neg_of_dot_eq_zero h.left_pure h.right_pure h.orthogonal, neg_mul]
 
 private theorem left_on_perp (h : QuaternionPair a b) (hx : x ∈ perp a b) :
-    b * (a*x) = -(a*x*b) ∧ b*x*a = a*(x*b) ∧
-    b * (x*a) = a*x*b ∧ a*(b*x) = -(a*(x*b)) := by
+    b * (a * x) = -(a * x * b) ∧ b * x * a = a * (x * b) ∧
+    b * (x * a) = a * x * b ∧ a * (b * x) = -(a * (x * b)) := by
   have hc := perp_reverse (h.perp_stable first_mem hx).1 second_mem h.right_pure
   have hd := perp_reverse (h.perp_stable second_mem hx).2 first_mem h.left_pure
   have hb := perp_reverse hx second_mem h.right_pure
@@ -308,15 +308,15 @@ private theorem left_on_perp (h : QuaternionPair a b) (hx : x ∈ perp a b) :
   exact ⟨rfl,rfl,rfl,rfl⟩
 
 private theorem block_inj (h : QuaternionPair a b) (hx : x ∈ LinearMap.range (embed a b)) :
-    b * (a*x) + b * (a*x) ∈ LinearMap.range (embed a b) ∧
-      (b * (a*x) + b * (a*x) = 0 → x = 0) :=
+    b * (a * x) + b * (a * x) ∈ LinearMap.range (embed a b) ∧
+      (b * (a * x) + b * (a * x) = 0 → x = 0) :=
   ⟨Submodule.add_mem _ (h.closed second_mem (h.closed first_mem hx))
     (h.closed second_mem (h.closed first_mem hx)), h.kill hx⟩
 
 theorem mixed_left (h : QuaternionPair a b) :
-    b * (a*x) = b*x*a ↔ x ∈ antiAssocSpace ℝ k a b ⊔ firstPlane a := by
+    b * (a * x) = b * x * a ↔ x ∈ antiAssocSpace ℝ k a b ⊔ firstPlane a := by
   rw [← sub_eq_zero]
-  apply h.split_kernel _ _ _ (fun z => b * (a*z) - b*z*a) h.plane_sum h.anti_perp
+  apply h.split_kernel _ _ _ (fun z => b * (a * z) - b * z * a) h.plane_sum h.anti_perp
   · intros; simp only [mul_add, add_mul]; abel
   · intro z hz
     rw [(h.left_on_plane (h.first_le hz)).1, first_comm hz, sub_self]
@@ -332,9 +332,9 @@ theorem mixed_left (h : QuaternionPair a b) :
       (h.perp_stable first_mem (h.perp_stable second_mem hz).2).1), Iff.rfl⟩
 
 theorem mixed_right (h : QuaternionPair a b) :
-    b * (y*a) = a*(b*y) ↔ y ∈ antiAssocSpace ℝ k a b ⊔ secondPlane a b := by
+    b * (y * a) = a * (b * y) ↔ y ∈ antiAssocSpace ℝ k a b ⊔ secondPlane a b := by
   rw [← sub_eq_zero]
-  apply h.split_kernel _ _ _ (fun z => b * (z*a) - a*(b*z))
+  apply h.split_kernel _ _ _ (fun z => b * (z * a) - a * (b * z))
     ((sup_comm _ _).trans h.plane_sum) h.anti_perp
   · intros; simp only [mul_add, add_mul]; abel
   · intro z hz
@@ -350,8 +350,8 @@ theorem mixed_right (h : QuaternionPair a b) :
       (h.perp_stable first_mem (h.perp_stable second_mem hz).2).1, Iff.rfl⟩
 
 theorem anti_mixed_left (h : QuaternionPair a b) :
-    b * (a*x) + b*x*a = 0 ↔ x ∈ (assocSpace ℝ k a b ⊓ perp a b) ⊔ secondPlane a b := by
-  apply h.split_kernel _ _ _ (fun z => b * (a*z) + b*z*a)
+    b * (a * x) + b * x * a = 0 ↔ x ∈ (assocSpace ℝ k a b ⊓ perp a b) ⊔ secondPlane a b := by
+  apply h.split_kernel _ _ _ (fun z => b * (a * z) + b * z * a)
     ((sup_comm _ _).trans h.plane_sum) inf_le_right
   · intros; simp only [mul_add, add_mul]; abel
   · intro z hz
@@ -367,9 +367,9 @@ theorem anti_mixed_left (h : QuaternionPair a b) :
       (h.perp_stable first_mem (h.perp_stable second_mem hz).2).1, by simp [hz, eq_comm]⟩
 
 theorem anti_mixed_right (h : QuaternionPair a b) :
-    b * (y*a) + a*(b*y) = 0 ↔ y ∈ (assocSpace ℝ k a b ⊓ perp a b) ⊔ firstPlane a := by
+    b * (y * a) + a * (b * y) = 0 ↔ y ∈ (assocSpace ℝ k a b ⊓ perp a b) ⊔ firstPlane a := by
   rw [← neg_eq_zero]
-  apply h.split_kernel _ _ _ (fun z => -(b * (z*a) + a*(b*z))) h.plane_sum inf_le_right
+  apply h.split_kernel _ _ _ (fun z => -(b * (z * a) + a * (b * z))) h.plane_sum inf_le_right
   · intros; simp only [mul_add, add_mul]; abel
   · intro z hz
     rw [(h.left_on_plane (h.first_le hz)).2, first_comm hz, add_neg_cancel, neg_zero]
@@ -386,7 +386,7 @@ theorem anti_mixed_right (h : QuaternionPair a b) :
       by simp [hz]⟩
 
 theorem mixed_iff (h : QuaternionPair a b) :
-    Tower.mk x y ∈ assocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk 0 b) ↔
+    Tower.mk x y ∈ assocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk 0 b) ↔
     x ∈ antiAssocSpace ℝ k a b ⊔ firstPlane a ∧
     y ∈ antiAssocSpace ℝ k a b ⊔ secondPlane a b := by
   rw [mem_assocSpace, ← h.mixed_left, ← h.mixed_right]
@@ -394,13 +394,13 @@ theorem mixed_iff (h : QuaternionPair a b) :
     star_eq_neg_of_re_eq_zero h.right_pure, neg_mul, zero_sub, neg_neg, mk_inj, and_comm]
 
 theorem anti_mixed_iff (h : QuaternionPair a b) :
-    Tower.mk x y ∈ antiAssocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk 0 b) ↔
+    Tower.mk x y ∈ antiAssocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk 0 b) ↔
     x ∈ (assocSpace ℝ k a b ⊓ perp a b) ⊔ secondPlane a b ∧
     y ∈ (assocSpace ℝ k a b ⊓ perp a b) ⊔ firstPlane a := by
   rw [mem_antiAssocSpace, ← h.anti_mixed_left, ← h.anti_mixed_right]
   simp only [mk_mul_mk, star_zero, zero_mul, mul_zero, add_zero, sub_zero,
     star_eq_neg_of_re_eq_zero h.right_pure, neg_mul, zero_sub, neg_neg]
-  change Tower.mk (b*(y*a) + a*(b*y)) (b*(a*x) + b*x*a) = Tower.mk 0 0 ↔ _
+  change Tower.mk (b * (y * a) + a * (b * y)) (b * (a * x) + b * x * a) = Tower.mk 0 0 ↔ _
   rw [mk_inj, and_comm]
 
 private theorem sum_dimensions (h : QuaternionPair a b) {U : Submodule ℝ (Tower ℝ k)}
@@ -420,13 +420,13 @@ private theorem sum_dimensions (h : QuaternionPair a b) {U : Submodule ℝ (Towe
   omega
 
 theorem mixed_finrank (h : QuaternionPair a b) :
-    Module.finrank ℝ (assocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk 0 b)) =
+    Module.finrank ℝ (assocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk 0 b)) =
       2 * Module.finrank ℝ (antiAssocSpace ℝ k a b) + 4 := by
   rw [← (splitEquiv _ _ _ (fun _ _ => h.mixed_iff)).finrank_eq, Module.finrank_prod]
   exact h.sum_dimensions h.anti_perp
 
 theorem anti_mixed_finrank (h : QuaternionPair a b) :
-    Module.finrank ℝ (antiAssocSpace ℝ (k+1) (Tower.mk a 0) (Tower.mk 0 b)) =
+    Module.finrank ℝ (antiAssocSpace ℝ (k + 1) (Tower.mk a 0) (Tower.mk 0 b)) =
       2 * Module.finrank ℝ (assocSpace ℝ k a b) - 4 := by
   have eq := h.doubled_finrank
   rw [← (splitEquiv _ _ _ (fun _ _ => h.doubled_iff)).finrank_eq, Module.finrank_prod] at eq
@@ -444,7 +444,7 @@ theorem octonion_anti {a b : Tower ℝ 3} (h : QuaternionPair a b) :
   intro z hz
   have hx := mem_perp.mp hz
   have hz0 : re 3 z = 0 := by rw [← dot_one_right]; exact hx 0
-  have hb : dot 3 b (a*z) = 0 := by
+  have hb : dot 3 b (a * z) = 0 := by
     rw [dot_comm]; exact mem_perp.mp (h.perp_stable first_mem hz).1 2
   have e := mul_mul_eq_neg_mul_mul h.left_pure hz0 h.right_pure
     ((dot_comm 3 a z).trans (hx 1)) ((dot_comm 3 b a).trans h.orthogonal)
@@ -477,7 +477,7 @@ theorem kernel_split (h : QuaternionPair a b) (L : Module.End ℝ (Tower ℝ k))
     LinearMap.ker L = (LinearMap.ker L ⊓ LinearMap.range (embed a b)) ⊔
       (LinearMap.ker L ⊓ perp a b) := by
   have stable (S : Submodule ℝ (Tower ℝ k))
-      (hs : ∀ u ∈ LinearMap.range (embed a b), ∀ z ∈ S, u*z ∈ S ∧ z*u ∈ S) :
+      (hs : ∀ u ∈ LinearMap.range (embed a b), ∀ z ∈ S, u * z ∈ S ∧ z * u ∈ S) :
       ∀ z ∈ S, L z ∈ S := by
     induction hl using Algebra.adjoin_induction with
     | mem f hf =>
@@ -515,17 +515,17 @@ theorem doubled_bracketings (hb : star b = -b) :
     let X := Tower.mk x y
     let B := Tower.mk b 0
     let C := Tower.mk 0 b
-    A * X * B - A * (X * B) = Tower.mk (a*x*b - a*(x*b)) (y*b*a - y*a*b) ∧
-    A * X * C - A * (X * C) = Tower.mk (b*(y*a) - a*(b*y)) (b*(a*x) - b*x*a) ∧
-    A * X * B + A * (X * B) = Tower.mk (a*x*b + a*(x*b)) (-(y*b*a) - y*a*b) ∧
-    A * X * C + A * (X * C) = Tower.mk (b*(y*a) + a*(b*y)) (b*(a*x) + b*x*a) := by
+    A * X * B - A * (X * B) = Tower.mk (a * x * b - a * (x * b)) (y * b * a - y * a * b) ∧
+    A * X * C - A * (X * C) = Tower.mk (b * (y * a) - a * (b * y)) (b * (a * x) - b * x * a) ∧
+    A * X * B + A * (X * B) = Tower.mk (a * x * b + a * (x * b)) (-(y * b * a) - y * a * b) ∧
+    A * X * C + A * (X * C) = Tower.mk (b * (y * a) + a * (b * y)) (b * (a * x) + b * x * a) := by
   simp only [mk_mul_mk, star_zero, zero_mul, mul_zero, add_zero, sub_zero, zero_add,
     hb, neg_mul, mul_neg, zero_sub, neg_neg]
   refine ⟨?_,rfl,?_,rfl⟩
-  · change Tower.mk _ (-(y*a*b) - -(y*b*a)) = _
+  · change Tower.mk _ (-(y * a * b) - -(y * b * a)) = _
     rw [neg_sub_neg]
     rfl
-  · change Tower.mk (a*x*b + a*(x*b)) (-(y*a*b) + -(y*b*a)) = _
-    rw [add_comm (-(y*a*b)), sub_eq_add_neg]
+  · change Tower.mk (a * x * b + a * (x * b)) (-(y * a * b) + -(y * b * a)) = _
+    rw [add_comm (-(y * a * b)), sub_eq_add_neg]
 
 end CayleyDickson.Tower.QuaternionPair
