@@ -53,6 +53,8 @@ theorem innerOperator_leibniz (hk : k ≤ 3) (a b x y : Tower R k) :
     innerOperator a b (x * y) = innerOperator a b x * y + x * innerOperator a b y := by
   simp only [innerOperator_eq hk, innerDer_leibniz_of_le_three hk]
 
+/-- At x = a = e1, b = e2 and y = e4, the first product-rule summand
+vanishes by alternativity. The left side is 4 e6 and the right side is −4 e6. -/
 theorem leftCommutatorDefect_fails :
     ∃ a b x y : Tower ℝ 3, leftCommutatorDefect a b (x * y) ≠
       leftCommutatorDefect a b x * y + x * leftCommutatorDefect a b y := by
@@ -61,6 +63,7 @@ theorem leftCommutatorDefect_fails :
   simp only [leftCommutatorDefect_eq (le_refl 3), e_mul_e_sign, associator_zsmul_right,
     associator_e_e_e, smul_mul_assoc, mul_smul_comm, smul_smul, BitVec.reduceXOr,
     ← add_smul] at h
+  change (4 : ℤ) • e ℝ 3 6#3 = (-4 : ℤ) • e ℝ 3 6#3 at h
   exact zsmul_e_ne_zsmul_e (d := 8) (by decide) (by norm_num) 3 6#3 h
 
 /-- The real octonion inner operator, linear in its argument. -/
@@ -127,7 +130,7 @@ private theorem independent : LinearIndependent ℝ family := by
       coeff p.val false (axis p.val true) * row (axis p.val false)
 
 /-- The inner operators span all real octonion derivations. The two readings of
-each shift separate its two chosen generators, and different shifts have disjoint support. -/
+each shift separate its two chosen generators, and different shifts have disjoint matrix support. -/
 theorem span_octonionInner :
     Submodule.span ℝ {D | ∃ a b, D = octonionInner a b} = leibnizSubmodule ℝ 3 := by
   have le : Submodule.span ℝ (Set.range family) ≤
