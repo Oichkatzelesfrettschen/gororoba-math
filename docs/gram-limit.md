@@ -491,7 +491,8 @@ the quartic maximum. This establishes simultaneous attainment for convex f.
 
 This is the finite majorization inequality of Karamata.
 The theorems descending_spectrum and descending_model construct descending
-enumerations x and b by sorting negated eigenvalues and repeating the final
+enumerations x and b. The model uses the operand supplied by common_witness.
+Both constructions sort negated eigenvalues and repeat the final
 entry at indices i ≥ d. For any such enumerations,
 spectral_distance gives Σ(bᵢ − xᵢ)² ≤ Σbᵢ² − Σxᵢ². At prefix length 0 ≤ k ≤ d
 the convex hinge max(v − bₖ, 0) bounds the observed excess by the model
