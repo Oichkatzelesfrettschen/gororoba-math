@@ -19,8 +19,8 @@ open Filter Topology
 namespace GororobaMath.Cataldo
 
 /-- At y = κ(x−h), the flux is w² times the derivative of the quotient.
-The potential V is the static potential at x. The datum W is w″/w at y.
-All derivatives of w and its derivative v use the scaled variable y. -/
+The potential V is the static potential at x. The datum W is v′(y)/w(y).
+The relation v = w′ at y alone leaves v′(y) independent of w″(y). -/
 theorem scaled_flux (u p w v : ℂ → ℂ) (κ h a y V W : ℂ)
     (hk : κ ≠ 0) (hw : w y ≠ 0)
     (hu : HasDerivAt u (p (y / κ + h)) (y / κ + h))
@@ -46,6 +46,28 @@ theorem scaled_flux (u p w v : ℂ → ℂ) (κ h a y V W : ℂ)
     rw [he]
     field_simp
     ring
+
+/-- Local first-order data identify the flux with the squared carrier
+times the actual quotient derivative throughout a neighborhood. -/
+theorem flux_derivative (u p w v : ℂ → ℂ) (κ h a y V W : ℂ)
+    (hk : κ ≠ 0) (hw : w y ≠ 0)
+    (hu : ∀ᶠ t in 𝓝 y, HasDerivAt u (p (t / κ + h)) (t / κ + h))
+    (hp : HasDerivAt p ((κ ^ 2 * (1 + a / (y / κ + h)) + V) * u (y / κ + h))
+      (y / κ + h))
+    (hw' : ∀ᶠ t in 𝓝 y, HasDerivAt w (v t) t) (hv : HasDerivAt v (W * w y) y) :
+    let f := fun t => u (t / κ + h) / w t
+    let S := 1 + a * κ / (y + h * κ) + V / κ ^ 2 - W
+    HasDerivAt (fun t => w t ^ 2 * deriv f t) (w y ^ 2 * S * f y) y := by
+  have hd := (scaled_flux u p w v κ h a y V W hk hw hu.self_of_nhds hp
+    hw'.self_of_nhds hv).2
+  apply hd.congr_of_eventuallyEq
+  filter_upwards [hu, hw', hw'.self_of_nhds.continuousAt.eventually_ne hw] with t hut hwt ht
+  have hx := ((hasDerivAt_id' t).div_const κ).add_const h
+  have hf := (hut.comp t hx).div hwt ht
+  change w t ^ 2 * deriv ((u ∘ fun x => x / κ + h) / w) t = _
+  rw [hf.deriv]
+  simp only [Function.comp_apply]
+  field_simp
 
 /-- A local logarithmic derivative gives the Coulomb term and both
 inverse-square contributions to the carrier potential. -/

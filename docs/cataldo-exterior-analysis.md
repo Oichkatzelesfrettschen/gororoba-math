@@ -106,15 +106,20 @@ conclude −PF/Q > 0. Q here denotes the real slope.
 solution u and its derivative p at x = y/κ + h. For nonzero κ and w(y),
 write U(y) = u(x) and f = U/w. Then
 
-    F = w p(x)/κ − w′ U
+    F = w p(x)/κ − v U
     f′ = F/w²
     F′ = w² (1 + aκ/(y+hκ) + V/κ² − W) f.
 
 The proof of `scaled_flux` differentiates U and p(x) in y. Each
-derivative contributes 1/κ. The two mixed terms cancel in F′. The
-hypotheses supply the radial equation and w″ = Ww at the evaluation
-point. For the physical application choose a regular point with
-y+hκ ≠ 0. Lean uses total division even at a pole.
+derivative contributes 1/κ. The two mixed terms cancel in F′.
+Pointwise derivative data p(x) = u′(x) and v(y) = w′(y) suffice for
+the first identity with F defined using v. The second uses p′(x)
+and v′(y) = Ww(y). Identifying those derivatives as second derivatives
+requires the first-order equations locally. The theorem `flux_derivative`
+assumes those equations throughout a neighborhood. It proves the derivative
+of w²f′ itself by local equality. Apply it along the ray only where w
+is nonzero, y+hκ ≠ 0 and the static potential is regular. Lean uses
+total division even at a pole.
 
 For w′ = (−1−b/y)w, `coulomb_curvature` gives the derivative of that
 right side at y ≠ 0. Taking b = aκ/2 yields W = 1 + aκ/y + (b+b²)/y²
@@ -148,7 +153,7 @@ zero estimates enter as inputs.
    in meaning from the matching radius a. Prove a uniform residual bound
    and both continuity hypotheses. Justify the improper integral
    substitution and identify the outgoing solution with the differentiable
-   data of `scaled_flux` on the scaled ray. Establish operator analyticity
+   data of `flux_derivative` on the scaled ray. Establish operator analyticity
    in frequency and derivative data. Identify the normalized Whittaker
    ratio g and its first derivative. Verify the matching hypotheses on
    the right half disk. For the rotated ray away from zero, establish
