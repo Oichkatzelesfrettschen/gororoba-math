@@ -152,7 +152,29 @@ under the action. The action therefore preserves the dimension of
 their span. Theorems `RootPlane.disjoint` and `RootPlane.exhaust`
 give the direct sum of that span with the two axes.
 
-The type classification still requires the Cartan and root-system
-identifications and the passage from the connected pairing calculation
-to arbitrary ideals. Central simplicity also requires the centroid
-argument.
+## Central simplicity
+
+[OctonionIdeals](../lean/GororobaMath/CayleyDickson/OctonionIdeals.lean)
+takes an arbitrary ideal J in the complexification. If a weight vector
+lies in J, bracketing with its second real generator recovers −2 times
+the dual combination of the axes, up to bracket order. This combination
+acts on any other weight by its pairing times ±i. Every two rows have
+an intermediate row with both pairings nonzero. Thus J contains all
+twelve vectors. Rows four and three recover the two axes individually,
+so J is the whole algebra.
+
+Otherwise every weight vector survives in the quotient. Their twelve
+distinct eigenvalues preserve independence. The quotient map is
+therefore injective on their span. For x in J the separating bracket
+lies in both J and that span, so it vanishes. This places x in the
+two-axis centralizer. Bracketing with rows zero and one tests its two
+coefficients separately. Both vanish, so J is zero.
+
+Faithful flatness of the complex numbers over the reals reflects
+equality of ideals. For the centroid, a complex linear map commuting
+with every adjoint action has an eigenvalue. Its eigenspace is a
+nonzero ideal, hence the whole algebra. Extend a real map to the
+complexification and project the scalar equation back to the real
+part. Theorems `tower_simple` and `tower_centroid` transport simplicity
+and the scalar centroid through the Lie equivalence for every level
+at least three. The Cartan and root-system identifications remain open.
