@@ -19,6 +19,7 @@ public import GororobaMath.CayleyDickson.Derivation
 public import GororobaMath.CayleyDickson.RegularDerivationBasis
 public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.DerivationRestriction
+public import GororobaMath.CayleyDickson.OctonionRootPlanes
 public import GororobaMath.CayleyDickson.DerivationProfile
 public import GororobaMath.CayleyDickson.AssociatorSplit
 public import GororobaMath.CayleyDickson.OctonionOperators
