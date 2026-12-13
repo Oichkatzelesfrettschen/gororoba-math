@@ -122,7 +122,9 @@ theorem odd_low_zero [NeZero (2 : K)] [NeZero (3 : K)] (hk : 3 ≤ k) {p : BitVe
   by_cases hi : i = 0
   · subst i
     have e := h 0 0
-    simp [sign, negSign_zero_left, negSign_zero_right] at e
+    simp only [sign, BitVec.ofNat_eq_ofNat, negSign_zero_right, Bool.false_eq_true, ↓reduceIte,
+      Int.cast_one, LawfulXor.xor_self, one_mul, BitVec.zero_xor, negSign_zero_left,
+      left_eq_add] at e
     simpa using e
   by_cases hp : p = 0
   · subst p
@@ -132,7 +134,18 @@ theorem odd_low_zero [NeZero (2 : K)] [NeZero (3 : K)] (hk : 3 ≤ k) {p : BitVe
     simp only [BitVec.ofNat_eq_ofNat, BitVec.xor_zero, neg_mul] at row
     unfold sign at row
     rw [negSign_swap_xor k x y] at row
-    cases he : negSign k x y <;> simp [he, hxy] at row <;> grind
+    cases he : negSign k x y
+    · simp only [he, Bool.false_eq_true, ↓reduceIte, Int.cast_one, one_mul, ne_eq, hxy,
+        not_false_eq_true, and_true, Bool.decide_and, decide_not, Bool.false_bne, Bool.and_eq_true,
+        Bool.not_eq_eq_eq_not, Bool.not_true, decide_eq_false_iff_not, Int.reduceNeg, Int.cast_ite,
+        Int.cast_neg, ite_mul, neg_mul] at row
+      grind
+    · simp only [he, ↓reduceIte, Int.reduceNeg, Int.cast_neg, Int.cast_one, neg_mul, one_mul,
+        neg_neg, ne_eq, hxy, not_false_eq_true, and_true, Bool.decide_and, decide_not,
+        Bool.true_bne,
+        Bool.not_and, Bool.not_not, Bool.or_eq_true, decide_eq_true_eq, Int.cast_ite,
+        ite_mul] at row
+      grind
   by_cases hip : i = p
   · subst i
     obtain ⟨j, hj, hjp, _⟩ := outside_line hk p p
@@ -183,7 +196,8 @@ private theorem phase_last (hk : 3 ≤ k) {p j : BitVec k} (hp : p ≠ 0)
   have ht := anfDegree_assocPhase hk hp hj hpj
   have he : assocPhase p j = fun _ => false := funext fun i => by simpa using h i
   rw [he] at ht
-  simp [anfDegree, anfCoeff] at ht
+  simp only [anfDegree, anfCoeff, Bool.false_eq_true, and_false, Finset.filter_false,
+    Finset.card_empty, Nat.not_odd_zero, decide_false, Finset.sup_empty, Nat.bot_eq_zero] at ht
   omega
 
 

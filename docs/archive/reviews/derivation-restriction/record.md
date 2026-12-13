@@ -70,3 +70,15 @@ The new nonsurjectivity theorem reconstructs the full map and reads its
 upper coefficient at the first imaginary input. The control is the same
 coordinate of an arbitrary componentwise extension, which vanishes by
 linearity. Lean checks the added theorem with warnings fatal.
+
+## Boundary and simplification checks
+
+Free Nemotron flags characteristic three. The signature of
+derivationLieEquiv already requires NeZero (3 : K), and the real
+instance satisfies that bound. The reconstruction theorem proves
+failure at the excluded characteristic.
+
+Hosted review identifies three nonterminal simplification sites.
+Lean supplies the explicit rewrite lists for the two sign branches,
+the zero row and the Boolean degree bound. The revised module passes
+the project linter with warnings fatal.
