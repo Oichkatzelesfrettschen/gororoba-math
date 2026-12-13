@@ -7,6 +7,10 @@ public import GororobaMath.CayleyDickson.BasisIsometry
 /-!
 # Complementary associator kernels for basis pairs
 
+Convention: `Tower K k` uses the standard doubling sign and the identity star
+on coefficients. The most significant bit selects the outer half, and
+`assocPhase a c b` records whether the two bracketings differ in sign.
+
 Biss, Dugger and Isaksen (arXiv:math/0511691v1, Definition 8.3) add the two
 bracketings for the anti-associator. For basis operands each basis vector has
 one output coordinate and two signs. Equal signs put the vector in the
@@ -72,18 +76,18 @@ theorem finrank_assocSpace_add_antiAssocSpace_e (h2 : IsLeftRegular (2 : K)) (a 
     assocSpace_inf_antiAssocSpace_e h2, finrank_bot, add_zero, finrank_top, finrank_eq]
 
 /-- A mixed sum of basis units has the anti-associator dimension of its low parts. -/
-theorem finrank_ker_mixed_eq_antiAssocSpace [CharZero K] {a b : BitVec k}
+theorem finrank_ker_mixed_eq_antiAssocSpace (h2 : IsLeftRegular (2 : K))
+    {a b : BitVec k}
     (ha : a ≠ 0#k) (hb : b ≠ 0#k) (hab : a ≠ b) :
     finrank K (LinearMap.ker (mulLeft K (k + 1)
       (e K (k + 1) (BitVec.cons false a) + e K (k + 1) (BitVec.cons true b)))) =
     finrank K (antiAssocSpace K k (e K k a) (e K k b)) := by
-  have hd := finrank_assocSpace_add_antiAssocSpace_e (K := K)
-    (fun _ _ h => mul_left_cancel₀ two_ne_zero h) a b
-  rw [finrank_assocSpace_e_of_charZero ha hb hab] at hd
+  have hd := finrank_assocSpace_add_antiAssocSpace_e h2 a b
+  rw [finrank_assocSpace_e h2 ha hb hab] at hd
   have hc := alignedPairCount_succ_add (i := BitVec.cons false a) (j := BitVec.cons true b)
     (by simp) (by simpa using ha) (by simpa using hb) (by simpa using hab)
   simp only [BitVec.setWidth_cons] at hc
-  rw [finrank_ker_mulLeft_e_add_e_of_charZero]
+  rw [finrank_ker_mulLeft_e_add_e h2]
   omega
 
 end CayleyDickson.Tower

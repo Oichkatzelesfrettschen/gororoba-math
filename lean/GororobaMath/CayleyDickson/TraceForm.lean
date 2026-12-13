@@ -280,8 +280,8 @@ theorem dot_sub_self {k : ℕ} (x y : Tower R k) :
 
 omit [TrivialStar R] in
 /-- Adding the polarization identities gives the parallelogram law.
-The Rocq original is `brown1972_lemma_3_10` of
-`rocq/open/theories/Brown1972ChapterIII.v`. -/
+The Rocq declaration `brown1972_lemma_3_10` in `rocq/open/theories/Brown1972ChapterIII.v`
+states this consequence of the dissertation lemma. -/
 theorem dot_add_self_add_dot_sub_self {k : ℕ} (x y : Tower R k) :
     dot k (x + y) (x + y) + dot k (x - y) (x - y) = 2 * (dot k x x + dot k y y) := by
   rw [dot_add_self, dot_sub_self]
