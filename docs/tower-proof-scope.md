@@ -120,8 +120,18 @@ columns and spanning relations for both parts.
    from `four_dvd_finrank_eigenspace_gramEnd` in GramEigenspaceQuaternion
    in the tower namespace. A unit with imaginary halves pairs with
    the adjoined unit ι = (0,1). For `cs r s` = r + sι the operator
-   equals (r² + s²)I. The full orthogonal spectral sum and the parameter
-   identifications for Moreno 1.13, 1.15, 1.16 and BCDI 3.13 remain open.
+   equals (r² + s²)I.
+
+   [GramDecomposition](../lean/GororobaMath/CayleyDickson/GramDecomposition.lean)
+   uses the spectral theorem on the Euclidean coordinate space.
+   For Moreno 1.13, use `adjoined` with `embed_mul` and `injective`
+   to identify H with level two. For 1.15, `moreno_span` and
+   `moreno_independent` decompose H⊥ into the orthogonal direct sum
+   of the spaces V(t) with t ≥ 0. Here a(ax) = −t²x. At zero the
+   summand is ker Lₐ. At one it consists of the vectors in H⊥ with
+   (aa)x = a(ax). For 1.16, `moreno_multiplicity` gives divisibility
+   by four for each summand, including zero. BCDI 3.13 for an arbitrary
+   nonzero operand still needs the generated subalgebra and normalization.
 7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
