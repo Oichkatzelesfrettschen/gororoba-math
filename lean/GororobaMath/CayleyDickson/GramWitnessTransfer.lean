@@ -6,7 +6,7 @@ public import Mathlib.Tactic.NormNum
 /-! # Integer transfer of a recursive quartic witness
 
 State 16*p+s stores label parities p and the nonzero vertex mask s.
-Starting at the low two bits, n+1 steps give dimension 8*2^n.
+The intended Gram expansion starts with two low bits and uses n+1 steps at dimension 8*2^n.
 The Gram expansion requires a separate identification. -/
 
 @[expose] public section
@@ -87,9 +87,8 @@ def x := collect (advance start)
 def y := collect (advance x)
 def residual := collect (advance y ++ scale (-20) y ++ scale 64 x)
 
-set_option maxRecDepth 4096 in
-/-- Check 256 possible states with 16 bit rows per state. The two table proofs
-share a measured 58 s whole-file run including imports on Lean 4.35.0. -/
+/-- Check residual coefficients on reachable states using 16 rows per step. The two table proofs
+share a 52 s module build on Lean 4.35.0. The state space has 256 keys. -/
 theorem cancel : residual.all (fun p => p.2 == 0) = true := by decide +kernel
 
 theorem zero_eval (w : Vec) (f : ℕ → ℤ) (h : w.all (fun p => p.2 == 0) = true) :
@@ -121,11 +120,11 @@ theorem recurrence (n : ℕ) : raw (n+2) = 20 * raw (n+1) - 64 * raw n := by
   rw [hy, hy]
   exact relation (test n)
 
-/-- Check two initial outputs on the same 256-state transfer. The whole-file
-measurement with the cancellation proof takes 58 s on Lean 4.35.0. -/
+/-- Check two initial outputs on the same 256-state transfer. The module build
+measurement with the cancellation proof takes 52 s on Lean 4.35.0. -/
 theorem base : raw 0 = 8 ∧ ev y (test 0) = 96 := by decide +kernel
 
-theorem witness (n : ℕ) : 12 * raw n = 4 ^ n * ((8 * 2 ^ n)^2 + 32) := by
+theorem transfer_formula (n : ℕ) : 12 * raw n = 4 ^ n * ((8 * 2 ^ n)^2 + 32) := by
   have h (k : ℕ) : 12 * raw k = 64 * 16 ^ k + 32 * 4 ^ k ∧
       12 * raw (k+1) = 64 * 16 ^ (k+1) + 32 * 4 ^ (k+1) := by
     induction k with
@@ -152,10 +151,10 @@ theorem dual (n : ℕ) (w : Vec) : ev (run n w) (test 0) = ev w (test n) := by
   | zero => rfl
   | succ n ih => rw [run, ih, step, test]
 
-theorem trace_formula (n : ℕ) :
+theorem run_formula (n : ℕ) :
     12 * ev (run (n+1) start) (test 0) = 4 ^ n * ((8 * 2 ^ n)^2 + 32) := by
   rw [run, dual]
-  have h := witness n
+  have h := transfer_formula n
   unfold raw x at h
   rw [collapse] at h
   exact h

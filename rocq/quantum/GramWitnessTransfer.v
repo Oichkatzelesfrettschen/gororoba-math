@@ -1,6 +1,6 @@
 (** Exact integer transfer for a recursive quartic witness.
     State 16*p+s stores label parities p and the nonzero vertex mask s.
-    Starting at the low two bits, n+1 steps give dimension 8*2^n.
+    The intended Gram expansion uses n+1 steps at dimension 8*2^n.
     The identification with the Gram expansion remains separate. *)
 From Stdlib Require Import ZArith List Lia Ring.
 Import ListNotations.
@@ -95,7 +95,7 @@ Proof.
   { intro k. unfold raw, Y. rewrite collect_eval, advance_eval;reflexivity. }
   rewrite step, step. exact (relation (test n)).
 Qed.
-Theorem witness n :
+Theorem transfer_formula n :
   12 * raw n = 4 ^ (Z.of_nat n) * ((8 * 2 ^ (Z.of_nat n))^2 + 32).
 Proof.
   assert (base : raw O = 8 /\ raw (S O) = 96) by (vm_compute;auto).
@@ -122,10 +122,10 @@ Proof.
   cbn [run]. rewrite ih, advance_eval. reflexivity.
 Qed.
 
-Theorem trace_formula n :
+Theorem run_formula n :
   12 * eval (run (S n) start) (test O) =
   4 ^ (Z.of_nat n) * ((8 * 2 ^ (Z.of_nat n))^2 + 32).
 Proof.
-  cbn [run]. rewrite dual. pose proof (witness n) as h.
+  cbn [run]. rewrite dual. pose proof (transfer_formula n) as h.
   unfold raw, X in h. rewrite collect_eval in h. exact h.
 Qed.
