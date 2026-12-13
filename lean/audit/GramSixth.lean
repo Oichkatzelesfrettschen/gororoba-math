@@ -26,6 +26,8 @@ set_option maxRecDepth 4096 in
 example : Packed.test (walk word0) keep corrupt Core0.table scale 0 = false := by decide
 example : Mask.row (fun r => keep r ^^^ 2) 0 1#7 ≠ dot 0 1 := by decide
 example : (Core2.table.data (roots 2)).1 ≠ -amounts 2 := by decide
+example : ∀ k : Fin 12, normalized (word1.reverse.rotate k.val) ≠ normalized word1 := by
+  decide
 example : verifies word1.reverse (.full true 0 id 1) = true := by decide
 example : verifies word1.reverse (.full false 0 id 1) = false := by decide
 example : verifies word1 (.full false 0 id 0) = false := by decide

@@ -373,6 +373,13 @@ The signed multiplicities reduce the sum to
         + 6·5798/413385 + 8·1525/27559
       = 3989937924/26043255 = 63332348/413385.
 
+Each shortened term has integer units at scale 9765. Multiplication
+by 2667 changes that scale to 26043255 because 9765·2667 = 26043255.
+`short_limit` checks this identity for an arbitrary integer numerator.
+`mean_contractions` in `GramContraction.lean` expands the deterministic
+mean and `uniform_mean` in `GramFourthMean.lean` identifies that mean
+with the integral for every order and level.
+
 The nine new representatives use 16849 states and 2156672 transitions.
 For each state s and each of 128 rows r the child is the intersection
 of s with the kernel of r. The weight counts surviving forms. Each
