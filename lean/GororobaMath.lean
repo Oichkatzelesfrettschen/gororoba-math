@@ -246,6 +246,7 @@ public import GororobaMath.CayleyDickson.ScalarMutation
 public import GororobaMath.CayleyDickson.TwoTermGramMoment
 public import GororobaMath.CayleyDickson.AnticommutatorNullity
 public import GororobaMath.Relativity.CataldoWormhole
+public import GororobaMath.Relativity.CataldoComposite
 public import GororobaMath.Relativity.CataldoWormholeMass
 public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.Relativity.CasimirPlate
