@@ -11,7 +11,7 @@ divisibility together as Corollary 1.17. The label has no part (i).
 
 | CayleyDickson module | Lean declaration | Scope |
 |---|---|---|
-| MorenoKernel | four_dvd_finrank_ker_mulLeft | A real unit orthogonal to 1 and the adjoined unit has nullity divisible by four. |
+| MorenoKernel | four_dvd_finrank_ker_mulLeft | A real norm-one input orthogonal to 1 and the adjoined unit has nullity divisible by four. |
 | AnnihilatorBound | four_dvd_finrank_ker_mulLeft_of_ne_zero | The same divisibility holds for every nonzero real input from level two. |
 | AnnihilatorBound | finrank_ker_mulLeft_add_le | Biss, Dugger and Isaksen, [Proposition 9.10](https://arxiv.org/abs/math/0511691v1), bounds nullity plus 4n by 2ⁿ + 4 for those inputs. |
 | MulNormBound | dot_mul_self_le | A doubling estimate bounds the squared norm of a product from level three. |
@@ -20,7 +20,9 @@ divisibility together as Corollary 1.17. The label has no part (i).
 | GramEigenspaceQuaternion | four_dvd_finrank_eigenspace_gramEnd | Every real Gram eigenspace has dimension divisible by four from level two. |
 
 For n ≥ 2, the inequality 4n ≥ 8 turns the BDI bound into Moreno's
-nullity bound 2ⁿ − 4. Divisibility alone leaves that upper bound open.
+nullity bound 2ⁿ − 4. Alternatively, left multiplication sends 1 to the nonzero input.
+Its nullity is strictly below 2ⁿ. Both dimensions are multiples of
+four, so the gap is at least four.
 For a unit at level n ≥ 3 and d = 2ⁿ, the library derives
 tr(Gram²) ≤ d²/8 − d + 8 in `trace_gram_mul_gram_le_of_unit`.
 The trace estimate combines the preceding ingredients. Attribute the
@@ -44,8 +46,9 @@ The table corrects the references in the retained sources under
 | CataldoWormholeMass | shapeDerivOmega | 46 |
 | CataldoWormhole | shapeDerivW3 | 46 at ω = 3 |
 
-Dividing the derivative in (46) by r² gives the density in (42).
-Equation (47) evaluates the derivative at the throat. The estimates
+Dividing the derivative in (46) by r² gives κρ in (42).
+Equation (47) evaluates the derivative at r = r₀ for general ω.
+Fixing ω = 3 in (46) still leaves r free. The estimates
 in `Analysis/CataldoImpedance` depend on their stated analytic inputs.
 
 ## Two-qubit convention
@@ -53,7 +56,7 @@ in `Analysis/CataldoImpedance` depend on their stated analytic inputs.
 [Hotta, section 2](https://arxiv.org/abs/1002.0200v2) supplies the
 minimal model in `QuantumEnergy/TwoQubitTeleportation`. Conjugating
 both qubits by X sends each Z to −Z and preserves X ⊗ X. This accounts
-for the local field sign in the Lean convention. The library also
+for the local field sign in the Lean definition `hamiltonian`. The library also
 models a reported bit that flips with probability q. That noise
 parameter belongs to the extension.
 
