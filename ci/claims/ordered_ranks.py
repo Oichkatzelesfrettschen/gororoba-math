@@ -56,7 +56,7 @@ class Space(dict):
             row = add(row, {i: -v * row[k] for i, v in self[k].items()})
 
 
-def check(n):
+def check(n, expected):
     @cache
     def product(i, j):
         return mul(n, {i: 1}, {j: 1})
@@ -92,21 +92,34 @@ def check(n):
         both.push(h)
     if len(full) != len(both) or len(sym) + len(skew) != len(full):
         raise ArithmeticError("direct sum mismatch")
+    if len(alt) != len(skew) or len(forward) != len(reverse):
+        raise ArithmeticError("orientation or skew rank mismatch")
+    if (len(forward), len(sym), len(skew), len(full)) != expected:
+        raise ArithmeticError(f"rank mismatch in dimension {n}")
     print(n, *map(len, spaces), len(sym) + len(skew) - len(full), flush=True)
     if n == 16:
         w = add(basis[1], basis[10])
+        if assoc(basis[4], w, w) != {15: -2}:
+            raise ArithmeticError("diagonal witness mismatch")
         print("witness", assoc(basis[4], w, w), flush=True)
 
 
 if __name__ == "__main__":
     control = Space()
-    control.push({0: 1, 1: 2})
-    control.push({0: 2, 1: 4})
+    control.push({0: 2, 1: 3})
+    control.push({0: 4, 1: 6})
     if len(control) != 1:
         raise ArithmeticError("dependent rows")
-    control.push({0: 2, 1: 5})
+    control.push({0: 3, 1: 5})
     if len(control) != 2:
         raise ArithmeticError("independent rows")
     print("n forward reverse full alt sym skew both overlap")
-    for size in (4, 8, 16, 32, 64):
-        check(size)
+    # Regression values from an independent integer elimination grouped by XOR shift.
+    for size, ranks in {
+        4: (0, 0, 0, 0),
+        8: (21, 0, 21, 21),
+        16: (91, 21, 77, 98),
+        32: (361, 126, 257, 383),
+        64: (1415, 591, 877, 1468),
+    }.items():
+        check(size, ranks)
