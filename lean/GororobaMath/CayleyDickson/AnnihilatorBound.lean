@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+public import GororobaMath.CayleyDickson.RingLaws
 public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
 public import GororobaMath.CayleyDickson.MorenoKernel
 public import GororobaMath.CayleyDickson.NormMultiplicative
@@ -35,6 +36,9 @@ bound.
   of pure elements that the second one rests on.
 * `Tower.two_pow_sub_four_add_finrank_ker_le`: the lower bound
   `2 ^ n - 4 + dim Ann a ≤ dim Ann (a, i a)` of the dimension count of Theorem 10.2.
+* `Tower.isotropic_kernel_iff` and `Tower.isotropic_kernel_neg_iff` give both graph formulas
+  for nonzero inputs. The projection bound leaves at most three extra dimensions. Divisibility
+  by four forces equality, so the injected graph fills the kernel.
 -/
 
 @[expose] public section
@@ -363,17 +367,40 @@ theorem finrank_ker_mulLeft_add_le {n : ℕ} (hn : 2 ≤ n) (x : Tower ℝ n) (h
     rw [pow_succ]
     omega
 
-/-- One half of the dimension count of Theorem 10.2 of Biss, Dugger and Isaksen: for `a`
-orthogonal to the complex line, the kernel of left multiplication by `(a, i a)` has dimension at
-least `2 ^ n - 4` plus the dimension of the kernel of `a` (`n` the level of `a`). The vectors
-`(x + y, i (x - y))`, with `x` annihilated by `a` and `y` orthogonal to `1`, `i`, `a`, `i a`, are
-annihilated by the pair (the two inclusions above) and determine `(x, y)`, since left
-multiplication by `i` squares to `-1`; four linear conditions cut `y` from a space of dimension
-`2 ^ n`. -/
-theorem two_pow_sub_four_add_finrank_ker_le {j : ℕ} {a : Tower ℝ (j + 1)}
+/-- The two graph parameters are unique even before imposing orthogonality.
+Applying this to the reflected output gives uniqueness for the other sign. -/
+theorem isotropic_sum_unique {j : ℕ} {x y u v : Tower ℝ (j + 1)}
+    (h : mk (x + y) (mk (0 : Tower ℝ j) 1 * (x - y)) =
+      mk (u + v) (mk (0 : Tower ℝ j) 1 * (u - v))) : x = u ∧ y = v := by
+  obtain ⟨hs, hd⟩ := mk_inj.mp h
+  have e := congrArg (fun z : Tower ℝ (j + 1) => mk (0 : Tower ℝ j) 1 * z) hd
+  rw [iota_mul_iota_mul, iota_mul_iota_mul, neg_inj] at e
+  have hx : (2 : ℝ) • x = (2 : ℝ) • u := by
+    rw [two_smul, two_smul]
+    calc
+      x + x = (x + y) + (x - y) := by abel
+      _ = (u + v) + (u - v) := by rw [hs, e]
+      _ = u + u := by abel
+  have hxu : x = u := by
+    rw [← sub_eq_zero, ← smul_sub] at hx
+    exact sub_eq_zero.mp ((smul_eq_zero.mp hx).resolve_left two_ne_zero)
+  rw [hxu] at hs
+  exact ⟨hxu, add_left_cancel hs⟩
+
+/-- The two graph summands in the positive isotropic double. -/
+def IsotropicSum {j : ℕ} (a : Tower ℝ (j + 1)) (z : Tower ℝ (j + 2)) : Prop :=
+  ∃ x y : Tower ℝ (j + 1), a * x = 0 ∧ dot (j + 1) y 1 = 0 ∧
+    dot (j + 1) y (mk (0 : Tower ℝ j) 1) = 0 ∧ dot (j + 1) y a = 0 ∧
+    dot (j + 1) y (mk (0 : Tower ℝ j) 1 * a) = 0 ∧
+    z = mk (x + y) (mk (0 : Tower ℝ j) 1 * (x - y))
+
+private theorem isotropic_graph_bound {j : ℕ} {a : Tower ℝ (j + 1)}
     (ha1 : dot (j + 1) a 1 = 0) (ha2 : dot (j + 1) a (mk (0 : Tower ℝ j) 1) = 0) :
-    2 ^ (j + 1) - 4 + finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1) a)) ≤
-      finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1 + 1) (mk a (mk (0 : Tower ℝ j) 1 * a)))) := by
+    let b := mk a (mk (0 : Tower ℝ j) 1 * a)
+    let d := 2 ^ (j + 1) - 4 + finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1) a))
+    let N := LinearMap.ker (mulLeft ℝ (j + 1 + 1) b)
+    d ≤ finrank ℝ N ∧ (finrank ℝ N = d → ∀ z, b * z = 0 ↔ IsotropicSum a z) := by
+  dsimp only
   have hsq : ∀ y : ℝ, 0 ≤ y * y := fun y => mul_self_nonneg y
   let dotL : Tower ℝ (j + 1) → Tower ℝ (j + 1) →ₗ[ℝ] ℝ := fun v =>
     { toFun := fun y => dot (j + 1) y v
@@ -394,21 +421,10 @@ theorem two_pow_sub_four_add_finrank_ker_le {j : ℕ} {a : Tower ℝ (j + 1)}
   have hΦ : ∀ z : X × Y, Φ z = mk (z.1.1 + z.2.1) (mk (0 : Tower ℝ j) 1 * (z.1.1 - z.2.1)) :=
     fun z => rfl
   have hinj : Function.Injective Φ := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro z hz
-    rw [hΦ, zero_eq_mk, mk_inj] at hz
-    obtain ⟨h1, h2⟩ := hz
-    have h3 : z.1.1 - z.2.1 = 0 := by
-      have := iota_mul_iota_mul (j := j) (z.1.1 - z.2.1)
-      rw [h2, mul_zero] at this
-      exact neg_eq_zero.1 this.symm
-    have h4 : z.1.1 = z.2.1 := sub_eq_zero.1 h3
-    have h5 : z.1.1 = 0 := by
-      rw [← h4, ← two_smul ℝ z.1.1] at h1
-      exact (smul_eq_zero.1 h1).resolve_left two_ne_zero
-    refine Prod.ext (Subtype.ext h5) (Subtype.ext ?_)
-    rw [← h4, h5]
-    rfl
+    intro z w h
+    rw [hΦ, hΦ] at h
+    obtain ⟨hx, hy⟩ := isotropic_sum_unique h
+    exact Prod.ext (Subtype.ext hx) (Subtype.ext hy)
   obtain ⟨p, q, rfl⟩ : ∃ p q : Tower ℝ j, a = mk p q := ⟨_, _, rfl⟩
   have ha1' := ha1
   have ha2' := ha2
@@ -442,7 +458,105 @@ theorem two_pow_sub_four_add_finrank_ker_le {j : ℕ} {a : Tower ℝ (j + 1)}
   have hXg : finrank ℝ X = finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1) (mk p q))) := rfl
   have hYd : finrank ℝ Y = finrank ℝ (LinearMap.ker f) := rfl
   have h11 : finrank ℝ (Tower ℝ (j + 1)) = 2 ^ (j + 1) := finrank_eq ℝ (j + 1)
+  refine ⟨by omega, ?_⟩
+  intro he z
+  have heq := Submodule.eq_of_le_of_finrank_le hle (by omega)
+  rw [← mulLeft_apply, ← LinearMap.mem_ker, ← heq]
+  constructor
+  · rintro ⟨⟨x, y⟩, rfl⟩
+    have hy := LinearMap.mem_ker.1 y.2
+    exact ⟨x.1, y.1, x.2, congrArg Prod.fst hy, congrArg (fun t => t.2.1) hy,
+      congrArg (fun t => t.2.2.1) hy, congrArg (fun t => t.2.2.2) hy, hΦ _⟩
+  · rintro ⟨x, y, hx, h1, hi, ha, hia, rfl⟩
+    have hy : y ∈ Y := by
+      apply LinearMap.mem_ker.mpr
+      exact Prod.ext h1 (Prod.ext hi (Prod.ext ha hia))
+    exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
+
+/-- One half of the dimension count of Theorem 10.2 of Biss, Dugger and Isaksen: for `a`
+orthogonal to the complex line, the kernel of left multiplication by `(a, i a)` has dimension at
+least `2 ^ n - 4` plus the dimension of the kernel of `a` (`n` the level of `a`). The vectors
+`(x + y, i (x - y))`, with `x` annihilated by `a` and `y` orthogonal to `1`, `i`, `a`, `i a`, are
+annihilated by the pair (the two inclusions above) and determine `(x, y)`, since left
+multiplication by `i` squares to `-1`; four linear conditions cut `y` from a space of dimension
+`2 ^ n`. -/
+theorem two_pow_sub_four_add_finrank_ker_le {j : ℕ} {a : Tower ℝ (j + 1)}
+    (ha1 : dot (j + 1) a 1 = 0) (ha2 : dot (j + 1) a (mk (0 : Tower ℝ j) 1) = 0) :
+    2 ^ (j + 1) - 4 + finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1) a)) ≤
+      finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1 + 1) (mk a (mk (0 : Tower ℝ j) 1 * a)))) := by
+  exact (isotropic_graph_bound ha1 ha2).1
+
+/-- Reflection changes the sign of the second coordinate and preserves nullity. -/
+theorem finrank_ker_reflect {k : ℕ} (a b : Tower ℝ k) :
+    finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1) (mk a b))) =
+      finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1) (mk a (-b)))) := by
+  let e : Tower ℝ (k + 1) ≃ₗ[ℝ] Tower ℝ (k + 1) :=
+    { toFun := reflect
+      invFun := reflect
+      left_inv := reflect_reflect
+      right_inv := reflect_reflect
+      map_add' := reflect_add
+      map_smul' := by
+        intro r x
+        obtain ⟨p, q, rfl⟩ : ∃ p q : Tower ℝ k, x = mk p q := ⟨_, _, rfl⟩
+        change reflect (r • mk p q) = r • mk p (-q)
+        rw [smul_mk, smul_mk, smul_neg]
+        rfl }
+  have h : (LinearMap.ker (mulLeft ℝ (k + 1) (mk a b))).map e.toLinearMap =
+      LinearMap.ker (mulLeft ℝ (k + 1) (mk a (-b))) := by
+    ext x
+    rw [Submodule.mem_map_equiv]
+    exact (mul_eq_zero_iff_reflect_mul_reflect (mk a b) (reflect x)).trans
+      (by
+        change mk a (-b) * e.symm (e x) = 0 ↔ mk a (-b) * x = 0
+        rw [e.symm_apply_apply])
+  rw [← h]
+  exact (e.submoduleMap _).finrank_eq
+
+/-- The dimension formula for the positive sign of BDI Theorem 10.2. -/
+theorem finrank_ker_isotropic {j : ℕ} {a : Tower ℝ (j + 1)} (hj : 1 ≤ j) (ha : a ≠ 0)
+    (h1 : dot (j + 1) a 1 = 0) (hi : dot (j + 1) a (mk (0 : Tower ℝ j) 1) = 0) :
+    finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 2) (mk a (mk (0 : Tower ℝ j) 1 * a)))) =
+      2 ^ (j + 1) - 4 + finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1) a)) := by
+  let b := mk (0 : Tower ℝ j) 1 * a
+  have hab : mk a b ≠ 0 := fun h => ha (congrArg (reHalf ℝ (j + 1)) h)
+  have h := finrank_ker_mulLeft_mk_le_add_inf (fun x : ℝ => mul_self_nonneg x) hab
+  have hm := Submodule.finrank_mono (inf_le_left :
+    LinearMap.ker (mulLeft ℝ (j + 1) a) ⊓ LinearMap.ker (mulLeft ℝ (j + 1) b) ≤ _)
+  have hl := two_pow_sub_four_add_finrank_ker_le h1 hi
+  have hx := four_dvd_finrank_ker_mulLeft_of_ne_zero hj ha
+  have hy := four_dvd_finrank_ker_mulLeft_of_ne_zero (by omega) hab
+  have hp : 4 ∣ 2 ^ (j + 1) := pow_dvd_pow 2 (by omega : 2 ≤ j + 1)
+  have hq : 4 ≤ 2 ^ (j + 1) := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ j + 1)
+  unfold b at h hm hy
+  change finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1 + 1) (mk a (mk (0 : Tower ℝ j) 1 * a)))) = _
   omega
+
+/-- BDI Theorem 10.2 for the positive sign. The two graph components determine
+their parameters since multiplication by the adjoined unit squares to -1. -/
+theorem isotropic_kernel_iff {j : ℕ} {a : Tower ℝ (j + 1)} (hj : 1 ≤ j) (ha : a ≠ 0)
+    (h1 : dot (j + 1) a 1 = 0) (hi : dot (j + 1) a (mk (0 : Tower ℝ j) 1) = 0)
+    (z : Tower ℝ (j + 2)) :
+    mk a (mk (0 : Tower ℝ j) 1 * a) * z = 0 ↔ IsotropicSum a z :=
+  (isotropic_graph_bound h1 hi).2 (finrank_ker_isotropic hj ha h1 hi) z
+
+/-- Reflection sends (u,v) to (u,-v), reversing both graph signs. -/
+theorem isotropic_kernel_neg_iff {j : ℕ} {a : Tower ℝ (j + 1)} (hj : 1 ≤ j) (ha : a ≠ 0)
+    (h1 : dot (j + 1) a 1 = 0) (hi : dot (j + 1) a (mk (0 : Tower ℝ j) 1) = 0)
+    (z : Tower ℝ (j + 2)) :
+    mk a (-(mk (0 : Tower ℝ j) 1 * a)) * z = 0 ↔ IsotropicSum a (reflect z) := by
+  rw [mul_eq_zero_iff_reflect_mul_reflect]
+  let w : Tower ℝ (j + 1 + 1) := reflect z
+  change mk a (- -(mk (0 : Tower ℝ j) 1 * a)) * w = 0 ↔ IsotropicSum a w
+  rw [neg_neg]
+  exact isotropic_kernel_iff hj ha h1 hi _
+
+/-- The dimension formula for the negative sign of BDI Theorem 10.2. -/
+theorem finrank_ker_isotropic_neg {j : ℕ} {a : Tower ℝ (j + 1)} (hj : 1 ≤ j) (ha : a ≠ 0)
+    (h1 : dot (j + 1) a 1 = 0) (hi : dot (j + 1) a (mk (0 : Tower ℝ j) 1) = 0) :
+    finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 2) (mk a (-(mk (0 : Tower ℝ j) 1 * a))))) =
+      2 ^ (j + 1) - 4 + finrank ℝ (LinearMap.ker (mulLeft ℝ (j + 1) a)) :=
+  (finrank_ker_reflect a _).symm.trans (finrank_ker_isotropic hj ha h1 hi)
 
 end Real
 
