@@ -120,3 +120,37 @@ and Quot.sound. Lean resolves all 21 ledger names in the imported modules.
 Five mutations of the revision fail, including a sign change in the
 inverse transformation. SubQ Savant Free times out on the original
 packet and its retry. Both attempts supply no verdict.
+
+## Reflection, translation and the exterior residual
+
+The T3 brief at 9c3e9ca34 asks reviewers to test the sign action on
+convolution, local recovery, both branches, the shift factors, pole
+exclusion, uniformity and the six new links in the application graph.
+The boundary cases are zero frequency and the start of the exterior ray.
+
+The in-session check traces the input average through the two evaluations
+at y and −y. It constructs an even representation. The reflected triple
+tends to zero, so local recovery applies to the reflected solution.
+The common input radius precedes the choice of parameter in the regular
+neighborhood. Pointwise analyticity of the input leaves the analytic
+column response to prove. The pole exclusion uses nonzero κ. The bound
+at zero uses the continuous extension.
+
+The warning-strict build and separate kernel replays cover Potential,
+Symmetry, Translation and Residual. All 16 new public theorem reports use
+the standard axioms. Lean rejects four mutations. They shift the parity
+exponent by one, drop the mirrored sign, replace the quartic divisor two
+by four and change the residual denominator from a square to a cube.
+The ledger checker resolves 27 source references among 46 obligations.
+
+Neon Medium and Muse Ember Free catch the difference between an even
+input inside the proof and the data available from its type. The revised
+theorem exports the input symmetry and zero constant mode. Kernel replay
+and the axiom audit pass again. The stale parity binding fails before
+regeneration. Neon also identifies a stale module count. The replay
+loop now supplies the module list. Muse checks the shift and the regular
+center restriction. The graph specifies locality at zero. The frequency
+guard stays in place. A separate Lean check gives residual B/a² at
+frequency zero and y = a, including the value six for C = 0 and a = 1.
+
+SubQ Savant Free reaches the 400-second limit without a verdict.
