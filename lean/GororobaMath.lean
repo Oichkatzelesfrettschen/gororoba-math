@@ -187,3 +187,4 @@ public import GororobaMath.Analysis.SphereMoments
 public import GororobaMath.CayleyDickson.EuclideanTower
 public import GororobaMath.CayleyDickson.DefectSphereAverage
 public import GororobaMath.Analysis.CataldoImpedance
+public import GororobaMath.Analysis.CataldoWigner
