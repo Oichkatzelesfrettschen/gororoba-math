@@ -491,8 +491,46 @@ bijection from surviving partner tuples to permutations, transport to the
 orbit multiplicities and the rational fixed points for the new
 orbits. Retain child coverage even when signs cancel.
 The general counting formula
-remains open. Weak convergence still requires all-order mean limits.
-The quantitative tail readout also uses the sharp factorial bound.
+remains open. The convergence argument below bypasses that count.
+
+## Convergence at every order
+
+[GramAllOrders](../lean/GororobaMath/CayleyDickson/GramAllOrders.lean)
+proves `Projection.AllOrders.target_limit` for every natural k.
+[GramMeanWindow](../lean/GororobaMath/CayleyDickson/GramMeanWindow.lean)
+identifies the same limit for the sphere integral in `sphere_moments`.
+
+At order k use k+1 binary coordinates per bit. Coordinate zero
+records the starting vertex. The other k coordinates label the pairs.
+`read_axis` recovers a row entry from its unit vector. The row
+selecting coordinate zero evaluates to one on every visited vertex
+and zero on every step. Each step has its own selecting row.
+Thus every form in the transfer has a row that detects it.
+Two copies of each label return the walk to its start in every order.
+These are the hypotheses of `paired_limit`.
+
+The induction in `assemble` holds the denominator fixed. At order
+k+1 remove the first label and its partner. For each of the 2k+1
+possible partner slots, the new functional sums over the removed
+coordinate after reinserting both occurrences. `cons_sum` recovers
+the full assignment sum. `insert_pair` proves the permutation invariant
+needed at the preceding order. The empty word gives the base case.
+The finite sum therefore converges, including terms with zero limit.
+
+At dimension d = 2^n the k+1 free coordinates supply d^(k+1)
+assignments. One factor d cancels the trace normalization. The
+remaining sphere correction is the product of 1/(1+2j/d) over
+0 ≤ j < k. Each factor tends to one at fixed k. The argument
+establishes existence without computing the limiting value.
+
+The Rocq module [PairInsertion](../rocq/quantum/GramOrders.v) enumerates
+partner slots with labels in descending order. It proves the doubled
+word invariant and the double factorial count. The fresh label determines
+the partner slot and recovers the shorter word, so `distinct` excludes
+duplicates. Rocq proves convergence of the sphere
+correction and convergence of the sum given individual walk limits.
+Rocq still needs the signed walk limit and trace expansion.
+
 
 ## From traces to a law
 
@@ -515,17 +553,51 @@ sufficiently large n, the integral of x^k over x > R is at most
 moment controls the loss. The cutoff index may depend on k and the sample.
 
 `uniformLimit` combines tightness, this argument, factorial determinacy
-and trace concentration. It assumes convergence of every deterministic
+and trace concentration. The all-order theorem supplies convergence of every deterministic
 sphere mean. The finite bound (2k−1)!! ≤ 2^k k! suffices for
 uniqueness. Scaling by one half gives factorial moment bounds,
 so `FactorialLaw.determinate` identifies the scaled laws. Multiplication
-by two recovers the original laws. This produces one probability law
-for almost every sample of any coupling with the required marginals.
+by two recovers the original laws. The infinite product of sphere
+laws supplies a coupling for existence. `unique_law` gives the unique
+representing probability measure. The theorem `empirical_limit` gives
+almost sure convergence to the same `limitingLaw`
+for any coupling with the required marginals.
 `towerTail` additionally needs m_k ≤ k! at the original scale and
 an eventual empirical compression bound.
 It gives absence of an atom at four, convergence of the strict fraction
-and error at most 50/4^n for the moment readout. A bound in expectation
-alone would still require a transfer argument for this application.
+and error at most 50/4^n for the moment readout. The theorem `open_bound`
+transfers expected upper bounds on open sets by Portmanteau and Fatou.
+At each radius the measurable majorants must dominate the empirical
+mass almost everywhere at all sufficiently large levels. The lower limit
+of their expectations suffices. Theorem `limiting_window` reduces the
+closed window estimate to this marginal bound, `MeanCompression`.
+The finite Gaussian compression estimate remains open in Lean.
+
+## Tail readout using the pairing bound
+
+[GramPairTail](../lean/GororobaMath/CayleyDickson/GramPairTail.lean)
+removes the sharp factorial input for the actual limiting law. Write
+T = 8^n and k = 8T². Integration of the Taylor remainder bounds its
+mean absolute contribution before division by π by
+
+    T^(2k) 2·4^k (4^k + m_k) / ((2k)! · 2k).
+
+Here m_k ≤ 2^k k!, 4^k ≤ 2 k! and (2k)! ≥ k! k^k. The numerator
+is at most 6 k! k^k since 2^k 4^k T^(2k) = k^k.
+The remaining factor 3/k is at most 4^(−n). Thus the same real
+moment inputs and the same scale indices give the error bound
+50·4^(−n) and an absolutely convergent series of differences under
+the singular window hypothesis alone.
+
+For the limiting Gram law, `tail_of_mean` requires only
+`MeanCompression` for absence of an atom at four and that error
+estimate. This does not evaluate high order moments efficiently.
+Under the same hypothesis, `empirical_tail` gives almost sure convergence
+of the strict fraction for any coupling with uniform sphere marginals.
+The definition of `moments` chooses real limits. It supplies neither
+rational evaluations nor rounding guarantees. At n = 1 the sum uses
+moments through order 511 and the error bound is 12.5. The bound first
+falls below one at n = 3, requiring moments through order 2,097,151.
 
 [Rocq](../rocq/quantum/GramPassage.v) checks the finite truncation,
 the scalar limit passage at dyadic cutoffs, the finite cubic bound
@@ -566,6 +638,23 @@ lifts above dimension 16. Dimension 16 supplies the base case. [GramSigns](../le
 proves invariance of the quartic under reflection of the second half
 and reduces the converse to that signed form. The geometric classification
 remains a hypothesis in `signed_converse`.
+
+[GramHalves](../lean/GororobaMath/CayleyDickson/GramHalves.lean)
+proves the descent in Lemma 15.1 of Biss, Dugger and Isaksen,
+*Large annihilators in Cayley-Dickson algebras*.
+In dimension 2d with d = 2^(n+4), a nonzero pair of maximal nullity
+has two nonzero halves of nullity d−12−4n. Their kernel intersection
+has dimension at least d−14−4n. Each half is orthogonal to the unit
+and the last adjoined unit J.
+
+If the second half equals (u+vJ) times the first, a failure of either
+balance equation forces the parent nullity to equal twice that of
+the first half, contradicting the strict gap. The equations
+1+u²−v² = 0 and 2uv = 0 force u = 0 and v = ±1. Normalization gives
+the signed form. The remaining input to `converse_of_complex` is
+complex dependence of the halves at every level from dimension 32.
+Proposition 15.6 uses the dimension
+32 classification from Corollary 14.7 as its induction base.
 
 For A₅ let B = LᵀL and N be the squared operand norm.
 [Koebisu](https://arxiv.org/abs/2608.08232v1), Definition 3.1,

@@ -190,9 +190,12 @@ theorem powerEnvelope (k : ℕ) (x y : ℝ) (hx : 0 ≤ x)
 def pairError (k : ℕ) (t x : ℝ) :=
   remainder k t (2 + Real.sqrt x) + remainder k t (2 - Real.sqrt x)
 
-theorem meanTaylor (hμ : FactorialLaw μ) (k : ℕ) (hk : 8 ≤ k)
-    (t : ℝ) (ht : 0 < t) (hs : 8 * t ^ 2 = k) :
-    Integrable (pairError k t) μ ∧ |∫ x, pairError k t x ∂μ| ≤ (1/2 : ℝ)^k := by
+theorem meanTaylorBound (hsup : ∀ᵐ x ∂μ, 0 ≤ x)
+    (hfin : ∀ k : ℕ, Integrable (fun x => x^k) μ)
+    (b : ℝ) (k : ℕ) (hk : 8 ≤ k)
+    (t : ℝ) (ht : 0 < t) (hb : (∫ x, x^k ∂μ) ≤ b) :
+    Integrable (pairError k t) μ ∧ |∫ x, pairError k t x ∂μ| ≤
+      t^(2*k) * (2*4^k * (4^k + b)) / (((2*k).factorial : ℝ) * (2*k)) := by
   let d : ℝ := ((2*k).factorial : ℝ) * (2*k)
   let c : ℝ := t^(2*k) * (2*4^k) / d
   have hd : 0 < d := by
@@ -201,9 +204,9 @@ theorem meanTaylor (hμ : FactorialLaw μ) (k : ℕ) (hk : 8 ≤ k)
     positivity
   have hc : 0 ≤ c := by unfold c; positivity
   have hi : Integrable (fun x : ℝ => (4 : ℝ)^k + x^k) μ :=
-    (integrable_const _).add (hμ.finite k)
+    (integrable_const _).add (hfin k)
   have bound : ∀ᵐ x ∂μ, |pairError k t x| ≤ c * (4^k + x^k) := by
-    filter_upwards [hμ.support] with x hx
+    filter_upwards [hsup] with x hx
     have he (y : ℝ) (hy : |y| ≤ 2 + Real.sqrt x) :
         |remainder k t y| ≤ t^(2*k) * (4^k * (4^k + x^k)) / d :=
       (remainderBound k (by omega) t y ht).trans
@@ -235,14 +238,17 @@ theorem meanTaylor (hμ : FactorialLaw μ) (k : ℕ) (hk : 8 ≤ k)
       apply integral_mono_of_nonneg (Eventually.of_forall fun _ => abs_nonneg _) (hi.const_mul c)
       exact bound
     _ = c * (4^k + ∫ x, x^k ∂μ) := by
-      rw [integral_const_mul, integral_add (integrable_const _) (hμ.finite k)]
+      rw [integral_const_mul, integral_add (integrable_const _) (hfin k)]
       simp
-    _ ≤ c * (4^k + k.factorial) :=
-      mul_le_mul_of_nonneg_left (add_le_add_right (hμ.bound k) _) hc
-    _ ≤ _ := by
-      unfold c d
-      rw [div_mul_eq_mul_div, mul_assoc]
-      exact factorialRatio k hk t hs
+    _ ≤ c * (4^k + b) :=
+      mul_le_mul_of_nonneg_left (add_le_add_right (hb) _) hc
+    _ = _ := by unfold c d; ring
+
+theorem meanTaylor (hμ : FactorialLaw μ) (k : ℕ) (hk : 8 ≤ k)
+    (t : ℝ) (ht : 0 < t) (hs : 8 * t ^ 2 = k) :
+    Integrable (pairError k t) μ ∧ |∫ x, pairError k t x ∂μ| ≤ (1/2 : ℝ)^k :=
+  let h := meanTaylorBound hμ.support hμ.finite _ k hk t ht (hμ.bound k)
+  ⟨h.1, h.2.trans (factorialRatio k hk t hs)⟩
 
 theorem orderRate (n : ℕ) :
     8 ≤ 8 * (8^n)^2 ∧ (1/2 : ℝ)^(8 * (8^n)^2 : ℕ) ≤ (1/4 : ℝ)^n := by
@@ -349,7 +355,9 @@ def partialMass (μ : Measure ℝ) (n : ℕ) :=
 def smoothMass (μ : Measure ℝ) (n : ℕ) :=
   ∫ x, approx (kernel (8^n)) x ∂μ
 
-theorem approxError (hμ : FactorialLaw μ) (n : ℕ)
+omit [IsProbabilityMeasure μ] in
+theorem approxErrorOfRate (n : ℕ)
+    (hr : |∫ x, pairError (8 * (8 ^ n) ^ 2) (8 ^ n) x ∂μ| ≤ (1 / 4 : ℝ) ^ n)
     (hi : Integrable (approx (kernel (8 ^ n))) μ)
     (hj : Integrable (approx (tapered (8 * (8 ^ n) ^ 2) (8 ^ n))) μ) :
     |smoothMass μ n - partialMass μ n| ≤ (1/4 : ℝ)^n := by
@@ -364,7 +372,13 @@ theorem approxError (hμ : FactorialLaw μ) (n : ℕ)
     ring
   rw [abs_sub_comm, he, abs_div, abs_of_pos Real.pi_pos]
   exact (div_le_self (abs_nonneg _) (by linarith [Real.two_le_pi])).trans
-    (meanRate hμ n)
+    hr
+
+theorem approxError (hμ : FactorialLaw μ) (n : ℕ)
+    (hi : Integrable (approx (kernel (8 ^ n))) μ)
+    (hj : Integrable (approx (tapered (8 * (8 ^ n) ^ 2) (8 ^ n))) μ) :
+    |smoothMass μ n - partialMass μ n| ≤ (1/4 : ℝ)^n :=
+  approxErrorOfRate n (meanRate hμ n) hi hj
 
 def envelope (n : ℕ) (x : ℝ) := (max 1 (8^n * |2 - Real.sqrt x|))⁻¹
 
@@ -432,13 +446,18 @@ theorem kernelIntegrable (h : KernelEstimate) (n : ℕ) :
     linarith [abs_add_le (kernel (8^n) (2 + Real.sqrt x) / Real.pi)
       (kernel (8^n) (2 - Real.sqrt x) / Real.pi), hb (2 + Real.sqrt x), hb (2 - Real.sqrt x)])
 
-theorem taperedIntegrable (hμ : FactorialLaw μ) (h : KernelEstimate) (n : ℕ) :
+theorem taperedOfError (h : KernelEstimate) (n : ℕ)
+    (he : Integrable (pairError (8 * (8 ^ n) ^ 2) (8 ^ n)) μ) :
     Integrable (approx (tapered (8*(8^n)^2) (8^n))) μ := by
-  have he := (meanTaylor hμ _ (orderRate n).1 (8^n) (by positivity) (by push_cast; rfl)).1
   apply ((kernelIntegrable (μ := μ) h n).add (he.div_const Real.pi)).congr
   filter_upwards with x
   simp only [Pi.add_apply, approx, pairError, splitRemainder]
   ring
+
+theorem taperedIntegrable (hμ : FactorialLaw μ) (h : KernelEstimate) (n : ℕ) :
+    Integrable (approx (tapered (8*(8^n)^2) (8^n))) μ :=
+  taperedOfError h n (meanTaylor hμ _ (orderRate n).1 (8^n) (by positivity)
+    (by push_cast; rfl)).1
 
 /-- The window hypothesis concerns singular values. The measure itself
 is the law of squared singular values. -/
@@ -486,14 +505,17 @@ theorem Window.noAtom (h : Window μ) : μ {4} = 0 := by
   rw [hg, abs_le]
   exact ⟨by linarith [hx.2], by linarith [hx.1]⟩
 
-theorem strictTailSeries (hμ : FactorialLaw μ) (h : KernelEstimate) (mass : Window μ) :
+theorem seriesOfError
+    (he : ∀ n : ℕ, Integrable (pairError (8*(8^n)^2) (8^n)) μ ∧
+      |∫ x, pairError (8*(8^n)^2) (8^n) x ∂μ| ≤ (1/4 : ℝ)^n)
+    (h : KernelEstimate) (mass : Window μ) :
     (∀ n, |μ.real (Ioi 4) - partialMass μ n| ≤ 50 * (1/4 : ℝ)^n) ∧
     Summable (fun n => |partialMass μ (n+1) - partialMass μ n|) ∧
     HasSum (fun n => partialMass μ (n+1) - partialMass μ n)
       (μ.real (Ioi 4) - partialMass μ 0) := by
   have hi := kernelIntegrable (μ := μ) h
-  have hj := taperedIntegrable hμ h
-  refine strictSeries _ (smoothMass μ) _ ?_ (fun n => approxError hμ n (hi n) (hj n))
+  have hj := fun n => taperedOfError h n (he n).1
+  refine strictSeries _ (smoothMass μ) _ ?_ (fun n => approxErrorOfRate n (he n).2 (hi n) (hj n))
   intro n
   have he : Integrable (envelope n) μ := by
     apply (integrable_const (μ := μ) (1 : ℝ)).mono'
@@ -516,6 +538,14 @@ theorem strictTailSeries (hμ : FactorialLaw μ) (h : KernelEstimate) (mass : Wi
   rw [integral_add (integrable_const _) he, integral_const]
   simp only [probReal_univ, one_smul]
   exact add_le_add_right ha (1/2 * (1/8 : ℝ)^n)
+
+theorem strictTailSeries (hμ : FactorialLaw μ) (h : KernelEstimate) (mass : Window μ) :
+    (∀ n, |μ.real (Ioi 4) - partialMass μ n| ≤ 50 * (1/4 : ℝ)^n) ∧
+    Summable (fun n => |partialMass μ (n+1) - partialMass μ n|) ∧
+    HasSum (fun n => partialMass μ (n+1) - partialMass μ n)
+      (μ.real (Ioi 4) - partialMass μ 0) :=
+  seriesOfError (fun n => ⟨(meanTaylor hμ _ (orderRate n).1 (8^n) (by positivity)
+    (by push_cast; rfl)).1, meanRate hμ n⟩) h mass
 
 /-- Pairing cancels odd powers of the singular value. For even m, its mth
 power is the (m/2)th power of the Gram variable. -/
@@ -556,19 +586,21 @@ theorem paired (k : ℕ) (t x : ℝ) (ht : 0 < t) (hx : 0 ≤ x) :
   ring
 
 
-theorem readout (h : FactorialLaw μ) (k : ℕ) (t : ℝ) (ht : 0 < t) :
+theorem readoutOfMoments (hsup : ∀ᵐ x ∂μ, 0 ≤ x)
+    (hfin : ∀ k : ℕ, Integrable (fun x => x^k) μ)
+    (k : ℕ) (t : ℝ) (ht : 0 < t) :
     (∫ x, approx (tapered k t) x ∂μ) =
     1 - (∑ j ∈ range k, seriesTerm (fun i => ∫ x, x^i ∂μ) t j) / Real.pi := by
   let F (j : ℕ) (x : ℝ) := seriesTerm (fun i => x^i) t j
   have hi (j m : ℕ) (_ : m ∈ range (2*j+2)) :
       Integrable (fun x => pairWeight (2*j+1) m * x^(m/2)) μ :=
-    (h.finite _).const_mul _
+    (hfin _).const_mul _
   have hj (j : ℕ) (_ : j ∈ range k) : Integrable (F j) μ :=
     (integrable_finsetSum _ (hi j)).const_mul _
   calc
     _ = ∫ x, 1 - (∑ j ∈ range k, F j x) / Real.pi ∂μ := by
       apply integral_congr_ae
-      filter_upwards [h.support] with x hx
+      filter_upwards [hsup] with x hx
       simp only [approx, paired k t x ht hx, F]
     _ = _ := by
       rw [integral_sub (integrable_const _) ((integrable_finsetSum _ hj).div_const _),
@@ -579,6 +611,11 @@ theorem readout (h : FactorialLaw μ) (k : ℕ) (t : ℝ) (ht : 0 < t) :
       unfold F seriesTerm
       rw [integral_const_mul, integral_finsetSum _ (hi j)]
       simp only [integral_const_mul]
+
+theorem readout (h : FactorialLaw μ) (k : ℕ) (t : ℝ) (ht : 0 < t) :
+    (∫ x, approx (tapered k t) x ∂μ) =
+    1 - (∑ j ∈ range k, seriesTerm (fun i => ∫ x, x^i ∂μ) t j) / Real.pi :=
+  readoutOfMoments h.support h.finite k t ht
 
 def momentMass (a : ℕ → ℝ) (n : ℕ) :=
   1 - (∑ j ∈ range (8*(8^n)^2), seriesTerm a (8^n) j) / Real.pi

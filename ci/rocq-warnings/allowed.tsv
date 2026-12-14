@@ -849,6 +849,8 @@ quantum	GaussianIntegerHom.v	disj-pattern-notation
 quantum	GaussianIntegerHom.v	using-fallback-loc
 quantum	GramDiagonal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramDiagonal.v	disj-pattern-notation
+quantum	GramOrders.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramOrders.v	disj-pattern-notation
 quantum	GramPassage.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramPassage.v	disj-pattern-notation
 quantum	GramPhase.v	deprecated-transitive-library-file-since-Stdlib-9.0
