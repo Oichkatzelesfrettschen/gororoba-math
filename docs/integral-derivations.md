@@ -70,8 +70,11 @@ The sum there equals the embedding of the original relation by
 zero. Applying `derivations_independent` at level four recovers all
 14 zero coefficients in `independent` over any commutative
 ring. The module `RealLifts` specializes the result to the reals.
-This gives the lower bound. Spanning above level four requires a
-restriction theorem for an arbitrary derivation.
+The [real spanning proof](derivation-coefficients.md#spanning-from-level-four-onward)
+uses both shift equations to show that a derivation of the double
+is determined by its first coordinate on the embedded lower algebra.
+Induction then recovers all fourteen coefficients for every real
+level from four onward.
 
 The Lean theorem `Tower.independent_liftEnd` in
 `lean/GororobaMath/CayleyDickson/DerivationLifts.lean` takes an

@@ -72,3 +72,60 @@ The strict module build and leanchecker replay pass on Lean 4.35.
 Both axiom reports contain only propext, Classical.choice and
 Quot.sound. Changing the final witness from the new doubling unit
 to the identity leaves False in the distinct lower index case.
+
+## Coefficient rings
+
+Hosted review identifies the field hypothesis in the original Lean
+inverse laws. The in-session check on c6982396a verifies both inverse
+laws and the two product-rule equivalences over commutative rings.
+The types specialize to the integers and to the ring of pairs of
+integers, which has zero divisors. An attempt with ZMod 6 lacks a
+star instance under the test imports. The proof of propagation
+splits on the sign and needs only the ring laws. Only the diagonal
+and scalar vanishing steps require injectivity of multiplication by two.
+
+Neon medium and free Nemotron Lightning accept reconstruction.
+Lightning also attributes a cancellation premise to propagation.
+The declaration has no such premise. Free Muse Ember predicts the
+wrong argument order for `mul_right_injective₀`. Lean 4.35 reports
+its conclusion as `Function.Injective fun x => a * x` and proves
+the specialized example with a = 2. The strict build, leanchecker
+and axiom reports pass, as do the field corollaries.
+
+## Real restriction
+
+Neon medium, free Muse Ember and free Nemotron Lightning accept
+the two elimination arguments at 0e48c856d. The in-session check
+pairs i with i XOR j and reads the sign at (j XOR p,i,j).
+The preserving shift uses the other slot, at (p,j,i).
+`same_half_zero` takes vanishing of the lower entries as a premise.
+The next proof applies it to a difference. The default Rocq kernel
+check passes on CdTowerCrossRows.
+
+## Real spanning
+
+The in-session check on a4a244c3c follows the first projection
+through the sum, the lower expansion through injective restriction,
+and the certificate through the actual functor instance for the
+lifted columns. Substituting the second projection breaks `read_law`.
+Two exploratory compiles using a separate functor instance spend
+time converting the level-four tables. Applying `basis_of_regular`
+inside RealLifts.I leaves only the scalar six to check.
+
+Neon medium and free Muse Ember accept the argument and request
+the level threshold. Revision 80f0b21ac states it explicitly.
+Lean transports any basis, while Rocq checks the actual integral
+columns. The two statements leave the choice of basis independent.
+The existing transitive Stdlib deprecation and pattern notation
+diagnostics each occur once per new real Rocq module. The real
+proofs use the two assumptions of the original column theorem,
+`ClassicalDedekindReals.sig_forall_dec` and
+`FunctionalExtensionality.functional_extensionality_dep`.
+
+Free Nemotron Lightning exhausts the first output budget and
+accepts the induction on a second read. Its locator puts
+`RealSpan.spanning` in Lean. That theorem belongs to the Rocq file
+CdTowerRealSpan.v. The Lean expansion is `spanning_from_four`.
+The Lean module passes strict compilation, leanchecker and the
+axiom check on both spanning declarations. The Rocq kernel checks
+the integral tables and the spanning proof with bytecode conversion.
