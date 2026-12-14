@@ -371,13 +371,21 @@ theorem connection {z : ℂ} (hz : z ∈ closedBall q radius) (c : m.Columns z)
 theorem spectrum {a b : ℂ} (data : Samples m.impedance)
     (energy : ∀ z ∈ ball q 0.0001, m.Energy a b z)
     (columns : ∀ z ∈ closedBall q radius, m.Columns z) :
-    ∃ z ∈ closedBall q radius, 0 < z.im ∧ physical z ∧ physical (conj z) ∧
+    ∃ z ∈ closedBall q radius, z ∈ box ∧ m.impedance z = 0 ∧
+      analyticOrderAt m.impedance z = 1 ∧ 0 < z.im ∧ physical z ∧ physical (conj z) ∧
       (∀ s : ℝ, ¬ physical ((s : ℂ) ^ 2)) ∧
       ∀ w : ℂ, w.im ≠ 0 → physical w → w = z ∨ w = conj z := by
   have model := fromEnergy a b m.analytic (fun z hz => m.quadratic (energy z hz))
   obtain ⟨z, hd, hz, p, pc, pair⟩ := conjugate_pair model data
     (fun z h => m.connection h (columns z h))
-  exact ⟨z, hd, hz, p, pc, no_real_rate hz p, pair⟩
+  obtain ⟨w, hw, ew, order⟩ := model.root data
+  have pos : 0 < w.im := lt_trans (by norm_num) (location hw).2.2.1
+  have eq : w = z := (pair w pos.ne' (m.connection hw (columns w hw) ew)).resolve_right (by
+    intro he
+    rw [he, Complex.conj_im] at pos
+    linarith)
+  subst w
+  exact ⟨z, hd, location hd, ew, order, hz, p, pc, no_real_rate hz p, pair⟩
 
 end Match
 end

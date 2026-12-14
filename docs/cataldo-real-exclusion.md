@@ -48,7 +48,7 @@ contradicting the unit leading coefficient.
 ## Inputs for the pair count
 
 `Match.spectrum` combines the real exclusion with the contraction and
-conjugation results. The matching data use $J(U)=xU'-U/2$ at the
+conjugation results. The intended matching data use $J(U)=xU'-U/2$ at the
 rotated match and exterior logarithmic derivative $-f$. They give
 $N=J(E)+fE$, $D=J(R)+fR$ and $M=-3N/(2D)$.
 The positive regular flux and $\Re f\ge0$ imply
@@ -73,3 +73,11 @@ The exterior theorem `outgoing_data` in
 holds eventually near zero in its own parameter. It supplies neither an
 explicit neighborhood covering this disk nor the match to the throat.
 These are the outstanding hypotheses for an unconditional kernel result.
+
+The fields for shifted derivatives are independent inputs. The structure
+does not enforce their radial interpretation. At a zero the decay
+hypotheses already carry the tail behavior needed for existence.
+Joint realizability of the inputs remains open. The order one conclusion
+concerns the scalar quotient at the localized zero. Global uniqueness
+concerns physical modes. Extending it to every upper zero of an arbitrary
+quotient requires the separate global connection in `Outgoing`.
