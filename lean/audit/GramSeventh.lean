@@ -63,3 +63,12 @@ example : Packed.fused ([] : List (Edge (BitVec 8))) (fun _ : Fin 2 => 0)
 example : Packed.fused ([] : List (Edge (BitVec 8))) (fun _ : Fin 2 => 0)
     column .empty commonScale 0 = false := by decide
 example : fastAccepts mask column [] 0 .empty = false := by decide
+
+private def sparse : Mask.Tree :=
+  .node (.node .empty 0 5 0 .empty) 9 (-7) 2 .empty
+
+example : Packed.findKey sparse (6 &&& 9) = some (5,0) := by decide +kernel
+example : Packed.findKey sparse (13 &&& 11) = some (-7,2) := by decide +kernel
+example : Packed.findKey sparse (13 &&& 3) = none := by decide +kernel
+example : Packed.scan 2 (fun i : Fin 2 => Packed.findKey sparse (13 &&& ![11,9] i))
+    2 le_rfl = some (0,4) := by decide +kernel

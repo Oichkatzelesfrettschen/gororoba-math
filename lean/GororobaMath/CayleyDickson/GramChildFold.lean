@@ -44,10 +44,20 @@ theorem scan_spec (z : ℕ) (child : Fin n → Option (ℤ × ℕ)) (k : ℕ) (h
       simp only [Option.isSome_some, and_true, Option.getD_some]
       split <;> simp [combine, add_comm, ite_mul]
 
+/-- Expose the numeric intersection before tree descent. Repeated children
+can share the same search term while the scan still visits every row. -/
+def findKey (t : Tree) (s : ℕ) : Option (ℤ × ℕ) :=
+  match s with
+  | 0 => t.find 0
+  | k + 1 => t.find (k + 1)
+
+theorem findKey_eq (t : Tree) (s : ℕ) : findKey t s = t.find s := by
+  cases s <;> rfl
+
 def fused (w : List (Edge (BitVec m))) (keep : Fin n → ℕ) (col : BitVec m → ℕ)
     (t : Tree) (d : ℤ) (s : ℕ) : Bool :=
   let parent := t.data s
-  match scan (signs col s w) (fun r => t.find (s &&& keep r)) n le_rfl with
+  match scan (signs col s w) (fun r => findKey t (s &&& keep r)) n le_rfl with
   | none => false
   | some (x,y) => decide (0 < d ∧ 2 * y ≤ n * parent.2 ∧ x = parent.1 * n ∧
       |d - parent.1| ≤ 2 * (parent.2 : ℤ) * d)
@@ -56,7 +66,7 @@ theorem fused_eq (w : List (Edge (BitVec m))) (keep : Fin n → ℕ) (col : BitV
     (t : Tree) (d : ℤ) : fused w keep col t d = test w keep col t d := by
   funext s
   rw [fused, scan_spec]
-  simp only [Fin.castLE_refl]
+  simp only [Fin.castLE_refl, findKey_eq]
   split_ifs <;> rename_i h <;> simp [test, Tree.data, h]
 
 theorem reindex {R : Type} [Fintype R] (e : Fin n ≃ R) (keep : R → ℕ)
