@@ -250,6 +250,7 @@ public import GororobaMath.CayleyDickson.OddFieldCounts
 public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
 public import GororobaMath.CayleyDickson.AnnihilatorBound
 public import GororobaMath.CayleyDickson.AnnihilatorMaximum
+public import GororobaMath.CayleyDickson.MaximalHalves
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion

@@ -264,6 +264,21 @@ recover the six-way choice from an arbitrary automorphism and prove
 that its residual map comes from below. Iterating the group equivalence
 gives n − 3 factors of the symmetric group on three letters.
 
+[MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
+proves the first two steps of the descent. A pair supported on one
+axis has twice the lower nullity, strictly below the upper maximum.
+Lemma 9.9 places the common kernel within two dimensions of the lower
+maximum. Each half has nullity divisible by four, so both attain that
+maximum. Evenness leaves codimension zero or two for the intersection.
+
+For opposite signs reflection exchanges the two graph parameters.
+Uniqueness puts one parameter in each lower kernel. Their dimensions
+bound the common kernel from above. Lemma 9.9 then gives the constant
+22 in the bound 2ⁿ − 8n + 22. Divisibility by four reduces it to 20.
+At level five this gives 12 against the maximum 16. At level four both
+bounds give four. The descent still needs the level-five classification
+and the same-sign complex proportionality argument.
+
 BDI 15.6 supplies the converse missing from the maximal witness
 construction. Normalize each branch (a,±Ja) by 1/√2. Recover a by
 multiplying the first projection by √2. On the unit locus the sign
