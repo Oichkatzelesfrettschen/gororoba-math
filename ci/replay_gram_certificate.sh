@@ -51,6 +51,10 @@ export LEAN_PATH="$stage:$LEAN_PATH"
     echo "#audit_axioms $module"
     for name in $names; do
         echo "#print axioms $prefix.$name"
+        echo 'run_cmd do'
+        echo "  let deps ← Lean.Elab.Command.liftCoreM (Lean.collectAxioms \`\`$prefix.$name)"
+        echo '  unless deps.all AxiomAudit.allowed.contains do'
+        echo "    throwError \"unexpected axiom in $prefix.$name\""
     done
 } >"$stage/Audit.lean"
 lean -j1 -DwarningAsError=true "$stage/Audit.lean" >"log/$module.axioms" 2>&1 || {
