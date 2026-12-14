@@ -614,8 +614,18 @@ output c ≠ 0, slice omits b = 0 and b = c. These remove the zero low
 input and zero low operand respectively. Divide the output by its phase
 and multiply the input by its phase before applying the normalized Walsh
 transform. Each frequency then sees the low signed matrix with unnormalized
-operand amplitudes. The identity includes the trivial high group. It does
-not establish Gaussian independence, interlacing or a measure bound.
+operand amplitudes. Theorem amplitude_scale gives their factor √(2^h)
+relative to the normalized transform of the phased operand. Theorem
+parseval preserves the Hermitian product. These are two different unitary
+coordinate changes on input and output. Eigenvalues of the original
+multiplication matrix need not survive. Theorem gram_form cancels the
+output phase in the Hermitian product of two block images at each
+retained low row. The identity includes h = 0.
+At k = 0 there is no retained output. At k = 1 both inputs drop.
+Projecting the operand matters because a nonzero high label with zero
+low part can still contribute to a retained output. Identification with
+the projected tower operator, Gaussian independence, interlacing and the
+measure bound remain separate.
 
 ## Terminal-trivial pairings at every order
 

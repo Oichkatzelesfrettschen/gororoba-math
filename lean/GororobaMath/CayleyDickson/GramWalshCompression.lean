@@ -10,6 +10,7 @@ public import GororobaMath.CayleyDickson.GramBinary
 The retained rows and columns have nonzero low index. Excluding the
 zero low part of the left operand removes the diagonal in each block.
 Only the vector transforms carry the inverse square root normalization.
+At k = 0 the output condition is empty. At k = 1 both inputs drop.
 -/
 
 @[expose] public section
@@ -62,6 +63,29 @@ def slice (f g : BitVec k → Bits h → ℂ) (c : BitVec k) (x : Bits h) : ℂ 
 def amplitude (f : BitVec k → Bits h → ℂ) (a : BitVec k) (t : Bits h) :=
   ∑ u, binaryChar t u * (phaseI h u * f a u)
 
+theorem adjoint (f g : Bits h → ℂ) :
+    ∑ t, star (walsh f t) * g t = ∑ u, star (f u) * walsh g u := by
+  have realChar (u t : Bits h) : star (binaryChar t u) = binaryChar u t := by
+    rw [symmetric t u]
+    unfold binaryChar
+    rw [star_prod]
+    exact prod_congr rfl fun i _ => by unfold bitSign; split <;> simp
+  have realScale : star (scale h) = scale h := by simp [scale]
+  simp only [walsh, star_div₀, star_sum, star_mul, realChar, realScale,
+    sum_div, sum_mul, mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun u _ => sum_congr rfl fun t _ => ?_
+  ring
+
+theorem parseval (f g : Bits h → ℂ) :
+    ∑ t, star (walsh f t) * walsh g t = ∑ u, star (f u) * g u := by
+  rw [adjoint]
+  simp only [involution]
+
+theorem amplitude_scale (f : BitVec k → Bits h → ℂ) (a : BitVec k) (t : Bits h) :
+    amplitude f a t = walsh (fun u => phaseI h u * f a u) t * scale h := by
+  exact (div_mul_cancel₀ _ (show scale h ≠ 0 by simp [scale])).symm
+
 theorem block_action (f g : BitVec k → Bits h → ℂ) (c : BitVec k) (hc : c ≠ 0#k)
     (t : Bits h) :
     walsh (fun x => slice f g c x / phaseI h x) t =
@@ -88,6 +112,23 @@ theorem block_action (f g : BitVec k → Bits h → ℂ) (c : BitVec k) (hc : c 
   have eq := phase_block _ _ ha hb.1 hab _ (f (c ^^^ b)) (g b) (binaryChar_add t)
   unfold amplitude
   rw [eq, mul_div_assoc]
+
+def block (f g : BitVec k → Bits h → ℂ) (c : BitVec k) (t : Bits h) :=
+  ∑ b, if b = 0#k ∨ b = c then 0 else
+    sign k (c ^^^ b) b * amplitude f (c ^^^ b) t *
+      walsh (fun v => phaseI h v * g b v) t
+
+theorem gram_form (f g q : BitVec k → Bits h → ℂ) (c : BitVec k) (hc : c ≠ 0#k) :
+    ∑ t, star (block f g c t) * block f q c t =
+      ∑ x, star (slice f g c x) * slice f q c x := by
+  unfold block
+  simp_rw [← block_action f g c hc, ← block_action f q c hc]
+  rw [parseval]
+  refine sum_congr rfl fun x _ => ?_
+  have unit : star (phaseI h x) * phaseI h x = 1 := by
+    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, phase_norm]
+    simp
+  rw [star_div₀, div_mul_div_comm, unit, div_one]
 
 end GramLimit.High
 end
