@@ -198,14 +198,10 @@ structure Mode (V : ℝ → ℝ) (z : ℂ) (u : ℝ → ℂ) : Prop where
 
 variable {V : ℝ → ℝ} {u v : ℝ → ℂ} {z w : ℂ}
 
-theorem green (hu : Mode V z u) (hv : Mode V w v) (hz : 0 < z.im) (hw : 0 < w.im)
+theorem green_separated (hu : Mode V z u) (hv : Mode V w v)
+    (hn : conj w - z ≠ 0)
     {x : ℝ} (hx : 0 < x) :
     HasDerivAt (flux u v z w) ((weight x : ℂ) * u x * conj (v x)) x := by
-  have hn : conj w - z ≠ 0 := by
-    intro e
-    have := congrArg Complex.im e
-    simp only [Complex.sub_im, Complex.conj_im, Complex.zero_im] at this
-    linarith
   have cv := Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x
     (hv.first x hx).hasDerivAt
   have cd := Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x (hv.second x hx)
@@ -217,6 +213,16 @@ theorem green (hu : Mode V z u) (hv : Mode V w v) (hz : 0 < z.im) (hw : 0 < w.im
     map_mul, map_add, Complex.conj_ofReal]
   field_simp
   ring
+
+theorem green (hu : Mode V z u) (hv : Mode V w v) (hz : 0 < z.im) (hw : 0 < w.im)
+    {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (flux u v z w) ((weight x : ℂ) * u x * conj (v x)) x := by
+  have hn : conj w - z ≠ 0 := by
+    intro e
+    have := congrArg Complex.im e
+    simp only [Complex.sub_im, Complex.conj_im, Complex.zero_im] at this
+    linarith
+  exact green_separated hu hv hn hx
 
 def balance (u v : ℝ → ℂ) (z w : ℂ) (x : ℝ) :=
   (flux u u z z x - flux u v z w x - (flux v u w z x - flux v v w w x)).re
@@ -279,13 +285,9 @@ theorem Ends.infinity (a : Ends z u) (b : Ends w v) :
   simp only [zero_mul, sub_zero, zero_div] at e
   exact e
 
-theorem Ends.throat (a : Ends z u) (b : Ends w v) (hz : 0 < z.im) (hw : 0 < w.im) :
+theorem Ends.throat_separated (a : Ends z u) (b : Ends w v)
+    (hn : conj w - z ≠ 0) :
     Tendsto (fun x => flux u v z w x + 8 / (9 * (Real.sqrt x : ℂ))) (𝓝[>] 0) (𝓝 0) := by
-  have hn : conj w - z ≠ 0 := by
-    intro e
-    have := congrArg Complex.im e
-    simp only [Complex.sub_im, Complex.conj_im, Complex.zero_im] at this
-    linarith
   have l := (((a.lead.mul (Complex.continuous_conj.continuousAt.tendsto.comp b.even_slope)).add
     (a.amplitude_rate.mul_const (conj (correction w)))).sub
     ((a.even_slope.mul (Complex.continuous_conj.continuousAt.tendsto.comp b.lead)).add
@@ -307,6 +309,15 @@ theorem Ends.throat (a : Ends z u) (b : Ends w v) (hz : 0 < z.im) (hw : 0 < w.im
   field_simp
   rw [← ht, sub_eq_iff_eq_add.mp hcorr]
   ring
+
+theorem Ends.throat (a : Ends z u) (b : Ends w v) (hz : 0 < z.im) (hw : 0 < w.im) :
+    Tendsto (fun x => flux u v z w x + 8 / (9 * (Real.sqrt x : ℂ))) (𝓝[>] 0) (𝓝 0) := by
+  have hn : conj w - z ≠ 0 := by
+    intro e
+    have := congrArg Complex.im e
+    simp only [Complex.sub_im, Complex.conj_im, Complex.zero_im] at this
+    linarith
+  exact Ends.throat_separated a b hn
 
 /-- Static potential from gororoba-quantum `impedance.py`, function `equation`, at 105/32. -/
 def potential (x : ℝ) : ℝ :=
