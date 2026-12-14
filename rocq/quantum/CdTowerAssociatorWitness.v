@@ -4,7 +4,7 @@
     unequal products requires that the two signs remain distinct. *)
 
 From Stdlib Require Import PeanoNat Bool Lia Btauto.
-Require Import CdTowerBasisBridge CdTowerTwoTermRecursion CdTowerAssociatorSpace.
+Require Import CdTowerRing CdTowerBasisBridge CdTowerTwoTermRecursion CdTowerAssociatorSpace.
 Import TowerSign TwoTermRecursion AssociatorSign.
 
 Module AssociatorWitness.
@@ -102,10 +102,43 @@ Proof.
       * exists (cons k true 0). split; [apply cons_lt, pow2_pos | apply top; assumption].
 Qed.
 
-Example quaternion_boundary : forall z, z < 2 ^ 2 -> ~ both 2 1 2 z.
+Theorem quaternion_boundary x y z :
+  x < 4 -> y < 4 -> z < 4 -> associates 2 x y z = true.
 Proof.
-  intros z Hz [H _]. change (z < 4) in Hz.
-  destruct z as [|[|[|[|z]]]]; try discriminate; lia.
+  intros Hx Hy Hz.
+  destruct x as [|[|[|[|x]]]]; [ | | | | lia ];
+    destruct y as [|[|[|[|y]]]]; try lia;
+    destruct z as [|[|[|[|z]]]]; try reflexivity; lia.
 Qed.
 
+Module Products (D : CommutativeRing).
+Module A := AssociatorSpaceBridge D.
+Import A A.NB.MB.BB.B A.NB.MB.BB.B.T.
+
+Definition fails k x y z :=
+  mul k (mul k (basis k x) (basis k y)) (basis k z) <>
+    mul k (basis k x) (mul k (basis k y) (basis k z)).
+
+Lemma sign_failure (H : D.one <> D.opp D.one) k x y z
+    (Hx : x < 2 ^ k) (Hy : y < 2 ^ k) (Hz : z < 2 ^ k)
+    (E : associates k x z y = false) : fails k x y z.
+Proof.
+  intro P.
+  pose proof (f_equal (fun v => coord k v (Nat.lxor (Nat.lxor x y) z)) P) as C.
+  cbv beta in C.
+  rewrite coord_assoc_left, coord_assoc_right, coord_basis, Nat.eqb_refl in C by assumption.
+  unfold associates in E. unfold sg in C.
+  destruct (xorb (neg_sign k x y) (neg_sign k (Nat.lxor x y) z)),
+    (xorb (neg_sign k y z) (neg_sign k x (Nat.lxor y z))); cbn in E; congruence.
+Qed.
+
+Theorem common_failure (H : D.one <> D.opp D.one) k (hk : 3 <= k) x y
+    (Hx : x < 2 ^ k) (Hy : y < 2 ^ k) (X : x <> 0) (Y : y <> 0) (N : x <> y) :
+  exists z, z < 2 ^ k /\ fails k x z y /\ fails k x y z.
+Proof.
+  destruct (common_witness k hk x y Hx Hy X Y N) as [z [Hz [P Q]]].
+  exists z. split; [exact Hz |]. split; apply sign_failure; assumption.
+Qed.
+
+End Products.
 End AssociatorWitness.

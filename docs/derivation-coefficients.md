@@ -89,11 +89,12 @@ indices a and b. When a and b are distinct and nonzero, the new
 doubling unit z reverses the product sign under reassociation of
 both (x,z,y) and (x,y,z). Otherwise one lower index survives.
 Choose z in the lower half, with index 1 or 2 distinct from that
-index. The sign recursion reduces both tests to anticommutation and
-the square law on two lower axes. The theorem `common_witness` tests
-signs. They distinguish products when 1 and −1 differ.
-The example `quaternion_boundary` rules out this conclusion at level
-two for x = 1 and y = 2 in basis indexing.
+index. Most cases reduce by the sign recursion alone. Equal lower
+indices also use the square law, anticommutation and the sign change
+under XOR with the first factor. Theorem `common_witness` tests the
+signs. Theorem `Products.common_failure` proves both inequalities of
+products when 1 and −1 differ. Theorem `quaternion_boundary` checks
+that every ordered basis triple at level two associates.
 
 For a shift H p put f(i) = d(L i). The equation on two lower inputs,
 with j nonzero, reads
