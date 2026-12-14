@@ -79,3 +79,187 @@ come from local runs. The packet supplies no independent numerical replay.
 - SubQ also identifies the unrestricted real part of e. Only the
   normalized imaginary error and normalized slope error require bounds.
   The physical application remains conditional.
+
+## Rational potential and application ledger
+
+The T3 brief at 9c69fb12f asks the readers to compare the rational
+quotient with the static equation, attack its scaling, gap and derivative
+domains and challenge the [application ledger](../../../plans/cataldo-exterior.tsv)
+with false links. The proof inputs use the public numerator of
+`equation` in gororoba-quantum and the Wigner derivation.
+
+- The in-session check recovers 5184 from the third pole and identifies
+  a substituted theorem name that passes the original name check.
+  Four altered copies of the initial module fail on the leading
+  numerator, pole sign, scale and bracket.
+- Neon Medium and Muse Ember Free identify the loss of local uniqueness
+  in the existential column witness. Revision 69a55b6cf retains the
+  analytic maps, their values at zero, recovery and equations at the
+  scaled input. The two neighborhoods intersect at a fixed parameter.
+  A uniform complex parameter neighborhood remains a separate obligation.
+- Neon identifies the missing reverse derivative transformation and
+  the distinction between zero derivative and constancy. The revision
+  proves the reverse under the local logarithm derivative, the indicial
+  identity and Wronskian constancy on connected open domains. The
+  continued product identity has its own ledger row.
+- Both readers distinguish conditional theorems from the application.
+  The graph records application prerequisites. For example, the operator
+  theorem assumes continuity. The kernel and substitution rows require
+  the physical instance. The same separation applies to local flux
+  equations, coefficient extraction and the normalized zero estimates.
+- The readers reproduce weak source checks. The revision binds each
+  obligation, prerequisite list and declaration header by digest,
+  checks distinct links and emits qualified names for Lean. Nine
+  negative graph and binding tests accompany a positive control.
+  A reviewed digest detects subsequent drift. It cannot establish
+  that the original mathematical interpretation is sound.
+
+The warning-strict build and single-module kernel replay pass for the
+revised potential. Fourteen axiom reports use only propext, Classical.choice
+and Quot.sound. Lean resolves all 21 ledger names in the imported modules.
+Five mutations of the revision fail, including a sign change in the
+inverse transformation. SubQ Savant Free times out on the original
+packet and its retry. Both attempts supply no verdict.
+
+## Reflection, translation and the exterior residual
+
+The T3 brief at 9c3e9ca34 asks reviewers to test the sign action on
+convolution, local recovery, both branches, the shift factors, pole
+exclusion, uniformity and the six new links in the application graph.
+The boundary cases are zero frequency and the start of the exterior ray.
+
+The in-session check traces the input average through the two evaluations
+at y and −y. It constructs an even representation. The reflected triple
+tends to zero, so local recovery applies to the reflected solution.
+The common input radius precedes the choice of parameter in the regular
+neighborhood. Pointwise analyticity of the input leaves the analytic
+column response to prove. The pole exclusion uses nonzero κ. The bound
+at zero uses the continuous extension.
+
+The warning-strict build and separate kernel replays cover Potential,
+Symmetry, Translation and Residual. All 16 new public theorem reports use
+the standard axioms. Lean rejects four mutations. They shift the parity
+exponent by one, drop the mirrored sign, replace the quartic divisor two
+by four and change the residual denominator from a square to a cube.
+The ledger checker resolves 27 source references among 46 obligations.
+
+Neon Medium and Muse Ember Free catch the difference between an even
+input inside the proof and the data available from its type. The revised
+theorem exports the input symmetry and zero constant mode. Kernel replay
+and the axiom audit pass again. The stale parity binding fails before
+regeneration. Neon also identifies a stale module count. The replay
+loop now supplies the module list. Muse checks the shift and the regular
+center restriction. The graph specifies locality at zero. The frequency
+guard stays in place. A separate Lean check gives residual B/a² at
+frequency zero and y = a, including the value six for C = 0 and a = 1.
+
+SubQ Savant Free reaches the 400-second limit without a verdict.
+
+## Compactified ray
+
+The T3 review at 2afc0bba2 covers the lag bound, the moving cutoff,
+the corner and the substitution. The in-session review and Muse Ember
+Free check the exceptional singleton and the independent integrability
+proof. Neon Medium identifies the hidden operator and the solver edge.
+Revision 0be03beaa retains the same T for the kernel action, bound,
+analytic inverse and evaluated ray solution. The ledger now orders the
+solver before the physical kernel. The in-session check covers both
+revisions. The ray theorem gives a canonical solution through the compact
+inverse. Uniqueness among all functions on an unbounded ray remains a
+separate question. The pole-free quotient follows by intersecting the
+frequency neighborhood with that of `physical_residual` at nonzero κ.
+
+The warning-strict module build and `lake env leanchecker
+GororobaMath.Analysis.CataldoKernel` pass on both revisions. The four
+public theorems report only propext, Classical.choice and Quot.sound.
+Replacing the endpoint half by one breaks `physical_endpoint`. Replacing
+the squared Jacobian denominator by a cube breaks the derivative in
+`invert_tail`. The sandboxed Vibe route lacks a keyring backend.
+SubQ Savant Free times out at five minutes without a verdict.
+
+## Real-ray data
+
+The T3 review at 0100f7236 tests the two-row difference and the
+derivative sign. The in-session check, Neon Medium and Muse Ember Free
+distinguish real differentiation from complex continuation. The complex
+flux identity requires nonzero κ and moves to matching. The carrier
+exponent −4κ/3 doubles the exponent −2κ/3 of the original carrier.
+Starting at a/2 changes the bound and can shrink the frequency
+neighborhood. The construction uses that single cutoff throughout.
+It makes no comparison between solutions at different cutoffs.
+
+Neon requests the original integral equation and control at infinity.
+Revision 48b62edca retains integrability and the equation, proves the
+flux tends to zero and gives eventual nonvanishing of the amplitude.
+At a fixed radius the proof excludes simultaneous zeros only.
+The in-session check covers the revision. The operator varies with κ.
+Analyticity of its inverse as a function of the operator leaves frequency
+dependence open.
+
+Both revisions pass the warning-strict build and kernel replay of
+`GororobaMath.Analysis.CataldoRay`. The three public theorems use only
+propext, Classical.choice and Quot.sound. At 0100f7236 the proof rejects
+a positive derivative tail and fails when the conclusion demands scalar
+nonvanishing in place of pair nonvanishing. The second check tests the
+proof boundary and supplies no example of a zero. The Vibe sandbox
+lacks a keyring backend.
+SubQ Savant Free times out at five minutes without a verdict.
+
+## Moving gap and mixed coefficient
+
+The T3 review covers 3a0a4b07b. The in-session check tests the determinant
+before cancellation, the second root of the constant equation, the slice
+at nonzero y and the real interpretation of the complex recurrence.
+Removing δ² in the transport fails the ring check. Reversing the sign
+of 4h/3 fails against the mixed mode equation.
+
+Neon Medium identifies the fixed centers in the period theorem and the
+missing radial determinant link. Muse Ember Free tests the order of the
+scale, radius and frequency choices. SubQ Savant Free distinguishes the
+arbitrary translation in the radial equation from the physical shift.
+All three request a stronger application of the complex equations. The
+Vibe sandbox lacks a keyring backend and returns no verdict.
+
+Revision 05304c0f9 moves both centers, rules out the other constant root
+and proves the determinant multiplier exp(z)/r. The in-session replay
+checks the physical shift and gap together in small_resonance. For each
+sufficiently small nonzero scale, the proof reaches every sufficiently
+large real radius, then sufficiently small frequencies at that radius.
+It gives opposite evaluated corrections, the centered derivatives and
+the real leading coefficient. The positive scale case follows by
+restriction. The proof makes no quantitative radius claim. A prescribed
+matching point, branch normalization, reality along a varying physical
+path and the upper zero still require separate arguments. The identity
+for the two evaluations suffices here without a coefficientwise
+uniqueness assertion. In running_width, g(0) equals γ = 2R(0).
+The rotation and the logarithm give the relative limit −γ/3.
+
+The five modules pass warning-strict builds and kernel replay. All 18
+public theorem reports list only propext, Classical.choice and Quot.sound.
+The reviewed ledger binds 35 of 46 obligations.
+
+## Operator and ray frequency
+
+The T3 review covers a92ee2826. The in-session check follows the two
+centered Schwarz estimates, the common set of full measure for the
+frequency disk and recovery of the operator norm on unit vectors.
+The moving lag cutoff is independent of frequency. The row integral
+uses positive t, which avoids a joint continuity assumption at (0,0).
+The proof rejects a reversed flux sign. Dropping the second factor of
+two breaks the centered disk argument. The test concerns that proof
+and leaves optimality of the constant undecided.
+
+Neon Medium requests the full ray equation, integrability, bound,
+nonvanishing and normalization on the same operator witness. Muse Ember
+Free tests evaluation away from a. Revision 5d3ade73b retains the ray
+conclusions and proves analytic dependence of both entries for each
+fixed y ≥ a. The evaluation convention now states the cutoff a/2.
+The in-session replay checks the revised projections from outgoing_data
+and the negative tail. SubQ Savant Free times out at five minutes.
+The Vibe sandbox lacks a keyring backend. Neither supplies a verdict.
+
+The warning-strict build and kernel replay cover Kernel, Ray, Schwarz
+and Frequency. The 11 public declarations checked in Kernel, Schwarz
+and Frequency use propext, Classical.choice and Quot.sound only.
+The frequency argument fixes both C and h. The normalized connection
+to the Whittaker solution requires its own comparison.

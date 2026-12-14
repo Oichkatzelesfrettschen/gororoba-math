@@ -202,6 +202,7 @@ fi
 
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
+"$PYTHON" -I ci/check_cataldo.py
 "$PYTHON" -I -B ci/gram_quartic_lean.py --self-test
 "$PYTHON" -I -B ci/gram_quartic_lean.py --check
 "$PYTHON" -I -B -Werror ci/gram_transfer.py --emit-fourth >"$work/fourth.lean"
@@ -245,11 +246,13 @@ echo "check: $(wc -l <"$work/modules.txt") tracked module(s) built with no warni
   echo "import GororobaMath"
   sed 's/^/import /' "$work/modules.txt"
   echo "import AxiomAudit"
+  "$PYTHON" -I "$root/ci/check_cataldo.py" --lean
   echo "#audit_axioms GororobaMath"
 } >"$work/AllModules.lean"
 lake env lean -DwarningAsError=true audit/GramFourth.lean
 lake env lean -DwarningAsError=true audit/GramFifth.lean
 lake env lean -DwarningAsError=true audit/GramSixth.lean
+lake env lean -DwarningAsError=true audit/GramSeventh.lean
 lake env lean "$work/AllModules.lean" >"$work/audit.out" 2>&1 || {
   cat "$work/audit.out" >&2
   exit 1

@@ -405,20 +405,627 @@ tables. Lean sums 693 groups of 15 tuples. Rocq checks the fractions
 against the orbit list and its weighted sum. Both consume the same
 generated numerators.
 
-## Open proof obligations
+### Seventh moment convergence
 
-`tail_of_one_limit` reduces the almost sure positive fraction above
-4.3933 to the deterministic seventh mean limit 5019681961/9035415.
+`GramSeventh.lean` proves convergence of the normalized seventh trace
+both in uniform mean and almost surely under any coupling of uniform
+sphere marginals. The limit `Projection.Seventh.moment` is the sum of
+135,135 real limits. Each summand uses the limit of its own signed-walk mean.
+The proof of existence uses neither a proposed rational value nor
+a transition table.
+
+* The six partner choices have sizes 13, 11, 9, 7, 5 and 3. Inserting
+  the second endpoint permutes a doubled label list. The last pair
+  has one choice. The resulting walk closes by XOR cancellation.
+* A row assigns eight bits independently. The first bit selects the
+  starting vertex and the seven others select the chord labels. Every
+  vertex retains its first bit as a linear form because each chord
+  omits that coordinate. The first coordinate therefore separates
+  both endpoints of every edge from zero. The all-ones row selects each chord
+  through its unique coordinate. This proves the separation hypothesis of
+  `paired_limit` for every partner tuple at once.
+* `Seventh.surviving_sum` restricts the sum to tuples whose terminal
+  sign is positive on all rows. A survivor may still have zero limit.
+  `Seventh.same_parity` proves cancellation for any chord with an odd
+  number of interior edges. Select only its label. The endpoints
+  flip twice and every interior edge flips once. Outside that interval
+  the selected bit stays zero. The parity audit in `lean/audit/GramSeventh.lean`
+  checks zero, one and two intervening edges.
+* With d = 2ⁿ, the eight assignments contribute d⁸. The trace divides
+  by d and the sphere denominator contributes d(d+2)⋯(d+12).
+  The residual factor ∏ⱼ₌₁⁶ (1+2j/d)⁻¹ tends to one.
+* `cancel_iterate` (in the projection namespace) applies
+  when the terminal sign is positive on every row. A row that vanishes
+  on the surviving forms and has negative current sign translates
+  every row to one with the same child and opposite sign. The signed
+  average vanishes for every continuation after any positive number of
+  steps. At step zero the initial continuation still applies.
+  `Seventh.zero_continuation` specializes the argument to the 256 rows.
+  This optimization serves future table checks. Convergence uses `paired_limit`.
+
+## Seventh moment evaluation
+
+`tail_of_seventh_value` reduces the almost sure eventual lower bound
+of 10⁻¹⁵⁴ on the fraction strictly above 4.3933
+to the equality `Projection.Seventh.moment = 5019681961 / 9035415`.
+The imported `tail_of_one_limit` uses the lower moments, the eighth
+moment bound and concentration to apply the polynomial in `GramTail.lean`.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
-and exact enumeration supply evidence for that value. The proof still
-needs to instantiate the assignment bijection for the remaining
-bit rows, verify the character test for each discarded pairing, transport all
-contractions to the orbit multiplicities, and bind every required
-rational table to its corresponding limit. The general counting formula
-remains open. Almost sure weak convergence additionally requires the
-all-order mean limits, tightness, passage of moments and identification of a unique limit.
-`GramDeterminacy.lean` gives uniqueness under its factorial growth hypotheses.
-The support bound alone determines neither the edge nor an atom at four.
+and the exact enumeration supply evidence for that equality.
+Run `python3 -B ci/gram_transfer.py` at 4662224d3 to reproduce the
+finite computation. Subtract the order-six totals from the order-seven
+totals to count the new orbits and their states. Each new state
+has 256 rows. The replay checks 130,095 discarded pairings and 5,040
+survivors, 676 reduced words and 59 orbits. The 43 new orbits
+account for 277,816 states and 71,120,896 raw transitions.
+The discard count also follows from the endpoint classes. If k chords
+join two even positions, k others must join two odd positions. Choose
+2k endpoints from each class, pair within each chosen set and match
+the remaining classes by a bijection. The count is
+`binom(7,2k)^2 ((2k−1)!!)^2 (7−2k)!`, with the empty matching counted
+once. For k = 0, 1, 2, 3 the counts are 5,040, 52,920, 66,150 and
+11,025. The last three sum to 130,095. This counting argument
+cross-checks the finite enumeration outside Lean.
+
+`GramCarry.lean` proves the terminal criterion in both directions.
+For a row, write b for the vertex bit and p for the current step bit.
+A bit addition changes b to b XOR p and produces carry b AND p.
+For two steps p and q, the terminal sign exponent equals q XOR the
+two carries. Swapping adjacent steps preserves the parity of the
+carries and the outgoing vertex bit. Rearrange a word containing exactly two copies of each of the seven
+distinct labels into
+adjacent equal pairs. Each pair contributes its label bit to the
+carry parity. Consequently the terminal exponent compares the XOR
+of the odd-position label bits against the XOR of one copy of
+every label, with positions numbered from zero.
+
+If a label is absent at odd positions, selecting that coordinate
+detects a mismatch. Seven odd positions leave room for each of
+the seven labels exactly once. The complementary list then has
+the same property. Conversely two permutations give equal XORs
+on all 256 rows. `Seventh.survivor_iff` proves this for every
+permutation of the doubled label list. The theorem `paired` supplies
+this hypothesis for `pairing` at every input tuple. Freely labeled
+survivor words allow (7!)² choices. The nested partner indices instead record
+each matching once. [GramCanonical](../lean/GororobaMath/CayleyDickson/GramCanonical.lean)
+proves this distinction. The first letter determines which mate to remove.
+Its index in the tail lies between zero and twice the number of remaining
+labels. Erasing that mate leaves another doubled permutation. Inserting
+at the recovered index reconstructs the original word. Distinct labels
+make the index unique. The last pair has index zero.
+
+`Seventh.pairingEquiv` identifies actual surviving tuples with permutations
+of the list [1,2,3,4,5,6,7]. Rename the even endpoints in order and read
+the odd endpoints. The even endpoints determine the renaming on every
+letter. The renaming fixes coordinate zero, so precomposing the eight
+assignments preserves every finite mean. Uniqueness of limits gives
+`transport`. The theorems `survivor_count` and `canonical_sum` give 5,040
+terms with unit multiplicity.
+
+[GramSeventhReduction](../lean/GororobaMath/CayleyDickson/GramSeventhReduction.lean)
+indexes the odd ordering by insertion positions of sizes 7, 6, 5, 4, 3 and 2.
+Removing letters in order proves surjectivity. Both types have size 7!,
+so `orderingEquiv` is a bijection. Summing the trace coordinate separately
+proves invariance under rotation and reversal. Each label occurs twice.
+Canceling an equal pair removes its label completely. Its unused
+assignment contributes exactly the factor 2ⁿ
+needed to change the denominator from 256ⁿ to 128ⁿ.
+
+`moment_of_reductions` requires verified routes for all orderings,
+the integer total and the 43 representative limits. A short route
+checks its sixth-order witness and uses the existing sixth-order theorem.
+The common denominator is 765 times the sixth scale and 2205 times
+the proposed seventh denominator. This theorem proves preservation
+for every accepted route.
+
+[GramSeventhPartition](../lean/GororobaMath/CayleyDickson/GramSeventhPartition.lean)
+groups the 5,040 codes into 210 batches of 24. Fixing the first three
+positions leaves 4 × 3 × 2 choices. Each batch checks the word identity
+and the subtotal together. A short route uses a rotated pair, a
+permutation fixing zero and a sixth-order verified word. A full route
+maps a representative to the rotated or reflected word. The route
+witnesses need no assumption about the uniqueness of a representative.
+The kernel checks the sum directly over all orderings. Regenerate with
+`python3 -I -B -Werror ci/gram_routes.py --write` and omit `--write`
+to compare bytes. The 43 candidate values enter `moment_of_full_limits`
+through the single predicate `FullLimits representatives amounts`.
+
+### Raw rows at order seven
+
+[GramRaw](../rocq/quantum/GramRaw.v) uses the sorted distinct forms
+from the seven labels and fourteen vertices. The closing vertex repeats
+the start. A state therefore fits in 21 bits. Each of the 256 rows yields
+a keep mask from the binary dot product. The child is the intersection
+with that mask. The checker examines every row before cancellation.
+A missing lookup returns a sentinel outside the range of a sum.
+
+Write p and q for the two edge bits. Removing the empty-state sign
+p OR q leaves p XOR q when the right form survives, q when only one
+or both other forms survive, and zero otherwise. `correction_bit`
+checks the Boolean identity. The checker independently tests the empty
+sign on each row. XOR of the selected forms then represents the sign
+correction by a single dot product.
+
+The rank denominator D = ∏ᵢ₌₁⁸ (2ⁱ − 1) = 19,923,090,075 bounds
+the scale needed by the generator. A cell stores v = D(1 + f) between
+zero and 2D. The table stores the state above bit 35. The checker
+recomputes the population and places it at bit 44 of the working value.
+A negative sign replaces v by 2D − v. The two sums cannot overlap
+because 256 × 2D < 2⁴⁴. The population sum is at most 256 × 21 < 2¹³.
+The combined sum stays below 2⁵⁷, below the missing marker 2⁶¹.
+The checker compares the two fields to 256v and 128 times the parent
+population. It enforces f(0) = 1, strict state order and the rational
+root value by cross multiplication.
+
+Run `python3 -I -B -Werror ci/gram_seventh.py` to compare generated
+bytes. [GramSeventhRows](../rocq/quantum/GramSeventhRows.v) binds the
+tables to the distance keys in `orbits7`. The coverage check counts 43
+full orbits and 71,120,896 transitions. The 16 shorter entries match
+sixth-order keys and rational values. `GramSixthRows.sixth_rows` checks
+their tables separately. The theorem
+`seventh_rows` checks the 43 full tables.
+
+Rocq 9.3 lists 31 Corelib integer primitives and seven array primitives
+in the kernel context for `GramRaw`. The quantum assumption ledger
+records their exact names. The checker uses primitive operations for
+finite evaluation. The row equalities introduce no user axiom.
+
+[GramSeventhCount](../rocq/quantum/GramSeventhCount.v) gives an independent
+finite check of the multiplicities. `orders_spec` identifies membership in
+the insertion list with permutation. `seventh_unique` proves that
+the input orderings and the orbit keys each have no repetitions.
+`seventh_counts` checks length 7!,
+weaves each ordering with the fixed list, cancels adjacent pairs and then
+equal endpoints, and minimizes directed chord distances over rotations
+and reflections. The occurrence count agrees with every orbit entry.
+`seventh_instance` includes the distinct-key and length checks in
+`accepted`, the transition count, the row check and the weighted sum.
+The Boolean identity `correction_bit` covers one edge. Equivalence of
+the packed checker to the binary-tree checker remains unproved.
+
+The Rocq Boolean equalities do not supply Lean proof terms.
+[GramSeventhTransfer](../lean/GororobaMath/CayleyDickson/GramSeventhTransfer.lean)
+reduces the real limit to a finite predicate in Lean. Form a occupies
+bit a of the mask. The root contains the edge forms of the representative
+and the row keeps a exactly when its dot product vanishes. The predicate
+checks closure of the walk, presence of the root and its numerator.
+At each stored state, `Mask.valid` checks every child lookup, halving of
+the mean potential, the signed fixed point and the initial error bound.
+Theorem `table_limit` transports the certified root through the row average
+to the real limit. Theorems `moment_of_tables` and `tail_of_tables` use
+these checks for all 43 representatives.
+
+The remaining obligation is to supply 43 trees satisfying `Verified`.
+The Rocq encoding indexes the sorted active forms densely. Lean indexes
+all 256 possible forms directly. Decoding must restore each form index,
+subtract the common scale 19,923,090,075 from each shifted value and
+retain population as the potential for these representatives. Theorem
+`form_balance` excludes the zero form and proves that exactly 128 rows
+keep each form. Translation by a separating row swaps the two halves.
+Summing over any subset of the root therefore halves its mean population.
+Lean must check the resulting tables or verify an
+equivalent compressed predicate. The tail conclusion remains conditional.
+
+## Compressed Walsh coordinates
+
+[GramWalshCompression](../lean/GororobaMath/CayleyDickson/GramWalshCompression.lean)
+proves GramLimit.High.involution and block_action. For each retained low
+output c ≠ 0, slice omits b = 0 and b = c. These remove the zero low
+input and zero low operand respectively. Divide the output by its phase
+and multiply the input by its phase before applying the normalized Walsh
+transform. Each frequency then sees the low signed matrix with unnormalized
+operand amplitudes. Theorem amplitude_scale gives their factor √(2^h)
+relative to the normalized transform of the phased operand. Theorem
+parseval preserves the Hermitian product. These are two different unitary
+coordinate changes on input and output. Eigenvalues of the original
+multiplication matrix need not survive. Theorem gram_form cancels the
+output phase in the Hermitian product of two block images at each
+retained low row. The identity includes h = 0.
+At k = 0 there is no retained output. At k = 1 both inputs drop.
+Projecting the operand matters because a nonzero high label with zero
+low part can still contribute to a retained output.
+[GramRetained](../lean/GororobaMath/CayleyDickson/GramRetained.lean)
+proves retained_eq for the actual left multiplication matrix. Compression
+omits low input b = 0 and low output c = 0. The
+retained action equals slice plus the low-diagonal term from the
+zero low operand label. The latter can still mix high frequencies.
+
+[GramNormal](../lean/GororobaMath/CayleyDickson/GramNormal.lean)
+takes h+1 high bits and m = 2^k low labels. Complementation sends
+the normalized phased Walsh output to its complex conjugate.
+Store √2 times its real part at each first-bit-zero frequency and
+√2 times its imaginary part at the complement, using the value at
+that complement. The imaginary coordinate therefore enters with a
+minus sign. Parseval and the two-element pairing preserve real energy.
+The resulting real linear isometry is onto in finite dimension.
+
+Theorem array_law preserves the product of independent standard
+normal laws over all labels and frequencies, leaving the entire
+zero-label row unchanged. For inputs divided by √(m·2^(h+1)) and
+a nonzero low label, scaled_pair expresses the amplitude at a first-bit-zero
+frequency as (X−iY)/√(2m) for two distinct output coordinates.
+Disjoint pairs therefore use independent real coordinates. The two
+complex amplitudes within a pair are conjugates.
+
+[GramRadial](../lean/GororobaMath/CayleyDickson/GramRadial.lean)
+proves the scalar Gaussian integration by parts identity. For standard
+normal X and bounded differentiable f with bounded measurable derivative,
+E[X f′(X)] = E[(X²−1) f(X)]. Differentiating x times the density gives
+the factor 1−x². The product and its two derivative terms are integrable
+by the Gaussian second moment. Theorem radial_product integrates this
+identity over an arbitrary finite measure on the other variables. It
+allows a reference b independent of X and replaces f by f−b on the
+right. The difference and derivative must be bounded and measurable.
+The matrix application still needs the trace derivative, interlacing,
+the remainder estimate and transfer from Gaussian to sphere inputs.
+
+## Terminal-trivial pairings at every order
+
+[GramFactorial](../lean/GororobaMath/CayleyDickson/GramFactorial.lean)
+works in CayleyDickson.Tower.Projection.AllOrders.Pairing. In a doubled
+word the row supported on one label reads the parity of the number
+of intervening letters. At positions i < j this is j − i − 1 modulo
+two, equivalently 1 + j − i. Thus a same-parity chord gives a nontrivial
+character. The carry identity proves the converse for the whole row.
+Theorem survivor_iff requires the even and odd lists each to contain
+every label once.
+
+A code gives one slot per insertion, including the unique innermost
+slot. Peeling the first label recovers the slot and the shorter word.
+Relabel the first endpoint list in order. The second list is then an
+arbitrary permutation and determines the code uniquely. Theorem
+pairingEquiv implements the bijection. Theorem survivor_count gives
+k! codes, including one empty code. The counts at orders four through
+seven are 24, 120, 720 and 5040. A trivial terminal character leaves
+the contribution eligible for summation. The count alone gives no positive lower bound on its value.
+
+Theorem expansion identifies these codes with the actual contractions
+before taking limits. Each normalized walk sums over d^k assignments
+and d starting vertices and divides by d^(k+1). The signed summands
+have absolute value at most one. Each nontrivial character forces the
+limit to zero by paired_limit. The sphere correction tends to one
+at fixed k. Hence factorial_bound gives m_k ≤ k! and factorial_law
+applies at the original scale of limitingLaw. The finite pairing
+estimate stays (2k−1)!! by CayleyDickson.Tower.mean_upper in
+[GramDecay](../lean/GororobaMath/CayleyDickson/GramDecay.lean).
+
+### Shared child lookups
+
+[GramChildFold](../lean/GororobaMath/CayleyDickson/GramChildFold.lean)
+visits each row once. A successful lookup contributes a signed numerator
+and an unsigned population. A missing lookup returns `none`, even if
+the missing child's signed coefficient would vanish. The theorem
+`scan_spec` identifies every prefix with the two sums and the universal
+presence test. Theorems `fused_eq` and `reindex` preserve the original
+predicate and allow a bijection of the rows.
+
+[GramSeventhFold](../lean/GororobaMath/CayleyDickson/GramSeventhFold.lean)
+numbers rows by their eight low bits. For j from 0 through 7 let
+b = 2^(2^j). Then b(2^256 − 1)/(b + 1) repeats a block of 2^j zero
+bits followed by 2^j ones, starting at the low end. XOR of the selected
+stripes gives the column of a form. Symmetry of the binary dot product
+gives the keep mask by complementing within 256 bits. The theorem
+`numbered_accepts` equates the resulting checker to `accepts` on every
+word, numerator and tree.
+
+[gram_fold.py](../ci/gram_fold.py) emits Lean source to standard output.
+From the repository root, set `out` to a fresh absolute scratch directory
+and `PYTHON` to a Python 3 interpreter. Build the checker first. Each
+full orbit compiles independently. For example, orbit 2 uses
+
+```sh
+(cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold)
+"$PYTHON" -I -B -Werror ci/gram_fold.py --orbit 2 > "$out/GramFold2.lean"
+(cd lean && lake env lean -DwarningAsError=true -R "$out" \
+  -o "$out/GramFold2.olean" "$out/GramFold2.lean")
+```
+
+The generator expands each state to absolute form positions, builds
+a balanced tree, checks subtrees and joins them with `Sixth.fork`.
+The final theorem checks the root and its numerator against the
+representative. For timing, add `--sample 32` to the generator and
+write a separate file. Add `--baseline` to compare the separate sums
+on the same evenly spaced states with the same masks. A sample checks
+individual keys and supplies no `accepted` theorem.
+
+After compiling all 43 full files numbered 0 through 42, run
+
+```sh
+"$PYTHON" -I -B -Werror ci/gram_fold.py --assemble > "$out/GramFoldAll.lean"
+(cd lean && LEAN_PATH="$out" lake env lean -DwarningAsError=true \
+  -R "$out" -o "$out/GramFoldAll.olean" "$out/GramFoldAll.lean")
+```
+
+The assembly imports each proof by name. Its targets are the seventh
+value and the almost sure lower bound. The complete assembly and
+independent kernel replay remain open.
+
+## Convergence at every order
+
+[GramAllOrders](../lean/GororobaMath/CayleyDickson/GramAllOrders.lean)
+proves `Projection.AllOrders.target_limit` for every natural k.
+[GramMeanWindow](../lean/GororobaMath/CayleyDickson/GramMeanWindow.lean)
+identifies the same limit for the sphere integral in `sphere_moments`.
+
+At order k use k+1 binary coordinates per bit. Coordinate zero
+records the starting vertex. The other k coordinates label the pairs.
+`read_axis` recovers a row entry from its unit vector. The row
+selecting coordinate zero evaluates to one on every visited vertex
+and zero on every step. Each step has its own selecting row.
+Thus every form in the transfer has a row that detects it.
+Two copies of each label return the walk to its start in every order.
+These are the hypotheses of `paired_limit`.
+
+The induction in `assemble` holds the denominator fixed. At order
+k+1 remove the first label and its partner. For each of the 2k+1
+possible partner slots, the new functional sums over the removed
+coordinate after reinserting both occurrences. `cons_sum` recovers
+the full assignment sum. `insert_pair` proves the permutation invariant
+needed at the preceding order. The empty word gives the base case.
+The finite sum therefore converges, including terms with zero limit.
+
+At dimension d = 2^n the k+1 free coordinates supply d^(k+1)
+assignments. One factor d cancels the trace normalization. The
+remaining sphere correction is the product of 1/(1+2j/d) over
+0 ≤ j < k. Each factor tends to one at fixed k. The argument
+establishes existence without computing the limiting value.
+
+The Rocq module [PairInsertion](../rocq/quantum/GramOrders.v) enumerates
+partner slots with labels in descending order. It proves the doubled
+word invariant and the double factorial count. The fresh label determines
+the partner slot and recovers the shorter word, so `distinct` excludes
+duplicates. Rocq proves convergence of the sphere
+correction and convergence of the sum given individual walk limits.
+Rocq still needs the signed walk limit and trace expansion.
+
+
+## From traces to a law
+
+[GramPassage](../lean/GororobaMath/CayleyDickson/GramPassage.lean)
+uses the actual empirical laws. For x ≥ 0 and R > 0,
+
+    x^k − x^(2k)/R ≤ min(x^k,R) ≤ x^k.
+
+For each fixed R, weak convergence passes the bounded continuous test
+min(max(x,0)^k,R) to the limit. The two trace limits bound its integral
+between m_k − m_(2k)/R and m_k. Monotone convergence first gives
+integrability, then the exact moment. The open negative half-line has
+zero mass by Portmanteau. This proves `GramLimit.limitMoments` without
+assuming compact support.
+
+`omittedMoments` gives a separate uniform tail estimate without assuming
+mean convergence. On one probability-one event, for each k and all
+sufficiently large n, the integral of x^k over x > R is at most
+(pairCount(k+1)+1)/R simultaneously for all R > 0. The next trace
+moment controls the loss. The cutoff index may depend on k and the sample.
+
+`uniformLimit` combines tightness, this argument, factorial determinacy
+and trace concentration. The all-order theorem supplies convergence of every deterministic
+sphere mean. The finite bound (2k−1)!! ≤ 2^k k! suffices for
+uniqueness. Scaling by one half gives factorial moment bounds,
+so `FactorialLaw.determinate` identifies the scaled laws. Multiplication
+by two recovers the original laws. The infinite product of sphere
+laws supplies a coupling for existence. `unique_law` gives the unique
+representing probability measure. The theorem `empirical_limit` gives
+almost sure convergence to the same `limitingLaw`
+for any coupling with the required marginals.
+`towerTail` additionally needs m_k ≤ k! at the original scale and
+an eventual empirical compression bound.
+It gives absence of an atom at four, convergence of the strict fraction
+and error at most 50/4^n for the moment readout. The theorem `open_bound`
+transfers expected upper bounds on open sets by Portmanteau and Fatou.
+At each radius the measurable majorants must dominate the empirical
+mass almost everywhere at all sufficiently large levels. The lower limit
+of their expectations suffices. Theorem `limiting_window` reduces the
+closed window estimate to this marginal bound, `MeanCompression`.
+The finite Gaussian compression estimate remains open in Lean.
+
+## Tail readout using the pairing bound
+
+[GramPairTail](../lean/GororobaMath/CayleyDickson/GramPairTail.lean)
+removes the sharp factorial input for the actual limiting law. Write
+T = 8^n and k = 8T². Integration of the Taylor remainder bounds its
+mean absolute contribution before division by π by
+
+    T^(2k) 2·4^k (4^k + m_k) / ((2k)! · 2k).
+
+Here m_k ≤ 2^k k!, 4^k ≤ 2 k! and (2k)! ≥ k! k^k. The numerator
+is at most 6 k! k^k since 2^k 4^k T^(2k) = k^k.
+The remaining factor 3/k is at most 4^(−n). Thus the same real
+moment inputs and the same scale indices give the error bound
+50·4^(−n) and an absolutely convergent series of differences under
+the singular window hypothesis alone.
+
+For the limiting Gram law, `tail_of_mean` requires only
+`MeanCompression` for absence of an atom at four and that error
+estimate. This does not evaluate high order moments efficiently.
+Under the same hypothesis, `empirical_tail` gives almost sure convergence
+of the strict fraction for any coupling with uniform sphere marginals.
+The definition of `moments` chooses real limits. It supplies neither
+rational evaluations nor rounding guarantees. At n = 1 the sum uses
+moments through order 511 and the error bound is 12.5. The bound first
+falls below one at n = 3, requiring moments through order 2,097,151.
+
+[Rocq](../rocq/quantum/GramPassage.v) checks the finite truncation,
+the scalar limit passage at dyadic cutoffs, the finite cubic bound
+and the rational comparison. `row_passage` applies the loss estimate
+to normalized nonnegative rows with positive sizes and converging
+raw, doubled and capped moments. `row_upper` bounds their strict
+fraction strictly above four for each finite row, even with negative
+entries. The measure construction remains open in Rocq.
+
+## A six-moment bound above four
+
+For q(x) = 3x³ − 9x² + 5x, q(4) = 68 and
+
+    q(x) − 68 = (x−4)(3x² + 3x + 17).
+
+Thus q²/4624 majorizes the strict indicator of (4,∞). Its integral
+converges almost surely to
+
+    (9m₆ − 54m₅ + 111m₄ − 90m₃ + 25m₂)/4624
+    = (18386008/137795)/4624 < 0.02886.
+
+[GramUpper](../lean/GororobaMath/CayleyDickson/GramUpper.lean)
+proves the empirical fraction is eventually below 0.02886 almost
+surely. Every subsequential weak limit then has mass at most 0.02886
+on that open interval. Neither claim requires a seventh moment,
+uniqueness of the weak limit or regularity at four. This is an upper
+bound. It leaves the decimal value of the limiting probability open.
+
+## The dimension-32 trace convention and prior work
+
+[Biss, Christensen, Dugger and Isaksen](https://arxiv.org/abs/0905.2987v1)
+study the normalized left Gram operator. Corollary 4.8 bounds its
+eigenvalues by d/8. Theorem 8.2 gives the full spectrum for a nonzero
+operand of maximal nullity. Squaring and summing those eigenvalues gives
+8 + 4 Σ_{j=1}^{n−3} 4^j = (d²+32)/12 at d = 2^n. This yields the
+converse on paper for unit operands at levels n ≥ 4. Their proof uses a classification by signed
+lifts above dimension 16. Dimension 16 supplies the base case. [GramSigns](../lean/GororobaMath/CayleyDickson/GramSigns.lean)
+proves invariance of the quartic under reflection of the second half
+and reduces the converse to that signed form. The geometric classification
+remains a hypothesis in `signed_converse`.
+
+[GramHalves](../lean/GororobaMath/CayleyDickson/GramHalves.lean)
+proves the descent in Lemma 15.1 of Biss, Dugger and Isaksen,
+*Large annihilators in Cayley-Dickson algebras*.
+In dimension 2d with d = 2^(n+4), a nonzero pair of maximal nullity
+has two nonzero halves of nullity d−12−4n. Their kernel intersection
+has dimension at least d−14−4n. Each half is orthogonal to the unit
+and the last adjoined unit J.
+
+If the second half equals (u+vJ) times the first, a failure of either
+balance equation forces the parent nullity to equal twice that of
+the first half, contradicting the strict gap. The equations
+1+u²−v² = 0 and 2uv = 0 force u = 0 and v = ±1. Normalization gives
+the signed form. The Lean theorem maximal_turn below supplies complex dependence
+at every level from dimension 32.
+Proposition 15.6 uses the dimension
+32 classification from Corollary 14.7 as its induction base.
+
+[GramSecondProjection](../lean/GororobaMath/CayleyDickson/GramSecondProjection.lean)
+proves a restriction on the two child kernels A and B of a and b.
+Assume the halves are pure, the parent is nonzero and b is perpendicular
+to A. Let d be the child dimension, r = dim A, p the parent nullity
+and s = dim(A ∩ B). The map from A times the parent kernel sends
+(c,(x,y)) to cb + y. The first multiplication equation gives ax = −yb.
+Skew adjointness and ac = 0 imply that y is perpendicular to cb.
+Both summands are pure. The image has dimension at most d − 1.
+If the sum vanishes then both terms vanish. Mapping to (c,x) embeds
+the kernel into two copies of A ∩ B. Theorem projection_rank yields
+
+    r + p + 1 ≤ d + 2s.
+
+For maximal parent nullity the dimension formulas give 2(r−s) ≤ 3.
+Parity forces r = s. Theorem equal_kernels then gives A = B.
+The direct split below bypasses the perpendicularity hypothesis.
+
+[GramSplit](../lean/GororobaMath/CayleyDickson/GramSplit.lean)
+proves the converse directly. Let a = (p,q), b = (r,s) and write a
+parent kernel vector as (x,y) with x = (u,v), y = (w,z).
+Maximality and descent give pure p,q,r,s. The kernel gives pure u,w.
+Restrict to the kernel of six real linear functionals
+
+    Re v, Re z, ⟨z,p⟩, ⟨w,q⟩, ⟨w,s⟩, ⟨z,r⟩.
+
+For ε = ±1, the two product equations imply
+
+    (a + εJb)(x + εJy) = 0.
+
+Indeed Jb = (s,−r) and Jy = (z,−w). For the plus sign the first
+coordinate differs from the sum of the first and fourth parent
+equations by (pz+zp)−(qw+wq). The second differs from the second
+minus the third by (rz+zr)−(sw+ws). The last four cuts kill these
+anticommutators. Negating b and y gives the other sign.
+The map to (x+Jy,x−Jy) is injective because J² = −1.
+
+If both rotated operands are nonzero, split_rank bounds parent
+nullity by 2(d−12−4n)+6. Maximality requires 2d−16−4n, larger by
+2+4n even at n = 0. Thus the Lean theorem maximal_turn gives b = ±Ja. For every
+unit x of dimension D = 2^(n+4), maximal_iff_quartic proves
+
+    dim ker L_x = D−12−4n  ↔  12 tr((L_xᵀ L_x)²) = D²+32.
+
+Theorem nullity_iff_maximum also covers the octonions. For D = 2^(n+3)
+it gives the same equivalence with nullity D−8−4n.
+
+[GramTurn](../rocq/quantum/GramTurn.v) proves the two product
+identities, injectivity at zero and the numerical rank gap in Rocq.
+Theorem combine_tests pulls back two separating families of dot products
+and adds the six cuts. If each nonzero child kernel needs at most c
+tests and the parent needs more than 2c+6, maximal_turn forces b = ±Ja
+for a nonzero parent with pure quarters. Deriving purity and these test
+bounds from tower maximality and proving quartic equivalence remain open.
+
+
+### Matrix eigenvalues under doubling
+
+[Shezifi and Vishkautsan](https://arxiv.org/abs/2612.13949v1)
+study a matrix A with entries in the base algebra and an eigenvalue c
+in that algebra. [HiddenEigenvalues](../lean/GororobaMath/CayleyDickson/HiddenEigenvalues.lean)
+proves the splitting directly for the tower product.
+Multiplication by (a,0) takes (x,y) to (ax,ya). The second equation
+therefore sums yⱼ Aᵢⱼ. Its right side is yᵢ c for a left eigenvalue and
+yᵢ star(c) for a right eigenvalue. If the original equation has only
+the zero solution, `MatrixSpectrum.hidden` forces x = 0 and y nonzero.
+Conjugating the second equation gives a left equation for the entrywise
+conjugate matrix with scalar star(c) or c, respectively. The scalar
+sides use the product (a,b)(x,y) = (ax − star(y)b, ya + b star(x)).
+[Chapman, Levin and Vishkautsan](https://arxiv.org/abs/2607.23613v3)
+study right eigenvalues for two-by-two octonionic matrices through
+polynomial roots. Those existence results concern algebra-valued scalars.
+
+For the real Gram matrix, `gram_det` gives det B = (det L)² and
+`gram_det_double` squares this determinant on embedding an operand as
+(a,0). Thus the factorization det L = N² D₁₄² in Koebisu's abstract
+would give det B = N⁴ D₁₄⁴. The polynomial factorization remains external.
+Neither matrix eigenvalue existence nor this determinant determines the
+seventh normalized trace.
+
+### Trace convention in dimension 32
+
+For A₅ let B = LᵀL and N be the squared operand norm.
+[Koebisu](https://arxiv.org/abs/2608.08232v1), Definition 3.1,
+Lemma 4.1 and Proposition 4.3, uses q_k = tr(B^k)/4 − N^k.
+The eight quartet representatives include N. The subtraction leaves
+seven representatives for the Newton recursion. For a unit attaining
+88, [GramPower](../lean/GororobaMath/CayleyDickson/GramPower.lean)
+proves tr(B^k) = 4(2 + 2^k + 4^k) for every positive k by finite
+interpolation of clipped sums. The representatives are 0,0,0,0,1,1,2,4.
+Removing one unit leaves four zeros, so the seventh elementary
+symmetric function vanishes.
+
+| k | tr(B^k) | q_k | Empirical moment tr(B^k)/32 |
+|---:|---:|---:|---:|
+| 1 | 32 | 7 | 1 |
+| 2 | 88 | 21 | 11/4 |
+| 3 | 296 | 73 | 37/4 |
+| 4 | 1096 | 273 | 137/4 |
+| 5 | 4232 | 1057 | 529/4 |
+| 6 | 16648 | 4161 | 2081/4 |
+| 7 | 66056 | 16513 | 8257/4 |
+
+Rescaling to squared norm N multiplies the kth trace by N^k.
+By `GramClip.a5_prefix` on singletons the A₅ cap is four, so every unit operand has zero mass
+strictly above four in this dimension. A high-dimensional limiting
+tail cannot be read off this table.
+
+[Bose, Gangopadhyay and Sen](https://doi.org/10.1214/09-AIHP329),
+Theorem 6, isolate pair-matched words for patterned Gram matrices
+under their link and input hypotheses. [Meckes](https://arxiv.org/abs/1109.5675v2),
+Theorem 4.1, gives a control for unsigned group convolution. On binary
+groups every element squares to the identity. For real inputs satisfying
+the theorem the spectral limit is real Gaussian. Squaring gives the
+unsigned Gram control with second moment three, versus two for the
+signed tower. [Ren and Zhao](https://arxiv.org/abs/2205.07986v2),
+Theorem 1, give a signed XOR multiplication formula. The basis
+convention matters when transporting individual signs.
+
+Within these five comparisons, the distinct calculation is the signed
+walk average across doublings, including the fourth through sixth sphere
+limits 2216/155, 87970/1953 and 63332348/413385. The comparison establishes neither
+priority nor a kernel proof of positive mass past 4.3933 without the
+remaining seventh-order input.
 
 ## Convex comparison at dimension 32
 
@@ -456,13 +1063,49 @@ alone does not prove attainment for a general convex function. A finite derivati
 is unnecessary. The separate `GramPrefix.supporting_gap` keeps the
 supporting-line remainder when slopes exist.
 
-### Scope and next checks
+### Convex comparison at every finite level
 
-1. Preserve the rank bound for arbitrary subsets. A test at ranks
-   4, 8 and 16 must give 16, 24 and 32 respectively.
-2. For higher levels, use the dyadic knots of `GramClip.model`. Prove
-   the chord identity by induction and account for the zero multiplicity
-   by dimension. The dimension-32 theorem alone gives no such induction.
-3. For strict convexity, characterize equality by vanishing chord gaps
-   and tight clipping at every knot. Check the connection to maximal
-   nullity separately from existence of an attaining operand.
+[GramConvexComparison](../lean/GororobaMath/CayleyDickson/GramConvexComparison.lean)
+extends the bound to a unit real operand at level n + 3. Put d = 2^(n + 3).
+The singleton estimate at t = 2^n bounds each squared singular value x by
+2^n. The eight units and n quartets leave d − 8 − 4n zero entries.
+For f convex on [0,2^n], GramClip.convex_trace gives
+
+    Σ f(x) ≤ (d − 8 − 4n) f(0) + 8 f(1) + 4 Σ_{j=1}^n f(2^j).
+
+Let L denote the right side minus the left. Dimension kills constants,
+and trace gives L(id) = 0. Put mₜ(v) = min(v,t). The clipped bound gives
+L(mₜ) ≤ 0. Form the finite union of both supports and the endpoints.
+For consecutive grid points a < b, put s = (f(b) − f(a))/(b − a).
+Every support point lies at or below a or at or above b. Hence
+
+    L(f ∘ mᵦ) − L(f ∘ mₐ) = s (L(mᵦ) − L(mₐ)).
+
+Summation cancels the endpoint terms. Each interior knot contributes
+the increase in secant slope times −L(mₐ). The empty interior for the
+unit octonion spectrum gives equality. A repeated eigenvalue adds mass
+at one knot and introduces no division by zero.
+
+Strict convexity makes every interior weight positive. Equality forces
+each clip gap to vanish. The same recurrence then gives L(g) = 0 for
+every real test function g, including indicators of single values.
+Conversely the quartic equality gives every clip equality by
+GramClip.quartic. Thus strict_convex_eq identifies precisely the
+quartic maximizers. For an affine function, direct substitution cancels both terms by
+dimension and trace.
+The theorem common_witness chooses one operand for all functions using
+the quartic maximum. This establishes simultaneous attainment for convex f.
+
+This is the finite majorization inequality of Karamata.
+The theorems descending_spectrum and descending_model construct descending
+enumerations x and b. The model uses the operand supplied by common_witness.
+Both constructions sort negated eigenvalues and repeat the final
+entry at indices i ≥ d. For any such enumerations,
+spectral_distance gives Σ(bᵢ − xᵢ)² ≤ Σbᵢ² − Σxᵢ². At prefix length 0 ≤ k ≤ d
+the convex hinge max(v − bₖ, 0) bounds the observed excess by the model
+excess. Adding k bₖ gives the prefix inequality even at ties. Writing
+Bₖ = Σ_{i<k}(bᵢ − xᵢ), the cross term left after subtracting squared
+distance is 2 Σᵢ (xᵢ − xᵢ₊₁) Bᵢ₊₁ ≥ 0 by summation by parts.
+The sum uses 0 ≤ i < d. Its last term vanishes since B_d = 0.
+A bound on the distance
+between operands or frames requires a separate geometric argument.

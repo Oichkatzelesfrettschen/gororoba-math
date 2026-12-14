@@ -2,7 +2,7 @@
 
 The [Wigner calculation](../lean/GororobaMath/Analysis/CataldoWigner.lean)
 supplies the indicial gap and the conditional coefficient identity.
-Five additional Lean modules separate the analytic estimates from their application
+The remaining Lean modules separate the analytic estimates from their application
 to the rational radial equation. All declarations use the namespace
 `GororobaMath.Cataldo`.
 
@@ -138,7 +138,7 @@ With the recurrence and boundary hypotheses, the relative coefficient is
 The theorem `rotation_slope` assumes a real factor L with amplitude
 components L cos θ and L sin θ, both sine and cosine nonzero, and
 r = aπ tan θ/(2√3). Then r Re A/Im A = aπ/(2√3). The physical
-identification uses θ = πμ_* and the Whittaker derivative below.
+identification uses θ = πμ_* and the Whittaker derivative in the ledger.
 
 The application sets m = μ_* and identifies a, b and c from the
 potential. The recurrence, the continuous correction and the physical
@@ -146,32 +146,184 @@ zero estimates enter as inputs.
 
 ## Application obligations
 
-1. Prove absolute summability of the translated rational potential at
-   the first radius ρ. Identify the constant removed by scaling. For
-   each sign set r = ±2μ_* and s = 2ν₀ with the corresponding sign.
-   Verify the real bracket and |s−r| ≤ 0.04. Prove parity in y, joint
-   parameter analyticity and termwise radial differentiation. Extend
-   the real differential identities to complex data. Derive opposite
-   exponents from the Wronskian. Extract the (2,2) equation and verify
-   `shift`, `tail`, `left`, `right` and `diag` in `wigner_log`.
-2. Use c = −(4/3)κ in the carrier. The Coulomb coefficient 4/3 differs
-   in meaning from the matching radius a. Prove a uniform residual bound
-   and both continuity hypotheses. Justify the improper integral
-   substitution and identify the outgoing solution with the differentiable
-   data of `flux_derivative` on the scaled ray. Establish operator analyticity
-   in frequency and derivative data. Identify the normalized Whittaker
-   ratio g and its first derivative. Verify the matching hypotheses on
-   the right half disk. For the rotated ray away from zero, establish
-   boundary continuity of the products or construct the continued line
-   from the explicit matched data. Interior decay alone gives no uniform
-   estimate as Re κ decreases to zero. Check nonvanishing of both vectors.
-3. Identify the theorem's T with the entire outgoing term, including the
-   throat factor P. At neutrality take q = Q_z and
-   A = P g(0) 3^(−μ_*) exp(iπμ_*). Thus the sign theorem uses Q = q and
-   F = g(0) 3^(−μ_*) sin(πμ_*), giving PF = Im A. Establish the slope,
-   phase limit and choice of logarithm at the physical zero. Absorb
-   quadratic variations of the amplitude, rotation and slope into e and
-   d with the required normalized bounds.
+The [exterior ledger](plans/cataldo-exterior.tsv) orders the proof dependencies.
+Each row names one mathematical obligation. A theorem locator expands from
+`Potential.translated_bidisk` to `CataldoPotential.lean` and the declaration
+`GororobaMath.Cataldo.translated_bidisk`. A dash in the theorem field marks
+an obligation without a linked proof. A dash in the dependency field marks
+a starting theorem or task. The edges describe the application plan.
+A theorem can carry hypotheses even when it starts a path. The quick gate
+checks the graph and the reviewed binding of each row to its source
+statement. The build resolves each linked name in the compiled namespace.
+Lean checks the theorem statements. The mathematical correspondence between
+a statement and its application requires review.
+
+[Potential](../lean/GororobaMath/Analysis/CataldoPotential.lean) clears the
+powers of t in the quotient at x = 1/t + h. The three squared denominator
+factors have the form 1 + d t for d = h, h + 1 and h + 4/3. For fixed C
+and h, choose ρ positive with |ρ d| < 1 for each d. Each reciprocal has a
+geometric series in the sum norm. Convolution and finite sums therefore
+represent the full tail. Its static constant is (C² − 8C + 384)/64.
+The second scaling evaluates this same tail at radius ρε and drives the
+coefficient norm to zero. For fixed real C in [3.27, 3.28], `translated_columns`
+retains both analytic maps in the coefficient input, local recovery near
+the origin and their equations at the same scaled input. The [translation proof](../lean/GororobaMath/Analysis/CataldoTranslation.lean)
+chooses one neighborhood before the radius for the physical shift h = b/(2B)
+at B ≠ 0. It proves joint analyticity of the rational input at (C,0,0).
+[Parameters](../lean/GororobaMath/Analysis/CataldoParameters.lean)
+constructs the three pole factors by operator inversion in the sum norm.
+A backward shift removes one power of t, then powers of y on the remaining
+axis. The constant mode of its resolvent evaluates a series near zero.
+[Gap](../lean/GororobaMath/Analysis/CataldoGap.lean) transports the fixed
+gap s to s + 2δ. The change in the squared indicial root is sδ + δ².
+Adding that constant to U and subtracting δ from the exponent correction
+preserves the total exponent. The transported multipliers and both signed
+columns vary analytically near each center. The gap varies independently
+of C until the radial equation imposes the indicial identity.
+
+[Radial](../lean/GororobaMath/Analysis/CataldoRadial.lean) differentiates
+evaluation along (t exp(−z), y exp z). The product stays fixed. Acting on
+evaluation keeps the unbounded weight j − i off the sum space. The two
+first derivatives recover the second order equation wherever the coordinate
+relations, denominators and local logarithm derivative hold.
+[Period](../lean/GororobaMath/Analysis/CataldoPeriod.lean) uses a full
+imaginary period inside the domain of both solutions. A nonzero constant
+determinant forces the exponential of 2πi times the sum of corrections
+to equal one. The sum is an integer of modulus below one, hence zero.
+
+[Forcing](../lean/GororobaMath/Analysis/CataldoForcing.lean) extracts
+coefficients by dropping one axis degree three times and comparing the
+continuous remainders. Write h = b/(2B), V = c − 3bh/2, s = 2μ.
+The physical input has U₀₀ = U₁₀ = 0, U₂₀ = ρ²V, U₀₂ = ρ² and
+U₂₂ = −4hρ⁴/3. The condition s + D₀₀ ≠ 0 selects D₀₀ = 0 from the
+constant equation. On the small branch it holds by continuity at zero.
+For ρ ≠ 0 put p = H₂₀/ρ² and q = H₀₂/ρ². The weights −2 and 2 give
+
+    4(1 − μ)p = V,    4(1 + μ)q = 1.
+
+Parity kills the odd y modes. The vanishing linear terms leave exactly
+U₂₀ H₀₂ and U₀₂ H₂₀ in the mixed convolution. The diagonal correction D
+depends only on the product. Evaluating at a fixed small nonzero y gives
+a one-variable expansion valid for every sufficiently small pair. For
+κ = (ρt)(ρy) the correction equals κ²R(κ), with R continuous at zero and
+
+    μ · 2R(0) = −4h/3 + p + Vq,    R(0) = D₂₂/ρ⁴.
+
+For real C in the neutral bracket and the positive indicial root μ > 2,
+`real_resonance` eliminates p and q and identifies 2R(0) with the real
+coefficient in `wigner_log`. The conditional width limit uses −2R(0)/3.
+The theorem
+`small_resonance` selects the normalized pair for every sufficiently
+small nonzero complex scale, including small positive real scales.
+After fixing that scale, take r sufficiently large, then κ sufficiently
+small for that r. The determinant at the centered chart is nonzero and
+the two corrections are ±κ²R(κ). The radial determinant multiplies the
+logarithmic one by exp(z)/r. A change of logarithm normalization can
+rescale the columns. Matching still needs a common normalization and
+control of the varying physical parameters. Reality of the leading
+coefficient alone gives no reality statement for the full function.
+
+[Reflection](../lean/GororobaMath/Analysis/CataldoSymmetry.lean) multiplies
+mode (i,j) by (−1)^j. Averaging the input with its reflection preserves the
+even potential. The character respects convolution. Local recovery then
+fixes both column corrections and both exponent corrections under reflection.
+The proof constructs an even representation and needs no uniqueness theorem
+for expansions from pointwise values.
+
+Near t = 0 the translated static coefficients are b − 2Bh and c − 3bh + 3Bh².
+The physical shift leaves c − 3bh/2 as the quadratic coefficient of the
+static tail. The remainder equals t³ times a function continuous at zero.
+The [residual proof](../lean/GororobaMath/Analysis/CataldoResidual.lean)
+uses t = κ/y. Multiplying the residual by y² leaves a function continuous
+at (κ,t) = (0,0) with value B. Since |t| ≤ |κ|/a on y ≥ a > 0, one
+frequency neighborhood gives the bound (|B| + 1)/y² on the entire ray
+for fixed C and h.
+
+The [kernel proof](../lean/GororobaMath/Analysis/CataldoKernel.lean)
+sets u = s − v. With s = a/t and y = a/x, the cutoff u ≤ s − y becomes
+a t ≤ x(a − t u). This form stays finite at t = 0. On its support,
+a log(a/(a − t u)) ≤ a t u/(a − t u) ≤ u. The exponential therefore
+has norm at most exp(−u) when Re c ≤ a. The moving cutoff has at most
+one exceptional integration point away from the corner. Dominated
+convergence gives the two continuity properties of the solver.
+
+For x > 0 the limiting exponential exp(−2u) integrates to 1/2.
+The Jacobian cancels the inverse square and leaves the endpoint
+residualCore(C,h,κ,0)/(2a). The row at x = 0 vanishes identically.
+At κ = 0 and B ≠ 0 the two limits differ, so joint continuity at the
+corner would exclude the physical kernel.
+
+The inverse map t ↦ a/t sends (0,a/y] onto [y,∞). Its absolute
+derivative a/t² accounts for the reversed orientation. `outgoing_ray`
+proves integrability of the tail and a continuous solution of the
+integral equation with limit one at infinity. The same operator T
+provides the triangular bound, the integral action and the analytic
+resolvent evaluated at one. The amplitude evaluates that resolvent at
+a/y. The derivative step uses the real ray.
+
+The [real-ray proof](../lean/GororobaMath/Analysis/CataldoRay.lean)
+writes W for the squared carrier, J for a primitive of 1/W and
+H = W S g. The integral at y has density (J(s) − J(y)) H(s).
+Subtract the row at a nearby b < y on their common tail. The difference
+is (J(b) − J(y)) H(s). Since J′(y) ≠ 0, some such b gives a nonzero
+coefficient. This proves integrability of H on the tail. Adding back
+J(y) H(s) gives integrability of J H as well.
+
+The two derivatives of the lower limits now cancel in the product
+rule. What remains is W(y) g′(y) = −∫_y^∞ H(s) ds, hence
+(W g′)′ = H. The construction starts at a/2 to give two-sided real
+derivatives at a. On any compact subinterval the pair (g,W g′)
+solves a linear system with bounded coefficients. If both entries
+vanish, uniqueness forces g to stay zero, contradicting its limit one.
+This proves nonvanishing of the data pair. The integrable flux tail
+tends to zero. The amplitude stays nonzero for sufficiently large y.
+Individual entries at a fixed radius can
+require separate estimates. The real derivative proof leaves analytic
+dependence on the complex frequency to the operator argument. The
+complex radial flux identity enters at matching for nonzero κ. The
+real-ray proof also covers κ = 0.
+
+## Analyticity in frequency
+
+[Schwarz](../lean/GororobaMath/Analysis/CataldoSchwarz.lean) tests
+an operator by applying it to a unit vector and evaluating at a point.
+Those tests recover the operator norm. On a disk of radius r where a
+scalar test has modulus at most M, subtracting its center value gives
+a bound of 2M. Schwarz's lemma bounds the extended difference quotient
+by 2M/r. Apply the same estimate to that quotient. Its deviation from
+the center derivative is at most 4M times the distance divided by r².
+Two nearby quotients therefore approach each other uniformly over the
+tests. Completeness gives a derivative in operator norm.
+
+The first estimate also bounds the difference quotient of an integrand
+by twice its integrable majorant divided by r. Dominated convergence
+then passes a scalar derivative through the integral. The exceptional
+set must work for every parameter in the disk at once.
+
+[Frequency](../lean/GororobaMath/Analysis/CataldoFrequency.lean)
+applies that argument first to the lag with majorant exp(−u), then to
+the row on (0,x]. The lag cutoff is independent of frequency. The row
+estimate uses the positive integration coordinates, so it tolerates the
+corner discontinuity. The operator supplied by the real-ray theorem
+acts by these integrals. Composing its analytic inverse solution map
+with the operator gives the normalized amplitude in the uniform norm.
+
+For a > 0 the cutoff a/2 gives the evaluation coordinate (a/2)/a = 1/2.
+On y ≥ a and |c| ≤ 1 the squared carrier has modulus at most
+exp(−y) exp(|log a|). The residual is bounded by (|B| + 1)/a² and the
+amplitude is locally bounded in the uniform norm. The integrated flux
+is therefore analytic. Dividing its negative by the nonzero carrier
+square gives the real radial derivative at each fixed y ≥ a as an analytic function of
+complex frequency. The same witness retains the Volterra bound, flux
+equation, nonvanishing pair and normalization at infinity. The Whittaker comparison and the normalization of the
+matched columns require further arguments.
+
+Run `python3 -I ci/check_cataldo.py` from the root to list the next
+obligations. After reviewing a change to an obligation, its prerequisites
+or a theorem statement, run the same command with `--render` into a
+temporary file. Inspect its diff before replacing the ledger. The last
+column hashes the first four fields and the normalized declaration
+header. It detects drift between reviews.
 
 ## Replay
 
@@ -179,7 +331,8 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Volterra Width Flux
+for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
+    Residual Volterra Kernel Ray Schwarz Frequency Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

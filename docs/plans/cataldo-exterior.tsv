@@ -1,0 +1,47 @@
+id	depends	theorem	obligation	binding_sha256
+equation	-	Potential.translated_equation	Recover the original rational quotient for t ≠ 0 and x = 1/t + h away from all three poles	d146e43a4bfe6c43c64280f5b6737a8407dcd99fe2d51379865b246d8588a5db
+origin	equation	Potential.translated_origin	Subtract B = (C² − 8C + 384)/64 so the scaled potential vanishes at the origin	a9347ab29c7f6b542e9efecdf2c9325decbaf821ed10013851149b1326c5ab0a
+even-input	equation	Potential.translated_even	Show invariance of the translated potential under y ↦ −y	31dafa1db0a12e24480863a700dc49a1295fa9d828f92a96b839dc3429b479b3
+summability	origin	Potential.translated_bidisk	For fixed complex C and h obtain absolutely summable coefficients at every sufficiently small positive radius	38629c2e9094a366ca2c6f52b1bc8050580e333f48187e5e882c521f24fdf83f
+scaling	summability	Potential.translated_scaling	Evaluate the rescaled input at radius ρε and prove convergence to zero in the sum norm	f11697cf07abcd2c6c9d5f1cac529cc10e25a4d35bf8819dec9d5298ec0b3103
+gap	-	Potential.neutral_gap	For 3.27 ≤ C ≤ 3.28 and either real root bound all complex denominators for |s − 2μ| ≤ 0.04	b8122856f58185d2378fda2dd1745735e1ff6f83b01d3b8647faacf7986b7653
+inverse	-	Bidisk.bidisk_columns	Construct normalized column solutions for each fixed complex gap and sufficiently small input	a1456fae7b594e3653656554582cf84c1a6dd976e45ecadc3757e9fde8070194
+columns	scaling,gap,inverse	Potential.translated_columns	Retain both analytic branches and local uniqueness at fixed real C with a common scaled input	e68282a7641a4f67b918400cbaca7d7120a88f8c7cf77a2a58b992abd74a23fc
+parity	columns,even-input	Symmetry.translated_parity	For each fixed real closure in the neutral bracket obtain both normalized branches and even corrections at a common even representation with zero constant mode	72d21e20bc979761677a174416aeb4ea6cdf5cd4112ee87096edee4d5b7c3142
+common-radius	summability	Translation.physical_bidisk	Choose a parameter neighborhood and a common radius for absolutely summable physical inputs away from B = 0	b4e166e0dfb7050fc798c0d5fd703df0a9e428b4209653884b69dc259c221946
+input-analytic	equation	Translation.input_analytic	Prove joint analyticity of the rational input in C, t and y at a regular center	092a0fff4cfc43281357073f22872ccf170dc06f8176fc7237055b504001b66d
+parameters	columns,common-radius,input-analytic	Gap.joint_columns	Prove coefficient-norm analyticity with uniform smallness, analytic dependence on the complex indicial gap and joint analyticity of the evaluated columns	8ce18d53c5e10b15df0f1de5cace5719fc9bb3c1a840b8e113a7c416c9070d0f
+indicial	-	Potential.indicial_identity	Recover μ² from the static constant and the logarithmic correction	49f183cad0075b9fee4e5bab2b0e6a8daf98b2fb9c1e17d85efa01fe6b25f65f
+pullback	-	Potential.complex_radial_pullback	Transform the complex radial equation under the logarithmic change of variable	a1235a91afc533948986520cb1cb595e7fa774df1f82031b804ddd696085ad22
+carrier	-	Potential.complex_carrier	Recover the complex solution from the first order system after conjugation	20dcc060195a7cafd940ba5dcf10a4e001e39bfa00745cc449a1cb966453d2d8
+pushforward	-	Potential.complex_radial_pushforward	Recover the pointwise radial system at a nonzero radius with local logarithm derivative 1/r	6d23e4ab2bd27b0e570c3d2d3ad2362810a7f89ef313ac8dd3aaaee847ffbcf0
+radial	parity,parameters,pullback,carrier,pushforward,indicial	Radial.radial_column	Differentiate both series along ty = κ twice inside the bidisk and recover the radial equation	d1f2f551342b9aea048102c363f406e9e26e08da07087627c98d52491cf832dd
+wronskian	-	Potential.complex_wronskian_derivative	Show the complex Wronskian derivative vanishes for a common potential	fb3ecb9637f7b52508556f616cdea8176a74337aa86768d1c95e7ef4236819d1
+constancy	wronskian	Potential.complex_wronskian_constant	Prove constancy on a connected open solution domain	01323d2cf462aa3f79af331366253111f4bd7314f72ba997d4b642d77accfe21
+opposite	radial,constancy	Period.small_opposite	Prove independence and opposite exponents from the nonzero constant Wronskian	e8690c03fdc47f741df0d1725ba7921016928040da9240e917ab4d370c59f788
+static-coefficients	equation	Translation.translated_coefficients	Expand the translated static rational expression near t = 0 through order two with a remainder t³R(t), R continuous at zero	f05586f172dedf4932f09419958cd4a39d50ef0cf6ed3af0aa1bae1fdb0e1382
+translation	static-coefficients	Translation.translated_shift	At h = b/(2B) with B ≠ 0 verify shift, cancel the linear term and obtain the quartic c − 3bh/2	1bf562933236060da498c27dfdea51958c0864d09afbde60ab729b0bf834427c
+forcing	radial,translation	Forcing.forcing	Extract the (2,0) and (0,2) equations left and right	2015fcddc1492e354b56151225a56528137615e8ba8a19deaea11efc1c25db1c
+resonance	forcing,opposite	Forcing.resonance	Extract the (2,2) diagonal relation diag and a continuous exponent correction at zero	d2cd15fd8c358e1840a0dee15f6a73c0d9a0bdcf9a36e6e77bb1632462214e40
+curvature	-	Flux.coulomb_curvature	Differentiate the Coulomb carrier law away from zero	3800a71c87dc746d9ecfa3c5c28c68472e8bf080fe2056277ef9326613d1cb60
+residual	equation,curvature	Residual.physical_residual	For fixed C and h and positive a bound the residual uniformly for y ≥ a and small complex κ, with c = −4κ/3 and regular physical poles for κ ≠ 0	0f09346c0047ae891161210fc818a227bbf6eb87211433153dc69ab9231ab518
+volterra	-	Volterra.solve_carrier	Solve the compactified equation under the two continuity hypotheses and residual bound	be117005a6b5738e54dba34183aaca85445ff35fa7ebf0f6cd1a8f8d390e7415
+kernel	residual,volterra	Kernel.physical_kernel	Establish continuous kernel rows at the compactified endpoint and continuity of the integrated operator	8a5a01a4e8707eb36769ee19474bf5db534a004d33f4ba9799622857a604fd62
+substitution	kernel,volterra	Kernel.outgoing_ray	Justify the improper substitution and recover the normalized outgoing solution	d512e6d4562f7fe0c8b068a04fa0aae1e74ee6f940b50315a1b757df42976d52
+flux	-	Flux.flux_derivative	Differentiate the flux under local first derivative equations	49b8aa64bfaeed18bcabd01fbb1064aebc9f1efbd39295f960d97c3f6d50b3a1
+data	substitution	Ray.outgoing_data	Verify the real amplitude and flux derivatives, nonvanishing of the data pair and outgoing normalization on the scaled ray	e896d760f9167628d5d8c3310f27cc59ac5a9dccf8e72c6fafae63c641b75cd7
+frequency	data	Frequency.outgoing_frequency	Prove analytic dependence of the operator and derivative data on frequency	7f4d029df3148532a47e7f1511c86daa7d7cad1164faafbdf6018ca2af36966a
+whittaker	frequency	-	Identify the normalized Whittaker ratio and its first derivative	d1dc66429de5df24d67fa6215ee6fc408db1cbb7c0189b695c3d4b5acb939a29
+vectors	whittaker,opposite	-	Show both matched vectors are nonzero on the required domain	b8f2ab79f5c8eb7bed1dec1120f4029696da7662a0e90e19eeb630a7f612a46e
+continuation	-	Width.continue_matching	Continue a product identity under analyticity and boundary continuity hypotheses	3dd06d4c5035ae49a3e6d0510813003295ab2d99aa751680fad598f233f67708
+matching	vectors,flux	-	Verify the matching identity on the connected right half disk	6aa0852496645e1f5983f31e78c71c2290ccac11c40a574f9ce54b726a4732ac
+boundary	matching,continuation	-	Extend both matched products continuously to the rotated ray away from zero	768f6011982e2369a6e7c1988421686550c2a35978504949b07d9aa02d83efaf
+amplitude	boundary	-	Identify T including P and A = P g(0) 3^(−μ*) exp(iπμ*) at neutrality	d26c492a8dff230bf88d1e90b5a00e58d17d4e8e574dd9d3f868fad57578c601
+slope	amplitude	-	Verify q = Q_z and the normalized slope bound at the upper zero	e1ebd2b5d3b76bfb034777c93df1f2217b8628bd84333a8e6a518632c8a1800c
+phase	amplitude,resonance	-	Choose the logarithm and derive the physical phase limit at the upper zero	e92a79d24963b225820063a169f167fa820bb5f230992a828b40f8bc11c431dd
+rotation	-	Flux.rotation_slope	Reduce the rotated linear coefficient under the sine and cosine hypotheses	e37eaaa956d04b0ccd29fc985ac5300bee72dbb0dda1017ea967315198c3eec0
+errors	slope,phase,rotation	-	Bound normalized e and d including rotation and quadratic amplitude variations	91975480269c72dff90c7725afa6c66757758e2a8a70401c69b09cc0e1f4b46f
+sign	-	Width.width_sign	Deduce positivity from the throat identity and signed factors	72efbca48360f998812ab22c6e3b11b6644aa84a82734902dee0f81690c963ac
+positivity	sign,slope	-	Prove the physical throat identity and signs with F = g(0) 3^(−μ*) sin(πμ*)	91e21b967121935f06a7639731ee585647842985307d0212d634cfabb14d7682
+transfer	-	Flux.running_width	Deduce the relative logarithmic limit under the recurrence and normalized zero hypotheses	f8d10e2d2a6e9e46a90d595e9a54e80a885df2a1bbb3532de06799a547d81e5b
+physical-width	errors,positivity,transfer	-	Specialize the running width and positivity to the actual upper zero with standard axioms	c54bd8489de338ccac80380ba61b462526e4632f42f38d96b3d1276921625901

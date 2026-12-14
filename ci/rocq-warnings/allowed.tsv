@@ -742,6 +742,7 @@ quantum	CdTowerAlignedPairTotal.v	deprecated-transitive-library-file-since-Stdli
 quantum	CdTowerAssociatorSpace.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerAssociatorSpace.v	disj-pattern-notation
 quantum	CdTowerAssociatorSpace.v	using-fallback-loc
+quantum	CdTowerAssociatorWitness.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerBaseChangeBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerBasisBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerBasisBridge.v	disj-pattern-notation
@@ -754,6 +755,8 @@ quantum	CdTowerCanonicalKernels.v	disj-pattern-notation
 quantum	CdTowerCanonicalKernelsBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerCanonicalKernelsBridge.v	disj-pattern-notation
 quantum	CdTowerCanonicalKernelsBridge.v	using-fallback-loc
+quantum	CdTowerCrossRows.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerCrossRows.v	disj-pattern-notation
 quantum	CdTowerDomain.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerDomain.v	disj-pattern-notation
 quantum	CdTowerDomain.v	using-fallback-loc
@@ -803,6 +806,8 @@ quantum	CdTowerReal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerReal.v	disj-pattern-notation
 quantum	CdTowerRealKernels.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRealKernels.v	disj-pattern-notation
+quantum	CdTowerRealSpan.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerRealSpan.v	disj-pattern-notation
 quantum	CdTowerRing.v	bad-template-constraint
 quantum	CdTowerRing.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRing.v	disj-pattern-notation
@@ -816,6 +821,7 @@ quantum	CdTowerRingBasis.v	using-fallback-loc
 quantum	CdTowerRingDomain.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRingLawsBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRingTowerIBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerShiftEquation.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerTraceFormBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerTwoTermBins.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerTwoTermBins.v	disj-pattern-notation
@@ -849,6 +855,10 @@ quantum	GaussianIntegerHom.v	disj-pattern-notation
 quantum	GaussianIntegerHom.v	using-fallback-loc
 quantum	GramDiagonal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramDiagonal.v	disj-pattern-notation
+quantum	GramOrders.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramOrders.v	disj-pattern-notation
+quantum	GramPassage.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramPassage.v	disj-pattern-notation
 quantum	GramPhase.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramPhase.v	disj-pattern-notation
 quantum	GramPrefix.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -857,6 +867,8 @@ quantum	GramStrict.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramStrict.v	disj-pattern-notation
 quantum	GramTaper.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramTaper.v	disj-pattern-notation
+quantum	GramTurn.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramTurn.v	disj-pattern-notation
 quantum	GramWindow.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramWindow.v	disj-pattern-notation
 quantum	GramWitnessTransfer.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -902,6 +914,9 @@ quantum	QuantumChannelFromOpen.v	deprecated-transitive-library-file-since-Stdlib
 quantum	QuantumChannelFromOpen.v	disj-pattern-notation
 quantum	SignBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	SignBridge.v	disj-pattern-notation
+quantum	SignedXorGram.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	SignedXorGram.v	disj-pattern-notation
+quantum	SignedXorGram.v	warn-transitive-library-file-stdlib-vector
 quantum	SplitDoublingTower.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	SplitDoublingTower.v	disj-pattern-notation
 quantum	SplitDoublingTower.v	using-fallback-loc

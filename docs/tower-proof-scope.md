@@ -88,42 +88,82 @@ columns and spanning relations for both parts.
    [the ideal proof](derivation-coefficients.md#central-simplicity) gives
    simplicity and the scalar centroid. The [root calculation](derivation-coefficients.md#type-g₂-in-simple-coordinates)
    gives the Cartan subalgebra, the twelve lines, the simple pair
-   and the type G₂ coordinates. Replay the all-level argument in Rocq.
+   and the type G₂ coordinates. [RealSpan](derivation-coefficients.md#spanning-from-level-four-onward)
+   proves the fourteen-column basis in Rocq from level four onward.
+   Complete the octonion identification and Lie classification in Rocq.
    Keep the characteristic-three restriction failure as a field control.
 2. **Annihilator dimensions (Lean proved, Rocq open).** The real spectrum concerns nonzero
    inputs. The zero input gives the whole kernel. Test the first
    upper-interval transition at level five with nullity sixteen.
    Replay both signs, the direct sum and the spectrum in Rocq.
-3. **Associator geometry (partial).** Separate signed basis counts from general
+3. **Associator geometry (Lean subspaces proved).** Separate signed basis counts from general
    quaternionic pairs. [QuaternionPlane](../lean/GororobaMath/CayleyDickson/QuaternionPlane.lean)
    embeds level two on the axes 1, a, b, ab. Orthogonal imaginary units
    need only satisfy a(ab) = −b and (ab)b = −a. The dot products
    recover the four coordinates. The complementary submodule stays
    invariant under left and right multiplication by the image because
-   both adjoints multiply by conjugates in the image. Identify the actual summands of BDI
-   8.4–8.10. Matching dimensions alone cannot determine a subspace.
+   both adjoints multiply by conjugates in the image.
+   [AssociatorPlane](literature-crosswalk.md#quaternionic-pairs) gives the
+   real kernel splittings and the four doubled subspaces of BDI
+   8.4–8.10. The Rocq counterpart of the graph and dimension bridge remains open.
 4. **Complex coefficients (Lean proved, Rocq open).** The norm balances in ComplexPairKernel
    use two different adjoined units. Preserve their levels in the Rocq
    bridge. Test scalars (1,i) against the isotropic replacement and
    scalars (1,0) against the doubled ordinary kernel.
-5. **Koebisu determinant (partial).** At level five derive spectral multiplicities,
-   remove the norm factor and construct the degree-14 polynomial.
-   Check the degree-32 identity det L = N² D₁₄² as a polynomial.
-   Evaluate at the identity to fix normalization, and at a singular
-   operand to test the zero locus. A squared identity alone loses sign.
-6. **Moreno and BCDI (partial).** Construct the quaternion span with its actual
-   multiplication. Split off the unit eigenspace contribution before
-   applying the quaternion-module argument. Check the degenerate
-   complex line separately. Match the spectral decomposition to Moreno
-   1.13, 1.15, 1.16 and BCDI 3.13 with the same normalization.
+5. **Koebisu determinant (Lean proved, Rocq open).**
+   [Koebisu](../lean/GororobaMath/CayleyDickson/Koebisu.lean) groups the 32
+   Gram eigenvalues into eight blocks of four and removes one block
+   of the squared norm N. Newton recursion on the remaining seven
+   values gives D₁₄. [KoebisuPolynomial](../lean/GororobaMath/CayleyDickson/KoebisuPolynomial.lean)
+   proves det L = N² D₁₄² in 32 polynomial variables. The total degree
+   of D₁₄ is fourteen, D₁₄(1) = 1 and a nonzero operand of nullity
+   sixteen lies on its zero locus. The Rocq proof needs both the
+   multiplicity argument and the coordinate polynomial identity.
+6. **Moreno and BCDI (partial).** [GramPlane](../lean/GororobaMath/CayleyDickson/GramPlane.lean)
+   splits the fixed space of the unnormalized operator LₐᵀLₐ for a
+   quaternion pair (a,b). Associativity on its image H gives the identity
+   there. Every other eigenspace lies in H⊥ by self-adjointness. At
+   eigenvalue one, subtracting dim H = 4 preserves divisibility by four
+   on H⊥ at levels k + 1 with k ≥ 1. The ambient multiplicity comes
+   from `four_dvd_finrank_eigenspace_gramEnd` in GramEigenspaceQuaternion
+   in the tower namespace. A unit with imaginary halves pairs with
+   the adjoined unit ι = (0,1). For `cs r s` = r + sι the operator
+   equals (r² + s²)I.
+
+   [GramDecomposition](../lean/GororobaMath/CayleyDickson/GramDecomposition.lean)
+   uses the spectral theorem on the Euclidean coordinate space.
+   For Moreno 1.13, use `adjoined` with `embed_mul` and `injective`
+   to identify H with level two. For 1.15, `moreno_span`,
+   `moreno_independent` and `moreno_orthogonal` give the orthogonal
+   direct sum decomposition of H⊥ in terms
+   of the spaces V(t) with t ≥ 0. Here a(ax) = −t²x. At zero the
+   summand is ker Lₐ. At one it consists of the vectors in H⊥ with
+   (aa)x = a(ax). For 1.16, `moreno_multiplicity` gives divisibility
+   by four for each summand at level k + 1 with k ≥ 1, including t = 0.
+   [GeneratedGram](../lean/GororobaMath/CayleyDickson/GeneratedGram.lean)
+   proves BCDI 3.13 on the unital algebra generated by the operand
+   and the adjoined unit. The raw Gram eigenvalue equals the squared
+   norm. Normalizing gives eigenvalue one for every nonzero operand.
+   At zero the raw inclusion holds and the normalized fixed space vanishes.
 7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
    requires a group equivalence including surjectivity.
-8. **Extremal spectra (open).** Derive eigenvalues with multiplicities for
-   maximal annihilators and construct normalized witnesses throughout
-   the interval of BCDI 8.2–8.3. Distinguish this interval of eigenvalues
-   from the discrete nullity spectrum.
+8. **Extremal spectra (partial).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
+   proves BCDI 8.3 in both directions for all nonzero operands.
+   Theorem `normalizedGram_scale` cancels the two scalar factors
+   against the squared norm. At level n + 4,
+   the eigenvalues range over [0, 2^(n+1)]. The endpoints come from
+   quartic equality. A pure unit a and a scalar yield a new unit
+   √t a + √(1−t) 1. The two cross terms cancel and an eigenvalue v
+   becomes tv + 1−t. Use t = 1−μ at v = 0 or t = (μ−1)/(v−1) at
+   the upper endpoint to reach μ. The product bound
+   `dot_mul_self_le` gives ‖bx‖² ≤ 2^(n+1) ‖b‖² ‖x‖² at this level.
+   Theorem `quartic_profile` includes zero with multiplicity
+   2^(n+4) − 8 − 4(n+1) for the unit extremizers.
+   Theorem 8.2 requires the multiplicities for every maximal annihilator.
+   Prove quartic equality from maximal nullity or derive the multiplicities
+   independently. Replay both results in Rocq.
 9. **Topology (open).** Construct both continuous maps for the maximal unit
    locus and its disjoint union of Stiefel manifolds. Check the
    component count at levels four and five. The normalized space of
@@ -147,3 +187,114 @@ Run the statement challenge, independent kernel replay and the negative
 controls for changed signs or dropped hypotheses. Reconcile source
 digests before promoting a registry entry. The full release requires
 all ten tracks. Each isolated proof retains its narrower scope.
+
+## Interfaces for the remaining proofs
+
+Each row below names a mathematical implication to check independently.
+A Lean proof uses the real product and the tower basis. A Rocq proof
+must identify the same product, conjugation, level and scalar action
+before its dimension claim can enter the headline registry.
+
+### Restriction and classification
+
+1. For Schafer (1954), Theorem 3, represent a linear map by its basis
+   entries. Partition the entries by the XOR of their input and output
+   indices. [Derivation coefficients](derivation-coefficients.md) derives
+   the three signed terms. Translate the coordinate equation in
+   `CdTowerLeibnizSystem.v` to that form for an arbitrary real map.
+2. Show that each shift crossing halves vanishes. For nonzero low
+   part use a middle index with nonzero associator. For zero low
+   part the comparison gives 2(f(i) − f(j)) = 0 and then 3f(i) = 0.
+   A characteristic-three model distinguishes the last cancellation.
+3. For shifts preserving halves, subtract the diagonal extension of
+   the lower restriction. Show that the last possible coefficient,
+   the value at the new unit, vanishes. This requires a witness in
+   the last associator slot. Interchanging slots needs a separate proof.
+4. Apply this one-step inverse repeatedly down to level four. Use
+   `real_sedenion_derivation_basis` to extract 14 coefficients.
+   Distribute the diagonal extension through the finite sum and use
+   `RealLifts.independent` for uniqueness. Check that the restricted
+   bracket is the commutator before transporting the Lie structure.
+5. For Theorem 4, identify the level-four derivation algebra with the
+   octonion derivation algebra by restriction. Check central simplicity after scalar
+   extension, then the two-dimensional Cartan subalgebra and twelve
+   one-dimensional root spaces. The root lengths and Cartan integers
+   distinguish G₂ from a dimension count. The Rocq certificate for
+   fourteen columns alone establishes the lower bound at higher levels.
+
+### Annihilator and spectral data
+
+* For [BDI v1](https://arxiv.org/abs/math/0511691v1) 10.1, expand the
+  two coordinates of the product by (αa,βa). Use the nonvanishing
+  complex parameter α² + β² to separate the two kernel conditions.
+  Test (1,0) and the exceptional (1,i) before choosing an inverse.
+* For 10.2 take a nonzero a in the real lower level Aₙ perpendicular
+  to the complex line. Use (a,b)(c,d) = (ac − d̄b, da + bc̄) in Aₙ₊₁.
+  Write J for left multiplication by the last unit at the lower level.
+  For sign ε = ±1, recover x = (u − εJv)/2 and y = (u + εJv)/2
+  from (u,v) = (x,εJx) + (y,−εJy). Check J² = −I before simplifying.
+  The product equations must force x into the old kernel and y into
+  the quaternion complement. This adds 2ⁿ − 4 to the old nullity.
+  For 13.2 combine the resulting upper interval with the two-term
+  construction. Retain the nonzero operand condition.
+* For 11.1 separate the equality and negative equality of the two
+  bracketings. The graph projection must have a two-sided inverse.
+  For basis pairs, the signed product matrices partition the basis
+  between the two kernels. For general quaternion pairs the subspace
+  formulas in [the crosswalk](literature-crosswalk.md#quaternionic-pairs)
+  use actual intersections and complements.
+* For [BCDI v1](https://arxiv.org/abs/0905.2987v1) 8.2 the proposed
+  multiplicities at level n ≥ 4 are 2ⁿ − 4n + 4 at zero, eight at
+  one and four at each 2ʲ for 1 ≤ j ≤ n − 3. They sum to 2ⁿ and
+  their weighted sum is 2ⁿ. The additional second moment is
+  (4ⁿ + 32)/12. That last equality is the hypothesis of
+  `quartic_multiplicity` for unit operands. Establish it for every
+  maximal annihilator using BDI 15.6 and a spectral doubling argument.
+  BCDI 8.3 needs just one witness per level and already follows from
+  `GramExtremum.exists_witness` and the scalar interpolation above.
+
+### Symmetries and topology
+
+In `OrderThree` write T for the existing map and F for reflection.
+The product factor 2 and cube factor 8 give the same normalization
+S = T/2 over ℝ. The reflection equation 2FT = T²F gives FS = S²F.
+Prove that the six maps SʲFᵏ are distinct and commute with all lower
+automorphism lifts. For Eakin and Sathaye (1990), Corollary 2.5,
+recover the six-way choice from an arbitrary automorphism and prove
+that its residual map comes from below. Iterating the group equivalence
+gives n − 3 factors of the symmetric group on three letters.
+
+BDI 15.6 supplies the converse missing from the maximal witness
+construction. Normalize each branch (a,±Ja) by 1/√2. Recover a by
+multiplying the first projection by √2. On the unit locus the sign
+is detected by the inner product of the second component with J
+applied to the first. Prove that its values are ±1/2 and both branches
+are open and closed. For 15.7 the level-four base consists of
+orthonormal pairs in the seven imaginary octonion coordinates.
+Each doubling then doubles the component count to 2^(n−4).
+Moreno 2.14 additionally chooses a normalized annihilating partner.
+Construct the associated octonion frame, its inverse and both continuity
+proofs. Forgetting the partner changes the space.
+
+### Composition and vector fields
+
+Elduque, *Composition algebras*, Theorem 2.11 and Corollary 2.12,
+separate the definite real cases in dimensions 1, 2, 4 and 8 from
+the split cases in dimensions 2, 4 and 8. Polarize the norm, construct
+orthogonal doubling generators and prove the resulting multiplication
+table. Exhibit isomorphisms with the real models. A nontrivial
+idempotent in the split complex algebra tests a misplaced definiteness
+assumption. Positive-definite arguments in the tower stop at that boundary.
+
+For n = odd · 2^(4d+c), 0 ≤ c < 4, write ρ(n) = 8d + 2ᶜ.
+A family of skew matrices satisfying AᵢAⱼ + AⱼAᵢ = −2δᵢⱼI gives
+orthonormal tangent fields x ↦ Aᵢx. Prove the Clifford representation
+dimension constraint and matching constructions with period eight.
+The target on S^(n−1) is ρ(n) − 1 independent fields.
+At n = 16 this gives nine minus one, or eight fields. A count of sixteen coordinates
+alone permits fifteen. For arbitrary continuous fields use the separate
+obstruction in Adams, *Vector fields on spheres*, Annals of Mathematics
+75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102. Formalize the reduction
+to the stunted real projective space, its bottom-cell map and the
+obstruction to a retraction. A matrix upper bound controls only the
+linear family.
