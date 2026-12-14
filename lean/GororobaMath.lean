@@ -119,6 +119,7 @@ public import GororobaMath.CayleyDickson.GramWalsh
 public import GororobaMath.CayleyDickson.GramHigh
 public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramNormal
+public import GororobaMath.CayleyDickson.GramRadial
 public import GororobaMath.CayleyDickson.GramRetained
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan

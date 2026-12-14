@@ -643,9 +643,16 @@ normal laws over all labels and frequencies, leaving the entire
 zero-label row unchanged. For inputs divided by √(m·2^(h+1)),
 scaled_pair expresses each retained amplitude at a first-bit-zero
 frequency as (X−iY)/√(2m) for two distinct output coordinates.
-Disjoint pairs therefore use independent coordinates. Gaussian
-integration by parts, trace differentiation, interlacing and the
-measure bound remain separate.
+Disjoint pairs therefore use independent coordinates.
+
+[GramRadial](../lean/GororobaMath/CayleyDickson/GramRadial.lean)
+proves the scalar Gaussian integration by parts identity. For standard
+normal X and bounded differentiable f with bounded measurable derivative,
+E[X f′(X)] = E[(X²−1) f(X)]. Differentiating x times the density gives
+the factor 1−x². The product and its two derivative terms are integrable
+by the Gaussian second moment. Applying this to the matrix trace still
+requires its derivative, the trace bounds, integration over the other
+coordinates and interlacing before passage to the limiting window.
 
 ## Terminal-trivial pairings at every order
 
