@@ -38,6 +38,7 @@ CdTowerCanonicalKernelsBridge.v
 CdTowerE1E18Kernel.v
 CdTowerGramWick.v
 CdTowerRealKernels.v
+CdTowerCrossRows.v
 CdTowerDomain.v
 CdTowerDomainR.v
 CdTowerDomainZ.v

@@ -26,8 +26,11 @@ The [Lean coefficient laws](../lean/GororobaMath/CayleyDickson/LeibnizShift.lean
 use the same cancellation hypothesis, written as injectivity of
 multiplication by two. Both inverse laws hold even with zero divisors.
 The dimension calculation specializes to a field.
-Restriction to a lower level still requires the vanishing of shifts
-that cross the two halves.
+[The Rocq restriction equations](../rocq/quantum/CdTowerCrossRows.v)
+eliminate every cross-half shift at real levels four and higher.
+For a shift preserving halves, zero on the lower inputs forces zero
+on the upper inputs. The spanning step still needs the lower map
+and its extension.
 
 ## Quaternion restriction and the bracket
 
