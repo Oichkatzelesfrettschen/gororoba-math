@@ -906,6 +906,8 @@ quantum	MatrixLeftInverseCertificate.v	deprecated-transitive-library-file-since-
 quantum	MatrixLeftInverseCertificate.v	using-fallback-loc
 quantum	MatrixSplittingCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	MatrixSplittingCertificate.v	using-fallback-loc
+quantum	NearbyAxis.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	NearbyAxis.v	disj-pattern-notation
 quantum	NearbyFrames.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	NearbyFrames.v	disj-pattern-notation
 quantum	NearbyRotation.v	deprecated-transitive-library-file-since-Stdlib-9.0

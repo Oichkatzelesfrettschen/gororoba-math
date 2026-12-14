@@ -119,6 +119,7 @@ K2HilbertBoundFactored.v
 KernelMapEstimator.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
+NearbyAxis.v
 NearbyFrames.v
 NearbyRotation.v
 Pfaffian.v

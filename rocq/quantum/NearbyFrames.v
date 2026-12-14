@@ -1,6 +1,6 @@
 (** The real inner product detects every sign in a normalized double.
     The frame consists of two unit vectors in the imaginary octonions. *)
-From Stdlib Require Import Reals Lra Classical.
+From Stdlib Require Import Reals Lra.
 Require Import CdTowerReal.
 Open Scope R_scope.
 
@@ -42,6 +42,14 @@ Qed.
 
 Fixpoint signs (m : nat) : Type :=
   match m with O => unit | S n => (bool * signs n)%type end.
+
+Lemma signs_eq m (s t : signs m) : {s = t} + {s <> t}.
+Proof.
+  induction m as [|n ih].
+  - destruct s,t. now left.
+  - destruct s as [a s], t as [b t].
+    destruct (Bool.bool_dec a b), (ih s t); subst; [now left|..]; right; congruence.
+Qed.
 
 Fixpoint encode (m : nat) : signs m -> cd 4 -> cd (S (m+3)) :=
   match m as n return signs n -> cd 4 -> cd (S (n+3)) with
@@ -95,7 +103,7 @@ Theorem frame_distance m (s t : signs m) x y : frame x -> frame y ->
   (s = t /\ dist2 (S (m+3)) (encode m s x) (encode m t y) = dist2 4 x y / 2) \/
   (s <> t /\ dist2 (S (m+3)) (encode m s x) (encode m t y) = 2).
 Proof.
-  intros hx hy. destruct (classic (s = t)) as [e|e].
+  intros hx hy. destruct (signs_eq m s t) as [e|e].
   - subst. left. split; [reflexivity|]. unfold dist2. rewrite !same_dot. lra.
   - right. split; [assumption|]. unfold dist2.
     rewrite (frame_unit m s x hx), (frame_unit m t y hy), (distinct_dot m s t x y e). ring.
