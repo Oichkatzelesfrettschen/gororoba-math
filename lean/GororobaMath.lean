@@ -275,6 +275,7 @@ public import GororobaMath.Analysis.CataldoSymmetry
 public import GororobaMath.Analysis.CataldoTranslation
 public import GororobaMath.Analysis.CataldoResidual
 public import GororobaMath.Analysis.CataldoVolterra
+public import GororobaMath.Analysis.CataldoKernel
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.Analysis.CataldoWinding

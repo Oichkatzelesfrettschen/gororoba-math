@@ -25,9 +25,9 @@ forcing	radial,translation	-	Extract the (2,0) and (0,2) equations left and righ
 resonance	forcing,opposite	-	Extract the (2,2) diagonal relation diag and a continuous exponent correction at zero	72a367b5e1aafff698b6cb52d1fc00ec5c3337a15675347fd44142c3c1f28927
 curvature	-	Flux.coulomb_curvature	Differentiate the Coulomb carrier law away from zero	3800a71c87dc746d9ecfa3c5c28c68472e8bf080fe2056277ef9326613d1cb60
 residual	equation,curvature	Residual.physical_residual	For fixed C and h and positive a bound the residual uniformly for y ≥ a and small complex κ, with c = −4κ/3 and regular physical poles for κ ≠ 0	0f09346c0047ae891161210fc818a227bbf6eb87211433153dc69ab9231ab518
-kernel	residual	-	Establish continuous kernel rows at the compactified endpoint and continuity of the integrated operator	d07255f94cbcccc59602ac91de4ad099f760dac291563523a52a3f4db60ce0c0
+kernel	residual	Kernel.physical_kernel	Establish continuous kernel rows at the compactified endpoint and continuity of the integrated operator	bde6e3ccd133676e0e7f8b5ede9e953a888459dbb653a761784399c51e08b7ed
 volterra	-	Volterra.solve_carrier	Solve the compactified equation under the two continuity hypotheses and residual bound	be117005a6b5738e54dba34183aaca85445ff35fa7ebf0f6cd1a8f8d390e7415
-substitution	kernel,volterra	-	Justify the improper substitution and recover the normalized outgoing solution	9d82d60150f483d5cea7ebb8b474617cda6c251cfc8c4fc22f7ed30a5c346dd7
+substitution	kernel,volterra	Kernel.outgoing_ray	Justify the improper substitution and recover the normalized outgoing solution	99ecee7b00da638de9f7785dceeb436cd73b65dfa342ce271b495dd2d7fce8f1
 flux	-	Flux.flux_derivative	Differentiate the flux under local first derivative equations	49b8aa64bfaeed18bcabd01fbb1064aebc9f1efbd39295f960d97c3f6d50b3a1
 data	substitution,flux	-	Verify the local derivative equations, nonvanishing and outgoing normalization on the scaled ray	324a50373c19fa922cac94b02ed77250df03ee0635e556a7f8f3fa8f4e7326c0
 frequency	data	-	Prove analytic dependence of the operator and derivative data on frequency	a645f58fbd829f2d69f7bc885980bf0e6a825f6793fbd9be64117094ce46292b

@@ -187,8 +187,27 @@ The [residual proof](../lean/GororobaMath/Analysis/CataldoResidual.lean)
 uses t = κ/y. Multiplying the residual by y² leaves a function continuous
 at (κ,t) = (0,0) with value B. Since |t| ≤ |κ|/a on y ≥ a > 0, one
 frequency neighborhood gives the bound (|B| + 1)/y² on the entire ray
-for fixed C and h. Continuity of the compactified kernel at its endpoint
-requires a separate limit.
+for fixed C and h.
+
+The [kernel proof](../lean/GororobaMath/Analysis/CataldoKernel.lean)
+sets u = s − v. With s = a/t and y = a/x, the cutoff u ≤ s − y becomes
+a t ≤ x(a − t u). This form stays finite at t = 0. On its support,
+a log(a/(a − t u)) ≤ a t u/(a − t u) ≤ u. The exponential therefore
+has norm at most exp(−u) when Re c ≤ a. The moving cutoff has at most
+one exceptional integration point away from the corner. Dominated
+convergence gives the two continuity properties of the solver.
+
+For x > 0 the limiting exponential exp(−2u) integrates to 1/2.
+The Jacobian cancels the inverse square and leaves the endpoint
+residualCore(C,h,κ,0)/(2a). The row at x = 0 vanishes identically.
+At κ = 0 and B ≠ 0 the two limits differ, so joint continuity at the
+corner would exclude the physical kernel.
+
+The inverse map t ↦ a/t sends (0,a/y] onto [y,∞). Its absolute
+derivative a/t² accounts for the reversed orientation. `outgoing_ray`
+proves integrability of the tail and a continuous solution of the
+integral equation with limit one at infinity. Differentiation and
+frequency dependence remain separate obligations.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -203,7 +222,7 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Width Flux
+for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Kernel Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
