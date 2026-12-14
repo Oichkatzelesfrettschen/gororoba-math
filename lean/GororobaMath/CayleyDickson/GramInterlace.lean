@@ -172,5 +172,41 @@ theorem primitive_rank (a : A.IsSymmetric) (b : B.IsSymmetric) {f : ℝ → ℝ}
   · rw [sub_le_iff_le_add, add_comm]
     exact_mod_cast hr
 
+theorem interval_card (a : A.IsSymmetric) (l u : ℝ) :
+    Fintype.card {i // l < a.eigenvalues rfl i ∧ a.eigenvalues rfl i ≤ u} =
+      above a l - above a u := by
+  classical
+  let f := a.eigenvalues rfl
+  let L := univ.filter fun i => l < f i
+  let U := univ.filter fun i => u < f i
+  unfold above
+  rw [Fintype.card_subtype, Fintype.card_subtype, Fintype.card_subtype]
+  have eq : univ.filter (fun i => l < f i ∧ f i ≤ u) = L \ U := by
+    ext i
+    simp [L, U]
+  change (univ.filter (fun i => l < f i ∧ f i ≤ u)).card = L.card - U.card
+  rw [eq]
+  rcases le_total l u with h|h
+  · apply card_sdiff_of_subset
+    intro i hi
+    exact mem_filter.mpr ⟨mem_univ i, h.trans_lt (mem_filter.mp hi).2⟩
+  · have hs : L ⊆ U := by
+      intro i hi
+      exact mem_filter.mpr ⟨mem_univ i, h.trans_lt (mem_filter.mp hi).2⟩
+    rw [sdiff_eq_empty_iff_subset.mpr hs, card_empty, Nat.sub_eq_zero_of_le (card_le_card hs)]
+
+theorem interval_comparison {G : Type*} [AddCommGroup G] [Module ℝ G] [FiniteDimensional ℝ G]
+    (a : A.IsSymmetric) (c : C.IsSymmetric) (l u : ℝ)
+    (P : E →ₗ[ℝ] F) (J : F →ₗᵢ[ℝ] E) (D : E →ₗ[ℝ] G)
+    (restore : ∀ x, D x = 0 → J (P x) = x)
+    (form : ∀ y, ⟪J y, A (J y)⟫ = ⟪y, C y⟫) :
+    let m := Fintype.card {i // l < a.eigenvalues rfl i ∧ a.eigenvalues rfl i ≤ u}
+    let n := Fintype.card {i // l < c.eigenvalues rfl i ∧ c.eigenvalues rfl i ≤ u}
+    m ≤ n + finrank ℝ G ∧ n ≤ m + finrank ℝ G := by
+  dsimp only
+  rw [interval_card, interval_card]
+  have hl := compression_count a c l P J D restore form
+  have hu := compression_count a c u P J D restore form
+  omega
 end GramLimit
 end

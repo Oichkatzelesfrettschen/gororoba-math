@@ -661,11 +661,14 @@ compares strict upper counts for symmetric operators on finite real
 inner product spaces. Record the first operator's coordinates at or
 below the threshold, the image's coordinates above the threshold for
 the second operator, and a linear defect. If the defect vanishes and
-the shifted quadratic forms agree, a nonzero vector in the joint
-kernel would give a positive form bounded by a nonpositive one.
+the source shifted form is at most the target shifted form, a nonzero
+vector in the joint kernel would give a positive form bounded by a
+nonpositive one.
 The map is therefore injective. Dimension comparison gives rank_count
 for a perturbation and compression_interval for the interval (l,u].
-The interval loses at most the dimension of the deleted space once.
+Theorem interval_comparison bounds the absolute count difference
+by the deleted dimension, including ties at either endpoint. Theorem
+interval_card also covers a reversed interval, whose count is zero.
 Integrating the signed difference of counts gives primitive_rank.
 For an integrable f the sum of its primitives over the eigenvalues
 changes by at most the perturbation rank times the integral of |f|.
@@ -678,7 +681,10 @@ entries per column gives 1/m. On any set of r retained labels,
 diagonal_mean gives expected squared Frobenius norm rH/m.
 For a measurable list with this pointwise energy, diagonal_threshold
 bounds the expected count above η by rH/(mη²) for η positive.
-This first-moment estimate does not evaluate either shifted Gaussian
+The singular list needs a measurability proof and the energy identity.
+Use each singular value once. The full signed dilation counts both
+signs, which doubles the energy. The operand realization also needs
+the scaling equation. This estimate does not evaluate either shifted Gaussian
 expectation. The limiting window still needs the dilation and trace
 derivative, the application of these estimates to the frequency pairs,
 and transfer from Gaussian to sphere inputs.
