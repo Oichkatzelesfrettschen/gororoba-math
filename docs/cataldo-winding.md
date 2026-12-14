@@ -98,3 +98,65 @@ lake env leanchecker GororobaMath.Analysis.CataldoWinding
 cd ..
 PYTHONPATH="$GOROROBA_QUANTUM/scripts" "$PYTHON" ci/cataldo_winding.py
 ```
+
+## Continuity from a mixed Wronskian
+
+[CataldoShooting.lean](../lean/GororobaMath/Analysis/CataldoShooting.lean)
+treats the finite radial interval [a,b]. In the quantum solver
+`scripts/cataldo_wormhole_stability.py`, `_Shooting._table` supplies
+α, β, γ in proper distance x. Write z for s². Each exact column solves
+
+    X′ = V,    V′ = (zα − β)X − γV.
+
+The model assumes solutions on the full interval, including the extension
+of each column past the numerical match. The spectral contour c is closed
+and continuous. The starting data vary continuously along it.
+`continuous_throat` treats the truncated even series and
+`continuous_robin` treats the minus square root in the outer slope.
+For real coefficients with α > 0 and Im z > 0 the discriminant has
+imaginary part 4α Im z > 0. The proof uses that branch domain. It leaves
+the solver's floating-point branch selection and coefficient signs to
+the application.
+
+Pair the outward column O at z with the inward column J at w. Let
+ρ′ = γρ and normalize ρ to one at the chosen match. The weighted
+determinant and its derivative are
+
+    F(z,w,x) = ρ(x) (O(z,x) J′(w,x) − O′(z,x) J(w,x)),
+    ∂ₓF      = (w − z) ρ(x) α(x) O(z,x) J(w,x).
+
+The two β terms cancel because both columns see the same potential.
+Differentiating ρ cancels the γ term. This is the weighted Lagrange
+identity. The equal-parameter case recovers Abel's identity.
+The earlier `complex_wronskian_derivative` in `CataldoPotential.lean`
+uses a common potential without a first derivative. Here unequal
+parameters retain the overlap, which controls the spectral variation.
+
+For z = c(t), w = c(s), `invariant` identifies W(t) with F(z,z,x)
+at any x. `Family.at_match` recovers the solver's determinant at
+a point where ρ = 1. Split W(t) − W(s) into three differences.
+
+1. At a change the outward start from w to z, keeping the inward w.
+2. Carry F(z,w) from a to b using the derivative above.
+3. At b change the inward start from w to z, keeping the outward z.
+
+The endpoint estimate multiplies the sum of absolute changes in starting
+value and slope by the larger weighted component of the opposite column.
+The middle term costs at most |w − z| M (b − a), where M bounds the
+absolute weighted overlap across the contour and radial interval.
+B bounds both weighted outward components at b. Given these envelopes,
+all three terms tend to zero as t approaches s. `Family.continuous_W`
+requires continuity in the spectral parameter only at the starts.
+`calibration_exact` checks the orientation and bound on X″ = 0 with
+O = 1 and J = 1 + z(x − 1). W recovers z and the radius equals |z − w|.
+
+`Family.winding` constructs the direction loop. On every sampling interval
+the three-term radius must stay strictly below the modulus of W at the
+left endpoint. The relative value then has positive real part, excluding
+both zero and the antipode. With the exact quadrant trace this gives +1.
+
+The numerical replay above supplies neither the radial envelopes nor the
+exact sample signs. A global supremum can erase cancellations and make
+the radius too large even for a nonvanishing curve. Failure of the disk
+test alone leaves the winding undecided. The singular throat limit and
+infinite exterior also lie outside this finite-interval theorem.
