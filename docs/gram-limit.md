@@ -598,8 +598,12 @@ these checks for all 43 representatives.
 The remaining obligation is to supply 43 trees satisfying `Verified`.
 The Rocq encoding indexes the sorted active forms densely. Lean indexes
 all 256 possible forms directly. Decoding must restore each form index,
-subtract the scale from each shifted value and retain population as
-the potential. Lean must check the resulting tables or verify an
+subtract the common scale 19,923,090,075 from each shifted value and
+retain population as the potential for these representatives. Theorem
+`form_balance` excludes the zero form and proves that exactly 128 rows
+keep each form. Translation by a separating row swaps the two halves.
+Summing over any subset of the root therefore halves its mean population.
+Lean must check the resulting tables or verify an
 equivalent compressed predicate. The tail conclusion remains conditional.
 
 The general counting formula

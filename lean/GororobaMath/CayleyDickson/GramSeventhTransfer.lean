@@ -37,6 +37,25 @@ def forms (w : Word) := ((walk w).flatMap fun (a,b,c) => [a,b,c]).toFinset
 
 def root (w : Word) := encodeForms fun a => decide (a ∈ forms w)
 
+theorem form_balance (i : Fin 43) (a : BitVec 8) (ha : a ∈ forms (representatives i)) :
+    a ≠ 0#8 ∧ (∑ r : Row, if dot r a then 0 else 1 : ℕ) = 128 := by
+  have hw : ∀ j, (0 : Fin 8) ∉ representatives j := by decide
+  obtain ⟨x,hx⟩ := separates _ (hw i) false 1#8 rfl a (List.mem_toFinset.mp ha)
+  constructor
+  · rintro rfl
+    simp [dot] at hx
+  obtain ⟨e,he⟩ := changeRow x
+  let f (r : Row) : ℕ := if dot r a then 0 else 1
+  have pair (r : Row) : f (e r) + f r = 1 := by
+    simp only [f, he, hx]
+    cases dot r a <;> rfl
+  have h : (∑ r, (f (e r) + f r)) = ∑ _r : Row, (1 : ℕ) :=
+    Finset.sum_congr rfl fun r _ => pair r
+  rw [Finset.sum_add_distrib, Equiv.sum_comp e f, Finset.sum_const, Finset.card_univ,
+    show Fintype.card Row = 256 by simp [Row], smul_eq_mul, Nat.mul_one] at h
+  change (∑ r, f r) = 128
+  omega
+
 def accepts (w : Word) (z : ℤ) (t : Mask.Tree) : Bool :=
   decide (1#8 = finish 1#8 (w.map axes)) &&
     (t.find (root w)).isSome && decide ((t.data (root w)).1 = z) &&

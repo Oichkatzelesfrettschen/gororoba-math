@@ -107,3 +107,26 @@ It reproduces the partition bytes with SHA-256
 These controls check generation. The conditional theorem still needs
 43 separate analytic inputs. The free GLM launcher lacks a keyring
 backend and Savant reaches the time limit on both the reduction and partition briefs.
+
+At 98c6c637d the hosted review requests measured finite-check costs.
+Lean 4.35.0 builds GramSeventhPartition with Lake and warnings as errors
+in 826 seconds. Commit 793dda468 adds the aggregate measurement to
+the generator and every batch. Removing the 211 generated docstrings
+recovers the measured bytes. Regeneration and comparison give SHA-256
+7821af3209a45939ffe62d8a2a469bd5cad24a804483b37bced218d512cc2b13.
+
+At 85757eac0 the acting review and Neon medium check mask orientation,
+child coverage, the contraction argument and the finite hypothesis.
+Savant times out and GLM lacks its keyring backend. Neon identifies the
+zero form as an obstruction to population halving. The separating row
+in GramSeventh gives a permutation interchanging the two fibers.
+The imported certificates all use the same scale. The checker uses
+the values returned by lookup, so a shadowed node cannot substitute
+its value in the recurrence. Efficient packed replay remains open.
+The measured docstrings stay under the finite-evaluation rule.
+
+A separate exact integer replay expands dense Rocq indices to the
+absolute Lean form indices. It compares the 43 words and root amounts,
+checks all 277,816 states and verifies the unsigned population and
+signed recurrence across 71,120,896 lookups. This computation checks
+the encoding choice. Lean still requires a proof of Verified.
