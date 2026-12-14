@@ -407,6 +407,7 @@ theorem mixed_linear {C ρ : ℂ} {u : Bidisk} (hu : PhysicalSeries C ρ u) :
     mul_zero, add_zero, Pi.inv_apply, inv_one, zero_mul] at e
   rw [e]
   ring
+
 private def VanishesThroughOne (u : Bidisk) := ∀ i ≤ 1, ∀ j, u (i,j) = 0
 
 private theorem VanishesThroughOne.product {u : Bidisk} (h : VanishesThroughOne u) (v : Bidisk) :

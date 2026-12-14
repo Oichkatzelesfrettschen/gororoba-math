@@ -512,9 +512,19 @@ difference F, Schwarz estimates in frequency bound F(κ,z)/κ by a
 constant times |κ| uniformly on a disk about a. The radial derivative
 estimate on that disk preserves the bound. Thus both data differences
 have zero value and zero first frequency derivative. `column_comparison`
-uses the same small positive a for both signs. Its hypotheses include
-reflection of each diagonal correction and the two nonzero gaps at
-the constant mode. The radius neighborhood can depend on the columns.
+uses the same sufficiently small positive a for both signs by intersecting
+the two neighborhoods. The signed column and its radial derivative
+are analytic in frequency at zero. Both signed and Coulomb columns
+are complex differentiable in radius near that frequency. Restriction
+to the real ray preserves the derivative by `HasDerivAt.comp_ofReal`.
+
+The comparison assumes two solutions of the column equations, reflection
+of each diagonal correction and the two nonzero gaps at the constant
+mode. It applies for fixed parameters and nonzero scale. It supplies
+neither an explicit radius nor a uniform radius over the bracket. The
+physical application still needs the indicial identity, the actual
+solution witnesses and their independence. The opposite-exponent
+result enters the vector comparison.
 The connection ratio then
 requires a nonvanishing matching determinant. Rotation and quadratic
 estimates for varying μ remain downstream obligations.

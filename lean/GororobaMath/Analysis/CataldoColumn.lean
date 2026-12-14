@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import GororobaMath.Analysis.CataldoCoulomb
 public import GororobaMath.Analysis.CataldoForcing
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
@@ -409,6 +411,41 @@ private theorem signed_diff {μ ρ κ y : ℂ} {H D : Bidisk}
     (differentiableAt_const (c := f))
   exact (differentiableAt_snd.cpow ((r D).const_add _) hy).mul ((r H).const_add _)
 
+private theorem signed_regular {μ ρ y : ℂ} {H D : Bidisk} (hr : ρ ≠ 0)
+    (hy : y ∈ slitPlane) (ha : AnalyticAt ℂ readSeries (0, y / ρ)) :
+    AnalyticAt ℂ (fun k => signedColumn μ ρ H D k y) 0 ∧
+    AnalyticAt ℂ (fun k => deriv (signedColumn μ ρ H D k) y) 0 := by
+  let F := fun p : ℂ × ℂ => signedColumn μ ρ H D p.1 p.2
+  let q := fun p : ℂ × ℂ => (p.1 / (p.2 * ρ), p.2 / ρ)
+  have hq : AnalyticAt ℂ q (0, y) := by
+    apply AnalyticAt.prod
+    · exact analyticAt_fst.div (analyticAt_snd.mul analyticAt_const)
+        (show y * ρ ≠ 0 from mul_ne_zero (slitPlane_ne_zero hy) hr)
+    · exact analyticAt_snd.div_const
+  have a : AnalyticAt ℂ readSeries (q (0, y)) := by simpa [q] using ha
+  have ev (u : Bidisk) : AnalyticAt ℂ (fun p => readSeries (q p) u) (0, y) :=
+    ((ContinuousLinearMap.apply ℂ ℂ u).analyticAt _).comp (a.comp hq)
+  have hl : AnalyticAt ℂ log y := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    filter_upwards [isOpen_slitPlane.eventually_mem hy] with z hz using differentiableAt_log hz
+  have hf : AnalyticAt ℂ F (0, y) := by
+    apply (((hl.comp analyticAt_snd).mul
+      ((analyticAt_const (v := (1 / 2 + μ : ℂ))).add (ev D))).cexp.mul
+      ((analyticAt_const (v := (1 : ℂ))).add (ev H))).congr
+    filter_upwards [continuousAt_snd.tendsto.eventually (isOpen_slitPlane.eventually_mem hy)]
+      with p hp
+    simp only [F, signedColumn, cpow_def_of_ne_zero (slitPlane_ne_zero hp),
+      Pi.mul_apply, Pi.add_apply, Function.comp_apply, q]
+  have ht : AnalyticAt ℂ (fun k : ℂ => (k, y)) 0 := analyticAt_id.prod analyticAt_const
+  refine ⟨hf.comp (f := fun k : ℂ => (k, y)) ht, ?_⟩
+  have b : AnalyticAt ℂ (fun k : ℂ => fderiv ℂ F (k, y) (0, 1)) 0 :=
+    ((ContinuousLinearMap.apply ℂ ℂ ((0, 1) : ℂ × ℂ)).analyticAt _).comp
+      (hf.fderiv.comp (f := fun k : ℂ => (k, y)) ht)
+  apply b.congr
+  filter_upwards [ht.continuousAt.tendsto.eventually hf.eventually_analyticAt] with k hk
+  exact (hk.differentiableAt.hasFDerivAt.comp_hasDerivAt y
+    (HasDerivAt.prodMk (hasDerivAt_const y k) (hasDerivAt_id' y))).deriv.symm
+
 theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
     (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * μ‖)
     (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2 * μ) u H D)
@@ -416,6 +453,9 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
     ∀ᶠ y : ℂ in 𝓝[≠] 0, y ∈ slitPlane →
       let F := signedColumn μ ρ H D
       let G := coulombColumn μ
+      AnalyticAt ℂ (fun k => F k y) 0 ∧
+      AnalyticAt ℂ (fun k => deriv (F k) y) 0 ∧
+      (∀ᶠ k in 𝓝 0, DifferentiableAt ℂ (F k) y ∧ DifferentiableAt ℂ (G k) y) ∧
       F 0 y = G 0 y ∧ HasDerivAt (fun κ => F κ y - G κ y) 0 0 ∧
       deriv (F 0) y = deriv (G 0) y ∧
       HasDerivAt (fun κ => deriv (F κ) y - deriv (G κ) y) 0 0 := by
@@ -433,7 +473,6 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
   rw [nhdsWithin_eq_nhds.mpr (isOpen_compl_singleton.mem_nhds yn)] at je
   have e := power_jet (μ := μ) (ρ := ρ) (H := H) (D := D) yn j.1 j.2.1 j.2.2.1 j.2.2.2.1
     (j.2.2.2.2.1.differentiableAt (ball_mem_nhds _ zero_lt_one))
-  refine ⟨e.1,e.2,?_⟩
   have he : ∀ᶠ p : ℂ × ℂ in 𝓝 ((0 : ℂ), y),
       p.2 ∈ slitPlane ∧ AnalyticAt ℂ readSeries (p.1/(p.2*ρ), p.2/ρ) := by
     have t : ContinuousAt (fun p : ℂ × ℂ => (p.1/(p.2*ρ), p.2/ρ)) ((0 : ℂ), y) := by
@@ -446,6 +485,11 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
       ((differentiableAt_const k).prodMk differentiableAt_id),
       (differentiableAt_id.cpow (differentiableAt_const (1/2 + μ)) hz).mul
         (unit_analytic μ k z).differentiableAt⟩
+  have reg := signed_regular (μ := μ) (H := H) (D := D) hr hy ha
+  have ht' : Tendsto (fun k : ℂ => (k, y)) (𝓝 0) (𝓝 ((0 : ℂ), y)) :=
+    tendsto_id.prodMk_nhds tendsto_const_nhds
+  refine ⟨reg.1, reg.2, ?_, e.1, e.2, ?_⟩
+  · filter_upwards [ht'.eventually he] with k h using radial h.1 h.2
   let M := ‖F 0 y‖ + 1 + (‖y ^ (1/2 + μ)‖ + 1) * 2
   have cf : ContinuousAt (fun p : ℂ × ℂ => F p.1 p.2) ((0 : ℂ), y) :=
     (signed_diff hr hy ha0).continuousAt
@@ -483,6 +527,9 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
 def ColumnAgreement (μ ρ : ℂ) (H D : Bidisk) (y : ℂ) : Prop :=
   let F := signedColumn μ ρ H D
   let G := coulombColumn μ
+  AnalyticAt ℂ (fun k => F k y) 0 ∧
+  AnalyticAt ℂ (fun k => deriv (F k) y) 0 ∧
+  (∀ᶠ k in 𝓝 0, DifferentiableAt ℂ (F k) y ∧ DifferentiableAt ℂ (G k) y) ∧
   F 0 y = G 0 y ∧ HasDerivAt (fun κ => F κ y - G κ y) 0 0 ∧
   deriv (F 0) y = deriv (G 0) y ∧
   HasDerivAt (fun κ => deriv (F κ) y - deriv (G κ) y) 0 0
