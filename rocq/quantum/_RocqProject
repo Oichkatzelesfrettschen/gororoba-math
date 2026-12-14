@@ -119,6 +119,8 @@ K2HilbertBoundFactored.v
 KernelMapEstimator.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
+NearbyFrames.v
+NearbyRotation.v
 Pfaffian.v
 QiCofactorCertificate.v
 QiLocalization.v
