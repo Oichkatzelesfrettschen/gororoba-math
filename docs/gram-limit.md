@@ -405,16 +405,92 @@ tables. Lean sums 693 groups of 15 tuples. Rocq checks the fractions
 against the orbit list and its weighted sum. Both consume the same
 generated numerators.
 
+### Seventh moment convergence
+
+`GramSeventh.lean` proves convergence of the normalized seventh trace
+both in uniform mean and almost surely under any coupling of uniform
+sphere marginals. The limit `Projection.Seventh.moment` is the sum of
+135,135 real limits. Each summand uses the limit of its own signed-walk mean.
+The proof of existence uses neither a proposed rational value nor
+a transition table.
+
+* The six partner choices have sizes 13, 11, 9, 7, 5 and 3. Inserting
+  the second endpoint permutes a doubled label list. The last pair
+  has one choice. The resulting walk closes by XOR cancellation.
+* A row assigns eight bits independently. The first bit selects the
+  starting vertex and the seven others select the chord labels. Every
+  vertex retains its first bit as a linear form because each chord
+  omits that coordinate. The first coordinate therefore separates
+  both endpoints of every edge from zero. The all-ones row selects each chord
+  through its unique coordinate. This proves the separation hypothesis of
+  `paired_limit` for every partner tuple at once.
+* `Seventh.surviving_sum` restricts the sum to tuples whose terminal
+  sign is positive on all rows. A survivor may still have zero limit.
+  `Seventh.same_parity` proves cancellation for any chord with an odd
+  number of interior edges. Select only its label. The endpoints
+  flip twice and every interior edge flips once. Outside that interval
+  the selected bit stays zero. The parity audit in `lean/audit/GramSeventh.lean`
+  checks zero, one and two intervening edges.
+* With d = 2ⁿ, the eight assignments contribute d⁸. The trace divides
+  by d and the sphere denominator contributes d(d+2)⋯(d+12).
+  The residual factor ∏ⱼ₌₁⁶ (1+2j/d)⁻¹ tends to one.
+* `cancel_iterate` (in the projection namespace) applies
+  when the terminal sign is positive on every row. A row that vanishes
+  on the surviving forms and has negative current sign translates
+  every row to one with the same child and opposite sign. The signed
+  average vanishes for every continuation after any positive number of
+  steps. At step zero the initial continuation still applies.
+  `Seventh.zero_continuation` specializes the argument to the 256 rows.
+  This optimization serves future table checks. Convergence uses `paired_limit`.
+
 ## Open proof obligations
 
-`tail_of_one_limit` reduces the almost sure positive fraction above
-4.3933 to the deterministic seventh mean limit 5019681961/9035415.
+`tail_of_seventh_value` reduces the almost sure eventual lower bound
+of 10⁻¹⁵⁴ on the fraction strictly above 4.3933
+to the equality `Projection.Seventh.moment = 5019681961 / 9035415`.
+The imported `tail_of_one_limit` uses the lower moments, the eighth
+moment bound and concentration to apply the polynomial in `GramTail.lean`.
 The [research derivation](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/tree/2939eb2414dd1307e754dfdbe4f7af6ab3d74906/docs/evidence/cd-gram-limit)
-and exact enumeration supply evidence for that value. The proof still
-needs to instantiate the assignment bijection for the remaining
-bit rows, verify the character test for each discarded pairing, transport all
-contractions to the orbit multiplicities, and bind every required
-rational table to its corresponding limit. The general counting formula
+and the exact enumeration supply evidence for that equality.
+Run `python3 -B ci/gram_transfer.py` at 4662224d3 to reproduce the
+finite computation. Subtract the order-six totals from the order-seven
+totals to count the new orbits and their states. Each new state
+has 256 rows. The replay checks 130,095 discarded pairings and 5,040
+survivors, 676 reduced words and 59 orbits. The 43 new orbits
+account for 277,816 states and 71,120,896 raw transitions.
+The discard count also follows from the endpoint classes. If k chords
+join two even positions, k others must join two odd positions. Choose
+2k endpoints from each class, pair within each chosen set and match
+the remaining classes by a bijection. The count is
+`binom(7,2k)^2 ((2k−1)!!)^2 (7−2k)!`, with the empty matching counted
+once. For k = 0, 1, 2, 3 the counts are 5,040, 52,920, 66,150 and
+11,025. The last three sum to 130,095. This counting argument
+cross-checks the finite enumeration outside Lean.
+
+`GramCarry.lean` proves the terminal criterion in both directions.
+For a row, write b for the vertex bit and p for the current step bit.
+A bit addition changes b to b XOR p and produces carry b AND p.
+For two steps p and q, the terminal sign exponent equals q XOR the
+two carries. Swapping adjacent steps preserves the parity of the
+carries and the outgoing vertex bit. Rearrange a word containing exactly two copies of each of the seven
+distinct labels into
+adjacent equal pairs. Each pair contributes its label bit to the
+carry parity. Consequently the terminal exponent compares the XOR
+of the odd-position label bits against the XOR of one copy of
+every label, with positions numbered from zero.
+
+If a label is absent at odd positions, selecting that coordinate
+detects a mismatch. Seven odd positions leave room for each of
+the seven labels exactly once. The complementary list then has
+the same property. Conversely two permutations give equal XORs
+on all 256 rows. `Seventh.survivor_iff` proves this for every
+permutation of the doubled label list. The theorem `paired` supplies
+this hypothesis for `pairing` at every input tuple. Freely labeled
+survivor words allow (7!)² choices. The kernel still needs the
+bijection from surviving partner tuples to permutations, transport to the
+orbit multiplicities and the rational fixed points for the new
+orbits. Retain child coverage even when signs cancel.
+The general counting formula
 remains open. Weak convergence still requires all-order mean limits.
 The quantitative tail readout also uses the sharp factorial bound.
 

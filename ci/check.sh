@@ -252,6 +252,7 @@ echo "check: $(wc -l <"$work/modules.txt") tracked module(s) built with no warni
 lake env lean -DwarningAsError=true audit/GramFourth.lean
 lake env lean -DwarningAsError=true audit/GramFifth.lean
 lake env lean -DwarningAsError=true audit/GramSixth.lean
+lake env lean -DwarningAsError=true audit/GramSeventh.lean
 lake env lean "$work/AllModules.lean" >"$work/audit.out" 2>&1 || {
   cat "$work/audit.out" >&2
   exit 1
