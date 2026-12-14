@@ -164,7 +164,7 @@ private theorem eval_ray {g : ℂ → TailData} {κ : ℂ} (hg : DifferentiableA
   let L : TailData →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ ⟨_, mem⟩
   exact ⟨(L.analyticAt (g κ)).differentiableAt.comp κ hg, (g κ).norm_coe_le_norm _⟩
 
-private theorem flux_frequency (C h : ℂ) {a : ℝ} (ha : 0 < a) {g : ℂ → TailData}
+theorem flux_frequency (C h : ℂ) {a : ℝ} (ha : 0 < a) {g : ℂ → TailData}
     {b : ℝ} (hab : a ≤ b) (hg : AnalyticAt ℂ g 0)
     (hint : ∀ᶠ κ in 𝓝 0, IntegrableOn (fluxIntegrand C h a g κ) (Ici b)) :
     AnalyticAt ℂ (fun κ => ∫ y in Ici b, fluxIntegrand C h a g κ y) 0 := by
