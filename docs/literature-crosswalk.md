@@ -88,6 +88,7 @@ belong to the real span of 1 and i at the level of a.
 | ComplexAxis | plane_eq_iff, perp_eq_iff, isotropic_le_iff, negative_eq_iff | BDI 15.3 and 15.4. The quaternion plane is the span of 1, i, a and ia. Both signed kernels detect the complex line. |
 | IsotropicIntersection | graph_inter, small_loss_signed, nested, maximal_proportional | BDI 15.5 and the last step of 15.6. Inclusion suffices in the lower annihilator case. Complex proportionality and maximality force one of two signs. |
 | MaximalDescent | rigid_of_classified, classify_step, classify_from_five | Conditional BDI 15.6. The induction takes level-five classification and level-four rigidity as explicit hypotheses. |
+| SedenionRigidity | rigid_four, descent | At level four annihilator inclusion forces complex proportionality. The induction now requires only level-five classification. |
 | DerivationRestriction | derivationLieEquiv, finrank_real_derivations | Schafer (1954), Theorems 3 and 4. Componentwise extension identifies the real Lie algebra at every level from three with the 14-dimensional octonion derivation algebra. The [coefficient proof](derivation-coefficients.md) also treats failure of surjectivity in characteristic three. |
 | OctonionRootPlanes, OctonionIdeals, OctonionCartan | exhaust, tower_simple, tower_centroid, root_line, g2_roots, cartan_entries, tower_g2 | Schafer (1954), Theorem 4 over the standard real tower. The complexification has twelve one-dimensional root spaces of type G₂. The ideal argument proves simplicity and a scalar centroid over the reals. |
 

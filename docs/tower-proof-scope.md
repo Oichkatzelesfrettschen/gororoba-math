@@ -298,9 +298,20 @@ the two branches at level j + 2. Rigid j says that inclusion of
 annihilators of maximizers at level j + 1 forces one complex line.
 Classification implies rigidity at its own level by excluding
 opposite signs. The other induction step uses both hypotheses.
-At j = 3 this leaves precisely the rigidity test at level four and
-the classification at level five. A level-four maximizer need not
-be a signed double, so the nested lemma alone cannot supply that test.
+At j = 3 the two inputs concern levels four and five.
+
+[SedenionRigidity](../lean/GororobaMath/CayleyDickson/SedenionRigidity.lean)
+proves the level-four input. Write a maximizer as (a,b) and a second
+one as (u,v). Let p and q be the dot products of u and v with ab.
+When p vanishes, subtract the complex multiple of (a,b) whose first
+half projects u onto a and b. The remaining first half lies in the
+associator range, perpendicular to 1, a, b and ab. If the residual
+were nonzero, it would still annihilate the original kernel. This
+kernel contains a vector with first half proportional to that residual
+coordinate by a nonzero factor, contradicting orthogonality in the
+residual kernel. For general p, rotate by q − pi. The two coefficients
+become zero and q² + p². The first case forces both to vanish. Only
+classification at level five remains as an input to descent.
 
 BDI 15.6 supplies the converse missing from the maximal witness
 construction. Normalize each branch (a,±Ja) by 1/√2. Recover a by
