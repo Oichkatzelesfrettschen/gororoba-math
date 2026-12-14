@@ -14,6 +14,16 @@ indices, so it also tests squares and products with the unit.
 systems and proves both inverse laws. It uses bilinearity to pass from
 basis pairs to arbitrary inputs.
 
+[The Rocq coefficient proof](../rocq/quantum/CdTowerShiftEquation.v)
+uses the same three signs over a commutative ring. `leibniz_iff` reads
+each output coordinate. `assemble_leibniz_iff` builds a linear map from
+any table satisfying the equations. `entry_assemble` recovers the table
+on bounded indices, and `assemble_entry` recovers each linear map
+pointwise. The unit equation and propagation of zeros use only ring
+laws. Cancellation by two yields zero diagonal and scalar entries.
+Restriction to a lower level still requires the vanishing of shifts
+that cross the two halves.
+
 ## Quaternion restriction and the bracket
 
 [QuaternionRotations](../lean/GororobaMath/CayleyDickson/QuaternionRotations.lean)

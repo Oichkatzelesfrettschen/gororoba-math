@@ -66,6 +66,7 @@ CdTowerRing.v
 CdTowerRingBaseChange.v
 CdTowerRingBasis.v
 CdTowerRingDomain.v
+CdTowerShiftEquation.v
 CdTowerTwoTermBins.v
 CdTowerTwoTermBridge.v
 CdTowerTwoTermNullity.v

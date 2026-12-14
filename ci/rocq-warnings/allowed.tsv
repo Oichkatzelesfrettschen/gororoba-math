@@ -816,6 +816,7 @@ quantum	CdTowerRingBasis.v	using-fallback-loc
 quantum	CdTowerRingDomain.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRingLawsBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRingTowerIBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerShiftEquation.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerTraceFormBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerTwoTermBins.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerTwoTermBins.v	disj-pattern-notation
