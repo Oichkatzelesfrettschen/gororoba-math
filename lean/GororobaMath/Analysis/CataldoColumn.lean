@@ -147,9 +147,11 @@ private theorem first_rec {μ : ℂ} (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBo
     · exact hasDerivAt_const _ _
     · exact hd _
   have h := (hd (n+1)).const_mul ((n + 1 + 2 * μ) * (n + 1 : ℂ))
-  have e := (hp.add (((hasDerivAt_id' (0 : ℂ)).const_mul (4/3 : ℂ)).mul (hd n))).congr_of_eventuallyEq
-    (f₁ := fun κ => (n + 1 + 2 * μ) * (n + 1 : ℂ) * coef μ κ (n+1))
-    (Eventually.of_forall fun κ => recurrence μ κ n)
+  have e :=
+    (hp.add (((hasDerivAt_id' (0 : ℂ)).const_mul (4/3 : ℂ)).mul (hd n)))
+      |>.congr_of_eventuallyEq
+      (f₁ := fun κ => (n + 1 + 2 * μ) * (n + 1 : ℂ) * coef μ κ (n+1))
+      (Eventually.of_forall fun κ => recurrence μ κ n)
   simpa [first] using h.unique e
 
 private theorem unit_sums {μ : ℂ} (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBound μ)
@@ -187,8 +189,8 @@ private theorem unit_sums {μ : ℂ} (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBo
 
 private theorem scaled_rows {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
     (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBound μ)
-    (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2*μ) u H D)
-    (hd : 2*μ + D (0,0) ≠ 0) (hp : reflectY D = D) :
+    (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2 * μ) u H D)
+    (hd : 2 * μ + D (0, 0) ≠ 0) (hp : reflectY D = D) :
     H (1,0) = 0 ∧ (∀ i : ℕ, i ≤ 1 → ∀ n, D (i,n) = 0) ∧
     ∀ n : ℕ, (if n = 0 then 1 else 0) + H (0,n) = ρ^n * coef μ 0 n ∧
       H (1,n+1) = ρ^(n+2) * first μ n := by
@@ -269,8 +271,8 @@ private theorem horizontal (H : Bidisk) :
 
 theorem column_unit_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
     (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * μ‖)
-    (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2*μ) u H D)
-    (hd : 2*μ + D (0,0) ≠ 0) (hp : reflectY D = D) (hr : ρ ≠ 0) :
+    (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2 * μ) u H D)
+    (hd : 2 * μ + D (0, 0) ≠ 0) (hp : reflectY D = D) (hr : ρ ≠ 0) :
     ∀ᶠ y : ℂ in 𝓝[≠] 0,
       let p := fun κ : ℂ => (κ / (y * ρ), y / ρ)
       1 + readSeries (p 0) H = coulombUnit μ 0 y ∧
@@ -288,12 +290,12 @@ theorem column_unit_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C �
   change y ≠ 0 at yn
   rw [Metric.mem_ball, dist_zero_right] at hy
   obtain ⟨v,w,l,q⟩ := unit_sums hg hs (y := y) (by linarith)
-  have t := (hasDerivAt_id' (0 : ℂ)).div_const (y*ρ)
-  have r (i) (hi : i ≤ 1) : row D (y/ρ) i = 0 := by simp [row, d i hi]
+  have t := (hasDerivAt_id' (0 : ℂ)).div_const (y * ρ)
+  have r (i) (hi : i ≤ 1) : row D (y / ρ) i = 0 := by simp [row, d i hi]
   dsimp only
   rw [zero_div, a.1, e.1, r 0 (by decide)]
   refine ⟨?_, ?_, rfl, ?_, l, fun κ hk => q κ hk (by linarith)⟩
-  · have s : HasSum (fun n : ℕ => H (0,n) * (y/ρ)^n) (coulombUnit μ 0 y - 1) := by
+  · have s : HasSum (fun n : ℕ => H (0,n) * (y / ρ)^n) (coulombUnit μ 0 y - 1) := by
       refine (v.sub (hasSum_ite_eq (0 : ℕ) (1 : ℂ))).congr_fun fun n => ?_
       rw [eq_sub_iff_add_eq, div_pow]
       have hn := (h n).1
@@ -305,22 +307,22 @@ theorem column_unit_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C �
         field_simp
     rw [row, s.tsum_eq]
     ring
-  · have s : row H (y/ρ) 1 = deriv (fun κ => coulombUnit μ κ y) 0 * (y*ρ) := by
+  · have s : row H (y / ρ) 1 = deriv (fun κ => coulombUnit μ κ y) 0 * (y * ρ) := by
       apply HasSum.tsum_eq
-      suffices hsum : HasSum (fun n : ℕ => H (1,n+1) * (y/ρ)^(n+1))
-          (deriv (fun κ => coulombUnit μ κ y) 0 * (y*ρ)) by
-        simpa [b] using (hasSum_nat_add_iff (f := fun n => H (1,n) * (y/ρ)^n) 1).mp hsum
-      refine (w.mul_right (y*ρ)).congr_fun fun n => ?_
+      suffices hsum : HasSum (fun n : ℕ => H (1,n+1) * (y / ρ)^(n+1))
+          (deriv (fun κ => coulombUnit μ κ y) 0 * (y * ρ)) by
+        simpa [b] using (hasSum_nat_add_iff (f := fun n => H (1,n) * (y / ρ)^n) 1).mp hsum
+      refine (w.mul_right (y * ρ)).congr_fun fun n => ?_
       rw [(h n).2, div_pow, pow_succ, pow_succ]
       field_simp
       rw [pow_succ, mul_assoc]
     have ha := a.2
-    rw [← zero_div (y*ρ)] at ha
+    rw [← zero_div (y * ρ)] at ha
     have g := ha.comp 0 t
     rw [s, mul_one_div, mul_div_cancel_right₀ _ (mul_ne_zero yn hr)] at g
     exact g.const_add _
   · have ha := e.2
-    rw [← zero_div (y*ρ)] at ha
+    rw [← zero_div (y * ρ)] at ha
     have g := ha.comp 0 t
     rw [r 1 le_rfl, zero_mul] at g
     exact g
@@ -328,7 +330,7 @@ theorem column_unit_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C �
 open Metric Set
 
 private theorem radial_jet {F : ℂ → ℂ → ℂ} {y : ℂ} {M : ℝ}
-    (h : ∀ᶠ p : ℂ × ℂ in 𝓝 ((0 : ℂ),y),
+    (h : ∀ᶠ p : ℂ × ℂ in 𝓝 ((0 : ℂ), y),
       F 0 p.2 = 0 ∧ HasDerivAt (fun k => F k p.2) 0 0 ∧
       DifferentiableAt ℂ (fun k => F k p.2) p.1 ∧
       DifferentiableAt ℂ (F p.1) p.2 ∧ ‖F p.1 p.2‖ ≤ M) :
@@ -381,11 +383,11 @@ def signedColumn (μ ρ : ℂ) (H D : Bidisk) (κ y : ℂ) :=
 
 private theorem power_jet {μ ρ y : ℂ} {H D : Bidisk}
     (hy : y ≠ 0)
-    (v : 1 + readSeries (0/(y*ρ),y/ρ) H = coulombUnit μ 0 y)
-    (h : HasDerivAt (fun κ => 1 + readSeries (κ/(y*ρ), y/ρ) H)
+    (v : 1 + readSeries (0 / (y * ρ), y / ρ) H = coulombUnit μ 0 y)
+    (h : HasDerivAt (fun κ => 1 + readSeries (κ / (y * ρ), y / ρ) H)
       (deriv (fun κ => coulombUnit μ κ y) 0) 0)
-    (d : readSeries (0/(y*ρ),y/ρ) D = 0)
-    (e : HasDerivAt (fun κ => readSeries (κ/(y*ρ), y/ρ) D) 0 0)
+    (d : readSeries (0 / (y * ρ), y / ρ) D = 0)
+    (e : HasDerivAt (fun κ => readSeries (κ / (y * ρ), y / ρ) D) 0 0)
     (l : DifferentiableAt ℂ (fun κ => coulombUnit μ κ y) 0) :
     signedColumn μ ρ H D 0 y = coulombColumn μ 0 y ∧
     HasDerivAt (fun κ => signedColumn μ ρ H D κ y - coulombColumn μ κ y) 0 0 := by
@@ -398,7 +400,7 @@ private theorem power_jet {μ ρ y : ℂ} {H D : Bidisk}
 
 private theorem signed_diff {μ ρ κ y : ℂ} {H D : Bidisk}
     (hr : ρ ≠ 0) (hy : y ∈ slitPlane)
-    (ha : AnalyticAt ℂ readSeries (κ/(y*ρ), y/ρ)) :
+    (ha : AnalyticAt ℂ readSeries (κ / (y * ρ), y / ρ)) :
     DifferentiableAt ℂ (fun p : ℂ × ℂ => signedColumn μ ρ H D p.1 p.2) (κ,y) := by
   have hn := slitPlane_ne_zero hy
   have h : DifferentiableAt ℂ (fun p : ℂ × ℂ => (p.1/(p.2*ρ), p.2/ρ)) (κ,y) :=
@@ -409,8 +411,8 @@ private theorem signed_diff {μ ρ κ y : ℂ} {H D : Bidisk}
 
 theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
     (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * μ‖)
-    (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2*μ) u H D)
-    (hd : 2*μ + D (0,0) ≠ 0) (hp : reflectY D = D) (hr : ρ ≠ 0) :
+    (hu : PhysicalSeries C ρ u) (hc : ColumnAt (2 * μ) u H D)
+    (hd : 2 * μ + D (0, 0) ≠ 0) (hp : reflectY D = D) (hr : ρ ≠ 0) :
     ∀ᶠ y : ℂ in 𝓝[≠] 0, y ∈ slitPlane →
       let F := signedColumn μ ρ H D
       let G := coulombColumn μ
@@ -419,14 +421,14 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
       HasDerivAt (fun κ => deriv (F κ) y - deriv (G κ) y) 0 0 := by
   let F := signedColumn μ ρ H D
   let G := coulombColumn μ
-  have ht : Tendsto (fun y : ℂ => ((0 : ℂ), y/ρ)) (𝓝[≠] 0) (𝓝 ((0 : ℂ),(0 : ℂ))) := by
+  have ht : Tendsto (fun y : ℂ => ((0 : ℂ), y / ρ)) (𝓝[≠] 0) (𝓝 ((0 : ℂ),(0 : ℂ))) := by
     have t : Tendsto (fun y : ℂ => y / ρ) (𝓝[≠] 0) (𝓝 0) := by
       simpa using (tendsto_id.mono_left (nhdsWithin_le_nhds (a := (0 : ℂ)) (s := {0}ᶜ))).div_const ρ
     exact tendsto_const_nhds.prodMk_nhds t
   have hj := column_unit_jet hb hg hs hu hc hd hp hr
   filter_upwards [ht.eventually read_analytic.eventually_analyticAt, hj,
     eventually_eventually_nhdsWithin.mpr hj] with y ha j je hy
-  have ha0 : AnalyticAt ℂ readSeries ((0 : ℂ)/(y*ρ), y/ρ) := by simpa using ha
+  have ha0 : AnalyticAt ℂ readSeries ((0 : ℂ)/(y * ρ), y / ρ) := by simpa using ha
   have yn := slitPlane_ne_zero hy
   rw [nhdsWithin_eq_nhds.mpr (isOpen_compl_singleton.mem_nhds yn)] at je
   have e := power_jet (μ := μ) (ρ := ρ) (H := H) (D := D) yn j.1 j.2.1 j.2.2.1 j.2.2.2.1
@@ -445,9 +447,9 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
       (differentiableAt_id.cpow (differentiableAt_const (1/2 + μ)) hz).mul
         (unit_analytic μ k z).differentiableAt⟩
   let M := ‖F 0 y‖ + 1 + (‖y ^ (1/2 + μ)‖ + 1) * 2
-  have cf : ContinuousAt (fun p : ℂ × ℂ => F p.1 p.2) ((0 : ℂ),y) :=
+  have cf : ContinuousAt (fun p : ℂ × ℂ => F p.1 p.2) ((0 : ℂ), y) :=
     (signed_diff hr hy ha0).continuousAt
-  have cg : ContinuousAt (fun p : ℂ × ℂ => p.2 ^ (1/2 + μ)) ((0 : ℂ),y) :=
+  have cg : ContinuousAt (fun p : ℂ × ℂ => p.2 ^ (1/2 + μ)) ((0 : ℂ), y) :=
     continuousAt_snd.cpow continuousAt_const hy
   have result : deriv (fun z => F 0 z - G 0 z) y = 0 ∧
       HasDerivAt (fun k => deriv (fun z => F k z - G k z) y) 0 0 := by
@@ -458,7 +460,8 @@ theorem signed_column_jet {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
       cg.norm.tendsto.eventually (gt_mem_nhds (lt_add_one _))] with p ep jp hk bf bg
     obtain ⟨z,a⟩ := ep
     have dp := (jp.2.2.2.2.1.differentiableAt (isOpen_ball.mem_nhds hk))
-    have v := power_jet (μ := μ) (ρ := ρ) (H := H) (D := D) (slitPlane_ne_zero z) jp.1 jp.2.1 jp.2.2.1 jp.2.2.2.1
+    have v := power_jet (μ := μ) (ρ := ρ) (H := H) (D := D) (slitPlane_ne_zero z)
+      jp.1 jp.2.1 jp.2.2.1 jp.2.2.2.1
       (jp.2.2.2.2.1.differentiableAt (ball_mem_nhds _ zero_lt_one))
     have dr := radial z a
     refine ⟨sub_eq_zero.mpr v.1,v.2,?_,dr.1.sub dr.2,?_⟩
@@ -487,8 +490,8 @@ def ColumnAgreement (μ ρ : ℂ) (H D : Bidisk) (y : ℂ) : Prop :=
 theorem column_comparison {μ C ρ : ℂ} {u H D G E : Bidisk} (hb : indicialBase C ≠ 0)
     (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * μ‖) (hr : ρ ≠ 0)
     (hu : PhysicalSeries C ρ u)
-    (hc : ColumnAt (2*μ) u H D) (hd : 2*μ + D (0,0) ≠ 0) (hp : reflectY D = D)
-    (hn : ColumnAt (-(2*μ)) u G E) (he : -(2*μ) + E (0,0) ≠ 0) (hq : reflectY E = E) :
+    (hc : ColumnAt (2 * μ) u H D) (hd : 2 * μ + D (0, 0) ≠ 0) (hp : reflectY D = D)
+    (hn : ColumnAt (-(2 * μ)) u G E) (he : -(2 * μ) + E (0, 0) ≠ 0) (hq : reflectY E = E) :
     ∀ᶠ a : ℝ in 𝓝[>] 0, ColumnAgreement μ ρ H D a ∧ ColumnAgreement (-μ) ρ G E a := by
   have gap : GapBound (-μ) := by
     intro k
