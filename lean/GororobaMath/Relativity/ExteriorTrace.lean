@@ -27,6 +27,33 @@ theorem obstruction (w e b m : ℝ) (h : ∀ r : ℝ, 1 ≤ r → matchesAt w e 
   linarith only [h 1 le_rfl, h 2 (by norm_num), h 3 (by norm_num),
     h 4 (by norm_num), h 5 (by norm_num)]
 
+/-- The four sectionals A, X, C and D carry a common factor r⁴(3r+1).
+The radial Laplacian terms carry its square. Their polynomial inputs
+come from the prescribed mass function and redshift. -/
+def sectionalMatch (w e box flux r : ℝ) : Prop :=
+  let A := (6 * r ^ 2 - 7 * r - 1) / 3
+  let X := -(r - 1) * (3 * r + 1) / 3
+  let C := -(r + 1) * (3 * r + 1) / 3
+  let D := (2 * r + 1) * (3 * r + 1) / 3
+  let lap := -8 * r * (r - 1) * (30 * r ^ 2 + 15 * r + 2) +
+    4 * r * (r + 1 + (r - 1) * (6 * r + 3)) * (4 * r + 1)
+  let density := D + 2 * C
+  let radial := -D - 2 * X
+  let angular := -A - X - C
+  w * (4 / 3) * (A - X - C + D) ^ 2 + e * 8 * (A * D + 2 * X * C) +
+    box * lap + flux * r ^ 4 * (3 * r + 1) ^ 2 =
+    (-density + radial + 2 * angular) * r ^ 4 * (3 * r + 1)
+
+theorem reduction (w e box flux r : ℝ) :
+    sectionalMatch w e box flux r ↔ matchesAt w e box flux r := by
+  unfold sectionalMatch matchesAt
+  dsimp
+  constructor <;> intro h <;> linear_combination h
+
+theorem sectionalObstruction (w e box flux : ℝ)
+    (h : ∀ r : ℝ, 1 ≤ r → sectionalMatch w e box flux r) : False :=
+  obstruction w e box flux (fun r hr => (reduction w e box flux r).mp (h r hr))
+
 /-- Product cylinders constrain one linear combination of the quadratic
 action coefficients. Equal unit curvatures on both factors supply a
 second combination. The inputs are local action densities. -/
