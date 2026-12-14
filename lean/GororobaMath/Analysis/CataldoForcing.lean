@@ -3,6 +3,16 @@ module
 
 public import GororobaMath.Analysis.CataldoPeriod
 
+/-!
+# The mixed mode of the translated exterior column
+
+Index (i, j) counts powers of t and y in that order. The coefficient
+at scale ρ carries ρ^(i+j). The physical product κ = (ρt)(ρy) gives
+the positive column the correction κ²R(κ), with R(0) = D(2,2)/ρ⁴.
+The opposite column carries its negative. The real logarithmic
+coefficient γ = 2R(0) enters the conditional width limit as −γ/3.
+-/
+
 @[expose] public section
 
 open Filter Topology
@@ -100,7 +110,8 @@ private theorem monomial_near : ∀ᶠ p : ℂ × ℂ in 𝓝 0, ∀ i : ℕ × 
 private theorem axis (u : Bidisk) :
     QuadraticTail (fun t => readSeries (t, 0) u) (u (0, 0)) (u (1, 0)) (u (2, 0)) := by
   have hz (v : Bidisk) : readSeries (0, 0) v = v (0, 0) := by
-    simp [readSeries, peel, readZero]
+    simp only [readSeries, readZero, peel, zero_smul, add_zero, sub_zero, Ring.inverse_one,
+      ContinuousLinearMap.comp_apply, one_apply_eq_self]
     rfl
   have z : ∀ i : ℕ × ℕ, readSeries (0, 0) (monomial i) = (0 : ℂ)^i.1 * 0^i.2 :=
     monomial_near.self_of_nhds
@@ -110,7 +121,10 @@ private theorem axis (u : Bidisk) :
     (fun t => (t, 0)) (by fun_prop) read_analytic (by
       filter_upwards [(show Tendsto (fun t : ℂ => (t, (0 : ℂ))) (𝓝 0) (𝓝 0) from
         tendsto_id.prodMk_nhds tendsto_const_nhds).eventually monomial_near] with t ht
-      rintro ⟨_|m, n⟩ <;> simp [ht, z, pow_succ]; ring)
+      rintro ⟨_|m, n⟩
+      · simp only [ht, pow_zero, one_mul, z, Option.elim_none, mul_zero, add_zero]
+      · simp only [ht, pow_succ, z, mul_zero, zero_mul, Option.elim_some, zero_add]
+        ring)
   simpa only [hz, hl] using h u
 
 private theorem vertical :
@@ -126,7 +140,11 @@ private theorem vertical :
     apply drop_axis _ (fun i => match i.2 with | 0 => none | n+1 => some (i.1, n))
       _ (fun y => (t, y)) (by fun_prop) ht.self_of_nhds.2
     · filter_upwards [ht] with y hy
-      rintro ⟨m, _|n⟩ <;> simp [hy.1, ht.self_of_nhds.1, pow_succ]; ring
+      rintro ⟨m, _|n⟩
+      · simp only [hy.1, pow_zero, mul_one, ht.self_of_nhds.1, Option.elim_none, mul_zero,
+          add_zero]
+      · simp only [hy.1, pow_succ, ht.self_of_nhds.1, mul_zero, Option.elim_some, zero_add]
+        ring
     · rintro ⟨m, _|n⟩ ⟨a, b⟩ <;> simp [eq_comm]
   obtain ⟨L, hl, _⟩ := e.self_of_nhds
   refine ⟨L, hl, ?_⟩
@@ -328,7 +346,10 @@ private theorem diagonal_series (D : Bidisk) (d0 : D (0, 0) = 0) (d1 : D (1, 1) 
       simp only [Prod.swap_prod_mk] at ht
       have z := hv.self_of_nhds.1
       simp only [Prod.swap_prod_mk] at z
-      rintro ⟨_|m, n⟩ <;> simp [ht.1, z, pow_succ]; ring)
+      rintro ⟨_|m, n⟩
+      · simp only [ht.1, pow_zero, one_mul, z, Option.elim_none, mul_zero, add_zero]
+      · simp only [ht.1, pow_succ, z, mul_zero, zero_mul, Option.elim_some, zero_add]
+        ring)
   have ev (F : Bidisk) (m : ℕ) (hf : ∀ i, F (0, i) = D (m, i)) :
       readSeries (0, v) F = D (m, m) * v^m := by
     have hs := hv.self_of_nhds.2.1 F

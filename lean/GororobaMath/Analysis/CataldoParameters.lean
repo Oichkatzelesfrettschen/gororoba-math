@@ -94,7 +94,12 @@ theorem read_sum : ∀ᶠ p : ℂ × ℂ in 𝓝 0, ∀ u : Bidisk,
       simp [monomial, Pi.single_apply]
     rintro ⟨_ | m, n⟩
     · cases n <;> simp [peel, lift_basis, lowerT, lowerY, eval, z, pow_succ, mul_comm]
-    · simp [peel, lift_basis, lowerT, lowerY, eval, z, pow_succ]
+    · simp only [peel, ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_add,
+        ContinuousLinearMap.comp_smulₛₗ, RingHom.id_apply, sub_apply,
+        ContinuousLinearMap.comp_apply, one_apply_eq_self, eval, pow_succ, add_apply,
+        smul_apply, lift_basis, lowerT, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+        add_tsub_cancel_right, smul_eq_mul, lowerY, ne_eq, false_and, map_zero, mul_zero,
+        add_zero, z, Prod.mk.injEq, Nat.right_eq_add]
       ring
   have inv : (1 - peel p) (Ring.inverse (1 - peel p) u) = u := by
     change ((1 - peel p) * Ring.inverse (1 - peel p)) u = u
