@@ -26,12 +26,13 @@ instance (c w d : BitVec k) : Decidable (GramTriple c w d) := by
   unfold GramTriple
   infer_instance
 
-/-- Unit of a mixed symmetric coordinate, with both orientations present. -/
-def gramUnit (a b i j : BitVec k) : ℤ :=
+/-- Unit of a mixed symmetric coordinate, with both orientations present.
+Use distinct labels. Equal labels give twice the diagonal unit. -/
+def mixedGramUnit (a b i j : BitVec k) : ℤ :=
   (if i = a ∧ j = b then 1 else 0) + (if i = b ∧ j = a then 1 else 0)
 
 theorem signedGram_pair {c w d : BitVec k} (h : GramTriple c w d) :
-    signedGram (gramUnit (d ^^^ w) (c ^^^ w)) c d =
+    signedGram (mixedGramUnit (d ^^^ w) (c ^^^ w)) c d =
       sign k c w * sign k d w +
         sign k c (c ^^^ d ^^^ w) * sign k d (c ^^^ d ^^^ w) := by
   obtain ⟨_, hw, _, _, _, _, ht⟩ := h
@@ -43,14 +44,14 @@ theorem signedGram_pair {c w d : BitVec k} (h : GramTriple c w d) :
       rw [BitVec.xor_comm c d, BitVec.xor_assoc]; simp
     have r : c ^^^ (c ^^^ d ^^^ w) = d ^^^ w := by rw [BitVec.xor_assoc]; simp
     exact ⟨fun e => (BitVec.xor_right_inj d).mp (e.1.trans l.symm), fun e => e ▸ ⟨l, r⟩⟩
-  simp only [signedGram, gramUnit, swap, BitVec.xor_right_inj, and_self,
+  simp only [signedGram, mixedGramUnit, swap, BitVec.xor_right_inj, and_self,
     a, b, false_and, ↓reduceIte, add_zero, sub_zero, mul_add, mul_ite, mul_one, mul_zero,
     Finset.sum_add_distrib]
   simp
 
 /-- The nonzero coefficient has twice the sign of the first contribution. -/
 theorem signedGram_phase {c w d : BitVec k} (h : GramTriple c w d) :
-    signedGram (gramUnit (d ^^^ w) (c ^^^ w)) c d =
+    signedGram (mixedGramUnit (d ^^^ w) (c ^^^ w)) c d =
       if assocPhase c w d then 0 else 2 * sign k c w * sign k d w := by
   rw [signedGram_pair h, assocPhase_eq]
   obtain ⟨hc, hw, hcw, hd, _, hwd, ht⟩ := h
@@ -72,7 +73,7 @@ theorem signedGram_phase {c w d : BitVec k} (h : GramTriple c w d) :
 
 /-- Reading a mixed coefficient recovers the phase without dividing a residue. -/
 theorem signedGram_cancel_iff {c w d : BitVec k} (h : GramTriple c w d) :
-    signedGram (gramUnit (d ^^^ w) (c ^^^ w)) c d = 0 ↔ assocPhase c w d = true := by
+    signedGram (mixedGramUnit (d ^^^ w) (c ^^^ w)) c d = 0 ↔ assocPhase c w d = true := by
   rw [signedGram_phase h]
   cases assocPhase c w d <;> cases h₁ : negSign k c w <;> cases h₂ : negSign k d w <;>
     simp [sign, h₁, h₂]
@@ -81,7 +82,7 @@ theorem signedGram_cancel_iff {c w d : BitVec k} (h : GramTriple c w d) :
 def gramCancellations (k : ℕ) : ℕ :=
   (Finset.univ.filter fun t : BitVec k × BitVec k × BitVec k =>
     GramTriple t.1 t.2.1 t.2.2 ∧
-    signedGram (gramUnit (t.2.2 ^^^ t.2.1) (t.1 ^^^ t.2.1)) t.1 t.2.2 = 0).card
+    signedGram (mixedGramUnit (t.2.2 ^^^ t.2.1) (t.1 ^^^ t.2.1)) t.1 t.2.2 = 0).card
 
 theorem gramCancellations_eq (k : ℕ) :
     gramCancellations k = phaseCount k := by
@@ -148,7 +149,7 @@ private theorem eligible_count (k : ℕ) :
 
 /-- Indicator for a nonzero paired position. -/
 def gramSurvivor (c w d : BitVec k) : ℕ :=
-  if GramTriple c w d ∧ signedGram (gramUnit (d ^^^ w) (c ^^^ w)) c d ≠ 0 then 1 else 0
+  if GramTriple c w d ∧ signedGram (mixedGramUnit (d ^^^ w) (c ^^^ w)) c d ≠ 0 then 1 else 0
 
 /-- Ordered triples whose paired Gram entry survives. -/
 def gramDoubles (k : ℕ) : ℕ :=
@@ -217,9 +218,9 @@ private theorem survives_term (c w d : BitVec k) :
 
 private def rowWeight (c d : BitVec k) : ℕ := ∑ w, gramSurvivor c w d
 
-/-- Keep the smaller of the two multipliers in each nontrivial orbit. -/
+/-- Keep the orientation with increasing column labels. -/
 def gramHalfRow (c d : BitVec k) : ℕ :=
-  ∑ w, if w.toNat < (c ^^^ d ^^^ w).toNat then gramSurvivor c w d else 0
+  ∑ w, if (d ^^^ w).toNat < (c ^^^ w).toNat then gramSurvivor c w d else 0
 
 private theorem row_double (c d : BitVec k) : rowWeight c d = 2 * gramHalfRow c d := by
   let t := c ^^^ d
@@ -229,21 +230,21 @@ private theorem row_double (c d : BitVec k) : rowWeight c d = 2 * gramHalfRow c 
   conv_rhs =>
     lhs
     rw [← e.sum_comp (fun w =>
-      if w.toNat < (c ^^^ d ^^^ w).toNat then gramSurvivor c w d else 0)]
+      if (d ^^^ w).toNat < (c ^^^ w).toNat then gramSurvivor c w d else 0)]
   simp only [e, Equiv.coe_fn_mk, t]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun w _ => ?_
-  have E : c ^^^ d ^^^ (c ^^^ d ^^^ w) = w := by simp
-  rw [E, ← survives_term]
-  rcases lt_trichotomy w.toNat (c ^^^ d ^^^ w).toNat with l | h | r
-  · rw [ite_eq_left l, ite_eq_right (not_lt_of_ge l.le), zero_add]
-  · have eq := BitVec.eq_of_toNat_eq h
-    have z : c ^^^ d = 0#k := (BitVec.xor_left_inj w).mp (by simpa using eq.symm)
-    have cd := BitVec.xor_eq_zero_iff.mp z
+  have l : d ^^^ (c ^^^ d ^^^ w) = c ^^^ w := by
+    rw [BitVec.xor_comm c d, BitVec.xor_assoc]; simp
+  have r : c ^^^ (c ^^^ d ^^^ w) = d ^^^ w := by rw [BitVec.xor_assoc]; simp
+  rw [l, r, ← survives_term]
+  rcases lt_trichotomy (d ^^^ w).toNat (c ^^^ w).toNat with h | h | h
+  · simp only [ite_eq_left h, ite_eq_right (not_lt_of_ge h.le), zero_add]
+  · have cd := (BitVec.xor_left_inj w).mp (BitVec.eq_of_toNat_eq h)
     simp [gramSurvivor, GramTriple, cd]
-  · rw [ite_eq_left r, ite_eq_right (not_lt_of_ge r.le), add_zero]
+  · simp only [ite_eq_left h, ite_eq_right (not_lt_of_ge h.le), add_zero]
 
-/-- Count one entry for each increasing row and smaller multiplier in its pair.
+/-- Count one entry for each increasing row and increasing column.
 The column is the unordered pair obtained by XOR with the two row labels. -/
 def doubledGramEntries (k : ℕ) : ℕ :=
   ∑ c : BitVec k, ∑ d : BitVec k, if c.toNat < d.toNat then gramHalfRow c d else 0
@@ -279,7 +280,7 @@ theorem doubledGramEntries_count (k : ℕ) :
   ring
 
 theorem signedGram_double_iff {c w d : BitVec k} (h : GramTriple c w d) :
-    |signedGram (gramUnit (d ^^^ w) (c ^^^ w)) c d| = 2 ↔ assocPhase c w d = false := by
+    |signedGram (mixedGramUnit (d ^^^ w) (c ^^^ w)) c d| = 2 ↔ assocPhase c w d = false := by
   rw [signedGram_phase h]
   cases assocPhase c w d <;> cases h₁ : negSign k c w <;> cases h₂ : negSign k d w <;>
     norm_num [sign, h₁, h₂]
@@ -301,13 +302,100 @@ theorem pathion_doubled_entries : doubledGramEntries 5 = 2520 := by
   have cancel : ∀ m : ℕ, 8 * (m : ℤ) = 20160 → m = 2520 := by intro m; omega
   exact cancel _ (doubledGramEntries_count 4)
 
-
 /-- The same first two labels give opposite outcomes inside one level. -/
 theorem gram_phase_witness :
-    signedGram (gramUnit (14#4) (3#4)) (1#4) (12#4) = 2 ∧
-    signedGram (gramUnit (6#4) (3#4)) (1#4) (4#4) = 0 := by
+    signedGram (mixedGramUnit (14#4) (3#4)) (1#4) (12#4) = 2 ∧
+    signedGram (mixedGramUnit (6#4) (3#4)) (1#4) (4#4) = 0 := by
   constructor
   · exact (signedGram_phase (c := 1#4) (w := 2#4) (d := 12#4) (by decide)).trans (by decide)
   · exact (signedGram_phase (c := 1#4) (w := 2#4) (d := 4#4) (by decide)).trans (by decide)
+
+private theorem otherColumn {a b c d : BitVec k} (hne : b ≠ c ^^^ (d ^^^ a)) :
+    signedGram (mixedGramUnit a b) c d = 0 := by
+  have vanish (x : BitVec k) : mixedGramUnit a b (d ^^^ x) (c ^^^ x) = 0 := by
+    have p : ¬(d ^^^ x = a ∧ c ^^^ x = b) := by
+      rintro ⟨rfl, rfl⟩
+      exact hne (by simp)
+    have q : ¬(d ^^^ x = b ∧ c ^^^ x = a) := by
+      rintro ⟨rfl, rfl⟩
+      exact hne (by rw [← BitVec.xor_assoc, BitVec.xor_comm c d, BitVec.xor_assoc]; simp)
+    simp only [mixedGramUnit, p, q, ↓reduceIte, add_zero]
+  have z := vanish 0
+  simp at z
+  unfold signedGram
+  simp only [vanish, mul_zero, Finset.sum_const_zero]
+  simp [mixedGramUnit, add_comm] at z ⊢
+  grind
+
+private theorem ownColumn {c d : BitVec k} (cd : c ≠ d) :
+    |signedGram (mixedGramUnit c d) c d| ≠ 2 := by
+  have h := signedGram_mixed (mixedGramUnit c d)
+    (fun i j => by simp [mixedGramUnit, and_comm, add_comm]) c d cd
+  rw [show mixedGramUnit c d c d = 1 by simp [mixedGramUnit, cd]] at h
+  intro he
+  rcases (abs_eq (by decide : (0 : ℤ) ≤ 2)).mp he with e | e <;> rw [e] at h <;>
+    revert h <;> decide
+
+/-- Test a pure increasing column. The outer sum orders the row. -/
+def gramPosition (c d a b : BitVec k) : ℕ :=
+  if c ≠ 0 ∧ d ≠ 0 ∧ a ≠ 0 ∧ b ≠ 0 ∧ a.toNat < b.toNat ∧
+      |signedGram (mixedGramUnit a b) c d| = 2 then 1 else 0
+
+private theorem alongColumn {c d : BitVec k} (cd : c ≠ d) (w : BitVec k) :
+    gramPosition c d (d ^^^ w) (c ^^^ w) =
+      if (d ^^^ w).toNat < (c ^^^ w).toNat then gramSurvivor c w d else 0 := by
+  unfold gramPosition gramSurvivor
+  by_cases h : GramTriple c w d
+  · simp only [h, true_and, ne_eq,
+      signedGram_double_iff h, signedGram_cancel_iff h]
+    obtain ⟨hc, _, hcw, hd, _, hwd, _⟩ := h
+    cases assocPhase c w d <;> simp [hc, hd, hcw, hwd.symm]
+  simp only [h, false_and, ↓reduceIte, ite_self]
+  apply ite_eq_right
+  rintro ⟨hc, hd, ha, hb, _, hv⟩
+  have hcw := mt BitVec.xor_eq_zero_iff.mpr hb
+  have hdw : d ≠ w := mt BitVec.xor_eq_zero_iff.mpr ha
+  by_cases hw : w = 0
+  · subst w
+    simp at hv
+    apply ownColumn cd
+    have swap : mixedGramUnit d c = mixedGramUnit c d := by
+      funext i j
+      simp [mixedGramUnit, add_comm]
+    rwa [← swap]
+  have t : c ^^^ w = d := by
+    by_contra hn
+    exact h ⟨hc, hw, hcw, hd, cd, hdw.symm, hn⟩
+  rw [t, show d ^^^ w = c by rw [← t]; simp] at hv
+  exact ownColumn cd hv
+
+/-- Direct enumeration of pure mixed rows and columns in symmetric entries. -/
+def magnitudeTwoPositions (k : ℕ) : ℕ :=
+  ∑ c : BitVec k, ∑ d : BitVec k, if c.toNat < d.toNat then
+    ∑ a : BitVec k, ∑ b : BitVec k, gramPosition c d a b else 0
+
+theorem magnitudeTwoPositions_eq (k : ℕ) :
+    magnitudeTwoPositions k = doubledGramEntries k := by
+  unfold magnitudeTwoPositions doubledGramEntries
+  refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
+  split
+  · rename_i h
+    have cd : c ≠ d := fun e => (ne_of_lt h) (congrArg BitVec.toNat e)
+    let e : BitVec k ≃ BitVec k := ⟨(d ^^^ ·), (d ^^^ ·), fun _ => by simp, fun _ => by simp⟩
+    rw [← e.sum_comp (fun a => ∑ b, gramPosition c d a b)]
+    refine Finset.sum_congr rfl fun w _ => ?_
+    change (∑ b, gramPosition c d (d ^^^ w) b) = _
+    rw [Finset.sum_eq_single (c ^^^ w)]
+    · exact alongColumn cd w
+    · intro b _ hb
+      have z := otherColumn (a := d ^^^ w) (c := c) (d := d) (b := b) (by simpa using hb)
+      simp [gramPosition, z]
+    · simp
+  · rfl
+
+theorem magnitudeTwoPositions_count (k : ℕ) :
+    8 * (magnitudeTwoPositions (k + 1) : ℤ) =
+      (2 ^ (k + 1) - 2) * (2 ^ (k + 1) - 4) * (2 ^ (k + 1) - 8) := by
+  rw [magnitudeTwoPositions_eq, doubledGramEntries_count]
 
 end CayleyDickson.Tower
