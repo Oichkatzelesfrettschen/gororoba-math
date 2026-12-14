@@ -225,6 +225,7 @@ public import GororobaMath.KernelMap.EstimatorReadings
 public import GororobaMath.CayleyDickson.SandwichTrace
 public import GororobaMath.KernelMap.EstimatorWalsh
 public import GororobaMath.KernelMap.GramContext
+public import GororobaMath.KernelMap.SelectorEcho
 public import GororobaMath.KernelMap.GramDecision
 public import GororobaMath.KernelMap.GramPhase
 public import GororobaMath.KernelMap.GramRetention
