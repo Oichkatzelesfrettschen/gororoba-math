@@ -26,9 +26,10 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-26.04
-    # Run 49213551522 (attempt 1) builds 307 modules and clears the axiom
-    # audit before the 150-minute cap interrupts kernel replay. Allow another
-    # hour for replay and its rejection tests on a clean build.
+    # Measured: the gate took 24 to 28 min with one leanchecker call per module;
+    # with ci/replay_modules.lean the job took 12.5 min on a hosted runner
+    # (95 modules on c06bcad74: 14 min 43 s for the job, 3 min 48 s for the replay).
+    # The first 1450-state sixth-moment table takes 328 s on one local core.
     timeout-minutes: 210
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
