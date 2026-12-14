@@ -393,7 +393,9 @@ theorem disc_slit_of_re {α β γ : ℝ} {z : ℂ} (ha : 0 < α)
     (hz : (4 * β - γ ^ 2) / (4 * α) < z.re) : disc α β γ z ∈ Complex.slitPlane := by
   have h := (div_lt_iff₀ (by positivity : 0 < 4 * α)).mp hz
   left
-  simp [disc, pow_two]
+  simp only [disc, pow_two, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+    Complex.ofReal_im, mul_zero, sub_zero, Complex.re_ofNat, Complex.sub_re,
+    Complex.im_ofNat, Complex.sub_im, Complex.mul_im, zero_add, zero_mul]
   nlinarith
 
 theorem disc_slit {α : ℝ} (β γ : ℝ) (ha : 0 < α) {z : ℂ} (hz : 0 < z.im) :
