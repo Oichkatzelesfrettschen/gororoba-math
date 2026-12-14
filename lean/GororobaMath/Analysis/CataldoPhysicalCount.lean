@@ -182,7 +182,7 @@ theorem root (data : Samples M) :
 
 end LocalModel
 
-/-- Spectral coefficient of gororoba-quantum `impedance.py`, function `equation`, after division by x². -/
+/-- Spectral coefficient of gororoba-quantum `impedance.py`.`equation` after division by x². -/
 def weight (x : ℝ) := (3*x + 4) / (9*x)
 
 theorem positive {x : ℝ} (hx : 0 < x) : 0 < weight x := by
