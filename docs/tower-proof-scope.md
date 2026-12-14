@@ -108,11 +108,15 @@ columns and spanning relations for both parts.
    use two different adjoined units. Preserve their levels in the Rocq
    bridge. Test scalars (1,i) against the isotropic replacement and
    scalars (1,0) against the doubled ordinary kernel.
-5. **Koebisu determinant (partial).** At level five derive spectral multiplicities,
-   remove the norm factor and construct the degree-14 polynomial.
-   Check the degree-32 identity det L = N² D₁₄² as a polynomial.
-   Evaluate at the identity to fix normalization, and at a singular
-   operand to test the zero locus. A squared identity alone loses sign.
+5. **Koebisu determinant (Lean proved, Rocq open).**
+   [Koebisu](../lean/GororobaMath/CayleyDickson/Koebisu.lean) groups the 32
+   Gram eigenvalues into eight blocks of four and removes one block
+   of the squared norm N. Newton recursion on the remaining seven
+   values gives D₁₄. [KoebisuPolynomial](../lean/GororobaMath/CayleyDickson/KoebisuPolynomial.lean)
+   proves det L = N² D₁₄² in 32 polynomial variables. The total degree
+   of D₁₄ is fourteen, D₁₄(1) = 1 and a nonzero operand of nullity
+   sixteen lies on its zero locus. The Rocq proof needs both the
+   multiplicity argument and the coordinate polynomial identity.
 6. **Moreno and BCDI (partial).** [GramPlane](../lean/GororobaMath/CayleyDickson/GramPlane.lean)
    splits the fixed space of the unnormalized operator LₐᵀLₐ for a
    quaternion pair (a,b). Associativity on its image H gives the identity
