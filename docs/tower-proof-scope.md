@@ -304,11 +304,33 @@ were nonzero, it would still annihilate the original kernel. This
 kernel contains a vector with first half proportional to that residual
 coordinate by a nonzero factor, contradicting orthogonality in the
 residual kernel. For general p, rotate by q − pi. The two coefficients
-become zero and q² + p². The first case forces both to vanish. Only
-classification at level five remains as an input to descent.
+become zero and q² + p². The first case forces both to vanish.
 
-BDI 15.6 supplies the converse missing from the maximal witness
-construction. Normalize each branch (a,±Ja) by 1/√2. Recover a by
+[LevelFive](../lean/GororobaMath/CayleyDickson/LevelFive.lean)
+supplies the level-five input to `descent`. For a nonzero sedenion
+zero divisor (p,q), set K = (pq)/⟨p,p⟩. The kernel graph sends x to
+−Kx. For a nonzero kernel vector (x,y), alternativity gives
+xy = −⟨x,x⟩K. Thus a zero product reverses the normalized direction.
+
+Let (a,b) have nullity sixteen. Both halves have nullity four.
+Take a nonzero w in the common kernel, which has dimension at least
+two. For z in Ann(a), the products wb, wa and az vanish. The two
+kernel graphs for w and a have opposite directions. Multiplication
+by their unit direction preserves the octonion inner product, so
+the two terms in ⟨b,z⟩ cancel. This also covers z = 0.
+
+Write s for the common nullity. The [second projection bound](gram-limit.md)
+now gives 4 + 16 + 1 ≤ 16 + 2s. Hence s ≥ 3. Evenness forces s = 4
+and equality of the kernels. Level-four rigidity and the proportional
+case give b = ±Ja. This proves the maximal case of BDI Theorem 14.6.
+The smaller nullities in that theorem require separate arguments.
+
+`classified_three` closes the induction. `maximal_iff_branch` combines
+BDI 15.6 and 10.2 for every level at least five, with arbitrary
+nonzero scale. The existing `GramExtremum.maximal_turn` proves the
+forward sign constraint directly by six linear conditions.
+
+For the topological statement, normalize each branch (a,±Ja) by 1/√2. Recover a by
 multiplying the first projection by √2. On the unit locus the sign
 is detected by the inner product of the second component with J
 applied to the first. Prove that its values are ±1/2 and both branches
