@@ -14,6 +14,46 @@ indices, so it also tests squares and products with the unit.
 systems and proves both inverse laws. It uses bilinearity to pass from
 basis pairs to arbitrary inputs.
 
+[The Rocq coefficient proof](../rocq/quantum/CdTowerShiftEquation.v)
+uses the same three signs over a commutative ring. `leibniz_iff` reads
+each output coordinate. `assemble_leibniz_iff` builds a linear map from
+any table satisfying the equations. `entry_assemble` recovers the table
+on bounded indices, and `assemble_entry` recovers each linear map
+pointwise. The unit equation and propagation of zeros use only ring
+laws. The hypothesis `A.NB.two_regular` cancels two to give zero diagonal
+and scalar entries.
+The [Lean coefficient laws](../lean/GororobaMath/CayleyDickson/LeibnizShift.lean)
+use the same cancellation hypothesis, written as injectivity of
+multiplication by two. Both inverse laws hold even with zero divisors.
+The dimension calculation specializes to a field.
+[The Rocq restriction equations](../rocq/quantum/CdTowerCrossRows.v)
+eliminate every cross-half shift at real levels four and higher.
+For a shift preserving halves, zero on the lower inputs forces zero
+on the upper inputs.
+
+## Spanning from level four onward
+
+For a real double at level four or higher, take a derivation F and
+set D(x) = fst(F(x,0)). The first
+coordinate in Leibniz on (x,0) and (y,0) gives D(xy) = D(x)y + xD(y).
+Each discarded term contains a zero factor. This argument works
+before proving that F preserves the two halves. If D vanishes, the
+two shift laws kill every coefficient of F. Applying this result to
+the difference of two derivations proves that D determines F.
+
+[RealSpan.basis_fourteen](../rocq/quantum/CdTowerRealSpan.v)
+starts with the integral certificate at level four. Each of the
+fourteen columns lifts diagonally and projects to its original column.
+Expand D at the lower level and reuse the coefficients upstairs.
+The projected sums agree, so injectivity gives the full expansion.
+The independent column theorem gives uniqueness on the fourteen indices.
+
+[The Lean proof](../lean/GororobaMath/CayleyDickson/RealDerivationSpan.lean)
+transports any level-four basis by the iterated extension equivalence.
+Both proofs give a basis at every level from four onward. The Rocq
+proof also specifies the initial columns. Identifying the bracket
+and classifying the real Lie algebra remain separate Rocq obligations.
+
 ## Quaternion restriction and the bracket
 
 [QuaternionRotations](../lean/GororobaMath/CayleyDickson/QuaternionRotations.lean)
@@ -70,6 +110,21 @@ indices with low and high leading bit. Work over a field of characteristic other
 with trivial star. The coefficient equations alone use only the field
 structure and characteristic bounds. The argument uses two positions of the
 free variable in the associator. The distinction matters beyond level three.
+
+[The Lean witness](../lean/GororobaMath/CayleyDickson/AssociatorWitness.lean)
+and [the Rocq witness](../rocq/quantum/CdTowerAssociatorWitness.v)
+supply both positions at once. For distinct imaginary basis indices
+x and y at level k ≥ 3, split their leading bits from their lower
+indices a and b. When a and b are distinct and nonzero, the new
+doubling unit z reverses the product sign under reassociation of
+both (x,z,y) and (x,y,z). Otherwise one lower index survives.
+Choose z in the lower half, with index 1 or 2 distinct from that
+index. Most cases reduce by the sign recursion alone. Equal lower
+indices also use the square law, anticommutation and the sign change
+under XOR with the first factor. Theorem `common_witness` tests the
+signs. Theorem `Products.common_failure` proves both inequalities of
+products when 1 and −1 differ. Theorem `quaternion_boundary` checks
+that every ordered basis triple at level two associates.
 
 For a shift H p put f(i) = d(L i). The equation on two lower inputs,
 with j nonzero, reads

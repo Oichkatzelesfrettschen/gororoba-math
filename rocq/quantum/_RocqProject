@@ -30,6 +30,7 @@ CdTowerAlignedPairClosedForm.v
 CdTowerAlignedPairSpectrum.v
 CdTowerAlignedPairTotal.v
 CdTowerAssociatorSpace.v
+CdTowerAssociatorWitness.v
 CdTowerBasisBridge.v
 CdTowerBasisSign.v
 SignedXorGram.v
@@ -38,6 +39,7 @@ CdTowerCanonicalKernelsBridge.v
 CdTowerE1E18Kernel.v
 CdTowerGramWick.v
 CdTowerRealKernels.v
+CdTowerCrossRows.v
 CdTowerDomain.v
 CdTowerDomainR.v
 CdTowerDomainZ.v
@@ -63,10 +65,12 @@ CdTowerKernelCertificateBridge.v
 CdTowerG2DerivationBridge.v
 CdTowerOrderThreeMap.v
 CdTowerReal.v
+CdTowerRealSpan.v
 CdTowerRing.v
 CdTowerRingBaseChange.v
 CdTowerRingBasis.v
 CdTowerRingDomain.v
+CdTowerShiftEquation.v
 CdTowerTwoTermBins.v
 CdTowerTwoTermBridge.v
 CdTowerTwoTermNullity.v
