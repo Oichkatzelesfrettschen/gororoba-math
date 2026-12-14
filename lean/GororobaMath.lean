@@ -253,6 +253,7 @@ public import GororobaMath.CayleyDickson.AnticommutatorNullity
 public import GororobaMath.Relativity.CataldoWormhole
 public import GororobaMath.Relativity.CataldoComposite
 public import GororobaMath.Relativity.CataldoWormholeMass
+public import GororobaMath.Relativity.GaugeTransit
 public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.Relativity.CasimirPlate
 public import GororobaMath.CayleyDickson.TwistInvariantForm
