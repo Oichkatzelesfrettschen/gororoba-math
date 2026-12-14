@@ -61,25 +61,25 @@ theorem dot_cont {X : Type} [TopologicalSpace X] {k : ℕ} {f g : X → Tower �
 
 variable {j : ℕ}
 
-theorem turn_norm (a : Tower ℝ (j+1)) : dot _ (I j * a) (I j * a) = dot _ a a := by
+theorem turn_norm (a : Tower ℝ (j + 1)) : dot _ (I j * a) (I j * a) = dot _ a a := by
   have hs : star (I j) = -I j := by
     unfold I
     rw [star_mk, neg_mk, star_zero, neg_zero]
   rw [dot_mul_left_of_star_eq_neg hs, iota_mul_iota_mul, dot_neg_right, neg_neg]
 
-theorem branch_norm (s : Bool) (a : Tower ℝ (j+1)) :
+theorem branch_norm (s : Bool) (a : Tower ℝ (j + 1)) :
     dot _ (branch s a) (branch s a) = 2 * dot _ a a := by
   cases s <;> simp [branch, dot_mk, dot_neg_left, dot_neg_right, turn_norm, two_mul]
 
-def join (hj : 3 ≤ j) (p : Bool × TopLocus (j+1)) : TopLocus (j+2) :=
+def join (hj : 3 ≤ j) (p : Bool × TopLocus (j + 1)) : TopLocus (j + 2) :=
   ⟨branch p.1 (root⁻¹ • p.2.val), (maximal_iff_branch hj _).mpr
     ⟨_, _, scale_max p.2.property.1 (inv_ne_zero root_ne), rfl⟩, by
     rw [branch_norm, dot_smul_left, dot_smul_right, p.2.property.2, mul_one,
       ← mul_inv, root_sq]
     norm_num⟩
 
-def lower (hj : 3 ≤ j) (x : TopLocus (j+2)) : TopLocus (j+1) :=
-  ⟨root • reHalf ℝ (j+1) x.val, by
+def lower (hj : 3 ≤ j) (x : TopLocus (j + 2)) : TopLocus (j + 1) :=
+  ⟨root • reHalf ℝ (j + 1) x.val, by
     obtain ⟨a,s,ha,e⟩ := (maximal_iff_branch hj _).mp x.property.1
     have h := x.property.2
     rw [e, branch_norm] at h
@@ -87,12 +87,12 @@ def lower (hj : 3 ≤ j) (x : TopLocus (j+2)) : TopLocus (j+1) :=
     change Maximal (root • a) ∧ dot _ (root • a) (root • a) = 1
     exact ⟨scale_max ha root_ne, by rw [dot_smul_left, dot_smul_right, ← mul_assoc, root_sq, h]⟩⟩
 
-def reading (x : TopLocus (j+2)) : ℝ :=
-  dot _ (imHalf ℝ (j+1) x.val) (I j * reHalf ℝ (j+1) x.val)
+def reading (x : TopLocus (j + 2)) : ℝ :=
+  dot _ (imHalf ℝ (j + 1) x.val) (I j * reHalf ℝ (j + 1) x.val)
 
-theorem reading_join (hj : 3 ≤ j) (s : Bool) (x : TopLocus (j+1)) :
-    reading (join hj (s,x)) = if s then (2:ℝ)⁻¹ else -(2:ℝ)⁻¹ := by
-  have e : dot _ (root⁻¹ • x.val) (root⁻¹ • x.val) = (2:ℝ)⁻¹ := by
+theorem reading_join (hj : 3 ≤ j) (s : Bool) (x : TopLocus (j + 1)) :
+    reading (join hj (s,x)) = if s then (2 : ℝ)⁻¹ else -(2 : ℝ)⁻¹ := by
+  have e : dot _ (root⁻¹ • x.val) (root⁻¹ • x.val) = (2 : ℝ)⁻¹ := by
     rw [dot_smul_left, dot_smul_right, x.property.2, mul_one, ← mul_inv, root_sq]
   cases s <;> simp [reading, join, branch, reHalf_mk, imHalf_mk, dot_neg_left, turn_norm, e]
 
@@ -100,13 +100,13 @@ theorem join_surj (hj : 3 ≤ j) : Function.Surjective (join hj) := by
   intro x
   obtain ⟨a,s,_,e⟩ := (maximal_iff_branch hj _).mp x.property.1
   refine ⟨(s,lower hj x), Subtype.ext ?_⟩
-  change branch s (root⁻¹ • root • reHalf ℝ (j+1) x.val) = x.val
+  change branch s (root⁻¹ • root • reHalf ℝ (j + 1) x.val) = x.val
   rw [smul_smul, inv_mul_cancel₀ root_ne, one_smul, e]
   rfl
 
-def side (x : TopLocus (j+2)) : Bool := decide (0 < reading x)
+def side (x : TopLocus (j + 2)) : Bool := decide (0 < reading x)
 
-theorem split_join (hj : 3 ≤ j) (p : Bool × TopLocus (j+1)) :
+theorem split_join (hj : 3 ≤ j) (p : Bool × TopLocus (j + 1)) :
     (side (join hj p), lower hj (join hj p)) = p := by
   obtain ⟨s,x⟩ := p
   refine Prod.ext ?_ (Subtype.ext ?_)
@@ -119,17 +119,17 @@ theorem split_join (hj : 3 ≤ j) (p : Bool × TopLocus (j+1)) :
 
 theorem side_cont (hj : 3 ≤ j) : Continuous (side (j := j)) := by
   have h : Continuous (reading (j := j)) :=
-    dot_cont ((IsModuleTopology.continuous_of_linearMap (imHalf ℝ (j+1))).comp
+    dot_cont ((IsModuleTopology.continuous_of_linearMap (imHalf ℝ (j + 1))).comp
       continuous_subtype_val)
-      ((IsModuleTopology.continuous_of_linearMap (mulLeft ℝ (j+1) (I j))).comp
-        ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j+1))).comp continuous_subtype_val))
+      ((IsModuleTopology.continuous_of_linearMap (mulLeft ℝ (j + 1) (I j))).comp
+        ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j + 1))).comp continuous_subtype_val))
   rw [continuous_bool_rng true]
-  have ht : side ⁻¹' {true} = {x : TopLocus (j+2) | 0 < reading x} := by
+  have ht : side ⁻¹' {true} = {x : TopLocus (j + 2) | 0 < reading x} := by
     ext; simp [side]
   rw [ht]
   refine ⟨?_, isOpen_lt continuous_const h⟩
   rw [← isOpen_compl_iff]
-  have he : {x : TopLocus (j+2) | 0 < reading x}ᶜ = {x | reading x < 0} := by
+  have he : {x : TopLocus (j + 2) | 0 < reading x}ᶜ = {x | reading x < 0} := by
     ext x
     obtain ⟨⟨s,y⟩,rfl⟩ := join_surj hj x
     cases s <;> norm_num [reading_join]
@@ -137,7 +137,7 @@ theorem side_cont (hj : 3 ≤ j) : Continuous (side (j := j)) := by
   exact isOpen_lt h continuous_const
 
 /-- The two signed copies are separated by the continuous reading ±1/2. -/
-def splitHomeo (hj : 3 ≤ j) : TopLocus (j+2) ≃ₜ Bool × TopLocus (j+1) where
+def splitHomeo (hj : 3 ≤ j) : TopLocus (j + 2) ≃ₜ Bool × TopLocus (j + 1) where
   toFun x := (side x, lower hj x)
   invFun := join hj
   left_inv x := by
@@ -147,18 +147,18 @@ def splitHomeo (hj : 3 ≤ j) : TopLocus (j+2) ≃ₜ Bool × TopLocus (j+1) whe
   continuous_toFun := by
     apply (side_cont hj).prodMk
     exact ((continuous_const (y := root)).smul
-      ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j+1))).comp
+      ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j + 1))).comp
         continuous_subtype_val)).subtype_mk _
   continuous_invFun := by
     rw [continuous_prod_of_discrete_left]
     intro s
-    have h : Continuous (fun x : TopLocus (j+1) => root⁻¹ • x.val) :=
+    have h : Continuous (fun x : TopLocus (j + 1) => root⁻¹ • x.val) :=
       (continuous_const (y := root⁻¹)).smul continuous_subtype_val
-    have t := (IsModuleTopology.continuous_of_linearMap (mulLeft ℝ (j+1) (I j))).comp h
+    have t := (IsModuleTopology.continuous_of_linearMap (mulLeft ℝ (j + 1) (I j))).comp h
     cases s
-    · have tn : Continuous (fun x : TopLocus (j+1) => -(I j * (root⁻¹ • x.val))) := by
+    · have tn : Continuous (fun x : TopLocus (j + 1) => -(I j * (root⁻¹ • x.val))) := by
         exact (IsModuleTopology.continuous_of_linearMap
-          (-(LinearMap.id : Tower ℝ (j+1) →ₗ[ℝ] Tower ℝ (j+1)))).comp t
+          (-(LinearMap.id : Tower ℝ (j + 1) →ₗ[ℝ] Tower ℝ (j + 1)))).comp t
       exact (pair_cont h tn).subtype_mk _
     · exact (pair_cont h t).subtype_mk _
 
@@ -216,9 +216,9 @@ theorem embed_dot (u v : Seven) : dot 3 (embed7 u) (embed7 v) = inner7 u v := by
 def pack (p : Frames) : TopLocus 4 := by
   let a := root⁻¹ • embed7 p.val.1
   let b := root⁻¹ • embed7 p.val.2
-  have h : dot 3 a a = (2:ℝ)⁻¹ := by
+  have h : dot 3 a a = (2 : ℝ)⁻¹ := by
     rw [dot_smul_left, dot_smul_right, embed_dot, p.property.1, mul_one, ← mul_inv, root_sq]
-  have g : dot 3 b b = (2:ℝ)⁻¹ := by
+  have g : dot 3 b b = (2 : ℝ)⁻¹ := by
     rw [dot_smul_left, dot_smul_right, embed_dot, p.property.2.1, mul_one, ← mul_inv, root_sq]
   have ne : mk a b ≠ 0 := by
     intro e
@@ -238,7 +238,7 @@ theorem base_data (x : TopLocus 4) :
     let a := reHalf ℝ 3 x.val
     let b := imHalf ℝ 3 x.val
     re 3 a = 0 ∧ re 3 b = 0 ∧ dot 3 a b = 0 ∧
-      dot 3 a a = (2:ℝ)⁻¹ ∧ dot 3 b b = (2:ℝ)⁻¹ := by
+      dot 3 a a = (2 : ℝ)⁻¹ ∧ dot 3 b b = (2 : ℝ)⁻¹ := by
   obtain ⟨⟨a,b⟩,⟨hne,hm⟩,hu⟩ := x
   change Module.finrank ℝ (ann (mk a b)) + 16 = 20 at hm
   change dot 4 (mk a b) (mk a b) = 1 at hu
@@ -246,8 +246,8 @@ theorem base_data (x : TopLocus 4) :
   obtain ⟨ra,rb,hab,he,_⟩ := (finrank_ker_mulLeft_mk_eq_four_iff
     (fun r : ℝ => mul_self_nonneg r) (a := a) (b := b) hne).mp
       (show Module.finrank ℝ (ann (mk a b)) = 4 by omega)
-  exact ⟨ra,rb,hab,show dot 3 a a = (2:ℝ)⁻¹ by linarith,
-    show dot 3 b b = (2:ℝ)⁻¹ by linarith⟩
+  exact ⟨ra,rb,hab,show dot 3 a a = (2 : ℝ)⁻¹ by linarith,
+    show dot 3 b b = (2 : ℝ)⁻¹ by linarith⟩
 
 def unpack (x : TopLocus 4) : Frames :=
   ⟨(tail7 (root • reHalf ℝ 3 x.val), tail7 (root • imHalf ℝ 3 x.val)), by
@@ -309,12 +309,12 @@ def frameHomeo : TopLocus 4 ≃ₜ Frames where
       (h.comp (continuous_snd.comp continuous_subtype_val))).subtype_mk _
 
 /-- BDI Theorem 15.7. The finite discrete factor indexes the disjoint copies. -/
-def maximalHomeo : (m : ℕ) → TopLocus (m+4) ≃ₜ Fin (2^m) × Frames
+def maximalHomeo : (m : ℕ) → TopLocus (m + 4) ≃ₜ Fin (2 ^ m) × Frames
   | 0 => frameHomeo.trans (Homeomorph.uniqueProd (Fin 1) Frames).symm
-  | m+1 =>
-    let e : Bool × Fin (2^m) ≃ Fin (2^(m+1)) :=
+  | m + 1 =>
+    let e : Bool × Fin (2 ^ m) ≃ Fin (2 ^ (m + 1)) :=
       Fintype.equivOfCardEq (by simp [pow_succ, Nat.mul_comm])
-    (splitHomeo (j := m+3) (by omega)).trans
+    (splitHomeo (j := m + 3) (by omega)).trans
       ((Homeomorph.prodCongr (Homeomorph.refl Bool) (maximalHomeo m)).trans
         ((Homeomorph.prodAssoc _ _ _).symm.trans
           (Homeomorph.prodCongr e.toHomeomorphOfDiscrete (Homeomorph.refl Frames))))
