@@ -15,7 +15,7 @@ uses.
   {d XOR w,c XOR w}. Its coefficient
   vanishes exactly when the two association signs of (c,w,d) differ
   (`CayleyDickson.Tower.signedGram_cancel_iff`). Equal signs give twice the product
-  of the two multiplication signs. Reversing the row and exchanging the
+  of sign(c,w) and sign(d,w). Reversing the row and exchanging the
   multipliers give four ordered triples per matrix position. At dimension
   D = 2^n with n positive, `CayleyDickson.Tower.magnitudeTwoPositions_count`
   counts pure mixed rows and columns directly and gives
