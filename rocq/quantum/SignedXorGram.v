@@ -225,3 +225,39 @@ Proof.
     (unit_sign n (Nat.lxor i j) k) as [->| ->], (unit_sign n j k) as [->| ->],
     (unit_sign n i (Nat.lxor j k)) as [->| ->]; split; auto.
 Qed.
+
+(** The associator of (c,w,d) controls the coefficient at the unordered
+    pair {d xor w,c xor w}. The singleton w = c xor d lies outside this law. *)
+Local Infix "^^" := Nat.lxor (at level 40).
+Theorem paired_phase n c d w
+    (C : pure n c) (B : pure n d) (W : pure n w)
+    (U : w <> c) (V : w <> d) (T : w <> c ^^ d) :
+  let s := sigma n in
+  let v := c ^^ d ^^ w in
+  let l := s c w * s (c ^^ w) d in
+  let r := s w d * s c (w ^^ d) in
+  s c w * s d w + s c v * s d v = s c w * s d w * (1 + l*r).
+Proof.
+  cbv zeta. unfold pure in *.
+  assert (X : (c ^^ w < 2^n)%nat) by (apply lxor_lt; lia).
+  assert (Y : (w ^^ d < 2^n)%nat) by (apply lxor_lt; lia).
+  assert (Z0 : c ^^ w <> O).
+  { intro E. apply U. replace w with (c ^^ (c ^^ w)) by
+      (apply Nat.bits_inj; intro p; rewrite !Nat.lxor_spec; btauto).
+    rewrite E, Nat.lxor_0_r. reflexivity. }
+  assert (D0 : c ^^ w <> d).
+  { intro E. apply T. rewrite <- E.
+    apply Nat.bits_inj; intro p; rewrite !Nat.lxor_spec; btauto. }
+  rewrite (sigma_anticommute n (c ^^ w) d) by lia.
+  rewrite (sigma_anticommute n w d) by lia.
+  pose proof (sigma_left_involution n d (c ^^ w) ltac:(lia) X ltac:(lia)) as A.
+  pose proof (sigma_left_involution n c (w ^^ d) ltac:(lia) Y ltac:(lia)) as F.
+  replace (d ^^ (c ^^ w)) with (c ^^ d ^^ w) in A by
+    (apply Nat.bits_inj; intro p; rewrite !Nat.lxor_spec; btauto).
+  replace (c ^^ (w ^^ d)) with (c ^^ d ^^ w) in F by
+    (apply Nat.bits_inj; intro p; rewrite !Nat.lxor_spec; btauto).
+  assert (P : - sigma n d (c ^^ w) = sigma n d (c ^^ d ^^ w)) by (destruct (unit_sign n d (c ^^ w)) as [E|E]; rewrite E in A; lia).
+  assert (Q : - sigma n d w * sigma n c (w ^^ d) = sigma n d w * sigma n c (c ^^ d ^^ w)).
+  { assert (- sigma n c (w ^^ d) = sigma n c (c ^^ d ^^ w)) by (destruct (unit_sign n c (w ^^ d)) as [E|E]; rewrite E in F; lia). rewrite <- H. ring. }
+  rewrite P, Q. apply gram_phase; destruct (unit_sign n c w), (unit_sign n d w); nia.
+Qed.

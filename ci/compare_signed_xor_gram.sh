@@ -15,20 +15,28 @@ from a5_twist_moments import pairs, phi_row
 
 print("From Stdlib Require Import ZArith. Require Import SignedXorGram.")
 print("Definition entry (i j : nat) := "
-      "if Nat.eqb (i*j) 0 then 0%Z else Z.of_nat (i*j + i + j).")
+      "if Nat.eqb (i*j) 0 then 0%Z else (8 ^ Z.of_nat (16*Nat.min i j + Nat.max i j))%Z.")
+# Distinct exponents pack each unordered coordinate. At the first unequal
+# digit the nonzero difference has magnitude at most four, hence survives mod 8.
 for n in (1, 2, 3, 4):
     dim = 1 << n
     coords = pairs(dim - 1)
+    if coords != [(i, j) for i in range(1, dim) for j in range(i, dim)]:
+        raise ValueError("wrong pure symmetric coordinates")
     for c, d in coords:
         row = phi_row((dim, c, d, False))
+        if any(not 0 <= k < len(coords) for k, _ in row):
+            raise ValueError("column outside pure symmetric coordinates")
         terms = [(coords[k], v) for k, v in row]
-        value = sum((i*j + i + j)*v for (i, j), v in terms)
+        if len({k for k, _ in row}) != len(row) or any(abs(v) > 2 for _, v in row):
+            raise ValueError("expected unique columns and coefficients bounded by two")
+        value = sum(8**(16*i+j)*v for (i, j), v in terms)
         expr = f"gram {n} entry {c} {d}"
         print(f"Goal {expr} = ({value})%Z. Proof. vm_compute. reflexivity. Qed.")
         if c != d:
             mutant = 2 * value
-            if mutant != value:
-                print(f"Goal {expr} = ({mutant})%Z. Proof. Fail (vm_compute; reflexivity). Abort.")
-print('Goal True. Proof. exact I. Qed.')
+            if mutant == value:
+                raise ValueError("the singleton makes every mixed row nonzero")
+            print(f"Goal {expr} <> ({mutant})%Z. Proof. vm_compute. discriminate. Qed.")
 PY
 rocq repl -q -batch -l "$query"
