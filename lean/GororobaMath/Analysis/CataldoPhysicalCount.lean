@@ -182,6 +182,7 @@ theorem root (data : Samples M) :
 
 end LocalModel
 
+/-- Spectral coefficient of gororoba-quantum `impedance.py`, function `equation`, after division by x². -/
 def weight (x : ℝ) := (3*x + 4) / (9*x)
 
 theorem positive {x : ℝ} (hx : 0 < x) : 0 < weight x := by
@@ -307,6 +308,7 @@ theorem Ends.throat (a : Ends z u) (b : Ends w v) (hz : 0 < z.im) (hw : 0 < w.im
   rw [← ht, sub_eq_iff_eq_add.mp hcorr]
   ring
 
+/-- Static potential from gororoba-quantum `impedance.py`, function `equation`, at 105/32. -/
 def potential (x : ℝ) : ℝ :=
   let c : ℝ := 105 / 32
   (2880 + (576*c + 14208)*x + (144*c^2 - 912*c + 55936)*x^2 +

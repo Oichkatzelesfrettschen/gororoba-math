@@ -114,7 +114,7 @@ branch reassignment there would change the problem.
 
 ## 5. Replay the numerical boundary
 
-Set `GOROROBA_QUANTUM` to the source checkout and use python-flint 0.9.0.
+Set `GOROROBA_QUANTUM` to the source checkout and use SymPy and python-flint 0.9.0.
 From the math repository run
 
 ```sh
@@ -125,7 +125,12 @@ PYTHON=${PYTHON:-python3}
 ```
 
 The [replay](../ci/cataldo_physical_count.py) checks the solver digest
-before loading a copy. At 224 and 320 bits the residual magnitude is
+before loading a copy. It evaluates `impedance.equation` symbolically with
+exact rational coefficients in place of balls. Lean proves the resulting
+quotient equals $V(x)+zA(x)$ for every positive real radius and real $z$.
+Both coefficients determine the complex-linear extension in $z$.
+Three inequalities at $x=z=1$ reject separate mutations of the numerator,
+denominator and spectral weight. At 224 and 320 bits the residual magnitude is
 about $6.43224\,10^{-15}$ and the unscaled difference about
 $4.08205\,10^{-13}$. These runs share a solver. Shifting the center by
 one step fails the residual test. Reversing the secant fails the slope test.

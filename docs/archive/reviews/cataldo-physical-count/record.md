@@ -54,3 +54,11 @@ Neon medium checks the conditional derivation and identifies seven limits.
 Free Vibe GLM does not run because the sandbox lacks a keyring backend.
 Free Go Savant and the substitute free Go Muse each time out after
 300 seconds with only a start event. These attempts yield no verdict.
+
+## Hosted coefficient comparison
+
+The hosted review at `5434b0d60` finds that changing a potential
+coefficient could leave the replay green. The new replay evaluates
+the pinned source equation over rational polynomials. Lean checks the
+identity on all positive radii and real spectral inputs. Separate
+mutations of numerator, denominator and weight disagree at unit inputs.
