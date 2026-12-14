@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 import GororobaMath.CayleyDickson.GramCanonical
+import GororobaMath.CayleyDickson.GramSeventhFold
 
 open CayleyDickson.Tower.Projection
 open CayleyDickson.Tower.Projection.Seventh
@@ -41,3 +42,17 @@ example : moment = ∑ v : CayleyDickson.Tower.Projection.Seventh.Ordering, cano
 
 example : canonical ⟨[2,1,3,4,5,6,7], List.Perm.swap _ _ _⟩ =
     pairing 2 0 0 0 0 0 := by decide
+
+-- Opposite signs cancel the value. Both rows still contribute population.
+example : Packed.scan 2 (fun _ : Fin 2 => some (7,3)) 2 le_rfl = some (0,6) := by decide
+example : Packed.scan 2 (fun _ : Fin 2 => none) 2 le_rfl = none := by decide
+example : Packed.scan 2 ![some (7,3), none] 2 le_rfl = none := by decide
+example : Packed.scan 2 ![none, some (7,3)] 2 le_rfl = none := by decide
+example : Packed.scan 2 ![some (7,3), some (-2,4)] 2 le_rfl = some (9,7) := by decide
+
+example : (mask 128).testBit 128 = false := by decide
+example : (mask 128).testBit 127 = true := by decide
+example : (mask 0).testBit 256 = false := by decide
+example : (column 129).testBit 129 = false := by decide
+example : (column 129).testBit 128 = true := by decide
+example : fastAccepts mask column = accepts := numbered_accepts

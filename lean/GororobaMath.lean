@@ -178,6 +178,7 @@ public import GororobaMath.CayleyDickson.GramCanonical
 public import GororobaMath.CayleyDickson.GramSeventhReduction
 public import GororobaMath.CayleyDickson.GramSeventhPartition
 public import GororobaMath.CayleyDickson.GramSeventhTransfer
+public import GororobaMath.CayleyDickson.GramSeventhFold
 public import GororobaMath.CayleyDickson.HiddenEigenvalues
 public import GororobaMath.CayleyDickson.GramUpper
 public import GororobaMath.CayleyDickson.GramCharacter
