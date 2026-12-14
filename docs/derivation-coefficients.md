@@ -29,8 +29,29 @@ The dimension calculation specializes to a field.
 [The Rocq restriction equations](../rocq/quantum/CdTowerCrossRows.v)
 eliminate every cross-half shift at real levels four and higher.
 For a shift preserving halves, zero on the lower inputs forces zero
-on the upper inputs. The spanning step still needs the lower map
-and its extension.
+on the upper inputs.
+
+## Spanning above level four
+
+For a derivation F of the double, set D(x) = fst(F(x,0)). The first
+coordinate in Leibniz on (x,0) and (y,0) gives D(xy) = D(x)y + xD(y).
+Each discarded term contains a zero factor. This argument works
+before proving that F preserves the two halves. If D vanishes, the
+two shift laws kill every coefficient of F. Applying this result to
+the difference of two derivations proves that D determines F.
+
+[RealSpan.basis_fourteen](../rocq/quantum/CdTowerRealSpan.v)
+starts with the integral certificate at level four. Each of the
+fourteen columns lifts diagonally and projects to its original column.
+Expand D at the lower level and reuse the coefficients upstairs.
+The projected sums agree, so injectivity gives the full expansion.
+The independent column theorem gives uniqueness on the fourteen indices.
+
+[The Lean proof](../lean/GororobaMath/CayleyDickson/RealDerivationSpan.lean)
+transports any level-four basis by the iterated extension equivalence.
+Both proofs give a basis at every level from four onward. The Rocq
+proof also specifies the initial columns. Identifying the bracket
+and classifying the real Lie algebra remain separate Rocq obligations.
 
 ## Quaternion restriction and the bracket
 

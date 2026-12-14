@@ -20,6 +20,7 @@ public import GororobaMath.CayleyDickson.DerivationLifts
 public import GororobaMath.CayleyDickson.RegularDerivationBasis
 public import GororobaMath.CayleyDickson.LeibnizShift
 public import GororobaMath.CayleyDickson.DerivationRestriction
+public import GororobaMath.CayleyDickson.RealDerivationSpan
 public import GororobaMath.CayleyDickson.OctonionRootPlanes
 public import GororobaMath.CayleyDickson.OctonionIdeals
 public import GororobaMath.CayleyDickson.OctonionCartan
