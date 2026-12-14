@@ -656,8 +656,32 @@ by the Gaussian second moment. Theorem radial_product integrates this
 identity over an arbitrary finite measure on the other variables. It
 allows a reference b independent of X and replaces f by f−b on the
 right. The difference and derivative must be bounded and measurable.
-The matrix application still needs the trace derivative, interlacing,
-the remainder estimate and transfer from Gaussian to sphere inputs.
+[GramInterlace](../lean/GororobaMath/CayleyDickson/GramInterlace.lean)
+compares strict upper counts for symmetric operators on finite real
+inner product spaces. Record the first operator's coordinates at or
+below the threshold, the image's coordinates above the threshold for
+the second operator, and a linear defect. If the defect vanishes and
+the shifted quadratic forms agree, a nonzero vector in the joint
+kernel would give a positive form bounded by a nonpositive one.
+The map is therefore injective. Dimension comparison gives rank_count
+for a perturbation and compression_interval for the interval (l,u].
+The interval loses at most the dimension of the deleted space once.
+Integrating the signed difference of counts gives primitive_rank.
+For an integrable f the sum of its primitives over the eigenvalues
+changes by at most the perturbation rank times the integral of |f|.
+
+[GramRemainder](../lean/GororobaMath/CayleyDickson/GramRemainder.lean)
+identifies the low-diagonal term when the zero row has the scaled
+Gaussian coordinates. For m = 2^k low labels and H = 2^(h+1) high
+labels, each entry has expected square modulus 1/(mH). Summing H
+entries per column gives 1/m. On any set of r retained labels,
+diagonal_mean gives expected squared Frobenius norm rH/m.
+For a measurable list with this pointwise energy, diagonal_threshold
+bounds the expected count above η by rH/(mη²) for η positive.
+This first-moment estimate does not evaluate either shifted Gaussian
+expectation. The limiting window still needs the dilation and trace
+derivative, the application of these estimates to the frequency pairs,
+and transfer from Gaussian to sphere inputs.
 
 ## Terminal-trivial pairings at every order
 
@@ -854,6 +878,12 @@ raw, doubled and capped moments. `row_upper` bounds their strict
 fraction strictly above four for each finite row, even with negative
 entries. The measure construction remains open in Rocq.
 
+[GramSine](../rocq/quantum/GramSine.v) proves the uniform Taylor bound
+for the n-term odd sine polynomial at every real x. Applying the mean
+value theorem to both signs of the error alternates between cosine and
+sine. The resulting error is at most |x|^(2n)/(2n)!, including n = 0.
+The tapered integral and the probability measure still require a bridge.
+
 ## A six-moment bound above four
 
 For q(x) = 3x³ − 9x² + 5x, q(4) = 68 and
@@ -954,8 +984,14 @@ identities, injectivity at zero and the numerical rank gap in Rocq.
 Theorem combine_tests pulls back two separating families of dot products
 and adds the six cuts. If each nonzero child kernel needs at most c
 tests and the parent needs more than 2c+6, maximal_turn forces b = ±Ja
-for a nonzero parent with pure quarters. Deriving purity and these test
-bounds from tower maximality and proving quartic equivalence remain open.
+for a nonzero parent with pure quarters. Theorem tower_turn derives
+purity and the gap from the separation bounds at every parent dimension
+from 32. Indeed the second half of any kernel vector has real part zero.
+Testing its other d−1 coordinates cannot separate a parent kernel that
+requires at least d tests. This gives a nonzero vector (x,0) in the
+kernel. Both halves annihilate x, so all four quarters are pure.
+Proving the general child bound and the quartic equivalence in Rocq
+remains open.
 
 
 ### Matrix eigenvalues under doubling
