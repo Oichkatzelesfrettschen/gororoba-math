@@ -225,9 +225,13 @@ rule. What remains is W(y) g′(y) = −∫_y^∞ H(s) ds, hence
 derivatives at a. On any compact subinterval the pair (g,W g′)
 solves a linear system with bounded coefficients. If both entries
 vanish, uniqueness forces g to stay zero, contradicting its limit one.
-This proves nonvanishing of the data pair. Individual entries can
+This proves nonvanishing of the data pair. The integrable flux tail
+tends to zero. The amplitude stays nonzero for sufficiently large y.
+Individual entries at a fixed radius can
 require separate estimates. The real derivative proof leaves analytic
-dependence on the complex frequency to the operator argument.
+dependence on the complex frequency to the operator argument. The
+complex radial flux identity enters at matching for nonzero κ. The
+real-ray proof also covers κ = 0.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites

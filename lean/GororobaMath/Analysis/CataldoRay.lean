@@ -251,7 +251,11 @@ theorem outgoing_data (C h : ℂ) (a : ℝ) (ha : 0 < a) :
         IccExtend zero_le_one (Ring.inverse (1 - T) (1 : TailData)) (a / 2 / y)
       let W := carrierSquare (-(4 / 3) * κ)
       let H := fun y => W y * carrierResidual C h κ y * g y
-      Tendsto g atTop (𝓝 1) ∧ ∀ y ≥ a, W y ≠ 0 ∧ (g y, deriv g y) ≠ 0 ∧
+      Tendsto g atTop (𝓝 1) ∧ (∀ᶠ y in atTop, g y ≠ 0) ∧
+      Tendsto (fun z => W z * deriv g z) atTop (𝓝 0) ∧
+      ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ g y) (Ici y) ∧
+        g y = 1 + (∫ s in Ici y, outgoingTerm C h κ g y s) ∧
+        W y ≠ 0 ∧ (g y, deriv g y) ≠ 0 ∧
         IntegrableOn H (Ici y) ∧ HasDerivAt g (-(∫ s in Ici y, H s) / W y) y ∧
         HasDerivAt (fun z => W z * deriv g z) (H y) y := by
   have hp := half_pos ha
@@ -272,9 +276,20 @@ theorem outgoing_data (C h : ℂ) (a : ℝ) (ha : 0 < a) :
     refine ⟨?_, (hf y hy).2.2.2⟩
     rw [show p y = W y * deriv g y from rfl, inv_mul_cancel_left₀ (hf y hy).1]
     exact (hf y hy).2.2.1.differentiableAt.hasDerivAt
-  refine ⟨T, ht, hb, han, hg, fun y hy => ?_⟩
+  have lim : Tendsto p atTop (𝓝 0) := by
+    let H := fun y => W y * carrierResidual C h κ y * g y
+    have hi : Tendsto (fun y => ∫ s in Ici y, H s) atTop (𝓝 0) :=
+      tendsto_integral_Ici_zero tendsto_id
+    have hn := hi.neg
+    rw [neg_zero] at hn
+    apply hn.congr'
+    filter_upwards [eventually_gt_atTop (a / 2)] with y hy
+    unfold p
+    rw [(hf y hy).2.2.1.deriv, mul_div_cancel₀ _ (hf y hy).1]
+  refine ⟨T, ht, hb, han, hg, hg.eventually (isOpen_ne.mem_nhds one_ne_zero),
+    lim, fun y hy => ?_⟩
   have hy' := (half_lt_self ha).trans_le hy
-  refine ⟨(hf y hy').1, ?_, (hf y hy').2⟩
+  refine ⟨(he y hy'.le).1, (he y hy'.le).2, (hf y hy').1, ?_, (hf y hy').2⟩
   intro eq
   apply pair_ne _ _ _ _ hA (hw.mul hr) hd hg hy'
   change (g y, deriv g y) = (0, 0) at eq
