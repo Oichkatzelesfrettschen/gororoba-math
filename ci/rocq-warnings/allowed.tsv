@@ -806,6 +806,8 @@ quantum	CdTowerReal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerReal.v	disj-pattern-notation
 quantum	CdTowerRealKernels.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRealKernels.v	disj-pattern-notation
+quantum	CdTowerRealRestriction.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerRealRestriction.v	disj-pattern-notation
 quantum	CdTowerRealSpan.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerRealSpan.v	disj-pattern-notation
 quantum	CdTowerRing.v	bad-template-constraint

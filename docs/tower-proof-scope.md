@@ -90,7 +90,9 @@ columns and spanning relations for both parts.
    gives the Cartan subalgebra, the twelve lines, the simple pair
    and the type G₂ coordinates. [RealSpan](derivation-coefficients.md#spanning-from-level-four-onward)
    proves the fourteen-column basis in Rocq from level four onward.
-   Complete the octonion identification and Lie classification in Rocq.
+   [RealRestriction](derivation-coefficients.md#restriction-to-octonions)
+   gives the octonion basis and the bracket-preserving linear bijection.
+   Complete central simplicity and the complex root calculation in Rocq.
    Keep the characteristic-three restriction failure as a field control.
 2. **Annihilator dimensions (Lean proved, Rocq open).** The real spectrum concerns nonzero
    inputs. The zero input gives the whole kernel. Test the first
@@ -197,30 +199,22 @@ before its dimension claim can enter the headline registry.
 
 ### Restriction and classification
 
-1. For Schafer (1954), Theorem 3, represent a linear map by its basis
-   entries. Partition the entries by the XOR of their input and output
-   indices. [Derivation coefficients](derivation-coefficients.md) derives
-   the three signed terms. Translate the coordinate equation in
-   `CdTowerLeibnizSystem.v` to that form for an arbitrary real map.
-2. Show that each shift crossing halves vanishes. For nonzero low
-   part use a middle index with nonzero associator. For zero low
-   part the comparison gives 2(f(i) − f(j)) = 0 and then 3f(i) = 0.
-   A characteristic-three model distinguishes the last cancellation.
-3. For shifts preserving halves, subtract the diagonal extension of
-   the lower restriction. Show that the last possible coefficient,
-   the value at the new unit, vanishes. This requires a witness in
-   the last associator slot. Interchanging slots needs a separate proof.
-4. Apply this one-step inverse repeatedly down to level four. Use
-   `real_sedenion_derivation_basis` to extract 14 coefficients.
-   Distribute the diagonal extension through the finite sum and use
-   `RealLifts.independent` for uniqueness. Check that the restricted
-   bracket is the commutator before transporting the Lie structure.
-5. For Theorem 4, identify the level-four derivation algebra with the
-   octonion derivation algebra by restriction. Check central simplicity after scalar
-   extension, then the two-dimensional Cartan subalgebra and twelve
-   one-dimensional root spaces. The root lengths and Cartan integers
-   distinguish G₂ from a dimension count. The Rocq certificate for
-   fourteen columns alone establishes the lower bound at higher levels.
+For Schafer (1954), Theorem 3, `ShiftEquation.leibniz_iff` indexes
+the three product terms by the XOR of the input and output indices.
+`CrossRows.cross_zero` uses the middle associator slot. Its zero
+lower shift case uses both 2(f(i) − f(j)) = 0 and 3f(i) = 0.
+`CrossRows.same_half_zero` uses the last slot. Together these prove
+that projection determines the map from level four onward.
+
+For Theorem 4, `RealRestriction.up_down` reconstructs the upper map
+from its octonion restriction. The identity `down_up` holds even for
+arbitrary maps. The reverse proof requires the derivation hypothesis.
+Use `up_bracket` to reduce the remaining Rocq Lie calculations to
+level three. Prove simplicity by generating the whole algebra from
+a nonzero ideal and identify the centroid with the real scalars.
+After complexification check the two-dimensional Cartan subalgebra,
+twelve one-dimensional root spaces and Cartan integers. These checks
+distinguish type G₂ from a dimension count.
 
 ### Annihilator and spectral data
 
