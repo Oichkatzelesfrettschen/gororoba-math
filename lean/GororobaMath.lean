@@ -251,6 +251,9 @@ public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
 public import GororobaMath.CayleyDickson.AnnihilatorBound
 public import GororobaMath.CayleyDickson.AnnihilatorMaximum
 public import GororobaMath.CayleyDickson.MaximalHalves
+public import GororobaMath.CayleyDickson.ComplexAxis
+public import GororobaMath.CayleyDickson.IsotropicIntersection
+public import GororobaMath.CayleyDickson.MaximalDescent
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
