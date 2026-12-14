@@ -102,5 +102,32 @@ theorem responseInverse (x y s t : ℝ) :
     s = 6 * x + 2 * y ∧ t = -y ↔ x = (s + 2 * t) / 6 ∧ y = -t := by
   constructor <;> rintro ⟨h, i⟩ <;> constructor <;> linarith
 
+/-- In natural units Q counts flux quanta, G is the squared gauge coupling,
+and a is the sphere radius. Equations (2.2), (3.4), (4.12) and (4.23) of
+arXiv:2609.33511v2 give the assumed leading coefficients at the center. -/
+theorem commonFlux {Q G a : ℝ} (hq : 0 < Q) (hg : 0 < G) (ha : 0 < a) :
+    3 * (Q / (96 * Real.pi ^ 2 * a ^ 4)) =
+      G / (4 * Real.pi ^ 2 * Q) * (Q ^ 2 / (8 * G * a ^ 4)) := by
+  have hp := Real.pi_pos
+  field_simp
+  ring
+
+/-- Transplant only the leading central ratios. The two geometries have
+different field equations. A positive target forces order-one backreaction. -/
+theorem centerTransfer {P : ℝ} (hp : 0 < P) (A m b α : ℝ) :
+    total (-2 * A) (-4 * A) m b = ⟨-P / 3, -P, 5 * P / 6⟩ ∧
+      3 * A = α * m ↔
+    A = 2 * P / 9 ∧ m = 13 * P / 36 ∧ b = P / 4 ∧ α = 24 / 13 := by
+  simp only [total, lift, Stress.mk.injEq]
+  constructor
+  · rintro ⟨⟨h, i, j⟩, k⟩
+    have hm : m = 13 * P / 36 := by linarith
+    refine ⟨by linarith, hm, by linarith, ?_⟩
+    rw [hm] at k
+    apply mul_right_cancel₀ hp.ne'
+    linarith
+  · rintro ⟨rfl, rfl, rfl, rfl⟩
+    exact ⟨⟨by ring, by ring, by ring⟩, by ring⟩
+
 end
 end Relativity.FermionLift
