@@ -536,6 +536,18 @@ full orbits and 71,120,896 transitions. The 16 shorter entries match
 sixth-order keys and rational values. The separate theorem
 `seventh_rows` checks the 43 full tables.
 
+Rocq 9.3 lists 31 Corelib integer primitives and seven array primitives
+in the kernel context for `GramRaw`. The quantum assumption ledger
+records their exact names. The checker uses primitive operations for
+finite evaluation. The row equalities introduce no user axiom.
+
+[GramSeventhCount](../rocq/quantum/GramSeventhCount.v) gives an independent
+finite check of the multiplicities. `orders_spec` identifies membership in
+the insertion list with permutation. `seventh_counts` checks length 7!,
+weaves each ordering with the fixed list, cancels adjacent pairs and then
+equal endpoints, and minimizes directed chord distances over rotations
+and reflections. The occurrence count agrees with every orbit entry.
+
 The Rocq Boolean equalities do not supply Lean proof terms.
 The remaining implication needs both a proof that the 5,040 canonical
 walks reduce to the weighted orbit list and a connection from the
