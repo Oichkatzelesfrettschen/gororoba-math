@@ -527,7 +527,7 @@ maps a representative to the rotated or reflected word. The route
 witnesses need no assumption about the uniqueness of a representative.
 The kernel checks the sum directly over all orderings. Regenerate with
 `python3 -I -B -Werror ci/gram_routes.py --write` and omit `--write`
-to compare bytes. The 43 full values enter `moment_of_full_limits`
+to compare bytes. The 43 candidate values enter `moment_of_full_limits`
 through the single predicate `FullLimits representatives amounts`.
 
 ### Raw rows at order seven

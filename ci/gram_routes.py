@@ -12,8 +12,6 @@ from gram_seventh import SCALE  # noqa: E402
 from gram_transfer import core, orbit, require, trace  # noqa: E402
 
 NS = "CayleyDickson.Tower.Projection.Seventh"
-keys = sorted({orbit(core(p)) for p in permutations(range(7))})
-full = [k for k in keys if len(k) == 14]
 
 
 def letters(key):
@@ -21,13 +19,21 @@ def letters(key):
     return [first.setdefault(min(i, (i + d) % len(key)), len(first) + 1) for i, d in enumerate(key)]
 
 
-def witness(code):
+def verify_image(basis, word, target):
+    require(sorted(basis) == list(range(1, 8)), "nonbijective relabeling")
+    require([basis[x - 1] for x in word] == target, "relabeling image")
+
+
+def witness(code, full, seen):
     p = [7]
     for a, slot in enumerate(reversed(code)):
         p.insert(slot, 6 - a)
-    key = orbit(core(tuple(i - 1 for i in p)))
+    perm = tuple(i - 1 for i in p)
+    seen.add(perm)
+    require(tuple([x for x in p if x >= a].index(a) for a in range(1, 7)) == code, "insertion inverse")
+    key = orbit(core(perm))
     w = [v for i, j in enumerate(p, 1) for v in (i, j)]
-    for rev in (False, True):
+    for rev in (False,) if len(key) < 14 else (False, True):
         a = w[::-1] if rev else w
         for k in range(14):
             rotated = a[k:] + a[:k]
@@ -36,9 +42,12 @@ def witness(code):
                     continue
                 basis = list(dict.fromkeys(rotated[2:])) + rotated[:1]
                 reduced = [basis.index(x) + 1 for x in rotated[2:]]
+                require(sorted(reduced) == sorted(list(range(1, 7)) * 2), "short labels")
+                verify_image(basis, [7, 7, *reduced], rotated)
                 return f".short {k} !{[0, *basis]} {reduced}", key
             basis = list(dict.fromkeys(rotated))
             if [basis.index(x) + 1 for x in rotated] == letters(key):
+                verify_image(basis, letters(full[full.index(key)]), rotated)
                 return f".full {str(rev).lower()} {k} !{[0, *basis]} {full.index(key)}", key
     raise ValueError(code)
 
@@ -51,6 +60,12 @@ def vector(xs, shape, pad):
 
 
 def render():
+    source = ROOT / "lean/GororobaMath/CayleyDickson/GramSeventhReduction.lean"
+    require(f"def commonScale : ℤ := {SCALE}" in source.read_text().splitlines(), "Lean scale")
+    orders = set(permutations(range(7)))
+    keys = sorted({orbit(core(p)) for p in orders})
+    full = [k for k in keys if len(k) == 14]
+    seen = set()
     vals = {key: trace(key)[0] for key in keys}
     require(len(keys) == 59 and len(full) == 43, "orbit coverage")
     require(all((v * SCALE).denominator == 1 for v in vals.values()), "orbit scale")
@@ -76,7 +91,9 @@ def render():
     total = 0
     names, subtotals = [], []
     for i, j, k in product(range(7), range(6), range(5)):
-        entries = [witness((i, j, k, fourth, m, p)) for fourth, m, p in product(range(4), range(3), range(2))]
+        entries = [
+            witness((i, j, k, fourth, m, p), full, seen) for fourth, m, p in product(range(4), range(3), range(2))
+        ]
         z = sum(vals[key] * SCALE for _, key in entries)
         require(z.denominator == 1, "scale")
         total += z
@@ -92,6 +109,7 @@ def render():
                 "",
             ]
         )
+    require(seen == orders, "ordering coverage")
     require(Fraction(total, SCALE) == Fraction(5019681961, 9035415), "total")
     lines.extend(
         [

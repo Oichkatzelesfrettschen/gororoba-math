@@ -73,3 +73,37 @@ account of every Lean obligation. The 5,040 orderings must map to
 16 shorter values, prove the 43 new fixed points for the real means,
 and sum the resulting rationals. The common denominator 63,247,905
 scales values. The multiplicities sum to 5,040.
+
+## Finite reductions
+
+The hosted read of 6a4d01eb5 reports zero findings. The build flags
+two flexible tactic sequences and one line longer than 100 characters.
+Explicit case splits and the shorter line pass the Lake warning gate.
+The default-conversion kernel check of GramSeventhRows finishes in
+705 seconds. The separate default check of GramSeventhCount passes
+with dependencies already checked. The three Rocq file digests agree
+with the sources under review.
+
+The brief for 21ba33393 asks the acting review and independent readers
+to falsify the trace-coordinate separation, symmetry, normalization
+and reduction implication. Neon medium identifies an ambiguity in
+the parity wording. The insertion code enumerates the odd ordering
+with the even list fixed. The second clarification states why the pair
+removed by contraction leaves a free coordinate. A future change to
+Sixth.verified must preserve both conjuncts used by the short route.
+A changed conjunction makes Lean reject the proof. The wrapper
+suggestion stays optional. Replay passes for GramCanonical and
+GramSeventhReduction and the four axiom queries use standard axioms.
+
+At 0c10875b3 the brief supplies the generator, a sample and the
+partition theorem. It asks for missing inputs, invalid witnesses,
+scaling errors and excess claims. Neon medium points out that two
+incorrect representative values can preserve the total. The full
+limits remain hypotheses. The generator now inverts each insertion,
+checks permutation coverage, verifies the relabeling image, restricts
+short routes to forward rotations and checks the scale against Lean.
+It reproduces the partition bytes with SHA-256
+0863444b823328ae6b96ae0478c860feecc0d50cdc680c483e6ffe6782f18467.
+These controls check generation. The conditional theorem still needs
+43 separate analytic inputs. The free GLM launcher lacks a keyring
+backend and Savant reaches the time limit on both the reduction and partition briefs.
