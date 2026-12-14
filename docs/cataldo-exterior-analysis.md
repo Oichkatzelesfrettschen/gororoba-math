@@ -315,8 +315,8 @@ amplitude is locally bounded in the uniform norm. The integrated flux
 is therefore analytic. Dividing its negative by the nonzero carrier
 square gives the real radial derivative at each fixed y ≥ a as an analytic function of
 complex frequency. The same witness retains the Volterra bound, flux
-equation, nonvanishing pair and normalization at infinity. The Whittaker comparison and the normalization of the
-matched columns require further arguments.
+equation, nonvanishing pair and normalization at infinity. The Whittaker comparison uses this flux equation below. The matched
+columns also require their diagonal normalization.
 
 ## Whittaker connection
 
@@ -419,8 +419,45 @@ W flatCore v/y² with W the squared carrier. Under μ² = B + 1/4,
 `flat_residual` identifies flatCore/y² with the Coulomb potential
 minus the carrier curvature, including the t² term.
 
-The infinity row still requires equality between the carrier quotient
-of the explicit W and the normalized Coulomb solution when μ² = B + 1/4.
+## Absolute scale on the positive ray
+
+Put r = 1/2 + ν, t = 2κ/3, A = r + t and c = r − t. For Re A > 1 and
+Re c > 0, the regularized Kummer function F satisfies
+
+    Γ(A) Γ(c) F(A,A+c,R) = ∫₀¹ exp(Rx) x^(A−1) (1−x)^(c−1) dx.
+
+The exponential series converges under the integral by the absolute
+beta bound. Multiplication by exp(−R) R^c and the substitution
+s = R(1−x) give exp(−s) s^(c−1) (1−s/R)^(A−1) on 0 < s ≤ R.
+Its norm is bounded by exp(−s) s^(Re c−1). The integral tends to Γ(c).
+The derivative shifts A to A+1, keeps c fixed and multiplies by A.
+Thus both scaled limits equal 1/Γ(A).
+
+Write H(y) = exp(−y) y^(−t) and f for the signed unit column with
+its radial power restored. At R = 2y the two limits H f and H f′
+equal D = 2^(−c) Γ(2r)/Γ(A). The derivative of exp(−y) contributes
+−D and the chain rule contributes 2D. The power contributes a term
+that tends to zero. For ν = −μ three upward shifts give Re A > 1
+throughout 4.90 ≤ 2 Re μ ≤ 4.91 and ‖κ‖ < 0.03. At each descent
+the operator d/dy + r/y + t/r maps the next column to (2r+1) f.
+The same factor relates the limits through (1+t/r) D(r+1) =
+(2r+1) D(r). Lean checks each denominator on this strip.
+
+The normalized amplitude v tends to one. Its flux equation makes
+u = H v a solution of the same radial equation as f, so
+W = u f′ − u′ f is constant. For large y the quotient H f / v
+tends to D. Its derivative is
+
+    (W − 2(1+t/y) H f v) / v².
+
+This derivative tends to W − 2D. A convergent function whose derivative
+has a finite limit has derivative limit zero, by the mean value bound
+on unit intervals. Thus W = 2D for each sign. This argument uses
+neither division by D nor an assumed limit for v′. The two Wronskians
+determine both data. The theorem `whittaker_ray` identifies the
+Coulomb resolvent for each fixed a > 0 near κ = 0 on y ≥ a. The
+frequency neighborhood can depend on a.
+
 The column comparison requires first variations of both signed bidisk
 columns with their diagonal normalization. The connection ratio then
 requires a nonvanishing matching determinant. Rotation and quadratic
@@ -440,7 +477,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
