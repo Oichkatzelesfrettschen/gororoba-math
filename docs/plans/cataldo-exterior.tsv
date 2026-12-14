@@ -31,7 +31,7 @@ substitution	kernel,volterra	Kernel.outgoing_ray	Justify the improper substituti
 flux	-	Flux.flux_derivative	Differentiate the flux under local first derivative equations	49b8aa64bfaeed18bcabd01fbb1064aebc9f1efbd39295f960d97c3f6d50b3a1
 data	substitution	Ray.outgoing_data	Verify the real amplitude and flux derivatives, nonvanishing of the data pair and outgoing normalization on the scaled ray	e896d760f9167628d5d8c3310f27cc59ac5a9dccf8e72c6fafae63c641b75cd7
 frequency	data	Frequency.outgoing_frequency	Prove analytic dependence of the operator and derivative data on frequency	7f4d029df3148532a47e7f1511c86daa7d7cad1164faafbdf6018ca2af36966a
-whittaker	frequency	Whittaker.whittaker_identification	Identify the normalized Whittaker ratio and its first derivative	4a68b64f3f2d7f811984bed7acd175ad557bfcdbeb6e76f72e4f52e0a14a9e55
+whittaker	frequency	Whittaker.whittaker_identification	Identify the normalized Whittaker ratio and its first derivative	81f6a6a1a5212a94a1d826369f893c4af69751231f08899fb806afb97abe50d8
 comparison	whittaker	-	Identify the outgoing W by its infinity normalization and compare the rational outgoing data and columns through first order at fixed positive radius	a9eaa53249b06cecd2e0da5898e5fbe617e908fd2e1e2ab1b547bbc875d1c98f
 vectors	comparison,opposite	-	Show both matched vectors are nonzero on the required domain	93f6566f5bb742a4bd6ae719e97f6f232f6ac28070ff4237769a84f03b1ca94b
 continuation	-	Width.continue_matching	Continue a product identity under analyticity and boundary continuity hypotheses	3dd06d4c5035ae49a3e6d0510813003295ab2d99aa751680fad598f233f67708

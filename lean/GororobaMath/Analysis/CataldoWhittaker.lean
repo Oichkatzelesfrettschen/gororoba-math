@@ -35,7 +35,7 @@ private theorem regular {s : ℂ} (h : ∀ n : ℤ, s ≠ n) : ∀ m : ℕ, s �
 
 def whittakerShift (κ : ℂ) := 2 / 3 * κ
 
-def argW (μ κ : ℂ) := 1/2 + μ + whittakerShift κ
+def argW (μ κ : ℂ) := 1 / 2 + μ + whittakerShift κ
 
 def seriesW (μ κ z : ℂ) :=
   regularizedHGFun {argW μ κ} {1 + 2 * μ} z
@@ -62,25 +62,25 @@ def scaledTricomi (μ κ z : ℂ) :=
     (z ^ (2 * μ) * seriesW μ κ z / Gamma (argW (-μ) κ) -
       seriesW (-μ) κ z / Gamma (argW μ κ))
 
-/-- The carrier-normalized W at 2y after division by y^(1/2−μ). -/
+/-- The carrier-normalized W at 2y after division by y^(1 / 2−μ). -/
 def reducedWhittaker (μ κ y : ℂ) :=
-  (2 : ℂ) ^ whittakerShift κ * exp (-y) * 2 ^ (1/2 - μ) * scaledTricomi μ κ (2 * y)
+  (2 : ℂ) ^ whittakerShift κ * exp (-y) * 2 ^ (1 / 2 - μ) * scaledTricomi μ κ (2 * y)
 
 /-- Whittaker W with first index −2κ/3. The quotient restores U
 from the scaled Tricomi series on the positive axis. -/
 def coulombW (μ κ z : ℂ) :=
-  exp (-(z/2)) * z ^ (1/2 + μ) * (scaledTricomi μ κ z / z ^ (2 * μ))
+  exp (-(z / 2)) * z ^ (1 / 2 + μ) * (scaledTricomi μ κ z / z ^ (2 * μ))
 
 /-- Restoring the radial power gives the same W for every positive radius. -/
 theorem whittaker_scale (μ κ : ℂ) {y : ℝ} (hy : 0 < y) :
-    (y : ℂ) ^ (1/2 - μ) * reducedWhittaker μ κ y =
+    (y : ℂ) ^ (1 / 2 - μ) * reducedWhittaker μ κ y =
       (2 : ℂ) ^ whittakerShift κ * coulombW μ κ (2 * y) := by
   have hn : (2 : ℂ) * y ≠ 0 := mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr hy.ne')
-  have hc : ((2 : ℂ) * y) ^ (1/2 + μ) =
-      (2 * (y : ℂ)) ^ (1/2 - μ) * (2 * (y : ℂ)) ^ (2 * μ) := by
+  have hc : ((2 : ℂ) * y) ^ (1 / 2 + μ) =
+      (2 * (y : ℂ)) ^ (1 / 2 - μ) * (2 * (y : ℂ)) ^ (2 * μ) := by
     rw [← cpow_add _ _ hn]
     ring_nf
-  have ht := mul_cpow_ofReal_nonneg (by norm_num : (0 : ℝ) ≤ 2) hy.le (1/2 - μ)
+  have ht := mul_cpow_ofReal_nonneg (by norm_num : (0 : ℝ) ≤ 2) hy.le (1 / 2 - μ)
   push_cast at ht
   unfold reducedWhittaker coulombW
   rw [hc, ht, show (2 : ℂ) * y / 2 = y by ring]
@@ -88,9 +88,9 @@ theorem whittaker_scale (μ κ : ℂ) {y : ℝ} (hy : 0 < y) :
   simp only [mul_assoc, mul_div_cancel₀ _ hd]
   ring
 
-/-- Coefficient of y^(1/2+μ). Reversing μ gives the lower coefficient. -/
+/-- Coefficient of y^(1 / 2+μ). Reversing μ gives the lower coefficient. -/
 def whittakerCoeff (μ κ : ℂ) :=
-  (2 : ℂ) ^ whittakerShift κ * 2 ^ (1/2 + μ) * Gamma (-2 * μ) / Gamma (argW (-μ) κ)
+  (2 : ℂ) ^ whittakerShift κ * 2 ^ (1 / 2 + μ) * Gamma (-2 * μ) / Gamma (argW (-μ) κ)
 
 def whittakerRatio (μ κ : ℂ) := whittakerCoeff μ κ / whittakerCoeff (-μ) κ
 
@@ -102,13 +102,13 @@ private theorem connection (μ κ : ℂ) (y : ℝ) (hy : 0 ≤ y) :
   have hm := Gamma_mul_Gamma_one_sub (2 * μ)
   have hs : sin (Real.pi * (1 + 2 * μ)) = -sin (Real.pi * (2 * μ)) := by
     rw [mul_add, mul_one, add_comm, sin_add_pi]
-  have hc : (2 : ℂ) ^ (1/2 + μ) = 2 ^ (1/2 - μ) * 2 ^ (2 * μ) := by
+  have hc : (2 : ℂ) ^ (1 / 2 + μ) = 2 ^ (1 / 2 - μ) * 2 ^ (2 * μ) := by
     rw [← cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0)]
     ring_nf
   have ht := mul_cpow_ofReal_nonneg (by norm_num : (0 : ℝ) ≤ 2) hy (2 * μ)
   push_cast at ht
   unfold reducedWhittaker scaledTricomi whittakerCoeff coulombUnit
-  rw [ht, hc, neg_neg, show -2 * -μ = 2 * μ by ring, show 1/2 + -μ = 1/2 - μ by ring,
+  rw [ht, hc, neg_neg, show -2 * -μ = 2 * μ by ring, show 1 / 2 + -μ = 1 / 2 - μ by ring,
     show 1 + 2 * -μ = 1 - 2 * μ by ring, mul_sub]
   nth_rw 1 [← hp]
   rw [hs, div_neg, ← hm]
@@ -122,20 +122,20 @@ private theorem ratio_eq (μ κ : ℂ) :
       (Gamma (2 * μ) * Gamma (argW (-μ) κ)) := by
   unfold whittakerRatio whittakerCoeff
   rw [neg_neg, show -2 * -μ = 2 * μ by ring,
-    show (2 : ℂ) ^ (1/2 + μ) = 2 ^ (1/2 + -μ) * 2 ^ (2 * μ) by
+    show (2 : ℂ) ^ (1 / 2 + μ) = 2 ^ (1 / 2 + -μ) * 2 ^ (2 * μ) by
       rw [← cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0)]
       ring_nf]
   simp only [div_eq_mul_inv, mul_inv_rev]
   have h := two_pow (whittakerShift κ)
-  have k := two_pow (1/2 + -μ)
+  have k := two_pow (1 / 2 + -μ)
   field_simp
 
 private theorem at_neutral {μ : ℂ} (hμ : 0 < μ.re)
-    (hb : Gamma (1/2 - μ) ≠ 0) :
+    (hb : Gamma (1 / 2 - μ) ≠ 0) :
     whittakerRatio μ 0 = 2 ^ (-2 * μ) * Gamma (-μ) / Gamma μ := by
   have h := Gamma_mul_Gamma_add_half μ
   have k := Gamma_mul_Gamma_add_half (-μ)
-  rw [show -μ + 1/2 = 1/2 - μ by ring, show 2 * -μ = -2 * μ by ring] at k
+  rw [show -μ + 1 / 2 = 1 / 2 - μ by ring, show 2 * -μ = -2 * μ by ring] at k
   rw [add_comm μ] at h
   rw [ratio_eq]
   simp only [argW, whittakerShift, mul_zero, add_zero, ← sub_eq_add_neg]
@@ -143,8 +143,8 @@ private theorem at_neutral {μ : ℂ} (hμ : 0 < μ.re)
   have hm := Gamma_ne_zero_of_re_pos hμ
   rw [div_eq_div_iff (mul_ne_zero hd hb) hm]
   calc
-    _ = 2 ^ (2 * μ) * Gamma (-2 * μ) * (Gamma μ * Gamma (1/2 + μ)) := by ring
-    _ = 2 ^ (-2 * μ) * Gamma (2 * μ) * (Gamma (-μ) * Gamma (1/2 - μ)) := by
+    _ = 2 ^ (2 * μ) * Gamma (-2 * μ) * (Gamma μ * Gamma (1 / 2 + μ)) := by ring
+    _ = 2 ^ (-2 * μ) * Gamma (2 * μ) * (Gamma (-μ) * Gamma (1 / 2 - μ)) := by
       rw [h, k]
       have e : (2 : ℂ) ^ (2 * μ) * 2 ^ (1 - 2 * μ) =
           2 ^ (-2 * μ) * 2 ^ (1 - -2 * μ) := by
@@ -154,20 +154,20 @@ private theorem at_neutral {μ : ℂ} (hμ : 0 < μ.re)
       linear_combination Gamma (-2 * μ) * Gamma (2 * μ) * (Real.sqrt Real.pi : ℂ) * e
     _ = _ := by ring
 
-private theorem gamma_slope {μ : ℂ} (h : ∀ m : ℕ, 1/2 + μ ≠ -(m : ℂ)) :
+private theorem gamma_slope {μ : ℂ} (h : ∀ m : ℕ, 1 / 2 + μ ≠ -(m : ℂ)) :
     HasDerivAt (fun κ => Gamma (argW μ κ))
-      (digamma (1/2 + μ) * Gamma (1/2 + μ) * (2/3)) 0 := by
-  have ha : HasDerivAt (argW μ) (2/3) 0 := by
+      (digamma (1 / 2 + μ) * Gamma (1 / 2 + μ) * (2 / 3)) 0 := by
+  have ha : HasDerivAt (argW μ) (2 / 3) 0 := by
     simpa only [mul_one] using!
-      (((hasDerivAt_id' (0 : ℂ)).const_mul (2/3 : ℂ)).const_add (1/2 + μ))
-  have h0 : argW μ 0 = 1/2 + μ := by simp [argW, whittakerShift]
+      (((hasDerivAt_id' (0 : ℂ)).const_mul (2 / 3 : ℂ)).const_add (1 / 2 + μ))
+  have h0 : argW μ 0 = 1 / 2 + μ := by simp [argW, whittakerShift]
   rw [digamma_def, logDeriv, Pi.div_apply, div_mul_cancel₀ _ (Gamma_ne_zero h), ← h0]
   exact ((differentiableAt_Gamma _ (h0.symm ▸ h)).hasDerivAt.comp 0 ha)
 
-private theorem slope {μ : ℂ} (hp : 0 < μ.re) (h : ∀ n : ℤ, 1/2 - μ ≠ n) :
+private theorem slope {μ : ℂ} (hp : 0 < μ.re) (h : ∀ n : ℤ, 1 / 2 - μ ≠ n) :
     HasDerivAt (whittakerRatio μ)
-      (whittakerRatio μ 0 * (2/3 * Real.pi * tan (Real.pi * μ))) 0 := by
-  have ha : ∀ m : ℕ, 1/2 + μ ≠ -(m : ℂ) := by
+      (whittakerRatio μ 0 * (2 / 3 * Real.pi * tan (Real.pi * μ))) 0 := by
+  have ha : ∀ m : ℕ, 1 / 2 + μ ≠ -(m : ℂ) := by
     intro m he
     have := congrArg Complex.re he
     simp at this
@@ -177,8 +177,8 @@ private theorem slope {μ : ℂ} (hp : 0 < μ.re) (h : ∀ n : ℤ, 1/2 - μ ≠
   have h0 : Gamma (argW (-μ) 0) ≠ 0 := by
     simpa [argW, whittakerShift, sub_eq_add_neg] using Gamma_ne_zero hb
   have hr := digamma_one_sub h
-  rw [show 1 - (1/2 - μ) = 1/2 + μ by ring,
-    show (Real.pi : ℂ) * (1/2 - μ) = Real.pi / 2 - Real.pi * μ by ring,
+  rw [show 1 - (1 / 2 - μ) = 1 / 2 + μ by ring,
+    show (Real.pi : ℂ) * (1 / 2 - μ) = Real.pi / 2 - Real.pi * μ by ring,
     cot, cos_sub, sin_sub, sin_pi_div_two, cos_pi_div_two] at hr
   simp only [zero_mul, one_mul, zero_add, sub_zero] at hr
   have hk := ((gamma_slope ha).const_mul ((2 : ℂ) ^ (2 * μ) * Gamma (-2 * μ))).div
@@ -245,9 +245,9 @@ theorem whittaker_identification {μ : ℂ} (lo : 4.90 ≤ 2 * μ.re) (hi : 2 * 
         (Gamma (2 * μ) * Gamma (argW (-μ) κ))) ∧
     whittakerRatio μ 0 = 2 ^ (-2 * μ) * Gamma (-μ) / Gamma μ ∧
     HasDerivAt (whittakerRatio μ)
-      (whittakerRatio μ 0 * (2/3 * Real.pi * tan (Real.pi * μ))) 0 := by
+      (whittakerRatio μ 0 * (2 / 3 * Real.pi * tan (Real.pi * μ))) 0 := by
   have hp : 0 < μ.re := by linarith
-  have hs : ∀ n : ℤ, 1/2 - μ ≠ n :=
+  have hs : ∀ n : ℤ, 1 / 2 - μ ≠ n :=
     strip (j := -2) (by norm_num; linarith) (by norm_num; linarith)
   refine ⟨?_, at_neutral hp (Gamma_ne_zero (regular hs)), slope hp hs⟩
   intro κ hk
