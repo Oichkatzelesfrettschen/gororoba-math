@@ -209,8 +209,25 @@ proves integrability of the tail and a continuous solution of the
 integral equation with limit one at infinity. The same operator T
 provides the triangular bound, the integral action and the analytic
 resolvent evaluated at one. The amplitude evaluates that resolvent at
-a/y. Differentiation and
-frequency dependence remain separate obligations.
+a/y. The derivative step uses the real ray.
+
+The [real-ray proof](../lean/GororobaMath/Analysis/CataldoRay.lean)
+writes W for the squared carrier, J for a primitive of 1/W and
+H = W S g. The integral at y has density (J(s) − J(y)) H(s).
+Subtract the row at a nearby b < y on their common tail. The difference
+is (J(b) − J(y)) H(s). Since J′(y) ≠ 0, some such b gives a nonzero
+coefficient. This proves integrability of H on the tail. Adding back
+J(y) H(s) gives integrability of J H as well.
+
+The two derivatives of the lower limits now cancel in the product
+rule. What remains is W(y) g′(y) = −∫_y^∞ H(s) ds, hence
+(W g′)′ = H. The construction starts at a/2 to give two-sided real
+derivatives at a. On any compact subinterval the pair (g,W g′)
+solves a linear system with bounded coefficients. If both entries
+vanish, uniqueness forces g to stay zero, contradicting its limit one.
+This proves nonvanishing of the data pair. Individual entries can
+require separate estimates. The real derivative proof leaves analytic
+dependence on the complex frequency to the operator argument.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -225,7 +242,7 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Kernel Width Flux
+for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Kernel Ray Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

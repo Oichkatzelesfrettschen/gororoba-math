@@ -29,7 +29,7 @@ volterra	-	Volterra.solve_carrier	Solve the compactified equation under the two 
 kernel	residual,volterra	Kernel.physical_kernel	Establish continuous kernel rows at the compactified endpoint and continuity of the integrated operator	8a5a01a4e8707eb36769ee19474bf5db534a004d33f4ba9799622857a604fd62
 substitution	kernel,volterra	Kernel.outgoing_ray	Justify the improper substitution and recover the normalized outgoing solution	d512e6d4562f7fe0c8b068a04fa0aae1e74ee6f940b50315a1b757df42976d52
 flux	-	Flux.flux_derivative	Differentiate the flux under local first derivative equations	49b8aa64bfaeed18bcabd01fbb1064aebc9f1efbd39295f960d97c3f6d50b3a1
-data	substitution,flux	-	Verify the local derivative equations, nonvanishing and outgoing normalization on the scaled ray	324a50373c19fa922cac94b02ed77250df03ee0635e556a7f8f3fa8f4e7326c0
+data	substitution,flux	Ray.outgoing_data	Verify the real amplitude and flux derivatives, nonvanishing of the data pair and outgoing normalization on the scaled ray	368d68d370a72cfd8785ad8f9914149c746203d7932fe1f5bee7993293b3df00
 frequency	data	-	Prove analytic dependence of the operator and derivative data on frequency	a645f58fbd829f2d69f7bc885980bf0e6a825f6793fbd9be64117094ce46292b
 whittaker	frequency	-	Identify the normalized Whittaker ratio and its first derivative	d1dc66429de5df24d67fa6215ee6fc408db1cbb7c0189b695c3d4b5acb939a29
 vectors	whittaker,opposite	-	Show both matched vectors are nonzero on the required domain	b8f2ab79f5c8eb7bed1dec1120f4029696da7662a0e90e19eeb630a7f612a46e
