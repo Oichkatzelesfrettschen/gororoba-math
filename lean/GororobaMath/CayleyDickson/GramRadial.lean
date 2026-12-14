@@ -59,5 +59,26 @@ theorem radial_coordinate (f g : ℝ → ℝ) (h : ∀ x, HasDerivAt f (g x) x)
   simp_rw [swap] at e
   simpa only [density, mul_assoc] using e
 
+
+/-- Integrate out one independent coordinate. The reference value may depend
+on all the other variables. Only the difference needs a uniform bound. -/
+theorem radial_product {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
+    (f g : Ω × ℝ → ℝ) (b : Ω → ℝ)
+    (h : ∀ ω x, HasDerivAt (fun t => f (ω, t)) (g (ω, x)) x)
+    (hf : Measurable (fun z => f z - b z.1)) (hg : Measurable g)
+    {C D : ℝ} (hc : ∀ z, ‖f z - b z.1‖ ≤ C) (hd : ∀ z, ‖g z‖ ≤ D) :
+    ∫ z, z.2 * g z ∂μ.prod (gaussianReal 0 1) =
+      ∫ z, (z.2 ^ 2 - 1) * (f z - b z.1) ∂μ.prod (gaussianReal 0 1) := by
+  have hx : MemLp id 2 (gaussianReal 0 1) := memLp_id_gaussianReal' _ (by simp)
+  have xi : Integrable id (gaussianReal 0 1) := hx.integrable (by norm_num)
+  have a := (xi.comp_snd μ).mul_bdd hg.aestronglyMeasurable (Filter.Eventually.of_forall hd)
+  have c := ((hx.integrable_sq.sub (integrable_const (1 : ℝ))).comp_snd μ).mul_bdd
+    hf.aestronglyMeasurable (Filter.Eventually.of_forall hc)
+  refine (integral_prod _ a).trans (Eq.trans ?_ (integral_prod _ c).symm)
+  apply integral_congr_ae
+  filter_upwards with ω
+  exact radial_coordinate (fun x => f (ω, x) - b ω) (fun x => g (ω, x))
+    (fun x => (h ω x).sub_const _) (hg.comp (measurable_const.prodMk measurable_id))
+    (fun x => hc (ω, x)) (fun x => hd (ω, x))
 end GramLimit
 end

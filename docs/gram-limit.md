@@ -650,9 +650,12 @@ proves the scalar Gaussian integration by parts identity. For standard
 normal X and bounded differentiable f with bounded measurable derivative,
 E[X f′(X)] = E[(X²−1) f(X)]. Differentiating x times the density gives
 the factor 1−x². The product and its two derivative terms are integrable
-by the Gaussian second moment. Applying this to the matrix trace still
-requires its derivative, the trace bounds, integration over the other
-coordinates and interlacing before passage to the limiting window.
+by the Gaussian second moment. Theorem radial_product integrates this
+identity over an arbitrary finite measure on the other variables. It
+allows a reference b independent of X and replaces f by f−b on the
+right. The difference and derivative must be bounded and measurable.
+The matrix application still needs the trace derivative, interlacing,
+the remainder estimate and transfer from Gaussian to sphere inputs.
 
 ## Terminal-trivial pairings at every order
 
