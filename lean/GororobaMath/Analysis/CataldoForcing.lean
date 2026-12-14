@@ -331,7 +331,7 @@ theorem mixed_mode {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
   field_simp
   linear_combination 3 * t
 
-private theorem unitSeries {c : ℕ → ℂ} {f : ℂ → ℂ}
+theorem unitSeries {c : ℕ → ℂ} {f : ℂ → ℂ}
     (h : ∀ z : ℂ, ‖z‖ ≤ 1 → HasSum (fun n => c n * z ^ n) (f z)) :
     HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℂ c) 0 := by
   refine ⟨1, ?_, zero_lt_one, ?_⟩

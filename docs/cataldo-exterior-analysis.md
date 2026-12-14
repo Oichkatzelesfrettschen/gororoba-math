@@ -493,9 +493,28 @@ A₀ = 1, A₁ = B₀ = B₁ = 0 and
     (n+1)(n+1+s) Bₙ₊₂ = ρ² Bₙ + (4/3) ρ³ Aₙ.
 
 The different denominators come from the mode index j−i. At fixed
-positive radius a the coordinates are (κ/(aρ), a/ρ). The comparison
-still requires summing the recurrences, identifying their values and
-radial derivatives with the Coulomb data, and controlling the domain.
+positive radius a the coordinates are (κ/(aρ), a/ρ). Write cₙ for the
+Taylor coefficients of the Coulomb unit in a. Its radial equation gives
+
+    (n+1)(n+1+s)cₙ₊₁ = cₙ₋₁ + (4/3)κ cₙ,    c₋₁ = 0, c₀ = 1.
+
+Consequently Aₙ = ρⁿcₙ(0) and Bₙ₊₁ = ρⁿ⁺²cₙ′(0). The extra vertical
+power cancels the inverse radius in the horizontal coordinate. With
+|k+s| ≥ 1/20 for every integer k and |κ| ≤ 1, induction bounds |cₙ|
+by 60ⁿ. The geometric majorant permits differentiation in κ for
+60|a| < 1. The bidisk evaluation also requires a sufficiently small
+radius at fixed nonzero ρ.
+
+`column_unit_jet` sums the two rows and shows that D contributes zero
+value and first variation. `signed_column_jet` restores the power
+a^(1/2 + s/2 + D) on the principal slit plane. For the column
+difference F, Schwarz estimates in frequency bound F(κ,z)/κ by a
+constant times |κ| uniformly on a disk about a. The radial derivative
+estimate on that disk preserves the bound. Thus both data differences
+have zero value and zero first frequency derivative. `column_comparison`
+uses the same small positive a for both signs. Its hypotheses include
+reflection of each diagonal correction and the two nonzero gaps at
+the constant mode. The radius neighborhood can depend on the columns.
 The connection ratio then
 requires a nonvanishing matching determinant. Rotation and quadratic
 estimates for varying μ remain downstream obligations.
@@ -514,7 +533,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

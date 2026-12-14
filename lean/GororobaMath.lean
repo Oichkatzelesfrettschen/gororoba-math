@@ -336,6 +336,7 @@ public import GororobaMath.Analysis.CataldoCoulomb
 public import GororobaMath.Analysis.CataldoComparison
 public import GororobaMath.Analysis.CataldoGrowth
 public import GororobaMath.Analysis.CataldoInfinity
+public import GororobaMath.Analysis.CataldoColumn
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.ConditionalSupport
