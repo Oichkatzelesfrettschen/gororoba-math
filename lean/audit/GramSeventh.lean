@@ -106,3 +106,11 @@ private def balancedCheck (p : ℕ) (masks : Fin 256 → ℕ) : Bool :=
 example : balancedCheck 2 (fun _ => 9) = true := by decide +kernel
 example : balancedCheck 3 (fun _ => 9) = false := by decide +kernel
 example : balancedCheck 2 (fun i => if i.val % 128 = 0 then 1 else 9) = false := by decide +kernel
+
+-- A parent below -d would clip to the same biased value as -d.
+private def lowerBoundary (v : ℤ) : Mask.Tree :=
+  .node .empty 9 (-5) 2 (.node .empty 13 v 4 .empty)
+
+example : Digit.check [] (fun _ => 9) column (lowerBoundary (-5)) 5 13 = true := by decide +kernel
+example : Digit.check [] (fun _ => 9) column (lowerBoundary (-6)) 5 13 = false := by decide +kernel
+example : Digit.check [] mask column (.node .empty 0 0 0 .empty) 0 0 = false := by decide +kernel

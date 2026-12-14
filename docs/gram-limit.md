@@ -740,8 +740,8 @@ contribute two successes, bias 2 d and population 2 p. A missing pair
 loses two successes even when its signed sum would vanish.
 
 The prefix invariant recovers the original scan when every row in the
-prefix succeeds. `Digit.sound` checks the parent bound before removing
-the bias. `Digit.all_sound` transfers acceptance to the original fold
+prefix succeeds. `Digit.check` enforces the parent bound so `Digit.sound` can remove
+the bias without clipping. `Digit.all_sound` transfers acceptance to the original fold
 on every subtree. The implication runs from the stricter digit check
 to the pair check. The generator also checks the numerator bound before
 emission. This use of bounded digits adapts the general packing idea in
