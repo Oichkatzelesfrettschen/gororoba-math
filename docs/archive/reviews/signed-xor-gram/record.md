@@ -39,3 +39,13 @@ an empty axiom list. The rational statement uses common positive denominators.
 The comparison compiles the generated rows by explicit path. An earlier bare
 Compare.v lookup found a standard library file. The fresh comparison passes 155
 rows and rejects a Python sign flip at (D,c,d,w)=(4,1,2,3) on row (1,2).
+
+## General theorem and instance
+
+The hosted review identifies the general statement's Lean placement and the
+scratch cleanup dependency. The Lean 4.35.0 module SignedXorGram builds with
+warnings as errors. The module replay succeeds and rational_kernel uses
+propext, Classical.choice and Quot.sound. The level-five instance
+pathion_gram_kernel passes the Rocq assumption and kernel checks. The three
+implementations agree on all 155 packed rows. The dependency preflight
+returns status 2 without trash-cli before creating the scratch directory.

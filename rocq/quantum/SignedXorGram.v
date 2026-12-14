@@ -261,3 +261,13 @@ Proof.
   { assert (- sigma n c (w ^^ d) = sigma n c (c ^^ d ^^ w)) by (destruct (unit_sign n c (w ^^ d)) as [E|E]; rewrite E in F; lia). rewrite <- H. ring. }
   rewrite P, Q. apply gram_phase; destruct (unit_sign n c w), (unit_sign n d w); nia.
 Qed.
+
+(** Instance of CayleyDickson.Tower.rational_kernel in
+    lean/GororobaMath/CayleyDickson/SignedXorGram.lean with k = 5.
+    Natural indices below 32 represent the five-bit labels. The matrix
+    extends by zero at the scalar and den is its common denominator. *)
+Theorem pathion_gram_kernel h (den : positive)
+    (S : forall i j, h i j = h j i) (H : forall j, h O j = 0)
+    (G : forall c d, pure 5 c -> pure 5 d -> (gram 5 h c d # den == 0)%Q)
+    c d (C : pure 5 c) (B : pure 5 d) : (h c d # den == 0)%Q.
+Proof. apply (rational_kernel 5 ltac:(change (4 <= 32)%nat; lia) h den S H G c d C B). Qed.
