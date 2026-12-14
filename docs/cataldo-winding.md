@@ -109,15 +109,18 @@ treats the finite radial interval [a,b]. In the quantum solver
     X′ = V,    V′ = (zα − β)X − γV.
 
 The model assumes solutions on the full interval, including the extension
-of each column past the numerical match. The spectral contour c is closed
-and continuous. The starting data vary continuously along it.
+of each column past the numerical match. The spectral path c is continuous. Only
+the winding conclusion requires closure. The starting data vary continuously along it.
 `continuous_throat` treats the truncated even series and
 `continuous_robin` treats the minus square root in the outer slope.
 For real coefficients with α > 0 and Im z > 0 the discriminant has
 imaginary part 4α Im z > 0. The proof uses that branch domain. It leaves
 the solver's floating-point branch selection and coefficient signs to
 the application. `continuous_robin_slit` also admits a positive real
-discriminant. `fromStarts` links the two endpoint identities and the
+discriminant. At a real crossing and α > 0 this requires
+Re z > (4β − γ²)/(4α), as used by `disc_slit_of_re`. The application
+must supply the throat coefficients, cutoff and distance conversion.
+`fromStarts` links the two endpoint identities and the
 real outer coefficients to the family on that domain. Selecting the
 minus root alone does not establish physical decay.
 
@@ -155,13 +158,13 @@ O = 1 and J = 1 + z(x − 1). W recovers z and the radius equals |z − w|.
 
 The second check `weighted_test` uses ρ = 1 + x, γ = 1/ρ and
 α = β = 1/ρ² on [0,1]. The constant column at z = 1 and the column
-1 + x at w = 2 give F = 1 + x and ∂ₓF = 1. Reversing the spectral
-difference changes the sign. Both checks concern exact solutions.
+1 + x at w = 2 give F = 1 + x and ∂ₓF = 1. Swapping the columns gives derivative −1 in
+`weighted_reverse`. Both checks concern exact solutions.
 
 ### Where the envelopes come from
 
 `continuous_determinant` derives continuity at a normalized match from
-continuous α, β, γ and continuous starting data along the closed contour,
+continuous α, β, γ and continuous starting data along the path,
 given exact columns. `continuous_matching` first treats the weighted
 determinant. On the compact product of the contour parameter and [a,b],
 choose K above both 1 and |zα − β| + |γ|. For the state Y = (X,V)
@@ -180,7 +183,8 @@ their exponential dependence can make them impractical for winding.
 `Family.winding` constructs the direction loop. On every sampling interval
 the three-term radius must stay strictly below the modulus of W at the
 left endpoint. The relative value then has positive real part, excluding
-both zero and the antipode. With the exact quadrant trace this gives +1.
+both zero and the antipode. This sufficient condition keeps each turn
+inside an open half-plane, stricter than antipode avoidance. With the exact quadrant trace this gives +1.
 
 For one interval of length Δt, let A and D bound the local rates of
 the two starting data in the sum norm and C the contour speed. Let S

@@ -95,7 +95,6 @@ Only the starting data carry a spectral continuity hypothesis on the columns. -/
 structure Family (p : Medium) where
   c : I → ℂ
   hc : Continuous c
-  closed : c 1 = c 0
   o : ∀ z : ℂ, Column p z
   i : ∀ z : ℂ, Column p z
   ou : Continuous fun t => (o (c t)).u p.a
@@ -156,7 +155,7 @@ theorem continuous_W : Continuous f.W := by
     (squeeze_zero (fun _ => norm_nonneg _) (f.variation_bound s)
       (zero ▸ h.continuousAt (x := s)))
 
-theorem closed_W : f.W 1 = f.W 0 := by rw [W, f.closed, W]
+theorem closed_W (closed : f.c 1 = f.c 0) : f.W 1 = f.W 0 := by rw [W, closed, W]
 
 /-- The disk test uses initial data and radial envelopes at every contour point
 between the two samples. -/
@@ -222,25 +221,25 @@ open Winding
 
 local instance : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
 
-def direction (nz : ∀ t, f.W t ≠ 0) :
+def direction (closed : f.c 1 = f.c 0) (nz : ∀ t, f.W t ≠ 0) :
     Path ((f.W 0).arg : AddCircle (2 * π)) ((f.W 0).arg : AddCircle (2 * π)) where
   toFun t := ((f.W t).arg : Angle)
   source' := rfl
-  target' := by rw [f.closed_W]; rfl
+  target' := by rw [f.closed_W closed]; rfl
   continuous_toFun := continuous_iff_continuousAt.mpr fun t =>
     (Complex.continuousAt_arg_coe_angle (nz t)).comp f.continuous_W.continuousAt
 
-theorem winding (ts : List I) (last : ts.getLastD 0 = 1)
+theorem winding (closed : f.c 1 = f.c 0) (ts : List I) (last : ts.getLastD 0 = 1)
     (axes : ∀ s ∈ 0 :: ts, OffAxes (f.W s)) (start : sector (f.W 0) = .B)
     (trace : compress .B ((ts.map f.W).map sector) = itinerary)
     (arcs : (0 :: ts).IsChain f.Enclosed) :
-    ∃ nz : ∀ t, f.W t ≠ 0, AddCircle.windingNumber (.of (.mk (f.direction nz))) = 1 := by
+    ∃ nz : ∀ t, f.W t ≠ 0, AddCircle.windingNumber (.of (.mk (f.direction closed nz))) = 1 := by
   have nz : ∀ t, f.W t ≠ 0 := by
     intro t
     apply f.covers arcs (fun h => (axes 0 (by simp)).1 (by rw [h]; rfl))
     rw [last]
     exact ⟨bot_le, le_top⟩
-  refine ⟨nz, winding_one _ f.W ts last f.closed_W (fun s h => ⟨axes s h, rfl⟩)
+  refine ⟨nz, winding_one _ f.W ts last (f.closed_W closed) (fun s h => ⟨axes s h, rfl⟩)
     start trace (arcs.imp ?_)⟩
   intro s t h
   refine ⟨h.1, ?_⟩
@@ -315,7 +314,7 @@ private theorem propagate (u : Column p z) {K R : ℝ}
 data suffice. Neither transported endpoint bounds nor interior parameter
 continuity are inputs to this theorem. -/
 theorem continuous_matching (p : Medium) (c : I → ℂ) (hc : Continuous c)
-    (closed : c 1 = c 0) (o i : ∀ z : ℂ, Column p z)
+    (o i : ∀ z : ℂ, Column p z)
     (ho : Continuous fun t => state (o (c t)) p.a)
     (hi : Continuous fun t => state (i (c t)) p.b)
     (ha : ContinuousOn p.α (Icc p.a p.b)) (hb : ContinuousOn p.β (Icc p.a p.b))
@@ -360,23 +359,20 @@ theorem continuous_matching (p : Medium) (c : I → ℂ) (hc : Continuous c)
     rw [overlap, norm_mul, norm_mul]
     exact mul_le_mul (mul_le_mul l u (norm_nonneg _) ((norm_nonneg _).trans l)) v
       (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans l) ((norm_nonneg _).trans u))
-  let f : Family p := ⟨c, hc, closed, o, i, ho.fst, ho.snd, hi.fst, hi.snd,
+  let f : Family p := ⟨c, hc, o, i, ho.fst, ho.snd, hi.fst, hi.snd,
     _, _, outer, product⟩
   exact f.continuous_W.congr fun t => (invariant _ _ hm).symm
 
 /-- At a normalized match the unweighted determinant is continuous. -/
 theorem continuous_determinant (p : Medium) (c : I → ℂ) (hc : Continuous c)
-    (closed : c 1 = c 0) (o i : ∀ z : ℂ, Column p z)
+    (o i : ∀ z : ℂ, Column p z)
     (ho : Continuous fun t => state (o (c t)) p.a)
     (hi : Continuous fun t => state (i (c t)) p.b)
     (ha : ContinuousOn p.α (Icc p.a p.b)) (hb : ContinuousOn p.β (Icc p.a p.b))
     (hg : ContinuousOn p.γ (Icc p.a p.b)) {m : ℝ} (hm : m ∈ Icc p.a p.b)
     (unit : p.ρ m = 1) :
     Continuous fun t => (o (c t)).u m * (i (c t)).v m - (o (c t)).v m * (i (c t)).u m := by
-  simpa only [mixed, unit, one_mul] using continuous_matching p c hc closed o i ho hi ha hb hg hm
-
-
-
+  simpa only [mixed, unit, one_mul] using continuous_matching p c hc o i ho hi ha hb hg hm
 
 /-- The even throat series at a positive cutoff, with the derivative converted
 to proper radial distance by the factor e. -/
@@ -392,6 +388,13 @@ def disc (α β γ : ℝ) (z : ℂ) : ℂ := (γ : ℂ) ^ 2 + 4 * (z * α - β)
 
 def robin (α β γ : ℝ) (z : ℂ) : ℂ :=
   (-(γ : ℂ) - Complex.sqrt (disc α β γ z)) / 2
+
+theorem disc_slit_of_re {α β γ : ℝ} {z : ℂ} (ha : 0 < α)
+    (hz : (4 * β - γ ^ 2) / (4 * α) < z.re) : disc α β γ z ∈ Complex.slitPlane := by
+  have h := (div_lt_iff₀ (by positivity : 0 < 4 * α)).mp hz
+  left
+  simp [disc, pow_two]
+  nlinarith
 
 theorem disc_slit {α : ℝ} (β γ : ℝ) (ha : 0 < α) {z : ℂ} (hz : 0 < z.im) :
     disc α β γ z ∈ Complex.slitPlane := by
@@ -411,7 +414,7 @@ theorem continuous_robin {α : ℝ} (β γ : ℝ) (ha : 0 < α) {z : ℂ} (hz : 
 
 /-- Instantiate the spectral starts with the even series and the minus Robin
 root. The radial bounds and the existence of both columns remain explicit. -/
-def fromStarts (p : Medium) (c : I → ℂ) (hc : Continuous c) (closed : c 1 = c 0)
+def fromStarts (p : Medium) (c : I → ℂ) (hc : Continuous c)
     (o i : ∀ z : ℂ, Column p z) (c₀ w₀ y e : ℂ) (α β γ : ℝ)
     (coeff : (p.α p.b, p.β p.b, p.γ p.b) = ((α : ℂ), (β : ℂ), (γ : ℂ)))
     (slit : ∀ t, disc α β γ (c t) ∈ Complex.slitPlane)
@@ -423,7 +426,6 @@ def fromStarts (p : Medium) (c : I → ℂ) (hc : Continuous c) (closed : c 1 = 
     Family p where
   c := c
   hc := hc
-  closed := closed
   o := o
   i := i
   ou := ((continuous_throat c₀ w₀ y e).comp hc).fst.congr
@@ -469,10 +471,9 @@ def affine (z k : ℂ) : Column free z where
   dv x _ := by
     simpa [free] using (hasDerivAt_const x k).hasDerivWithinAt (s := Icc (0 : ℝ) 1)
 
-def calibration (c : I → ℂ) (hc : Continuous c) (h : c 1 = c 0) : Family free where
+def calibration (c : I → ℂ) (hc : Continuous c) : Family free where
   c := c
   hc := hc
-  closed := h
   o := fun z => affine z 0
   i := fun z => affine z z
   ou := continuous_const
@@ -484,9 +485,9 @@ def calibration (c : I → ℂ) (hc : Continuous c) (h : c 1 = c 0) : Family fre
   outer := by simp [size, affine, free]
   product := by simp [overlap, free]
 
-theorem calibration_exact (c : I → ℂ) (hc : Continuous c) (h : c 1 = c 0) (s t : I) :
-    (calibration c hc h).W t = c t ∧
-      (calibration c hc h).radius s t = ‖c t - c s‖ := by
+theorem calibration_exact (c : I → ℂ) (hc : Continuous c) (s t : I) :
+    (calibration c hc).W t = c t ∧
+      (calibration c hc).radius s t = ‖c t - c s‖ := by
   simp [Family.W, Family.radius, mixed, gap, size, calibration, affine, free]
 
 /-- On [0,1] choose ρ = 1 + x, γ = 1/ρ and α = β = 1/ρ². -/
@@ -539,6 +540,15 @@ theorem weighted_test (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
   simp only [overlap, weighted, flat, rising]
   field_simp
   ring
+
+theorem weighted_reverse (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+    HasDerivWithinAt (mixed rising flat) (-1) (Icc (0 : ℝ) 1) x := by
+  have h : mixed rising flat = -mixed flat rising := by
+    funext y
+    simp only [mixed, Pi.neg_apply]
+    ring
+  rw [h]
+  exact (weighted_test x hx).2.neg
 
 end
 end GororobaMath.Cataldo.Shooting
