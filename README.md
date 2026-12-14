@@ -8,6 +8,8 @@ uses.
 
 ## Lean results outside the paired headline table
 
+* [Fixed cuts](docs/arithmetic-tensor-geometry.md) bound real approximation rank under numerical and dyadic errors and derive subgroup-code rank over every field.
+
 * [GramCancellation](lean/GororobaMath/CayleyDickson/GramCancellation.lean)
   evaluates a mixed symmetric unit in [signedGram](lean/GororobaMath/CayleyDickson/SignedXorGram.lean).
   For a nonzero row pair c,d with c distinct from d, take w outside
