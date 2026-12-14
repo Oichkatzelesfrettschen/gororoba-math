@@ -27,7 +27,7 @@ def lag (a : ℝ) (c : ℂ) (x t u : ℝ) : ℂ :=
     Complex.exp ((-2 : ℂ) * u + c * Real.log (a / (a - t * u)))
   else 0
 
-private theorem lag_bound {a : ℝ} {c : ℂ} (ha : 0 < a) (hc : c.re ≤ a)
+theorem lag_bound {a : ℝ} {c : ℂ} (ha : 0 < a) (hc : c.re ≤ a)
     (x t : Icc (0 : ℝ) 1) (u : ℝ) (hu : 0 < u) :
     ‖lag a c x t u‖ ≤ Real.exp (-u) := by
   unfold lag
@@ -174,7 +174,7 @@ private theorem density_cont (C h : ℂ) (a : ℝ) :
   unfold carrierDensity residualCore translatedTail exteriorNumerator pole
   fun_prop (disch := first | apply h₀ | apply h₁ | apply h₂)
 
-private theorem density_eq (C h κ : ℂ) {a : ℝ} (ha : 0 < a)
+theorem density_eq (C h κ : ℂ) {a : ℝ} (ha : 0 < a)
     (t : Icc (0 : ℝ) 1) (ht : 0 < t.val) :
     carrierDensity C h κ a t = carrierResidual C h κ (a / t.val) * (↑(a / t.val ^ 2) : ℂ) := by
   unfold carrierDensity carrierResidual

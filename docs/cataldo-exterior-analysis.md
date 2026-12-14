@@ -233,6 +233,40 @@ dependence on the complex frequency to the operator argument. The
 complex radial flux identity enters at matching for nonzero κ. The
 real-ray proof also covers κ = 0.
 
+## Analyticity in frequency
+
+[Schwarz](../lean/GororobaMath/Analysis/CataldoSchwarz.lean) tests
+an operator by applying it to a unit vector and evaluating at a point.
+Those tests recover the operator norm. On a disk of radius r where a
+scalar test has modulus at most M, subtracting its center value gives
+a bound of 2M. Schwarz's lemma bounds the extended difference quotient
+by 2M/r. Apply the same estimate to that quotient. Its deviation from
+the center derivative is at most 4M times the distance divided by r².
+Two nearby quotients therefore approach each other uniformly over the
+tests. Completeness gives a derivative in operator norm.
+
+The first estimate also bounds the difference quotient of an integrand
+by twice its integrable majorant divided by r. Dominated convergence
+then passes a scalar derivative through the integral. The exceptional
+set must work for every parameter in the disk at once.
+
+[Frequency](../lean/GororobaMath/Analysis/CataldoFrequency.lean)
+applies that argument first to the lag with majorant exp(−u), then to
+the row on (0,x]. The lag cutoff is independent of frequency. The row
+estimate uses the positive integration coordinates, so it tolerates the
+corner discontinuity. The operator supplied by the real-ray theorem
+acts by these integrals. Composing its analytic inverse solution map
+with the operator gives the normalized amplitude in the uniform norm.
+
+For a > 0 the cutoff a/2 gives the evaluation coordinate (a/2)/a = 1/2.
+On y ≥ a and |c| ≤ 1 the squared carrier has modulus at most
+exp(−y) exp(|log a|). The residual is bounded by (|B| + 1)/a² and the
+amplitude is locally bounded in the uniform norm. The integrated flux
+is therefore analytic. Dividing its negative by the nonzero carrier
+square gives the real radial derivative at a as an analytic function of
+complex frequency. The Whittaker comparison and the normalization of the
+matched columns require further arguments.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
@@ -246,7 +280,7 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Kernel Ray Width Flux
+for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Kernel Ray Schwarz Frequency Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
