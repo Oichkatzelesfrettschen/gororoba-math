@@ -166,9 +166,10 @@ columns and spanning relations for both parts.
    Theorem 8.2 requires the multiplicities for every maximal annihilator.
    Prove quartic equality from maximal nullity or derive the multiplicities
    independently. Replay both results in Rocq.
-9. **Topology (open).** Construct both continuous maps for the maximal unit
-   locus and its disjoint union of Stiefel manifolds. Check the
-   component count at levels four and five. The normalized space of
+9. **Topology (partial).** Lean proves BDI 15.7 by explicit continuous
+   maps in both directions. Levels four and five give one and two
+   copies respectively. Open the scope `CayleyDickson.Tower.ComplexAxis`
+   for the real module topology on the tower. Replay the result in Rocq. The normalized space of
    zero-product pairs has two coordinates and requires a separate
    identification with the automorphism group. Check inverse continuity
    and the normalization in Moreno 2.14.
@@ -325,20 +326,50 @@ applies the [second projection bound](gram-limit.md), which
 now gives 4 + 16 + 1 ≤ 16 + 2s. Hence s ≥ 3. Evenness forces s = 4
 and equality of the kernels. Level-four rigidity and the proportional
 case give b = ±Ja. This proves the maximal case of BDI Theorem 14.6.
-The smaller nullities in that theorem require separate arguments.
+
+[LevelFiveNullity](../lean/GororobaMath/CayleyDickson/LevelFiveNullity.lean)
+completes BDI Theorem 14.6 under its common-kernel hypothesis. Let
+w ≠ 0 satisfy aw = bw = 0 and assume (a,b) ≠ 0. Check b = ±Ja first.
+Otherwise both p = a − Jb and q = a + Jb are nonzero and kill w.
+Each kernel has dimension four. Chain orthogonality gives the
+eight-dimensional subspace of the parent kernel parametrized by
+(x+y,J(x−y)) for x in Ann(p) and y in Ann(q).
+
+Multiplying (a,b) by (Ja,Jb) gives the pair
+
+    ((N(a) − N(b))J, 2⟨Ja,b⟩ − 2⟨a,b⟩J).
+
+Write D = N(a) − N(b) and E = −2⟨a,b⟩. Skew adjointness gives a
+linear equation with coefficients D,E on the two J coordinates
+of a kernel vector. Rotating the vector gives the second equation.
+If D² + E² is positive, both coordinates vanish. Two differences
+of inner products then suffice to split the kernel into the two
+rotated kernels, giving nullity at most 4 + 4 + 2. Divisibility
+by four leaves eight.
+
+If D = E = 0, subtract a multiple of the last unit times (a,b)
+from (Ja,Jb) to cancel the remaining scalar term. The resulting
+kernel vector lies outside the graph. Membership would give
+Ja = cb and equal lengths would imply c = ±1, a signed case.
+Nullity exceeds eight and falls short of sixteen, so it equals twelve.
 
 `classified_three` closes the induction. `maximal_iff_branch` combines
 BDI 15.6 and 10.2 for every level at least five, with arbitrary
 nonzero scale. The existing `GramExtremum.maximal_turn` proves the
 forward sign constraint directly by six linear conditions.
 
-For the topological statement, normalize each branch (a,±Ja) by 1/√2. Recover a by
-multiplying the first projection by √2. On the unit locus the sign
-is detected by the inner product of the second component with J
-applied to the first. Prove that its values are ±1/2 and both branches
-are open and closed. For 15.7 the level-four base consists of
-orthonormal pairs in the seven imaginary octonion coordinates.
-Each doubling then doubles the component count to 2^(n−4).
+[MaximalTopology](../lean/GororobaMath/CayleyDickson/MaximalTopology.lean)
+uses the finite-dimensional real module topology. At level four,
+remove the scalar coordinate of each octonion and multiply both
+vectors by √2. The sedenion criterion makes the two seven-coordinate
+vectors orthonormal. Inserting zero scalar coordinates and dividing
+by √2 inverts this map. At every subsequent level the inverse doubles
+a lower unit maximizer a to (a,±Ja)/√2. The forward map recovers a
+from the first projection. The inner product of the second projection
+with J times the first takes precisely the signed values ±1/2. Its
+positive and negative sets are open, so the discrete sign varies
+continuously. The homeomorphism at level m + 4 has a finite discrete
+factor of size 2^m and the real Stiefel manifold V₂(ℝ⁷).
 Moreno 2.14 additionally chooses a normalized annihilating partner.
 Construct the associated octonion frame, its inverse and both continuity
 proofs. Forgetting the partner changes the space.

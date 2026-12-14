@@ -261,6 +261,8 @@ public import GororobaMath.CayleyDickson.IsotropicIntersection
 public import GororobaMath.CayleyDickson.MaximalDescent
 public import GororobaMath.CayleyDickson.SedenionRigidity
 public import GororobaMath.CayleyDickson.LevelFive
+public import GororobaMath.CayleyDickson.LevelFiveNullity
+public import GororobaMath.CayleyDickson.MaximalTopology
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
