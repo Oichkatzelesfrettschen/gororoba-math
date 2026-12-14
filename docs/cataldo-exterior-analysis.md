@@ -170,8 +170,58 @@ retains both analytic maps in the coefficient input, local recovery near
 the origin and their equations at the same scaled input. The [translation proof](../lean/GororobaMath/Analysis/CataldoTranslation.lean)
 chooses one neighborhood before the radius for the physical shift h = b/(2B)
 at B ≠ 0. It proves joint analyticity of the rational input at (C,0,0).
-Analyticity of the columns in C still requires estimates in the sum norm
-and analytic control of the changing gap.
+[Parameters](../lean/GororobaMath/Analysis/CataldoParameters.lean)
+constructs the three pole factors by operator inversion in the sum norm.
+A backward shift removes one power of t, then powers of y on the remaining
+axis. The constant mode of its resolvent evaluates a series near zero.
+[Gap](../lean/GororobaMath/Analysis/CataldoGap.lean) transports the fixed
+gap s to s + 2δ. The change in the squared indicial root is sδ + δ².
+Adding that constant to U and subtracting δ from the exponent correction
+preserves the total exponent. The transported multipliers and both signed
+columns vary analytically near each center. The gap varies independently
+of C until the radial equation imposes the indicial identity.
+
+[Radial](../lean/GororobaMath/Analysis/CataldoRadial.lean) differentiates
+evaluation along (t exp(−z), y exp z). The product stays fixed. Acting on
+evaluation keeps the unbounded weight j − i off the sum space. The two
+first derivatives recover the second order equation wherever the coordinate
+relations, denominators and local logarithm derivative hold.
+[Period](../lean/GororobaMath/Analysis/CataldoPeriod.lean) uses a full
+imaginary period inside the domain of both solutions. A nonzero constant
+determinant forces the exponential of 2πi times the sum of corrections
+to equal one. The sum is an integer of modulus below one, hence zero.
+
+[Forcing](../lean/GororobaMath/Analysis/CataldoForcing.lean) extracts
+coefficients by dropping one axis degree three times and comparing the
+continuous remainders. Write h = b/(2B), V = c − 3bh/2, s = 2μ.
+The physical input has U₀₀ = U₁₀ = 0, U₂₀ = ρ²V, U₀₂ = ρ² and
+U₂₂ = −4hρ⁴/3. The condition s + D₀₀ ≠ 0 selects D₀₀ = 0 from the
+constant equation. On the small branch it holds by continuity at zero.
+For ρ ≠ 0 put p = H₂₀/ρ² and q = H₀₂/ρ². The weights −2 and 2 give
+
+    4(1 − μ)p = V,    4(1 + μ)q = 1.
+
+Parity kills the odd y modes. The vanishing linear terms leave exactly
+U₂₀ H₀₂ and U₀₂ H₂₀ in the mixed convolution. The diagonal correction D
+depends only on the product. Evaluating at a fixed small nonzero y gives
+a one-variable expansion valid for every sufficiently small pair. For
+κ = (ρt)(ρy) the correction equals κ²R(κ), with R continuous at zero and
+
+    μ · 2R(0) = −4h/3 + p + Vq,    R(0) = D₂₂/ρ⁴.
+
+For real C in the neutral bracket and the positive indicial root μ > 2,
+`real_resonance` eliminates p and q and identifies 2R(0) with the real
+coefficient in `wigner_log`. The conditional width limit uses −2R(0)/3.
+The theorem
+`small_resonance` selects the normalized pair for every sufficiently
+small nonzero complex scale, including small positive real scales.
+After fixing that scale, take r sufficiently large, then κ sufficiently
+small for that r. The determinant at the centered chart is nonzero and
+the two corrections are ±κ²R(κ). The radial determinant multiplies the
+logarithmic one by exp(z)/r. A change of logarithm normalization can
+rescale the columns. Matching still needs a common normalization and
+control of the varying physical parameters. Reality of the leading
+coefficient alone gives no reality statement for the full function.
 
 [Reflection](../lean/GororobaMath/Analysis/CataldoSymmetry.lean) multiplies
 mode (i,j) by (−1)^j. Averaging the input with its reflection preserves the
@@ -246,7 +296,8 @@ Run from `lean/` with the pinned toolchain.
 
 ```sh
 set -eu
-for name in Wigner Exterior Bidisk Potential Symmetry Translation Residual Volterra Kernel Ray Width Flux
+for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
+    Residual Volterra Kernel Ray Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

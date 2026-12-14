@@ -290,6 +290,11 @@ public import GororobaMath.Analysis.CataldoBidisk
 public import GororobaMath.Analysis.CataldoPotential
 public import GororobaMath.Analysis.CataldoSymmetry
 public import GororobaMath.Analysis.CataldoTranslation
+public import GororobaMath.Analysis.CataldoParameters
+public import GororobaMath.Analysis.CataldoGap
+public import GororobaMath.Analysis.CataldoRadial
+public import GororobaMath.Analysis.CataldoPeriod
+public import GororobaMath.Analysis.CataldoForcing
 public import GororobaMath.Analysis.CataldoResidual
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoKernel
