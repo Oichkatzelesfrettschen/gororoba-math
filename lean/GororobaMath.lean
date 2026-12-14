@@ -178,6 +178,7 @@ public import GororobaMath.CayleyDickson.GramDecomposition
 public import GororobaMath.CayleyDickson.GeneratedGram
 public import GororobaMath.CayleyDickson.Koebisu
 public import GororobaMath.CayleyDickson.KoebisuPolynomial
+public import GororobaMath.CayleyDickson.EigenvalueInterval
 public import GororobaMath.CayleyDickson.GramQuarticCoordinates
 public import GororobaMath.CayleyDickson.GramQuarticEntries0
 public import GororobaMath.CayleyDickson.GramQuarticEntries1

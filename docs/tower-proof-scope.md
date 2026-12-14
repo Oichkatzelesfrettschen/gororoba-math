@@ -147,10 +147,16 @@ columns and spanning relations for both parts.
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
    requires a group equivalence including surjectivity.
-8. **Extremal spectra (open).** Derive eigenvalues with multiplicities for
-   maximal annihilators and construct normalized witnesses throughout
-   the interval of BCDI 8.2–8.3. Distinguish this interval of eigenvalues
-   from the discrete nullity spectrum.
+8. **Extremal spectra (partial).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
+   proves BCDI 8.3 in both directions for unit operands. At level n + 4,
+   the eigenvalues range over [0, 2^(n+1)]. The endpoints come from
+   quartic equality. A pure unit a and a scalar yield a new unit
+   √t a + √(1−t) 1. The two cross terms cancel and an eigenvalue v
+   becomes tv + 1−t. Use t = 1−μ at v = 0 or t = (μ−1)/(v−1) at
+   the upper endpoint to reach μ. The product bound gives the converse.
+   Theorem 8.2 requires the multiplicities for every maximal annihilator.
+   Prove quartic equality from maximal nullity or derive the multiplicities
+   independently. Replay both results in Rocq.
 9. **Topology (open).** Construct both continuous maps for the maximal unit
    locus and its disjoint union of Stiefel manifolds. Check the
    component count at levels four and five. The normalized space of
