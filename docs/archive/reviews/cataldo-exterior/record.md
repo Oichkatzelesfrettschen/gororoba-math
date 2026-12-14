@@ -176,3 +176,31 @@ Replacing the endpoint half by one breaks `physical_endpoint`. Replacing
 the squared Jacobian denominator by a cube breaks the derivative in
 `invert_tail`. The sandboxed Vibe route lacks a keyring backend.
 SubQ Savant Free times out at five minutes without a verdict.
+
+## Real-ray data
+
+The T3 review at 0100f7236 tests the two-row difference and the
+derivative sign. The in-session check, Neon Medium and Muse Ember Free
+distinguish real differentiation from complex continuation. The complex
+flux identity requires nonzero κ and moves to matching. The carrier
+exponent −4κ/3 doubles the exponent −2κ/3 of the original carrier.
+Starting at a/2 changes the bound and can shrink the frequency
+neighborhood. The construction uses that single cutoff throughout.
+It makes no comparison between solutions at different cutoffs.
+
+Neon requests the original integral equation and control at infinity.
+Revision 48b62edca retains integrability and the equation, proves the
+flux tends to zero and gives eventual nonvanishing of the amplitude.
+At a fixed radius the proof excludes simultaneous zeros only.
+The in-session check covers the revision. The operator varies with κ.
+Analyticity of its inverse as a function of the operator leaves frequency
+dependence open.
+
+Both revisions pass the warning-strict build and kernel replay of
+`GororobaMath.Analysis.CataldoRay`. The three public theorems use only
+propext, Classical.choice and Quot.sound. At 0100f7236 the proof rejects
+a positive derivative tail and fails when the conclusion demands scalar
+nonvanishing in place of pair nonvanishing. The second check tests the
+proof boundary and supplies no example of a zero. The Vibe sandbox
+lacks a keyring backend.
+SubQ Savant Free times out at five minutes without a verdict.
