@@ -623,8 +623,28 @@ output phase in the Hermitian product of two block images at each
 retained low row. The identity includes h = 0.
 At k = 0 there is no retained output. At k = 1 both inputs drop.
 Projecting the operand matters because a nonzero high label with zero
-low part can still contribute to a retained output. Identification with
-the projected tower operator, Gaussian independence, interlacing and the
+low part can still contribute to a retained output.
+[GramRetained](../lean/GororobaMath/CayleyDickson/GramRetained.lean)
+proves retained_eq for the actual left multiplication matrix. Its
+retained action equals slice plus the low-diagonal term from the
+zero low label. The latter can still mix high frequencies.
+
+[GramNormal](../lean/GororobaMath/CayleyDickson/GramNormal.lean)
+takes h+1 high bits and m = 2^k low labels. Complementation sends
+the normalized phased Walsh output to its complex conjugate.
+Store √2 times its real part at each first-bit-zero frequency and
+√2 times its imaginary part at the complement, using the value at
+that complement. The imaginary coordinate therefore enters with a
+minus sign. Parseval and the two-element pairing preserve real energy.
+The resulting real linear isometry is onto in finite dimension.
+
+Theorem array_law preserves the product of independent standard
+normal laws over all labels and frequencies, leaving the entire
+zero-label row unchanged. For inputs divided by √(m·2^(h+1)),
+scaled_pair expresses each retained amplitude at a first-bit-zero
+frequency as (X−iY)/√(2m) for two distinct output coordinates.
+Disjoint pairs therefore use independent coordinates. Gaussian
+integration by parts, trace differentiation, interlacing and the
 measure bound remain separate.
 
 ## Terminal-trivial pairings at every order
@@ -866,8 +886,8 @@ If the second half equals (u+vJ) times the first, a failure of either
 balance equation forces the parent nullity to equal twice that of
 the first half, contradicting the strict gap. The equations
 1+u²−v² = 0 and 2uv = 0 force u = 0 and v = ±1. Normalization gives
-the signed form. The remaining input to `converse_of_complex` is
-complex dependence of the halves at every level from dimension 32.
+the signed form. Theorem maximal_turn below supplies complex dependence
+at every level from dimension 32.
 Proposition 15.6 uses the dimension
 32 classification from Corollary 14.7 as its induction base.
 
@@ -886,8 +906,41 @@ the kernel into two copies of A ∩ B. Theorem projection_rank yields
 
 For maximal parent nullity the dimension formulas give 2(r−s) ≤ 3.
 Parity forces r = s. Theorem equal_kernels then gives A = B.
-The perpendicularity hypothesis and the passage from kernel equality
-to complex dependence still require the geometry of the signed graphs.
+The direct split below bypasses the perpendicularity hypothesis.
+
+[GramSplit](../lean/GororobaMath/CayleyDickson/GramSplit.lean)
+proves the converse directly. Let a = (p,q), b = (r,s) and write a
+parent kernel vector as (x,y) with x = (u,v), y = (w,z).
+Maximality and descent give pure p,q,r,s. The kernel gives pure u,w.
+Restrict to the kernel of six real linear functionals
+
+    Re v, Re z, ⟨z,p⟩, ⟨w,q⟩, ⟨w,s⟩, ⟨z,r⟩.
+
+For ε = ±1, the two product equations imply
+
+    (a + εJb)(x + εJy) = 0.
+
+Indeed Jb = (s,−r) and Jy = (z,−w). For the plus sign the first
+coordinate differs from the sum of the first and fourth parent
+equations by (pz+zp)−(qw+wq). The second differs from the second
+minus the third by (rz+zr)−(sw+ws). The last four cuts kill these
+anticommutators. Negating b and y gives the other sign.
+The map to (x+Jy,x−Jy) is injective because J² = −1.
+
+If both rotated operands are nonzero, split_rank bounds parent
+nullity by 2(d−12−4n)+6. Maximality requires 2d−16−4n, larger by
+2+4n even at n = 0. Thus maximal_turn gives b = ±Ja. For every
+unit x of dimension D = 2^(n+4), maximal_iff_quartic proves
+
+    dim ker L_x = D−12−4n  ↔  12 tr((L_xᵀ L_x)²) = D²+32.
+
+Theorem nullity_iff_maximum also covers the octonions. For D = 2^(n+3)
+it gives the same equivalence with nullity D−8−4n.
+
+[GramTurn](../rocq/quantum/GramTurn.v) proves the two product
+identities, injectivity at zero and the numerical rank gap in Rocq.
+The Rocq dimension argument and quartic equivalence remain open.
+
 
 ### Matrix eigenvalues under doubling
 
