@@ -84,7 +84,10 @@ QUANTUM_DEFECT = "d48a5ab3e531fa94f87cf7119f7ab1e26e67fcc1"
 # same merge states the sharp maximum that the Rocq pathion Gram certificate proves under the tower sign.
 QUANTUM_MOMENT = "d2b6905fb289af581c8fc6f73c5318ce7b13c874"
 QUANTUM_WICK = "77f092a828b9465bcb297d4346cfa3840a4c9bd5"
+QUANTUM_CATALDO = "22275ca13a75529642fb9de70cd0e4970e83f36f"
 PINS = {
+    "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md": QUANTUM_CATALDO,
+    "docs/evidence/cataldo-stability-continuation/impedance.md": QUANTUM_CATALDO,
     "docs/evidence/cd-gram-wick-transfer/README.md": QUANTUM_WICK,
     "docs/evidence/a5-exceptional-fibers/ledger.tsv": QUANTUM_FINDINGS,
     "docs/notes/topics/cd-star-lattice-tower.md": QUANTUM_LATER,
