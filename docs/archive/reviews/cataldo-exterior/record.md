@@ -289,3 +289,34 @@ infinity condition and first-order comparison. The proof fixes μ.
 Rotation and quadratic estimates stay downstream. The warning-strict
 build and kernel replay pass at 8b391065c. All five public theorems
 use only propext, Classical.choice and Quot.sound.
+
+## Coulomb equation and first variation
+
+The T3 in-session review, Neon Medium, Go Muse Ember Free, Go SubQ
+Savant Free and Zen DeepSeek V4.1 Flash Free inspect a8e1f239a.
+The three OpenCode routes request high effort. Vibe Free lacks a
+keyring backend. The external reviews inspect source. The kernel
+replay and mutation tests run separately.
+
+The readers identify a quadratic ambiguity in a first-order test.
+At 8340c1c7b a shared core satisfies the exact residual identity
+under μ² = B + 1/4 and the comparison exports its flux equation.
+Doubling the squared shift fails the identity. Changing the
+potential coefficient from 4/3 to 2/3 breaks the column equation.
+Replacing the density ratio by core/core breaks the row conversion.
+Omitting the multiplier breaks the comparison of the row inputs.
+
+Neon and Muse identify the undetermined overall scale of a homogeneous
+equation. The signed Wronskians now fix that scale. Multiplication of
+the combined series and both combining weights by seven preserves
+the differential equation and fails the outgoing Wronskian proof.
+The first column derivative is public. The characterization requires
+nonzero gap and regular gamma factors. SubQ questions the pole index.
+At A = 1 and b = 0, Lean verifies c₀ = 0 and c₁ = 1. The factor n+b
+annuls the left side at n = 0, and c₀ annuls the right side.
+
+The warning-strict build and kernel replay cover Kernel, Ray,
+Frequency, Coulomb and Comparison. Fifteen audited declarations
+use only propext, Classical.choice and Quot.sound. The ledger retains
+the separate infinity and column comparisons. The former includes
+the flux prerequisite. The physical connection still needs both.

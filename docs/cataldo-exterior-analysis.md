@@ -372,6 +372,26 @@ Restoring y^(1/2+μ) gives the potential
 1 + 4κ/(3y) + (μ² − 1/4)/y². Reversing μ preserves it. The real
 positive axis connection then gives the equation for the combined W.
 
+The equation alone permits a zero solution. At integer 2μ the sine
+denominator in the nonintegral formula vanishes, and Lean assigns zero
+to division by zero. A pole of Γ(1 + 2ν) also destroys the unit
+normalization for the signed column ν. The characterization therefore
+requires μ ≠ 0 and both Γ(1 ± 2μ) nonzero.
+
+Write f₊ and f₋ for the signed columns and [u,f] = u f′ − u′ f.
+Their Wronskian [f₋,f₊] is constant by the common equation. The powers
+multiply to y and cancel the derivative denominator. At zero the two
+unit factors tend to one and the scaled slopes tend to 1/2 ± μ.
+The Wronskian therefore equals 2μ. For each ν = ±μ put r = 1/2 + ν
+and t = 2κ/3. Gamma recurrence and the connection coefficients give
+
+    [outgoingSeries, fν] = 2 Dν
+    Dν = 2^(t−r) Γ(2r) / Γ(r+t).
+
+These two equalities determine the Cauchy data uniquely at any positive
+radius. They provide a test of the absolute scale even though a common
+multiple preserves the differential equation and coefficient ratio.
+
 For fixed C with B = indicialBase C nonzero and the physical shift h,
 write t = κ/y. Subtracting the Coulomb residual from the rational one
 leaves κ²(P(t)/y² + Q(t)/y⁴), where P(t) = −4h/(3(1+ht)) and
@@ -394,7 +414,10 @@ D times the Coulomb amplitude. The difference from the physical input
 is κ times an analytic function that vanishes at zero. Applying the
 flux integral to that function gives the same first variation of the
 radial derivative at each fixed y ≥ a. Both compact solutions tend to
-one on the ray.
+one on the ray. The Coulomb amplitude v satisfies (W v′)′ =
+W flatCore v/y² with W the squared carrier. Under μ² = B + 1/4,
+`flat_residual` identifies flatCore/y² with the Coulomb potential
+minus the carrier curvature, including the t² term.
 
 The infinity row still requires equality between the carrier quotient
 of the explicit W and the normalized Coulomb solution when μ² = B + 1/4.
