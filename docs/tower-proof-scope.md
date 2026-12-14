@@ -113,11 +113,29 @@ columns and spanning relations for both parts.
    Check the degree-32 identity det L = N² D₁₄² as a polynomial.
    Evaluate at the identity to fix normalization, and at a singular
    operand to test the zero locus. A squared identity alone loses sign.
-6. **Moreno and BCDI (partial).** Construct the quaternion span with its actual
-   multiplication. Split off the unit eigenspace contribution before
-   applying the quaternion-module argument. Check the degenerate
-   complex line separately. Match the spectral decomposition to Moreno
-   1.13, 1.15, 1.16 and BCDI 3.13 with the same normalization.
+6. **Moreno and BCDI (partial).** [GramPlane](../lean/GororobaMath/CayleyDickson/GramPlane.lean)
+   splits the fixed space of the unnormalized operator LₐᵀLₐ for a
+   quaternion pair (a,b). Associativity on its image H gives the identity
+   there. Every other eigenspace lies in H⊥ by self-adjointness. At
+   eigenvalue one, subtracting dim H = 4 preserves divisibility by four
+   on H⊥ at levels k + 1 with k ≥ 1. The ambient multiplicity comes
+   from `four_dvd_finrank_eigenspace_gramEnd` in GramEigenspaceQuaternion
+   in the tower namespace. A unit with imaginary halves pairs with
+   the adjoined unit ι = (0,1). For `cs r s` = r + sι the operator
+   equals (r² + s²)I.
+
+   [GramDecomposition](../lean/GororobaMath/CayleyDickson/GramDecomposition.lean)
+   uses the spectral theorem on the Euclidean coordinate space.
+   For Moreno 1.13, use `adjoined` with `embed_mul` and `injective`
+   to identify H with level two. For 1.15, `moreno_span`,
+   `moreno_independent` and `moreno_orthogonal` give the orthogonal
+   direct sum decomposition of H⊥ in terms
+   of the spaces V(t) with t ≥ 0. Here a(ax) = −t²x. At zero the
+   summand is ker Lₐ. At one it consists of the vectors in H⊥ with
+   (aa)x = a(ax). For 1.16, `moreno_multiplicity` gives divisibility
+   by four for each summand at level k + 1 with k ≥ 1, including t = 0.
+   BCDI 3.13 for an arbitrary
+   nonzero operand still needs the generated subalgebra and normalization.
 7. **Automorphisms (partial).** Normalize the order-three operator, prove the
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
