@@ -190,13 +190,14 @@ theorem connection_data {μ ρ : ℂ} {H D G E : Bidisk} {a : ℝ} {k : ℂ} {T 
     let x := decay k a * v a
     let y := decay k a * (deriv v a - drag k a * v a)
     (x, y) ≠ (0, 0) ∧ (L a + g * U a, deriv L a + g * deriv U a) ≠ (0, 0) ∧
-      ∃ c : ℂ, c ≠ 0 ∧ x = c * (L a + g * U a) ∧
+      ∃ c : ℂ, c = signedMinor μ ρ H D a T k / signedWronskian μ ρ H D G E a k ∧
+      c ≠ 0 ∧ x = c * (L a + g * U a) ∧
         y = c * (deriv L a + g * deriv U a) := by
   intro L U g v x y
   change L a * deriv U a - deriv L a * U a ≠ 0 at hw
   change x * deriv U a - y * U a ≠ 0 at hm
   have hg : g = -((x * deriv L a - y * L a) / (x * deriv U a - y * U a)) := rfl
-  refine ⟨?_, ?_, (x * deriv U a - y * U a) / (L a * deriv U a - deriv L a * U a),
+  refine ⟨?_, ?_, (x * deriv U a - y * U a) / (L a * deriv U a - deriv L a * U a), rfl,
     div_ne_zero hm hw, ?_, ?_⟩
   · intro h
     obtain ⟨hx, hy⟩ := Prod.mk.inj h
@@ -210,6 +211,43 @@ theorem connection_data {μ ρ : ℂ} {H D G E : Bidisk} {a : ℝ} {k : ℂ} {T 
   · rw [div_mul_eq_mul_div, eq_div_iff hw]
     rw [← neg_div, eq_div_iff hm] at hg
     linear_combination -deriv U a * hg
+
+theorem inner_data_ne_zero {s : ℂ} {H D Q G E T : Bidisk} {p : ℂ × ℂ}
+    {z r : ℂ} (hr : r ≠ 0) (hn : determinant s H D Q G E T p z ≠ 0) (c : ℂ) :
+    let L := logColumn (-s) G E p z
+    let U := logColumn s H D p z
+    let A := logSlope (-s) G E T p z
+    let B := logSlope s H D Q p z
+    (exp (z / 2) * L + c * (exp (z / 2) * U),
+      exp (z / 2) / r * (A + L / 2) + c * (exp (z / 2) / r * (B + U / 2))) ≠ (0, 0) := by
+  intro L U A B h
+  obtain ⟨hx, hy⟩ := Prod.mk.inj h
+  apply radial_determinant s H D Q G E T p z r hr hn
+  change exp (z / 2) * U * (exp (z / 2) / r * (A + L / 2)) -
+    exp (z / 2) / r * (B + U / 2) * (exp (z / 2) * L) = 0
+  linear_combination exp (z / 2) * U * hy - exp (z / 2) / r * (B + U / 2) * hx
+
+theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
+      PhysicalSeries C ρ u ∧ ColumnAt (2 * μ) u H D ∧ ColumnAt (-(2 * μ)) u G E ∧
+      ∀ᶠ r : ℝ in atTop, ∀ᶠ κ : ℂ in 𝓝 0,
+        let p := ((r : ℂ)⁻¹ / ρ, κ * r / ρ)
+        let L := logColumn (-(2 * μ)) G E p 0
+        let U := logColumn (2 * μ) H D p 0
+        let A := logSlope (-(2 * μ)) G E T p 0
+        let B := logSlope (2 * μ) H D Q p 0
+        HasDerivAt (logColumn (-(2 * μ)) G E p) A 0 ∧
+          HasDerivAt (logColumn (2 * μ) H D p) B 0 ∧
+          ∀ c : ℂ, (L + c * U,
+            (r : ℂ)⁻¹ * (A + L / 2) + c * ((r : ℂ)⁻¹ * (B + U / 2))) ≠ (0, 0) := by
+  filter_upwards [small_resonance lo hi hm hiμ hb] with ρ h
+  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hn, _, _, _, _, e⟩ := h
+  refine ⟨u, H, D, G, E, Q, T, hu, hp, hn, ?_⟩
+  filter_upwards [e, eventually_gt_atTop 0] with r f hr
+  filter_upwards [f] with κ d
+  refine ⟨d.2.2.1, d.2.1, fun c => ?_⟩
+  simpa using inner_data_ne_zero (ofReal_ne_zero.mpr hr.ne') d.1 c
 
 end
 

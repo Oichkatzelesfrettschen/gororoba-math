@@ -562,6 +562,14 @@ This argument concerns the fixed matching radius. Propagation to
 the inner chart, the rotated boundary and estimates for varying μ
 remain separate obligations.
 
+Independently, `inner_vectors` takes the determinant from
+`small_resonance` at each sufficiently large fixed real radius.
+For complex frequencies close enough to zero the centered lower
+column plus any multiple of the upper column has nonzero data.
+This conclusion includes zeros of either individual component.
+Identifying the transported coefficient still requires the scale
+change and the common logarithm.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
