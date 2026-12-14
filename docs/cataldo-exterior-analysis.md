@@ -206,7 +206,10 @@ corner would exclude the physical kernel.
 The inverse map t ↦ a/t sends (0,a/y] onto [y,∞). Its absolute
 derivative a/t² accounts for the reversed orientation. `outgoing_ray`
 proves integrability of the tail and a continuous solution of the
-integral equation with limit one at infinity. Differentiation and
+integral equation with limit one at infinity. The same operator T
+provides the triangular bound, the integral action and the analytic
+resolvent evaluated at one. The amplitude evaluates that resolvent at
+a/y. Differentiation and
 frequency dependence remain separate obligations.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next

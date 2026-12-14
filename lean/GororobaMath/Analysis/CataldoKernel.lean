@@ -273,15 +273,23 @@ private theorem invert_tail {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
 /-- The unique compact solution yields a normalized amplitude on the ray.
 Integrability rules out the default value of a divergent Bochner integral. -/
 theorem outgoing_ray (C h : ℂ) (a : ℝ) (ha : 0 < a) :
-    ∀ᶠ κ : ℂ in 𝓝 0, ∃ g : ℝ → ℂ, ContinuousOn g (Ici a) ∧ Tendsto g atTop (𝓝 1) ∧
+    ∀ᶠ κ : ℂ in 𝓝 0, ∃ T : TailData →L[ℂ] TailData,
+      VolterraBound T ((‖indicialBase C‖ + 1) / a) ∧
+      (∀ f x, T f x = ∫ t in (0 : ℝ)..x.val,
+        physicalKernel C h κ a x t * IccExtend zero_le_one f t) ∧
+      AnalyticAt ℂ (fun S : TailData →L[ℂ] TailData => Ring.inverse (1 - S) (1 : TailData)) T ∧
+      let g := fun y : ℝ => IccExtend zero_le_one (Ring.inverse (1 - T) (1 : TailData)) (a / y)
+      ContinuousOn g (Ici a) ∧ Tendsto g atTop (𝓝 1) ∧
       ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ g y) (Ici y) ∧
         g y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s := by
   filter_upwards [physical_kernel C h a ha] with κ hκ
-  obtain ⟨hr, _, _, _, _, _, _, f, hf, _⟩ := hκ
+  obtain ⟨hr, _, T, hb, ht, han, eqv, _⟩ := hκ
+  let f := Ring.inverse (1 - T) (1 : TailData)
+  have hf := (eqv f).mpr rfl
   let F := IccExtend zero_le_one f
   have hc : Continuous F := continuous_IccExtend_iff.mpr f.continuous
   let g := fun y : ℝ => F (a / y)
-  refine ⟨g, ?_, ?_, fun y hy => ?_⟩
+  refine ⟨T, hb, ht, han, ?_, ?_, fun y hy => ?_⟩
   · exact hc.comp_continuousOn (continuousOn_const.div continuousOn_id
       fun y hy => (ha.trans_le hy).ne')
   · have h₀ : F 0 = 1 := by
