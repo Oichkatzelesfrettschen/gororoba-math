@@ -13,13 +13,21 @@ For the signed basis product of `Tower K k`, write the column of `D` at `i`
 as coordinates indexed by `i ^^^ p`. In the Leibniz equation at `i,j`, the
 coordinate `i ^^^ j ^^^ p` uses only entries of shift `p`. The three signs
 come from the input product and the two products after applying `D`.
+
+The coefficient equations and both inverse laws use a commutative ring.
+In `rocq/quantum/CdTowerShiftEquation.v`, `leibniz_iff` and `assemble_leibniz_iff`
+read `leibniz_iff_shift` and `assembleShifts_leibniz_iff` with identity star.
+`entry_assemble` reads `shiftEntry_assembleShifts` on bounded natural indices.
+`assemble_entry` evaluates `assembleShifts_shiftEntry` at each input.
 -/
 
 @[expose] public section
 
 namespace CayleyDickson.Tower
 
-variable {K : Type*} [Field K] [StarRing K] [TrivialStar K] {k : ℕ}
+section Coefficients
+
+variable {K : Type*} [CommRing K] [StarRing K] [TrivialStar K] {k : ℕ}
 
 /-- The entry at row `i ^^^ p` and column `i`. -/
 noncomputable def shiftEntry (D : Tower K k →ₗ[K] Tower K k) (p i : BitVec k) : K :=
@@ -47,9 +55,8 @@ private theorem shiftEquation (D : Tower K k →ₗ[K] Tower K k) (p i j : BitVe
   split_ifs <;> simp
 
 /-- Checking the scalar systems for every shift is equivalent to the full Leibniz rule. -/
-theorem mem_leibnizSubmodule_iff_shift (D : Tower K k →ₗ[K] Tower K k) :
-    D ∈ leibnizSubmodule K k ↔ ∀ p, ShiftLeibniz p (shiftEntry D p) := by
-  rw [mem_leibnizSubmodule]
+theorem leibniz_iff_shift (D : Tower K k →ₗ[K] Tower K k) :
+    (∀ x y, D (x * y) = D x * y + x * D y) ↔ ∀ p, ShiftLeibniz p (shiftEntry D p) := by
   constructor
   · intro h p i j
     exact (shiftEquation D p i j).mp (by rw [h])
@@ -61,26 +68,8 @@ theorem mem_leibnizSubmodule_iff_shift (D : Tower K k →ₗ[K] Tower K k) :
     have hw := (shiftEquation D (i ^^^ j ^^^ w) i j).mpr (h _ i j)
     simpa only [xor_xor_cancel_left] using hw
 
-omit [StarRing K] [TrivialStar K] in
-/-- In shift zero the equation at the unit kills the first entry and
-the equation at each equal pair kills twice the diagonal entry. -/
-theorem ShiftLeibniz.zero_shift [NeZero (2 : K)] {d : BitVec k → K}
-    (h : ShiftLeibniz 0#k d) : d = 0 := by
-  have h0 : d 0#k = 0 := by
-    have hu := h 0#k 0#k
-    simp only [BitVec.xor_zero, sign, negSign_zero_left, Bool.false_eq_true, ↓reduceIte,
-      Int.cast_one, one_mul] at hu
-    exact (add_left_cancel (show d 0#k + d 0#k = d 0#k + 0 by rw [add_zero]; exact hu.symm))
-  funext i
-  have hi := h i i
-  rw [BitVec.xor_self, h0, mul_zero, BitVec.xor_zero, ← two_mul] at hi
-  have hs : (sign k i i : K) ≠ 0 := by
-    unfold sign
-    split <;> simp
-  exact (mul_eq_zero.mp ((mul_eq_zero.mp hi.symm).resolve_left (NeZero.ne 2))).resolve_left hs
-
-/-- The rows for a fixed shift form a linear system over the coefficient field. -/
-def shiftSpace (K : Type*) [Field K] (p : BitVec k) : Submodule K (BitVec k → K) where
+/-- The rows for a fixed shift form a linear system over the coefficient ring. -/
+def shiftSpace (K : Type*) [CommRing K] (p : BitVec k) : Submodule K (BitVec k → K) where
   carrier := {d | ShiftLeibniz p d}
   zero_mem' := by
     intro i j
@@ -104,26 +93,82 @@ theorem shiftEntry_assembleShifts (d : BitVec k → BitVec k → K) (p i : BitVe
   rw [shiftEntry, assembleShifts, ← basis_apply K k i, Module.Basis.constr_basis,
     ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply, xor_xor_cancel_left]
 
+omit [TrivialStar K] in
+theorem assembleShifts_shiftEntry (D : Tower K k →ₗ[K] Tower K k) :
+    assembleShifts (shiftEntry D) = D := by
+  apply (basis K k).ext
+  intro i
+  apply (basis K k).equivFun.injective
+  funext w
+  rw [assembleShifts, Module.Basis.constr_basis, LinearEquiv.apply_symm_apply,
+    shiftEntry, xor_xor_cancel_left, Module.Basis.equivFun_apply, basis_apply]
+
+theorem assembleShifts_leibniz_iff (d : BitVec k → BitVec k → K) :
+    (∀ x y, assembleShifts d (x * y) =
+      assembleShifts d x * y + x * assembleShifts d y) ↔ ∀ p, ShiftLeibniz p (d p) := by
+  rw [leibniz_iff_shift, show shiftEntry (assembleShifts d) = d from
+    funext fun p => funext (shiftEntry_assembleShifts d p)]
+
+omit [StarRing K] [TrivialStar K] in
+theorem ShiftLeibniz.unit_entry {p : BitVec k} {d : BitVec k → K}
+    (h : ShiftLeibniz p d) : d 0#k = 0 := by
+  have e := h 0#k 0#k
+  simp only [BitVec.zero_xor, sign, negSign_zero_left, negSign_zero_right, Bool.false_eq_true,
+    ↓reduceIte, Int.cast_one, one_mul] at e
+  exact add_left_cancel (show d 0 + d 0 = d 0 + 0 by rw [add_zero]; exact e.symm)
+
+omit [StarRing K] [TrivialStar K] in
+theorem ShiftLeibniz.propagate {p : BitVec k} {d : BitVec k → K}
+    (h : ShiftLeibniz p d) {i j : BitVec k} (hi : d i = 0) (hj : d j = 0) :
+    d (i ^^^ j) = 0 := by
+  have e := h i j
+  rw [hi, hj, mul_zero, mul_zero, add_zero] at e
+  unfold sign at e
+  split_ifs at e <;> simpa using e
+
+omit [StarRing K] [TrivialStar K] in
+theorem ShiftLeibniz.scalar_entry {p : BitVec k} {d : BitVec k → K}
+    (h : ShiftLeibniz p d) (h2 : Function.Injective ((2 : K) * ·)) : d p = 0 := by
+  have e := h p p
+  rw [BitVec.xor_self, h.unit_entry, mul_zero] at e
+  unfold sign at e
+  rw [negSign_zero_left, negSign_zero_right] at e
+  apply h2
+  simpa [two_mul] using e.symm
+
+omit [StarRing K] [TrivialStar K] in
+theorem ShiftLeibniz.diagonal_entry {d : BitVec k → K} (h : ShiftLeibniz 0#k d)
+    (h2 : Function.Injective ((2 : K) * ·)) (i : BitVec k) : d i = 0 := by
+  have e := h i i
+  rw [BitVec.xor_self, h.unit_entry, mul_zero, BitVec.xor_zero, ← two_mul] at e
+  have hz : (sign k i i : K) * d i = 0 := h2 (by simpa using e.symm)
+  unfold sign at hz
+  split_ifs at hz <;> simpa using hz
+
+end Coefficients
+
+variable {K : Type*} [Field K] [StarRing K] [TrivialStar K] {k : ℕ}
+
+theorem mem_leibnizSubmodule_iff_shift (D : Tower K k →ₗ[K] Tower K k) :
+    D ∈ leibnizSubmodule K k ↔ ∀ p, ShiftLeibniz p (shiftEntry D p) :=
+  leibniz_iff_shift D
+
+omit [StarRing K] [TrivialStar K] in
+/-- In shift zero the equation at the unit kills the first entry and
+the equation at each equal pair kills twice the diagonal entry. -/
+theorem ShiftLeibniz.zero_shift [NeZero (2 : K)] {d : BitVec k → K}
+    (h : ShiftLeibniz 0#k d) : d = 0 := by
+  funext i
+  exact h.diagonal_entry (mul_right_injective₀ (NeZero.ne 2)) i
+
 /-- The shifts are independent parameters. Every family of solutions reconstructs
 a unique derivation, and every derivation supplies such a family. -/
 noncomputable def leibnizEquivShifts (K : Type*) [Field K] [StarRing K] [TrivialStar K] (k : ℕ) :
     leibnizSubmodule K k ≃ₗ[K] ((p : BitVec k) → shiftSpace K p) where
   toFun D p := ⟨shiftEntry D.val p, (mem_leibnizSubmodule_iff_shift D.val).mp D.property p⟩
-  invFun d := ⟨assembleShifts (fun p => (d p).val), by
-    rw [mem_leibnizSubmodule_iff_shift]
-    intro p
-    rw [show shiftEntry (assembleShifts fun q => (d q).val) p = (d p).val from
-      funext (shiftEntry_assembleShifts _ p)]
-    exact (d p).property⟩
-  left_inv D := by
-    apply Subtype.ext
-    apply (basis K k).ext
-    intro i
-    apply (basis K k).equivFun.injective
-    funext w
-    change (basis K k).equivFun (assembleShifts (shiftEntry D.val) ((basis K k) i)) w = _
-    rw [assembleShifts, Module.Basis.constr_basis, LinearEquiv.apply_symm_apply,
-      shiftEntry, xor_xor_cancel_left, Module.Basis.equivFun_apply, basis_apply]
+  invFun d := ⟨assembleShifts (fun p => (d p).val),
+    (assembleShifts_leibniz_iff _).2 fun p => (d p).property⟩
+  left_inv D := Subtype.ext (assembleShifts_shiftEntry D.val)
   right_inv d := by
     funext p
     apply Subtype.ext
@@ -184,11 +229,6 @@ private theorem rotation_rule : ∀ p : I, p ≠ 0 → ∀ (t : Bool) (i j : I),
       sign 3 (i ^^^ p) j * column p t i + sign 3 i (j ^^^ p) * column p t j := by
   decide +kernel
 
-omit [StarRing K] [TrivialStar K] in
-private theorem sign_ne (i j : I) : (sign 3 i j : K) ≠ 0 := by
-  unfold sign
-  split <;> simp
-
 variable [NeZero (2 : K)]
 
 omit [StarRing K] [TrivialStar K] in
@@ -196,20 +236,9 @@ private theorem determined {p : I} (hp : p ≠ 0) (d : shiftSpace K p)
     (ha : d.val (first p) = 0) (hb : d.val (second p) = 0) : d = 0 := by
   have h := d.property
   change ShiftLeibniz p d.val at h
-  have closed (i j : I) (hi : d.val i = 0) (hj : d.val j = 0) : d.val (i ^^^ j) = 0 := by
-    have e := h i j
-    rw [hi, hj, mul_zero, mul_zero, add_zero] at e
-    exact (mul_eq_zero.mp e).resolve_left (sign_ne i j)
-  have hz : d.val 0#3 = 0 := by simpa using closed _ _ ha ha
-  have hpz : d.val p = 0 := by
-    have e := h p p
-    rw [BitVec.xor_self, hz, mul_zero] at e
-    have unit : ∀ i : I, sign 3 0#3 i = 1 ∧ sign 3 i 0#3 = 1 := by
-      intro i
-      simp [sign, negSign_zero_left, negSign_zero_right]
-    rw [(unit p).1, (unit p).2, Int.cast_one, one_mul, ← two_mul] at e
-    exact (mul_eq_zero.mp e.symm).resolve_left (NeZero.ne 2)
-  have hab := closed _ _ ha hb
+  have hz := h.unit_entry
+  have hpz := h.scalar_entry (mul_right_injective₀ (NeZero.ne 2))
+  have hab := h.propagate ha hb
   apply Subtype.ext
   funext i
   rcases cover p hp i with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -218,9 +247,9 @@ private theorem determined {p : I} (hp : p ≠ 0) (d : shiftSpace K p)
   · exact ha
   · exact hb
   · exact hab
-  · exact closed _ _ hpz ha
-  · exact closed _ _ hpz hb
-  · exact closed _ _ hpz hab
+  · exact h.propagate hpz ha
+  · exact h.propagate hpz hb
+  · exact h.propagate hpz hab
 
 private def readAxes (p : I) : shiftSpace K p →ₗ[K] K × K where
   toFun d := (d.val (first p), d.val (second p))

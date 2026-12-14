@@ -22,6 +22,10 @@ on bounded indices, and `assemble_entry` recovers each linear map
 pointwise. The unit equation and propagation of zeros use only ring
 laws. The hypothesis `A.NB.two_regular` cancels two to give zero diagonal
 and scalar entries.
+The [Lean coefficient laws](../lean/GororobaMath/CayleyDickson/LeibnizShift.lean)
+use the same cancellation hypothesis, written as injectivity of
+multiplication by two. Both inverse laws hold even with zero divisors.
+The dimension calculation specializes to a field.
 Restriction to a lower level still requires the vanishing of shifts
 that cross the two halves.
 
