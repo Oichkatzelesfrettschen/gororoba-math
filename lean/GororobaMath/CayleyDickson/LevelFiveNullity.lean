@@ -9,8 +9,8 @@ public import GororobaMath.CayleyDickson.GramSplit
 
 The quarter turns in GramSplit need only two scalar conditions when the
 norm difference and doubled inner product do not both vanish. In the
-balanced case a corrected rotation supplies a vector outside the two
-kernel graphs. Divisibility by four separates the smaller nullities.
+balanced case a corrected rotation supplies a vector outside the
+kernel graph. Divisibility by four separates the smaller nullities.
 -/
 
 @[expose] public section

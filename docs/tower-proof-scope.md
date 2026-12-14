@@ -167,8 +167,9 @@ columns and spanning relations for both parts.
    Prove quartic equality from maximal nullity or derive the multiplicities
    independently. Replay both results in Rocq.
 9. **Topology (partial).** Lean proves BDI 15.7 by explicit continuous
-   maps in both directions. The first two levels give one and two
-   copies respectively. Replay the result in Rocq. The normalized space of
+   maps in both directions. Levels four and five give one and two
+   copies respectively. Open the scope `CayleyDickson.Tower.ComplexAxis`
+   for the real module topology on the tower. Replay the result in Rocq. The normalized space of
    zero-product pairs has two coordinates and requires a separate
    identification with the automorphism group. Check inverse continuity
    and the normalization in Moreno 2.14.
