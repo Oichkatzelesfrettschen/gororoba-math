@@ -351,13 +351,6 @@ at 1/2−μ gives g′(0) = g(0) (2π/3) tan(πμ) at fixed μ.
 The series definition supplies the pure Coulomb connection. The linked
 statement includes the full series and the positive real scaling law.
 Uniqueness uses a right neighborhood of zero. The public expansion
-`whittaker_connection` applies at every fixed y > 0. Proving the
-Coulomb differential equation for these series, identifying
-its normalization at infinity with the outgoing solution and comparing
-the rational data and columns through first order remain separate
-requirements in the comparison row. Continuation to a rotated ray
-and quadratic error bounds for varying μ remain downstream obligations.
-
 `whittaker_connection` applies at every fixed y > 0.
 
 ## Coulomb equation and first variation
