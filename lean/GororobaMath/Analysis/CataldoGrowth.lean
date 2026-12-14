@@ -275,9 +275,11 @@ theorem laplaceBeta_limit {a c : ℂ} (ha : 1 < a.re) (hc : 0 < c.re) :
       by_cases hle : s ≤ R
       · have hp := sub_nonneg.mpr ((div_le_one hR).mpr hle)
         rw [show F R s = _ from Set.indicator_of_mem (Set.mem_Iic.mpr hle) _, norm_mul,
-          norm_cpow_eq_rpow_re_of_nonneg hp (by simp; linarith)]
+          norm_cpow_eq_rpow_re_of_nonneg hp (by
+             simp only [sub_re, one_re, ne_eq]; linarith)]
         exact mul_le_of_le_one_left (norm_nonneg _) (Real.rpow_le_one hp
-          (sub_le_self _ (by positivity)) (by simp; linarith))
+          (sub_le_self _ (by positivity))
+          (by simp only [sub_re, one_re, sub_nonneg]; linarith))
       · simp [F, hle]
     · exact hg.norm
     · filter_upwards with s
@@ -354,7 +356,9 @@ theorem kummer_deriv (a b z : ℂ) :
 theorem kummer_deriv_limit {a c : ℂ} (ha : 1 < a.re) (hc : 0 < c.re) :
     Tendsto (fun R : ℝ => exp (-(R : ℂ)) * (R : ℂ) ^ c *
       deriv (regularizedHGFun {a} {a + c}) R) atTop (𝓝 (Gamma a)⁻¹) := by
-  have h := (kummer_limit (a := a + 1) (by simp; linarith) hc).const_mul a
+  have h := (kummer_limit (a := a + 1) (by
+    simp only [add_re, one_re, lt_add_iff_pos_left]
+    linarith) hc).const_mul a
   rw [← invGamma_step] at h
   apply h.congr'
   filter_upwards with R

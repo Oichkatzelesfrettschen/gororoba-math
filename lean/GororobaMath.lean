@@ -259,6 +259,7 @@ public import GororobaMath.CayleyDickson.ComplexAxis
 public import GororobaMath.CayleyDickson.IsotropicIntersection
 public import GororobaMath.CayleyDickson.MaximalDescent
 public import GororobaMath.CayleyDickson.SedenionRigidity
+public import GororobaMath.CayleyDickson.LevelFive
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
@@ -280,6 +281,8 @@ public import GororobaMath.CayleyDickson.StiefelZeroDivisor
 public import GororobaMath.Clifford.AnticommutingPairGram
 public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
+public import GororobaMath.LinearAlgebra.CodeCut
+public import GororobaMath.LinearAlgebra.RobustCut
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic
@@ -335,7 +338,10 @@ public import GororobaMath.Analysis.CataldoGrowth
 public import GororobaMath.Analysis.CataldoInfinity
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
+public import GororobaMath.ConditionalSupport
 public import GororobaMath.Analysis.CataldoWinding
 public import GororobaMath.Analysis.CataldoShooting
 public import GororobaMath.Analysis.CataldoPhysicalCount
 public import GororobaMath.Analysis.CataldoRealExclusion
+public import GororobaMath.Algebra.ConditionalArithmetic
+public import GororobaMath.Algebra.ConditionalArithmeticUniversal

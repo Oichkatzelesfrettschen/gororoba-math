@@ -40,7 +40,7 @@ private theorem limit_slope {f f' : ℝ → ℂ} {u d : ℂ} (hu : Tendsto f atT
     exact hm
   have he' := le_of_tendsto (((((hu.comp (tendsto_atTop_add_const_right atTop 1
     tendsto_id)).sub hu).sub_const d)).norm) he
-  simp at he'
+  simp only [sub_self, zero_sub, norm_neg] at he'
   linarith
 
 def drag (κ : ℂ) (y : ℝ) := 1 + whittakerShift κ / (y : ℂ)
