@@ -209,7 +209,9 @@ private theorem row_data (C h : ℂ) {a : ℝ} (ha : 0 < a) {T : ℂ → RayOp}
     ∀ᶠ κ in 𝓝 0, Tendsto (rayValue a (1 + T κ (f κ))) atTop (𝓝 1) ∧
       ∀ y ≥ a, IntegrableOn (fluxIntegrand C h a f κ) (Ici y) ∧
         HasDerivAt (rayValue a (1 + T κ (f κ)))
-          (-(∫ s in Ici y, fluxIntegrand C h a f κ s) / carrierSquare (-(4 / 3) * κ) y) y := by
+          (-(∫ s in Ici y, fluxIntegrand C h a f κ s) / carrierSquare (-(4 / 3) * κ) y) y ∧
+        HasDerivAt (fun z => carrierSquare (-(4 / 3) * κ) z *
+          deriv (rayValue a (1 + T κ (f κ))) z) (fluxIntegrand C h a f κ y) y := by
   filter_upwards [act, physical_kernel C h _ (half_pos ha),
     residual_cont C h (half_pos ha)] with κ ht hk hc
   obtain ⟨hg, hlim, he⟩ := row_ray C h κ (half_pos ha) (f κ) (1 + T κ (f κ)) hk.1
@@ -217,7 +219,7 @@ private theorem row_data (C h : ℂ) {a : ℝ} (ha : 0 < a) {T : ℂ → RayOp}
   refine ⟨hlim, fun y hy => ?_⟩
   have d := row_flux C h κ (rayValue a (f κ)) (rayValue a (1 + T κ (f κ)))
     (half_pos ha) hg hc he y ((half_lt_self ha).trans_le hy)
-  exact ⟨d.2.1, d.2.2.1⟩
+  exact d.2
 
 private theorem output_analytic {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
     {T : ℂ → RayOp} (act : ∀ᶠ κ in 𝓝 0, RowAction C h (a / 2) κ (T κ))
@@ -230,7 +232,7 @@ private theorem output_analytic {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a ≤
     fun_prop
   apply (hi.neg.div hw (exp_ne_zero _)).congr
   filter_upwards [hrow] with κ hk
-  exact (hk.2 y hy).2.deriv.symm
+  exact (hk.2 y hy).2.1.deriv.symm
 
 private theorem quotient_analytic {f : ℂ → TailData} (hf : AnalyticAt ℂ f 0) :
     AnalyticAt ℂ (dslope f 0) 0 := by
@@ -252,7 +254,7 @@ private theorem radial_variation {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a �
     rw [show q = dslope (g - f) 0 from rfl, dslope_same,
       (h1.sub hf.differentiableAt.hasDerivAt).deriv, sub_self]
   have hv : radialOutput a T q y 0 = 0 := by
-    rw [radialOutput, ((row_data C h ha act q).self_of_nhds.2 y hy).2.deriv]
+    rw [radialOutput, ((row_data C h ha act q).self_of_nhds.2 y hy).2.1.deriv]
     simp [fluxIntegrand, hz, rayValue, IccExtend]
   have hp := (output_analytic ha hy act hf).differentiableAt.hasDerivAt
   have hk := hp.add ((hasDerivAt_id' (0 : ℂ)).mul
@@ -273,7 +275,7 @@ private theorem radial_variation {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a �
     ring
   change radialOutput a T g y κ = radialOutput a T f y κ + κ * radialOutput a T q y κ
   unfold radialOutput
-  rw [(v.2 y hy).2.deriv, (u.2 y hy).2.deriv, (w.2 y hy).2.deriv, hi,
+  rw [(v.2 y hy).2.1.deriv, (u.2 y hy).2.1.deriv, (w.2 y hy).2.1.deriv, hi,
     integral_add (u.2 y hy).1 ((w.2 y hy).1.const_mul κ), integral_const_mul]
   ring
 
@@ -297,7 +299,10 @@ theorem outgoing_comparison {C : ℂ} (hb : indicialBase C ≠ 0) {a : ℝ} (ha 
         IsUnit (1 - T κ) ∧ IsUnit (1 - S κ)) ∧
       let u := fun κ => rayValue a (resolved T κ)
       let v := fun κ => rayValue a (resolved S κ)
-      (∀ᶠ κ in 𝓝 0, Tendsto (u κ) atTop (𝓝 1) ∧ Tendsto (v κ) atTop (𝓝 1)) ∧
+      (∀ᶠ κ in 𝓝 0, Tendsto (u κ) atTop (𝓝 1) ∧ Tendsto (v κ) atTop (𝓝 1) ∧
+        ∀ y ≥ a, HasDerivAt (v κ) (deriv (v κ) y) y ∧
+          HasDerivAt (fun z => carrierSquare (-(4 / 3) * κ) z * deriv (v κ) z)
+            (carrierSquare (-(4 / 3) * κ) y * (flatCore C κ / (y : ℂ) ^ 2) * v κ y) y) ∧
       u 0 = v 0 ∧ ∀ y ≥ a,
         AnalyticAt ℂ (fun κ => u κ y) 0 ∧ AnalyticAt ℂ (fun κ => v κ y) 0 ∧
         AnalyticAt ℂ (fun κ => deriv (u κ) y) 0 ∧ AnalyticAt ℂ (fun κ => deriv (v κ) y) 0 ∧
@@ -323,9 +328,32 @@ theorem outgoing_comparison {C : ℂ} (hb : indicialBase C ≠ 0) {a : ℝ} (ha 
     ext x
     exact (h.2.1 _ x).trans (replace_density h.1 m (fun t => (n t).1) _ x).symm
   refine ⟨T, S, he, ?_, congrArg (rayValue a) h0, fun y hy => ?_⟩
-  · filter_upwards [e, row_data C _ ha act (resolved T), row_data C _ ha act g] with κ eq f h
-    rw [eq.1, eq.2]
-    exact ⟨f.1, h.1⟩
+  · filter_upwards [e, row_data C _ ha act (resolved T), row_data C _ ha act g, hm,
+      uniform_core hb (half_pos ha)] with κ eq f h m n
+    refine ⟨by rw [eq.1]; exact f.1, by rw [eq.2]; exact h.1, fun y hy => ?_⟩
+    have hp := ha.trans_le hy
+    let t : Icc (0 : ℝ) 1 := ⟨a / 2 / y, by positivity, (div_le_one hp).mpr (by linarith)⟩
+    have hc : coord (a / 2) κ t = (κ, κ / y) := by
+      unfold coord t
+      push_cast
+      congr 1
+      field_simp [ofReal_ne_zero.mpr ha.ne']
+    have hn := (n t).1
+    rw [hc] at hn
+    have hd : fluxIntegrand C (physicalShift C) a g κ y =
+        carrierSquare (-(4 / 3) * κ) y * (flatCore C κ / (y : ℂ) ^ 2) *
+          rayValue a (resolved S κ) y := by
+      unfold fluxIntegrand rayValue
+      rw [IccExtend_of_mem _ _ t.property, IccExtend_of_mem _ _ t.property]
+      change _ * (core C (κ, κ / y) / (y : ℂ) ^ 2) * (D κ t * resolved S κ t) = _
+      rw [m, hc]
+      unfold ratio
+      dsimp only
+      field_simp
+    obtain ⟨_, h₁, h₂⟩ := h.2 y hy
+    rw [← eq.2] at h₁ h₂
+    rw [hd] at h₂
+    exact ⟨h₁.differentiableAt.hasDerivAt, h₂⟩
   let L := ContinuousMap.evalCLM ℂ (M := ℂ) (projIcc 0 1 zero_le_one (a / 2 / y))
   have et : (fun κ => deriv (rayValue a (resolved T κ)) y) =ᶠ[𝓝 0]
       radialOutput a T (resolved T) y := e.mono fun _ h => by dsimp only; rw [h.1]; rfl
