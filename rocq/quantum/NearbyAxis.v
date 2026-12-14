@@ -226,7 +226,7 @@ Theorem balanced_outside (w a b : cd 4) :
   w <> zero 4 -> mul 4 w a = zero 4 -> mul 4 w b = zero 4 ->
   (a,b) <> zero 5 -> dot 4 a a = dot 4 b b -> dot 4 a b = 0 ->
   b <> rotate 3 a -> b <> scale 4 (-1) (rotate 3 a) ->
-  exists x y, mul 5 (a,b) (x,y) = zero 5 /\
+  exists x y, mul 5 (a,b) (x,y) = zero 5 /\ mul 4 w x = zero 4 /\ x <> zero 4 /\
     forall u v, mul 4 (shifted a b (-1)) u = zero 4 ->
       mul 4 (shifted a b 1) v = zero 4 -> x <> add 4 u v.
 Proof.
@@ -238,6 +238,7 @@ Proof.
   exists x,y. split; [exact h|].
   assert (hx : mul 4 w x = zero 4).
   { unfold x. rewrite mul_add_r, (kernel_rotated _ _ hw ha), mul_scale_r, hb. vec. }
+  split; [exact hx|]. split; [exact nx|].
   assert (k : forall e, mul 4 w (shifted a b e) = zero 4).
   { intro e. unfold shifted. rewrite mul_add_r, ha, mul_scale_r, (kernel_rotated _ _ hw hb). vec. }
   assert (l : shifted a b (-1) <> zero 4).

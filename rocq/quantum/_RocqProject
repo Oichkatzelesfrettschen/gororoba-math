@@ -84,6 +84,7 @@ E8ConjugationMap.v
 E8ReesPfaffian.v
 E8RootExchange.v
 FoldAverageDescent.v
+FrameKernel.v
 GaussianIntegerHom.v
 GramDiagonal.v
 GramOrbitCount.v
@@ -117,6 +118,7 @@ K2CofactorSplit.v
 K2HilbertBound.v
 K2HilbertBoundFactored.v
 KernelMapEstimator.v
+KernelTests.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
 NearbyAxis.v
