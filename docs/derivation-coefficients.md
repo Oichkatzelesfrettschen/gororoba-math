@@ -56,7 +56,8 @@ proof also specifies the initial columns.
 ## Restriction to octonions
 
 [RealRestriction.star](../rocq/quantum/CdTowerRealRestriction.v)
-uses the unit column and the scalar row. For each imaginary basis
+uses the unit column and the scalar row. Cancellation by two in the
+real numbers gives the scalar equation. For each imaginary basis
 vector e, the scalar coordinate of F(e) vanishes. Conjugation
 therefore negates both e and F(e). Linearity extends the identity
 to all inputs, including the unit because F(1) vanishes.
@@ -71,13 +72,19 @@ For the commutator FG − GF, both expansions on xy contain the terms
 F(x)G(y) and G(x)F(y). Subtraction cancels both. The four remaining
 terms give the product rule. Componentwise extension preserves
 linear combinations and this bracket by `up_linear` and `up_bracket`.
-These laws express the Lie isomorphism on maps.
+The inverse preserves both operations by `down_linear` and
+`down_bracket`. The latter requires both maps to be derivations.
+The theorem `jacobi` proves the bracket identity directly on maps.
+At level four, `swap_obstruction` shows that exchanging the halves
+loses information under projection.
 
 Project the fourteen certified columns from level four to level three.
 A zero combination below lifts to a zero combination above, so every
 coefficient vanishes. Conversely, extend any octonion derivation,
 expand it at level four and project the sum. The theorem
-`basis_octonions` uses `expansion3_sum` for this last formula.
+`basis_octonions` proves independence and spanning. The companion
+`expansion3_sum` expresses the projection as a sum over indices
+0 through 13. Coefficients outside that range remain unconstrained.
 Central simplicity and the complex root system remain separate Rocq
 obligations.
 

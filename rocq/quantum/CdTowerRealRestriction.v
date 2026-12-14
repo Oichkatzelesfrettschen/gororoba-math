@@ -8,7 +8,7 @@
     star uses two rows of the coefficient equations. The unit column
     vanishes, and every other column has zero scalar component.
     Thus componentwise extension applies to every derivation. *)
-From Stdlib Require Import Reals Lia PeanoNat.
+From Stdlib Require Import Reals Lra Lia PeanoNat.
 Require Import CdTowerIntegralDerivations CdTowerDomain CdTowerCrossRows CdTowerRealSpan.
 Import CrossRows Sh Sh.A.NB.MB.BB RealSpan.
 Import RealLifts.I.LS.BC.SB RealLifts.I.LS.BC.TB.
@@ -118,6 +118,58 @@ Lemma up_bracket n F G : forall x,
 Proof.
   induction n as [|n IH]; intro x; [reflexivity |].
   cbn [up]. unfold diag. rewrite !IH. reflexivity.
+Qed.
+
+Lemma down_ext n : forall F G, (forall x, F x = G x) ->
+  forall x, down n F x = down n G x.
+Proof.
+  induction n as [|n IH]; intros F G H; [exact H |].
+  apply (IH (read (n+3) F) (read (n+3) G)). intro x. unfold read. now rewrite H.
+Qed.
+
+Lemma up_ext n F G (H : forall x, F x = G x) :
+  forall x, up n F x = up n G x.
+Proof.
+  induction n as [|n IH]; [exact H |].
+  intro x. cbn [up]. unfold diag. now rewrite !IH.
+Qed.
+
+Lemma down_linear n : forall F G a b x,
+  down n (fun t => add (n+3) (scale (n+3) a (F t)) (scale (n+3) b (G t))) x =
+  add 3 (scale 3 a (down n F x)) (scale 3 b (down n G x)).
+Proof.
+  induction n as [|n IH]; intros F G a b x; [reflexivity |].
+  exact (IH (read (n+3) F) (read (n+3) G) a b x).
+Qed.
+
+Lemma down_bracket n F G (LF : law (n+3) F) (LG : law (n+3) G) x :
+  down n (bracket (n+3) F G) x = bracket 3 (down n F) (down n G) x.
+Proof.
+  transitivity (down n (up n (bracket 3 (down n F) (down n G))) x).
+  - apply down_ext. intro y. rewrite up_bracket. unfold bracket.
+    now rewrite !(up_down n F LF), !(up_down n G LG).
+  - now rewrite down_up.
+Qed.
+
+Lemma jacobi k F G H (LF : law k F) (LG : law k G) (LH : law k H) x :
+  bracket k F (bracket k G H) x =
+  add k (bracket k (bracket k F G) H x) (bracket k G (bracket k F H) x).
+Proof.
+  destruct LF as [[A M] _], LG as [[B N] _], LH as [[C P] _].
+  unfold bracket. rewrite A, M, C, P, B, N. coordinates.
+Qed.
+
+Lemma bracket_ext k F G U V (A : forall t, F t = U t) (B : forall t, G t = V t) x :
+  bracket k F G x = bracket k U V x.
+Proof. unfold bracket. now rewrite !A, !B. Qed.
+
+(** The reverse identity fails on a map that exchanges the two halves. *)
+Lemma swap_obstruction :
+  exists x, up 1 (down 1 (fun p => (snd p, fst p))) x <> (snd x, fst x).
+Proof.
+  exists (one 3, zero 3). intro H.
+  pose proof (f_equal (fun p : cd 4 => re 3 (snd p)) H) as E.
+  change (0%R = 1%R) in E. lra.
 Qed.
 
 Definition column t := read 3 (RealLifts.column 0 t).
