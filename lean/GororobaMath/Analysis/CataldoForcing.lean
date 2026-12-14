@@ -2,6 +2,10 @@
 module
 
 public import GororobaMath.Analysis.CataldoPeriod
+public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # The mixed mode of the translated exterior column
@@ -326,6 +330,184 @@ theorem mixed_mode {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
     off 0 2 (by decide)] at t
   field_simp
   linear_combination 3 * t
+
+private theorem unitSeries {c : ℕ → ℂ} {f : ℂ → ℂ}
+    (h : ∀ z : ℂ, ‖z‖ ≤ 1 → HasSum (fun n => c n * z ^ n) (f z)) :
+    HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℂ c) 0 := by
+  refine ⟨1, ?_, zero_lt_one, ?_⟩
+  · have hs := (h 1 (by simp)).summable.norm
+    simpa using (FormalMultilinearSeries.ofScalars ℂ c).le_radius_of_summable_norm
+      (r := 1) (by simpa [FormalMultilinearSeries.ofScalars_norm] using hs)
+  · intro y hy
+    rw [Metric.mem_eball, edist_dist, dist_zero_right, ENNReal.ofReal_lt_one] at hy
+    simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add] using h y hy.le
+
+theorem vertical_slice {C ρ : ℂ} {u : Bidisk} (hu : PhysicalSeries C ρ u)
+    (t : ℂ) (ht : ‖t‖ ≤ 1) (n : ℕ) :
+    HasSum (fun i : ℕ => u (i,n) * t ^ i)
+      ((if n = 0 then translatedTail C (physicalShift C) (ρ*t) 0 else 0) +
+       (if n = 2 then ρ^2 * (1 + 4/3 * (ρ*t) * pole (physicalShift C) (ρ*t)) else 0)) := by
+  let F := fun y => translatedTail C (physicalShift C) (ρ*t) (ρ*y)
+  let b := ρ^2 * (1 + 4/3 * (ρ*t) * pole (physicalShift C) (ρ*t))
+  let p := fun j : ℕ => (if j = 0 then F 0 else 0) + (if j = 2 then b else 0)
+  let c := fun j : ℕ => ∑' i : ℕ, u (i,j) * t ^ i
+  have hs (j : ℕ) : Summable (fun i : ℕ => u (i,j) * t ^ i) := by
+    simpa using ((hu t 1 ht (by simp)).summable.prod_symm.prod_factor j)
+  have he : HasFPowerSeriesAt F (FormalMultilinearSeries.ofScalars ℂ c) 0 := by
+    apply unitSeries
+    intro z hz
+    apply ((Equiv.prodComm ℕ ℕ).hasSum_iff.mpr (hu t z ht hz)).prod_fiberwise
+    intro j
+    simpa only [c, mul_assoc, Function.comp_apply, Equiv.prodComm_apply, Prod.swap_prod_mk]
+      using! (hs j).hasSum.mul_right (z ^ j)
+  have hp : HasFPowerSeriesAt F (FormalMultilinearSeries.ofScalars ℂ p) 0 := by
+    apply unitSeries
+    intro z _
+    have h := (hasSum_ite_eq (0 : ℕ) (F 0)).add (hasSum_ite_eq 2 (b * z ^ 2))
+    rw [show F 0 + b * z ^ 2 = F z by unfold F b translatedTail; ring] at h
+    refine h.congr_fun fun j => ?_
+    simp only [p, add_mul, ite_mul, zero_mul]
+    split_ifs <;> subst_vars <;> simp_all
+  have e := congrArg (fun P : FormalMultilinearSeries ℂ ℂ ℂ => P.coeff n)
+    (he.eq_formalMultilinearSeries hp)
+  simp only [FormalMultilinearSeries.coeff_ofScalars] at e
+  have h : HasSum (fun i : ℕ => u (i,n) * t ^ i) (c n) := (hs n).hasSum
+  rw [e] at h
+  simpa only [p, F, b, mul_zero] using h
+
+theorem horizontal_support {C ρ : ℂ} {u : Bidisk} (hu : PhysicalSeries C ρ u)
+    (i n : ℕ) (hn : n ≠ 0) (hn' : n ≠ 2) : u (i,n) = 0 := by
+  have h : HasFPowerSeriesAt (fun _ => (0 : ℂ))
+      (FormalMultilinearSeries.ofScalars ℂ (fun k => u (k,n))) 0 := by
+    apply unitSeries
+    intro t ht
+    simpa [hn, hn'] using vertical_slice hu t ht n
+  have h' : HasFPowerSeriesAt (fun _ => (0 : ℂ))
+      (FormalMultilinearSeries.ofScalars ℂ (fun _ => (0 : ℂ))) 0 := by
+    apply unitSeries
+    intro t _
+    simp
+  simpa only [FormalMultilinearSeries.coeff_ofScalars] using
+    congrArg (fun P : FormalMultilinearSeries ℂ ℂ ℂ => P.coeff i) (h.eq_formalMultilinearSeries h')
+
+theorem mixed_linear {C ρ : ℂ} {u : Bidisk} (hu : PhysicalSeries C ρ u) :
+    u (1,2) = 4/3 * ρ^3 := by
+  let h := physicalShift C
+  let F := fun t => ρ^2 * (1 + 4/3 * (ρ*t) * pole h (ρ*t))
+  have hs : HasFPowerSeriesAt F
+      (FormalMultilinearSeries.ofScalars ℂ (fun k => u (k,2))) 0 := by
+    apply unitSeries
+    intro t ht
+    simpa [F, h] using vertical_slice hu t ht 2
+  have ht := (hasDerivAt_id' (0 : ℂ)).const_mul ρ
+  have hp := ((ht.const_mul h).const_add 1).inv (by simp)
+  have hd := ((((ht.const_mul (4/3 : ℂ)).mul hp).const_add 1).const_mul (ρ^2))
+  have e := hs.hasDerivAt.unique (show HasDerivAt F _ 0 from hd)
+  simp only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, one_pow, mul_one,
+    mul_zero, add_zero, Pi.inv_apply, inv_one, zero_mul] at e
+  rw [e]
+  ring
+private def VanishesThroughOne (u : Bidisk) := ∀ i ≤ 1, ∀ j, u (i,j) = 0
+
+private theorem VanishesThroughOne.product {u : Bidisk} (h : VanishesThroughOne u) (v : Bidisk) :
+    VanishesThroughOne (cauchyProduct u v) := by
+  intro i hi j
+  rw [product_mode]
+  apply Finset.sum_eq_zero
+  intro k hk
+  have hk' : k ≤ 1 := le_trans (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) hi
+  simp [h k hk']
+
+private theorem column_jet {s C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
+    (hs : ∀ k : ℤ, (k : ℂ) + s ≠ 0)
+    (hu : PhysicalSeries C ρ u) (hc : ColumnAt s u H D)
+    (hd : s + D (0, 0) ≠ 0) (hp : reflectY D = D) :
+    VanishesThroughOne D ∧ ∀ i : ℕ, i ≤ 1 → ∀ n : ℕ,
+      let k : ℂ := (n : ℂ) - i
+      H (i,n) = ((k + s)⁻¹ / k) * (u (i,n) + cauchyProduct u H (i,n)) := by
+  obtain ⟨_, d0, off, _⟩ := diagonal_modes (by simpa using hs 0) hc (physical_modes hb hu).1 hd
+  have hD : VanishesThroughOne D := by
+    intro i hi j
+    by_cases e : i = j
+    · subst j
+      interval_cases i
+      · exact d0
+      · exact odd_zero hp 1
+    exact off i j e
+  obtain ⟨a, b, J, act, eq, _⟩ := hc
+  have ma := weight_mode a _ (fun i => (act i).1)
+  have h1 : VanishesThroughOne (D + D) := by
+    intro i hi j
+    simp only [lp.coeFn_add, Pi.add_apply, hD i hi, add_zero]
+  have h2 : VanishesThroughOne (s • D + cauchyProduct D D) := by
+    intro i hi j
+    simp only [lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, hD i hi,
+      hD.product D i hi, smul_zero, add_zero]
+  refine ⟨hD, ?_⟩
+  intro i hi n
+  have e := congrArg (fun v : Bidisk => v (i,n)) eq
+  simpa only [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_add, Pi.add_apply, ma,
+    h1.product (b H) i hi, h2.product (a H) i hi, sub_zero, Int.cast_sub, Int.cast_natCast] using e
+
+/-- Horizontal degrees zero and one see only the quadratic term and
+its first variation. The diagonal normalization fixes the two free
+coefficients and parity removes the linear exponent correction. -/
+theorem forcing_jet {s C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
+    (hs : ∀ k : ℤ, (k : ℂ) + s ≠ 0)
+    (hu : PhysicalSeries C ρ u) (hc : ColumnAt s u H D)
+    (hd : s + D (0, 0) ≠ 0) (hp : reflectY D = D) :
+    H (0,0) = 0 ∧ H (1,1) = 0 ∧ H (0,1) = 0 ∧ H (1,0) = 0 ∧
+    (∀ i : ℕ, i ≤ 1 → ∀ n, D (i,n) = 0) ∧
+    ∀ n : ℕ, let z : ℂ := if n = 0 then 1 else 0
+      ((n + 2 : ℂ) * (n + 2 + s) * H (0,n+2) = ρ^2 * (z + H (0,n))) ∧
+      ((n + 1 : ℂ) * (n + 1 + s) * H (1,n+2) =
+        ρ^2 * H (1,n) + 4/3 * ρ^3 * (z + H (0,n))) := by
+  obtain ⟨d, e⟩ := column_jet hb hs hu hc hd hp
+  obtain ⟨u0, u1, _, u2, _⟩ := physical_modes hb hu
+  have u3 := mixed_linear hu
+  have a0 := e 0 (by decide) 0
+  have a1 := e 1 le_rfl 1
+  have a2 := e 0 (by decide) 1
+  have a3 := e 1 le_rfl 0
+  have v (i : ℕ) : u (i,1) = 0 := horizontal_support hu i 1 (by decide) (by decide)
+  norm_num [product_mode, Finset.sum_range_succ, v, u0, u1] at a0 a1 a2 a3
+  refine ⟨a0, a1, a2, a3, d, ?_⟩
+  intro n
+  have p (i j : ℕ) (hi : i ≤ 1) : u (i,j) = if j = 2 then u (i,2) else 0 := by
+    split
+    · subst j; rfl
+    next h =>
+      by_cases hj : j = 0
+      · subst j; interval_cases i <;> assumption
+      exact horizontal_support hu i j hj h
+  have b0 := e 0 (by decide) (n+2)
+  have b1 := e 1 le_rfl (n+2)
+  have pp (i k : ℕ) (hi : i ≤ 1) :
+      (∑ j ∈ Finset.range (n+2+1), u (i,j) * H (k,n+2-j)) = u (i,2) * H (k,n) := by
+    rw [Finset.sum_eq_single 2]
+    · simp
+    · intro j _ hj
+      simp only [p i j hi, hj, ↓reduceIte, zero_mul]
+    · simp
+  have pu (i : ℕ) (hi : i ≤ 1) : u (i,n+2) = (if n = 0 then 1 else 0) * u (i,2) := by
+    rw [p i (n+2) hi]
+    simp
+  simp only [product_mode, Nat.zero_add, Finset.sum_range_succ _ 1, Finset.sum_range_one] at b0 b1
+  simp only [Nat.sub_zero, Nat.sub_self, pp 0 _ (by decide), pp 1 _ le_rfl,
+    pu 0 (by decide), pu 1 le_rfl, u2, u3, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one,
+    Nat.cast_zero, sub_zero] at b0 b1
+  have h0 : (n : ℂ) + 2 + s ≠ 0 := by simpa using hs ((n : ℤ) + 2)
+  have h1 : (n : ℂ) + 1 + s ≠ 0 := by simpa using hs ((n : ℤ) + 1)
+  have h2 : (n : ℂ) + 2 ≠ 0 := by exact_mod_cast (show n + 2 ≠ 0 by omega)
+  have h3 : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast (show n + 1 ≠ 0 by omega)
+  rw [show (n : ℂ) + 2 - 1 = n + 1 by ring] at b1
+  dsimp
+  rw [b0, b1]
+  constructor
+  · rw [mul_assoc, ← mul_assoc ((n : ℂ) + 2 + s)]
+    field_simp
+  · field_simp
+    ring
 
 private theorem diagonal_series (D : Bidisk) (d0 : D (0, 0) = 0) (d1 : D (1, 1) = 0)
     (off : ∀ i j, i ≠ j → D (i, j) = 0) :

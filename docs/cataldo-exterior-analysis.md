@@ -458,8 +458,25 @@ determine both data. The theorem `whittaker_ray` identifies the
 Coulomb resolvent for each fixed a > 0 near κ = 0 on y ≥ a. The
 frequency neighborhood can depend on a.
 
-The column comparison requires first variations of both signed bidisk
-columns with their diagonal normalization. The connection ratio then
+## Signed column recurrence
+
+In scaled coordinates (t,y), the potential has only vertical degrees
+zero and two. The quadratic coefficient is
+ρ²(1 + 4ρt/(3(1+hρt))). Its first horizontal coefficient is 4ρ³/3.
+The translated static term starts at horizontal degree two. The
+diagonal correction D vanishes at degrees zero and one by normalization,
+the nonzero gap and parity. Set Aₙ = H(0,n) + δₙ₀ and Bₙ = H(1,n)
+for the column correction H and signed gap s. Then `forcing_jet` gives
+A₀ = 1, A₁ = B₀ = B₁ = 0 and
+
+    (n+2)(n+2+s) Aₙ₊₂ = ρ² Aₙ
+    (n+1)(n+1+s) Bₙ₊₂ = ρ² Bₙ + (4/3) ρ³ Aₙ.
+
+The different denominators come from the mode index j−i. At fixed
+positive radius a the coordinates are (κ/(aρ), a/ρ). The comparison
+still requires summing the recurrences, identifying their values and
+radial derivatives with the Coulomb data, and controlling the domain.
+The connection ratio then
 requires a nonvanishing matching determinant. Rotation and quadratic
 estimates for varying μ remain downstream obligations.
 
