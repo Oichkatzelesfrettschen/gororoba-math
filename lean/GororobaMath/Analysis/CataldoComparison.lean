@@ -115,7 +115,9 @@ private theorem density_multiplier {C : ℂ} (hb : indicialBase C ≠ 0) {a : �
     rw [hp.self_of_nhds t]
     refine ⟨?_, (hk t).2.2⟩
     exact ((hk t).2.1.differentiableAt.comp (g := ratio C) κ
-      (show DifferentiableAt ℂ (fun w => coord a w t) κ by unfold coord; fun_prop)).congr_of_eventuallyEq
+      (show DifferentiableAt ℂ (fun w => coord a w t) κ by
+        unfold coord
+        fun_prop)).congr_of_eventuallyEq
         (hp.mono fun _ h => h t)
   refine ⟨D, hd, ?_, ?_, he⟩
   · ext t
