@@ -45,6 +45,7 @@ theorem physical_axis (x : ℝ) (hx : 0 < x) :
   congr 1
   field_simp
 
+-- Expand the degree-eight real polynomial after complex conjugation.
 set_option maxHeartbeats 1600000 in
 theorem cleared {t : ℝ} (ht : 0 ≤ t) :
     0 < ((num (d*t) - den (d*t)/4) * conj (den (d*t))).re := by
@@ -227,7 +228,7 @@ def envelope (l : ℝ) :=
 
 def F (l : ℝ) := (d * Real.exp l)^2/3 + 4*(d * Real.exp l)/9
 
-theorem majorize (l : ℝ) (v : ℂ) (hv : ‖v‖^2 ≤ envelope l) :
+theorem majorize (l : ℝ) (v : ℂ) (hv : ‖v‖ ^ 2 ≤ envelope l) :
     ‖F l * v‖^2 ≤ density l := by
   let y := Real.exp (l/2)
   have hy : 0 < y := Real.exp_pos _
@@ -364,6 +365,7 @@ def k (t : ℝ) := -3/4 - (3/2)*t/(8+t)
 
 def barrier (t : ℝ) := k t ^ 2 - 12*t/(8+t)^2
 
+-- Clear the rational barrier and expand the degree-fourteen comparison polynomial.
 set_option maxHeartbeats 2400000 in
 theorem compare_clear {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ (8+t)^2 * ((num (d*t) - ((barrier t - 1/4 : ℝ) : ℂ) * den (d*t)) *
@@ -418,7 +420,8 @@ theorem envelope_rate (l : ℝ) :
     HasDerivAt envelope (2 * k (Real.exp l) * envelope l) l := by
   have h := ((hasDerivAt_id' l).div_const 2).exp
   have p := (h.pow 3).mul ((((h.pow 2).div_const 8).const_add 1).pow 3)
-  convert (hasDerivAt_const l (1 : ℝ)).div p (by simp only [Pi.mul_apply, Pi.pow_apply]; positivity) using 1
+  convert (hasDerivAt_const l (1 : ℝ)).div p (by
+    simp only [Pi.mul_apply, Pi.pow_apply]; positivity) using 1
   · rfl
   · unfold envelope k
     simp only [Pi.mul_apply, Pi.pow_apply]
