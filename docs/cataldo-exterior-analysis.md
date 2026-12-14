@@ -318,6 +318,46 @@ complex frequency. The same witness retains the Volterra bound, flux
 equation, nonvanishing pair and normalization at infinity. The Whittaker comparison and the normalization of the
 matched columns require further arguments.
 
+## Whittaker connection
+
+Fix μ with 4.90 ≤ 2 Re μ ≤ 4.91 and set d = 2μ, t = 2κ/3,
+A = 1/2 + μ + t and B = A − d. The singleton numerator and denominator
+in Mathlib's regularized hypergeometric series give the
+[regularized confluent series](https://dlmf.nist.gov/13.2.E3).
+Multiplication by Γ(1 ± d) restores its constant term to one.
+The [nonintegral Tricomi formula](https://dlmf.nist.gov/13.2.E42)
+defines U here in regularized form. Gamma reflection gives the two
+weights from π/sin(π(1+d)). The lower term has a minus sign because
+sin(π(1+d)) = −sin(πd).
+
+The [Whittaker definition](https://dlmf.nist.gov/13.14.E3) at z = 2y
+gives W with first index −t. The carrier convention multiplies W by
+2^t. Removing y^(1/2−μ) leaves two continuous unit columns with
+multipliers L and H y^d. Their coefficients satisfy
+
+    L = 2^t 2^(1/2−μ) Γ(d)/Γ(A)
+    H = 2^t 2^(1/2+μ) Γ(−d)/Γ(B).
+
+Taking y down to zero recovers L since Re d > 0. After subtracting
+the entire lower column, evaluation at any sufficiently small positive
+y recovers H. This argument fixes the coefficients uniquely even when
+the lower column has several Taylor terms larger than y^d.
+
+For ‖κ‖ < 0.03 both coefficients are nonzero. In H/L the common
+factor 2^t cancels and the radius change retains 2^d. Gamma duplication
+at μ and −μ gives g(0) = 2^(−d) Γ(−μ)/Γ(μ). Digamma reflection
+at 1/2−μ gives g′(0) = g(0) (2π/3) tan(πμ) at fixed μ.
+
+The series definition supplies the pure Coulomb connection. The linked
+statement includes the full series and the positive real scaling law.
+Uniqueness uses a right neighborhood of zero. The public expansion
+`whittaker_connection` applies at every fixed y > 0. Proving the
+Coulomb differential equation for these series, identifying
+its normalization at infinity with the outgoing solution and comparing
+the rational data and columns through first order remain separate
+requirements in the comparison row. Continuation to a rotated ray
+and quadratic error bounds for varying μ remain downstream obligations.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
@@ -332,7 +372,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

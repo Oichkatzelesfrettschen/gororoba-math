@@ -263,3 +263,29 @@ and Frequency. The 11 public declarations checked in Kernel, Schwarz
 and Frequency use propext, Classical.choice and Quot.sound only.
 The frequency argument fixes both C and h. The normalized connection
 to the Whittaker solution requires its own comparison.
+
+## Whittaker connection
+
+The T3 in-session review and Neon Medium compare 563869e85 with
+DLMF 13.2.3, 13.2.42 and 13.14.3. The sine sign, powers of two,
+pole exclusions and derivative agree. Vibe Free lacks a keyring
+backend. Muse Free and SubQ Savant Free reach the 270-second limit.
+These three routes supply no verdict.
+
+Neon identifies a gap in testing only the leading term. Changing z to
+−z alone already breaks the continuity witness. Replacing μ by −μ
+in the numerator parameter and the corresponding witness passes the
+earlier proof. Revision 8b391065c rejects this substitution at the
+full series sum. The linked statement includes that sum and the
+scaling identity. Its digest covers the header. Changes to supporting
+definitions still require source review. Removing the common factor
+from the reduced function, deleting the gamma normalization and
+reversing the derivative sign each break the earlier proof.
+
+The public connection holds at fixed positive radius. Uniqueness uses
+a right neighborhood of zero. The comparison row joins the frequency,
+column and Whittaker branches and requires the differential equation,
+infinity condition and first-order comparison. The proof fixes μ.
+Rotation and quadratic estimates stay downstream. The warning-strict
+build and kernel replay pass at 8b391065c. All five public theorems
+use only propext, Classical.choice and Quot.sound.
