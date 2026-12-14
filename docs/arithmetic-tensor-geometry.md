@@ -34,7 +34,8 @@ x = epsilon / sqrt(1-epsilon^2). Comparing logarithms gives
     R >= (1-epsilon^2) r (q - log2(1+x)) / (q+b).
 
 When the numerator is negative use R >= 0 directly. The examples test
-zero error and both scalar comparison branches, including R > s.
+zero error, a one-row minor with ambient rank bound two and both scalar
+comparison branches, including R > s.
 The conclusion controls one cut. It supplies no joint spectral estimate.
 
 [CodeCut](../lean/GororobaMath/LinearAlgebra/CodeCut.lean) uses additive
@@ -68,7 +69,7 @@ from its Comparator statements** (`lean/docs/382.md:24`).
   k+1 first fails. Use the available k-flat for the coordinate barrier
   and the failure at k+1 for uniform cube exclusion. In
   `TensorRate/Copy/Basic.lean:75-76`, `AdmitsRationalPrice` asks for
-  a rational price inducing the metric. `Copy/Bounds.lean:104-138`
+  a rational price inducing the metric. `Copy/Bounds.lean:104-131`
   in that directory specifies lifting and high precision as class fields.
   The latter takes the flat as input. Treating this input as the
   induction step would assume the required existence.
@@ -84,7 +85,8 @@ from its Comparator statements** (`lean/docs/382.md:24`).
   `PadicLogarithms/Theorems.lean:115-161`, from patch compression and
   the two phases to `NoCrossing.assembled`, `BlockObstruction.assembled`
   and `RobustPrice.assembled`. Read the resulting type at
-  `Tensor/Robust/Spec.lean:55-68`. It requires an exponential absolute
+  `Tensor/Robust/Spec.lean:55-67`. Its targets are products of planar wires
+  and triples up to reindexing (26-44). It requires an exponential absolute
   l1 error, prices on both Z and D and a strict gap u h < v g.
   `Schanuel/TensorPrice/Square.lean:305-352` obtains a non-tree metric,
   invokes `Cube.Geodesic.plane` and extends the field. These statements
@@ -116,9 +118,43 @@ lake env leanchecker GororobaMath.LinearAlgebra.RobustCut
 Import both modules and run `#print axioms` on `CodeCut.rank_quotient`,
 `CodeCut.prefix_ranks`, `RobustCut.fixed_cut` and `RobustCut.padded_cut`.
 All four report only propext, Classical.choice and Quot.sound on Lean
-4.35.0. The third-party tree pins 4.34.1. Its compiled objects and
-toolchain are absent on the build host. External axiom replay is
-**not run**. Before importing a geometric bound, require an exact
-statement match and audit the assembled proof, including any instance
-arguments. Printing axioms of a class projection alone leaves the class
-as a hypothesis.
+4.35.0.
+
+### Upstream replay
+
+A separate build uses Lean 4.34.1, autoImplicit=false and Mathlib
+`d13f23b723b8a846827a245b89c10fc7d3f11612`. In a scratch Lake library
+named OAI, copy the upstream OAI sources, use the upstream lean-toolchain
+and require just that Mathlib revision. The three roots below reach 311
+OAI files in the scoped copy. Each root passes lake build and lake env
+leanchecker. Run the following probe with lake env lean in that library.
+
+```lean
+import OAI.NumberTheory.Transcendence.PadicLogarithms.Theorems
+import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Square
+import OAI.NumberTheory.Transcendence.TensorRate.Copy.Bounds
+namespace OAI.NumberTheory.Transcendence.Schanuel
+theorem auditedLaws : TensorPrice.Laws :=
+  @TensorPrice.of_estimates
+    (@OAI.NumberTheory.Transcendence.Arith.TransferLaws.assembled)
+    (@OAI.NumberTheory.Transcendence.Tensor.RobustPrice.assembled)
+    (@OAI.NumberTheory.Transcendence.Tensor.WireGeometry.PriceGeometry.assembled)
+#print axioms OAI.NumberTheory.Transcendence.Arith.TransferLaws.assembled
+#print axioms OAI.NumberTheory.Transcendence.Tensor.WireGeometry.PriceGeometry.assembled
+#print axioms OAI.NumberTheory.Transcendence.Tensor.Diagonal.NoCrossing.assembled
+#print axioms OAI.NumberTheory.Transcendence.Tensor.BlockObstruction.assembled
+#print axioms OAI.NumberTheory.Transcendence.Tensor.RobustPrice.assembled
+#print axioms auditedLaws
+#check auditedLaws.plane
+end OAI.NumberTheory.Transcendence.Schanuel
+```
+
+All six reports contain only propext, Classical.choice and Quot.sound.
+The probe reconstructs the application at Schanuel/Proof.lean:191-196
+from its dependencies. It avoids importing unrelated results in that
+aggregator. The plane projection quantifies over number fields and
+produces a price inducing distance. This scope leaves the precise
+headline theorem unverified. A promotion requires a declaration with
+the same hypotheses and constants and a replay of its assembled proof.
+Printing axioms of a class projection alone leaves the class as a
+hypothesis.

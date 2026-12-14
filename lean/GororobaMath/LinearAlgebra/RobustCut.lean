@@ -379,7 +379,18 @@ example [Nonempty A] [Nonempty B] {Z G : Matrix (A × ι) (B × ι) ℝ}
   rw [shared_rank] at cut
   simpa using cut
 
--- R exceeds the minor size. The common multiplier still applies.
+-- The first principal minor of diag(1,2) + diag(0,-2) has order one.
+-- Carry the ambient rank bound two into the determinant expansion.
+example : ((2 : ℝ) ^ 1) ^ Fintype.card (Fin 1) ≤
+    ((2 : ℝ) ^ (0 + 1 : ℕ)) ^ 2 * |((1 : Matrix (Fin 1) (Fin 1) ℝ) + 0).det| := by
+  have h : Budgets (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 1 := by
+    constructor
+    · intro i j
+      exact ⟨1, by simp [Matrix.one_apply, Subsingleton.elim i j]⟩
+    · exact fun _ _ => ⟨0, by simp⟩
+  exact det_lower h (by simp) (by simp)
+
+-- Check the scalar comparison separately with the same ranks.
 example : (1 : ℝ) * (1 - Real.logb 2 (1 + 0)) / (1 + 0) ≤ 2 := by
   simpa only [Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat] using
     logarithms (q := 1) (b := 0) (s := 1) (R := 2) (x := 0) (t := 1)
