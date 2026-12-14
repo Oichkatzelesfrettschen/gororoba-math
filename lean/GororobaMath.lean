@@ -34,6 +34,7 @@ public import GororobaMath.CayleyDickson.AssociatorPhase
 public import GororobaMath.CayleyDickson.AntiAssociator
 public import GororobaMath.CayleyDickson.AssociatorCensus
 public import GororobaMath.CayleyDickson.AssociatorPhaseNonzero
+public import GororobaMath.CayleyDickson.AssociatorWitness
 public import GororobaMath.CayleyDickson.AnticommutingAssociator
 public import GororobaMath.CayleyDickson.FlexibleLaw
 public import GororobaMath.CayleyDickson.BasisExt

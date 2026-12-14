@@ -82,8 +82,9 @@ with trivial star. The coefficient equations alone use only the field
 structure and characteristic bounds. The argument uses two positions of the
 free variable in the associator. The distinction matters beyond level three.
 
-[The Rocq witness](../rocq/quantum/CdTowerAssociatorWitness.v)
-supplies both positions at once. For distinct imaginary basis indices
+[The Lean witness](../lean/GororobaMath/CayleyDickson/AssociatorWitness.lean)
+and [the Rocq witness](../rocq/quantum/CdTowerAssociatorWitness.v)
+supply both positions at once. For distinct imaginary basis indices
 x and y at level k ≥ 3, split their leading bits from their lower
 indices a and b. When a and b are distinct and nonzero, the new
 doubling unit z reverses the product sign under reassociation of
