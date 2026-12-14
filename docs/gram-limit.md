@@ -625,9 +625,10 @@ At k = 0 there is no retained output. At k = 1 both inputs drop.
 Projecting the operand matters because a nonzero high label with zero
 low part can still contribute to a retained output.
 [GramRetained](../lean/GororobaMath/CayleyDickson/GramRetained.lean)
-proves retained_eq for the actual left multiplication matrix. Its
+proves retained_eq for the actual left multiplication matrix. Compression
+omits low input b = 0 and low output c = 0. The
 retained action equals slice plus the low-diagonal term from the
-zero low label. The latter can still mix high frequencies.
+zero low operand label. The latter can still mix high frequencies.
 
 [GramNormal](../lean/GororobaMath/CayleyDickson/GramNormal.lean)
 takes h+1 high bits and m = 2^k low labels. Complementation sends
@@ -640,10 +641,11 @@ The resulting real linear isometry is onto in finite dimension.
 
 Theorem array_law preserves the product of independent standard
 normal laws over all labels and frequencies, leaving the entire
-zero-label row unchanged. For inputs divided by √(m·2^(h+1)),
-scaled_pair expresses each retained amplitude at a first-bit-zero
+zero-label row unchanged. For inputs divided by √(m·2^(h+1)) and
+a nonzero low label, scaled_pair expresses the amplitude at a first-bit-zero
 frequency as (X−iY)/√(2m) for two distinct output coordinates.
-Disjoint pairs therefore use independent coordinates.
+Disjoint pairs therefore use independent real coordinates. The two
+complex amplitudes within a pair are conjugates.
 
 [GramRadial](../lean/GororobaMath/CayleyDickson/GramRadial.lean)
 proves the scalar Gaussian integration by parts identity. For standard
@@ -896,7 +898,7 @@ If the second half equals (u+vJ) times the first, a failure of either
 balance equation forces the parent nullity to equal twice that of
 the first half, contradicting the strict gap. The equations
 1+u²−v² = 0 and 2uv = 0 force u = 0 and v = ±1. Normalization gives
-the signed form. Theorem maximal_turn below supplies complex dependence
+the signed form. The Lean theorem maximal_turn below supplies complex dependence
 at every level from dimension 32.
 Proposition 15.6 uses the dimension
 32 classification from Corollary 14.7 as its induction base.
@@ -939,7 +941,7 @@ The map to (x+Jy,x−Jy) is injective because J² = −1.
 
 If both rotated operands are nonzero, split_rank bounds parent
 nullity by 2(d−12−4n)+6. Maximality requires 2d−16−4n, larger by
-2+4n even at n = 0. Thus maximal_turn gives b = ±Ja. For every
+2+4n even at n = 0. Thus the Lean theorem maximal_turn gives b = ±Ja. For every
 unit x of dimension D = 2^(n+4), maximal_iff_quartic proves
 
     dim ker L_x = D−12−4n  ↔  12 tr((L_xᵀ L_x)²) = D²+32.
