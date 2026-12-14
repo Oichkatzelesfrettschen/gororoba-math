@@ -212,6 +212,8 @@ cmp "$work/fifth.lean" lean/GororobaMath/CayleyDickson/GramFifthData.lean
 "$PYTHON" -I -B -Werror ci/gram_transfer.py --emit-fifth-rows >"$work/fifth.v"
 cmp "$work/fifth.v" rocq/quantum/GramFifthRows.v
 "$PYTHON" -I -B -Werror ci/gram_sixth.py
+"$PYTHON" -I -B -Werror ci/gram_fold.py --assemble >"$work/GramFoldAll.lean"
+cmp "$work/GramFoldAll.lean" lean/certificates/GramFoldAll.lean
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 
