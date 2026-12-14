@@ -155,6 +155,7 @@ public import GororobaMath.CayleyDickson.GramFifthCore
 public import GororobaMath.CayleyDickson.GramFifthMean
 public import GororobaMath.CayleyDickson.GramPacked
 public import GororobaMath.CayleyDickson.GramChildFold
+public import GororobaMath.CayleyDickson.GramDigitFold
 public import GororobaMath.CayleyDickson.GramSixthData
 public import GororobaMath.CayleyDickson.GramSixthBase
 public import GororobaMath.CayleyDickson.GramSixthRoute

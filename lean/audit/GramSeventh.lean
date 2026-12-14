@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 import GororobaMath.CayleyDickson.GramCanonical
 import GororobaMath.CayleyDickson.GramSeventhFold
+import GororobaMath.CayleyDickson.GramDigitFold
 
 open CayleyDickson.Tower.Projection
 open CayleyDickson.Tower.Projection.Seventh
@@ -82,3 +83,26 @@ example : signedPair ![11,9] = true := by decide +kernel
 example : signedPair ![3,1] = false := by decide +kernel
 example : Packed.scan 2 (fun i : Fin 2 => Packed.findKey sparse (13 &&& ![3,1] i))
     2 le_rfl = none := by decide +kernel
+
+-- All 256 rows attain the upper bias boundary at the terminal state.
+example : Digit.check [] mask column emptyState commonScale 0 = true := by decide +kernel
+example : Digit.check [] mask column .empty commonScale 0 = false := by decide +kernel
+example : Digit.charge 5 true (some (5,0)) = 1 := by decide +kernel
+example : Digit.charge 5 false (some (6,1)) = 0 := by decide +kernel
+example : Digit.charge 5 true (some (-6,1)) = 0 := by decide +kernel
+
+private def digitPair (masks : Fin 256 → ℕ) : Bool :=
+  Digit.check [(0#8,0#8,0#8)] masks (fun _ => 2^128-1) sparse 5 13
+
+example : digitPair (fun _ => 9) = false := by decide +kernel
+example : digitPair (fun _ => 1) = false := by decide +kernel
+
+private def balanced (p : ℕ) : Mask.Tree :=
+  .node .empty 9 (-5) p (.node .empty 13 0 4 .empty)
+
+private def balancedCheck (p : ℕ) (masks : Fin 256 → ℕ) : Bool :=
+  Digit.check [(0#8,0#8,0#8)] masks (fun _ => 2^128-1) (balanced p) 5 13
+
+example : balancedCheck 2 (fun _ => 9) = true := by decide +kernel
+example : balancedCheck 3 (fun _ => 9) = false := by decide +kernel
+example : balancedCheck 2 (fun i => if i.val % 128 = 0 then 1 else 9) = false := by decide +kernel
