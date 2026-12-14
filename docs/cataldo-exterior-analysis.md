@@ -314,9 +314,11 @@ exp(−y) exp(|log a|). The residual is bounded by (|B| + 1)/a² and the
 amplitude is locally bounded in the uniform norm. The integrated flux
 is therefore analytic. Dividing its negative by the nonzero carrier
 square gives the real radial derivative at each fixed y ≥ a as an analytic function of
-complex frequency. The same witness retains the Volterra bound, flux
-equation, nonvanishing pair and normalization at infinity. The Whittaker comparison uses this flux equation below. The matched
-columns also require their diagonal normalization.
+complex frequency. The witness in `outgoing_frequency` retains the
+Volterra bound, flux equation, nonvanishing pair and normalization
+at infinity. The Coulomb witness in `whittaker_ray` supplies the
+kernel action, invertibility and both data. The matched columns also
+require their diagonal normalization.
 
 ## Whittaker connection
 
@@ -421,13 +423,14 @@ minus the carrier curvature, including the t² term.
 
 ## Absolute scale on the positive ray
 
-Put r = 1/2 + ν, t = 2κ/3, A = r + t and c = r − t. For Re A > 1 and
+Put r = 1/2 + ν, t = 2κ/3, A = r + t and c = r − t. For Re A > 0 and
 Re c > 0, the regularized Kummer function F satisfies
 
     Γ(A) Γ(c) F(A,A+c,R) = ∫₀¹ exp(Rx) x^(A−1) (1−x)^(c−1) dx.
 
 The exponential series converges under the integral by the absolute
-beta bound. Multiplication by exp(−R) R^c and the substitution
+beta bound. The limit below assumes Re A > 1. Multiplication by
+exp(−R) R^c and the substitution
 s = R(1−x) give exp(−s) s^(c−1) (1−s/R)^(A−1) on 0 < s ≤ R.
 Its norm is bounded by exp(−s) s^(Re c−1). The integral tends to Γ(c).
 The derivative shifts A to A+1, keeps c fixed and multiplies by A.
@@ -438,7 +441,9 @@ its radial power restored. At R = 2y the two limits H f and H f′
 equal D = 2^(−c) Γ(2r)/Γ(A). The derivative of exp(−y) contributes
 −D and the chain rule contributes 2D. The power contributes a term
 that tends to zero. For ν = −μ three upward shifts give Re A > 1
-throughout 4.90 ≤ 2 Re μ ≤ 4.91 and ‖κ‖ < 0.03. At each descent
+throughout 4.90 ≤ 2 Re μ ≤ 4.91 and ‖κ‖ < 0.03. Indeed, both real
+parts at the shifted exponent exceed 3.5 − 2.455 − 0.02 = 1.025.
+At each descent
 the operator d/dy + r/y + t/r maps the next column to (2r+1) f.
 The same factor relates the limits through (1+t/r) D(r+1) =
 (2r+1) D(r). Lean checks each denominator on this strip.
@@ -456,7 +461,22 @@ on unit intervals. Thus W = 2D for each sign. This argument uses
 neither division by D nor an assumed limit for v′. The two Wronskians
 determine both data. The theorem `whittaker_ray` identifies the
 Coulomb resolvent for each fixed a > 0 near κ = 0 on y ≥ a. The
-frequency neighborhood can depend on a.
+frequency neighborhood can depend on a, C and μ. The disk ‖κ‖ < 0.03
+controls the signed growth estimates. It supplies no lower bound for
+the resolvent neighborhood. Fix the matching radius before taking κ
+to zero. The radial derivative has the explicit form
+
+    v′ = outgoingSeries′ / H + (1 + t/y) v.
+
+For the physical comparison, apply `ray_identification` to the
+Coulomb amplitude supplied by `outgoing_comparison`. This keeps both
+operators and the common value and first frequency derivative of each
+radial datum at zero. The comparison leaves the quadratic variation open.
+
+The identity B(8−C) = B(C) follows by expanding the quadratic
+indicial coefficient. The Coulomb equation alone therefore cannot
+select a physical bracket. The strip allows complex μ. Reality of the
+physical path and the signs at the upper zero require separate proofs.
 
 The column comparison requires first variations of both signed bidisk
 columns with their diagonal normalization. The connection ratio then
