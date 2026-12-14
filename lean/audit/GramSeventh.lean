@@ -1,5 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import GororobaMath.CayleyDickson.GramSeventh
+import GororobaMath.CayleyDickson.GramCanonical
 
 open CayleyDickson.Tower.Projection
 open CayleyDickson.Tower.Projection.Seventh
@@ -33,3 +33,11 @@ example : survives (pairing 0 0 0 0 0 0) := by
   rw [show pairing 0 0 0 0 0 0 = [1,1,2,2,3,3,4,4,5,5,6,6,7,7] by decide]
   simp only [List.map_cons, List.map_nil, pair]
   rfl
+
+example : Nat.card Survivor = 5040 := survivor_count
+
+example : moment = ∑ v : CayleyDickson.Tower.Projection.Seventh.Ordering, canonicalValue v :=
+  canonical_sum
+
+example : canonical ⟨[2,1,3,4,5,6,7], List.Perm.swap _ _ _⟩ =
+    pairing 2 0 0 0 0 0 := by decide

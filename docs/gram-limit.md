@@ -443,7 +443,7 @@ a transition table.
   `Seventh.zero_continuation` specializes the argument to the 256 rows.
   This optimization serves future table checks. Convergence uses `paired_limit`.
 
-## Open proof obligations
+## Seventh moment evaluation
 
 `tail_of_seventh_value` reduces the almost sure eventual lower bound
 of 10⁻¹⁵⁴ on the fraction strictly above 4.3933
@@ -486,10 +486,63 @@ the same property. Conversely two permutations give equal XORs
 on all 256 rows. `Seventh.survivor_iff` proves this for every
 permutation of the doubled label list. The theorem `paired` supplies
 this hypothesis for `pairing` at every input tuple. Freely labeled
-survivor words allow (7!)² choices. The kernel still needs the
-bijection from surviving partner tuples to permutations, transport to the
-orbit multiplicities and the rational fixed points for the new
-orbits. Retain child coverage even when signs cancel.
+survivor words allow (7!)² choices. The nested partner indices instead record
+each matching once. [GramCanonical](../lean/GororobaMath/CayleyDickson/GramCanonical.lean)
+proves this distinction. The first letter determines which mate to remove.
+Its index in the tail lies between zero and twice the number of remaining
+labels. Erasing that mate leaves another doubled permutation. Inserting
+at the recovered index reconstructs the original word. Distinct labels
+make the index unique. The last pair has index zero.
+
+`Seventh.pairingEquiv` identifies actual surviving tuples with permutations
+of the list [1,2,3,4,5,6,7]. Rename the even endpoints in order and read
+the odd endpoints. The even endpoints determine the renaming on every
+letter. The renaming fixes coordinate zero, so precomposing the eight
+assignments preserves every finite mean. Uniqueness of limits gives
+`transport`. The theorems `survivor_count` and `canonical_sum` give 5,040
+terms with unit multiplicity.
+
+### Raw rows at order seven
+
+[GramRaw](../rocq/quantum/GramRaw.v) uses the sorted distinct forms
+from the seven labels and fourteen vertices. The closing vertex repeats
+the start. A state therefore fits in 21 bits. Each of the 256 rows yields
+a keep mask from the binary dot product. The child is the intersection
+with that mask. The checker examines every row before cancellation.
+A missing lookup returns a sentinel outside the range of a sum.
+
+Write p and q for the two edge bits. Removing the empty-state sign
+p OR q leaves p XOR q when the right form survives, q when only one
+or both other forms survive, and zero otherwise. `correction_bit`
+checks the Boolean identity. The checker independently tests the empty
+sign on each row. XOR of the selected forms then represents the sign
+correction by a single dot product.
+
+The rank denominator D = ∏ᵢ₌₁⁸ (2ⁱ − 1) = 19,923,090,075 bounds
+the scale needed by the generator. A cell stores v = D(1 + f) between
+zero and 2D. The table stores the state above bit 35. The checker
+recomputes the population and places it at bit 44 of the working value.
+A negative sign replaces v by 2D − v. The two sums cannot overlap
+because 256 × 2D < 2⁴⁴. The population sum is at most 256 × 21 < 2¹³.
+The combined sum stays below 2⁵⁷, below the missing marker 2⁶¹.
+The checker compares the two fields to 256v and 128 times the parent
+population. It enforces f(0) = 1, strict state order and the rational
+root value by cross multiplication.
+
+Run `python3 -I -B -Werror ci/gram_seventh.py` to compare generated
+bytes. [GramSeventhRows](../rocq/quantum/GramSeventhRows.v) binds the
+tables to the distance keys in `orbits7`. The coverage check counts 43
+full orbits and 71,120,896 transitions. The 16 shorter entries match
+sixth-order keys and rational values. The separate theorem
+`seventh_rows` checks the 43 full tables.
+
+The Rocq Boolean equalities do not supply Lean proof terms.
+The remaining implication needs both a proof that the 5,040 canonical
+walks reduce to the weighted orbit list and a connection from the
+integer checks to the real walk limits inside the same proof system.
+A failed root comparison or an unmatched canonical walk defeats that
+evaluation. The tail theorem retains its seventh-value hypothesis.
+
 The general counting formula
 remains open. Weak convergence still requires all-order mean limits.
 The quantitative tail readout also uses the sharp factorial bound.
@@ -566,6 +619,29 @@ lifts above dimension 16. Dimension 16 supplies the base case. [GramSigns](../le
 proves invariance of the quartic under reflection of the second half
 and reduces the converse to that signed form. The geometric classification
 remains a hypothesis in `signed_converse`.
+
+### Matrix eigenvalues under doubling
+
+[Shezifi and Vishkautsan](https://arxiv.org/abs/2612.13949v1)
+study a matrix A with entries in the base algebra and an eigenvalue c
+in that algebra. [HiddenEigenvalues](../lean/GororobaMath/CayleyDickson/HiddenEigenvalues.lean)
+proves the splitting directly for the tower product.
+Multiplication by (a,0) takes (x,y) to (ax,ya). The second equation
+therefore sums yⱼ Aᵢⱼ. Its right side is yᵢ c for a left eigenvalue and
+yᵢ star(c) for a right eigenvalue. If the original equation has only
+the zero solution, `MatrixSpectrum.hidden` forces x = 0 and y nonzero.
+Conjugating the second equation gives a left equation for the entrywise
+conjugate matrix with scalar star(c) or c, respectively.
+[Chapman, Levin and Vishkautsan](https://arxiv.org/abs/2607.23613v3)
+study right eigenvalues for two-by-two octonionic matrices through
+polynomial roots. Those existence results concern algebra-valued scalars.
+
+For the real Gram matrix, `gram_det` gives det B = (det L)² and
+`gram_det_double` squares this determinant on embedding an operand as
+(a,0). Thus the factorization det L = N² D₁₄² in Koebisu's abstract
+would give det B = N⁴ D₁₄⁴. The polynomial factorization remains external.
+Neither matrix eigenvalue existence nor this determinant determines the
+seventh normalized trace.
 
 For A₅ let B = LᵀL and N be the squared operand norm.
 [Koebisu](https://arxiv.org/abs/2608.08232v1), Definition 3.1,
