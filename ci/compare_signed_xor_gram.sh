@@ -1,12 +1,13 @@
 #!/bin/sh
-# Run with GOROROBA_QUANTUM set and the quantum Rocq project compiled.
+# Run with GOROROBA_QUANTUM set to an absolute checkout path.
 set -eu
 PYTHON=${PYTHON:-python3}
 cd "$(dirname "$0")/../rocq/quantum"
-test -s SignedXorGram.vo
 test -s "${GOROROBA_QUANTUM:?use an absolute checkout path}/scripts/a5_twist_moments.py"
-query=$(mktemp --suffix=.v)
-trap 'trash-put "$query"' EXIT
+scratch=$(mktemp -d)
+trap 'trash-put "$scratch"' EXIT
+cp CdImaginarySumConference.v CdTowerBasisSign.v SignedXorGram.v "$scratch/"
+query=$scratch/SignedXorGramRows.v
 "$PYTHON" -IB -W error - "$GOROROBA_QUANTUM" > "$query" <<'PY'
 import sys
 
@@ -39,4 +40,10 @@ for n in (1, 2, 3, 4):
                 raise ValueError("the singleton makes every mixed row nonzero")
             print(f"Goal {expr} <> ({mutant})%Z. Proof. vm_compute. discriminate. Qed.")
 PY
-rocq repl -q -batch -l "$query"
+(
+    cd "$scratch"
+    for source in CdImaginarySumConference.v CdTowerBasisSign.v SignedXorGram.v; do
+        rocq compile -q -w +default "$source"
+    done
+    rocq compile -q -w +default ./SignedXorGramRows.v
+)
