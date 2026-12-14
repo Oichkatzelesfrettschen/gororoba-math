@@ -56,3 +56,19 @@ The level hypothesis starts at three. The quaternion test supplies
 the counterexample below that bound. The final read accepts the
 product argument. Cross-half elimination and all-level spanning
 remain separate proofs.
+
+## Simultaneous witnesses in Lean
+
+Hosted review identifies a general theorem that requires a Lean
+counterpart. The review of b62c586abb395bd3616dc8575e7fbaaeb7c44fe7
+checks the shared existential quantifier and the reversed argument
+order of the sign test. Neon medium, free Muse Ember and free Nemotron
+Lightning accept the proof. The coefficient specialization in the
+module header refers to Rocq. Lean assumes a nonassociative ring
+with star, and the product statement requires 1 ≠ −1. The existing
+`assocPhase_two` proves the quaternion boundary.
+
+The strict module build and leanchecker replay pass on Lean 4.35.
+Both axiom reports contain only propext, Classical.choice and
+Quot.sound. Changing the final witness from the new doubling unit
+to the identity leaves False in the distinct lower index case.
