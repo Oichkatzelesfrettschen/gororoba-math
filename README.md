@@ -8,6 +8,19 @@ uses.
 
 ## Lean results outside the paired headline table
 
+* [GramCancellation](lean/GororobaMath/CayleyDickson/GramCancellation.lean)
+  evaluates a mixed symmetric unit in [signedGram](lean/GororobaMath/CayleyDickson/SignedXorGram.lean).
+  For a nonzero row pair c,d with c distinct from d, take w outside
+  {0,c,d,c XOR d}. In symmetric-entry coordinates the column is
+  {d XOR w,c XOR w}. Its coefficient
+  vanishes exactly when the two association signs of (c,w,d) differ
+  (`CayleyDickson.Tower.signedGram_cancel_iff`). Equal signs give twice the product
+  of sign(c,w) and sign(d,w). Reversing the row and exchanging the
+  multipliers give four ordered triples per matrix position. At dimension
+  D = 2^n with n positive, `CayleyDickson.Tower.magnitudeTwoPositions_count`
+  counts pure mixed rows and columns directly and gives
+  (D-2)(D-4)(D-8)/8 surviving paired positions, including 2520 at D = 32.
+  The singleton multiplier c XOR d and the diagonal block lie outside this count.
 * [TraceForm](lean/GororobaMath/CayleyDickson/TraceForm.lean) retains the
   mixed term of H. C. Brown's 1972 dissertation, Lemma 3.10, in
   `Tower.norm_add_eq_trace`. Its difference form `Tower.norm_sub_eq_trace`

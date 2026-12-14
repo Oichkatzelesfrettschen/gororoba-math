@@ -66,6 +66,7 @@ public import GororobaMath.CayleyDickson.Kaplansky
 public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
 public import GororobaMath.CayleyDickson.SignedXorGram
+public import GororobaMath.CayleyDickson.GramCancellation
 public import GororobaMath.CayleyDickson.BaseChange
 public import GororobaMath.CayleyDickson.ResidueProduct
 public import GororobaMath.CayleyDickson.ValuatedTower
