@@ -31,8 +31,9 @@ substitution	kernel,volterra	Kernel.outgoing_ray	Justify the improper substituti
 flux	-	Flux.flux_derivative	Differentiate the flux under local first derivative equations	49b8aa64bfaeed18bcabd01fbb1064aebc9f1efbd39295f960d97c3f6d50b3a1
 data	substitution	Ray.outgoing_data	Verify the real amplitude and flux derivatives, nonvanishing of the data pair and outgoing normalization on the scaled ray	e896d760f9167628d5d8c3310f27cc59ac5a9dccf8e72c6fafae63c641b75cd7
 frequency	data	Frequency.outgoing_frequency	Prove analytic dependence of the operator and derivative data on frequency	7f4d029df3148532a47e7f1511c86daa7d7cad1164faafbdf6018ca2af36966a
-whittaker	frequency	-	Identify the normalized Whittaker ratio and its first derivative	d1dc66429de5df24d67fa6215ee6fc408db1cbb7c0189b695c3d4b5acb939a29
-vectors	whittaker,opposite	-	Show both matched vectors are nonzero on the required domain	b8f2ab79f5c8eb7bed1dec1120f4029696da7662a0e90e19eeb630a7f612a46e
+whittaker	frequency	Whittaker.whittaker_identification	Identify the normalized Whittaker ratio and its first derivative	4a68b64f3f2d7f811984bed7acd175ad557bfcdbeb6e76f72e4f52e0a14a9e55
+comparison	whittaker	-	Identify the outgoing W by its infinity normalization and compare the rational outgoing data and columns through first order at fixed positive radius	a9eaa53249b06cecd2e0da5898e5fbe617e908fd2e1e2ab1b547bbc875d1c98f
+vectors	comparison,opposite	-	Show both matched vectors are nonzero on the required domain	93f6566f5bb742a4bd6ae719e97f6f232f6ac28070ff4237769a84f03b1ca94b
 continuation	-	Width.continue_matching	Continue a product identity under analyticity and boundary continuity hypotheses	3dd06d4c5035ae49a3e6d0510813003295ab2d99aa751680fad598f233f67708
 matching	vectors,flux	-	Verify the matching identity on the connected right half disk	6aa0852496645e1f5983f31e78c71c2290ccac11c40a574f9ce54b726a4732ac
 boundary	matching,continuation	-	Extend both matched products continuously to the rotated ray away from zero	768f6011982e2369a6e7c1988421686550c2a35978504949b07d9aa02d83efaf

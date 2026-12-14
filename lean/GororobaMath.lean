@@ -316,6 +316,7 @@ public import GororobaMath.Analysis.CataldoKernel
 public import GororobaMath.Analysis.CataldoRay
 public import GororobaMath.Analysis.CataldoSchwarz
 public import GororobaMath.Analysis.CataldoFrequency
+public import GororobaMath.Analysis.CataldoWhittaker
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.Analysis.CataldoWinding
