@@ -137,17 +137,25 @@ private theorem translated_series (C h : ℂ) (ρ : ℝ)
     ((pole_series h₁).pow 2)).mul ((pole_series h₂).pow 2)).add (constant_series _)).add
     ((hy.pow 2).mul ((constant_series _).add (((constant_series _).mul ht).mul hp)))
 
-/-- At every sufficiently small positive radius the whole translated tail
-has absolutely summable coefficients and zero constant mode. -/
-theorem translated_bidisk (C h : ℂ) :
-    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ u : Bidisk, u (0, 0) = 0 ∧
+/-- A common coefficient radius works for every closure parameter and
+every translation in a bounded set. The coefficient norm may depend on C. -/
+theorem common_bidisk (M : ℝ) :
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∀ C h : ℂ, ‖h‖ ≤ M → ∃ u : Bidisk, u (0, 0) = 0 ∧
       ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
         HasSum (fun i : ℕ × ℕ => u i * (t ^ i.1 * y ^ i.2))
           (translatedTail C h (ρ * t) (ρ * y)) := by
-  have small (d : ℂ) : ∀ᶠ ρ : ℝ in 𝓝[>] 0, ‖d * ρ‖ < 1 := by
-    have hc : Continuous (fun ρ : ℝ => ‖d * ρ‖) := by fun_prop
+  have small : ∀ᶠ ρ : ℝ in 𝓝[>] 0, (M + 2) * ‖(ρ : ℂ)‖ < 1 := by
+    have hc : Continuous (fun ρ : ℝ => (M + 2) * ‖(ρ : ℂ)‖) := by fun_prop
     exact hc.continuousWithinAt.eventually (gt_mem_nhds (by simp))
-  filter_upwards [small h, small (h + 1), small (h + 4 / 3)] with ρ ha hb hc
+  filter_upwards [small] with ρ hr
+  intro C h hh
+  have bound (d : ℂ) (hd : ‖d‖ ≤ 2) : ‖(h + d) * ρ‖ < 1 := by
+    rw [norm_mul]
+    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right
+      ((norm_add_le h d).trans (add_le_add hh hd)) (norm_nonneg _)) hr
+  have ha : ‖h * ρ‖ < 1 := by simpa using bound 0 (by norm_num)
+  have hb := bound 1 (by norm_num)
+  have hc := bound (4 / 3) (by rw [norm_div]; norm_num)
   obtain ⟨u, hu⟩ := translated_series C h ρ ha hb hc
   refine ⟨u, ?_, hu⟩
   have H := hu 0 0 (by simp) (by simp)
@@ -159,6 +167,15 @@ theorem translated_bidisk (C h : ℂ) :
     · have hj : j ≠ 0 := by rintro rfl; exact hij (by simp [hi])
       simp [zero_pow hj]
     · simp [zero_pow hi]
+
+/-- At every sufficiently small positive radius the whole translated tail
+has absolutely summable coefficients and zero constant mode. -/
+theorem translated_bidisk (C h : ℂ) :
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ u : Bidisk, u (0, 0) = 0 ∧
+      ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+        HasSum (fun i : ℕ × ℕ => u i * (t ^ i.1 * y ^ i.2))
+          (translatedTail C h (ρ * t) (ρ * y)) := by
+  filter_upwards [common_bidisk ‖h‖] with ρ hr using hr C h le_rfl
 
 /-- The homogeneous expression agrees with the unscaled static quotient
 and the energy correction at every regular exterior point. -/
