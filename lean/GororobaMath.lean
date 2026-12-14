@@ -174,6 +174,11 @@ public import GororobaMath.CayleyDickson.GramSixthCore
 public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramSeventh
 public import GororobaMath.CayleyDickson.GramCarry
+public import GororobaMath.CayleyDickson.GramCanonical
+public import GororobaMath.CayleyDickson.GramSeventhReduction
+public import GororobaMath.CayleyDickson.GramSeventhPartition
+public import GororobaMath.CayleyDickson.GramSeventhTransfer
+public import GororobaMath.CayleyDickson.HiddenEigenvalues
 public import GororobaMath.CayleyDickson.GramUpper
 public import GororobaMath.CayleyDickson.GramCharacter
 public import GororobaMath.CayleyDickson.GramThird
