@@ -116,7 +116,10 @@ and continuous. The starting data vary continuously along it.
 For real coefficients with α > 0 and Im z > 0 the discriminant has
 imaginary part 4α Im z > 0. The proof uses that branch domain. It leaves
 the solver's floating-point branch selection and coefficient signs to
-the application.
+the application. `continuous_robin_slit` also admits a positive real
+discriminant. `fromStarts` links the two endpoint identities and the
+real outer coefficients to the family on that domain. Selecting the
+minus root alone does not establish physical decay.
 
 Pair the outward column O at z with the inward column J at w. Let
 ρ′ = γρ and normalize ρ to one at the chosen match. The weighted
@@ -136,9 +139,9 @@ For z = c(t), w = c(s), `invariant` identifies W(t) with F(z,z,x)
 at any x. `Family.at_match` recovers the solver's determinant at
 a point where ρ = 1. Split W(t) − W(s) into three differences.
 
-1. At a change the outward start from w to z, keeping the inward w.
+1. At the left endpoint a, change the outward start from w to z, keeping the inward w.
 2. Carry F(z,w) from a to b using the derivative above.
-3. At b change the inward start from w to z, keeping the outward z.
+3. At the right endpoint b, change the inward start from w to z, keeping the outward z.
 
 The endpoint estimate multiplies the sum of absolute changes in starting
 value and slope by the larger weighted component of the opposite column.
@@ -150,10 +153,45 @@ requires continuity in the spectral parameter only at the starts.
 `calibration_exact` checks the orientation and bound on X″ = 0 with
 O = 1 and J = 1 + z(x − 1). W recovers z and the radius equals |z − w|.
 
+The second check `weighted_test` uses ρ = 1 + x, γ = 1/ρ and
+α = β = 1/ρ² on [0,1]. The constant column at z = 1 and the column
+1 + x at w = 2 give F = 1 + x and ∂ₓF = 1. Reversing the spectral
+difference changes the sign. Both checks concern exact solutions.
+
+### Where the envelopes come from
+
+`continuous_determinant` derives continuity at a normalized match from
+continuous α, β, γ and continuous starting data along the closed contour,
+given exact columns. `continuous_matching` first treats the weighted
+determinant. On the compact product of the contour parameter and [a,b],
+choose K above both 1 and |zα − β| + |γ|. For the state Y = (X,V)
+with the maximum norm, the homogeneous equation gives ‖Y′‖ ≤ K‖Y‖.
+Grönwall's inequality bounds each column by its starting norm times
+E = exp(K(b − a)). Replacing x by a + b − x reverses the inward
+derivative and preserves its norm.
+
+If P and Q bound the outward and inward starting norms and L bounds
+|ρα|, take B = |ρ(b)|PE and M = L(PE)(QE). Compactness supplies all
+three constants. These estimates prove finiteness. For a long interval
+their exponential dependence can make them impractical for winding.
+
+### What suffices for winding
+
 `Family.winding` constructs the direction loop. On every sampling interval
 the three-term radius must stay strictly below the modulus of W at the
 left endpoint. The relative value then has positive real part, excluding
 both zero and the antipode. With the exact quadrant trace this gives +1.
+
+For one interval of length Δt, let A and D bound the local rates of
+the two starting data in the sum norm and C the contour speed. Let S
+be the larger absolute weighted inward component at a for the left sample.
+`Family.enclosed_of_rates` reduces the disk condition to
+
+    (A S + C M (b − a) + D B) Δt < |W(left)|.
+
+The rate bounds must hold throughout the interval. Endpoint differences
+alone cannot supply them. Boundary winding alone gives no analytic
+multiplicity count without further hypotheses for the argument principle.
 
 The numerical replay above supplies neither the radial envelopes nor the
 exact sample signs. A global supremum can erase cancellations and make

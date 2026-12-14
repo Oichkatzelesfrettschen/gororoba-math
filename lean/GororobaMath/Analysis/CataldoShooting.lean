@@ -5,13 +5,15 @@ public import GororobaMath.Analysis.CataldoWinding
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Complex.SqrtDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Linear
+public import Mathlib.Analysis.ODE.Gronwall
 
 /-!
 # Two-sided radial shooting along a spectral contour
 
 The mixed determinant pairs the outward solution at one spectral value with
 the inward solution at another. Its radial derivative loses both the common
-potential and the first-derivative coefficient.
+potential and the first-derivative coefficient. The conclusion concerns boundary
+winding. Counting interior eigenvalues requires separate analytic hypotheses.
 -/
 
 @[expose] public section
@@ -89,7 +91,7 @@ private theorem endpoint (o : Column p z) (q : Column p w) {r : ℂ}
     (mul_le_mul_of_nonneg_left (le_max_left _ _) (norm_nonneg _))
 
 /-- Each column solves the radial equation on the entire truncated interval.
-Only the starting data carry a continuity hypothesis. -/
+Only the starting data carry a spectral continuity hypothesis on the columns. -/
 structure Family (p : Medium) where
   c : I → ℂ
   hc : Continuous c
@@ -160,6 +162,32 @@ theorem closed_W : f.W 1 = f.W 0 := by rw [W, f.closed, W]
 between the two samples. -/
 def Enclosed (s t : I) : Prop := s ≤ t ∧ ∀ r ∈ Icc s t, f.radius s r < ‖f.W s‖
 
+/-- Convert three local rates and one scalar margin into an enclosure of
+every point of the interval. The rates bound the contour and the two starts. -/
+theorem enclosed_of_rates {s t : I} (hst : s ≤ t) (A C D : ℝ)
+    (ha : 0 ≤ A) (hc : 0 ≤ C) (hd : 0 ≤ D)
+    (left : ∀ r ∈ Icc s t, gap (f.o (f.c r)) (f.o (f.c s)) p.a ≤ A * (r.val - s.val))
+    (curve : ∀ r ∈ Icc s t, ‖f.c s - f.c r‖ ≤ C * (r.val - s.val))
+    (right : ∀ r ∈ Icc s t, gap (f.i (f.c r)) (f.i (f.c s)) p.b ≤ D * (r.val - s.val))
+    (margin : (A * size (f.i (f.c s)) p.a + C * f.M * (p.b - p.a) + D * f.B) *
+      (t.val - s.val) < ‖f.W s‖) (hm : 0 ≤ f.M) : f.Enclosed s t := by
+  have hn {z : ℂ} (u : Column p z) (x : ℝ) : 0 ≤ size u x :=
+    (norm_nonneg _).trans (le_max_left _ _)
+  refine ⟨hst, fun r hr => lt_of_le_of_lt ?_ margin⟩
+  have step : r.val - s.val ≤ t.val - s.val := sub_le_sub (show r.val ≤ t.val from hr.2) le_rfl
+  have l := (left r hr).trans (mul_le_mul_of_nonneg_left step ha)
+  have c := (curve r hr).trans (mul_le_mul_of_nonneg_left step hc)
+  have d := (right r hr).trans (mul_le_mul_of_nonneg_left step hd)
+  unfold radius
+  calc
+    _ ≤ A * (t.val - s.val) * size (f.i (f.c s)) p.a +
+        C * (t.val - s.val) * f.M * (p.b - p.a) + D * (t.val - s.val) * f.B :=
+      add_le_add (add_le_add (mul_le_mul_of_nonneg_right l (hn _ _))
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right c hm)
+          (sub_nonneg.mpr p.ordered)))
+        (mul_le_mul_of_nonneg_right d ((hn _ _).trans (f.outer r)))
+    _ = _ := by ring
+
 private theorem inside {s t : I} (h : f.Enclosed s t) {r : I} (hr : r ∈ Icc s t) :
     0 < (f.W r / f.W s).re := by
   have hd := (f.variation_bound s r).trans_lt (h.2 r hr)
@@ -226,6 +254,130 @@ theorem winding (ts : List I) (last : ts.getLastD 0 = 1)
 
 end Family
 
+def state (u : Column p z) (x : ℝ) := (u.u x, u.v x)
+
+private def velocity (u : Column p z) (x : ℝ) :=
+  (u.v x, (z * p.α x - p.β x) * u.u x - p.γ x * u.v x)
+
+private theorem growth {a b K R : ℝ} {u v : ℝ → ℂ × ℂ}
+    (du : ∀ x ∈ Icc a b, HasDerivWithinAt u (v x) (Icc a b) x)
+    (h : ∀ x ∈ Icc a b, ‖v x‖ ≤ K * ‖u x‖) (hk : 0 ≤ K)
+    (start : ‖u a‖ ≤ R) {x : ℝ} (hx : x ∈ Icc a b) :
+    ‖u x‖ ≤ R * Real.exp (K * (b - a)) := by
+  have hr := (norm_nonneg _).trans start
+  have he := norm_le_gronwallBound_of_norm_deriv_right_le (f := u) (f' := v)
+    (K := K) (ε := 0) (fun y hy => (du y hy).continuousWithinAt)
+    (fun y hy => (du y (Ico_subset_Icc_self hy)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem hy)) start
+    (fun y hy => by simpa using h y (Ico_subset_Icc_self hy)) x hx
+  rw [gronwallBound_ε0] at he
+  exact he.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_left (sub_le_sub hx.2 le_rfl) hk)) hr)
+
+private theorem propagate (u : Column p z) {K R : ℝ}
+    (hk : ∀ x ∈ Icc p.a p.b, max 1 (‖z * p.α x - p.β x‖ + ‖p.γ x‖) ≤ K)
+    (start : ‖state u p.a‖ ≤ R ∨ ‖state u p.b‖ ≤ R) {x : ℝ} (hx : x ∈ Icc p.a p.b) :
+    ‖state u x‖ ≤ R * Real.exp (K * (p.b - p.a)) := by
+  have h1 := (le_max_left _ _).trans (hk x hx)
+  have hn := zero_le_one.trans h1
+  have du : ∀ r ∈ Icc p.a p.b,
+      HasDerivWithinAt (state u) (velocity u r) (Icc p.a p.b) r :=
+    fun r hr => (u.du r hr).prodMk (u.dv r hr)
+  have bound : ∀ r ∈ Icc p.a p.b, ‖velocity u r‖ ≤ K * ‖state u r‖ := by
+    intro r hr
+    rw [Prod.norm_def]
+    refine max_le ((norm_snd_le (state u r)).trans (le_mul_of_one_le_left
+      (norm_nonneg _) h1)) ?_
+    change ‖(z * p.α r - p.β r) * u.u r - p.γ r * u.v r‖ ≤ _
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_mul (p.γ r)]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (hk r hr))
+      (norm_nonneg _))
+    rw [add_mul]
+    exact add_le_add (mul_le_mul_of_nonneg_left (norm_fst_le (state u r)) (norm_nonneg _))
+      (mul_le_mul_of_nonneg_left (norm_snd_le (state u r)) (norm_nonneg _))
+  rcases start with h | h
+  · exact growth du bound hn h hx
+  let rev := fun r => p.a + p.b - r
+  have maps : MapsTo rev (Icc p.a p.b) (Icc p.a p.b) := by
+    intro r hr
+    exact ⟨by unfold rev; linarith [hr.2], by unfold rev; linarith [hr.1]⟩
+  have dv : ∀ r ∈ Icc p.a p.b, HasDerivWithinAt (state u ∘ rev)
+      (-velocity u (rev r)) (Icc p.a p.b) r := by
+    intro r hr
+    simpa using (du (rev r) (maps hr)).scomp r
+      ((hasDerivAt_id' r).const_sub (p.a + p.b)).hasDerivWithinAt maps
+  have he := growth dv (fun r hr => by simpa using bound (rev r) (maps hr)) hn
+    (R := R) (by simpa [rev] using h) (maps hx)
+  simpa [rev] using he
+
+/-- On a compact radial interval, regular coefficients and continuous initial
+data suffice. Neither transported endpoint bounds nor interior parameter
+continuity are inputs to this theorem. -/
+theorem continuous_matching (p : Medium) (c : I → ℂ) (hc : Continuous c)
+    (closed : c 1 = c 0) (o i : ∀ z : ℂ, Column p z)
+    (ho : Continuous fun t => state (o (c t)) p.a)
+    (hi : Continuous fun t => state (i (c t)) p.b)
+    (ha : ContinuousOn p.α (Icc p.a p.b)) (hb : ContinuousOn p.β (Icc p.a p.b))
+    (hg : ContinuousOn p.γ (Icc p.a p.b)) {m : ℝ} (hm : m ∈ Icc p.a p.b) :
+    Continuous fun t => mixed (o (c t)) (i (c t)) m := by
+  have hρ : ContinuousOn p.ρ (Icc p.a p.b) :=
+    fun x hx => (p.weight x hx).continuousWithinAt
+  obtain ⟨L, hL⟩ := isCompact_Icc.exists_bound_of_continuousOn (hρ.mul ha)
+  obtain ⟨P, hP⟩ := isCompact_univ.exists_bound_of_continuousOn ho.continuousOn
+  obtain ⟨Q, hQ⟩ := isCompact_univ.exists_bound_of_continuousOn hi.continuousOn
+  have ka := continuousOn_iff_continuous_domRestrict.mp ha
+  have kb := continuousOn_iff_continuous_domRestrict.mp hb
+  have kg := continuousOn_iff_continuous_domRestrict.mp hg
+  let k := fun r : I × Icc p.a p.b =>
+    max (1 : ℝ) (‖c r.1 * p.α r.2 - p.β r.2‖ + ‖p.γ r.2‖)
+  have ck : Continuous k :=
+    continuous_const.max ((((hc.comp continuous_fst).mul (ka.comp continuous_snd)).sub
+      (kb.comp continuous_snd)).norm.add (kg.comp continuous_snd).norm)
+  obtain ⟨K, hK⟩ := isCompact_univ.exists_bound_of_continuousOn ck.continuousOn
+  have hk (t : I) (x : ℝ) (hx : x ∈ Icc p.a p.b) :
+      max 1 (‖c t * p.α x - p.β x‖ + ‖p.γ x‖) ≤ K :=
+    (le_abs_self _).trans (hK (t, ⟨x, hx⟩) (mem_univ _))
+  let E := Real.exp (K * (p.b - p.a))
+  have out (t : I) (x : ℝ) (hx : x ∈ Icc p.a p.b) :
+      ‖state (o (c t)) x‖ ≤ P * E :=
+    propagate _ (hk t) (.inl (hP t (mem_univ _))) hx
+  have inn (t : I) (x : ℝ) (hx : x ∈ Icc p.a p.b) :
+      ‖state (i (c t)) x‖ ≤ Q * E :=
+    propagate _ (hk t) (.inr (hQ t (mem_univ _))) hx
+  have outer (t : I) : size (o (c t)) p.b ≤ ‖p.ρ p.b‖ * (P * E) := by
+    have ht := out t p.b (right_mem_Icc.mpr p.ordered)
+    unfold size
+    rw [norm_mul, norm_mul]
+    exact max_le (mul_le_mul_of_nonneg_left ((norm_fst_le _).trans ht) (norm_nonneg _))
+      (mul_le_mul_of_nonneg_left ((norm_snd_le _).trans ht) (norm_nonneg _))
+  have product (t s : I) (x : ℝ) (hx : x ∈ Ico p.a p.b) :
+      ‖overlap (o (c t)) (i (c s)) x‖ ≤ L * (P * E) * (Q * E) := by
+    have h := Ico_subset_Icc_self hx
+    have l : ‖p.ρ x * p.α x‖ ≤ L := hL x h
+    have u : ‖(o (c t)).u x‖ ≤ P * E := (norm_fst_le _).trans (out t x h)
+    have v : ‖(i (c s)).u x‖ ≤ Q * E := (norm_fst_le _).trans (inn s x h)
+    rw [overlap, norm_mul, norm_mul]
+    exact mul_le_mul (mul_le_mul l u (norm_nonneg _) ((norm_nonneg _).trans l)) v
+      (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans l) ((norm_nonneg _).trans u))
+  let f : Family p := ⟨c, hc, closed, o, i, ho.fst, ho.snd, hi.fst, hi.snd,
+    _, _, outer, product⟩
+  exact f.continuous_W.congr fun t => (invariant _ _ hm).symm
+
+/-- At a normalized match the unweighted determinant is continuous. -/
+theorem continuous_determinant (p : Medium) (c : I → ℂ) (hc : Continuous c)
+    (closed : c 1 = c 0) (o i : ∀ z : ℂ, Column p z)
+    (ho : Continuous fun t => state (o (c t)) p.a)
+    (hi : Continuous fun t => state (i (c t)) p.b)
+    (ha : ContinuousOn p.α (Icc p.a p.b)) (hb : ContinuousOn p.β (Icc p.a p.b))
+    (hg : ContinuousOn p.γ (Icc p.a p.b)) {m : ℝ} (hm : m ∈ Icc p.a p.b)
+    (unit : p.ρ m = 1) :
+    Continuous fun t => (o (c t)).u m * (i (c t)).v m - (o (c t)).v m * (i (c t)).u m := by
+  simpa only [mixed, unit, one_mul] using continuous_matching p c hc closed o i ho hi ha hb hg hm
+
+
+
+
 /-- The even throat series at a positive cutoff, with the derivative converted
 to proper radial distance by the factor e. -/
 def throat (c₀ w₀ y e z : ℂ) : ℂ × ℂ :=
@@ -241,14 +393,56 @@ def disc (α β γ : ℝ) (z : ℂ) : ℂ := (γ : ℂ) ^ 2 + 4 * (z * α - β)
 def robin (α β γ : ℝ) (z : ℂ) : ℂ :=
   (-(γ : ℂ) - Complex.sqrt (disc α β γ z)) / 2
 
-theorem continuous_robin {α : ℝ} (β γ : ℝ) (ha : 0 < α) {z : ℂ} (hz : 0 < z.im) :
-    ContinuousAt (robin α β γ) z := by
+theorem disc_slit {α : ℝ} (β γ : ℝ) (ha : 0 < α) {z : ℂ} (hz : 0 < z.im) :
+    disc α β γ z ∈ Complex.slitPlane := by
   have hi : (disc α β γ z).im ≠ 0 := by
     simp [disc, pow_two, ha.ne', hz.ne']
-  have hd : Continuous (disc α β γ) := by unfold disc; fun_prop
-  have hs := (Complex.continuousAt_sqrt (.inr hi)).comp (hd.continuousAt (x := z))
+  exact Or.inr hi
+
+theorem continuous_robin_slit {α β γ : ℝ} {z : ℂ} (hd : disc α β γ z ∈ Complex.slitPlane) :
+    ContinuousAt (robin α β γ) z := by
+  have hc : Continuous (disc α β γ) := by unfold disc; fun_prop
+  have hs := (Complex.differentiableAt_sqrt hd).continuousAt.comp (hc.continuousAt (x := z))
   exact (continuousAt_const.sub hs).div_const _
 
+theorem continuous_robin {α : ℝ} (β γ : ℝ) (ha : 0 < α) {z : ℂ} (hz : 0 < z.im) :
+    ContinuousAt (robin α β γ) z := by
+  exact continuous_robin_slit (disc_slit β γ ha hz)
+
+/-- Instantiate the spectral starts with the even series and the minus Robin
+root. The radial bounds and the existence of both columns remain explicit. -/
+def fromStarts (p : Medium) (c : I → ℂ) (hc : Continuous c) (closed : c 1 = c 0)
+    (o i : ∀ z : ℂ, Column p z) (c₀ w₀ y e : ℂ) (α β γ : ℝ)
+    (coeff : (p.α p.b, p.β p.b, p.γ p.b) = ((α : ℂ), (β : ℂ), (γ : ℂ)))
+    (slit : ∀ t, disc α β γ (c t) ∈ Complex.slitPlane)
+    (outward : ∀ t, ((o (c t)).u p.a, (o (c t)).v p.a) = throat c₀ w₀ y e (c t))
+    (inward : ∀ t, ((i (c t)).u p.b, (i (c t)).v p.b) =
+      (1, robin (p.α p.b).re (p.β p.b).re (p.γ p.b).re (c t)))
+    (B M : ℝ) (outer : ∀ t, size (o (c t)) p.b ≤ B)
+    (product : ∀ t s, ∀ x ∈ Ico p.a p.b, ‖overlap (o (c t)) (i (c s)) x‖ ≤ M) :
+    Family p where
+  c := c
+  hc := hc
+  closed := closed
+  o := o
+  i := i
+  ou := ((continuous_throat c₀ w₀ y e).comp hc).fst.congr
+    fun t => (congrArg Prod.fst (outward t)).symm
+  ov := ((continuous_throat c₀ w₀ y e).comp hc).snd.congr
+    fun t => (congrArg Prod.snd (outward t)).symm
+  iu := (continuous_const (y := (1 : ℂ))).congr fun t => (congrArg Prod.fst (inward t)).symm
+  iv := by
+    have h : Continuous fun t => robin α β γ (c t) :=
+      continuous_iff_continuousAt.mpr fun t =>
+        (continuous_robin_slit (slit t)).comp hc.continuousAt
+    apply h.congr
+    intro t
+    obtain ⟨ha, hb, hg⟩ := Prod.mk.inj coeff |>.imp_right Prod.mk.inj
+    simpa only [ha, hb, hg, Complex.ofReal_re] using (congrArg Prod.snd (inward t)).symm
+  B := B
+  M := M
+  outer := outer
+  product := product
 
 /-- An exact calibration on the unit interval. The columns 1 and 1 + z(x−1)
 solve the free equation and their determinant recovers z. -/
@@ -294,6 +488,57 @@ theorem calibration_exact (c : I → ℂ) (hc : Continuous c) (h : c 1 = c 0) (s
     (calibration c hc h).W t = c t ∧
       (calibration c hc h).radius s t = ‖c t - c s‖ := by
   simp [Family.W, Family.radius, mixed, gap, size, calibration, affine, free]
+
+/-- On [0,1] choose ρ = 1 + x, γ = 1/ρ and α = β = 1/ρ². -/
+def weighted : Medium where
+  a := 0
+  b := 1
+  ordered := zero_le_one
+  α x := 1 / (1 + (x : ℂ)) ^ 2
+  β x := 1 / (1 + (x : ℂ)) ^ 2
+  γ x := 1 / (1 + (x : ℂ))
+  ρ x := 1 + (x : ℂ)
+  weight x hx := by
+    have hn : 1 + (x : ℂ) ≠ 0 := by
+      exact_mod_cast (show (1 : ℝ) + x ≠ 0 from (add_pos_of_pos_of_nonneg one_pos hx.1).ne')
+    rw [one_div, inv_mul_cancel₀ hn]
+    have he : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 x := by
+      simpa using! (Complex.ofRealCLM.hasDerivAt (x := x))
+    exact (he.const_add 1).hasDerivWithinAt
+
+def flat : Column weighted 1 where
+  u := fun _ => 1
+  v := fun _ => 0
+  du x _ := (hasDerivAt_const x _).hasDerivWithinAt
+  dv x _ := by
+    simpa [weighted] using (hasDerivAt_const x (0 : ℂ)).hasDerivWithinAt (s := Icc (0 : ℝ) 1)
+
+def rising : Column weighted 2 where
+  u x := 1 + (x : ℂ)
+  v := fun _ => 1
+  du x _ := by
+    have he : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 x := by
+      simpa using! (Complex.ofRealCLM.hasDerivAt (x := x))
+    exact (he.const_add 1).hasDerivWithinAt
+  dv x hx := by
+    have hn : 1 + (x : ℂ) ≠ 0 := by
+      exact_mod_cast (show (1 : ℝ) + x ≠ 0 from (add_pos_of_pos_of_nonneg one_pos hx.1).ne')
+    change HasDerivWithinAt _ ((2 * (1 / (1 + (x : ℂ)) ^ 2) - 1 / (1 + (x : ℂ)) ^ 2) *
+      (1 + (x : ℂ)) - 1 / (1 + (x : ℂ)) * 1) _ _
+    convert (hasDerivAt_const x (1 : ℂ)).hasDerivWithinAt using 1
+    field_simp
+    ring
+
+theorem weighted_test (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+    mixed flat rising x = 1 + (x : ℂ) ∧
+    HasDerivWithinAt (mixed flat rising) 1 (Icc (0 : ℝ) 1) x := by
+  refine ⟨by simp [mixed, flat, rising, weighted], ?_⟩
+  have hn : 1 + (x : ℂ) ≠ 0 := by
+    exact_mod_cast (show (1 : ℝ) + x ≠ 0 from (add_pos_of_pos_of_nonneg one_pos hx.1).ne')
+  convert mixed_deriv flat rising hx using 1 <;> try rfl
+  simp only [overlap, weighted, flat, rising]
+  field_simp
+  ring
 
 end
 end GororobaMath.Cataldo.Shooting
