@@ -3,6 +3,23 @@ module
 
 public import GororobaMath.CayleyDickson.SignedXorGram
 
+/-!
+# Scalar extension of the signed Gram coefficients
+
+The integer action extends `signedGram` to additive groups. In the trace
+pairing, the two multiplication columns at multiplier `w` select the row
+`d ^^^ w` and column `c ^^^ w` of the input in that order. Symmetry permits
+their exchange. The full sum includes the scalar multiplier `w = 0` with
+both signs positive, so subtracting `h c d` removes that term on symmetric
+inputs. The zero scalar row and symmetry eliminate scalar output factors.
+
+The entries follow `gram` in `rocq/quantum/SignedXorGram.v` and the upper
+triangle convention of `phi_row` in gororoba-quantum's
+`scripts/a5_twist_moments.py`. Each mixed coefficient in the expanded
+quadratic polynomial is twice the corresponding ordinary symmetric entry.
+The kernel proof uses rational linear functionals on the entry space.
+-/
+
 @[expose] public section
 
 namespace CayleyDickson.Tower
