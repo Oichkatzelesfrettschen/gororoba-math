@@ -14,24 +14,27 @@ The finite certificate applies to symmetric discretizations.
 @[expose] public section
 namespace Relativity.StaticLapse
 
-/-- At a maximum of r² N, the static equations require a steep radial
+/-- At an interior maximum of r² N, the static equations require a steep radial
 slope. Here d and e are the first and second derivatives of r, while
 u and v are those of N. The last two hypotheses are the derivative tests
-after dividing the first derivative by the positive radius. -/
-theorem slopeAtMaximum (r d e N u v B ρ : ℝ) (hn : 0 < N)
+for the product r² N. -/
+theorem slopeAtMaximum (r d e N u v B ρ : ℝ) (hr : 0 < r) (hn : 0 < N)
     (constraint : r ^ 2 * ρ = 1 - d ^ 2 - 2 * r * e)
     (lapse : r ^ 2 * v + 2 * r * d * u = N * r ^ 2 * (ρ + 2 * B))
-    (first : r * u + 2 * d * N = 0)
+    (first : r ^ 2 * u + 2 * r * d * N = 0)
     (second : r ^ 2 * v + 4 * r * d * u + 2 * (d ^ 2 + r * e) * N ≤ 0) :
     1 + 2 * B * r ^ 2 ≤ 3 * d ^ 2 := by
+  have h : r * u + 2 * d * N = 0 := by
+    apply (mul_eq_zero.mp (show r * (r * u + 2 * d * N) = 0 by linarith)).resolve_left hr.ne'
   apply le_of_mul_le_mul_left _ hn
-  linear_combination second - lapse - N * constraint - 2 * d * first
+  linear_combination second - lapse - N * constraint - 2 * d * h
 
 /-- At a static extremum the radial null combination fixes the flare. -/
-theorem radialFlare (r e ρ p : ℝ) (hr : 0 < r)
-    (constraint : r ^ 2 * ρ = 1 - 2 * r * e)
+theorem radialFlare (r d e ρ p : ℝ) (hr : 0 < r) (hd : d = 0)
+    (constraint : r ^ 2 * ρ = 1 - d ^ 2 - 2 * r * e)
     (radial : r ^ 2 * p = -1) :
     0 < e ↔ ρ + p < 0 := by
+  subst d
   have h : r ^ 2 * (ρ + p) = -(2 * r * e) := by
     linear_combination constraint + radial
   constructor
