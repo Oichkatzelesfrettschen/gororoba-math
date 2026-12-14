@@ -32,6 +32,7 @@ private theorem frame {a b : Tower ℝ 3} (h : Maximal (mk a b)) :
     (a := a) (b := b) (c := c) (d := d) (fun e => he (Subtype.ext e)) hy
 
 set_option maxHeartbeats 800000 in
+-- Comparing two concrete level-four kernel ranges exceeds the default reduction budget.
 private theorem residual {a b u v : Tower ℝ 3} (h : Maximal (mk a b))
     (inc : ann (mk a b) ≤ ann (mk u v)) (hu : u ∈ hperp a b) : mk u v = 0 := by
   by_contra hz
@@ -84,7 +85,8 @@ private theorem projectFrame {a b u v : Tower ℝ 3} (h : Maximal (mk a b))
   · change dot 3 _ 1 = 0
     rw [dot_sub_left, dot_add_left, dot_smul_left, dot_smul_left, dot_one_right,
       dot_one_right, dot_one_right, hu, ha, hb, mul_zero, mul_zero, add_zero, sub_zero]
-  all_goals simp [hbasis, dot_sub_left, dot_add_left, dot_smul_left, hab, dot_comm 3 b a, hc, hax, hbx, ← hn, r, s, hp]
+  all_goals simp [hbasis, dot_sub_left, dot_add_left, dot_smul_left, hab, dot_comm 3 b a,
+    hc, hax, hbx, ← hn, r, s, hp]
 
 /-- A complex rotation makes the first product coefficient vanish.
 Projection then forces the second, a sum of squares, to vanish too. -/
@@ -125,4 +127,3 @@ theorem descent (base : Classified 3) {j : ℕ} (hj : 3 ≤ j) :
   classify_from_five base rigid_four hj
 
 end CayleyDickson.Tower.ComplexAxis
-
