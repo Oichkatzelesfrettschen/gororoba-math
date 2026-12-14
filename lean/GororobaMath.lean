@@ -281,6 +281,8 @@ public import GororobaMath.CayleyDickson.StiefelZeroDivisor
 public import GororobaMath.Clifford.AnticommutingPairGram
 public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
+public import GororobaMath.LinearAlgebra.CodeCut
+public import GororobaMath.LinearAlgebra.RobustCut
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic
