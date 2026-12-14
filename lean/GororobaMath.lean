@@ -342,3 +342,4 @@ public import GororobaMath.Analysis.CataldoShooting
 public import GororobaMath.Analysis.CataldoPhysicalCount
 public import GororobaMath.Analysis.CataldoRealExclusion
 public import GororobaMath.Algebra.ConditionalArithmetic
+public import GororobaMath.Algebra.ConditionalArithmeticUniversal
