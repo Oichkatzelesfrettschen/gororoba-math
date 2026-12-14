@@ -143,22 +143,22 @@ private theorem factor_term (C h κ : ℂ) (g : ℝ → ℂ) {a y s : ℝ}
 
 /-- The derivative of the amplitude times the squared carrier equals
 the negative flux tail. The second equation differentiates this product. -/
-theorem ray_flux (C h κ : ℂ) (g : ℝ → ℂ) {a : ℝ} (ha : 0 < a)
+theorem row_flux (C h κ : ℂ) (g v : ℝ → ℂ) {a : ℝ} (ha : 0 < a)
     (hc : ContinuousOn g (Ici a)) (hr : ContinuousOn (carrierResidual C h κ) (Ioi a))
     (he : ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ g y) (Ici y) ∧
-      g y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s) :
+      v y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s) :
     let W := carrierSquare (-(4 / 3) * κ)
     let H := fun y => W y * carrierResidual C h κ y * g y
     ∀ y > a, W y ≠ 0 ∧ IntegrableOn H (Ici y) ∧
-      HasDerivAt g (-(∫ s in Ici y, H s) / W y) y ∧
-      HasDerivAt (fun z => W z * deriv g z) (H y) y := by
+      HasDerivAt v (-(∫ s in Ici y, H s) / W y) y ∧
+      HasDerivAt (fun z => W z * deriv v z) (H y) y := by
   let c := -(4 / 3) * κ
   let W := carrierSquare c
   let H := fun y => W y * carrierResidual C h κ y * g y
   have hw : ContinuousOn W (Ioi a) := by
     unfold W carrierSquare
     fun_prop (disch := intro x hx; exact (ha.trans hx).ne')
-  have aux := split_tail (primitive c a) H g a (by
+  have aux := split_tail (primitive c a) H v a (by
     intro y hy
     rw [(prim_deriv c ha hy).deriv]
     exact ⟨prim_deriv c ha hy, inv_ne_zero (Complex.exp_ne_zero _)⟩)
@@ -169,15 +169,28 @@ theorem ray_flux (C h κ : ℂ) (g : ℝ → ℂ) {a : ℝ} (ha : 0 < a)
         fun _ hs => factor_term C h κ g ha hy hs
       exact ⟨(he y hy.le).1.congr_fun eq measurableSet_Ici,
         (he y hy.le).2.trans (congrArg (1 + ·) (setIntegral_congr_fun measurableSet_Ici eq))⟩)
-  have hd (y : ℝ) (hy : a < y) : HasDerivAt g (-(∫ s in Ici y, H s) / W y) y := by
+  have hd (y : ℝ) (hy : a < y) : HasDerivAt v (-(∫ s in Ici y, H s) / W y) y := by
     rw [div_eq_mul_inv, neg_mul, mul_comm, ← neg_mul, ← (prim_deriv c ha hy).deriv]
     exact (aux y hy).2.1
   intro W' H' y hy
   refine ⟨Complex.exp_ne_zero _, (aux y hy).1, hd y hy, ?_⟩
   apply (aux y hy).2.2.congr_of_eventuallyEq
   filter_upwards [Ioi_mem_nhds hy] with z hz
-  change W z * deriv g z = _
+  change W z * deriv v z = _
   rw [(hd z hz).deriv, mul_div_cancel₀ _ (show W z ≠ 0 from Complex.exp_ne_zero _)]
+
+/-- The derivative of the amplitude times the squared carrier equals
+the negative flux tail. The second equation differentiates this product. -/
+theorem ray_flux (C h κ : ℂ) (g : ℝ → ℂ) {a : ℝ} (ha : 0 < a)
+    (hc : ContinuousOn g (Ici a)) (hr : ContinuousOn (carrierResidual C h κ) (Ioi a))
+    (he : ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ g y) (Ici y) ∧
+      g y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s) :
+    let W := carrierSquare (-(4 / 3) * κ)
+    let H := fun y => W y * carrierResidual C h κ y * g y
+    ∀ y > a, W y ≠ 0 ∧ IntegrableOn H (Ici y) ∧
+      HasDerivAt g (-(∫ s in Ici y, H s) / W y) y ∧
+      HasDerivAt (fun z => W z * deriv g z) (H y) y := by
+  exact row_flux C h κ g g ha hc hr he
 
 private theorem pair_ne {a : ℝ} (A B g p : ℝ → ℂ)
     (ha : ContinuousOn A (Ioi a)) (hb : ContinuousOn B (Ioi a))
@@ -213,7 +226,7 @@ private theorem pair_ne {a : ℝ} (A B g p : ℝ → ℂ)
       exact (hasDerivAt_const t (0 : ℂ × ℂ)).hasDerivWithinAt) (fun _ _ => mem_univ _) hz
   exact hn (congrArg Prod.fst (eq (show b ∈ Icc y b from ⟨hyb, le_rfl⟩)))
 
-private theorem residual_cont (C h : ℂ) {a : ℝ} (ha : 0 < a) :
+theorem residual_cont (C h : ℂ) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ κ : ℂ in 𝓝 0, ContinuousOn (carrierResidual C h κ) (Ioi a) := by
   have reg (d : ℂ) : ∀ᶠ κ : ℂ in 𝓝 0, ‖d * κ‖ < a := by
     have hc : Continuous (fun κ => ‖d * κ‖) := by fun_prop

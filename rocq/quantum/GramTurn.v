@@ -163,3 +163,113 @@ Proof.
     cbn beta in a,b; autorewrite with coord in a,b |- *;
     destruct he as [he|he]; subst e; lra.
 Qed.
+
+(** The imaginary coordinates distinguish pure vectors. *)
+Fixpoint imaginary_tests k : list (cd k) :=
+  match k as n return list (cd n) with
+  | O => []
+  | S j =>
+    map (fun t => (t, zero j)) (imaginary_tests j) ++
+    map (fun t => (zero j, t)) (one j :: imaginary_tests j)
+  end.
+
+Lemma imaginary_count k :
+    (length (imaginary_tests k) + 1 = 2^k)%nat.
+Proof.
+  induction k as [|j ih]; [reflexivity|].
+  cbn [imaginary_tests]. rewrite length_app, !length_map.
+  cbn [length Nat.pow]. lia.
+Qed.
+
+Lemma imaginary_detect k : forall x, re k x = 0 ->
+    (forall t, In t (imaginary_tests k) -> dot k x t = 0) -> x = zero k.
+Proof.
+  induction k as [|j ih]; [intros x h _; exact h|].
+  intros [x y] hx ht.
+  assert (right : forall t, In t (one j :: imaginary_tests j) -> dot j y t = 0).
+  { intros t hi. specialize (ht (zero j,t)).
+    assert (h : In (zero j,t) (imaginary_tests (S j))).
+    { cbn [imaginary_tests]. apply in_or_app. right.
+      exact (in_map (fun a => (zero j,a)) _ t hi). }
+    specialize (ht h). cbn [dot fst snd] in ht. rewrite dot_zero_r in ht. lra. }
+  cbn [zero]. f_equal.
+  - apply ih; [exact hx|]. intros t hi.
+    specialize (ht (t,zero j)).
+    assert (h : In (t,zero j) (imaginary_tests (S j))).
+    { cbn [imaginary_tests]. apply in_or_app. left.
+      exact (in_map (fun a => (a,zero j)) _ t hi). }
+    specialize (ht h). cbn [dot fst snd] in ht. rewrite dot_zero_r in ht. lra.
+  - apply ih.
+    + rewrite <- dot_one_r. apply right. now left.
+    + intros t hi. apply right. now right.
+Qed.
+
+Theorem common_vector k (a b : cd k) :
+    (a,b) <> zero (S k) ->
+    (forall l, separates (S k) (a,b) l -> (2^k <= length l)%nat) ->
+    exists u, u <> zero k /\ mul k a u = zero k /\ mul k b u = zero k.
+Proof.
+  intros ne lower.
+  apply NNPP. intro absent.
+  pose (tests := map (fun t => (zero k,t)) (imaginary_tests k)).
+  assert (hs : separates (S k) (a,b) tests).
+  { intros [x y] h ht.
+    destruct (annihilator_orthogonal k _ _ ne h) as [_ hy].
+    rewrite dot_i_unit in hy.
+    assert (yz : y = zero k).
+    { apply imaginary_detect; [exact hy|]. intros t hi.
+      specialize (ht _ (in_map (fun a => (zero k,a)) _ t hi)).
+      cbn [dot fst snd] in ht. rewrite dot_zero_r in ht. lra. }
+    subst y. cbn [mul fst snd zero] in h.
+    rewrite conj_zero, mul_zero_l, scale_zero, mul_zero_l in h.
+    injection h as ha hb.
+    replace (add k (mul k a x) (zero k)) with (mul k a x) in ha by vec.
+    replace (add k (zero k) (mul k b (conjugate k x))) with
+      (mul k b (conjugate k x)) in hb by vec.
+    pose proof (conj_right_zero k _ _ hb) as eb. rewrite conj_conj in eb.
+    destruct (classic (x = zero k)) as [->|nx]; [reflexivity|].
+    exfalso. apply absent. exists x. auto. }
+  specialize (lower tests hs). unfold tests in lower.
+  rewrite length_map in lower. pose proof (imaginary_count k). lia.
+Qed.
+
+Theorem large_turn k (p q r s : cd k) (parent child : nat) :
+    ((p,q),(r,s)) <> zero (S (S k)) ->
+    (forall l, separates (S (S k)) ((p,q),(r,s)) l -> (parent <= length l)%nat) ->
+    (forall a, a <> zero (S k) ->
+      exists l, separates (S k) a l /\ (length l <= child)%nat) ->
+    (2^(S k) <= parent)%nat -> (child + child + 6 < parent)%nat ->
+    exists e, (e = 1 \/ e = -1) /\ (r,s) = (scale k e q, scale k (-e) p).
+Proof.
+  intros ne lower upper big gap.
+  destruct (common_vector (S k) (p,q) (r,s) ne
+    (fun l h => Nat.le_trans _ _ _ big (lower l h))) as [u [nu [a b]]].
+  destruct (lemma_9_5 k _ _ a nu) as [hp hq].
+  destruct (lemma_9_5 k _ _ b nu) as [hr hs].
+  rewrite dot_one_r in hp, hr. rewrite dot_i_unit in hq, hs.
+  exact (maximal_turn k p q r s parent child ne hp hq hr hs lower upper gap).
+Qed.
+
+Lemma level_size n : (16 + 4*n <= 2^(n+4))%nat.
+Proof.
+  induction n as [|n ih]; [cbn; lia|].
+  replace (S n + 4)%nat with (S (n+4)) by lia.
+  rewrite Nat.pow_succ_r by lia. lia.
+Qed.
+
+Theorem tower_turn n (p q r s : cd (n+3)) :
+    ((p,q),(r,s)) <> zero (S (S (n+3))) ->
+    (forall l, separates (S (S (n+3))) ((p,q),(r,s)) l ->
+      (2*2^(n+4) <= length l + 16 + 4*n)%nat) ->
+    (forall a, a <> zero (S (n+3)) ->
+      exists l, separates (S (n+3)) a l /\ (length l + 12 + 4*n <= 2^(n+4))%nat) ->
+    exists e, (e = 1 \/ e = -1) /\
+      (r,s) = (scale (n+3) e q, scale (n+3) (-e) p).
+Proof.
+  intros ne lower upper. pose proof (level_size n).
+  apply (large_turn (n+3) p q r s (2*2^(n+4)-16-4*n)%nat (2^(n+4)-12-4*n)%nat ne).
+  - intros l hl. specialize (lower l hl). lia.
+  - intros a ha. destruct (upper a ha) as [l [hl len]]. exists l. split; [exact hl|lia].
+  - replace (S (n+3)) with (n+4)%nat by lia. lia.
+  - lia.
+Qed.

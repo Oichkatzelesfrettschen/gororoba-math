@@ -314,9 +314,11 @@ exp(−y) exp(|log a|). The residual is bounded by (|B| + 1)/a² and the
 amplitude is locally bounded in the uniform norm. The integrated flux
 is therefore analytic. Dividing its negative by the nonzero carrier
 square gives the real radial derivative at each fixed y ≥ a as an analytic function of
-complex frequency. The same witness retains the Volterra bound, flux
-equation, nonvanishing pair and normalization at infinity. The Whittaker comparison and the normalization of the
-matched columns require further arguments.
+complex frequency. The witness in `outgoing_frequency` retains the
+Volterra bound, flux equation, nonvanishing pair and normalization
+at infinity. The Coulomb witness in `whittaker_ray` supplies the
+kernel action, invertibility and both data. The matched columns also
+require their diagonal normalization.
 
 ## Whittaker connection
 
@@ -351,12 +353,135 @@ at 1/2−μ gives g′(0) = g(0) (2π/3) tan(πμ) at fixed μ.
 The series definition supplies the pure Coulomb connection. The linked
 statement includes the full series and the positive real scaling law.
 Uniqueness uses a right neighborhood of zero. The public expansion
-`whittaker_connection` applies at every fixed y > 0. Proving the
-Coulomb differential equation for these series, identifying
-its normalization at infinity with the outgoing solution and comparing
-the rational data and columns through first order remain separate
-requirements in the comparison row. Continuation to a rotated ray
-and quadratic error bounds for varying μ remain downstream obligations.
+`whittaker_connection` applies at every fixed y > 0.
+
+## Coulomb equation and first variation
+
+For the regularized series F with coefficients cₙ and parameters A, b,
+the Euler operator zD multiplies cₙ by n. The recurrence
+
+    (n + b)(n + 1)cₙ₊₁ = (n + A)cₙ
+
+therefore gives (zD + b)DF = (zD + A)F. At b = −n the reciprocal
+gamma factor kills cₙ. The recurrence remains valid without division
+at that index. The entire series and both derivative series converge
+at each argument. Substitution of z = 2y and multiplication by
+exp(−y) Γ(1 + 2μ) give the unit column f with
+
+    y f″ + (1 + 2μ) f′ = (y + 4κ/3) f.
+
+Restoring y^(1/2+μ) gives the potential
+1 + 4κ/(3y) + (μ² − 1/4)/y². Reversing μ preserves it. The real
+positive axis connection then gives the equation for the combined W.
+
+The equation alone permits a zero solution. At integer 2μ the sine
+denominator in the nonintegral formula vanishes, and Lean assigns zero
+to division by zero. A pole of Γ(1 + 2ν) also destroys the unit
+normalization for the signed column ν. The characterization therefore
+requires μ ≠ 0 and both Γ(1 ± 2μ) nonzero.
+
+Write f₊ and f₋ for the signed columns and [u,f] = u f′ − u′ f.
+Their Wronskian [f₋,f₊] is constant by the common equation. The powers
+multiply to y and cancel the derivative denominator. At zero the two
+unit factors tend to one and the scaled slopes tend to 1/2 ± μ.
+The Wronskian therefore equals 2μ. For each ν = ±μ put r = 1/2 + ν
+and t = 2κ/3. Gamma recurrence and the connection coefficients give
+
+    [outgoingSeries, fν] = 2 Dν
+    Dν = 2^(t−r) Γ(2r) / Γ(r+t).
+
+These two equalities determine the Cauchy data uniquely at any positive
+radius. They provide a test of the absolute scale even though a common
+multiple preserves the differential equation and coefficient ratio.
+
+For fixed C with B = indicialBase C nonzero and the physical shift h,
+write t = κ/y. Subtracting the Coulomb residual from the rational one
+leaves κ²(P(t)/y² + Q(t)/y⁴), where P(t) = −4h/(3(1+ht)) and
+Q(0) = inverseQuartic C − 3h inverseCube C/2. Both functions are
+continuous at zero. For each a > 0 one neighborhood of κ = 0 bounds
+them simultaneously for every y ≥ a.
+
+In the compact coordinate the density ratio D equals the Coulomb core
+divided by the rational core. Both cores equal B at κ = 0. Scalar
+analyticity and a uniform bound give analyticity in the continuous
+function norm. The defect estimate gives D(0) = 1 and D′(0) = 0.
+For the physical operator T, composing T with multiplication by D
+gives the Coulomb operator S. The two operators share their value and
+derivative at zero. Analytic inversion transfers both identities to
+the amplitudes (1 − T)⁻¹1 and (1 − S)⁻¹1.
+
+The integrated flux controls the radial derivative separately. The
+row input can differ from its output, so the physical row acts on
+D times the Coulomb amplitude. The difference from the physical input
+is κ times an analytic function that vanishes at zero. Applying the
+flux integral to that function gives the same first variation of the
+radial derivative at each fixed y ≥ a. Both compact solutions tend to
+one on the ray. The Coulomb amplitude v satisfies (W v′)′ =
+W flatCore v/y² with W the squared carrier. Under μ² = B + 1/4,
+`flat_residual` identifies flatCore/y² with the Coulomb potential
+minus the carrier curvature, including the t² term.
+
+## Absolute scale on the positive ray
+
+Put r = 1/2 + ν, t = 2κ/3, A = r + t and c = r − t. For Re A > 0 and
+Re c > 0, the regularized Kummer function F satisfies
+
+    Γ(A) Γ(c) F(A,A+c,R) = ∫₀¹ exp(Rx) x^(A−1) (1−x)^(c−1) dx.
+
+The exponential series converges under the integral by the absolute
+beta bound. The limit below assumes Re A > 1. Multiplication by
+exp(−R) R^c and the substitution
+s = R(1−x) give exp(−s) s^(c−1) (1−s/R)^(A−1) on 0 < s ≤ R.
+Its norm is bounded by exp(−s) s^(Re c−1). The integral tends to Γ(c).
+The derivative shifts A to A+1, keeps c fixed and multiplies by A.
+Thus both scaled limits equal 1/Γ(A).
+
+Write H(y) = exp(−y) y^(−t) and f for the signed unit column with
+its radial power restored. At R = 2y the two limits H f and H f′
+equal D = 2^(−c) Γ(2r)/Γ(A). The derivative of exp(−y) contributes
+−D and the chain rule contributes 2D. The power contributes a term
+that tends to zero. For ν = −μ three upward shifts give Re A > 1
+throughout 4.90 ≤ 2 Re μ ≤ 4.91 and ‖κ‖ < 0.03. Indeed, both real
+parts at the shifted exponent exceed 3.5 − 2.455 − 0.02 = 1.025.
+At each descent
+the operator d/dy + r/y + t/r maps the next column to (2r+1) f.
+The same factor relates the limits through (1+t/r) D(r+1) =
+(2r+1) D(r). Lean checks each denominator on this strip.
+
+The normalized amplitude v tends to one. Its flux equation makes
+u = H v a solution of the same radial equation as f, so
+W = u f′ − u′ f is constant. For large y the quotient H f / v
+tends to D. Its derivative is
+
+    (W − 2(1+t/y) H f v) / v².
+
+This derivative tends to W − 2D. A convergent function whose derivative
+has a finite limit has derivative limit zero, by the mean value bound
+on unit intervals. Thus W = 2D for each sign. This argument uses
+neither division by D nor an assumed limit for v′. The two Wronskians
+determine both data. The theorem `whittaker_ray` identifies the
+Coulomb resolvent for each fixed a > 0 near κ = 0 on y ≥ a. The
+frequency neighborhood can depend on a, C and μ. The disk ‖κ‖ < 0.03
+controls the signed growth estimates. It supplies no lower bound for
+the resolvent neighborhood. Fix the matching radius before taking κ
+to zero. The radial derivative has the explicit form
+
+    v′ = outgoingSeries′ / H + (1 + t/y) v.
+
+For the physical comparison, apply `ray_identification` to the
+Coulomb amplitude supplied by `outgoing_comparison`. This keeps both
+operators and the common value and first frequency derivative of each
+radial datum at zero. The comparison leaves the quadratic variation open.
+
+The identity B(8−C) = B(C) follows by expanding the quadratic
+indicial coefficient. The Coulomb equation alone therefore cannot
+select a physical bracket. The strip allows complex μ. Reality of the
+physical path and the signs at the upper zero require separate proofs.
+
+The column comparison requires first variations of both signed bidisk
+columns with their diagonal normalization. The connection ratio then
+requires a nonvanishing matching determinant. Rotation and quadratic
+estimates for varying μ remain downstream obligations.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -372,7 +497,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

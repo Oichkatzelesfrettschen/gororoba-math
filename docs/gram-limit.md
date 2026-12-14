@@ -656,8 +656,38 @@ by the Gaussian second moment. Theorem radial_product integrates this
 identity over an arbitrary finite measure on the other variables. It
 allows a reference b independent of X and replaces f by f−b on the
 right. The difference and derivative must be bounded and measurable.
-The matrix application still needs the trace derivative, interlacing,
-the remainder estimate and transfer from Gaussian to sphere inputs.
+[GramInterlace](../lean/GororobaMath/CayleyDickson/GramInterlace.lean)
+compares strict upper counts for symmetric operators on finite real
+inner product spaces. Record the first operator's coordinates at or
+below the threshold, the image's coordinates above the threshold for
+the second operator, and a linear defect. If the defect vanishes and
+the source shifted form is at most the target shifted form, a nonzero
+vector in the joint kernel would give a positive form bounded by a
+nonpositive one.
+The map is therefore injective. Dimension comparison gives rank_count
+for a perturbation and compression_interval for the interval (l,u].
+Theorem interval_comparison bounds the absolute count difference
+by the deleted dimension, including ties at either endpoint. Theorem
+interval_card also covers a reversed interval, whose count is zero.
+Integrating the signed difference of counts gives primitive_rank.
+For an integrable f the sum of its primitives over the eigenvalues
+changes by at most the perturbation rank times the integral of |f|.
+
+[GramRemainder](../lean/GororobaMath/CayleyDickson/GramRemainder.lean)
+identifies the low-diagonal term when the zero row has the scaled
+Gaussian coordinates. For m = 2^k low labels and H = 2^(h+1) high
+labels, each entry has expected square modulus 1/(mH). Summing H
+entries per column gives 1/m. On any set of r retained labels,
+diagonal_mean gives expected squared Frobenius norm rH/m.
+For a measurable list with this pointwise energy, diagonal_threshold
+bounds the expected count above η by rH/(mη²) for η positive.
+The singular list needs a measurability proof and the energy identity.
+Use each singular value once. The full signed dilation counts both
+signs, which doubles the energy. The operand realization also needs
+the scaling equation. This estimate does not evaluate either shifted Gaussian
+expectation. The limiting window still needs the dilation and trace
+derivative, the application of these estimates to the frequency pairs,
+and transfer from Gaussian to sphere inputs.
 
 ## Terminal-trivial pairings at every order
 
@@ -720,13 +750,43 @@ gives the keep mask by complementing within 256 bits. The theorem
 `numbered_accepts` equates the resulting checker to `accepts` on every
 word, numerator and tree.
 
+### Three digits for a complete row scan
+
+[GramDigitFold](../lean/GororobaMath/CayleyDickson/GramDigitFold.lean)
+adds one natural number for each of the 256 rows. Write d for the
+positive common scale, v for a child numerator, p for its population
+and e for the sign of the row. A present child with |v| ≤ d contributes
+
+```text
+1 + 257 ((d + e v) + (512 d + 1) p).
+```
+
+A missing or out-of-range child contributes zero. The low digit counts
+successful lookups. Even 256 successes fit below 257. Only the full
+count permits decoding. The middle digit then lies between zero and
+512 d because each summand lies between zero and 2 d. This leaves the
+entire high part for population. Two opposite signs at the same child
+contribute two successes, bias 2 d and population 2 p. A missing pair
+loses two successes even when its signed sum would vanish.
+
+The prefix invariant recovers the original scan when every row in the
+prefix succeeds. `Digit.check` enforces the parent bound so `Digit.sound` can remove
+the bias without clipping. `Digit.all_sound` transfers acceptance to the original fold
+on every subtree. The implication runs from the stricter digit check
+to the pair check. The generator also checks the numerator bound before
+emission. This use of bounded digits adapts the general packing idea in
+[OpenAI math, Pack.lean](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scl/Pack.lean)
+to presence, signed bias and population. The Lean proof depends only
+on the local fold and its imports.
+
 [gram_fold.py](../ci/gram_fold.py) emits Lean source to standard output.
 From the repository root, set `out` to a fresh absolute scratch directory
 and `PYTHON` to a Python 3 interpreter. Build the checker first. Each
 full orbit compiles independently. For example, orbit 2 uses
 
 ```sh
-(cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold)
+(cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold \
+  GororobaMath.CayleyDickson.GramSixthData GororobaMath.CayleyDickson.GramDigitFold)
 "$PYTHON" -I -B -Werror ci/gram_fold.py --orbit 2 > "$out/GramFold2.lean"
 (cd lean && lake env lean -DwarningAsError=true -R "$out" \
   -o "$out/GramFold2.olean" "$out/GramFold2.lean")
@@ -736,7 +796,8 @@ The generator expands each state to absolute form positions, builds
 a balanced tree, checks subtrees and joins them with `Sixth.fork`.
 The final theorem checks the root and its numerator against the
 representative. For timing, add `--sample 32` to the generator and
-write a separate file. Add `--baseline` to compare the separate sums
+write a separate file. Add `--fused` to compare the preceding pair
+fold or `--baseline` to compare the separate sums
 on the same evenly spaced states with the same masks. A sample checks
 individual keys and supplies no `accepted` theorem.
 
@@ -866,6 +927,12 @@ raw, doubled and capped moments. `row_upper` bounds their strict
 fraction strictly above four for each finite row, even with negative
 entries. The measure construction remains open in Rocq.
 
+[GramSine](../rocq/quantum/GramSine.v) proves the uniform Taylor bound
+for the n-term odd sine polynomial at every real x. Applying the mean
+value theorem to both signs of the error alternates between cosine and
+sine. The resulting error is at most |x|^(2n)/(2n)!, including n = 0.
+The tapered integral and the probability measure still require a bridge.
+
 ## A six-moment bound above four
 
 For q(x) = 3x³ − 9x² + 5x, q(4) = 68 and
@@ -966,8 +1033,14 @@ identities, injectivity at zero and the numerical rank gap in Rocq.
 Theorem combine_tests pulls back two separating families of dot products
 and adds the six cuts. If each nonzero child kernel needs at most c
 tests and the parent needs more than 2c+6, maximal_turn forces b = ±Ja
-for a nonzero parent with pure quarters. Deriving purity and these test
-bounds from tower maximality and proving quartic equivalence remain open.
+for a nonzero parent with pure quarters. Theorem tower_turn derives
+purity and the gap from the separation bounds at every parent dimension
+from 32. Indeed the second half of any kernel vector has real part zero.
+Testing its other d−1 coordinates cannot separate a parent kernel that
+requires at least d tests. This gives a nonzero vector (x,0) in the
+kernel. Both halves annihilate x, so all four quarters are pure.
+Proving the general child bound and the quartic equivalence in Rocq
+remains open.
 
 
 ### Matrix eigenvalues under doubling

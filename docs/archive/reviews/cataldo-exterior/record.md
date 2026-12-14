@@ -289,3 +289,101 @@ infinity condition and first-order comparison. The proof fixes μ.
 Rotation and quadratic estimates stay downstream. The warning-strict
 build and kernel replay pass at 8b391065c. All five public theorems
 use only propext, Classical.choice and Quot.sound.
+
+## Coulomb equation and first variation
+
+The T3 in-session review, Neon Medium, Go Muse Ember Free, Go SubQ
+Savant Free and Zen DeepSeek V4.1 Flash Free inspect a8e1f239a.
+The three OpenCode routes request high effort. Vibe Free lacks a
+keyring backend. The external reviews inspect source. The kernel
+replay and mutation tests run separately.
+
+The readers identify a quadratic ambiguity in a first-order test.
+At 8340c1c7b a shared core satisfies the exact residual identity
+under μ² = B + 1/4 and the comparison exports its flux equation.
+Doubling the squared shift fails the identity. Changing the
+potential coefficient from 4/3 to 2/3 breaks the column equation.
+Replacing the density ratio by core/core breaks the row conversion.
+Omitting the multiplier breaks the comparison of the row inputs.
+
+Neon and Muse identify the undetermined overall scale of a homogeneous
+equation. The signed Wronskians now fix that scale. Multiplication of
+the combined series and both combining weights by seven preserves
+the differential equation and fails the outgoing Wronskian proof.
+The first column derivative is public. The characterization requires
+nonzero gap and regular gamma factors. SubQ questions the pole index.
+At A = 1 and b = 0, Lean verifies c₀ = 0 and c₁ = 1. The factor n+b
+annuls the left side at n = 0, and c₀ annuls the right side.
+
+The warning-strict build and kernel replay cover Kernel, Ray,
+Frequency, Coulomb and Comparison. Fifteen audited declarations
+use only propext, Classical.choice and Quot.sound. The ledger retains
+the separate infinity and column comparisons. The former includes
+the flux prerequisite. The physical connection still needs both.
+
+## Absolute normalization on the real ray
+
+The T3 static review at fcc882b38 tests the integral endpoints, gamma
+normalization, parameter strip, lowering steps, derivative signs,
+operator witness and the scope of the TSV entries. The separate local
+checks replay Coulomb, Growth and Infinity. All 17 audited declarations
+use only propext, Classical.choice and Quot.sound. Lean rejects a
+missing shift, a halved Wronskian and a reversed derivative correction.
+
+Neon Medium identifies the narrower limit hypothesis and an extra
+ledger edge. The Euler representation requires positive real parts.
+Dominated convergence uses Re A > 1. The Wronskian proof takes its
+flux equation from RaySolution. The independent flux derivative
+theorem remains a prerequisite of matching. The revised ledger and
+derivation distinguish the hypotheses and give the derivative formula.
+
+Neon Medium and Go Muse Ember identify the scope of the operator
+witness. Changing S outside a neighborhood of zero preserves the
+theorem. The radius a stays fixed and the neighborhood can depend on
+the parameters. The theorem gives neither uniformity as a tends to
+zero nor equality of the physical and Coulomb solutions at nonzero
+frequency. Applying ray_identification to the Coulomb member of
+outgoing_comparison preserves its physical companion for subsequent
+first-order matching.
+
+Zen Flint checks the coefficient and sign conventions. Zen Nemotron
+Lightning questions poles, branches and circular descent. The proposed
+real parts 2.55 and 2.5 lie outside [2.45, 2.455]. The negative gamma
+strip at index −4 applies to 1−2μ. The duplication identity
+Gamma_mul_Gamma_add_half applies at both signs. The slope uses the
+nonintegrality of 1/2−μ. The complex powers in rescale have positive
+real bases. The second call to grows_positive takes ν = −μ+3, so
+Re A > 3.5−2.455−0.02 = 1.025. The lowering steps then reach −μ.
+
+Zen HY4 identifies the symmetry B(8−C) = B(C) and the distinction
+between complex μ and a real physical exponent. The Coulomb result
+selects neither a physical bracket nor a real path. The final witness
+obtains the flux and normalization from outgoing_comparison. The
+static packet omits the upstream row proofs. The TSV hashes detect
+changes against a reviewed binding. Regenerating a binding requires
+review of the statement and its scope. The physical-width row stays open.
+
+Zen DeepSeek and Nemotron Super VL check the strip, derivative and
+absolute scale. The source of the nonvanishing pair and Volterra
+bound is outgoing_frequency. The proof of whittaker_ray uses the
+Coulomb data of outgoing_comparison. The ledger binds declaration
+headers, so narrowing the strip in signed_growth changes its digest.
+The prose remains subject to review. Widening the upper endpoint to
+4.92 alone still gives a shifted lower bound of 1.02. The proof
+retains the original domain. The conditional transfer, rotation,
+continuation and sign lemmas retain their existing theorem bindings.
+
+A control narrows only the signed_growth lower endpoint from 4.90 to
+4.905. The original passes and the edited copy fails at signed-growth
+under `python3 -I ci/check_cataldo.py`. The proof sources retain the
+reviewed bytes. Go Muse and Zen DeepSeek, HY4 and Nemotron Super VL
+run at high effort. Flint and Nemotron Lightning use default effort.
+The Nemotron reports share a family. Go SubQ Savant and Zen MiMo
+time out. Zen Tidepool reports model unavailability. Vibe Free lacks
+a keyring backend. Those four attempts supply no verdict.
+
+Hosted review of 7f55b1c76 identifies a nonterminal simplification
+in limit_slope. The correction pins its three lemmas and the three
+analogous real-part simplifications in Growth to the lists from
+`simp?`. The warning-strict build, three kernel replays, 17 axiom
+checks and the exterior ledger check pass with those lists.

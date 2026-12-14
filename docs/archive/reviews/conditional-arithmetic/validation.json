@@ -1,0 +1,79 @@
+{
+  "axiom_audit": {
+    "declarations": 100,
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "outside_allow_list": 0
+  },
+  "base": "8837c0d943265362a607b5b7bce6608918b5da29",
+  "checked_and_published_code_tree": "fc78f713935b164f6530ade87324c3cecc2756d2",
+  "code_head": "60fca866e58e238a8227b640124c6e6ace1edfac",
+  "commands": [
+    {
+      "elapsed_seconds": 4.248354,
+      "exit": 0,
+      "name": "conditional-build"
+    },
+    {
+      "elapsed_seconds": 6.649717,
+      "exit": 0,
+      "name": "conditional-axioms"
+    },
+    {
+      "elapsed_seconds": 3.21433,
+      "exit": 0,
+      "name": "conditional-kernel"
+    },
+    {
+      "elapsed_seconds": 58.955998,
+      "exit": 0,
+      "name": "math-quick-gate"
+    }
+  ],
+  "date": "2026-12-14",
+  "lean_toolchain": "Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "limits": [
+    "Module replay trusts pinned imported dependencies.",
+    "Finite Python comparison is not an all-input refinement proof.",
+    "External reviewer stack and full repository gates not run locally."
+  ],
+  "prior_source_mutations": {
+    "reason_not_repeated": "Only the source docstring changed; all definitions and proofs have the same bytes.",
+    "results": [
+      {
+        "elapsed_seconds": 4.013831,
+        "exit": 1,
+        "name": "mutant-saturation_product"
+      },
+      {
+        "elapsed_seconds": 4.090893,
+        "exit": 1,
+        "name": "mutant-composition_interaction"
+      },
+      {
+        "elapsed_seconds": 3.491936,
+        "exit": 1,
+        "name": "mutant-rational_three"
+      }
+    ],
+    "tested_source_sha256": "302d466cd6d231f64e3999474f3652d1de710c37d9fb697dea49a7c68ccdef44"
+  },
+  "published_code_head": "9652eeed4850a5ebc3f3a6f7451274f2ea977b85",
+  "python_lean_comparison": {
+    "equalities": 126,
+    "independent_kernel_negations": 4,
+    "reference_mutants_refuted": 4
+  },
+  "quick_tool_versions": {
+    "actionlint": "1.7.12\ninstalled by downloading from release page\nbuilt with go1.26.1 compiler for linux/amd64",
+    "python": "Python 3.12.16",
+    "ruff": "ruff 0.14.11",
+    "shellcheck": "ShellCheck - shell script analysis tool\nversion: 0.12.0\nlicense: GNU General Public License, version 3\nwebsite: https://www.shellcheck.net"
+  },
+  "schema_version": 1,
+  "source": "lean/GororobaMath/Algebra/ConditionalArithmetic.lean",
+  "source_sha256": "13ce0131374336972c092b42638f939a4513649ffc4dad2928f58782eb399c48"
+}
