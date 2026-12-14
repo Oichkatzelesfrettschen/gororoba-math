@@ -22,7 +22,7 @@ theorem nullVariation (u v t : ℝ) :
     (u + t * v) ^ 2 - u ^ 2 = t * (2 * u * v) + t ^ 2 * v ^ 2 := by
   ring
 
-/-- Along a characteristic, j is the bias current and h its variation.
+/-- With characteristic time as parameter and dy/dt = s, j is the bias current and h its variation.
 The sign s selects the propagation direction. The two electric fields
 act on the perturbed and background currents respectively. -/
 theorem mixedWard (j h : ℝ → ℝ) (x s k E e : ℝ) (hk : 0 < k)
@@ -32,6 +32,21 @@ theorem mixedWard (j h : ℝ → ℝ) (x s k E e : ℝ) (hk : 0 < k)
   have H := (hj.mul hh).div_const (2 * k)
   convert H using 1
   field_simp
+
+/-- The static characteristic law reduces to the same spatial
+derivative for either direction. -/
+theorem staticDirection (s k E d : ℝ) (hs : s ^ 2 = 1)
+    (transport : s * d = s * k * E) : d = k * E := by
+  linear_combination s * transport + (k * E - d) * hs
+
+/-- Two unequally biased flavors carry extra energy. The aggregate
+formula is exact when the current per susceptibility agrees. -/
+theorem flavorRemainder (u v a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    u ^ 2 / (4 * a) + v ^ 2 / (4 * b) - (u + v) ^ 2 / (4 * (a + b)) =
+      (b * u - a * v) ^ 2 / (4 * a * b * (a + b)) := by
+  have hab : 0 < a + b := add_pos ha hb
+  field_simp
+  ring
 
 /-- For a strictly positive screening profile V the static equation
 D″ = V D admits only zero displacement when D D′ tends to zero at
