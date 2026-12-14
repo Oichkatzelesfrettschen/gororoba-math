@@ -270,34 +270,31 @@ private theorem invert_tail {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
     intervalIntegral.integral_of_le (div_pos ha hp).le]
   exact ⟨(hf.integrableOn_Ioc).congr eq.symm, integral_congr_ae eq⟩
 
-/-- The unique compact solution yields a normalized amplitude on the ray.
-Integrability rules out the default value of a divergent Bochner integral. -/
-theorem outgoing_ray (C h : ℂ) (a : ℝ) (ha : 0 < a) :
-    ∀ᶠ κ : ℂ in 𝓝 0, ∃ T : TailData →L[ℂ] TailData,
-      VolterraBound T ((‖indicialBase C‖ + 1) / a) ∧
-      (∀ f x, T f x = ∫ t in (0 : ℝ)..x.val,
-        physicalKernel C h κ a x t * IccExtend zero_le_one f t) ∧
-      AnalyticAt ℂ (fun S : TailData →L[ℂ] TailData => Ring.inverse (1 - S) (1 : TailData)) T ∧
-      let g := fun y : ℝ => IccExtend zero_le_one (Ring.inverse (1 - T) (1 : TailData)) (a / y)
-      ContinuousOn g (Ici a) ∧ Tendsto g atTop (𝓝 1) ∧
+/-- The compact row can act on an input distinct from the output.
+This separation allows a change of density under the integral. -/
+theorem row_ray (C h κ : ℂ) {a : ℝ} (ha : 0 < a) (f u : TailData)
+    (hr : ∀ x, Continuous (physicalKernel C h κ a x))
+    (hf : ∀ x, u x = 1 + ∫ t in (0 : ℝ)..x.val,
+      physicalKernel C h κ a x t * IccExtend zero_le_one f t) :
+    let g := fun y : ℝ => IccExtend zero_le_one f (a / y)
+    let v := fun y : ℝ => IccExtend zero_le_one u (a / y)
+    ContinuousOn g (Ici a) ∧ Tendsto v atTop (𝓝 1) ∧
       ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ g y) (Ici y) ∧
-        g y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s := by
-  filter_upwards [physical_kernel C h a ha] with κ hκ
-  obtain ⟨hr, _, T, hb, ht, han, eqv, _⟩ := hκ
-  let f := Ring.inverse (1 - T) (1 : TailData)
-  have hf := (eqv f).mpr rfl
+        v y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s := by
   let F := IccExtend zero_le_one f
   have hc : Continuous F := continuous_IccExtend_iff.mpr f.continuous
   let g := fun y : ℝ => F (a / y)
-  refine ⟨T, hb, ht, han, ?_, ?_, fun y hy => ?_⟩
+  refine ⟨?_, ?_, fun y hy => ?_⟩
   · exact hc.comp_continuousOn (continuousOn_const.div continuousOn_id
       fun y hy => (ha.trans_le hy).ne')
-  · have h₀ : F 0 = 1 := by
-      rw [show F = IccExtend zero_le_one f from rfl, IccExtend_of_mem _ _
+  · let U := IccExtend zero_le_one u
+    have hu : Continuous U := continuous_IccExtend_iff.mpr u.continuous
+    have h₀ : U 0 = 1 := by
+      rw [show U = IccExtend zero_le_one u from rfl, IccExtend_of_mem _ _
         (show (0 : ℝ) ∈ Icc 0 1 from ⟨le_rfl, zero_le_one⟩), hf]
       simp
     rw [← h₀]
-    exact hc.continuousAt.tendsto.comp (tendsto_const_nhds.div_atTop tendsto_id)
+    exact hu.continuousAt.tendsto.comp (tendsto_const_nhds.div_atTop tendsto_id)
   have hp := ha.trans_le hy
   have hx := div_pos ha hp
   let x : Icc (0 : ℝ) 1 := ⟨a / y, hx.le, (div_le_one hp).mpr hy⟩
@@ -314,9 +311,27 @@ theorem outgoing_ray (C h : ℂ) (a : ℝ) (ha : 0 < a) :
       ring)
   refine ⟨he.1, ?_⟩
   rw [he.2]
-  change IccExtend zero_le_one f x.val = _
+  change IccExtend zero_le_one u x.val = _
   rw [IccExtend_of_mem _ _ x.property]
   exact hf x
+
+/-- The unique compact solution yields a normalized amplitude on the ray.
+Integrability rules out the default value of a divergent Bochner integral. -/
+theorem outgoing_ray (C h : ℂ) (a : ℝ) (ha : 0 < a) :
+    ∀ᶠ κ : ℂ in 𝓝 0, ∃ T : TailData →L[ℂ] TailData,
+      VolterraBound T ((‖indicialBase C‖ + 1) / a) ∧
+      (∀ f x, T f x = ∫ t in (0 : ℝ)..x.val,
+        physicalKernel C h κ a x t * IccExtend zero_le_one f t) ∧
+      AnalyticAt ℂ (fun S : TailData →L[ℂ] TailData => Ring.inverse (1 - S) (1 : TailData)) T ∧
+      let g := fun y : ℝ => IccExtend zero_le_one (Ring.inverse (1 - T) (1 : TailData)) (a / y)
+      ContinuousOn g (Ici a) ∧ Tendsto g atTop (𝓝 1) ∧
+      ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ g y) (Ici y) ∧
+        g y = 1 + ∫ s in Ici y, outgoingTerm C h κ g y s := by
+  filter_upwards [physical_kernel C h a ha] with κ hκ
+  obtain ⟨hr, _, T, hb, ht, han, eqv, _⟩ := hκ
+  let f := Ring.inverse (1 - T) (1 : TailData)
+  have hf := (eqv f).mpr rfl
+  exact ⟨T, hb, ht, han, row_ray C h κ ha f f hr hf⟩
 
 end
 
