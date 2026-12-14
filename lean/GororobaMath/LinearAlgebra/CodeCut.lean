@@ -169,7 +169,8 @@ theorem prefix_ranks : (first K).rank = 2 ∧ (middle K).rank = 4 ∧ (lastCut K
   have b : (middle K).rank = Fintype.card (Bit × Bit) := by
     apply rowRank K _ (fun i => (i.1, i.1 + i.2))
     ext ⟨i, j⟩ ⟨u, v⟩
-    simp [middle, Matrix.one_apply, eq_comm]
+    simp only [middle, Matrix.submatrix_apply, id_eq, Matrix.of_apply, eq_comm, Prod.mk.injEq,
+      Matrix.one_apply]
     grind
   have c : (lastCut K).rank = Fintype.card Bit := by
     rw [← Matrix.rank_transpose]
