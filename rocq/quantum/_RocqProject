@@ -65,6 +65,7 @@ CdTowerKernelCertificateBridge.v
 CdTowerG2DerivationBridge.v
 CdTowerOrderThreeMap.v
 CdTowerReal.v
+CdTowerRealRestriction.v
 CdTowerRealSpan.v
 CdTowerRing.v
 CdTowerRingBaseChange.v

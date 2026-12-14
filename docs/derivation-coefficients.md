@@ -51,8 +51,35 @@ The independent column theorem gives uniqueness on the fourteen indices.
 [The Lean proof](../lean/GororobaMath/CayleyDickson/RealDerivationSpan.lean)
 transports any level-four basis by the iterated extension equivalence.
 Both proofs give a basis at every level from four onward. The Rocq
-proof also specifies the initial columns. Identifying the bracket
-and classifying the real Lie algebra remain separate Rocq obligations.
+proof also specifies the initial columns.
+
+## Restriction to octonions
+
+[RealRestriction.star](../rocq/quantum/CdTowerRealRestriction.v)
+uses the unit column and the scalar row. For each imaginary basis
+vector e, the scalar coordinate of F(e) vanishes. Conjugation
+therefore negates both e and F(e). Linearity extends the identity
+to all inputs, including the unit because F(1) vanishes.
+
+The componentwise map (x,y) ↦ (F(x),F(y)) now satisfies Leibniz.
+Projection recovers F. Conversely, injectivity of projection from
+each level at least four recovers the entire upper map. Iteration
+gives the two inverse laws `down_up` and `up_down` between real
+derivations at levels 3 and n+3.
+
+For the commutator FG − GF, both expansions on xy contain the terms
+F(x)G(y) and G(x)F(y). Subtraction cancels both. The four remaining
+terms give the product rule. Componentwise extension preserves
+linear combinations and this bracket by `up_linear` and `up_bracket`.
+These laws express the Lie isomorphism on maps.
+
+Project the fourteen certified columns from level four to level three.
+A zero combination below lifts to a zero combination above, so every
+coefficient vanishes. Conversely, extend any octonion derivation,
+expand it at level four and project the sum. The theorem
+`basis_octonions` uses `expansion3_sum` for this last formula.
+Central simplicity and the complex root system remain separate Rocq
+obligations.
 
 ## Quaternion restriction and the bracket
 
