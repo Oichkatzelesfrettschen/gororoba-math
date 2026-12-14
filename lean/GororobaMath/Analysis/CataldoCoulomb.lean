@@ -95,7 +95,7 @@ theorem kummer_equation (a b z : ℂ) :
   rw [regularizedHGFunSeries_coeff]
   linear_combination z ^ n * step a b n
 
-private theorem radial_unit (μ κ y : ℂ) :
+theorem radial_unit (μ κ y : ℂ) :
     y * deriv (deriv (coulombUnit μ κ)) y + (1 + 2 * μ) * deriv (coulombUnit μ κ) y =
       (y + 2 * whittakerShift κ) * coulombUnit μ κ y := by
   let F := seriesW μ κ
@@ -129,7 +129,7 @@ def coulombPotential (μ κ y : ℂ) :=
 
 def coulombColumn (μ κ y : ℂ) := y ^ (1 / 2 + μ) * coulombUnit μ κ y
 
-private theorem unit_analytic (μ κ z : ℂ) : AnalyticAt ℂ (coulombUnit μ κ) z := by
+theorem unit_analytic (μ κ z : ℂ) : AnalyticAt ℂ (coulombUnit μ κ) z := by
   have hs : AnalyticAt ℂ (seriesW μ κ) (2 * z) :=
     analyticAt_regularizedHGFun_of_card_le (by simp) _
   exact (((analyticAt_id.neg).cexp).mul analyticAt_const).mul
