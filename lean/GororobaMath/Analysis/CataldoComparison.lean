@@ -201,5 +201,147 @@ theorem amplitude_comparison {C : ℂ} (hb : indicialBase C ≠ 0) {a : ℝ} (ha
     rw [h₁.deriv]
     exact (show HasFDerivAt G (fderiv ℂ G (T 0)) (S 0) by
       rw [hst]; exact hg.differentiableAt.hasFDerivAt).comp_hasDerivAt 0 hs'
+
+open MeasureTheory
+
+private def radialOutput (a : ℝ) (T : ℂ → RayOp) (f : ℂ → TailData) (y : ℝ) (κ : ℂ) :=
+  deriv (rayValue a (1 + T κ (f κ))) y
+
+private theorem row_data (C h : ℂ) {a : ℝ} (ha : 0 < a) {T : ℂ → RayOp}
+    (act : ∀ᶠ κ in 𝓝 0, RowAction C h (a / 2) κ (T κ)) (f : ℂ → TailData) :
+    ∀ᶠ κ in 𝓝 0, Tendsto (rayValue a (1 + T κ (f κ))) atTop (𝓝 1) ∧
+      ∀ y ≥ a, IntegrableOn (fluxIntegrand C h a f κ) (Ici y) ∧
+        HasDerivAt (rayValue a (1 + T κ (f κ)))
+          (-(∫ s in Ici y, fluxIntegrand C h a f κ s) / carrierSquare (-(4 / 3) * κ) y) y := by
+  filter_upwards [act, physical_kernel C h _ (half_pos ha),
+    residual_cont C h (half_pos ha)] with κ ht hk hc
+  obtain ⟨hg, hlim, he⟩ := row_ray C h κ (half_pos ha) (f κ) (1 + T κ (f κ)) hk.1
+    (fun x => by rw [ContinuousMap.add_apply, ContinuousMap.one_apply, ht])
+  refine ⟨hlim, fun y hy => ?_⟩
+  have d := row_flux C h κ (rayValue a (f κ)) (rayValue a (1 + T κ (f κ)))
+    (half_pos ha) hg hc he y ((half_lt_self ha).trans_le hy)
+  exact ⟨d.2.1, d.2.2.1⟩
+
+private theorem output_analytic {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
+    {T : ℂ → RayOp} (act : ∀ᶠ κ in 𝓝 0, RowAction C h (a / 2) κ (T κ))
+    {f : ℂ → TailData} (hf : AnalyticAt ℂ f 0) :
+    AnalyticAt ℂ (radialOutput a T f y) 0 := by
+  have hrow := row_data C h ha act f
+  have hi := flux_frequency C h ha hy hf (hrow.mono fun _ hκ => (hκ.2 y hy).1)
+  have hw : AnalyticAt ℂ (fun κ => carrierSquare (-(4 / 3) * κ) y) 0 := by
+    unfold carrierSquare
+    fun_prop
+  apply (hi.neg.div hw (exp_ne_zero _)).congr
+  filter_upwards [hrow] with κ hk
+  exact (hk.2 y hy).2.deriv.symm
+
+private theorem quotient_analytic {f : ℂ → TailData} (hf : AnalyticAt ℂ f 0) :
+    AnalyticAt ℂ (dslope f 0) 0 := by
+  rw [Complex.analyticAt_iff_eventually_differentiableAt] at hf ⊢
+  obtain ⟨s, hs, ho, hz⟩ := mem_nhds_iff.mp hf
+  have hd := (Complex.differentiableOn_dslope (ho.mem_nhds hz)).mpr
+    (show DifferentiableOn ℂ f s from fun _ h => (hs h).differentiableWithinAt)
+  filter_upwards [ho.mem_nhds hz] with z h
+  exact hd.differentiableAt (ho.mem_nhds h)
+
+private theorem radial_variation {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
+    {T : ℂ → RayOp} (act : ∀ᶠ κ in 𝓝 0, RowAction C h (a / 2) κ (T κ))
+    {f g : ℂ → TailData} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
+    (h0 : g 0 = f 0) (h1 : HasDerivAt g (deriv f 0) 0) :
+    HasDerivAt (radialOutput a T g y) (deriv (radialOutput a T f y) 0) 0 := by
+  let q := dslope (g - f) 0
+  have hq : AnalyticAt ℂ q 0 := quotient_analytic (hg.sub hf)
+  have hz : q 0 = 0 := by
+    rw [show q = dslope (g - f) 0 from rfl, dslope_same,
+      (h1.sub hf.differentiableAt.hasDerivAt).deriv, sub_self]
+  have hv : radialOutput a T q y 0 = 0 := by
+    rw [radialOutput, ((row_data C h ha act q).self_of_nhds.2 y hy).2.deriv]
+    simp [fluxIntegrand, hz, rayValue, IccExtend]
+  have hp := (output_analytic ha hy act hf).differentiableAt.hasDerivAt
+  have hk := hp.add ((hasDerivAt_id' (0 : ℂ)).mul
+    (output_analytic ha hy act hq).differentiableAt.hasDerivAt)
+  rw [hv, mul_zero, zero_mul, add_zero, add_zero] at hk
+  apply hk.congr_of_eventuallyEq
+  filter_upwards [row_data C h ha act f, row_data C h ha act g,
+    row_data C h ha act q] with κ u v w
+  have eq : g κ = f κ + κ • q κ := by
+    have he := sub_smul_dslope (g - f) 0 κ
+    simp only [Pi.sub_apply, h0, sub_self, sub_zero] at he
+    exact (eq_add_of_sub_eq' he.symm)
+  have hi : fluxIntegrand C h a g κ =
+      fun t => fluxIntegrand C h a f κ t + κ * fluxIntegrand C h a q κ t := by
+    funext t
+    simp only [fluxIntegrand, eq, rayValue, IccExtend, Function.comp_apply, ContinuousMap.add_apply,
+      ContinuousMap.smul_apply, smul_eq_mul]
+    ring
+  change radialOutput a T g y κ = radialOutput a T f y κ + κ * radialOutput a T q y κ
+  unfold radialOutput
+  rw [(v.2 y hy).2.deriv, (u.2 y hy).2.deriv, (w.2 y hy).2.deriv, hi,
+    integral_add (u.2 y hy).1 ((w.2 y hy).1.const_mul κ), integral_const_mul]
+  ring
+
+def resolved (T : ℂ → RayOp) (κ : ℂ) := Ring.inverse (1 - T κ) (1 : TailData)
+
+private theorem equation_of_unit {U : ℂ → RayOp} {κ : ℂ} (h : IsUnit (1 - U κ)) :
+    resolved U κ = 1 + U κ (resolved U κ) := by
+  have he : (1 - U κ) (resolved U κ) = 1 := by
+    unfold resolved
+    rw [← mul_apply_eq_comp, Ring.isUnit_iff_mul_inverse_cancel.mp h]
+    rfl
+  exact sub_eq_iff_eq_add.mp he
+
+/-- Compare both entries of the normalized outgoing pair. The compact
+coordinate uses a/2 so that the derivative at a is two-sided. -/
+theorem outgoing_comparison {C : ℂ} (hb : indicialBase C ≠ 0) {a : ℝ} (ha : 0 < a) :
+    ∃ T S : ℂ → RayOp,
+      (∀ᶠ κ in 𝓝 0, RowAction C (physicalShift C) (a / 2) κ (T κ) ∧
+        (∀ f x, S κ f x = ∫ t in (0 : ℝ)..x.val,
+          coulombKernel C κ (a / 2) x t * IccExtend zero_le_one f t) ∧
+        IsUnit (1 - T κ) ∧ IsUnit (1 - S κ)) ∧
+      let u := fun κ => rayValue a (resolved T κ)
+      let v := fun κ => rayValue a (resolved S κ)
+      (∀ᶠ κ in 𝓝 0, Tendsto (u κ) atTop (𝓝 1) ∧ Tendsto (v κ) atTop (𝓝 1)) ∧
+      u 0 = v 0 ∧ ∀ y ≥ a,
+        AnalyticAt ℂ (fun κ => u κ y) 0 ∧ AnalyticAt ℂ (fun κ => v κ y) 0 ∧
+        AnalyticAt ℂ (fun κ => deriv (u κ) y) 0 ∧ AnalyticAt ℂ (fun κ => deriv (v κ) y) 0 ∧
+        HasDerivAt (fun κ => v κ y) (deriv (fun κ => u κ y) 0) 0 ∧
+        HasDerivAt (fun κ => deriv (v κ) y) (deriv (fun κ => deriv (u κ) y) 0) 0 := by
+  obtain ⟨T, S, _, _, he, _, _, hf, hg, h0, h1⟩ := amplitude_comparison hb ha
+  change AnalyticAt ℂ (resolved T) 0 at hf
+  change AnalyticAt ℂ (resolved S) 0 at hg
+  change resolved T 0 = resolved S 0 at h0
+  change HasDerivAt (resolved S) (deriv (resolved T) 0) 0 at h1
+  obtain ⟨D, hd, hd0, hd', hm⟩ := density_multiplier hb (half_pos ha)
+  have act := he.mono fun _ h => h.1
+  let g := D * resolved S
+  have hga : AnalyticAt ℂ g 0 := hd.mul hg
+  have hg0 : g 0 = resolved T 0 := by simp [g, hd0, h0]
+  have hg1 : HasDerivAt g (deriv (resolved T) 0) 0 := by
+    simpa only [hd0, zero_mul, one_mul, zero_add] using hd'.mul h1
+  have e : ∀ᶠ κ in 𝓝 0, resolved T κ = 1 + T κ (resolved T κ) ∧
+      resolved S κ = 1 + T κ (g κ) := by
+    filter_upwards [he, hm, uniform_core hb (half_pos ha)] with κ h m n
+    refine ⟨equation_of_unit h.2.2.1, (equation_of_unit h.2.2.2).trans ?_⟩
+    congr 1
+    ext x
+    exact (h.2.1 _ x).trans (replace_density h.1 m (fun t => (n t).1) _ x).symm
+  refine ⟨T, S, he, ?_, congrArg (rayValue a) h0, fun y hy => ?_⟩
+  · filter_upwards [e, row_data C _ ha act (resolved T), row_data C _ ha act g] with κ eq f h
+    rw [eq.1, eq.2]
+    exact ⟨f.1, h.1⟩
+  let L := ContinuousMap.evalCLM ℂ (M := ℂ) (projIcc 0 1 zero_le_one (a / 2 / y))
+  have et : (fun κ => deriv (rayValue a (resolved T κ)) y) =ᶠ[𝓝 0]
+      radialOutput a T (resolved T) y := e.mono fun _ h => by dsimp only; rw [h.1]; rfl
+  have es : (fun κ => deriv (rayValue a (resolved S κ)) y) =ᶠ[𝓝 0]
+      radialOutput a T g y := e.mono fun _ h => by dsimp only; rw [h.2]; rfl
+  refine ⟨(L.analyticAt _).comp hf, (L.analyticAt _).comp hg,
+    (output_analytic ha hy act hf).congr et.symm, (output_analytic ha hy act hga).congr es.symm,
+    ?_, ?_⟩
+  · change HasDerivAt (L ∘ resolved S) (deriv (L ∘ resolved T) 0) 0
+    rw [(L.hasFDerivAt.comp_hasDerivAt 0 hf.differentiableAt.hasDerivAt).deriv]
+    exact L.hasFDerivAt.comp_hasDerivAt 0 h1
+  · rw [et.deriv_eq]
+    exact (radial_variation ha hy act hf hga hg0 hg1).congr_of_eventuallyEq es
+
 end
 end GororobaMath.Cataldo
