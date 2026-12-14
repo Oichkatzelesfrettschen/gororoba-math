@@ -865,6 +865,8 @@ quantum	GramPhase.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramPhase.v	disj-pattern-notation
 quantum	GramPrefix.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramPrefix.v	disj-pattern-notation
+quantum	GramSine.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramSine.v	disj-pattern-notation
 quantum	GramStrict.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramStrict.v	disj-pattern-notation
 quantum	GramTaper.v	deprecated-transitive-library-file-since-Stdlib-9.0
