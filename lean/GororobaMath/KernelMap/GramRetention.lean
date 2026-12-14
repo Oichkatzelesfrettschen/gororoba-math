@@ -35,7 +35,9 @@ theorem optimal (xs : Histogram) (ds : List Bool) : correct xs ds ≤ oracle xs 
     | cons d ds =>
       have h := ih ds
       unfold oracle at *
-      cases d <;> simp [correct] <;> omega
+      cases d <;>
+        simp only [correct, Bool.false_eq_true, ite_false, ite_true, List.map_cons, List.sum_cons] <;>
+        omega
 
 theorem attained (xs : Histogram) :
     correct xs (xs.map fun p => decide (p.2 ≤ p.1)) = oracle xs := by
