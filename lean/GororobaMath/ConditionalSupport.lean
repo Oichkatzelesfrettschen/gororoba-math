@@ -63,4 +63,20 @@ theorem five_sector_veto {ι : Type*} (eligible matched : Finset ι)
   simp at bound
   omega
 
+/-- The two families and three arms share the draw index. Each draw
+contributes one mean across nineteen paired AUC differences. A zero sum
+uses one of the two allowed misses in that cell. -/
+theorem joint_paired_iff (gain : Fin 2 × Fin 3 → Fin 100 → Fin 19 → ℝ) :
+    (∀ c, 98 ≤ (Finset.univ.filter fun d => 0 < (∑ i, gain c d i) / 19).card) ↔
+    (∀ c, (Finset.univ.filter fun d => (∑ i, gain c d i) ≤ 0).card ≤ 2) := by
+  apply forall_congr'
+  intro c
+  have counts := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    (fun d => 0 < ∑ i, gain c d i)
+  simp only [not_lt, Finset.card_univ, Fintype.card_fin] at counts
+  have sign (d : Fin 100) : 0 < (∑ i, gain c d i) / 19 ↔ 0 < ∑ i, gain c d i := by
+    simp
+  simp only [sign]
+  omega
+
 end ConditionalSupport
