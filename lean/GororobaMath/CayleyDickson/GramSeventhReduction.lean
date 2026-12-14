@@ -6,7 +6,7 @@ public import GororobaMath.CayleyDickson.GramCanonical
 /-!
 # Seventh-order contraction and symmetry
 
-An insertion code enumerates the two parity classes after normalization.
+An insertion code enumerates odd-position orderings with the even list fixed.
 Each reduction checks a finite-word identity before it transports the limit.
 The 43 full representative limits remain explicit inputs.
 -/
@@ -94,6 +94,7 @@ theorem arrangement_perm (t : OrderCode) : (arrangement t).Perm labels7 := by
   rcases t with ⟨i,j,k,l,m,p⟩
   have h : ([7] : Word).Perm [7] := List.Perm.refl _
   exact placed (placed (placed (placed (placed (placed h 6 p) 5 m) 4 l) 3 k) 2 j) 1 i
+
 private theorem take_letter {w v : Word} {a : Fin 8} (h : w.Perm (a :: v)) :
     ∃ (i : Fin (v.length + 1)) (u : Word), u.Perm v ∧ w = u.insertIdx i a := by
   have ha := h.mem_iff.mpr List.mem_cons_self

@@ -506,8 +506,9 @@ terms with unit multiplicity.
 indexes the odd ordering by insertion positions of sizes 7, 6, 5, 4, 3 and 2.
 Removing letters in order proves surjectivity. Both types have size 7!,
 so `orderingEquiv` is a bijection. Summing the trace coordinate separately
-proves invariance under rotation and reversal. An adjacent equal pair
-cancels and its unused assignment contributes exactly the factor 2ⁿ
+proves invariance under rotation and reversal. Each label occurs twice.
+Canceling an equal pair removes its label completely. Its unused
+assignment contributes exactly the factor 2ⁿ
 needed to change the denominator from 256ⁿ to 128ⁿ.
 
 `moment_of_reductions` requires verified routes for all orderings,
@@ -515,7 +516,19 @@ the integer total and the 43 representative limits. A short route
 checks its sixth-order witness and uses the existing sixth-order theorem.
 The common denominator is 765 times the sixth scale and 2205 times
 the proposed seventh denominator. This theorem proves preservation
-for every accepted route. It leaves the concrete witnesses as inputs.
+for every accepted route.
+
+[GramSeventhPartition](../lean/GororobaMath/CayleyDickson/GramSeventhPartition.lean)
+groups the 5,040 codes into 210 batches of 24. Fixing the first three
+positions leaves 4 × 3 × 2 choices. Each batch checks the word identity
+and the subtotal together. A short route uses a rotated pair, a
+permutation fixing zero and a sixth-order verified word. A full route
+maps a representative to the rotated or reflected word. The route
+witnesses need no assumption about the uniqueness of a representative.
+The kernel checks the sum directly over all orderings. Regenerate with
+`python3 -I -B -Werror ci/gram_routes.py --write` and omit `--write`
+to compare bytes. The 43 full values enter `moment_of_full_limits`
+through the single predicate `FullLimits representatives amounts`.
 
 ### Raw rows at order seven
 
@@ -571,11 +584,10 @@ The Boolean identity `correction_bit` covers one edge. Equivalence of
 the packed checker to the binary-tree checker remains unproved.
 
 The Rocq Boolean equalities do not supply Lean proof terms.
-The remaining implication needs both a proof that the 5,040 canonical
-walks reduce to the weighted orbit list and a connection from the
-integer checks to the real walk limits inside the same proof system.
-A failed root comparison or an unmatched canonical walk defeats that
-evaluation. The tail theorem retains its seventh-value hypothesis.
+Lean uses direct witness sums in place of the Rocq multiplicity formula.
+To close the remaining implication, prove the 43 representative limits
+inside Lean. This requires binding each root to the representative word
+and proving that its checked recurrence has the real walk limit as its value. The tail theorem retains its seventh-value hypothesis.
 
 The general counting formula
 remains open. Weak convergence still requires all-order mean limits.
