@@ -64,3 +64,13 @@ checks of the imports and replay results supplement those reads.
 
 Free Savant reaches the 600-second limit without a report. The review
 uses the two independent reports above.
+
+## Hosted review
+
+At a6837ac9b the hosted review finds two proof hygiene issues.
+GramNormal now pins the intermediate simplifications in flip_phase,
+energy and frequency_pair using the lemmas reported by `simp?`.
+In a scratch copy with Mathlib.Util.CountHeartbeats,
+`#count_heartbeats in` reports 258602 for GramSplit.maximal_turn.
+The declaration records the measurement. Both modules rebuild with
+warnings fatal under Lean 4.35.0.

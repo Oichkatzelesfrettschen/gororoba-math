@@ -146,7 +146,7 @@ private theorem pure_parts {n : ℕ} {p q : Tower ℝ (n + 3)}
   exact ⟨star_eq_neg_of_re_eq_zero hp, star_eq_neg_of_re_eq_zero hq⟩
 
 set_option maxHeartbeats 800000 in
--- Comparing child and parent tower indices exhausts 200000 heartbeats.
+-- Lean 4.35.0 uses 258602 heartbeats to compare the child and parent kernels.
 theorem maximal_turn {n : ℕ} {a b : Tower ℝ (n + 4)}
     (hx : mk a b ≠ 0) (h : MaxKernel (n + 1) (mk a b)) :
     b = J (n + 3) * a ∨ b = -(J (n + 3) * a) := by

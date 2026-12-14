@@ -28,8 +28,12 @@ theorem flip_phase (u : Bits h) :
     have eq : binaryChar (fun _ => 1) u =
         bitSign 1 (u 0) * binaryChar (fun _ => 1) v := Fin.prod_univ_succ _
     rw [eq, phaseI, star_mul, ← ih v]
-    rcases bitCases (u 0) with e|e <;> simp [e, bitSign, flag, v]
-    ring
+    rcases bitCases (u 0) with e|e
+    · simp only [bitSign, one_ne_zero, e, or_true, ↓reduceIte, one_mul, flag, ne_eq,
+        not_true_eq_false, decide_false, Bool.false_eq_true, star_one, mul_one, v]
+    · simp only [bitSign, one_ne_zero, e, or_self, ↓reduceIte, neg_mul, one_mul, flag, ne_eq,
+        not_false_eq_true, decide_true, RCLike.star_def, conj_I, mul_neg, neg_inj, v]
+      ring
 
 def flip (t : Bits h) : Bits h := t + fun _ => 1
 
@@ -65,8 +69,11 @@ theorem energy (x : Bits (h + 1) → ℝ) (t : Bits (h + 1)) :
   rw [parts, parts, wave_flip, star_def, conj_re, conj_im,
     ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, mul_pow, mul_pow,
     Real.sq_sqrt (by norm_num)]
-  rcases bitCases (t 0) with e|e <;>
-    simp [flip, e, show (1 : ZMod 2) + 1 = 0 by decide] <;> ring
+  rcases bitCases (t 0) with e|e
+  · simp only [e, ↓reduceIte, flip, Pi.add_apply, zero_add, one_ne_zero, even_two, Even.neg_pow]
+    ring
+  · simp only [e, one_ne_zero, ↓reduceIte, flip, Pi.add_apply, show (1 : ZMod 2) + 1 = 0 by decide]
+    ring
 
 
 theorem wave_energy (x : Bits h → ℝ) :
@@ -164,7 +171,9 @@ theorem frequency_pair (x : BitVec k → Bits (h + 1) → ℝ)
   simp only [row, ite_eq_right ha, parts, ht, ite_true, ite_eq_right hn, wave_flip,
     star_mul, star_def, conj_im, scale, conj_ofReal, ofReal_mul, ofReal_neg]
   constructor
-  · apply Complex.ext <;> simp <;> ring
+  · apply Complex.ext <;>
+      simp only [mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero, mul_im, zero_add, zero_mul,
+        mul_neg, sub_neg_eq_add, add_re, I_re, I_im, add_zero, sub_self, add_im, one_mul] <;> ring
   · ring
 
 theorem scaled_pair (x : BitVec k → Bits (h + 1) → ℝ)
