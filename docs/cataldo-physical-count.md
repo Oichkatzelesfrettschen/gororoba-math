@@ -48,7 +48,8 @@ Write $P=x^{1/4}u$ and $Q=x^{1/4}(u'+u/(4x))=P'$.
 The endpoint data in `Ends` require $P\to1$, $(P-1)/\sqrt{x}\to0$ and
 $(Q-a_z)/\sqrt{x}\to0$ at the throat. A regular admixture adds a
 multiple of $x^{3/2}$ to $P$ and leaves a constant in the last limit.
-At infinity both $u$ and $u'$ tend to zero. These limits specify the
+`amplitude_rate` controls the value error. The `even_slope` limit excludes
+the regular admixture. At infinity both $u$ and $u'$ tend to zero. These limits specify the
 model. Lean does not construct its Frobenius or decaying solutions.
 
 ## 3. Compare two modes before integrating
@@ -95,7 +96,11 @@ branch reassignment there would change the problem.
    and moves the center by at most $3.5\,10^{-15}$. It maps the closed
    disk of radius $10^{-14}$ into itself. Its fixed point is a zero.
    The derivative bound excludes a multiple zero of $M$.
-4. `Outgoing` requires each upper zero to supply a normalized solution.
+4. `physical_count` needs the zero-to-solution connection only on the small disk.
+   `physical_conj` conjugates both derivatives and every endpoint limit.
+   `conjugate_pair` then classifies all nonreal squared frequencies as
+   the upper mode and its conjugate. Real modes require separate evidence.
+   For claims about zeros of the function itself, `Outgoing` requires each upper zero to supply a normalized solution.
    This is an external connection hypothesis. `count` places the
    simple zero strictly inside the retained box. `box_count` excludes
    any second zero there. Uniqueness in the upper half-plane also
@@ -105,7 +110,7 @@ branch reassignment there would change the problem.
    $2\Re s\Im s$ by $6.27441\,10^{-10}+10^{-14}$.
    Thus `left_of_edge` puts this root left of $\Re s=0.0007$.
    A separate count on $[0.0007,2]+i[-3,3]$ also needs the real axis
-   and lower half-plane.
+   and a link from the physical pair to the counted determinant.
 
 ## 5. Replay the numerical boundary
 
@@ -132,3 +137,15 @@ Lean checks the coordinates, step and implication from those bounds to
 `Samples`. The interval evaluation, static energy estimate, analytic
 continuation and identification of outgoing zeros with solutions remain
 external. Kernel replay checks the implications under these hypotheses.
+
+A separate 256-bit check changes only the ray in a scratch copy of the
+pinned solver from `acb(8, -15) / 17` to `acb(3, -4) / 5`. The two balls
+overlap at each of $q$ and $q+h$. This tests ray dependence while sharing
+the recurrence. In the source evidence directory the exact calls
+`impedance_bounds.static((8, 15, 17, 8))` and
+`impedance_bounds.static((3, 4, 5, 4))` check the static inequalities.
+The logarithmic coefficient has real part at least $1/2$ before the
+spectral term. Minimizing the quadratic
+$t^2\Re(zd^2)/3+4t\Re(zd)/9$ costs at most
+$4\Re(zd)^2/(27\Re(zd^2))$. The disk test keeps that loss below 0.4
+on the solver ray. This positive margin applies through the entire tail.

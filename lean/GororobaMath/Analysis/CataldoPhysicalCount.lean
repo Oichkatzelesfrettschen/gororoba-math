@@ -265,8 +265,8 @@ def correction (z : ℂ) := -2 * ((105 / 32) / 16 + 43 / 96 + 4 * z / 9)
 
 structure Ends (z : ℂ) (u : ℝ → ℂ) : Prop where
   lead : Tendsto (amplitude u) (𝓝[>] 0) (𝓝 1)
-  even : Tendsto (fun x => (amplitude u x - 1) / (Real.sqrt x : ℂ)) (𝓝[>] 0) (𝓝 0)
-  next : Tendsto (fun x => (slope u x - correction z) / (Real.sqrt x : ℂ)) (𝓝[>] 0) (𝓝 0)
+  amplitude_rate : Tendsto (fun x => (amplitude u x - 1) / (Real.sqrt x : ℂ)) (𝓝[>] 0) (𝓝 0)
+  even_slope : Tendsto (fun x => (slope u x - correction z) / (Real.sqrt x : ℂ)) (𝓝[>] 0) (𝓝 0)
   decay : Tendsto u atTop (𝓝 0)
   decay' : Tendsto (deriv u) atTop (𝓝 0)
 
@@ -285,10 +285,10 @@ theorem Ends.throat (a : Ends z u) (b : Ends w v) (hz : 0 < z.im) (hw : 0 < w.im
     have := congrArg Complex.im e
     simp only [Complex.sub_im, Complex.conj_im, Complex.zero_im] at this
     linarith
-  have l := (((a.lead.mul (Complex.continuous_conj.continuousAt.tendsto.comp b.next)).add
-    (a.even.mul_const (conj (correction w)))).sub
-    ((a.next.mul (Complex.continuous_conj.continuousAt.tendsto.comp b.lead)).add
-      ((Complex.continuous_conj.continuousAt.tendsto.comp b.even).mul_const
+  have l := (((a.lead.mul (Complex.continuous_conj.continuousAt.tendsto.comp b.even_slope)).add
+    (a.amplitude_rate.mul_const (conj (correction w)))).sub
+    ((a.even_slope.mul (Complex.continuous_conj.continuousAt.tendsto.comp b.lead)).add
+      ((Complex.continuous_conj.continuousAt.tendsto.comp b.amplitude_rate).mul_const
         (correction z)))).div_const (conj w - z)
   simp only [map_zero, mul_zero, zero_mul, add_zero, sub_zero, zero_div] at l
   refine l.congr' ?_
@@ -349,15 +349,71 @@ theorem Outgoing.unique (o : Outgoing M) (hz : 0 < z.im) (hw : 0 < w.im)
 
 def physical (z : ℂ) : Prop := ∃ u, Mode potential z u ∧ Ends z u
 
-theorem physical_count (h : LocalModel M) (data : Samples M) (o : Outgoing M) :
+theorem physical_conj (hz : physical z) : physical (conj z) := by
+  obtain ⟨u, hu, a⟩ := hz
+  let v := fun x => conj (u x)
+  have dv (x : ℝ) (hx : 0 < x) : HasDerivAt v (conj (deriv u x)) x :=
+    Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x
+      (hu.first x hx).hasDerivAt
+  have eq : ∀ᶠ x in 𝓝[>] (0 : ℝ), deriv v x = conj (deriv u x) := by
+    filter_upwards [self_mem_nhdsWithin] with x hx using (dv x hx).deriv
+  have cp (x : ℝ) : conj (amplitude u x) = amplitude v x := by
+    simp [amplitude, scale, v]
+  refine ⟨v, ⟨fun x hx => (dv x hx).differentiableAt, ?_⟩, ?_⟩
+  · intro x hx
+    have e := Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x
+      (hu.second x hx)
+    simp only [ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply, map_mul, map_add,
+      Complex.conj_ofReal] at e
+    apply e.congr_of_eventuallyEq
+    filter_upwards [lt_mem_nhds hx] with y hy using (dv y hy).deriv
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · have e := Complex.continuous_conj.continuousAt.tendsto.comp a.lead
+    rw [map_one] at e
+    exact e.congr' (Eventually.of_forall cp)
+  · have e := Complex.continuous_conj.continuousAt.tendsto.comp a.amplitude_rate
+    rw [map_zero] at e
+    exact e.congr' (Eventually.of_forall fun x => by simp [cp])
+  · have e := Complex.continuous_conj.continuousAt.tendsto.comp a.even_slope
+    rw [map_zero] at e
+    refine e.congr' ?_
+    filter_upwards [eq] with x hx
+    simp [slope, scale, correction, hx, v, map_ofNat]
+  · have e := Complex.continuous_conj.continuousAt.tendsto.comp a.decay
+    rw [map_zero] at e
+    exact e
+  · have e := Complex.continuous_conj.continuousAt.tendsto.comp a.decay'
+    rw [map_zero] at e
+    refine e.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with x hx using (dv x hx).deriv.symm
+
+theorem physical_count (h : LocalModel M) (data : Samples M)
+    (connection : ∀ z ∈ closedBall q radius, M z = 0 → physical z) :
     ∃! z, 0 < z.im ∧ physical z := by
   obtain ⟨z, hd, ez, _⟩ := h.root data
   have hz : 0 < z.im := lt_trans (by norm_num) (location hd).2.2.1
-  have hu := o.mode z hz ez
-  have a := o.ends z hz ez
-  refine ⟨z, ⟨hz, o.Y z, hu, a⟩, ?_⟩
+  obtain ⟨u, hu, a⟩ := connection z hd ez
+  refine ⟨z, ⟨hz, u, hu, a⟩, ?_⟩
   rintro w ⟨hw, v, hv, b⟩
   exact mode_unique hv hu b a hw hz
+
+theorem conjugate_pair (h : LocalModel M) (data : Samples M)
+    (connection : ∀ z ∈ closedBall q radius, M z = 0 → physical z) :
+    ∃ z ∈ closedBall q radius, 0 < z.im ∧ physical z ∧ physical (conj z) ∧
+      ∀ w : ℂ, w.im ≠ 0 → physical w → w = z ∨ w = conj z := by
+  obtain ⟨z, hd, ez, _⟩ := h.root data
+  have hz : 0 < z.im := lt_trans (by norm_num) (location hd).2.2.1
+  have p := connection z hd ez
+  refine ⟨z, hd, hz, p, physical_conj p, ?_⟩
+  obtain ⟨u, hu, a⟩ := p
+  intro w hw pw
+  rcases lt_or_gt_of_ne hw with neg | pos
+  · obtain ⟨v, hv, b⟩ := physical_conj pw
+    have e := mode_unique hv hu b a (by rw [Complex.conj_im]; exact neg_pos.mpr neg) hz
+    right
+    rw [← e, starRingEnd_self_apply]
+  · obtain ⟨v, hv, b⟩ := pw
+    exact Or.inl (mode_unique hv hu b a pos hz)
 
 theorem count (h : LocalModel M) (data : Samples M) (o : Outgoing M) :
     ∃ z ∈ closedBall q radius, z ∈ box ∧ M z = 0 ∧ analyticOrderAt M z = 1 ∧
