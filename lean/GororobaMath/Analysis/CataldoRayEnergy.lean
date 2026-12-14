@@ -45,7 +45,6 @@ theorem physical_axis (x : ℝ) (hx : 0 < x) :
   congr 1
   field_simp
 
-set_option maxHeartbeats 1600000 in
 -- Expand the degree-eight real polynomial after complex conjugation.
 theorem cleared {t : ℝ} (ht : 0 ≤ t) :
     0 < ((num (d*t) - den (d*t)/4) * conj (den (d*t))).re := by
@@ -365,7 +364,6 @@ def k (t : ℝ) := -3/4 - (3/2)*t/(8+t)
 
 def barrier (t : ℝ) := k t ^ 2 - 12*t/(8+t)^2
 
-set_option maxHeartbeats 2400000 in
 -- Clear the rational barrier and expand the degree-fourteen comparison polynomial.
 theorem compare_clear {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ (8+t)^2 * ((num (d*t) - ((barrier t - 1/4 : ℝ) : ℂ) * den (d*t)) *
