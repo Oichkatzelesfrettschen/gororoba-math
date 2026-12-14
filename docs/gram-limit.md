@@ -12,8 +12,8 @@ The conditional trace theorem allows other laws satisfying the same bounds.
 For every coupling of the uniform sphere laws, almost surely the
 normalized seventh Gram trace converges to **5019681961 / 9035415**.
 The expected normalized seventh trace has the same limit. Almost
-surely, for all sufficiently large levels, **at least 10⁻¹⁵⁴** of
-the Gram eigenvalues strictly exceed **43933 / 10000**. The starting
+surely, for all sufficiently large levels, the fraction of Gram
+eigenvalues strictly above **43933 / 10000** is **at least 10⁻¹⁵⁴**. The starting
 level may depend on the sample. The proof uses the marginal laws
 without assuming independence across levels. The theorem
 `uniform_coupling_exists` constructs one example using the product of
@@ -809,7 +809,8 @@ full orbit compiles independently. For example, orbit 2 uses
 
 ```sh
 (cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold \
-  GororobaMath.CayleyDickson.GramSixthData GororobaMath.CayleyDickson.GramDigitFold)
+  GororobaMath.CayleyDickson.GramSixthData GororobaMath.CayleyDickson.GramDigitFold \
+  AxiomAudit Mathlib.Tactic.FinCases Mathlib.Probability.ProductMeasure)
 "$PYTHON" -I -B -Werror ci/gram_fold.py --orbit 2 > "$out/GramFold2.lean"
 (cd lean && lake env lean -DwarningAsError=true -R "$out" \
   -o "$out/GramFold2.olean" "$out/GramFold2.lean")
@@ -829,7 +830,7 @@ individual keys and supplies no `accepted` theorem.
 The quick gate compares the assembly with the generator. The full
 library build checks the imported library theorems. The two files in
 `lean/certificates` require a separate on-demand run. From the repository
-root with the three dependencies above built, run
+root with the dependencies above built, run
 
 ```sh
 set -eu
@@ -858,9 +859,11 @@ lake env sh -ec '
 
 Use an absolute Lean search path and the pinned Lean toolchain.
 The first 43 calls may run independently. Each call requires a
-fresh object path, checks the named declarations against the exact
-axiom list (propext, Classical.choice and Quot.sound), replays the
-module against its imports and records both hashes. Keep the same
+fresh object path. It audits every declaration in the staged module
+against the allow list (propext, Classical.choice and Quot.sound),
+prints the target axioms, replays the module against its imports and
+publishes the object and hash pair. Both consumers verify the digest
+pairs of their certificate dependencies first. Keep the same
 imports throughout. Inspect `log/` on failure. Regenerate in a fresh
 directory after changing any dependency. The
 [recorded hashes](archive/measurements/gram-seventh.sha256)

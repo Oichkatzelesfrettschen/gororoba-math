@@ -22,16 +22,47 @@ test -s "$source_file"
 test ! -e "$object"
 test ! -e "log/$module.checked"
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-lean -j1 -DwarningAsError=true -R out -o "$object" "$source_file" >"log/$module.audit" 2>&1 || {
+check_import() {
+    receipt=log/$1.checked
+    test -s "$receipt"
+    sha256sum "out/$1.lean" "out/$1.olean" >"$stage/$1.sha"
+    cmp "$stage/$1.sha" "$receipt"
+}
+stage=$(mktemp -d "$(pwd -P)/log/$module.XXXXXXXX")
+case "$module" in
+GramFoldAll | GramSeventhLimits)
+    i=0
+    while [ "$i" -lt 43 ]; do
+        check_import "GramFold$i"
+        i=$((i + 1))
+    done
+    if [ "$module" = GramSeventhLimits ]; then
+        check_import GramFoldAll
+    fi ;;
+esac
+lean -j1 -DwarningAsError=true -R out -o "$stage/$module.olean" "$source_file" >"log/$module.audit" 2>&1 || {
     cat "log/$module.audit" >&2
     exit 1
 }
-for name in $names; do
-    grep -Fx "'$prefix.$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "log/$module.audit"
-done
+export LEAN_PATH="$stage:$LEAN_PATH"
+{
+    echo "import $module"
+    echo 'import AxiomAudit'
+    echo "#audit_axioms $module"
+    for name in $names; do
+        echo "#print axioms $prefix.$name"
+    done
+} >"$stage/Audit.lean"
+lean -j1 -DwarningAsError=true "$stage/Audit.lean" >"log/$module.axioms" 2>&1 || {
+    cat "log/$module.axioms" >&2
+    exit 1
+}
+cat "log/$module.axioms"
 lean --run "$here/replay_modules.lean" "$module" >"log/$module.replay" 2>&1 || {
     cat "log/$module.replay" >&2
     exit 1
 }
 grep -Fx "PASS $module" "log/$module.replay"
-sha256sum "$source_file" "$object" >"log/$module.checked"
+mv "$stage/$module.olean" "$object"
+sha256sum "$source_file" "$object" >"$stage/receipt"
+mv "$stage/receipt" "log/$module.checked"
