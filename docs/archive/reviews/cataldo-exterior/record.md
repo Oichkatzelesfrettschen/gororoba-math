@@ -381,3 +381,9 @@ run at high effort. Flint and Nemotron Lightning use default effort.
 The Nemotron reports share a family. Go SubQ Savant and Zen MiMo
 time out. Zen Tidepool reports model unavailability. Vibe Free lacks
 a keyring backend. Those four attempts supply no verdict.
+
+Hosted review of 7f55b1c76 identifies a nonterminal simplification
+in limit_slope. The correction pins its three lemmas and the three
+analogous real-part simplifications in Growth to the lists from
+`simp?`. The warning-strict build, three kernel replays, 17 axiom
+checks and the exterior ledger check pass with those lists.
