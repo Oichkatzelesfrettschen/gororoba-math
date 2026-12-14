@@ -263,8 +263,9 @@ On y ≥ a and |c| ≤ 1 the squared carrier has modulus at most
 exp(−y) exp(|log a|). The residual is bounded by (|B| + 1)/a² and the
 amplitude is locally bounded in the uniform norm. The integrated flux
 is therefore analytic. Dividing its negative by the nonzero carrier
-square gives the real radial derivative at a as an analytic function of
-complex frequency. The Whittaker comparison and the normalization of the
+square gives the real radial derivative at each fixed y ≥ a as an analytic function of
+complex frequency. The same witness retains the Volterra bound, flux
+equation, nonvanishing pair and normalization at infinity. The Whittaker comparison and the normalization of the
 matched columns require further arguments.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next

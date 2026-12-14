@@ -147,6 +147,8 @@ private theorem square_bound {a y : ℝ} (ha : 0 < a) (hy : a ≤ y) {c : ℂ} (
     exact mul_le_of_le_one_left (abs_nonneg _) ((Complex.abs_re_le_norm c).trans hc)
   linarith
 
+/-- The matching radius is a. The operator starts at a/2 so that real
+derivatives at a use two sides. Its compact argument at a equals 1/2. -/
 noncomputable def rayValue (a : ℝ) (g : TailData) (y : ℝ) := IccExtend zero_le_one g (a/2/y)
 
 noncomputable def fluxIntegrand (C h : ℂ) (a : ℝ) (g : ℂ → TailData) (κ : ℂ) (y : ℝ) :=
@@ -163,15 +165,15 @@ private theorem eval_ray {g : ℂ → TailData} {κ : ℂ} (hg : DifferentiableA
   exact ⟨(L.analyticAt (g κ)).differentiableAt.comp κ hg, (g κ).norm_coe_le_norm _⟩
 
 private theorem flux_frequency (C h : ℂ) {a : ℝ} (ha : 0 < a) {g : ℂ → TailData}
-    (hg : AnalyticAt ℂ g 0)
-    (hint : ∀ᶠ κ in 𝓝 0, IntegrableOn (fluxIntegrand C h a g κ) (Ici a)) :
-    AnalyticAt ℂ (fun κ => ∫ y in Ici a, fluxIntegrand C h a g κ y) 0 := by
+    {b : ℝ} (hab : a ≤ b) (hg : AnalyticAt ℂ g 0)
+    (hint : ∀ᶠ κ in 𝓝 0, IntegrableOn (fluxIntegrand C h a g κ) (Ici b)) :
+    AnalyticAt ℂ (fun κ => ∫ y in Ici b, fluxIntegrand C h a g κ y) 0 := by
   let N := ‖g 0‖ + 1
   let M := (‖indicialBase C‖ + 1) / a^2
   let B := fun y => Real.exp (-y) * Real.exp |Real.log a| * M * N
-  have hb : IntegrableOn B (Ici a) := by
+  have hb : IntegrableOn B (Ici b) := by
     apply (integrableOn_Ici_iff_integrableOn_Ioi (by finiteness)).mpr
-    exact (((integrableOn_exp_neg_Ioi a).mul_const _).mul_const _).mul_const _
+    exact (((integrableOn_exp_neg_Ioi b).mul_const _).mul_const _).mul_const _
   have l : ∀ᶠ κ : ℂ in 𝓝 0, ‖-(4/3)*κ‖ < 1 :=
     (show ContinuousAt (fun κ : ℂ => ‖-(4/3)*κ‖) 0 by fun_prop).eventually
       (gt_mem_nhds (by norm_num))
@@ -200,7 +202,7 @@ private theorem flux_frequency (C h : ℂ) {a : ℝ} (ha : 0 < a) {g : ℂ → T
   obtain ⟨r, hr, hs⟩ := Metric.eventually_nhds_iff.mp hk
   refine integral_diff hr hb (fun _ hw => (hs hw).1.aestronglyMeasurable) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ici] with y hy w hw
-  exact (hs hw).2 y hy
+  exact (hs hw).2 y (hab.trans hy)
 
 private theorem select_operator {P : ℂ → RayOp → Prop} (hp : ∀ᶠ κ in 𝓝 0, ∃ T, P κ T) :
     ∃ T : ℂ → RayOp, ∀ᶠ κ in 𝓝 0, P κ (T κ) :=
@@ -211,34 +213,41 @@ theorem outgoing_frequency (C h : ℂ) (a : ℝ) (ha : 0 < a) :
       (∀ᶠ κ in 𝓝 0, RowAction C h (a/2) κ (T κ)) ∧
       let G := fun κ => Ring.inverse (1 - T κ) (1 : TailData)
       let g := fun κ => rayValue a (G κ)
-      AnalyticAt ℂ G 0 ∧ AnalyticAt ℂ (fun κ => g κ a) 0 ∧
-      AnalyticAt ℂ (fun κ => deriv (g κ) a) 0 ∧
-      ∀ᶠ κ in 𝓝 0, Tendsto (g κ) atTop (𝓝 1) ∧ (g κ a, deriv (g κ) a) ≠ 0 ∧
+      AnalyticAt ℂ G 0 ∧
+      (∀ y ≥ a, AnalyticAt ℂ (fun κ => g κ y) 0 ∧
+        AnalyticAt ℂ (fun κ => deriv (g κ) y) 0) ∧
+      ∀ᶠ κ in 𝓝 0,
+        VolterraBound (T κ) ((‖indicialBase C‖ + 1) / (a / 2)) ∧
+        let W := carrierSquare (-(4/3)*κ)
+        let H := fluxIntegrand C h a G κ
+        Tendsto (g κ) atTop (𝓝 1) ∧ (∀ᶠ y in atTop, g κ y ≠ 0) ∧
+        Tendsto (fun z => W z * deriv (g κ) z) atTop (𝓝 0) ∧
         ∀ y ≥ a, IntegrableOn (outgoingTerm C h κ (g κ) y) (Ici y) ∧
           g κ y = 1 + (∫ s in Ici y, outgoingTerm C h κ (g κ) y s) ∧
-          HasDerivAt (g κ) (-(∫ s in Ici y, fluxIntegrand C h a G κ s) /
-            carrierSquare (-(4/3)*κ) y) y := by
+          W y ≠ 0 ∧ (g κ y, deriv (g κ) y) ≠ 0 ∧ IntegrableOn H (Ici y) ∧
+          HasDerivAt (g κ) (-(∫ s in Ici y, H s) / W y) y ∧
+          HasDerivAt (fun z => W z * deriv (g κ) z) (H y) y := by
   obtain ⟨T, ht⟩ := select_operator (outgoing_data C h a ha)
   have act : ∀ᶠ κ in 𝓝 0, RowAction C h (a/2) κ (T κ) := ht.mono fun _ e => e.1
   have hT := operator_frequency C h (half_pos ha) T act
   let G := fun κ => Ring.inverse (1 - T κ) (1 : TailData)
   have hG : AnalyticAt ℂ G 0 := ht.self_of_nhds.2.2.1.fun_comp hT
-  have hf := flux_frequency C h ha hG (ht.mono fun _ e =>
-    (e.2.2.2.2.2.2 a le_rfl).2.2.2.2.1)
-  refine ⟨T, hT, act, hG, ?_, ?_, ?_⟩
-  · rw [Complex.analyticAt_iff_eventually_differentiableAt]
-    exact hG.eventually_analyticAt.mono fun _ e =>
-      (eval_ray e.differentiableAt ha le_rfl).1
-  · have hw : AnalyticAt ℂ (fun κ => carrierSquare (-(4/3)*κ) a) 0 := by
-      rw [Complex.analyticAt_iff_eventually_differentiableAt]
-      exact Eventually.of_forall fun κ => by unfold carrierSquare; fun_prop
-    have q := hf.neg.div hw (Complex.exp_ne_zero _)
-    apply q.congr
-    filter_upwards [ht] with κ e
-    exact (e.2.2.2.2.2.2 a le_rfl).2.2.2.2.2.1.deriv.symm
+  refine ⟨T, hT, act, hG, ?_, ?_⟩
+  · intro y hy
+    have hf := flux_frequency C h ha hy hG (ht.mono fun _ e =>
+      (e.2.2.2.2.2.2 y hy).2.2.2.2.1)
+    constructor
+    · rw [Complex.analyticAt_iff_eventually_differentiableAt]
+      exact hG.eventually_analyticAt.mono fun _ e =>
+        (eval_ray e.differentiableAt ha hy).1
+    · have hw : AnalyticAt ℂ (fun κ => carrierSquare (-(4/3)*κ) y) 0 := by
+        rw [Complex.analyticAt_iff_eventually_differentiableAt]
+        exact Eventually.of_forall fun κ => by unfold carrierSquare; fun_prop
+      have q := hf.neg.div hw (Complex.exp_ne_zero _)
+      apply q.congr
+      filter_upwards [ht] with κ e
+      exact (e.2.2.2.2.2.2 y hy).2.2.2.2.2.1.deriv.symm
   · filter_upwards [ht] with κ e
-    have h := e.2.2.2.2.2.2
-    refine ⟨e.2.2.2.1, (h a le_rfl).2.2.2.1, fun y hy => ?_⟩
-    exact ⟨(h y hy).1, (h y hy).2.1, (h y hy).2.2.2.2.2.1⟩
+    exact ⟨e.2.1, e.2.2.2⟩
 
 end GororobaMath.Cataldo
