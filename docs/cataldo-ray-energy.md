@@ -75,16 +75,29 @@ the derivative of the physical impedance at zero.
 
 ## Physical identification
 
-At an impedance zero the two rotated Cauchy vectors are proportional.
-A common linear map preserves that relation at a positive real radius.
-Grönwall's inequality propagates the proportionality on every subsequent
-compact interval, transferring decay from the outgoing wave to the
-even solution. The transfer assumes the common map and the two physical
-solutions. The proof does not construct the contour deformation.
+The even and regular columns have finite shifted slope coefficients
+zero and 3/2. Their linear combination with multiplier $2M/3$ has
+finite coefficient $M$. The match equation makes its value and slope
+proportional to the exterior column at the match. Grönwall's inequality
+propagates that relation along the rotated tail. Thus `Basis.join`
+derives both decay limits from those of the exterior column.
 
-The theorem still needs the radial families, their differentiability,
-the static and dynamic endpoint limits, the two exact sample bounds,
-and physical transfer data. The normalization scales in `Expansion`
-are shared inputs. Their intended values are $x^{3/4}$ and $x^{-1/2}$.
-The theorem derives the comparison, signs and affine error from these
-hypotheses. It leaves their simultaneous realization open.
+At a zero, the even column itself has the exterior Cauchy direction.
+The contour $x(t)=d\exp(l)\exp(ht)$ runs from the match to a positive
+radius. In the scaled variable its equation has coefficient $h^2Q$.
+The factor $h$ enters the initial derivative and its inverse enters
+the final derivative. At the real endpoint,
+$u=\sqrt{x}\,v$ and $u'=(v_t/h+v/2)/\sqrt{x}$, where $u'$ denotes
+the real radial derivative. `Arc.transport` propagates proportionality
+through that equation. A final application of the same compact-interval
+estimate on the physical ray transfers decay to the even solution.
+
+The spectrum theorem assumes the two arc solutions with their endpoint
+identifications only at zeros in the localization disk. Constructing
+the decaying solution on both rays and proving those identifications
+remain essential. The theorem also needs the differentiated radial
+families, static and dynamic endpoint limits, and the two exact sample
+bounds. The shared scales in `Expansion` have intended values $x^{3/4}$
+and $x^{-1/2}$. Their simultaneous realization remains open. The bounds
+are sufficient for the contraction argument. They carry no optimality
+claim.

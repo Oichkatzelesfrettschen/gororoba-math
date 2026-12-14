@@ -656,28 +656,24 @@ def Joined.response {p : Radial} {S D v : ℝ → ℂ} {z a : ℂ}
     rw [zero_mul, sub_zero] at ht
     exact ht
 
-/-- Matching at one positive point identifies the two Cauchy data on
-every later finite interval by the homogeneous Gronwall estimate. -/
-theorem propagate {z c : ℂ} {u v : ℝ → ℂ} (hu : Mode potential z u)
-    (hv : Mode potential z v) {a : ℝ} (ha : 0 < a)
-    (h0 : u a = c * v a) (h1 : deriv u a = c * deriv v a)
-    (b : ℝ) (hb : a ≤ b) : u b = c * v b ∧ deriv u b = c * deriv v b := by
+/-- Proportional Cauchy data propagate on every compact forward
+interval by the homogeneous Gronwall estimate. -/
+theorem propagate {P u v : ℝ → ℂ} {c : ℂ} {a b : ℝ} (hb : a ≤ b)
+    (cont : ContinuousOn P (Icc a b))
+    (hu : ∀ x ∈ Icc a b, DifferentiableAt ℝ u x)
+    (hv : ∀ x ∈ Icc a b, DifferentiableAt ℝ v x)
+    (du : ∀ x ∈ Icc a b, HasDerivAt (deriv u) (P x * u x) x)
+    (dv : ∀ x ∈ Icc a b, HasDerivAt (deriv v) (P x * v x) x)
+    (h0 : u a = c * v a) (h1 : deriv u a = c * deriv v a) :
+    u b = c * v b ∧ deriv u b = c * deriv v b := by
   let f (x : ℝ) := (u x - c * v x, deriv u x - c * deriv v x)
-  let P (x : ℝ) := (potential x : ℂ) + z * weight x
   let g (x : ℝ) := ((f x).2, P x * (f x).1)
   have diff (x : ℝ) (hx : x ∈ Icc a b) : HasDerivAt f (g x) x := by
-    have hp := ha.trans_le hx.1
     apply HasDerivAt.prodMk
-    · exact (hu.first x hp).hasDerivAt.sub ((hv.first x hp).hasDerivAt.const_mul c)
-    · convert (hu.second x hp).sub ((hv.second x hp).const_mul c) using 1
-      dsimp [g, f, P]
+    · exact (hu x hx).hasDerivAt.sub ((hv x hx).hasDerivAt.const_mul c)
+    · convert (du x hx).sub ((dv x hx).const_mul c) using 1
+      dsimp [g, f]
       ring
-  have cont : ContinuousOn P (Icc a b) := by
-    intro x hx
-    have hp := ha.trans_le hx.1
-    apply ContinuousAt.continuousWithinAt
-    unfold P potential weight
-    fun_prop (disch := positivity)
   obtain ⟨K, hK⟩ := isCompact_Icc.bddAbove_image cont.norm
   have bound (x : ℝ) (hx : x ∈ Ico a b) : ‖g x‖ ≤ max 1 K * ‖f x‖ + 0 := by
     rw [add_zero, Prod.norm_def]
@@ -697,12 +693,41 @@ theorem propagate {z c : ℂ} {u v : ℝ → ℂ} (hu : Mode potential z u)
   have eq := norm_le_zero_iff.mp hr
   exact ⟨sub_eq_zero.mp (congrArg Prod.fst eq), sub_eq_zero.mp (congrArg Prod.snd eq)⟩
 
-/-- A common linear continuation of two Cauchy vectors from the
-rotated match to a positive physical radius. -/
+/-- Logarithmic contour with constant complex velocity h. -/
+def arcQ (z h : ℂ) (l t : ℝ) :=
+  let x := d * Real.exp l * Complex.exp (h*t)
+  h^2 * (staticQ x + z * (x^2/3 + 4*x/9))
+
+/-- The scaled column solves the angular equation. At the positive
+radius x the unscaled solution is √x times its endpoint value. -/
+structure Arc (z h : ℂ) (l x : ℝ) (rot phys : ℝ → ℂ) where
+  y : ℝ → ℂ
+  first : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ y t
+  second : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt (deriv y) (arcQ z h l t * y t) t
+  start : y 0 = rot l
+  start' : deriv y 0 = h * deriv rot l
+  finish : phys x = Real.sqrt x * y 1
+  finish' : deriv phys x = (deriv y 1 / h + y 1 / 2) / Real.sqrt x
+
+theorem Arc.transport {z h c : ℂ} {l x : ℝ} {e u v w : ℝ → ℂ}
+    (a : Arc z h l x e v) (b : Arc z h l x u w)
+    (cont : ContinuousOn (arcQ z h l) (Icc (0 : ℝ) 1))
+    (value : e l = c * u l) (slope : deriv e l = c * deriv u l) :
+    v x = c * w x ∧ deriv v x = c * deriv w x := by
+  have hv : a.y 0 = c * b.y 0 := by rw [a.start, b.start, value]
+  have hd : deriv a.y 0 = c * deriv b.y 0 := by rw [a.start', b.start', slope]; ring
+  obtain ⟨hy, hy'⟩ := propagate zero_le_one cont a.first b.first a.second b.second hv hd
+  rw [a.finish, b.finish, a.finish', b.finish', hy, hy']
+  constructor <;> ring
+
+/-- Both columns continue along the same logarithmic contour. -/
 structure Transfer (p : Radial) (z : ℂ) where
   x : ℝ
   pos : 0 < x
-  L : (ℂ × ℂ) →ₗ[ℂ] (ℂ × ℂ)
+  h : ℂ
+  nonzero : h ≠ 0
+  endpoint : d * Real.exp p.l * Complex.exp h = x
+  cont : ContinuousOn (arcQ z h p.l) (Icc (0 : ℝ) 1)
   even : ℝ → ℂ
   out : ℝ → ℂ
   inner : Mode potential z even
@@ -713,8 +738,8 @@ structure Transfer (p : Radial) (z : ℂ) where
     (𝓝[>] 0) (𝓝 0)
   tail : Tendsto out atTop (𝓝 0)
   tail' : Tendsto (deriv out) atTop (𝓝 0)
-  innerData : L (p.E z p.l, deriv (p.E z) p.l) = (even x, deriv even x)
-  outerData : L (p.U z p.l, deriv (p.U z) p.l) = (out x, deriv out x)
+  innerData : Arc z h p.l x (p.E z) even
+  outerData : Arc z h p.l x (p.U z) out
 
 theorem Transfer.connection {p : Radial} {z : ℂ} (j : Transfer p z)
     (hz : z ∈ closedBall q radius) (he : p.toMatch.impedance z = 0) : physical z := by
@@ -733,9 +758,20 @@ theorem Transfer.connection {p : Radial} {z : ℂ} (j : Transfer p z)
       unfold c
       field_simp at hn ⊢
       linear_combination hn
-  have eq := congrArg j.L e
-  rw [j.innerData, map_smul, j.outerData] at eq
-  have ht := propagate j.inner j.outer j.pos (c := c) (congrArg Prod.fst eq) (congrArg Prod.snd eq)
+  have eq := j.innerData.transport (c := c) j.outerData j.cont
+    (congrArg Prod.fst e) (congrArg Prod.snd e)
+  have ht (b : ℝ) (hb : j.x ≤ b) :
+      j.even b = c * j.out b ∧ deriv j.even b = c * deriv j.out b := by
+    have hp (x : ℝ) (hx : x ∈ Icc j.x b) : 0 < x := j.pos.trans_le hx.1
+    refine propagate (P := fun x => (potential x : ℂ) + z * weight x) hb ?_
+      (fun x hx => j.inner.first x (hp x hx)) (fun x hx => j.outer.first x (hp x hx))
+      (fun x hx => j.inner.second x (hp x hx)) (fun x hx => j.outer.second x (hp x hx))
+      eq.1 eq.2
+    intro x hx
+    have pos := hp x hx
+    apply ContinuousAt.continuousWithinAt
+    unfold potential weight
+    fun_prop (disch := positivity)
   refine ⟨j.even, j.inner, j.lead, j.rate, j.slope, ?_, ?_⟩
   · have hv := j.tail.const_mul c
     rw [mul_zero] at hv
@@ -746,18 +782,122 @@ theorem Transfer.connection {p : Radial} {z : ℂ} (j : Transfer p z)
     apply hv.congr'
     filter_upwards [eventually_ge_atTop j.x] with b hb using (ht b hb).2.symm
 
+theorem continuous_Q (z : ℂ) : Continuous (fun l => Q z (Real.exp l)) := by
+  have h (l : ℝ) : den (d * Real.exp l) ≠ 0 := by
+    intro e
+    have hn := cleared (Real.exp_pos l).le
+    rw [e] at hn
+    simp at hn
+  unfold Q staticQ num
+  have hd : Continuous (fun l => den (d * Real.exp l)) := by unfold den; fun_prop
+  fun_prop (disch := exact h)
+
+/-- The regular scale fixes its shifted slope at 3/2. The even
+column has zero regular coefficient. Both use the same throat scales. -/
+structure Basis (p : Radial) (S D v : ℝ → ℂ) (z : ℂ) : Prop where
+  even : Column z (p.E z)
+  start : Expansion S D (p.E z) z 0
+  regular_unit : Tendsto (fun l => S l * p.R z l) atBot (𝓝 0)
+  regular_rate : Tendsto (fun l => D l * (S l * p.R z l)) atBot (𝓝 0)
+  regular_slope : Tendsto (fun l => (deriv (p.R z) l + 3/4 * p.R z l) / S l)
+    atBot (𝓝 (3/2))
+  value : Tendsto (p.E z - v) atBot (𝓝 0)
+  slope : Tendsto (deriv (p.E z) - deriv v) atBot (𝓝 0)
+  reg : Tendsto (p.R z) atBot (𝓝 0)
+  reg' : Tendsto (deriv (p.R z)) atBot (𝓝 0)
+  out : Tendsto (p.U z) atTop (𝓝 0)
+  out' : Tendsto (deriv (p.U z)) atTop (𝓝 0)
+
+def Basis.join {p : Radial} {S D v : ℝ → ℂ} {z : ℂ}
+    (b : Basis p S D v z) (h : Profile v) (hz : z ∈ ball q 0.0001) :
+    Joined p S D v z := by
+  let m := p.toMatch.impedance z
+  let c := 2*m/3
+  let u (l : ℝ) := p.E z l + c * p.R z l
+  have r := p.regular z hz
+  have o := p.tail z hz
+  have d1 (l : ℝ) := (b.even.first l).hasDerivAt.add ((r.first l).hasDerivAt.const_mul c)
+  have du : deriv u = fun l => deriv (p.E z) l + c * deriv (p.R z) l :=
+    funext fun l => (d1 l).deriv
+  have col : Column z u := by
+    refine ⟨fun l => (d1 l).differentiableAt, fun l => ?_⟩
+    rw [du]
+    convert (b.even.second l).add ((r.second l).const_mul c) using 1
+    unfold u
+    ring
+  have hn := ((o.exterior (ball_subset_closedBall hz)
+    (p.right z hz) (p.outer_live z hz))).1
+  have line : deriv u p.l * p.U z p.l = u p.l * deriv (p.U z) p.l := by
+    have hd := p.toMatch.separated hz
+    have he : p.toMatch.numerator z + c * p.toMatch.denominator z = 0 := by
+      unfold c m Match.impedance
+      field_simp
+      ring
+    simp only [Match.numerator, Match.denominator, Radial.toMatch] at he
+    rw [du]
+    unfold u
+    field_simp at he
+    linear_combination he
+  let k₀ := u p.l / p.U z p.l
+  have same (t : ℝ) (ht : p.l ≤ t) :
+      u t = k₀ * p.U z t ∧ deriv u t = k₀ * deriv (p.U z) t := by
+    refine propagate ht (continuous_Q z).continuousOn
+      (fun x _ => col.first x) (fun x _ => o.first x)
+      (fun x _ => col.second x) (fun x _ => o.second x)
+      (div_mul_cancel₀ _ hn).symm ?_
+    unfold k₀
+    field_simp
+    exact line
+  refine ⟨u, m, col, ?_, ?_, ?_, ?_, rfl, congrFun du p.l, line⟩
+  · constructor
+    · have ht := b.start.unit.add (b.regular_unit.const_mul c)
+      rw [mul_zero, add_zero] at ht
+      refine ht.congr fun l => ?_
+      unfold u
+      ring
+    · have ht := b.start.rate.add (b.regular_rate.const_mul c)
+      rw [mul_zero, add_zero] at ht
+      refine ht.congr fun l => ?_
+      unfold u
+      ring
+    · have ht := b.start.slope.add (b.regular_slope.const_mul c)
+      rw [show (0 : ℂ) + c * (3/2) = m by unfold c; ring] at ht
+      refine ht.congr fun l => ?_
+      rw [du]
+      unfold u
+      ring
+  · have hu := b.value.add (b.reg.const_mul c)
+    have hv := b.slope.add (b.reg'.const_mul c)
+    rw [mul_zero, add_zero] at hu hv
+    have hx := hv.mul (Complex.continuous_conj.continuousAt.tendsto.comp hu)
+    rw [zero_mul] at hx
+    have eq : Tendsto (fun l => deriv (u-v) l * conj ((u-v) l)) atBot (𝓝 0) := by
+      refine hx.congr fun l => ?_
+      rw [deriv_sub (col.first l) (h.mode.first l), du]
+      simp only [Pi.sub_apply, Function.comp_apply, u]
+      ring_nf
+    exact Complex.continuous_re.continuousAt.tendsto.comp eq
+  · have ht := b.out.const_mul k₀
+    rw [mul_zero] at ht
+    apply ht.congr'
+    filter_upwards [eventually_ge_atTop p.l] with t hlt using (same t hlt).1.symm
+  · have ht := b.out'.const_mul k₀
+    rw [mul_zero] at ht
+    apply ht.congr'
+    filter_upwards [eventually_ge_atTop p.l] with t hlt using (same t hlt).2.symm
+
 theorem spectrum (p : Radial) {S D v : ℝ → ℂ} {a : ℂ}
     (hs : ∀ l, S l ≠ 0) (h : Profile v) (e : Expansion S D v 0 a)
     (hv : Tendsto v atTop (𝓝 0)) (hd : Tendsto (deriv v) atTop (𝓝 0))
-    (join : ∀ z ∈ ball q 0.0001, Joined p S D v z)
+    (basis : ∀ z ∈ ball q 0.0001, Basis p S D v z)
     (data : Samples p.toMatch.impedance)
-    (transfer : ∀ z ∈ closedBall q radius, Transfer p z) :
+    (transfer : ∀ z ∈ closedBall q radius, p.toMatch.impedance z = 0 → Transfer p z) :
     ∃ z ∈ closedBall q radius, 0 < z.im ∧ physical z ∧ physical (conj z) ∧
       (∀ s : ℝ, ¬ physical ((s : ℂ) ^ 2)) ∧
       ∀ w : ℂ, w.im ≠ 0 → physical w → w = z ∨ w = conj z := by
-  have model := p.model h a fun z hz => (join z hz).response hz hs h e hv hd
+  have model := p.model h a fun z hz => ((basis z hz).join h hz).response hz hs h e hv hd
   obtain ⟨z, hdisk, hz, hp, hc, pair⟩ := conjugate_pair model data
-    (fun z hz => (transfer z hz).connection hz)
+    (fun z hz zero => (transfer z hz zero).connection hz zero)
   exact ⟨z, hdisk, hz, hp, hc, no_real_rate hz hp, pair⟩
 
 end
