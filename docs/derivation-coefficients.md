@@ -31,9 +31,10 @@ eliminate every cross-half shift at real levels four and higher.
 For a shift preserving halves, zero on the lower inputs forces zero
 on the upper inputs.
 
-## Spanning above level four
+## Spanning from level four onward
 
-For a derivation F of the double, set D(x) = fst(F(x,0)). The first
+For a real double at level four or higher, take a derivation F and
+set D(x) = fst(F(x,0)). The first
 coordinate in Leibniz on (x,0) and (y,0) gives D(xy) = D(x)y + xD(y).
 Each discarded term contains a zero factor. This argument works
 before proving that F preserves the two halves. If D vanishes, the

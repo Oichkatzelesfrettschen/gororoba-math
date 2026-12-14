@@ -88,7 +88,7 @@ columns and spanning relations for both parts.
    [the ideal proof](derivation-coefficients.md#central-simplicity) gives
    simplicity and the scalar centroid. The [root calculation](derivation-coefficients.md#type-g₂-in-simple-coordinates)
    gives the Cartan subalgebra, the twelve lines, the simple pair
-   and the type G₂ coordinates. [RealSpan](derivation-coefficients.md#spanning-above-level-four)
+   and the type G₂ coordinates. [RealSpan](derivation-coefficients.md#spanning-from-level-four-onward)
    proves the fourteen-column basis in Rocq from level four onward.
    Complete the octonion identification and Lie classification in Rocq.
    Keep the characteristic-three restriction failure as a field control.

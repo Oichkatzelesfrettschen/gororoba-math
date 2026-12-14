@@ -5,7 +5,7 @@ public import GororobaMath.CayleyDickson.DerivationLifts
 public import GororobaMath.CayleyDickson.DerivationRestriction
 
 /-!
-# Real derivation bases above level four
+# Real derivation bases from level four onward
 
 The equivalence carries any basis at level four to its componentwise
 extensions. In `rocq/quantum/CdTowerRealSpan.v`, `RealSpan.basis_fourteen`

@@ -1,4 +1,4 @@
-(** The real derivation basis above level four. In
+(** The real derivation basis from level four onward. In
     lean/GororobaMath/CayleyDickson/RealDerivationSpan.lean,
     basis_fourteen and spanning_from_four transport a basis along
     extendFromFour. Here the integral table supplies the base family.
