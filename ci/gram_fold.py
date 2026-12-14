@@ -106,7 +106,7 @@ def assembly() -> str:
         "  fin_cases i",
         *(f"  · exact Fold{i}.accepted" for i in ids),
         "theorem seventh_value : moment = 5019681961 / 9035415 := moment_of_tables tables tables_checked",
-        "open MeasureTheory SphereMoment Filter",
+        "open GramLimit MeasureTheory SphereMoment Filter",
         "open CayleyDickson.Tower",
         "theorem seventh_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}",
         "    (u : ∀ n : ℕ, Ω → Surface (Ambient n))",
