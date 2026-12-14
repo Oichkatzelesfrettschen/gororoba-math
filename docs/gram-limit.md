@@ -699,6 +699,18 @@ the missing child's signed coefficient would vanish. The theorem
 presence test. Theorems `fused_eq` and `reindex` preserve the original
 predicate and allow a bijection of the rows.
 
+The lookup `findKey` splits the intersection into zero or a successor
+before descending the tree. Different row expressions can then expose
+the same numeric search term. The theorem `findKey_eq` proves equality
+with direct lookup for every tree and key by the two natural number
+cases. Each row keeps its own sign and contributes its full population,
+including rows that share a child. The optimization targets closed
+intersections under `decide +kernel`. For a symbolic key, rewrite with
+`findKey_eq` to recover the original search even on an empty tree.
+The [paired measurements](archive/reviews/gram-key/record.md) cover
+kernel reduction on two samples. Compiled evaluation can still search
+once per row.
+
 [GramSeventhFold](../lean/GororobaMath/CayleyDickson/GramSeventhFold.lean)
 numbers rows by their eight low bits. For j from 0 through 7 let
 b = 2^(2^j). Then b(2^256 − 1)/(b + 1) repeats a block of 2^j zero
