@@ -867,6 +867,8 @@ quantum	GramStrict.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramStrict.v	disj-pattern-notation
 quantum	GramTaper.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramTaper.v	disj-pattern-notation
+quantum	GramTurn.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramTurn.v	disj-pattern-notation
 quantum	GramWindow.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramWindow.v	disj-pattern-notation
 quantum	GramWitnessTransfer.v	deprecated-transitive-library-file-since-Stdlib-9.0

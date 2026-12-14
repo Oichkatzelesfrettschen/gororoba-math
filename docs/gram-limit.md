@@ -623,9 +623,41 @@ output phase in the Hermitian product of two block images at each
 retained low row. The identity includes h = 0.
 At k = 0 there is no retained output. At k = 1 both inputs drop.
 Projecting the operand matters because a nonzero high label with zero
-low part can still contribute to a retained output. Identification with
-the projected tower operator, Gaussian independence, interlacing and the
-measure bound remain separate.
+low part can still contribute to a retained output.
+[GramRetained](../lean/GororobaMath/CayleyDickson/GramRetained.lean)
+proves retained_eq for the actual left multiplication matrix. Compression
+omits low input b = 0 and low output c = 0. The
+retained action equals slice plus the low-diagonal term from the
+zero low operand label. The latter can still mix high frequencies.
+
+[GramNormal](../lean/GororobaMath/CayleyDickson/GramNormal.lean)
+takes h+1 high bits and m = 2^k low labels. Complementation sends
+the normalized phased Walsh output to its complex conjugate.
+Store √2 times its real part at each first-bit-zero frequency and
+√2 times its imaginary part at the complement, using the value at
+that complement. The imaginary coordinate therefore enters with a
+minus sign. Parseval and the two-element pairing preserve real energy.
+The resulting real linear isometry is onto in finite dimension.
+
+Theorem array_law preserves the product of independent standard
+normal laws over all labels and frequencies, leaving the entire
+zero-label row unchanged. For inputs divided by √(m·2^(h+1)) and
+a nonzero low label, scaled_pair expresses the amplitude at a first-bit-zero
+frequency as (X−iY)/√(2m) for two distinct output coordinates.
+Disjoint pairs therefore use independent real coordinates. The two
+complex amplitudes within a pair are conjugates.
+
+[GramRadial](../lean/GororobaMath/CayleyDickson/GramRadial.lean)
+proves the scalar Gaussian integration by parts identity. For standard
+normal X and bounded differentiable f with bounded measurable derivative,
+E[X f′(X)] = E[(X²−1) f(X)]. Differentiating x times the density gives
+the factor 1−x². The product and its two derivative terms are integrable
+by the Gaussian second moment. Theorem radial_product integrates this
+identity over an arbitrary finite measure on the other variables. It
+allows a reference b independent of X and replaces f by f−b on the
+right. The difference and derivative must be bounded and measurable.
+The matrix application still needs the trace derivative, interlacing,
+the remainder estimate and transfer from Gaussian to sphere inputs.
 
 ## Terminal-trivial pairings at every order
 
@@ -866,8 +898,8 @@ If the second half equals (u+vJ) times the first, a failure of either
 balance equation forces the parent nullity to equal twice that of
 the first half, contradicting the strict gap. The equations
 1+u²−v² = 0 and 2uv = 0 force u = 0 and v = ±1. Normalization gives
-the signed form. The remaining input to `converse_of_complex` is
-complex dependence of the halves at every level from dimension 32.
+the signed form. The Lean theorem maximal_turn below supplies complex dependence
+at every level from dimension 32.
 Proposition 15.6 uses the dimension
 32 classification from Corollary 14.7 as its induction base.
 
@@ -886,8 +918,45 @@ the kernel into two copies of A ∩ B. Theorem projection_rank yields
 
 For maximal parent nullity the dimension formulas give 2(r−s) ≤ 3.
 Parity forces r = s. Theorem equal_kernels then gives A = B.
-The perpendicularity hypothesis and the passage from kernel equality
-to complex dependence still require the geometry of the signed graphs.
+The direct split below bypasses the perpendicularity hypothesis.
+
+[GramSplit](../lean/GororobaMath/CayleyDickson/GramSplit.lean)
+proves the converse directly. Let a = (p,q), b = (r,s) and write a
+parent kernel vector as (x,y) with x = (u,v), y = (w,z).
+Maximality and descent give pure p,q,r,s. The kernel gives pure u,w.
+Restrict to the kernel of six real linear functionals
+
+    Re v, Re z, ⟨z,p⟩, ⟨w,q⟩, ⟨w,s⟩, ⟨z,r⟩.
+
+For ε = ±1, the two product equations imply
+
+    (a + εJb)(x + εJy) = 0.
+
+Indeed Jb = (s,−r) and Jy = (z,−w). For the plus sign the first
+coordinate differs from the sum of the first and fourth parent
+equations by (pz+zp)−(qw+wq). The second differs from the second
+minus the third by (rz+zr)−(sw+ws). The last four cuts kill these
+anticommutators. Negating b and y gives the other sign.
+The map to (x+Jy,x−Jy) is injective because J² = −1.
+
+If both rotated operands are nonzero, split_rank bounds parent
+nullity by 2(d−12−4n)+6. Maximality requires 2d−16−4n, larger by
+2+4n even at n = 0. Thus the Lean theorem maximal_turn gives b = ±Ja. For every
+unit x of dimension D = 2^(n+4), maximal_iff_quartic proves
+
+    dim ker L_x = D−12−4n  ↔  12 tr((L_xᵀ L_x)²) = D²+32.
+
+Theorem nullity_iff_maximum also covers the octonions. For D = 2^(n+3)
+it gives the same equivalence with nullity D−8−4n.
+
+[GramTurn](../rocq/quantum/GramTurn.v) proves the two product
+identities, injectivity at zero and the numerical rank gap in Rocq.
+Theorem combine_tests pulls back two separating families of dot products
+and adds the six cuts. If each nonzero child kernel needs at most c
+tests and the parent needs more than 2c+6, maximal_turn forces b = ±Ja
+for a nonzero parent with pure quarters. Deriving purity and these test
+bounds from tower maximality and proving quartic equivalence remain open.
+
 
 ### Matrix eigenvalues under doubling
 
