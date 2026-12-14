@@ -33,10 +33,17 @@ private theorem insert_unique {u v : Word} {a : Fin 8} {i j : ℕ}
     | nil => cases j <;> cases i <;> simp_all
     | cons c v =>
       simp only [List.mem_cons, not_or] at hu hv
-      cases i <;> cases j <;> simp_all
-      exact ih hv.2 hi hj h.2
+      cases i <;> cases j
+      · simpa using h
+      · simp_all
+      · simp_all
+      · simp only [List.insertIdx_succ_cons, List.cons.injEq] at h
+        obtain ⟨rfl, he⟩ := h
+        obtain ⟨rfl, rfl⟩ := ih hu.2 hv.2 (Nat.le_of_succ_le_succ hi)
+          (Nat.le_of_succ_le_succ hj) he
+        exact ⟨rfl,rfl⟩
 
-private theorem insert_back {a : Fin 8} {u : Word} (h : a ∈ u) :
+theorem insert_back {a : Fin 8} {u : Word} (h : a ∈ u) :
     (u.erase a).insertIdx (u.idxOf a) a = u := by
   induction u with
   | nil => simp at h
@@ -207,8 +214,19 @@ private theorem split_unique {u v x y : Word} (hu : u.length = v.length)
   induction u generalizing v x y with
   | nil => cases x <;> cases v <;> cases y <;> simp_all [interleave]
   | cons a u ih =>
-    cases v <;> cases x <;> cases y <;> simp_all [interleave]
-    exact ih rfl hx h.2.2
+    cases v with
+    | nil => simp at hu
+    | cons b v =>
+      cases x with
+      | nil => simp [interleave] at h
+      | cons c x =>
+        cases y with
+        | nil => simp at hx
+        | cons d y =>
+          simp only [interleave, List.cons.injEq] at h
+          obtain ⟨rfl,rfl,h⟩ := h
+          obtain ⟨rfl,rfl⟩ := ih (Nat.succ.inj hu) (Nat.succ.inj hx) h
+          exact ⟨rfl,rfl⟩
 
 private theorem match_unique (t : Survivor) {v w : Ordering} (hv : Matches t v)
     (hw : Matches t w) : v = w := by
@@ -227,7 +245,8 @@ private theorem match_unique (t : Survivor) {v w : Ordering} (hv : Matches t v)
   apply Subtype.ext
   rw [← hr]
   symm
-  exact (List.map_congr_left (g := id) fun a ha => fix a (v.property.mem_iff.mp ha)).trans (List.map_id _)
+  exact (List.map_congr_left (g := id) fun a ha => fix a (v.property.mem_iff.mp ha)).trans
+    (List.map_id _)
 
 noncomputable def pairingEquiv : Survivor ≃ Ordering :=
   Equiv.ofBijective (fun t => (match_exists t).choose) (by

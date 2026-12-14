@@ -502,6 +502,21 @@ assignments preserves every finite mean. Uniqueness of limits gives
 `transport`. The theorems `survivor_count` and `canonical_sum` give 5,040
 terms with unit multiplicity.
 
+[GramSeventhReduction](../lean/GororobaMath/CayleyDickson/GramSeventhReduction.lean)
+indexes the odd ordering by insertion positions of sizes 7, 6, 5, 4, 3 and 2.
+Removing letters in order proves surjectivity. Both types have size 7!,
+so `orderingEquiv` is a bijection. Summing the trace coordinate separately
+proves invariance under rotation and reversal. An adjacent equal pair
+cancels and its unused assignment contributes exactly the factor 2ⁿ
+needed to change the denominator from 256ⁿ to 128ⁿ.
+
+`moment_of_reductions` requires verified routes for all orderings,
+the integer total and the 43 representative limits. A short route
+checks its sixth-order witness and uses the existing sixth-order theorem.
+The common denominator is 765 times the sixth scale and 2205 times
+the proposed seventh denominator. This theorem proves preservation
+for every accepted route. It leaves the concrete witnesses as inputs.
+
 ### Raw rows at order seven
 
 [GramRaw](../rocq/quantum/GramRaw.v) uses the sorted distinct forms
