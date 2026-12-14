@@ -3,7 +3,8 @@
     then remove equal endpoints across the trace cut. *)
 
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat Arith.Factorial Bool.Bool.
-Require Import GramOrbitCount GramOrbitSums.
+Require Import GramOrbitCount GramOrbitSums GramRaw GramSeventhRows.
+From Stdlib Require Import ZArith.BinIntDef NArith.BinNatDef.
 Import ListNotations.
 
 Module SeventhCount.
@@ -114,3 +115,40 @@ Theorem seventh_counts :
 Proof. vm_compute. repeat split. Qed.
 
 End SeventhCount.
+
+(** The accepted orbit list checks distinct keys and the length bound.
+    The coverage and row theorems use precisely that list. *)
+Theorem seventh_instance :
+  accepted 63247905%Z 7 orbits7 = true /\
+  length orbits7 = 59 /\
+  forallb reused shorter = true /\
+  N.mul 256 (fold_right N.add 0%N (map count full_orbits)) = 71120896%N /\
+  forallb full_test full_orbits = true /\
+  Z.mul (weighted orbits7) 9035415%Z = Z.mul 63247905%Z 5019681961%Z.
+Proof.
+  destruct orbit_sum_7 as [ok total].
+  destruct seventh_coverage as [_ [_ [reuse rows]]].
+  exact (conj ok (conj eq_refl (conj reuse (conj rows (conj seventh_rows total))))).
+Qed.
+
+From Corelib Require Import PrimInt63 PrimArray.
+Local Open Scope uint63_scope.
+
+Example packing_controls :
+  let bad := sub Raw.twice 1 in
+  let t := (make 2 Raw.missing).[0 <- Raw.twice] in
+  let rs := repeat (0,0) 256 in
+  Raw.toZ Raw.scale = 19923090075%Z /\
+  Raw.scan [(0,0); (1,1)] t 1 0 0 = Raw.missing /\
+  Raw.check rs [] (make 1 bad) 0 bad = false /\
+  Raw.check rs [] (make 1 Raw.twice) 0 Raw.twice = true.
+Proof. vm_compute. repeat split. Qed.
+
+Example range_controls :
+  let rs := repeat (0,0) 128 ++ repeat (1,1) 128 in
+  let cell := fun v => add (lsl 1 36) v in
+  let table := fun v => (make 2 v).[1 <- add (lsl 1 44) v] in
+  Raw.check rs [] (table Raw.twice) 1 (cell Raw.twice) = true /\
+  Raw.check rs [] (table Raw.twice) 0 (cell Raw.twice) = false /\
+  Raw.check rs [] (table (add Raw.twice 1)) 1 (cell (add Raw.twice 1)) = false.
+Proof. vm_compute. repeat split. Qed.

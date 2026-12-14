@@ -533,7 +533,8 @@ Run `python3 -I -B -Werror ci/gram_seventh.py` to compare generated
 bytes. [GramSeventhRows](../rocq/quantum/GramSeventhRows.v) binds the
 tables to the distance keys in `orbits7`. The coverage check counts 43
 full orbits and 71,120,896 transitions. The 16 shorter entries match
-sixth-order keys and rational values. The separate theorem
+sixth-order keys and rational values. `GramSixthRows.sixth_rows` checks
+their tables separately. The theorem
 `seventh_rows` checks the 43 full tables.
 
 Rocq 9.3 lists 31 Corelib integer primitives and seven array primitives
@@ -547,6 +548,10 @@ the insertion list with permutation. `seventh_counts` checks length 7!,
 weaves each ordering with the fixed list, cancels adjacent pairs and then
 equal endpoints, and minimizes directed chord distances over rotations
 and reflections. The occurrence count agrees with every orbit entry.
+`seventh_instance` includes the distinct-key and length checks in
+`accepted`, the transition count, the row check and the weighted sum.
+The Boolean identity `correction_bit` covers one edge. Equivalence of
+the packed checker to the binary-tree checker remains unproved.
 
 The Rocq Boolean equalities do not supply Lean proof terms.
 The remaining implication needs both a proof that the 5,040 canonical
@@ -643,7 +648,8 @@ therefore sums yⱼ Aᵢⱼ. Its right side is yᵢ c for a left eigenvalue and
 yᵢ star(c) for a right eigenvalue. If the original equation has only
 the zero solution, `MatrixSpectrum.hidden` forces x = 0 and y nonzero.
 Conjugating the second equation gives a left equation for the entrywise
-conjugate matrix with scalar star(c) or c, respectively.
+conjugate matrix with scalar star(c) or c, respectively. The scalar
+sides use the product (a,b)(x,y) = (ax − star(y)b, ya + b star(x)).
 [Chapman, Levin and Vishkautsan](https://arxiv.org/abs/2607.23613v3)
 study right eigenvalues for two-by-two octonionic matrices through
 polynomial roots. Those existence results concern algebra-valued scalars.

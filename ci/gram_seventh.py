@@ -20,7 +20,7 @@ def encode(key: tuple[int, ...]) -> tuple[list[int], list[int]]:
     word = [labels.setdefault(min(i, (i + d) % 14), 2 << len(labels)) for i, d in enumerate(key)]
     records: dict[tuple[int, ...], Fraction] = {}
     _, count = trace(key, records)
-    forms = max(records, key=len)
+    forms = sorted(max(records, key=len))
     require(len(forms) <= 21 and len(records) == count, "state encoding")
     bits = {a: 1 << i for i, a in enumerate(forms)}
     packed = []
