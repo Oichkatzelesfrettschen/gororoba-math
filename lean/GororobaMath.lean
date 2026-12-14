@@ -210,6 +210,7 @@ public import GororobaMath.CayleyDickson.SandwichTrace
 public import GororobaMath.KernelMap.EstimatorWalsh
 public import GororobaMath.KernelMap.GramDecision
 public import GororobaMath.KernelMap.GramPhase
+public import GororobaMath.KernelMap.GramRetention
 public import GororobaMath.CayleyDickson.TwoTermScalar
 public import GororobaMath.CayleyDickson.AlignedPairEndpoints
 public import GororobaMath.LinearAlgebra.Pfaffian
