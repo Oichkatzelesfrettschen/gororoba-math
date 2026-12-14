@@ -56,3 +56,10 @@ example : (mask 0).testBit 256 = false := by decide
 example : (column 129).testBit 129 = false := by decide
 example : (column 129).testBit 128 = true := by decide
 example : fastAccepts mask column = accepts := numbered_accepts
+
+private def emptyState : Mask.Tree := .node .empty 0 commonScale 0 .empty
+example : Packed.fused ([] : List (Edge (BitVec 8))) (fun _ : Fin 2 => 0)
+    column emptyState commonScale 0 = true := by decide
+example : Packed.fused ([] : List (Edge (BitVec 8))) (fun _ : Fin 2 => 0)
+    column .empty commonScale 0 = false := by decide
+example : fastAccepts mask column [] 0 .empty = false := by decide

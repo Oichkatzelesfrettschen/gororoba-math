@@ -46,10 +46,11 @@ theorem scan_spec (z : ℕ) (child : Fin n → Option (ℤ × ℕ)) (k : ℕ) (h
 
 def fused (w : List (Edge (BitVec m))) (keep : Fin n → ℕ) (col : BitVec m → ℕ)
     (t : Tree) (d : ℤ) (s : ℕ) : Bool :=
+  let parent := t.data s
   match scan (signs col s w) (fun r => t.find (s &&& keep r)) n le_rfl with
   | none => false
-  | some (x,y) => decide (0 < d ∧ 2 * y ≤ n * (t.data s).2 ∧ x = (t.data s).1 * n ∧
-      |d - (t.data s).1| ≤ 2 * ((t.data s).2 : ℤ) * d)
+  | some (x,y) => decide (0 < d ∧ 2 * y ≤ n * parent.2 ∧ x = parent.1 * n ∧
+      |d - parent.1| ≤ 2 * (parent.2 : ℤ) * d)
 
 theorem fused_eq (w : List (Edge (BitVec m))) (keep : Fin n → ℕ) (col : BitVec m → ℕ)
     (t : Tree) (d : ℤ) : fused w keep col t d = test w keep col t d := by

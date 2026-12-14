@@ -36,11 +36,12 @@ def render(index: int, sample: int | None, baseline: bool) -> str:
     checker = "test" if baseline else "fused"
     entries = states(index)
     lines = [
+        "import GororobaMath.CayleyDickson.GramSixthData",
         "import GororobaMath.CayleyDickson.GramSeventhFold",
         "open CayleyDickson.Tower.Projection",
         f"namespace {NS}.Fold{index}",
     ]
-    checks: list[tuple[str, str, str, int]] = []
+    checks: list[tuple[str, str, str, int, bool]] = []
 
     def tree(rows: list[tuple[int, int]], depth: int) -> str:
         if not rows:
@@ -54,11 +55,12 @@ def render(index: int, sample: int | None, baseline: bool) -> str:
             return expr
         name = f"part{len(checks)}"
         lines.append(f"def {name} : Mask.Tree := {expr}")
-        checks.append((name, left, right, len(rows) if depth == 6 else 1))
+        fork = depth < 6 and left != ".empty" and right != ".empty"
+        checks.append((name, left, right, 1 if fork else len(rows), fork))
         return name
 
     top = tree(entries, 0)
-    require(sum(size for _, _, _, size in checks) == len(entries), "subtree coverage")
+    require(sum(size for _, _, _, size, _ in checks) == len(entries), "subtree coverage")
     lines += [
         f"def table := {top}",
         f"def check := Packed.{checker} (walk (representatives {index})) mask column table commonScale",
@@ -67,16 +69,17 @@ def render(index: int, sample: int | None, baseline: bool) -> str:
         require(2 <= sample <= len(entries), "sample size")
         keys = [entries[i * (len(entries) - 1) // (sample - 1)][0] for i in range(sample)]
         lines += [
-            f"example : (table.data {keys[-1]}).1 = amounts {index} := by decide +kernel",
+            f"example : root (representatives {index}) = {keys[-1]} := by decide +kernel",
+            f"example : table.find {keys[-1]} = some (amounts {index}, {keys[-1].bit_count()}) := by decide +kernel",
             f"example : List.all {keys} check = true := by decide +kernel",
         ]
     else:
-        for name, left, right, size in checks:
+        for name, left, right, size, fork in checks:
             lines += [
-                f"/-- Rows checked: {size} × 256. A 32-state batch with its tree takes 20.3 s. -/",
+                f"/-- Rows checked: {size} × 256. Orbit 2 pilot: 32 states with tree, 20.3 s. -/",
                 f"theorem ok{name} : {name}.all check = true := by",
             ]
-            if size == 1:
+            if fork:
                 lines.append(f"  exact Sixth.fork (by decide +kernel) ok{left} ok{right}")
             else:
                 lines.append("  decide +kernel")
@@ -93,6 +96,7 @@ def assembly() -> str:
     ids = range(ORBIT_COUNT)
     tables = ", ".join(f"Fold{i}.table" for i in ids)
     lines = [
+        "import Mathlib.Tactic.FinCases",
         *(f"import GramFold{i}" for i in ids),
         "open CayleyDickson.Tower.Projection",
         f"namespace {NS}",
