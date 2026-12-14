@@ -742,6 +742,7 @@ quantum	CdTowerAlignedPairTotal.v	deprecated-transitive-library-file-since-Stdli
 quantum	CdTowerAssociatorSpace.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerAssociatorSpace.v	disj-pattern-notation
 quantum	CdTowerAssociatorSpace.v	using-fallback-loc
+quantum	CdTowerAssociatorWitness.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerBaseChangeBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerBasisBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerBasisBridge.v	disj-pattern-notation

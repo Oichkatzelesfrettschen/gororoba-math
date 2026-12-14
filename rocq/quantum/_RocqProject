@@ -30,6 +30,7 @@ CdTowerAlignedPairClosedForm.v
 CdTowerAlignedPairSpectrum.v
 CdTowerAlignedPairTotal.v
 CdTowerAssociatorSpace.v
+CdTowerAssociatorWitness.v
 CdTowerBasisBridge.v
 CdTowerBasisSign.v
 CdTowerCanonicalKernels.v

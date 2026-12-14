@@ -4,7 +4,7 @@
     p = (i XOR j) XOR w for each output w and extends by bilinearity. *)
 
 From Stdlib Require Import PeanoNat Ring.
-Require Import CdTowerRing CdTowerBasisBridge CdTowerAssociatorSpace.
+Require Import CdTowerRing CdTowerBasisBridge CdTowerTwoTermRecursion CdTowerAssociatorSpace.
 Require CdTowerBasisSign.
 
 Module ShiftEquation (D : CommutativeRing).
@@ -55,12 +55,6 @@ Proof.
     exact (proj2 (at_shift L p i j Hp Hi Hj) (H p i j Hp Hi Hj)).
 Qed.
 
-Lemma zero_right i : neg_sign k i 0 = false.
-Proof.
-  destruct (sign_cases k i 0) as [[_ H] | [H _]]; [|exact H].
-  rewrite CdTowerBasisSign.sigma_zero_r in H. discriminate.
-Qed.
-
 Section Consequences.
 Hypothesis E : forall p i j, p < 2 ^ k -> i < 2 ^ k -> j < 2 ^ k -> equation p i j.
 
@@ -69,7 +63,7 @@ Proof.
   assert (Hz : 0 < 2 ^ k) by (apply Nat.neq_0_lt_0, Nat.pow_nonzero; discriminate).
   pose proof (E p 0 0 Hp Hz Hz) as H.
   unfold equation, ring_sign, sg in H.
-  rewrite !Nat.lxor_0_l, !neg_sign_zero_l, zero_right in H.
+  rewrite !Nat.lxor_0_l, !neg_sign_zero_l, TwoTermRecursion.neg_sign_zero_r in H.
   transitivity (D.add (D.mul D.one (entry p 0)) (D.opp (entry p 0))).
   - rewrite H. ring.
   - ring.
@@ -93,7 +87,7 @@ Lemma scalar_entry p (Hp : p < 2 ^ k) : entry p p = D.zero.
 Proof.
   pose proof (E p p p Hp Hp Hp) as H.
   unfold equation, sg in H.
-  rewrite Nat.lxor_nilpotent, unit_entry, neg_sign_zero_l, zero_right in H by assumption.
+  rewrite Nat.lxor_nilpotent, unit_entry, neg_sign_zero_l, TwoTermRecursion.neg_sign_zero_r in H by assumption.
   apply H2. unfold two.
   transitivity (D.add (entry p p) (entry p p)); [ring | rewrite <- H; ring].
 Qed.
