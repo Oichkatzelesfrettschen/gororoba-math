@@ -7,6 +7,26 @@ has the uniform law on the real unit sphere at each level. The matrix
 definition is [Tower.gram](../lean/GororobaMath/CayleyDickson/GramSpectrumBound.lean).
 The conditional trace theorem allows other laws satisfying the same bounds.
 
+## Uniform-sphere result
+
+For every coupling of the uniform sphere laws, almost surely the
+normalized seventh Gram trace converges to **5019681961 / 9035415**.
+The expected normalized seventh trace has the same limit. Almost
+surely, for all sufficiently large levels, **at least 10⁻¹⁵⁴** of
+the Gram eigenvalues strictly exceed **43933 / 10000**. The starting
+level may depend on the sample. The proof uses the marginal laws
+without assuming independence across levels. The theorem
+`uniform_coupling_exists` constructs one example using the product of
+the normalized sphere laws. At level zero the ambient dimension is one.
+
+The [on-demand limit statements](../lean/certificates/GramSeventhLimits.lean)
+are `CayleyDickson.Tower.uniform_seventh_value`,
+`almost_sure_seventh_value` and `uniform_spectral_tail` in the same
+namespace. The [assembly](../lean/certificates/GramFoldAll.lean)
+discharges the finite table premise. These modules sit outside the
+default Lake library. The [replay record](archive/reviews/gram-assembly/record.md)
+identifies the checked inputs and the verification boundary.
+
 ## What the kernels check
 
 `CayleyDickson.Tower.gramMeasure_power` identifies every raw moment with
@@ -90,9 +110,9 @@ reduced chord involutions, canonical forms, distinct keys, denominators,
 counts and integer sums after clearing denominators. For a nonempty
 core of length 2j the multiplicity check uses the size of the dihedral
 orbit times binomial(2k,k-j). The empty core has Catalan multiplicity.
-The agreement with enumeration covers k through seven. The general
-counting formula and the exhaustive pairing proof for order seven
-remain outside the kernel.
+The agreement with enumeration covers k through seven. The general counting formula remains separate.
+At order seven the canonical pairing bijection and the partition of
+5,040 survivors supply the exhaustive Lean proof.
 
 `GramLimit.Transfer.converges` proves convergence from local row
 equations and a halving potential, including the terminal initialization
@@ -595,7 +615,9 @@ Theorem `table_limit` transports the certified root through the row average
 to the real limit. Theorems `moment_of_tables` and `tail_of_tables` use
 these checks for all 43 representatives.
 
-The remaining obligation is to supply 43 trees satisfying `Verified`.
+The assembly proves `tables_checked : Verified tables` by a case
+split on `Fin 43`. Each case applies the matching `FoldN.accepted`
+to its own representative, numerator and tree.
 The Rocq encoding indexes the sorted active forms densely. Lean indexes
 all 256 possible forms directly. Decoding must restore each form index,
 subtract the common scale 19,923,090,075 from each shifted value and
@@ -603,8 +625,9 @@ retain population as the potential for these representatives. Theorem
 `form_balance` excludes the zero form and proves that exactly 128 rows
 keep each form. Translation by a separating row swaps the two halves.
 Summing over any subset of the root therefore halves its mean population.
-Lean must check the resulting tables or verify an
-equivalent compressed predicate. The tail conclusion remains conditional.
+The Lean proofs discharge the original acceptance predicate for
+every tree. The resulting `seventh_value` and `seventh_tail` carry
+all table proofs internally.
 
 ## Compressed Walsh coordinates
 
@@ -801,17 +824,48 @@ fold or `--baseline` to compare the separate sums
 on the same evenly spaced states with the same masks. A sample checks
 individual keys and supplies no `accepted` theorem.
 
-After compiling all 43 full files numbered 0 through 42, run
+### Replay all 43 certificates
+
+The quick gate compares the assembly with the generator. The full
+library build checks the imported library theorems. The two files in
+`lean/certificates` require a separate on-demand run. From the repository
+root with the three dependencies above built, run
 
 ```sh
-"$PYTHON" -I -B -Werror ci/gram_fold.py --assemble > "$out/GramFoldAll.lean"
-(cd lean && LEAN_PATH="$out" lake env lean -DwarningAsError=true \
-  -R "$out" -o "$out/GramFoldAll.olean" "$out/GramFoldAll.lean")
+set -eu
+PYTHON=${PYTHON:-python3}
+root=$(pwd -P)
+campaign=$(mktemp -d)
+campaign=$(cd "$campaign" && pwd -P)
+mkdir "$campaign/out" "$campaign/log"
+for i in $(seq 0 42); do
+  "$PYTHON" -I -B -Werror ci/gram_fold.py --orbit "$i" >"$campaign/out/GramFold$i.lean"
+done
+cp lean/certificates/GramFoldAll.lean lean/certificates/GramSeventhLimits.lean "$campaign/out/"
+cd lean
+ELAN_TOOLCHAIN=$(cat lean-toolchain)
+export ELAN_TOOLCHAIN
+lake env sh -ec '
+  cd "$1"
+  export LEAN_PATH="$1/out:$LEAN_PATH"
+  for i in $(seq 0 42) All; do
+    sh "$2/ci/replay_gram_certificate.sh" "GramFold$i"
+  done
+  sh "$2/ci/replay_gram_certificate.sh" GramSeventhLimits
+  sha256sum -c log/*.checked
+' sh "$campaign" "$root"
 ```
 
-The assembly imports each proof by name. Its targets are the seventh
-value and the almost sure lower bound. The complete assembly and
-independent kernel replay remain open.
+Use an absolute Lean search path and the pinned Lean toolchain.
+The first 43 calls may run independently. Each call requires a
+fresh object path, checks the named declarations against the exact
+axiom list (propext, Classical.choice and Quot.sound), replays the
+module against its imports and records both hashes. Keep the same
+imports throughout. Inspect `log/` on failure. Regenerate in a fresh
+directory after changing any dependency. The
+[recorded hashes](archive/measurements/gram-seventh.sha256)
+identify the source and object files from one build. Object hashes
+can vary across builds.
 
 ## Convergence at every order
 
@@ -1108,9 +1162,9 @@ convention matters when transporting individual signs.
 
 Within these five comparisons, the distinct calculation is the signed
 walk average across doublings, including the fourth through sixth sphere
-limits 2216/155, 87970/1953 and 63332348/413385. The comparison establishes neither
-priority nor a kernel proof of positive mass past 4.3933 without the
-remaining seventh-order input.
+limits 2216/155, 87970/1953 and 63332348/413385. The comparison supplies context for
+the calculation. The separate seventh-order assembly proves the
+eventual lower bound above 4.3933. Priority remains a literature question.
 
 ## Convex comparison at dimension 32
 
