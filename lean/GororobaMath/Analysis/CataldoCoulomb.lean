@@ -19,28 +19,30 @@ namespace GororobaMath.Cataldo
 
 noncomputable section
 
-private def nextSeries (p : FormalMultilinearSeries ℂ ℂ ℂ) :=
+namespace KummerSeries
+
+def nextSeries (p : FormalMultilinearSeries ℂ ℂ ℂ) :=
   (ContinuousLinearMap.apply ℂ ℂ (1 : ℂ)).compFormalMultilinearSeries p.derivSeries
 
-private theorem next_coeff (p : FormalMultilinearSeries ℂ ℂ ℂ) (n : ℕ) :
+theorem next_coeff (p : FormalMultilinearSeries ℂ ℂ ℂ) (n : ℕ) :
     (nextSeries p).coeff n = (n + 1 : ℂ) * p.coeff (n + 1) := by
   change p.derivSeries.coeff n 1 = _
   rw [FormalMultilinearSeries.derivSeries_coeff_one, nsmul_eq_mul]
   push_cast
   rfl
 
-private theorem advance {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ}
+theorem advance {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ}
     (h : HasFPowerSeriesOnBall f p 0 ⊤) :
     HasFPowerSeriesOnBall (deriv f) (nextSeries p) 0 ⊤ :=
   (ContinuousLinearMap.apply ℂ ℂ (1 : ℂ)).comp_hasFPowerSeriesOnBall h.fderiv
 
-private theorem sum_coeff {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ}
+theorem sum_coeff {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ}
     (h : HasFPowerSeriesOnBall f p 0 ⊤) (z : ℂ) :
     HasSum (fun n => z ^ n * p.coeff n) (f z) := by
   simpa only [zero_add, FormalMultilinearSeries.apply_eq_pow_smul_coeff, smul_eq_mul]
     using h.hasSum (y := z) (by simp)
 
-private theorem euler {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ}
+theorem euler {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ}
     (h : HasFPowerSeriesOnBall f p 0 ⊤) (z c : ℂ) :
     HasSum (fun n : ℕ => z ^ n * ((n : ℂ) + c) * p.coeff n)
       (z * deriv f z + c * f z) := by
@@ -57,6 +59,10 @@ private theorem euler {p : FormalMultilinearSeries ℂ ℂ ℂ} {f : ℂ → ℂ
   convert he.add ((sum_coeff h z).mul_left c) using 1
   ext1 n
   ring
+
+end KummerSeries
+
+open KummerSeries
 
 private theorem step (a b : ℂ) (n : ℕ) :
     (n + b) * (n + 1) * regularizedHGFunCoeff {a} {b} (n + 1) =
