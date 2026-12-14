@@ -44,7 +44,7 @@ theorem exchange {a r : ℝ → ℝ} {t u v j : ℝ}
   field_simp
   constructor <;> intro h <;> linarith
 
-/-- A moving center with both radii equal needs nonzero exchange. -/
+/-- Along the center curve the exchange rate vanishes at zero scale velocity. -/
 theorem movingCenter {a : ℝ → ℝ} {t u : ℝ}
     (da : HasDerivAt a u t) (ha : 0 < a t) :
     deriv (fun x => sector (a x) (a x)) t = -u / (2 * a t ^ 3) := by
@@ -52,8 +52,8 @@ theorem movingCenter {a : ℝ → ℝ} {t u : ℝ}
   field_simp
   ring
 
-/-- At fixed throat scale the required coefficient decreases strictly
-along any direction of increasing areal radius. -/
+/-- At fixed throat scale the instantaneous derivative is negative
+along a direction of positive areal velocity. -/
 theorem outward {a : ℝ} {r : ℝ → ℝ} {t v : ℝ}
     (ha : 0 < a) (hr : 0 < r t) (dr : HasDerivAt r v t) (hv : 0 < v) :
     deriv (fun x => sector a (r x)) t < 0 := by
@@ -62,7 +62,7 @@ theorem outward {a : ℝ} {r : ℝ → ℝ} {t v : ℝ}
   exact neg_neg_of_pos (by positivity)
 
 /-- The algebraic center match uses the target anomaly D = -1/2.
-The common flux fixes the coupling once the cylinder weight is chosen. -/
+Any solution obeys the polynomial constraint below. Physical weights are positive. -/
 theorem center {A m b w α : ℝ}
     (density : (-4 * w - 1) * A + m - b = -1 / 3)
     (radial : -4 * w * A - m + b = -1)
