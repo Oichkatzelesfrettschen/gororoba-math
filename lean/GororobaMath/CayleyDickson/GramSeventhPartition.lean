@@ -125,6 +125,7 @@ def r000 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 4, 6, 5, 7, 1] [1, 1, 2, 2, 3, 4, 5, 6, 4, 5, 6, 3],
         .short 0 ![0, 2, 3, 4, 7, 5, 6, 1] [1, 1, 2, 2, 3, 4, 5, 6, 6, 5, 4, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok000 : part 0 0 0 r000 (284835920040) = true := by decide +kernel
 
 def r001 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -153,6 +154,7 @@ def r001 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 5, 7, 1] [1, 1, 2, 3, 4, 2, 5, 6, 3, 5, 6, 4],
         .short 0 ![0, 2, 3, 7, 4, 5, 6, 1] [1, 1, 2, 3, 4, 2, 5, 6, 6, 5, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok001 : part 0 0 1 r001 (114397097850) = true := by decide +kernel
 
 def r002 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -181,6 +183,7 @@ def r002 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 7, 5, 1] [1, 1, 2, 3, 4, 5, 6, 2, 3, 6, 5, 4],
         .short 0 ![0, 2, 3, 7, 4, 6, 5, 1] [1, 1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok002 : part 0 0 2 r002 (98940125970) = true := by decide +kernel
 
 def r003 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -209,6 +212,7 @@ def r003 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 7, 5, 1] [1, 1, 2, 3, 4, 5, 6, 6, 3, 2, 5, 4],
         .short 0 ![0, 2, 3, 7, 4, 6, 5, 1] [1, 1, 2, 3, 4, 5, 6, 6, 5, 2, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok003 : part 0 0 3 r003 (114397097850) = true := by decide +kernel
 
 def r004 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -237,6 +241,7 @@ def r004 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 7, 5, 1] [1, 1, 2, 3, 4, 5, 6, 6, 3, 4, 5, 2],
         .short 0 ![0, 2, 3, 7, 4, 6, 5, 1] [1, 1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok004 : part 0 0 4 r004 (284835920040) = true := by decide +kernel
 
 def r010 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -265,6 +270,7 @@ def r010 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 4, 6, 5, 7, 1] [1, 2, 2, 1, 3, 4, 5, 6, 4, 5, 6, 3],
         .short 0 ![0, 2, 3, 4, 7, 5, 6, 1] [1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 4, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok010 : part 0 1 0 r010 (284835920040) = true := by decide +kernel
 
 def r011 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -293,6 +299,7 @@ def r011 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 5, 7, 1] [1, 2, 3, 1, 4, 3, 5, 6, 2, 5, 6, 4],
         .short 0 ![0, 2, 7, 3, 4, 5, 6, 1] [1, 2, 3, 1, 4, 3, 5, 6, 6, 5, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok011 : part 0 1 1 r011 (24235401960) = true := by decide +kernel
 
 def r012 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -321,6 +328,7 @@ def r012 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 7, 5, 1] [1, 2, 3, 1, 4, 5, 6, 3, 2, 6, 5, 4],
         .short 0 ![0, 2, 7, 3, 4, 6, 5, 1] [1, 2, 3, 1, 4, 5, 6, 3, 5, 6, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok012 : part 0 1 2 r012 (19895779575) = true := by decide +kernel
 
 def r013 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -349,6 +357,7 @@ def r013 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 7, 5, 1] [1, 2, 3, 1, 4, 5, 6, 6, 2, 3, 5, 4],
         .short 0 ![0, 2, 7, 3, 4, 6, 5, 1] [1, 2, 3, 1, 4, 5, 6, 6, 5, 3, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok013 : part 0 1 3 r013 (18080659485) = true := by decide +kernel
 
 def r014 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -377,6 +386,7 @@ def r014 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 7, 5, 1] [1, 2, 3, 1, 4, 5, 6, 6, 2, 4, 5, 3],
         .short 0 ![0, 2, 7, 3, 4, 6, 5, 1] [1, 2, 3, 1, 4, 5, 6, 6, 5, 4, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok014 : part 0 1 4 r014 (0) = true := by decide +kernel
 
 def r020 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -405,6 +415,7 @@ def r020 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 5, 7, 1] [1, 2, 2, 3, 4, 1, 5, 6, 3, 5, 6, 4],
         .short 0 ![0, 2, 3, 7, 4, 5, 6, 1] [1, 2, 2, 3, 4, 1, 5, 6, 6, 5, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok020 : part 0 2 0 r020 (114397097850) = true := by decide +kernel
 
 def r021 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -433,6 +444,7 @@ def r021 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 5, 7, 1] [1, 2, 3, 3, 4, 1, 5, 6, 2, 5, 6, 4],
         .short 0 ![0, 2, 7, 3, 4, 5, 6, 1] [1, 2, 3, 3, 4, 1, 5, 6, 6, 5, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok021 : part 0 2 1 r021 (114397097850) = true := by decide +kernel
 
 def r022 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -461,6 +473,7 @@ def r022 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 1, 6, 3, 2, 6, 4, 5],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 1, 6, 3, 4, 6, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok022 : part 0 2 2 r022 (17772661305) = true := by decide +kernel
 
 def r023 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -489,6 +502,7 @@ def r023 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 1, 6, 6, 2, 3, 4, 5],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 1, 6, 6, 4, 3, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok023 : part 0 2 3 r023 (17049816630) = true := by decide +kernel
 
 def r024 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -517,6 +531,7 @@ def r024 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 1, 6, 6, 2, 5, 4, 3],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 1, 6, 6, 4, 5, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok024 : part 0 2 4 r024 (18080659485) = true := by decide +kernel
 
 def r030 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -545,6 +560,7 @@ def r030 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 7, 5, 1] [1, 2, 2, 3, 4, 5, 6, 1, 3, 6, 5, 4],
         .short 0 ![0, 2, 3, 7, 4, 6, 5, 1] [1, 2, 2, 3, 4, 5, 6, 1, 5, 6, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok030 : part 0 3 0 r030 (98940125970) = true := by decide +kernel
 
 def r031 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -573,6 +589,7 @@ def r031 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 7, 5, 1] [1, 2, 3, 3, 4, 5, 6, 1, 2, 6, 5, 4],
         .short 0 ![0, 2, 7, 3, 4, 6, 5, 1] [1, 2, 3, 3, 4, 5, 6, 1, 5, 6, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok031 : part 0 3 1 r031 (98940125970) = true := by decide +kernel
 
 def r032 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -601,6 +618,7 @@ def r032 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 3, 6, 1, 2, 6, 4, 5],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 3, 6, 1, 4, 6, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok032 : part 0 3 2 r032 (46148640300) = true := by decide +kernel
 
 def r033 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -629,6 +647,7 @@ def r033 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 1, 2, 3, 4, 5],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 1, 4, 3, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok033 : part 0 3 3 r033 (17772661305) = true := by decide +kernel
 
 def r034 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -657,6 +676,7 @@ def r034 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 1, 2, 5, 4, 3],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 1, 4, 5, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok034 : part 0 3 4 r034 (19895779575) = true := by decide +kernel
 
 def r040 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -685,6 +705,7 @@ def r040 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 7, 5, 1] [1, 2, 2, 3, 4, 5, 6, 6, 3, 1, 5, 4],
         .short 0 ![0, 2, 3, 7, 4, 6, 5, 1] [1, 2, 2, 3, 4, 5, 6, 6, 5, 1, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok040 : part 0 4 0 r040 (114397097850) = true := by decide +kernel
 
 def r041 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -713,6 +734,7 @@ def r041 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 7, 5, 1] [1, 2, 3, 3, 4, 5, 6, 6, 2, 1, 5, 4],
         .short 0 ![0, 2, 7, 3, 4, 6, 5, 1] [1, 2, 3, 3, 4, 5, 6, 6, 5, 1, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok041 : part 0 4 1 r041 (114397097850) = true := by decide +kernel
 
 def r042 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -741,6 +763,7 @@ def r042 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 3, 6, 6, 2, 1, 4, 5],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 3, 6, 6, 4, 1, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok042 : part 0 4 2 r042 (47869523100) = true := by decide +kernel
 
 def r043 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -769,6 +792,7 @@ def r043 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 3, 2, 1, 4, 5],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 3, 4, 1, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok043 : part 0 4 3 r043 (46148640300) = true := by decide +kernel
 
 def r044 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -797,6 +821,7 @@ def r044 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 5, 2, 1, 4, 3],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 5, 4, 1, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok044 : part 0 4 4 r044 (24235401960) = true := by decide +kernel
 
 def r050 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -825,6 +850,7 @@ def r050 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 3, 6, 4, 7, 5, 1] [1, 2, 2, 3, 4, 5, 6, 6, 3, 4, 5, 1],
         .short 0 ![0, 2, 3, 7, 4, 6, 5, 1] [1, 2, 2, 3, 4, 5, 6, 6, 5, 4, 3, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok050 : part 0 5 0 r050 (284835920040) = true := by decide +kernel
 
 def r051 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -853,6 +879,7 @@ def r051 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 4, 7, 5, 1] [1, 2, 3, 3, 4, 5, 6, 6, 2, 4, 5, 1],
         .short 0 ![0, 2, 7, 3, 4, 6, 5, 1] [1, 2, 3, 3, 4, 5, 6, 6, 5, 4, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok051 : part 0 5 1 r051 (284835920040) = true := by decide +kernel
 
 def r052 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -881,6 +908,7 @@ def r052 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 3, 6, 6, 2, 5, 4, 1],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 3, 6, 6, 4, 5, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok052 : part 0 5 2 r052 (114397097850) = true := by decide +kernel
 
 def r053 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -909,6 +937,7 @@ def r053 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 3, 2, 5, 4, 1],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 3, 4, 5, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok053 : part 0 5 3 r053 (98940125970) = true := by decide +kernel
 
 def r054 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -937,6 +966,7 @@ def r054 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 0 ![0, 2, 6, 3, 7, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 5, 2, 3, 4, 1],
         .short 0 ![0, 2, 7, 3, 6, 4, 5, 1] [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok054 : part 0 5 4 r054 (114397097850) = true := by decide +kernel
 
 def r100 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -965,6 +995,7 @@ def r100 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 1, 3, 4, 6, 5, 7, 2] [1, 2, 2, 3, 4, 5, 6, 4, 5, 6, 3, 1],
         .short 1 ![0, 1, 3, 4, 7, 5, 6, 2] [1, 2, 2, 3, 4, 5, 6, 6, 5, 4, 3, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok100 : part 1 0 0 r100 (284835920040) = true := by decide +kernel
 
 def r101 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -993,6 +1024,7 @@ def r101 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 1, 3, 6, 4, 5, 7, 2] [1, 2, 3, 4, 2, 5, 6, 3, 5, 6, 4, 1],
         .short 1 ![0, 1, 3, 7, 4, 5, 6, 2] [1, 2, 3, 4, 2, 5, 6, 6, 5, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok101 : part 1 0 1 r101 (114397097850) = true := by decide +kernel
 
 def r102 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1021,6 +1053,7 @@ def r102 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 1, 3, 6, 4, 7, 5, 2] [1, 2, 3, 4, 5, 6, 2, 3, 6, 5, 4, 1],
         .short 1 ![0, 1, 3, 7, 4, 6, 5, 2] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok102 : part 1 0 2 r102 (98940125970) = true := by decide +kernel
 
 def r103 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1049,6 +1082,7 @@ def r103 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 1, 3, 6, 4, 7, 5, 2] [1, 2, 3, 4, 5, 6, 6, 3, 2, 5, 4, 1],
         .short 1 ![0, 1, 3, 7, 4, 6, 5, 2] [1, 2, 3, 4, 5, 6, 6, 5, 2, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok103 : part 1 0 3 r103 (114397097850) = true := by decide +kernel
 
 def r104 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1077,6 +1111,7 @@ def r104 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 1, 3, 6, 4, 7, 5, 2] [1, 2, 3, 4, 5, 6, 6, 3, 4, 5, 2, 1],
         .short 1 ![0, 1, 3, 7, 4, 6, 5, 2] [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok104 : part 1 0 4 r104 (284835920040) = true := by decide +kernel
 
 def r110 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1105,6 +1140,7 @@ def r110 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 0 ![0, 1, 3, 2, 4, 6, 5, 7] 2,
         .short 9 ![0, 5, 7, 4, 1, 3, 2, 6] [1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok110 : part 1 1 0 r110 (0) = true := by decide +kernel
 
 def r111 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1133,6 +1169,7 @@ def r111 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 8 ![0, 5, 7, 6, 4, 1, 2, 3] 6,
         .short 9 ![0, 5, 7, 4, 1, 2, 3, 6] [1, 2, 3, 4, 2, 5, 4, 6, 5, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok111 : part 1 1 1 r111 (12906443340) = true := by decide +kernel
 
 def r112 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1161,6 +1198,7 @@ def r112 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 0 ![0, 1, 6, 2, 3, 4, 7, 5] 33,
         .full true 2 ![0, 5, 6, 3, 4, 2, 1, 7] 6]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok112 : part 1 1 2 r112 (10888687845) = true := by decide +kernel
 
 def r113 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1189,6 +1227,7 @@ def r113 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 5, 2, 6, 4, 3],
         .short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 5, 2, 6, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok113 : part 1 1 3 r113 (12528101565) = true := by decide +kernel
 
 def r114 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1217,6 +1256,7 @@ def r114 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 5, 4, 6, 2, 3],
         .short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 5, 4, 6, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok114 : part 1 1 4 r114 (42361556580) = true := by decide +kernel
 
 def r120 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1245,6 +1285,7 @@ def r120 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 0 ![0, 1, 3, 2, 6, 4, 5, 7] 5,
         .short 9 ![0, 5, 7, 4, 1, 3, 2, 6] [1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok120 : part 1 2 0 r120 (0) = true := by decide +kernel
 
 def r121 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1273,6 +1314,7 @@ def r121 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 2, 5, 7, 6, 1, 3] [1, 2, 3, 4, 5, 3, 4, 1, 6, 5, 2, 6],
         .short 4 ![0, 4, 2, 5, 6, 7, 1, 3] [1, 2, 3, 4, 4, 3, 5, 1, 6, 5, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok121 : part 1 2 1 r121 (24235401960) = true := by decide +kernel
 
 def r122 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1301,6 +1343,7 @@ def r122 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 0 ![0, 1, 6, 2, 3, 7, 4, 5] 35,
         .full true 2 ![0, 5, 6, 3, 2, 4, 1, 7] 13]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok122 : part 1 2 2 r122 (7686276570) = true := by decide +kernel
 
 def r123 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1329,6 +1372,7 @@ def r123 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 5, 2, 3, 4, 6],
         .short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 5, 2, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok123 : part 1 2 3 r123 (8190995400) = true := by decide +kernel
 
 def r124 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1357,6 +1401,7 @@ def r124 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 5, 4, 3, 2, 6],
         .short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 5, 4, 1, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok124 : part 1 2 4 r124 (23619770055) = true := by decide +kernel
 
 def r130 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1385,6 +1430,7 @@ def r130 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 0 ![0, 1, 3, 2, 6, 4, 7, 5] 9,
         .full false 0 ![0, 1, 3, 2, 7, 4, 6, 5] 10]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok130 : part 1 3 0 r130 (0) = true := by decide +kernel
 
 def r131 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1413,6 +1459,7 @@ def r131 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 7, 5, 2, 6, 1, 3] [1, 2, 3, 4, 5, 3, 2, 1, 6, 5, 4, 6],
         .short 4 ![0, 4, 6, 5, 2, 7, 1, 3] [1, 2, 3, 4, 2, 3, 5, 1, 6, 5, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok131 : part 1 3 1 r131 (19895779575) = true := by decide +kernel
 
 def r132 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1441,6 +1488,7 @@ def r132 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 8 ![0, 5, 2, 6, 7, 4, 1, 3] 27,
         .full false 4 ![0, 3, 6, 4, 5, 2, 7, 1] 15]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok132 : part 1 3 2 r132 (8360473275) = true := by decide +kernel
 
 def r133 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1469,6 +1517,7 @@ def r133 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 2, 6, 3, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 2, 1, 6, 3, 4, 5],
         .short 7 ![0, 2, 6, 3, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 4, 1, 6, 3, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok133 : part 1 3 3 r133 (7964810280) = true := by decide +kernel
 
 def r134 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1497,6 +1546,7 @@ def r134 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 2, 6, 4, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 2, 1, 6, 5, 4, 3],
         .short 7 ![0, 2, 6, 4, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 4, 1, 6, 5, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok134 : part 1 3 4 r134 (21664936755) = true := by decide +kernel
 
 def r140 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1525,6 +1575,7 @@ def r140 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 6, 2, 5, 6, 1, 4, 3],
         .short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok140 : part 1 4 0 r140 (0) = true := by decide +kernel
 
 def r141 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1553,6 +1604,7 @@ def r141 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 7, 5, 6, 2, 1, 3] [1, 2, 3, 3, 4, 5, 2, 1, 6, 4, 5, 6],
         .short 4 ![0, 4, 6, 5, 2, 7, 1, 3] [1, 2, 3, 3, 2, 4, 5, 1, 6, 5, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok141 : part 1 4 1 r141 (18080659485) = true := by decide +kernel
 
 def r142 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1581,6 +1633,7 @@ def r142 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 1, 2, 5, 6, 3, 4, 6],
         .short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 3, 2, 5, 6, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok142 : part 1 4 2 r142 (7314661935) = true := by decide +kernel
 
 def r143 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1609,6 +1662,7 @@ def r143 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 3, 6, 2, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 2, 3, 6, 1, 4, 5],
         .short 7 ![0, 3, 6, 2, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 4, 3, 6, 1, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok143 : part 1 4 3 r143 (6622811055) = true := by decide +kernel
 
 def r144 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1637,6 +1691,7 @@ def r144 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 2, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 2, 3, 6, 5, 4, 1],
         .short 7 ![0, 4, 6, 2, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 4, 3, 6, 5, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok144 : part 1 4 4 r144 (23399980380) = true := by decide +kernel
 
 def r150 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1665,6 +1720,7 @@ def r150 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3],
         .short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok150 : part 1 5 0 r150 (0) = true := by decide +kernel
 
 def r151 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1693,6 +1749,7 @@ def r151 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 7, 5, 6, 2, 1, 3] [1, 2, 3, 3, 4, 1, 2, 5, 6, 4, 5, 6],
         .short 4 ![0, 4, 6, 5, 7, 2, 1, 3] [1, 2, 3, 3, 2, 1, 4, 5, 6, 4, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok151 : part 1 5 1 r151 (0) = true := by decide +kernel
 
 def r152 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1721,6 +1778,7 @@ def r152 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 1, 4, 5, 6, 3, 2, 6],
         .short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 3, 4, 5, 6, 1, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok152 : part 1 5 2 r152 (0) = true := by decide +kernel
 
 def r153 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1749,6 +1807,7 @@ def r153 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 3, 6, 4, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 2, 5, 6, 1, 4, 3],
         .short 7 ![0, 3, 6, 4, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok153 : part 1 5 3 r153 (0) = true := by decide +kernel
 
 def r154 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1777,6 +1836,7 @@ def r154 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 3, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1],
         .short 7 ![0, 4, 6, 3, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok154 : part 1 5 4 r154 (0) = true := by decide +kernel
 
 def r200 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1805,6 +1865,7 @@ def r200 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 3, 1, 4, 6, 5, 7, 2] [1, 1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2],
         .short 1 ![0, 3, 1, 4, 7, 5, 6, 2] [1, 1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok200 : part 2 0 0 r200 (284835920040) = true := by decide +kernel
 
 def r201 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1833,6 +1894,7 @@ def r201 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 1, 4, 5, 7, 2] [1, 2, 3, 4, 2, 5, 6, 1, 5, 6, 4, 3],
         .short 1 ![0, 7, 3, 1, 4, 5, 6, 2] [1, 2, 3, 4, 2, 5, 6, 6, 5, 1, 4, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok201 : part 2 0 1 r201 (24235401960) = true := by decide +kernel
 
 def r202 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1861,6 +1923,7 @@ def r202 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 1, 4, 7, 5, 2] [1, 2, 3, 4, 5, 6, 2, 1, 6, 5, 4, 3],
         .short 1 ![0, 7, 3, 1, 4, 6, 5, 2] [1, 2, 3, 4, 5, 6, 2, 5, 6, 1, 4, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok202 : part 2 0 2 r202 (19895779575) = true := by decide +kernel
 
 def r203 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1889,6 +1952,7 @@ def r203 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 1, 4, 7, 5, 2] [1, 2, 3, 4, 5, 6, 6, 1, 2, 5, 4, 3],
         .short 1 ![0, 7, 3, 1, 4, 6, 5, 2] [1, 2, 3, 4, 5, 6, 6, 5, 2, 1, 4, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok203 : part 2 0 3 r203 (18080659485) = true := by decide +kernel
 
 def r204 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1917,6 +1981,7 @@ def r204 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 1, 4, 7, 5, 2] [1, 2, 3, 4, 5, 6, 6, 1, 4, 5, 2, 3],
         .short 1 ![0, 7, 3, 1, 4, 6, 5, 2] [1, 2, 3, 4, 5, 6, 6, 5, 4, 1, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok204 : part 2 0 4 r204 (0) = true := by decide +kernel
 
 def r210 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1945,6 +2010,7 @@ def r210 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 1, 4, 6, 5, 7, 2] [1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2, 1],
         .short 2 ![0, 3, 1, 4, 7, 5, 6, 2] [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok210 : part 2 1 0 r210 (284835920040) = true := by decide +kernel
 
 def r211 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -1973,6 +2039,7 @@ def r211 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 1, 4, 5, 7, 6, 2] [1, 2, 3, 1, 4, 5, 6, 4, 5, 3, 2, 6],
         .short 2 ![0, 3, 1, 4, 5, 6, 7, 2] [1, 2, 3, 1, 4, 5, 5, 4, 6, 3, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok211 : part 2 1 1 r211 (24235401960) = true := by decide +kernel
 
 def r212 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2001,6 +2068,7 @@ def r212 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 1, 4, 7, 5, 6, 2] [1, 2, 3, 4, 5, 1, 6, 5, 4, 3, 2, 6],
         .short 2 ![0, 3, 1, 4, 6, 5, 7, 2] [1, 2, 3, 4, 5, 1, 4, 5, 6, 3, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok212 : part 2 1 2 r212 (19895779575) = true := by decide +kernel
 
 def r213 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2029,6 +2097,7 @@ def r213 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 1, 4, 7, 5, 6, 2] [1, 2, 3, 4, 5, 5, 6, 1, 4, 3, 2, 6],
         .short 2 ![0, 3, 1, 4, 6, 5, 7, 2] [1, 2, 3, 4, 5, 5, 4, 1, 6, 3, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok213 : part 2 1 3 r213 (18080659485) = true := by decide +kernel
 
 def r214 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2057,6 +2126,7 @@ def r214 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 1, 4, 7, 5, 6, 2] [1, 2, 3, 4, 5, 5, 6, 3, 4, 1, 2, 6],
         .short 2 ![0, 3, 1, 4, 6, 5, 7, 2] [1, 2, 3, 4, 5, 5, 4, 3, 6, 1, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok214 : part 2 1 4 r214 (0) = true := by decide +kernel
 
 def r220 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2085,6 +2155,7 @@ def r220 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full true 1 ![0, 7, 5, 6, 2, 4, 1, 3] 9,
         .short 9 ![0, 5, 7, 4, 1, 3, 2, 6] [1, 2, 3, 4, 5, 6, 2, 5, 4, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok220 : part 2 2 0 r220 (23399980380) = true := by decide +kernel
 
 def r221 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2113,6 +2184,7 @@ def r221 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 1, 4, 2, 5, 7, 6, 3] [1, 2, 3, 4, 5, 6, 4, 5, 2, 1, 6, 3],
         .short 3 ![0, 1, 4, 2, 5, 6, 7, 3] [1, 2, 3, 4, 5, 5, 4, 6, 2, 1, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok221 : part 2 2 1 r221 (24235401960) = true := by decide +kernel
 
 def r222 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2141,6 +2213,7 @@ def r222 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 8 ![0, 5, 3, 6, 7, 4, 1, 2] 34,
         .full false 12 ![0, 7, 4, 1, 2, 6, 3, 5] 25]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok222 : part 2 2 2 r222 (3558472155) = true := by decide +kernel
 
 def r223 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2169,6 +2242,7 @@ def r223 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 3, 2, 5, 4, 6],
         .short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 1, 2, 5, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok223 : part 2 2 3 r223 (3112522560) = true := by decide +kernel
 
 def r224 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2197,6 +2271,7 @@ def r224 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 3, 4, 5, 2, 6],
         .short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 1, 4, 5, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok224 : part 2 2 4 r224 (0) = true := by decide +kernel
 
 def r230 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2225,6 +2300,7 @@ def r230 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 1 ![0, 3, 2, 6, 1, 4, 7, 5] 31,
         .full false 7 ![0, 6, 5, 2, 7, 4, 1, 3] 9]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok230 : part 2 3 0 r230 (21664936755) = true := by decide +kernel
 
 def r231 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2253,6 +2329,7 @@ def r231 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 1, 4, 7, 5, 2, 6, 3] [1, 2, 3, 4, 5, 6, 4, 3, 2, 1, 6, 5],
         .short 3 ![0, 1, 4, 6, 5, 2, 7, 3] [1, 2, 3, 4, 5, 3, 4, 6, 2, 1, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok231 : part 2 3 1 r231 (19895779575) = true := by decide +kernel
 
 def r232 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2281,6 +2358,7 @@ def r232 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 8 ![0, 5, 2, 6, 7, 4, 1, 3] 25,
         .full false 12 ![0, 7, 4, 1, 2, 6, 3, 5] 27]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok232 : part 2 3 2 r232 (5222496195) = true := by decide +kernel
 
 def r233 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2309,6 +2387,7 @@ def r233 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 2, 6, 3, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 2, 1, 4, 3, 6, 5],
         .short 7 ![0, 2, 6, 3, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 4, 1, 2, 3, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok233 : part 2 3 3 r233 (2981288835) = true := by decide +kernel
 
 def r234 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2337,6 +2416,7 @@ def r234 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 2, 6, 4, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 2, 1, 4, 5, 6, 3],
         .short 7 ![0, 2, 6, 4, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 4, 1, 2, 5, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok234 : part 2 3 4 r234 (0) = true := by decide +kernel
 
 def r240 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2365,6 +2445,7 @@ def r240 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 6, 2, 1, 6, 5, 4, 3],
         .short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 6, 2, 3, 6, 5, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok240 : part 2 4 0 r240 (23619770055) = true := by decide +kernel
 
 def r241 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2393,6 +2474,7 @@ def r241 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 1, 4, 7, 5, 6, 2, 3] [1, 2, 3, 4, 4, 5, 6, 3, 2, 1, 5, 6],
         .short 3 ![0, 1, 4, 6, 5, 2, 7, 3] [1, 2, 3, 4, 4, 3, 5, 6, 2, 1, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok241 : part 2 4 1 r241 (18080659485) = true := by decide +kernel
 
 def r242 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2421,6 +2503,7 @@ def r242 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 1, 2, 3, 6, 5, 4, 6],
         .short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 3, 2, 1, 6, 5, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok242 : part 2 4 2 r242 (4823675010) = true := by decide +kernel
 
 def r243 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2449,6 +2532,7 @@ def r243 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 3, 6, 2, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 2, 3, 4, 1, 6, 5],
         .short 7 ![0, 3, 6, 2, 7, 4, 1, 5] [1, 2, 3, 4, 5, 6, 4, 3, 2, 1, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok243 : part 2 4 3 r243 (4470239340) = true := by decide +kernel
 
 def r244 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2477,6 +2561,7 @@ def r244 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 2, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 1],
         .short 7 ![0, 4, 6, 2, 7, 3, 1, 5] [1, 2, 3, 4, 5, 6, 4, 3, 2, 5, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok244 : part 2 4 4 r244 (0) = true := by decide +kernel
 
 def r250 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2505,6 +2590,7 @@ def r250 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 6, 4, 1, 6, 5, 2, 3],
         .short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 6, 4, 3, 6, 5, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok250 : part 2 5 0 r250 (42361556580) = true := by decide +kernel
 
 def r251 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2533,6 +2619,7 @@ def r251 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 1, 4, 7, 5, 6, 2, 3] [1, 2, 3, 4, 4, 5, 2, 3, 6, 1, 5, 6],
         .short 3 ![0, 1, 4, 6, 5, 7, 2, 3] [1, 2, 3, 4, 4, 3, 2, 5, 6, 1, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok251 : part 2 5 1 r251 (0) = true := by decide +kernel
 
 def r252 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2561,6 +2648,7 @@ def r252 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 1, 4, 3, 6, 5, 2, 6],
         .short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 3, 4, 1, 6, 5, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok252 : part 2 5 2 r252 (5215468860) = true := by decide +kernel
 
 def r253 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2589,6 +2677,7 @@ def r253 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 3, 6, 4, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 2, 5, 4, 1, 6, 3],
         .short 7 ![0, 3, 6, 4, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 4, 5, 2, 1, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok253 : part 2 5 3 r253 (4067828730) = true := by decide +kernel
 
 def r254 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2617,6 +2706,7 @@ def r254 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 3, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 2, 5, 4, 3, 6, 1],
         .short 7 ![0, 4, 6, 3, 7, 2, 1, 5] [1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok254 : part 2 5 4 r254 (3773258685) = true := by decide +kernel
 
 def r300 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2645,6 +2735,7 @@ def r300 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 3, 6, 4, 1, 5, 7, 2] [1, 1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4],
         .short 1 ![0, 3, 7, 4, 1, 5, 6, 2] [1, 1, 2, 3, 4, 5, 6, 6, 5, 2, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok300 : part 3 0 0 r300 (114397097850) = true := by decide +kernel
 
 def r301 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2673,6 +2764,7 @@ def r301 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 4, 1, 5, 7, 2] [1, 2, 2, 3, 4, 5, 6, 1, 5, 6, 3, 4],
         .short 1 ![0, 7, 3, 4, 1, 5, 6, 2] [1, 2, 2, 3, 4, 5, 6, 6, 5, 1, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok301 : part 3 0 1 r301 (114397097850) = true := by decide +kernel
 
 def r302 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2701,6 +2793,7 @@ def r302 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 1, 5, 2] [1, 2, 3, 4, 5, 6, 2, 1, 6, 3, 4, 5],
         .short 1 ![0, 7, 3, 6, 4, 1, 5, 2] [1, 2, 3, 4, 5, 6, 2, 3, 6, 1, 4, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok302 : part 3 0 2 r302 (17772661305) = true := by decide +kernel
 
 def r303 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2729,6 +2822,7 @@ def r303 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 1, 5, 2] [1, 2, 3, 4, 5, 6, 6, 1, 2, 3, 4, 5],
         .short 1 ![0, 7, 3, 6, 4, 1, 5, 2] [1, 2, 3, 4, 5, 6, 6, 3, 2, 1, 4, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok303 : part 3 0 3 r303 (17049816630) = true := by decide +kernel
 
 def r304 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2757,6 +2851,7 @@ def r304 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 1, 5, 2] [1, 2, 3, 4, 5, 6, 6, 1, 4, 3, 2, 5],
         .short 1 ![0, 7, 3, 6, 4, 1, 5, 2] [1, 2, 3, 4, 5, 6, 6, 3, 4, 1, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok304 : part 3 0 4 r304 (18080659485) = true := by decide +kernel
 
 def r310 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2785,6 +2880,7 @@ def r310 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 6, 4, 1, 5, 7, 2] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1],
         .short 2 ![0, 3, 7, 4, 1, 5, 6, 2] [1, 2, 3, 4, 5, 6, 6, 5, 2, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok310 : part 3 1 0 r310 (114397097850) = true := by decide +kernel
 
 def r311 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2813,6 +2909,7 @@ def r311 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 4, 1, 5, 7, 6, 2] [1, 1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6],
         .short 2 ![0, 3, 4, 1, 5, 6, 7, 2] [1, 1, 2, 3, 4, 5, 5, 4, 6, 2, 3, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok311 : part 3 1 1 r311 (114397097850) = true := by decide +kernel
 
 def r312 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2841,6 +2938,7 @@ def r312 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 1, 5, 6, 2] [1, 2, 3, 4, 5, 1, 6, 5, 2, 3, 4, 6],
         .short 2 ![0, 3, 6, 4, 1, 5, 7, 2] [1, 2, 3, 4, 5, 1, 2, 5, 6, 3, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok312 : part 3 1 2 r312 (17772661305) = true := by decide +kernel
 
 def r313 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2869,6 +2967,7 @@ def r313 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 1, 5, 6, 2] [1, 2, 3, 4, 5, 5, 6, 1, 2, 3, 4, 6],
         .short 2 ![0, 3, 6, 4, 1, 5, 7, 2] [1, 2, 3, 4, 5, 5, 2, 1, 6, 3, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok313 : part 3 1 3 r313 (17049816630) = true := by decide +kernel
 
 def r314 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2897,6 +2996,7 @@ def r314 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 1, 5, 6, 2] [1, 2, 3, 4, 5, 5, 6, 3, 2, 1, 4, 6],
         .short 2 ![0, 3, 6, 4, 1, 5, 7, 2] [1, 2, 3, 4, 5, 5, 2, 3, 6, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok314 : part 3 1 4 r314 (18080659485) = true := by decide +kernel
 
 def r320 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2925,6 +3025,7 @@ def r320 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 1 ![0, 3, 2, 6, 4, 1, 5, 7] 10,
         .short 9 ![0, 5, 7, 4, 1, 3, 2, 6] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok320 : part 3 2 0 r320 (0) = true := by decide +kernel
 
 def r321 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2953,6 +3054,7 @@ def r321 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 2, 4, 1, 5, 7, 6, 3] [1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6, 1],
         .short 3 ![0, 2, 4, 1, 5, 6, 7, 3] [1, 2, 3, 4, 5, 5, 4, 6, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok321 : part 3 2 1 r321 (114397097850) = true := by decide +kernel
 
 def r322 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -2981,6 +3083,7 @@ def r322 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 8 ![0, 5, 3, 6, 7, 4, 1, 2] 35,
         .full false 2 ![0, 2, 6, 3, 4, 1, 5, 7] 27]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok322 : part 3 2 2 r322 (5222496195) = true := by decide +kernel
 
 def r323 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3009,6 +3112,7 @@ def r323 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 3, 2, 6, 4, 5],
         .short 8 ![0, 6, 3, 7, 4, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 1, 2, 6, 4, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok323 : part 3 2 3 r323 (4561246935) = true := by decide +kernel
 
 def r324 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3037,6 +3141,7 @@ def r324 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 1, 6, 3, 4, 6, 2, 5],
         .short 8 ![0, 6, 4, 7, 3, 1, 2, 5] [1, 2, 3, 4, 5, 3, 6, 1, 4, 6, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok324 : part 3 2 4 r324 (3773258685) = true := by decide +kernel
 
 def r330 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3065,6 +3170,7 @@ def r330 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 1 ![0, 3, 2, 6, 7, 4, 1, 5] 29,
         .full true 2 ![0, 5, 6, 2, 1, 4, 3, 7] 18]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok330 : part 3 3 0 r330 (7964810280) = true := by decide +kernel
 
 def r331 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3093,6 +3199,7 @@ def r331 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 1, 5, 2, 6, 3] [1, 2, 3, 4, 5, 6, 4, 1, 2, 3, 6, 5],
         .short 3 ![0, 6, 4, 1, 5, 2, 7, 3] [1, 2, 3, 4, 5, 1, 4, 6, 2, 3, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok331 : part 3 3 1 r331 (17772661305) = true := by decide +kernel
 
 def r332 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3121,6 +3228,7 @@ def r332 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 1, 5, 2, 6, 7, 3] [1, 2, 3, 4, 5, 3, 6, 1, 2, 5, 4, 6],
         .short 4 ![0, 4, 1, 5, 2, 6, 7, 3] [1, 2, 3, 4, 5, 3, 6, 1, 2, 6, 4, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok332 : part 3 3 2 r332 (17772661305) = true := by decide +kernel
 
 def r333 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3149,6 +3257,7 @@ def r333 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 1, 2, 6, 3, 7] 28,
         .full false 5 ![0, 5, 4, 1, 2, 6, 3, 7] 29]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok333 : part 3 3 3 r333 (2890281240) = true := by decide +kernel
 
 def r334 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3177,6 +3286,7 @@ def r334 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 1, 2, 6, 7, 3] 17,
         .full false 5 ![0, 5, 4, 1, 2, 6, 7, 3] 18]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok334 : part 3 3 4 r334 (2981288835) = true := by decide +kernel
 
 def r340 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3205,6 +3315,7 @@ def r340 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 6, 2, 1, 6, 3, 4, 5],
         .short 8 ![0, 6, 2, 7, 4, 1, 3, 5] [1, 2, 3, 4, 5, 6, 2, 3, 6, 1, 4, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok340 : part 3 4 0 r340 (8190995400) = true := by decide +kernel
 
 def r341 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3233,6 +3344,7 @@ def r341 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 1, 5, 6, 2, 3] [1, 2, 3, 4, 4, 5, 6, 1, 2, 3, 5, 6],
         .short 3 ![0, 6, 4, 1, 5, 2, 7, 3] [1, 2, 3, 4, 4, 1, 5, 6, 2, 3, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok341 : part 3 4 1 r341 (17049816630) = true := by decide +kernel
 
 def r342 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3261,6 +3373,7 @@ def r342 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 1, 5, 6, 2, 7, 3] [1, 2, 3, 3, 4, 5, 6, 1, 2, 4, 5, 6],
         .short 4 ![0, 4, 1, 5, 6, 2, 7, 3] [1, 2, 3, 3, 4, 5, 6, 1, 2, 6, 5, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok342 : part 3 4 2 r342 (17049816630) = true := by decide +kernel
 
 def r343 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3289,6 +3402,7 @@ def r343 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 1, 3, 6, 2, 7] 30,
         .full false 5 ![0, 5, 4, 1, 3, 6, 2, 7] 31]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok343 : part 3 4 3 r343 (4361350140) = true := by decide +kernel
 
 def r344 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3317,6 +3431,7 @@ def r344 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 1, 6, 2, 7, 3] 8,
         .full true 4 ![0, 4, 5, 1, 3, 6, 2, 7] 9]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok344 : part 3 4 4 r344 (3112522560) = true := by decide +kernel
 
 def r350 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3345,6 +3460,7 @@ def r350 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 6, 4, 1, 6, 3, 2, 5],
         .short 8 ![0, 6, 4, 7, 2, 1, 3, 5] [1, 2, 3, 4, 5, 6, 4, 3, 6, 1, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok350 : part 3 5 0 r350 (12528101565) = true := by decide +kernel
 
 def r351 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3373,6 +3489,7 @@ def r351 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 1, 5, 6, 2, 3] [1, 2, 3, 4, 4, 5, 2, 1, 6, 3, 5, 6],
         .short 3 ![0, 6, 4, 1, 5, 7, 2, 3] [1, 2, 3, 4, 4, 1, 2, 5, 6, 3, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok351 : part 3 5 1 r351 (18080659485) = true := by decide +kernel
 
 def r352 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3401,6 +3518,7 @@ def r352 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 1, 5, 6, 7, 2, 3] [1, 2, 3, 3, 4, 1, 5, 6, 2, 4, 6, 5],
         .short 4 ![0, 4, 1, 5, 6, 7, 2, 3] [1, 2, 3, 3, 4, 1, 5, 6, 2, 5, 6, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok352 : part 3 5 2 r352 (18080659485) = true := by decide +kernel
 
 def r353 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3429,6 +3547,7 @@ def r353 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 1, 3, 6, 7, 2] 19,
         .full true 11 ![0, 2, 7, 1, 4, 6, 3, 5] 9]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok353 : part 3 5 3 r353 (4635332415) = true := by decide +kernel
 
 def r354 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3457,6 +3576,7 @@ def r354 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 1, 6, 3, 7, 2] 9,
         .full false 5 ![0, 5, 4, 1, 6, 3, 7, 2] 10]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok354 : part 3 5 4 r354 (4561246935) = true := by decide +kernel
 
 def r400 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3485,6 +3605,7 @@ def r400 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 3, 6, 4, 7, 5, 1, 2] [1, 1, 2, 3, 4, 5, 6, 2, 5, 4, 3, 6],
         .short 1 ![0, 3, 7, 4, 6, 5, 1, 2] [1, 1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok400 : part 4 0 0 r400 (98940125970) = true := by decide +kernel
 
 def r401 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3513,6 +3634,7 @@ def r401 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 4, 7, 5, 1, 2] [1, 2, 2, 3, 4, 5, 6, 1, 5, 4, 3, 6],
         .short 1 ![0, 7, 3, 4, 6, 5, 1, 2] [1, 2, 2, 3, 4, 5, 6, 4, 5, 1, 3, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok401 : part 4 0 1 r401 (98940125970) = true := by decide +kernel
 
 def r402 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3541,6 +3663,7 @@ def r402 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 2, 5, 6, 1, 5, 3, 4, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 2, 5, 6, 3, 5, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok402 : part 4 0 2 r402 (46148640300) = true := by decide +kernel
 
 def r403 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3569,6 +3692,7 @@ def r403 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 6, 1, 2, 3, 4, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 6, 3, 2, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok403 : part 4 0 3 r403 (17772661305) = true := by decide +kernel
 
 def r404 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3597,6 +3721,7 @@ def r404 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 6, 1, 4, 3, 2, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 6, 3, 4, 1, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok404 : part 4 0 4 r404 (19895779575) = true := by decide +kernel
 
 def r410 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3625,6 +3750,7 @@ def r410 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 6, 4, 7, 5, 1, 2] [1, 2, 3, 4, 5, 6, 2, 5, 4, 3, 6, 1],
         .short 2 ![0, 3, 7, 4, 6, 5, 1, 2] [1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok410 : part 4 1 0 r410 (98940125970) = true := by decide +kernel
 
 def r411 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3653,6 +3779,7 @@ def r411 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 4, 7, 5, 1, 6, 2] [1, 1, 2, 3, 4, 5, 6, 4, 3, 2, 5, 6],
         .short 2 ![0, 3, 4, 6, 5, 1, 7, 2] [1, 1, 2, 3, 4, 5, 3, 4, 6, 2, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok411 : part 4 1 1 r411 (98940125970) = true := by decide +kernel
 
 def r412 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3681,6 +3808,7 @@ def r412 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 1, 6, 2] [1, 2, 3, 1, 4, 5, 6, 4, 2, 3, 5, 6],
         .short 2 ![0, 3, 6, 4, 5, 1, 7, 2] [1, 2, 3, 1, 4, 5, 2, 4, 6, 3, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok412 : part 4 1 2 r412 (46148640300) = true := by decide +kernel
 
 def r413 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3709,6 +3837,7 @@ def r413 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 1, 6, 2] [1, 2, 3, 4, 4, 5, 6, 1, 2, 3, 5, 6],
         .short 2 ![0, 3, 6, 4, 5, 1, 7, 2] [1, 2, 3, 4, 4, 5, 2, 1, 6, 3, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok413 : part 4 1 3 r413 (17772661305) = true := by decide +kernel
 
 def r414 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3737,6 +3866,7 @@ def r414 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 1, 6, 2] [1, 2, 3, 4, 4, 5, 6, 3, 2, 1, 5, 6],
         .short 2 ![0, 3, 6, 4, 5, 1, 7, 2] [1, 2, 3, 4, 4, 5, 2, 3, 6, 1, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok414 : part 4 1 4 r414 (19895779575) = true := by decide +kernel
 
 def r420 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3765,6 +3895,7 @@ def r420 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full true 8 ![0, 2, 3, 6, 1, 4, 7, 5] 9,
         .full false 7 ![0, 6, 5, 1, 7, 4, 3, 2] 5]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok420 : part 4 2 0 r420 (0) = true := by decide +kernel
 
 def r421 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3793,6 +3924,7 @@ def r421 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 2, 4, 7, 5, 1, 6, 3] [1, 2, 3, 4, 5, 6, 4, 3, 2, 5, 6, 1],
         .short 3 ![0, 2, 4, 6, 5, 1, 7, 3] [1, 2, 3, 4, 5, 3, 4, 6, 2, 5, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok421 : part 4 2 1 r421 (98940125970) = true := by decide +kernel
 
 def r422 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3821,6 +3953,7 @@ def r422 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 8 ![0, 5, 1, 6, 7, 4, 2, 3] 13,
         .full false 8 ![0, 5, 1, 6, 7, 4, 2, 3] 15]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok422 : part 4 2 2 r422 (7750401750) = true := by decide +kernel
 
 def r423 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3849,6 +3982,7 @@ def r423 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 1, 6, 3, 7, 4, 2, 5] [1, 2, 3, 4, 5, 1, 2, 6, 4, 3, 6, 5],
         .short 7 ![0, 1, 6, 3, 7, 4, 2, 5] [1, 2, 3, 4, 5, 1, 4, 6, 2, 3, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok423 : part 4 2 3 r423 (4635332415) = true := by decide +kernel
 
 def r424 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3877,6 +4011,7 @@ def r424 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 1, 6, 4, 7, 3, 2, 5] [1, 2, 3, 4, 5, 1, 2, 6, 4, 5, 6, 3],
         .short 7 ![0, 1, 6, 4, 7, 3, 2, 5] [1, 2, 3, 4, 5, 1, 4, 6, 2, 5, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok424 : part 4 2 4 r424 (4067828730) = true := by decide +kernel
 
 def r430 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3905,6 +4040,7 @@ def r430 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 1 ![0, 3, 2, 6, 7, 4, 5, 1] 18,
         .full false 1 ![0, 3, 2, 7, 6, 4, 5, 1] 22]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok430 : part 4 3 0 r430 (6622811055) = true := by decide +kernel
 
 def r431 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3933,6 +4069,7 @@ def r431 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 2, 5, 1, 6, 3] [1, 2, 3, 4, 5, 6, 4, 1, 2, 5, 6, 3],
         .short 3 ![0, 6, 4, 2, 5, 1, 7, 3] [1, 2, 3, 4, 5, 1, 4, 6, 2, 5, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok431 : part 4 3 1 r431 (46148640300) = true := by decide +kernel
 
 def r432 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3961,6 +4098,7 @@ def r432 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 2, 5, 1, 6, 7, 3] [1, 2, 3, 4, 5, 3, 6, 1, 4, 5, 2, 6],
         .short 4 ![0, 4, 2, 5, 1, 6, 7, 3] [1, 2, 3, 4, 5, 3, 6, 1, 4, 6, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok432 : part 4 3 2 r432 (46148640300) = true := by decide +kernel
 
 def r433 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -3989,6 +4127,7 @@ def r433 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full true 5 ![0, 5, 2, 4, 3, 7, 6, 1] 17,
         .full true 5 ![0, 5, 2, 4, 3, 6, 7, 1] 18]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok433 : part 4 3 3 r433 (4361350140) = true := by decide +kernel
 
 def r434 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4017,6 +4156,7 @@ def r434 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 5 ![0, 5, 4, 2, 1, 6, 7, 3] 21,
         .full false 5 ![0, 5, 4, 2, 1, 6, 7, 3] 22]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok434 : part 4 3 4 r434 (4470239340) = true := by decide +kernel
 
 def r440 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4045,6 +4185,7 @@ def r440 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 1, 6, 2, 7, 4, 3, 5] [1, 2, 3, 4, 5, 1, 6, 3, 2, 6, 4, 5],
         .short 7 ![0, 1, 6, 2, 7, 4, 3, 5] [1, 2, 3, 4, 5, 1, 6, 3, 4, 6, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok440 : part 4 4 0 r440 (7686276570) = true := by decide +kernel
 
 def r441 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4073,6 +4214,7 @@ def r441 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 5, 1, 6, 2, 3] [1, 2, 3, 3, 4, 5, 6, 1, 2, 4, 5, 6],
         .short 3 ![0, 6, 4, 5, 1, 2, 7, 3] [1, 2, 3, 3, 4, 1, 5, 6, 2, 4, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok441 : part 4 4 1 r441 (17772661305) = true := by decide +kernel
 
 def r442 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4101,6 +4243,7 @@ def r442 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 5, 1, 6, 2, 7, 3] [1, 2, 2, 3, 4, 5, 6, 1, 3, 4, 5, 6],
         .short 4 ![0, 4, 5, 1, 6, 2, 7, 3] [1, 2, 2, 3, 4, 5, 6, 1, 3, 6, 5, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok442 : part 4 4 2 r442 (17772661305) = true := by decide +kernel
 
 def r443 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4129,6 +4272,7 @@ def r443 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 4 ![0, 3, 5, 4, 1, 6, 2, 7] 8,
         .full false 4 ![0, 3, 5, 4, 1, 6, 2, 7] 9]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok443 : part 4 4 3 r443 (7516305720) = true := by decide +kernel
 
 def r444 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4157,6 +4301,7 @@ def r444 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 6 ![0, 5, 1, 6, 2, 7, 3, 4] [1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 1],
         .short 6 ![0, 5, 1, 6, 2, 7, 3, 4] [1, 2, 3, 4, 5, 6, 2, 5, 4, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok444 : part 4 4 4 r444 (3558472155) = true := by decide +kernel
 
 def r450 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4185,6 +4330,7 @@ def r450 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 1, 6, 4, 7, 2, 3, 5] [1, 2, 3, 4, 5, 1, 6, 5, 2, 6, 4, 3],
         .short 7 ![0, 1, 6, 4, 7, 2, 3, 5] [1, 2, 3, 4, 5, 1, 6, 5, 4, 6, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok450 : part 4 5 0 r450 (10888687845) = true := by decide +kernel
 
 def r451 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4213,6 +4359,7 @@ def r451 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 5, 1, 6, 2, 3] [1, 2, 3, 3, 4, 5, 2, 1, 6, 4, 5, 6],
         .short 3 ![0, 6, 4, 5, 1, 7, 2, 3] [1, 2, 3, 3, 4, 1, 2, 5, 6, 4, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok451 : part 4 5 1 r451 (19895779575) = true := by decide +kernel
 
 def r452 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4241,6 +4388,7 @@ def r452 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 5, 1, 6, 7, 2, 3] [1, 2, 2, 3, 4, 1, 5, 6, 3, 4, 6, 5],
         .short 4 ![0, 4, 5, 1, 6, 7, 2, 3] [1, 2, 2, 3, 4, 1, 5, 6, 3, 5, 6, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok452 : part 4 5 2 r452 (19895779575) = true := by decide +kernel
 
 def r453 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4269,6 +4417,7 @@ def r453 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 4 ![0, 3, 5, 4, 1, 6, 7, 2] 4,
         .full false 4 ![0, 3, 5, 4, 1, 6, 7, 2] 5]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok453 : part 4 5 3 r453 (7829700795) = true := by decide +kernel
 
 def r454 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4297,6 +4446,7 @@ def r454 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 6 ![0, 5, 1, 6, 3, 7, 2, 4] [1, 2, 3, 4, 5, 6, 2, 3, 6, 5, 4, 1],
         .short 6 ![0, 5, 1, 6, 3, 7, 2, 4] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok454 : part 4 5 4 r454 (5222496195) = true := by decide +kernel
 
 def r500 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4325,6 +4475,7 @@ def r500 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 3, 6, 4, 7, 5, 1, 2] [1, 1, 2, 3, 4, 5, 5, 2, 6, 4, 3, 6],
         .short 1 ![0, 3, 7, 4, 6, 5, 1, 2] [1, 1, 2, 3, 4, 5, 5, 4, 6, 2, 3, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok500 : part 5 0 0 r500 (114397097850) = true := by decide +kernel
 
 def r501 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4353,6 +4504,7 @@ def r501 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 4, 7, 5, 1, 2] [1, 2, 2, 3, 4, 5, 5, 1, 6, 4, 3, 6],
         .short 1 ![0, 7, 3, 4, 6, 5, 1, 2] [1, 2, 2, 3, 4, 5, 5, 4, 6, 1, 3, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok501 : part 5 0 1 r501 (114397097850) = true := by decide +kernel
 
 def r502 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4381,6 +4533,7 @@ def r502 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 2, 5, 5, 1, 6, 3, 4, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 2, 5, 5, 3, 6, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok502 : part 5 0 2 r502 (47869523100) = true := by decide +kernel
 
 def r503 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4409,6 +4562,7 @@ def r503 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 2, 1, 6, 3, 4, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 2, 3, 6, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok503 : part 5 0 3 r503 (46148640300) = true := by decide +kernel
 
 def r504 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4437,6 +4591,7 @@ def r504 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 4, 1, 6, 3, 2, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 4, 3, 6, 1, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok504 : part 5 0 4 r504 (24235401960) = true := by decide +kernel
 
 def r510 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4465,6 +4620,7 @@ def r510 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 6, 4, 7, 5, 1, 2] [1, 2, 3, 4, 5, 5, 2, 6, 4, 3, 6, 1],
         .short 2 ![0, 3, 7, 4, 6, 5, 1, 2] [1, 2, 3, 4, 5, 5, 4, 6, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok510 : part 5 1 0 r510 (114397097850) = true := by decide +kernel
 
 def r511 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4493,6 +4649,7 @@ def r511 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 4, 7, 5, 6, 1, 2] [1, 1, 2, 3, 4, 4, 5, 6, 3, 2, 6, 5],
         .short 2 ![0, 3, 4, 6, 5, 1, 7, 2] [1, 1, 2, 3, 4, 4, 3, 5, 6, 2, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok511 : part 5 1 1 r511 (114397097850) = true := by decide +kernel
 
 def r512 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4521,6 +4678,7 @@ def r512 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 6, 1, 2] [1, 2, 3, 1, 4, 4, 5, 6, 2, 3, 6, 5],
         .short 2 ![0, 3, 6, 4, 5, 1, 7, 2] [1, 2, 3, 1, 4, 4, 2, 5, 6, 3, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok512 : part 5 1 2 r512 (47869523100) = true := by decide +kernel
 
 def r513 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4549,6 +4707,7 @@ def r513 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 6, 1, 2] [1, 2, 3, 4, 4, 1, 5, 6, 2, 3, 6, 5],
         .short 2 ![0, 3, 6, 4, 5, 1, 7, 2] [1, 2, 3, 4, 4, 1, 2, 5, 6, 3, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok513 : part 5 1 3 r513 (46148640300) = true := by decide +kernel
 
 def r514 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4577,6 +4736,7 @@ def r514 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 6, 1, 2] [1, 2, 3, 4, 4, 3, 5, 6, 2, 1, 6, 5],
         .short 2 ![0, 3, 6, 4, 5, 1, 7, 2] [1, 2, 3, 4, 4, 3, 2, 5, 6, 1, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok514 : part 5 1 4 r514 (24235401960) = true := by decide +kernel
 
 def r520 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4605,6 +4765,7 @@ def r520 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 1, 7, 4, 3, 2, 5] [1, 2, 3, 4, 2, 5, 6, 1, 5, 6, 4, 3],
         .short 8 ![0, 6, 1, 7, 4, 3, 2, 5] [1, 2, 3, 4, 2, 5, 6, 3, 5, 6, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok520 : part 5 2 0 r520 (0) = true := by decide +kernel
 
 def r521 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4633,6 +4794,7 @@ def r521 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 2, 4, 7, 5, 6, 1, 3] [1, 2, 3, 4, 4, 5, 6, 3, 2, 6, 5, 1],
         .short 3 ![0, 2, 4, 6, 5, 1, 7, 3] [1, 2, 3, 4, 4, 3, 5, 6, 2, 5, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok521 : part 5 2 1 r521 (114397097850) = true := by decide +kernel
 
 def r522 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4661,6 +4823,7 @@ def r522 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 1, 7, 4, 2, 3, 5] [1, 2, 3, 4, 2, 1, 5, 3, 6, 5, 4, 6],
         .short 8 ![0, 6, 1, 7, 4, 2, 3, 5] [1, 2, 3, 4, 2, 3, 5, 1, 6, 5, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok522 : part 5 2 2 r522 (9557140320) = true := by decide +kernel
 
 def r523 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4689,6 +4852,7 @@ def r523 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 3, 6, 1, 7, 4, 2, 5] [1, 2, 3, 4, 5, 3, 2, 6, 4, 1, 6, 5],
         .short 7 ![0, 3, 6, 1, 7, 4, 2, 5] [1, 2, 3, 4, 5, 3, 4, 6, 2, 1, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok523 : part 5 2 3 r523 (7829700795) = true := by decide +kernel
 
 def r524 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4717,6 +4881,7 @@ def r524 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 1, 7, 3, 2, 5] [1, 2, 3, 4, 5, 3, 2, 6, 4, 5, 6, 1],
         .short 7 ![0, 4, 6, 1, 7, 3, 2, 5] [1, 2, 3, 4, 5, 3, 4, 6, 2, 5, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok524 : part 5 2 4 r524 (5215468860) = true := by decide +kernel
 
 def r530 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4745,6 +4910,7 @@ def r530 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 1, 7, 4, 3, 2, 5] [1, 2, 3, 4, 2, 5, 6, 1, 5, 3, 4, 6],
         .short 8 ![0, 6, 1, 7, 4, 3, 2, 5] [1, 2, 3, 4, 2, 5, 6, 3, 5, 1, 4, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok530 : part 5 3 0 r530 (7314661935) = true := by decide +kernel
 
 def r531 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4773,6 +4939,7 @@ def r531 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 2, 5, 6, 1, 3] [1, 2, 3, 4, 4, 5, 6, 1, 2, 6, 5, 3],
         .short 3 ![0, 6, 4, 2, 5, 1, 7, 3] [1, 2, 3, 4, 4, 1, 5, 6, 2, 5, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok531 : part 5 3 1 r531 (47869523100) = true := by decide +kernel
 
 def r532 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4801,6 +4968,7 @@ def r532 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 2, 5, 6, 1, 7, 3] [1, 2, 3, 3, 4, 5, 6, 1, 5, 4, 2, 6],
         .short 4 ![0, 4, 2, 5, 6, 1, 7, 3] [1, 2, 3, 3, 4, 5, 6, 1, 5, 6, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok532 : part 5 3 2 r532 (47869523100) = true := by decide +kernel
 
 def r533 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4829,6 +4997,7 @@ def r533 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 11 ![0, 1, 7, 4, 6, 2, 3, 5] 19,
         .full false 11 ![0, 1, 7, 4, 2, 6, 3, 5] 9]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok533 : part 5 3 3 r533 (7516305720) = true := by decide +kernel
 
 def r534 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4857,6 +5026,7 @@ def r534 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full true 4 ![0, 4, 5, 2, 3, 7, 6, 1] 4,
         .full false 11 ![0, 1, 7, 3, 2, 6, 5, 4] 5]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok534 : part 5 3 4 r534 (4823675010) = true := by decide +kernel
 
 def r540 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4885,6 +5055,7 @@ def r540 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 2, 6, 1, 7, 4, 3, 5] [1, 2, 3, 4, 5, 3, 6, 1, 2, 6, 4, 5],
         .short 7 ![0, 2, 6, 1, 7, 4, 3, 5] [1, 2, 3, 4, 5, 3, 6, 1, 4, 6, 2, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok540 : part 5 4 0 r540 (8360473275) = true := by decide +kernel
 
 def r541 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4913,6 +5084,7 @@ def r541 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 5, 2, 6, 1, 3] [1, 2, 3, 3, 4, 5, 6, 1, 2, 6, 5, 4],
         .short 3 ![0, 6, 4, 5, 2, 1, 7, 3] [1, 2, 3, 3, 4, 1, 5, 6, 2, 5, 6, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok541 : part 5 4 1 r541 (46148640300) = true := by decide +kernel
 
 def r542 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4941,6 +5113,7 @@ def r542 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 5, 2, 6, 1, 7, 3] [1, 2, 2, 3, 4, 5, 6, 1, 5, 4, 3, 6],
         .short 4 ![0, 4, 5, 2, 6, 1, 7, 3] [1, 2, 2, 3, 4, 5, 6, 1, 5, 6, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok542 : part 5 4 2 r542 (46148640300) = true := by decide +kernel
 
 def r543 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4969,6 +5142,7 @@ def r543 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full true 5 ![0, 5, 3, 4, 7, 2, 6, 1] 9,
         .full false 4 ![0, 3, 5, 4, 2, 6, 1, 7] 10]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok543 : part 5 4 3 r543 (22073849595) = true := by decide +kernel
 
 def r544 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -4997,6 +5171,7 @@ def r544 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 6 ![0, 5, 2, 6, 1, 7, 3, 4] [1, 2, 3, 4, 5, 6, 4, 3, 2, 5, 6, 1],
         .short 6 ![0, 5, 2, 6, 1, 7, 3, 4] [1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok544 : part 5 4 4 r544 (5222496195) = true := by decide +kernel
 
 def r550 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5025,6 +5200,7 @@ def r550 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 1, 7, 2, 3, 5] [1, 2, 3, 4, 5, 3, 6, 5, 2, 6, 4, 1],
         .short 7 ![0, 4, 6, 1, 7, 2, 3, 5] [1, 2, 3, 4, 5, 3, 6, 5, 4, 6, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok550 : part 5 5 0 r550 (12906443340) = true := by decide +kernel
 
 def r551 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5053,6 +5229,7 @@ def r551 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 5, 6, 1, 2, 3] [1, 2, 3, 3, 2, 4, 5, 1, 6, 5, 4, 6],
         .short 3 ![0, 6, 4, 5, 1, 7, 2, 3] [1, 2, 3, 3, 2, 1, 4, 5, 6, 4, 5, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok551 : part 5 5 1 r551 (24235401960) = true := by decide +kernel
 
 def r552 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5081,6 +5258,7 @@ def r552 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 5, 6, 1, 7, 2, 3] [1, 2, 2, 1, 3, 4, 5, 6, 4, 3, 6, 5],
         .short 4 ![0, 4, 5, 6, 1, 7, 2, 3] [1, 2, 2, 1, 3, 4, 5, 6, 4, 5, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok552 : part 5 5 2 r552 (24235401960) = true := by decide +kernel
 
 def r553 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5109,6 +5287,7 @@ def r553 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.full false 4 ![0, 3, 5, 4, 6, 1, 7, 2] 1,
         .full false 4 ![0, 3, 5, 4, 6, 1, 7, 2] 2]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok553 : part 5 5 3 r553 (9557140320) = true := by decide +kernel
 
 def r554 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5137,6 +5316,7 @@ def r554 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 6 ![0, 5, 3, 6, 1, 7, 2, 4] [1, 2, 3, 4, 5, 6, 4, 3, 6, 5, 2, 1],
         .short 6 ![0, 5, 3, 6, 1, 7, 2, 4] [1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok554 : part 5 5 4 r554 (7750401750) = true := by decide +kernel
 
 def r600 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5165,6 +5345,7 @@ def r600 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 3, 6, 4, 7, 5, 1, 2] [1, 1, 2, 3, 4, 5, 5, 2, 3, 4, 6, 6],
         .short 1 ![0, 3, 7, 4, 6, 5, 1, 2] [1, 1, 2, 3, 4, 5, 5, 4, 3, 2, 6, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok600 : part 6 0 0 r600 (284835920040) = true := by decide +kernel
 
 def r601 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5193,6 +5374,7 @@ def r601 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 4, 7, 5, 1, 2] [1, 2, 2, 3, 4, 5, 5, 1, 3, 4, 6, 6],
         .short 1 ![0, 7, 3, 4, 6, 5, 1, 2] [1, 2, 2, 3, 4, 5, 5, 4, 3, 1, 6, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok601 : part 6 0 1 r601 (284835920040) = true := by decide +kernel
 
 def r602 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5221,6 +5403,7 @@ def r602 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 2, 5, 5, 1, 4, 3, 6, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 2, 5, 5, 3, 4, 1, 6, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok602 : part 6 0 2 r602 (114397097850) = true := by decide +kernel
 
 def r603 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5249,6 +5432,7 @@ def r603 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 2, 1, 4, 3, 6, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 2, 3, 4, 1, 6, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok603 : part 6 0 3 r603 (98940125970) = true := by decide +kernel
 
 def r604 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5277,6 +5461,7 @@ def r604 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 1 ![0, 6, 3, 7, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 4, 1, 2, 3, 6, 6],
         .short 1 ![0, 7, 3, 6, 4, 5, 1, 2] [1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 6, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok604 : part 6 0 4 r604 (114397097850) = true := by decide +kernel
 
 def r610 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5305,6 +5490,7 @@ def r610 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 6, 4, 7, 5, 1, 2] [1, 2, 3, 4, 5, 5, 2, 3, 4, 6, 6, 1],
         .short 2 ![0, 3, 7, 4, 6, 5, 1, 2] [1, 2, 3, 4, 5, 5, 4, 3, 2, 6, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok610 : part 6 1 0 r610 (284835920040) = true := by decide +kernel
 
 def r611 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5333,6 +5519,7 @@ def r611 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 4, 7, 5, 6, 1, 2] [1, 1, 2, 3, 4, 4, 5, 2, 3, 6, 6, 5],
         .short 2 ![0, 3, 4, 6, 5, 7, 1, 2] [1, 1, 2, 3, 4, 4, 3, 2, 5, 6, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok611 : part 6 1 1 r611 (284835920040) = true := by decide +kernel
 
 def r612 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5361,6 +5548,7 @@ def r612 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 6, 1, 2] [1, 2, 3, 1, 4, 4, 5, 3, 2, 6, 6, 5],
         .short 2 ![0, 3, 6, 4, 5, 7, 1, 2] [1, 2, 3, 1, 4, 4, 2, 3, 5, 6, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok612 : part 6 1 2 r612 (114397097850) = true := by decide +kernel
 
 def r613 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5389,6 +5577,7 @@ def r613 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 6, 1, 2] [1, 2, 3, 4, 4, 1, 5, 3, 2, 6, 6, 5],
         .short 2 ![0, 3, 6, 4, 5, 7, 1, 2] [1, 2, 3, 4, 4, 1, 2, 3, 5, 6, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok613 : part 6 1 3 r613 (98940125970) = true := by decide +kernel
 
 def r614 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5417,6 +5606,7 @@ def r614 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 2 ![0, 3, 7, 4, 5, 6, 1, 2] [1, 2, 3, 4, 4, 3, 5, 1, 2, 6, 6, 5],
         .short 2 ![0, 3, 6, 4, 5, 7, 1, 2] [1, 2, 3, 4, 4, 3, 2, 1, 5, 6, 6, 5]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok614 : part 6 1 4 r614 (114397097850) = true := by decide +kernel
 
 def r620 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5445,6 +5635,7 @@ def r620 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 1, 3, 2, 5] [1, 2, 3, 4, 4, 5, 6, 1, 5, 6, 2, 3],
         .short 8 ![0, 6, 4, 7, 1, 3, 2, 5] [1, 2, 3, 4, 4, 5, 6, 3, 5, 6, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok620 : part 6 2 0 r620 (0) = true := by decide +kernel
 
 def r621 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5473,6 +5664,7 @@ def r621 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 2, 4, 7, 5, 6, 1, 3] [1, 2, 3, 4, 4, 5, 2, 3, 6, 6, 5, 1],
         .short 3 ![0, 2, 4, 6, 5, 7, 1, 3] [1, 2, 3, 4, 4, 3, 2, 5, 6, 6, 5, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok621 : part 6 2 1 r621 (284835920040) = true := by decide +kernel
 
 def r622 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5501,6 +5693,7 @@ def r622 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 1, 2, 3, 5] [1, 2, 3, 4, 4, 1, 5, 3, 6, 5, 2, 6],
         .short 8 ![0, 6, 4, 7, 1, 2, 3, 5] [1, 2, 3, 4, 4, 3, 5, 1, 6, 5, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok622 : part 6 2 2 r622 (24235401960) = true := by decide +kernel
 
 def r623 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5529,6 +5722,7 @@ def r623 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 3, 6, 4, 7, 1, 2, 5] [1, 2, 3, 4, 5, 5, 2, 6, 4, 1, 6, 3],
         .short 7 ![0, 3, 6, 4, 7, 1, 2, 5] [1, 2, 3, 4, 5, 5, 4, 6, 2, 1, 6, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok623 : part 6 2 3 r623 (19895779575) = true := by decide +kernel
 
 def r624 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5557,6 +5751,7 @@ def r624 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 3, 7, 1, 2, 5] [1, 2, 3, 4, 5, 5, 2, 6, 4, 3, 6, 1],
         .short 7 ![0, 4, 6, 3, 7, 1, 2, 5] [1, 2, 3, 4, 5, 5, 4, 6, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok624 : part 6 2 4 r624 (18080659485) = true := by decide +kernel
 
 def r630 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5585,6 +5780,7 @@ def r630 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 8 ![0, 6, 4, 7, 1, 3, 2, 5] [1, 2, 3, 4, 4, 5, 6, 1, 5, 3, 2, 6],
         .short 8 ![0, 6, 4, 7, 1, 3, 2, 5] [1, 2, 3, 4, 4, 5, 6, 3, 5, 1, 2, 6]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok630 : part 6 3 0 r630 (18080659485) = true := by decide +kernel
 
 def r631 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5613,6 +5809,7 @@ def r631 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 2, 5, 6, 1, 3] [1, 2, 3, 4, 4, 5, 2, 1, 6, 6, 5, 3],
         .short 3 ![0, 6, 4, 2, 5, 7, 1, 3] [1, 2, 3, 4, 4, 1, 2, 5, 6, 6, 5, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok631 : part 6 3 1 r631 (114397097850) = true := by decide +kernel
 
 def r632 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5641,6 +5838,7 @@ def r632 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 2, 5, 6, 7, 1, 3] [1, 2, 3, 3, 4, 1, 5, 6, 6, 4, 2, 5],
         .short 4 ![0, 4, 2, 5, 6, 7, 1, 3] [1, 2, 3, 3, 4, 1, 5, 6, 6, 5, 2, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok632 : part 6 3 2 r632 (114397097850) = true := by decide +kernel
 
 def r633 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5669,6 +5867,7 @@ def r633 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 13 ![0, 6, 2, 7, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 2, 5, 4, 1, 6, 3],
         .short 13 ![0, 7, 2, 6, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 2, 5, 4, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok633 : part 6 3 3 r633 (17772661305) = true := by decide +kernel
 
 def r634 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5697,6 +5896,7 @@ def r634 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 13 ![0, 6, 2, 7, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 2, 5, 6, 1, 4, 3],
         .short 13 ![0, 7, 2, 6, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 2, 5, 6, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok634 : part 6 3 4 r634 (17049816630) = true := by decide +kernel
 
 def r640 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5725,6 +5925,7 @@ def r640 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 2, 6, 4, 7, 1, 3, 5] [1, 2, 3, 4, 5, 5, 6, 1, 2, 6, 4, 3],
         .short 7 ![0, 2, 6, 4, 7, 1, 3, 5] [1, 2, 3, 4, 5, 5, 6, 1, 4, 6, 2, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok640 : part 6 4 0 r640 (19895779575) = true := by decide +kernel
 
 def r641 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5753,6 +5954,7 @@ def r641 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 5, 2, 6, 1, 3] [1, 2, 3, 3, 4, 5, 2, 1, 6, 6, 5, 4],
         .short 3 ![0, 6, 4, 5, 2, 7, 1, 3] [1, 2, 3, 3, 4, 1, 2, 5, 6, 6, 5, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok641 : part 6 4 1 r641 (98940125970) = true := by decide +kernel
 
 def r642 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5781,6 +5983,7 @@ def r642 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 5, 2, 6, 7, 1, 3] [1, 2, 2, 3, 4, 1, 5, 6, 6, 4, 3, 5],
         .short 4 ![0, 4, 5, 2, 6, 7, 1, 3] [1, 2, 2, 3, 4, 1, 5, 6, 6, 5, 3, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok642 : part 6 4 2 r642 (98940125970) = true := by decide +kernel
 
 def r643 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5809,6 +6012,7 @@ def r643 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 13 ![0, 6, 2, 7, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 4, 5, 2, 1, 6, 3],
         .short 13 ![0, 7, 2, 6, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 4, 5, 2, 3, 6, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok643 : part 6 4 3 r643 (46148640300) = true := by decide +kernel
 
 def r644 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5837,6 +6041,7 @@ def r644 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 6 ![0, 5, 2, 6, 3, 7, 1, 4] [1, 2, 3, 4, 5, 6, 6, 3, 2, 5, 4, 1],
         .short 6 ![0, 5, 2, 6, 3, 7, 1, 4] [1, 2, 3, 4, 5, 6, 6, 5, 2, 3, 4, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok644 : part 6 4 4 r644 (17772661305) = true := by decide +kernel
 
 def r650 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5865,6 +6070,7 @@ def r650 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 7 ![0, 4, 6, 2, 7, 1, 3, 5] [1, 2, 3, 4, 5, 5, 6, 3, 2, 6, 4, 1],
         .short 7 ![0, 4, 6, 2, 7, 1, 3, 5] [1, 2, 3, 4, 5, 5, 6, 3, 4, 6, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok650 : part 6 5 0 r650 (24235401960) = true := by decide +kernel
 
 def r651 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5893,6 +6099,7 @@ def r651 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 3 ![0, 7, 4, 5, 6, 2, 1, 3] [1, 2, 3, 3, 2, 4, 5, 1, 6, 6, 4, 5],
         .short 3 ![0, 6, 4, 5, 2, 7, 1, 3] [1, 2, 3, 3, 2, 1, 4, 5, 6, 6, 5, 4]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok651 : part 6 5 1 r651 (114397097850) = true := by decide +kernel
 
 def r652 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5921,6 +6128,7 @@ def r652 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 4 ![0, 4, 5, 6, 2, 7, 1, 3] [1, 2, 2, 1, 3, 4, 5, 6, 6, 3, 4, 5],
         .short 4 ![0, 4, 5, 6, 2, 7, 1, 3] [1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 4, 3]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok652 : part 6 5 2 r652 (114397097850) = true := by decide +kernel
 
 def r653 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5949,6 +6157,7 @@ def r653 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 13 ![0, 6, 2, 7, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3],
         .short 13 ![0, 7, 2, 6, 3, 5, 4, 1] [1, 2, 3, 4, 5, 6, 4, 5, 6, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok653 : part 6 5 3 r653 (47869523100) = true := by decide +kernel
 
 def r654 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -5977,6 +6186,7 @@ def r654 : Fin 4 → Fin 3 → Fin 2 → Reduction :=
       ![.short 6 ![0, 5, 3, 6, 2, 7, 1, 4] [1, 2, 3, 4, 5, 6, 6, 3, 4, 5, 2, 1],
         .short 6 ![0, 5, 3, 6, 2, 7, 1, 4] [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1]]]]
 
+/-- 24 routes and their subtotal. Lean 4.35.0 checks all 210 batches with the sum in 826 s. -/
 theorem ok654 : part 6 5 4 r654 (46148640300) = true := by decide +kernel
 
 def batches : Fin 7 → Fin 6 → Fin 5 → Fin 4 → Fin 3 → Fin 2 → Reduction :=
@@ -6865,6 +7075,7 @@ theorem partition (i : Fin 7) (j : Fin 6) (k : Fin 5) :
   · exact block5 j k
   · exact block6 j k
 
+/-- The sum checks 210 subtotals. The full module takes 826 s with Lean 4.35.0. -/
 theorem moment_of_full_limits (h : FullLimits representatives amounts) :
     moment = 5019681961 / 9035415 := by
   apply moment_of_reductions representatives amounts h instructions
