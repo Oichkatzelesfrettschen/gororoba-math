@@ -325,7 +325,32 @@ applies the [second projection bound](gram-limit.md), which
 now gives 4 + 16 + 1 ≤ 16 + 2s. Hence s ≥ 3. Evenness forces s = 4
 and equality of the kernels. Level-four rigidity and the proportional
 case give b = ±Ja. This proves the maximal case of BDI Theorem 14.6.
-The smaller nullities in that theorem require separate arguments.
+
+[LevelFiveNullity](../lean/GororobaMath/CayleyDickson/LevelFiveNullity.lean)
+completes BDI Theorem 14.6 under its common-kernel hypothesis. Let
+w ≠ 0 satisfy aw = bw = 0 and assume (a,b) ≠ 0. Check b = ±Ja first.
+Otherwise both p = a − Jb and q = a + Jb are nonzero and kill w.
+Each kernel has dimension four. Chain orthogonality gives the
+eight-dimensional subspace of the parent kernel parametrized by
+(x+y,J(x−y)) for x in Ann(p) and y in Ann(q).
+
+Multiplying (a,b) by (Ja,Jb) gives the pair
+
+    ((N(a) − N(b))J, 2⟨Ja,b⟩ − 2⟨a,b⟩J).
+
+Write D = N(a) − N(b) and E = −2⟨a,b⟩. Skew adjointness gives a
+linear equation with coefficients D,E on the two J coordinates
+of a kernel vector. Rotating the vector gives the second equation.
+If D² + E² is positive, both coordinates vanish. Two differences
+of inner products then suffice to split the kernel into the two
+rotated kernels, giving nullity at most 4 + 4 + 2. Divisibility
+by four leaves eight.
+
+If D = E = 0, subtract a multiple of the last unit times (a,b)
+from (Ja,Jb) to cancel the remaining scalar term. The resulting
+kernel vector lies outside the graph. Membership would give
+Ja = cb and equal lengths would imply c = ±1, a signed case.
+Nullity exceeds eight and falls short of sixteen, so it equals twelve.
 
 `classified_three` closes the induction. `maximal_iff_branch` combines
 BDI 15.6 and 10.2 for every level at least five, with arbitrary
