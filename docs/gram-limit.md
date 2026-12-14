@@ -521,11 +521,13 @@ At dimension d = 2^n the k+1 free coordinates supply d^(k+1)
 assignments. One factor d cancels the trace normalization. The
 remaining sphere correction is the product of 1/(1+2j/d) over
 0 ≤ j < k. Each factor tends to one at fixed k. The argument
-establishes existence independently of computing the rational value.
+establishes existence without computing the limiting value.
 
 The Rocq module [PairInsertion](../rocq/quantum/GramOrders.v) enumerates
 partner slots with labels in descending order. It proves the doubled
-word invariant, the double factorial count, convergence of the sphere
+word invariant and the double factorial count. The fresh label determines
+the partner slot and recovers the shorter word, so `distinct` excludes
+duplicates. Rocq proves convergence of the sphere
 correction and convergence of the sum given individual walk limits.
 Rocq still needs the signed walk limit and trace expansion.
 
@@ -582,7 +584,7 @@ mean absolute contribution before division by π by
 
 Here m_k ≤ 2^k k!, 4^k ≤ 2 k! and (2k)! ≥ k! k^k. The numerator
 is at most 6 k! k^k since 2^k 4^k T^(2k) = k^k.
-The remaining factor 3/k is at most 4^(−n). Thus the same rational
+The remaining factor 3/k is at most 4^(−n). Thus the same real
 moment inputs and the same scale indices give the error bound
 50·4^(−n) and an absolutely convergent series of differences under
 the singular window hypothesis alone.
@@ -590,7 +592,12 @@ the singular window hypothesis alone.
 For the limiting Gram law, `tail_of_mean` requires only
 `MeanCompression` for absence of an atom at four and that error
 estimate. This does not evaluate high order moments efficiently.
-At n = 1 the sum still uses moments through order 511.
+Under the same hypothesis, `empirical_tail` gives almost sure convergence
+of the strict fraction for any coupling with uniform sphere marginals.
+The definition of `moments` chooses real limits. It supplies neither
+rational evaluations nor rounding guarantees. At n = 1 the sum uses
+moments through order 511 and the error bound is 12.5. The bound first
+falls below one at n = 3, requiring moments through order 2,097,151.
 
 [Rocq](../rocq/quantum/GramPassage.v) checks the finite truncation,
 the scalar limit passage at dyadic cutoffs, the finite cubic bound
@@ -645,7 +652,8 @@ balance equation forces the parent nullity to equal twice that of
 the first half, contradicting the strict gap. The equations
 1+u²−v² = 0 and 2uv = 0 force u = 0 and v = ±1. Normalization gives
 the signed form. The remaining input to `converse_of_complex` is
-complex dependence of the halves. Proposition 15.6 uses the dimension
+complex dependence of the halves at every level from dimension 32.
+Proposition 15.6 uses the dimension
 32 classification from Corollary 14.7 as its induction base.
 
 For A₅ let B = LᵀL and N be the squared operand norm.

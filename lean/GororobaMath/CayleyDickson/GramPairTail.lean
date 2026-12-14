@@ -67,4 +67,12 @@ theorem tail_of_mean (h : MeanCompression) :
       50 * (1/4 : ℝ)^n :=
   ⟨(limiting_window h).noAtom, (tail_of_window (limiting_window h)).1⟩
 
+theorem empirical_tail (h : MeanCompression) {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    (v : ∀ n : ℕ, Ω → Surface (Ambient n))
+    (law : ∀ n, MeasurePreserving (v n) P (uniformSphere (Ambient n))) :
+    ∀ᵐ x ∂P, Tendsto (fun n => (gramLaw (unitOperand n (v n x)) : Measure ℝ).real (Ioi 4))
+      atTop (𝓝 ((limitingLaw : Measure ℝ).real (Ioi 4))) :=
+  (empirical_limit v law).mono fun _ hw => (limiting_window h).strictTailLimit hw
+
 end CayleyDickson.Tower.Projection.AllOrders

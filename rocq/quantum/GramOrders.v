@@ -51,6 +51,60 @@ Proof.
   simpl. lia.
 Qed.
 
+
+Lemma recover a w v i j :
+  ~ In a w -> ~ In a v -> (i <= length w)%nat -> (j <= length v)%nat ->
+  insert i a w = insert j a v -> i = j /\ w = v.
+Proof.
+  revert v i j. induction w as [|b w ih]; intros [|c v] [|i] [|j];
+    simpl; intros hw hv hi hj e; try lia; try solve [intuition congruence].
+  injection e as h e. subst c.
+  destruct (ih v i j) as [-> ->]; try tauto; try lia; auto.
+Qed.
+
+Lemma valid k w : In w (words k) -> ~ In k w /\ length w = (2*k)%nat.
+Proof.
+  intro hw. pose proof (doubled k w hw) as p.
+  split.
+  - intro h. apply (Permutation_in _ p) in h. apply in_app_iff in h.
+    assert (b : forall j x, In x (labels j) -> (x < j)%nat).
+    { induction j; simpl; intros x hx; [contradiction|].
+      destruct hx as [<-|hx]; [lia|specialize (IHj x hx); lia]. }
+    destruct h as [h|h]; exact (Nat.lt_irrefl k (b k k h)).
+  - rewrite (Permutation_length p), length_app.
+    assert (b : forall j, length (labels j) = j) by (induction j; simpl; congruence).
+    rewrite b. lia.
+Qed.
+
+Theorem distinct k : NoDup (words k).
+Proof.
+  induction k as [|k ih]; [constructor; [simpl; tauto|constructor]|].
+  cbn [words].
+  assert (ok : forall w, In w (words k) -> ~ In k w /\ length w = (2*k)%nat)
+    by apply valid.
+  induction ih as [|w l hn hl ih]; [constructor|].
+  destruct (ok w (or_introl eq_refl)) as [hw len].
+  cbn [flat_map]. apply NoDup_app.
+  - assert (bound : forall i, In i (seq 0 (2*k+1)) -> (i <= length w)%nat)
+      by (intros i h; apply in_seq in h; lia).
+    generalize (seq_NoDup (2*k+1) 0). revert bound.
+    generalize (seq 0 (2*k+1)). intros s b hs.
+    induction hs as [|i s hi hs ihs]; [constructor|].
+    constructor.
+    + intro h. apply in_map_iff in h. destruct h as [j [e hj]].
+      injection e as e.
+      destruct (recover k w w j i hw hw (b j (or_intror hj)) (b i (or_introl eq_refl)) e)
+        as [-> _]. contradiction.
+    + apply ihs. intros j hj. apply b. right. exact hj.
+  - apply ih. intros v hv. apply ok. right. exact hv.
+  - intros x h g. apply in_map_iff in h. destruct h as [i [<- hi]].
+    apply in_flat_map in g. destruct g as [v [hv g]].
+    apply in_map_iff in g. destruct g as [j [e hj]].
+    destruct (ok v (or_intror hv)) as [hv' len'].
+    apply in_seq in hi, hj. injection e as e.
+    destruct (recover k v w j i hv' hw ltac:(lia) ltac:(lia) e) as [_ ->].
+    contradiction.
+Qed.
 Fixpoint correction (k n : nat) : R :=
   match k with
   | O => 1
