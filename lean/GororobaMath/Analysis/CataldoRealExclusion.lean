@@ -3,6 +3,21 @@ module
 
 public import GororobaMath.Analysis.CataldoPhysicalCount
 
+/-!
+# Real temporal rates at stiffness 105/32
+
+The spectral parameter is z = s² for temporal rate s. The real diagonal
+uses t ≥ 0 in u′′ = (V + t A)u. Its boundary term adds the positive
+multiplier (16x/9 + x²) times Re(u′ conj u) to (−4/9 − 3x/4)|u|².
+The normalized throat has unit leading amplitude and both components
+decay at infinity. One physical upper mode excludes every real s.
+
+The matching convention takes exterior logarithmic derivative −f and
+impedance −3(JE + f E)/(2(JR + f R)). The pair count assumes the
+differentiable data, flux signs, energy bounds, samples and matched
+columns. It leaves negative real z outside the real-rate exclusion.
+-/
+
 @[expose] public section
 
 open Set Filter Topology
