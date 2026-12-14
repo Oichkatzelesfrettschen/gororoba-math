@@ -278,6 +278,7 @@ public import GororobaMath.Relativity.CataldoWormhole
 public import GororobaMath.Relativity.CataldoComposite
 public import GororobaMath.Relativity.CataldoWormholeMass
 public import GororobaMath.Relativity.FermionLift
+public import GororobaMath.Relativity.ScalarPair
 public import GororobaMath.Relativity.VacuumExchange
 public import GororobaMath.Relativity.GaugeTransit
 public import GororobaMath.Relativity.ConeDeficit
