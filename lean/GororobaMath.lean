@@ -113,6 +113,7 @@ public import GororobaMath.CayleyDickson.SphereSymmetry
 public import GororobaMath.CayleyDickson.SphereIntegral
 public import GororobaMath.CayleyDickson.GramWalsh
 public import GororobaMath.CayleyDickson.GramHigh
+public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk

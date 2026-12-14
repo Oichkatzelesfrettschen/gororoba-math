@@ -606,6 +606,17 @@ Summing over any subset of the root therefore halves its mean population.
 Lean must check the resulting tables or verify an
 equivalent compressed predicate. The tail conclusion remains conditional.
 
+## Compressed Walsh coordinates
+
+[GramWalshCompression](../lean/GororobaMath/CayleyDickson/GramWalshCompression.lean)
+proves GramLimit.High.involution and block_action. For each retained low
+output c ≠ 0, slice omits b = 0 and b = c. These remove the zero low
+input and zero low operand respectively. Divide the output by its phase
+and multiply the input by its phase before applying the normalized Walsh
+transform. Each frequency then sees the low signed matrix with unnormalized
+operand amplitudes. The identity includes the trivial high group. It does
+not establish Gaussian independence, interlacing or a measure bound.
+
 ## Terminal-trivial pairings at every order
 
 [GramFactorial](../lean/GororobaMath/CayleyDickson/GramFactorial.lean)
@@ -624,7 +635,7 @@ arbitrary permutation and determines the code uniquely. Theorem
 pairingEquiv implements the bijection. Theorem survivor_count gives
 k! codes, including one empty code. The counts at orders four through
 seven are 24, 120, 720 and 5040. A trivial terminal character leaves
-the contribution eligible for summation. Its value can still vanish.
+the contribution eligible for summation. The count alone gives no positive lower bound on its value.
 
 Theorem expansion identifies these codes with the actual contractions
 before taking limits. Each normalized walk sums over d^k assignments
@@ -633,7 +644,8 @@ have absolute value at most one. Each nontrivial character forces the
 limit to zero by paired_limit. The sphere correction tends to one
 at fixed k. Hence factorial_bound gives m_k ≤ k! and factorial_law
 applies at the original scale of limitingLaw. The finite pairing
-estimate stays (2k−1)!!.
+estimate stays (2k−1)!! by CayleyDickson.Tower.mean_upper in
+[GramDecay](../lean/GororobaMath/CayleyDickson/GramDecay.lean).
 
 ## Convergence at every order
 
