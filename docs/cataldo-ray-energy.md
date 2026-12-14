@@ -85,6 +85,7 @@ derives both decay limits from those of the exterior column.
 At a zero, the even column itself has the exterior Cauchy direction.
 The contour $x(t)=d\exp(l)\exp(ht)$ runs from the match to a positive
 radius. In the scaled variable its equation has coefficient $h^2Q$.
+`Transfer.nonzero` requires $h\ne0$ and `Transfer.pos` requires $x>0$.
 The factor $h$ enters the initial derivative and its inverse enters
 the final derivative. At the real endpoint,
 $u=\sqrt{x}\,v$ and $u'=(v_t/h+v/2)/\sqrt{x}$, where $u'$ denotes
@@ -92,12 +93,16 @@ the real radial derivative. `Arc.transport` propagates proportionality
 through that equation. A final application of the same compact-interval
 estimate on the physical ray transfers decay to the even solution.
 
-The spectrum theorem assumes the two arc solutions with their endpoint
-identifications only at zeros in the localization disk. Constructing
-the decaying solution on both rays and proving those identifications
-remain essential. The theorem also needs the differentiated radial
-families, static and dynamic endpoint limits, and the two exact sample
-bounds. The shared scales in `Expansion` have intended values $x^{3/4}$
+The spectrum theorem requires `Basis` at every point of the open disk
+$|z-q|<10^{-4}$. This supplies the family used for the analytic error
+estimate. It also needs the endpoint limits and the two exact sample
+bounds. At each impedance zero in $|z-q|\le10^{-14}$ the theorem
+requires `Transfer`, including both contour solutions and their
+endpoint identifications. `Transfer.connection` uses that input to
+derive a physical mode. Constructing the decaying solution on both
+rays and proving those identifications remain open.
+
+The shared scales in `Expansion` have intended values $x^{3/4}$
 and $x^{-1/2}$. Their simultaneous realization remains open. The bounds
 are sufficient for the contraction argument. They carry no optimality
 claim.

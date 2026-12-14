@@ -22,3 +22,18 @@ refusal. Go Muse high returns a static report.
 The conditional theorem leaves construction of the families, their
 parameter derivatives and endpoint data, the actual two-ray outgoing
 continuation, and the exact numerical certificates open.
+
+## Independent checks of the integrated proof
+
+DeepSeek and HY4 at high effort review 11aed5d28 independently after
+the Muse revisions. Both find the signs and secant estimate consistent.
+Neither repeats kernel replay.
+
+| Reviewer | Finding | Disposition |
+|---|---|---|
+| DeepSeek | The basis and transfer hypotheses have different domains. | Accepted. The derivation now distinguishes every point of the open continuation disk from zeros in the closed localization disk. |
+| DeepSeek | The claim ledger suggests that the proof constructs transfer. | Accepted. The ledger names the supplied data and the implication in Transfer.connection. |
+| DeepSeek | The source comparison covers a stiffness interval. | Boundary. The row retains the source statement. The proof treats only 105/32. |
+| DeepSeek | The angular derivative formula divides by h. | Clarified. Transfer.nonzero and Transfer.pos supply the physical restrictions. Arc.transport preserves proportionality using the given endpoint identities without canceling h. |
+| HY4 | Existence of the normalized basis, exact samples and contour solutions remains essential. | Boundary. Both claims retain partial status. The result excludes real temporal rates under those hypotheses. |
+| HY4 | The two theorem references share inputs. | Accepted. They represent two reductions of one claim and share the same sample bounds. |
