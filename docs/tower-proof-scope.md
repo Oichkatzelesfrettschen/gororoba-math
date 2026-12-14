@@ -148,12 +148,17 @@ columns and spanning relations for both parts.
    existence and uniqueness of normal forms. The direct product
    requires a group equivalence including surjectivity.
 8. **Extremal spectra (partial).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
-   proves BCDI 8.3 in both directions for unit operands. At level n + 4,
+   proves BCDI 8.3 in both directions for all nonzero operands.
+   Theorem `normalizedGram_scale` cancels the two scalar factors
+   against the squared norm. At level n + 4,
    the eigenvalues range over [0, 2^(n+1)]. The endpoints come from
    quartic equality. A pure unit a and a scalar yield a new unit
    √t a + √(1−t) 1. The two cross terms cancel and an eigenvalue v
    becomes tv + 1−t. Use t = 1−μ at v = 0 or t = (μ−1)/(v−1) at
-   the upper endpoint to reach μ. The product bound gives the converse.
+   the upper endpoint to reach μ. The product bound
+   `dot_mul_self_le` gives ‖bx‖² ≤ 2^(n+1) ‖b‖² ‖x‖² at this level.
+   Theorem `quartic_profile` includes zero with multiplicity
+   2^(n+4) − 8 − 4(n+1) for the unit extremizers.
    Theorem 8.2 requires the multiplicities for every maximal annihilator.
    Prove quartic equality from maximal nullity or derive the multiplicities
    independently. Replay both results in Rocq.
@@ -208,8 +213,8 @@ before its dimension claim can enter the headline registry.
    Distribute the diagonal extension through the finite sum and use
    `RealLifts.independent` for uniqueness. Check that the restricted
    bracket is the commutator before transporting the Lie structure.
-5. For Theorem 4, identify level four with the octonion algebra of
-   derivations by restriction. Check central simplicity after scalar
+5. For Theorem 4, identify the level-four derivation algebra with the
+   octonion derivation algebra by restriction. Check central simplicity after scalar
    extension, then the two-dimensional Cartan subalgebra and twelve
    one-dimensional root spaces. The root lengths and Cartan integers
    distinguish G₂ from a dimension count. The Rocq certificate for
@@ -221,7 +226,8 @@ before its dimension claim can enter the headline registry.
   two coordinates of the product by (αa,βa). Use the nonvanishing
   complex parameter α² + β² to separate the two kernel conditions.
   Test (1,0) and the exceptional (1,i) before choosing an inverse.
-* For 10.2 take a nonzero a perpendicular to the complex line.
+* For 10.2 take a nonzero a in the real lower level Aₙ perpendicular
+  to the complex line. Use (a,b)(c,d) = (ac − d̄b, da + bc̄) in Aₙ₊₁.
   Write J for left multiplication by the last unit at the lower level.
   For sign ε = ±1, recover x = (u − εJv)/2 and y = (u + εJv)/2
   from (u,v) = (x,εJx) + (y,−εJy). Check J² = −I before simplifying.
@@ -282,7 +288,8 @@ For n = odd · 2^(4d+c), 0 ≤ c < 4, write ρ(n) = 8d + 2ᶜ.
 A family of skew matrices satisfying AᵢAⱼ + AⱼAᵢ = −2δᵢⱼI gives
 orthonormal tangent fields x ↦ Aᵢx. Prove the Clifford representation
 dimension constraint and matching constructions with period eight.
-At n = 16 the target is eight fields. A count of sixteen coordinates
+The target on S^(n−1) is ρ(n) − 1 independent fields.
+At n = 16 this gives nine minus one, or eight fields. A count of sixteen coordinates
 alone permits fifteen. For arbitrary continuous fields use the separate
 obstruction in Adams, *Vector fields on spheres*, Annals of Mathematics
 75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102. Formalize the reduction

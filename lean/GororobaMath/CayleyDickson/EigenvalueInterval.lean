@@ -44,6 +44,18 @@ theorem quartic_multiplicity (n : ℕ) (a : Tower ℝ (n + 3)) (hu : dot _ a a =
   · rw [ite_eq_right h1, mul_zero] at h
     exact_mod_cast h
 
+theorem quartic_profile (n : ℕ) (a : Tower ℝ (n + 3)) (hu : dot _ a a = 1)
+    (he : 12 * (gram a * gram a).trace = (2 ^ (n + 3) : ℝ) ^ 2 + 32) (v : ℝ) :
+    finrank ℝ (Module.End.eigenspace (normalizedGram a) v) =
+      if v = 0 then 2 ^ (n + 3) - (8 + 4 * n)
+      else (if 1 = v then 8 else 0) + 4 * #{j ∈ range n | (2 : ℝ) ^ (j + 1) = v} := by
+  rw [normalizedGram, hu, inv_one, one_smul]
+  split <;> rename_i hv
+  · subst v
+    rw [Module.End.eigenspace_zero, ker_gramEnd, ← GramClip.nullity n a hu he,
+      Nat.add_sub_cancel]
+  · exact quartic_multiplicity n a hu he v hv
+
 private theorem interpolate_gram {n : ℕ} (a : Tower ℝ n) (hu : dot n a a = 1)
     (hp : dot n a 1 = 0) (v : ℝ) (hv : 0 < finrank ℝ (Module.End.eigenspace (gramEnd a) v))
     (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
@@ -122,5 +134,38 @@ theorem unit_eigenvalue_iff (n : ℕ) (μ : ℝ) :
   rw [dot_mul_self_eq_dot_gramEnd, hx, dot_smul_right] at hl hr
   rw [hb, one_mul] at hr
   exact ⟨nonneg_of_mul_nonneg_left hl hd, le_of_mul_le_mul_right hr hd⟩
+
+theorem normalizedGram_scale {k : ℕ} (b : Tower ℝ k) {r : ℝ} (hr : r ≠ 0) :
+    normalizedGram (r • b) = normalizedGram b := by
+  apply LinearMap.ext
+  intro x
+  simp only [normalizedGram, LinearMap.smul_apply, gramEnd_apply, star_smul',
+    smul_mul_assoc', mul_smul_comm', dot_smul_left, dot_smul_right, smul_smul]
+  congr 1
+  rw [mul_inv, mul_inv]
+  calc
+    _ = (r⁻¹ * r) * (r⁻¹ * r) * (dot k b b)⁻¹ := by ring
+    _ = _ := by rw [inv_mul_cancel₀ hr, one_mul, one_mul]
+
+theorem eigenvalue_iff (n : ℕ) (μ : ℝ) :
+    (∃ b : Tower ℝ (n + 4), b ≠ 0 ∧
+      Module.End.HasEigenvalue (normalizedGram b) μ) ↔ μ ∈ Set.Icc (0 : ℝ) (2 ^ (n + 1)) := by
+  rw [← unit_eigenvalue_iff]
+  constructor
+  · rintro ⟨b, hb, he⟩
+    have hp : 0 < dot _ b b :=
+      lt_of_le_of_ne (dot_self_nonneg (fun r : ℝ => mul_self_nonneg r) _ b)
+        (Ne.symm fun e => hb (eq_zero_of_dot_self_eq_zero (fun r : ℝ => mul_self_nonneg r) e))
+    let d := Real.sqrt (dot _ b b)
+    have hd : d ≠ 0 := (Real.sqrt_pos.mpr hp).ne'
+    refine ⟨d⁻¹ • b, ?_, by rw [normalizedGram_scale _ (inv_ne_zero hd)]; exact he⟩
+    have hsq : d ^ 2 = dot _ b b := Real.sq_sqrt hp.le
+    rw [dot_smul_left, dot_smul_right, ← hsq, sq, ← mul_assoc d⁻¹ d d,
+      inv_mul_cancel₀ hd, one_mul, inv_mul_cancel₀ hd]
+  · rintro ⟨b, hb, he⟩
+    refine ⟨b, ?_, he⟩
+    rintro rfl
+    rw [dot_zero_left] at hb
+    exact zero_ne_one hb
 
 end CayleyDickson.Tower
