@@ -125,49 +125,66 @@ theorem opposite {s : ℂ} {u H D G E : Bidisk}
   change readSeries p D + readSeries p E = 0 at he
   exact ⟨by linear_combination he, hne, fun z hz => ⟨eq z hz, (pos z hz).1, (neg z hz).1⟩⟩
 
-/-- The two base-point tests follow from continuity of the normalized
-branches, for all small inputs at the two fixed centers. -/
+
+theorem radial_determinant (s : ℂ) (H D Q G E T : Bidisk) (p : ℂ × ℂ) (z r : ℂ)
+    (hr : r ≠ 0) (hn : determinant s H D Q G E T p z ≠ 0) :
+    let L := logColumn s H D p z
+    let M := logColumn (-s) G E p z
+    let A := logSlope s H D Q p z
+    let B := logSlope (-s) G E T p z
+    exp (z / 2) * L * (exp (z / 2) / r * (B + M / 2)) -
+      exp (z / 2) / r * (A + L / 2) * (exp (z / 2) * M) ≠ 0 := by
+  convert mul_ne_zero (div_ne_zero (pow_ne_zero 2 (exp_ne_zero (z / 2))) hr) hn using 1
+  unfold determinant
+  ring
+
+/-- The signed centers move together. The constant mode on the positive
+branch stays away from the second root of the diagonal equation. -/
 theorem small_opposite {s : ℂ} {H D G E : ℂ × Bidisk → Bidisk}
-    (hs : ∀ k : ℤ, (k : ℂ) + s ≠ 0)
+    (hs : ∀ᶠ r in 𝓝 s, ∀ k : ℤ, (k : ℂ) + r ≠ 0)
     (hp : MovingColumn s H D) (hm : MovingColumn (-s) G E) :
-    ∀ᶠ u in 𝓝 (0 : Bidisk),
-      let h := H (s, u)
-      let d := D (s, u)
-      let g := G (-s, u)
-      let e := E (-s, u)
+    ∀ᶠ x in 𝓝 (s, (0 : Bidisk)),
+      let r := x.1
+      let h := H x
+      let d := D x
+      let g := G (-r, x.2)
+      let e := E (-r, x.2)
+      r + d (0, 0) ≠ 0 ∧
       ∃ Q T : Bidisk, ∀ᶠ p in 𝓝 (0 : ℂ × ℂ),
-        s / 2 + readSeries p d = -(-s / 2 + readSeries p e) ∧
-        determinant s h d Q g e T p 0 ≠ 0 ∧
+        r / 2 + readSeries p d = -(-r / 2 + readSeries p e) ∧
+        determinant r h d Q g e T p 0 ≠ 0 ∧
         ∀ z ∈ Metric.ball (0 : ℂ) (‖logPeriod‖ + 1),
-          determinant s h d Q g e T p z = determinant s h d Q g e T p 0 ∧
-          HasDerivAt (logColumn s h d p) (logSlope s h d Q p z) z ∧
-          HasDerivAt (logColumn (-s) g e p) (logSlope (-s) g e T p z) z := by
+          determinant r h d Q g e T p z = determinant r h d Q g e T p 0 ∧
+          HasDerivAt (logColumn r h d p) (logSlope r h d Q p z) z ∧
+          HasDerivAt (logColumn (-r) g e p) (logSlope (-r) g e T p z) z := by
   obtain ⟨hh, hd, h₀, d₀, hsol⟩ := hp
   obtain ⟨hg, he, g₀, e₀, gsol⟩ := hm
-  have cont (r : ℂ) : ContinuousAt (fun u : Bidisk => (r, u)) 0 := by fun_prop
-  have read (r : ℂ) (F : ℂ × Bidisk → Bidisk) (hf : AnalyticAt ℂ F (r, 0)) :
-      ContinuousAt (fun u => readSeries 0 (F (r, u))) 0 :=
-    (readSeries 0).continuous.continuousAt.comp (hf.continuousAt.comp (cont r))
-  have sn : s ≠ 0 := by simpa using hs 0
-  have ht (k : ℤ) : (k : ℂ) + -s ≠ 0 := by
-    have h := hs (-k)
-    rw [Int.cast_neg] at h
-    intro eq
-    apply h
-    linear_combination -eq
-  have a := read _ H hh
-  have b := read _ D hd
-  have c := read _ G hg
-  have d := read _ E he
-  have sm : ∀ᶠ u in 𝓝 (0 : Bidisk), ‖readSeries 0 (D (s, u)) + readSeries 0 (E (-s, u))‖ < 1 :=
-    (b.add d).norm.eventually (gt_mem_nhds (by simp [d₀, e₀]))
-  have ne : ∀ᶠ u in 𝓝 (0 : Bidisk),
-      (1 + readSeries 0 (H (s, u))) * (1 + readSeries 0 (G (-s, u))) *
-        (-s + readSeries 0 (E (-s, u)) - readSeries 0 (D (s, u))) ≠ 0 :=
+  let F := fun x : ℂ × Bidisk => (-x.1, x.2)
+  let x₀ := (s, (0 : Bidisk))
+  have cf : ContinuousAt F x₀ := by unfold F; fun_prop
+  have sn : s ≠ 0 := by simpa using hs.self_of_nhds 0
+  have a := (readSeries 0).continuous.continuousAt.comp hh.continuousAt
+  have b := (readSeries 0).continuous.continuousAt.comp hd.continuousAt
+  have c := (readSeries 0).continuous.continuousAt.comp (hg.continuousAt.comp (f := F) cf)
+  have d := (readSeries 0).continuous.continuousAt.comp (he.continuousAt.comp (f := F) cf)
+  have sm : ∀ᶠ x in 𝓝 x₀, ‖readSeries 0 (D x) + readSeries 0 (E (F x))‖ < 1 :=
+    (b.add d).norm.eventually (gt_mem_nhds (by simp [F, d₀, e₀]))
+  have ne : ∀ᶠ x in 𝓝 x₀,
+      (1 + readSeries 0 (H x)) * (1 + readSeries 0 (G (F x))) *
+        (-x.1 + readSeries 0 (E (F x)) - readSeries 0 (D x)) ≠ 0 :=
     (((continuousAt_const.add a).mul (continuousAt_const.add c)).mul
-      ((continuousAt_const.add d).sub b)).eventually_ne (by simp [h₀, g₀, d₀, e₀, sn])
-  filter_upwards [(cont s).tendsto.eventually hsol, (cont (-s)).tendsto.eventually gsol, sm, ne]
-    with u hu hv hsm hne using opposite hs ht hu.1 hv.1 hsm hne
+      ((continuousAt_fst.neg.add d).sub b)).eventually_ne (by simp [F, h₀, g₀, d₀, e₀, sn])
+  have nz : ∀ᶠ x in 𝓝 x₀, x.1 + D x (0, 0) ≠ 0 :=
+    (continuousAt_fst.add (readZero.continuous.continuousAt.comp hd.continuousAt)).eventually_ne
+      (by simp [d₀, sn])
+  filter_upwards [hsol, cf.tendsto.eventually gsol, sm, ne, nz, hs.prod_inl_nhds (0 : Bidisk)]
+    with x hu hv hsm hne hn hx
+  refine ⟨hn, opposite hx ?_ hu.1 hv.1 hsm hne⟩
+  intro k eq
+  have e := hx (-k)
+  rw [Int.cast_neg] at e
+  apply e
+  linear_combination -eq
 
 end
 

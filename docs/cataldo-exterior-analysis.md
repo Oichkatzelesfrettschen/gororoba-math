@@ -209,8 +209,18 @@ a one-variable expansion valid for every sufficiently small pair. For
 
     μ · 2R(0) = −4h/3 + p + Vq,    R(0) = D₂₂/ρ⁴.
 
-These complex equations determine the recurrence. Applying the real width
-theorem still requires identifying real coefficients and the physical zero.
+For real C in the neutral bracket and the positive indicial root μ > 2,
+`real_resonance` eliminates p and q and identifies 2R(0) with the real
+coefficient in `wigner_log`. The width uses its negative. The theorem
+`small_resonance` selects the normalized pair for every sufficiently
+small nonzero complex scale, including small positive real scales.
+After fixing that scale, take r sufficiently large, then κ sufficiently
+small for that r. The determinant at the centered chart is nonzero and
+the two corrections are ±κ²R(κ). The radial determinant multiplies the
+logarithmic one by exp(z)/r. A change of logarithm normalization can
+rescale the columns. Matching still needs a common normalization and
+control of the varying physical parameters. Reality of the leading
+coefficient alone gives no reality statement for the full function.
 
 [Reflection](../lean/GororobaMath/Analysis/CataldoSymmetry.lean) multiplies
 mode (i,j) by (−1)^j. Averaging the input with its reflection preserves the

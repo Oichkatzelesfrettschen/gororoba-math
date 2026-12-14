@@ -18,7 +18,7 @@ pushforward	-	Potential.complex_radial_pushforward	Recover the pointwise radial 
 radial	parity,parameters,pullback,carrier,pushforward,indicial	Radial.radial_column	Differentiate both series along ty = κ twice inside the bidisk and recover the radial equation	d1f2f551342b9aea048102c363f406e9e26e08da07087627c98d52491cf832dd
 wronskian	-	Potential.complex_wronskian_derivative	Show the complex Wronskian derivative vanishes for a common potential	fb3ecb9637f7b52508556f616cdea8176a74337aa86768d1c95e7ef4236819d1
 constancy	wronskian	Potential.complex_wronskian_constant	Prove constancy on a connected open solution domain	01323d2cf462aa3f79af331366253111f4bd7314f72ba997d4b642d77accfe21
-opposite	radial,constancy	Period.small_opposite	Prove independence and opposite exponents from the nonzero constant Wronskian	b95692c1391f7f7309d57730384f0132a8607bb12e9df48666f1f0bcfba1162f
+opposite	radial,constancy	Period.small_opposite	Prove independence and opposite exponents from the nonzero constant Wronskian	e8690c03fdc47f741df0d1725ba7921016928040da9240e917ab4d370c59f788
 static-coefficients	equation	Translation.translated_coefficients	Expand the translated static rational expression near t = 0 through order two with a remainder t³R(t), R continuous at zero	f05586f172dedf4932f09419958cd4a39d50ef0cf6ed3af0aa1bae1fdb0e1382
 translation	static-coefficients	Translation.translated_shift	At h = b/(2B) with B ≠ 0 verify shift, cancel the linear term and obtain the quartic c − 3bh/2	1bf562933236060da498c27dfdea51958c0864d09afbde60ab729b0bf834427c
 forcing	radial,translation	Forcing.forcing	Extract the (2,0) and (0,2) equations left and right	2015fcddc1492e354b56151225a56528137615e8ba8a19deaea11efc1c25db1c

@@ -382,6 +382,132 @@ theorem resonance {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
     rw [h, show ρ * p.1 * (ρ * p.2) / ρ^2 = p.1*p.2 by field_simp]
     field_simp
 
+/-- The recurrence determines the complex mixed coefficient as the
+embedding of the real Wigner coefficient, even at complex scale. -/
+theorem real_resonance {μ C : ℝ} {ρ : ℂ} {u H D : Bidisk}
+    (hm : 2 < μ) (hi : μ ^ 2 = 6 + (C - 4) ^ 2 / 64)
+    (hb : indicialBase C ≠ 0) (hr : ρ ≠ 0) (hs : ∀ k : ℤ, (k : ℂ) + 2*μ ≠ 0)
+    (hu : PhysicalSeries C ρ u) (he : reflectY u = u)
+    (hc : ColumnAt (2*μ) u H D) (hd : 2*μ + D (0, 0) ≠ 0) (hp : reflectY D = D) :
+    let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
+    let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
+    2 * D (2, 2) / ρ^4 = ((-c / (2 * μ * (μ ^ 2 - 1)) -
+      2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
+      3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ) := by
+  intro b c
+  let h := b / (2 * (μ^2 - 1/4))
+  let V := c - 3*b*h/2
+  let p := V / (4 * (1-μ))
+  let q := 1 / (4 * (1+μ))
+  let g := (-(4/3)*h + p + V*q) / μ
+  have hb' : indicialBase C = ((μ^2 - 1/4 : ℝ) : ℂ) := by
+    rw [hi]
+    unfold indicialBase
+    push_cast
+    ring
+  have h' : physicalShift C = (h : ℂ) := by
+    unfold physicalShift inverseCube h b
+    rw [hb']
+    push_cast
+    rfl
+  have v' : quarticShift C = (V : ℂ) := by
+    unfold quarticShift inverseCube inverseQuartic V c b
+    rw [h']
+    push_cast
+    rfl
+  have l : 4 * (1-μ) * p = V := mul_div_cancel₀ _ (by nlinarith)
+  have r : 4 * (1+μ) * q = 1 := mul_div_cancel₀ _ (by nlinarith)
+  have d : μ * g = -(4/3)*h + p + V*q := mul_div_cancel₀ _ (by linarith)
+  have sh : (4 * μ ^ 2 - 1) * h = 2 * b := by
+    have hn : μ^2 - 1/4 ≠ 0 := by nlinarith
+    have e : 2 * (μ^2 - 1/4) * h = b := mul_div_cancel₀ _ (mul_ne_zero two_ne_zero hn)
+    linear_combination 2 * e
+  rw [← wigner_log μ (4/3) b c h V p q g hm sh rfl l r d]
+  obtain ⟨_, x, y⟩ := forcing hb hr hs hu he hc hd
+  have t := mixed_mode hb hr hs hu he hc hd hp
+  rw [v'] at x
+  have xp : H (2, 0) / ρ^2 = (p : ℂ) := by
+    apply mul_left_cancel₀ (show (4 : ℂ)*(1-μ) ≠ 0 by
+      exact_mod_cast (show 4*(1-μ) ≠ 0 by linarith))
+    rw [x]
+    exact_mod_cast l.symm
+  have yq : H (0, 2) / ρ^2 = (q : ℂ) := by
+    apply mul_left_cancel₀ (show (4 : ℂ)*(1+μ) ≠ 0 by
+      exact_mod_cast (show 4*(1+μ) ≠ 0 by linarith))
+    rw [y]
+    exact_mod_cast r.symm
+  apply mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (show μ ≠ 0 by linarith))
+  rw [t, h', v', xp, yq]
+  have e := congrArg Complex.ofReal d.symm
+  push_cast at e
+  exact e
+
+/-- A local bidisk statement reaches each sufficiently large real radius,
+with the frequency neighborhood chosen after the radius. -/
+theorem radial_window {P : ℂ × ℂ → Prop} (h : ∀ᶠ p in 𝓝 0, P p) (ρ : ℂ) :
+    ∀ᶠ r : ℝ in atTop, ∀ᶠ κ : ℂ in 𝓝 0, P ((r : ℂ)⁻¹ / ρ, κ * r / ρ) := by
+  have hn := eventually_eventually_nhds.mpr h
+  have ht : Tendsto (fun r : ℝ => ((r : ℂ)⁻¹ / ρ, (0 : ℂ))) atTop (𝓝 0) := by
+    have hi := Complex.continuous_ofReal.continuousAt.tendsto.comp
+      (tendsto_inv_atTop_zero (𝕜 := ℝ))
+    simpa [Function.comp_def] using! (hi.div_const ρ).prodMk_nhds
+      (tendsto_const_nhds (x := (0 : ℂ)))
+  filter_upwards [ht.eventually hn] with r hr
+  have e : Tendsto (fun κ : ℂ => ((r : ℂ)⁻¹ / ρ, κ * r / ρ)) (𝓝 0)
+      (𝓝 ((r : ℂ)⁻¹ / ρ, (0 : ℂ))) := by
+    simpa using (show ContinuousAt (fun κ : ℂ => ((r : ℂ)⁻¹ / ρ, κ * r / ρ)) 0 by fun_prop).tendsto
+  exact e.eventually hr
+
+theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
+      PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      ∃ R : ℂ → ℂ, ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
+      (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
+       let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
+       2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
+        3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
+      ∀ᶠ r : ℝ in atTop, ∀ᶠ κ : ℂ in 𝓝 0,
+        let p := ((r : ℂ)⁻¹ / ρ, κ * r / ρ)
+        determinant (2*μ) H D Q G E T p 0 ≠ 0 ∧
+          HasDerivAt (logColumn (2*μ) H D p) (logSlope (2*μ) H D Q p 0) 0 ∧
+          HasDerivAt (logColumn (-(2*μ)) G E p) (logSlope (-(2*μ)) G E T p 0) 0 ∧
+          readSeries p D = κ^2 * R κ ∧ readSeries p E = -(κ^2 * R κ) := by
+  obtain ⟨u, _, _, lim, eu, sol⟩ := joint_columns lo hi hiμ hb
+  obtain ⟨H, D, hp, _, _, ep⟩ := sol μ (.inl rfl)
+  obtain ⟨G, E, hn, _, _, en⟩ := sol (-μ) (.inr rfl)
+  simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_neg, mul_neg] at hp hn ep en
+  let s : ℂ := 2*μ
+  have hs : ∀ᶠ z in 𝓝 s, ∀ k : ℤ, (k : ℂ) + z ≠ 0 := by
+    filter_upwards [Metric.ball_mem_nhds s (show (0 : ℝ) < 4/100 by norm_num)] with z hz k
+    rw [Metric.mem_ball, dist_eq_norm] at hz
+    have h := neutral_gap lo hi hiμ (s := z) (by simpa [s] using hz.le) k
+    exact norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) h)
+  have tp : Tendsto (fun ρ : ℂ => ((C : ℂ), ρ)) (𝓝[≠] 0) (𝓝 (C, (0 : ℂ))) :=
+    (tendsto_const_nhds.prodMk_nhds tendsto_id).mono_left nhdsWithin_le_nhds
+  filter_upwards [self_mem_nhdsWithin, tp.eventually eu,
+    (tendsto_const_nhds.prodMk_nhds tp).eventually ep,
+    (tendsto_const_nhds.prodMk_nhds tp).eventually en,
+    (tendsto_const_nhds.prodMk_nhds (lim.comp tp)).eventually (small_opposite hs hp hn)]
+    with ρ hr he h g o
+  change ρ ≠ 0 at hr
+  obtain ⟨hd, Q, T, ht⟩ := o
+  have hu : PhysicalSeries C ρ (u (C, ρ)) := he.2.2
+  obtain ⟨R, hc, hz, _, er⟩ := resonance hb hr hs.self_of_nhds hu he.1 h.1 hd h.2.2
+  refine ⟨_, _, _, _, _, Q, T, hu, h.1, g.1, R, hc, hz, ?_, ?_⟩
+  · rw [hz, ← mul_div_assoc]
+    exact real_resonance hm hiμ hb hr hs.self_of_nhds hu he.1 h.1 hd h.2.2
+  · filter_upwards [radial_window (ht.and er) ρ, eventually_gt_atTop 0] with r e hr'
+    filter_upwards [e] with κ he'
+    obtain ⟨⟨eq, ne, derivs⟩, ev⟩ := he'
+    have nr : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr'.ne'
+    dsimp only at ev ⊢
+    rw [show ρ * ((r : ℂ)⁻¹ / ρ) * (ρ * (κ * r / ρ)) = κ by field_simp] at ev
+    have der := derivs 0 (Metric.mem_ball_self (by positivity))
+    refine ⟨ne, der.2.1, der.2.2, ev, ?_⟩
+    rw [← ev]
+    dsimp only [s, Function.comp_apply] at eq
+    linear_combination eq
 end
 
 end GororobaMath.Cataldo
