@@ -657,6 +657,57 @@ applies at the original scale of limitingLaw. The finite pairing
 estimate stays (2k−1)!! by CayleyDickson.Tower.mean_upper in
 [GramDecay](../lean/GororobaMath/CayleyDickson/GramDecay.lean).
 
+### Shared child lookups
+
+[GramChildFold](../lean/GororobaMath/CayleyDickson/GramChildFold.lean)
+visits each row once. A successful lookup contributes a signed numerator
+and an unsigned population. A missing lookup returns `none`, even if
+the missing child's signed coefficient would vanish. The theorem
+`scan_spec` identifies every prefix with the two sums and the universal
+presence test. Theorems `fused_eq` and `reindex` preserve the original
+predicate and allow a bijection of the rows.
+
+[GramSeventhFold](../lean/GororobaMath/CayleyDickson/GramSeventhFold.lean)
+numbers rows by their eight low bits. For j from 0 through 7 let
+b = 2^(2^j). Then b(2^256 − 1)/(b + 1) repeats a block of 2^j zero
+bits followed by 2^j ones, starting at the low end. XOR of the selected
+stripes gives the column of a form. Symmetry of the binary dot product
+gives the keep mask by complementing within 256 bits. The theorem
+`numbered_accepts` equates the resulting checker to `accepts` on every
+word, numerator and tree.
+
+[gram_fold.py](../ci/gram_fold.py) emits Lean source to standard output.
+From the repository root, set `out` to a fresh absolute scratch directory
+and `PYTHON` to a Python 3 interpreter. Build the checker first. Each
+full orbit compiles independently. For example, orbit 2 uses
+
+```sh
+(cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold)
+"$PYTHON" -I -B -Werror ci/gram_fold.py --orbit 2 > "$out/GramFold2.lean"
+(cd lean && lake env lean -DwarningAsError=true -R "$out" \
+  -o "$out/GramFold2.olean" "$out/GramFold2.lean")
+```
+
+The generator expands each state to absolute form positions, builds
+a balanced tree, checks subtrees and joins them with `Sixth.fork`.
+The final theorem checks the root and its numerator against the
+representative. For timing, add `--sample 32` to the generator and
+write a separate file. Add `--baseline` to compare the separate sums
+on the same evenly spaced states with the same masks. A sample checks
+individual keys and supplies no `accepted` theorem.
+
+After compiling all 43 full files numbered 0 through 42, run
+
+```sh
+"$PYTHON" -I -B -Werror ci/gram_fold.py --assemble > "$out/GramFoldAll.lean"
+(cd lean && LEAN_PATH="$out" lake env lean -DwarningAsError=true \
+  -R "$out" -o "$out/GramFoldAll.olean" "$out/GramFoldAll.lean")
+```
+
+The assembly imports each proof by name. Its targets are the seventh
+value and the almost sure lower bound. The complete assembly and
+independent kernel replay remain open.
+
 ## Convergence at every order
 
 [GramAllOrders](../lean/GororobaMath/CayleyDickson/GramAllOrders.lean)

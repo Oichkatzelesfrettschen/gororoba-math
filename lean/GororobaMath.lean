@@ -150,6 +150,7 @@ public import GororobaMath.CayleyDickson.GramFifthPartition
 public import GororobaMath.CayleyDickson.GramFifthCore
 public import GororobaMath.CayleyDickson.GramFifthMean
 public import GororobaMath.CayleyDickson.GramPacked
+public import GororobaMath.CayleyDickson.GramChildFold
 public import GororobaMath.CayleyDickson.GramSixthData
 public import GororobaMath.CayleyDickson.GramSixthBase
 public import GororobaMath.CayleyDickson.GramSixthRoute
@@ -184,6 +185,7 @@ public import GororobaMath.CayleyDickson.GramCanonical
 public import GororobaMath.CayleyDickson.GramSeventhReduction
 public import GororobaMath.CayleyDickson.GramSeventhPartition
 public import GororobaMath.CayleyDickson.GramSeventhTransfer
+public import GororobaMath.CayleyDickson.GramSeventhFold
 public import GororobaMath.CayleyDickson.HiddenEigenvalues
 public import GororobaMath.CayleyDickson.GramUpper
 public import GororobaMath.CayleyDickson.GramCharacter
