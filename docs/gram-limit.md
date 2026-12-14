@@ -584,10 +584,23 @@ The Boolean identity `correction_bit` covers one edge. Equivalence of
 the packed checker to the binary-tree checker remains unproved.
 
 The Rocq Boolean equalities do not supply Lean proof terms.
-Lean uses direct witness sums in place of the Rocq multiplicity formula.
-To close the remaining implication, prove the 43 representative limits
-inside Lean. This requires binding each root to the representative word
-and proving that its checked recurrence has the real walk limit as its value. The tail theorem retains its seventh-value hypothesis.
+[GramSeventhTransfer](../lean/GororobaMath/CayleyDickson/GramSeventhTransfer.lean)
+reduces the real limit to a finite predicate in Lean. Form a occupies
+bit a of the mask. The root contains the edge forms of the representative
+and the row keeps a exactly when its dot product vanishes. The predicate
+checks closure of the walk, presence of the root and its numerator.
+At each stored state, `Mask.valid` checks every child lookup, halving of
+the mean potential, the signed fixed point and the initial error bound.
+Theorem `table_limit` transports the certified root through the row average
+to the real limit. Theorems `moment_of_tables` and `tail_of_tables` use
+these checks for all 43 representatives.
+
+The remaining obligation is to supply 43 trees satisfying `Verified`.
+The Rocq encoding indexes the sorted active forms densely. Lean indexes
+all 256 possible forms directly. Decoding must restore each form index,
+subtract the scale from each shifted value and retain population as
+the potential. Lean must check the resulting tables or verify an
+equivalent compressed predicate. The tail conclusion remains conditional.
 
 The general counting formula
 remains open. The convergence argument below bypasses that count.
