@@ -30,7 +30,7 @@ jobs:
     # with ci/replay_modules.lean the job took 12.5 min on a hosted runner
     # (95 modules on c06bcad74: 14 min 43 s for the job, 3 min 48 s for the replay).
     # The first 1450-state sixth-moment table takes 328 s on one local core.
-    timeout-minutes: 150
+    timeout-minutes: 210
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Installs elan with the toolchain of lean/lean-toolchain and fetches
