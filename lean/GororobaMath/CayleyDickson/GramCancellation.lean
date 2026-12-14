@@ -321,10 +321,10 @@ private theorem otherColumn {a b c d : BitVec k} (hne : b ≠ c ^^^ (d ^^^ a)) :
       exact hne (by rw [← BitVec.xor_assoc, BitVec.xor_comm c d, BitVec.xor_assoc]; simp)
     simp only [mixedGramUnit, p, q, ↓reduceIte, add_zero]
   have z := vanish 0
-  simp at z
+  simp only [BitVec.ofNat_eq_ofNat, BitVec.xor_zero] at z
   unfold signedGram
   simp only [vanish, mul_zero, Finset.sum_const_zero]
-  simp [mixedGramUnit, add_comm] at z ⊢
+  simp only [mixedGramUnit, add_comm, zero_sub, neg_add_rev] at z ⊢
   grind
 
 private theorem ownColumn {c d : BitVec k} (cd : c ≠ d) :
@@ -357,7 +357,7 @@ private theorem alongColumn {c d : BitVec k} (cd : c ≠ d) (w : BitVec k) :
   have hdw : d ≠ w := mt BitVec.xor_eq_zero_iff.mpr ha
   by_cases hw : w = 0
   · subst w
-    simp at hv
+    simp only [BitVec.ofNat_eq_ofNat, BitVec.xor_zero] at hv
     apply ownColumn cd
     have swap : mixedGramUnit d c = mixedGramUnit c d := by
       funext i j
