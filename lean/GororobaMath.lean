@@ -109,12 +109,14 @@ public import GororobaMath.CayleyDickson.GramAllOrders
 public import GororobaMath.CayleyDickson.GramMeanWindow
 public import GororobaMath.CayleyDickson.GramPairTail
 public import GororobaMath.CayleyDickson.GramHalves
+public import GororobaMath.CayleyDickson.GramSecondProjection
 public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
 public import GororobaMath.CayleyDickson.SphereIntegral
 public import GororobaMath.CayleyDickson.GramWalsh
 public import GororobaMath.CayleyDickson.GramHigh
+public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk
@@ -177,6 +179,7 @@ public import GororobaMath.CayleyDickson.GramSixthCore
 public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramSeventh
 public import GororobaMath.CayleyDickson.GramCarry
+public import GororobaMath.CayleyDickson.GramFactorial
 public import GororobaMath.CayleyDickson.GramCanonical
 public import GororobaMath.CayleyDickson.GramSeventhReduction
 public import GororobaMath.CayleyDickson.GramSeventhPartition

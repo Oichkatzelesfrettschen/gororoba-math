@@ -606,8 +606,56 @@ Summing over any subset of the root therefore halves its mean population.
 Lean must check the resulting tables or verify an
 equivalent compressed predicate. The tail conclusion remains conditional.
 
-The general counting formula
-remains open. The convergence argument below bypasses that count.
+## Compressed Walsh coordinates
+
+[GramWalshCompression](../lean/GororobaMath/CayleyDickson/GramWalshCompression.lean)
+proves GramLimit.High.involution and block_action. For each retained low
+output c ≠ 0, slice omits b = 0 and b = c. These remove the zero low
+input and zero low operand respectively. Divide the output by its phase
+and multiply the input by its phase before applying the normalized Walsh
+transform. Each frequency then sees the low signed matrix with unnormalized
+operand amplitudes. Theorem amplitude_scale gives their factor √(2^h)
+relative to the normalized transform of the phased operand. Theorem
+parseval preserves the Hermitian product. These are two different unitary
+coordinate changes on input and output. Eigenvalues of the original
+multiplication matrix need not survive. Theorem gram_form cancels the
+output phase in the Hermitian product of two block images at each
+retained low row. The identity includes h = 0.
+At k = 0 there is no retained output. At k = 1 both inputs drop.
+Projecting the operand matters because a nonzero high label with zero
+low part can still contribute to a retained output. Identification with
+the projected tower operator, Gaussian independence, interlacing and the
+measure bound remain separate.
+
+## Terminal-trivial pairings at every order
+
+[GramFactorial](../lean/GororobaMath/CayleyDickson/GramFactorial.lean)
+works in CayleyDickson.Tower.Projection.AllOrders.Pairing. In a doubled
+word the row supported on one label reads the parity of the number
+of intervening letters. At positions i < j this is j − i − 1 modulo
+two, equivalently 1 + j − i. Thus a same-parity chord gives a nontrivial
+character. The carry identity proves the converse for the whole row.
+Theorem survivor_iff requires the even and odd lists each to contain
+every label once.
+
+A code gives one slot per insertion, including the unique innermost
+slot. Peeling the first label recovers the slot and the shorter word.
+Relabel the first endpoint list in order. The second list is then an
+arbitrary permutation and determines the code uniquely. Theorem
+pairingEquiv implements the bijection. Theorem survivor_count gives
+k! codes, including one empty code. The counts at orders four through
+seven are 24, 120, 720 and 5040. A trivial terminal character leaves
+the contribution eligible for summation. The count alone gives no positive lower bound on its value.
+
+Theorem expansion identifies these codes with the actual contractions
+before taking limits. Each normalized walk sums over d^k assignments
+and d starting vertices and divides by d^(k+1). The signed summands
+have absolute value at most one. Each nontrivial character forces the
+limit to zero by paired_limit. The sphere correction tends to one
+at fixed k. Hence factorial_bound gives m_k ≤ k! and factorial_law
+applies at the original scale of limitingLaw. The finite pairing
+estimate stays (2k−1)!! by CayleyDickson.Tower.mean_upper in
+[GramDecay](../lean/GororobaMath/CayleyDickson/GramDecay.lean).
 
 ## Convergence at every order
 
@@ -771,6 +819,24 @@ the signed form. The remaining input to `converse_of_complex` is
 complex dependence of the halves at every level from dimension 32.
 Proposition 15.6 uses the dimension
 32 classification from Corollary 14.7 as its induction base.
+
+[GramSecondProjection](../lean/GororobaMath/CayleyDickson/GramSecondProjection.lean)
+proves a restriction on the two child kernels A and B of a and b.
+Assume the halves are pure, the parent is nonzero and b is perpendicular
+to A. Let d be the child dimension, r = dim A, p the parent nullity
+and s = dim(A ∩ B). The map from A times the parent kernel sends
+(c,(x,y)) to cb + y. The first multiplication equation gives ax = −yb.
+Skew adjointness and ac = 0 imply that y is perpendicular to cb.
+Both summands are pure. The image has dimension at most d − 1.
+If the sum vanishes then both terms vanish. Mapping to (c,x) embeds
+the kernel into two copies of A ∩ B. Theorem projection_rank yields
+
+    r + p + 1 ≤ d + 2s.
+
+For maximal parent nullity the dimension formulas give 2(r−s) ≤ 3.
+Parity forces r = s. Theorem equal_kernels then gives A = B.
+The perpendicularity hypothesis and the passage from kernel equality
+to complex dependence still require the geometry of the signed graphs.
 
 ### Matrix eigenvalues under doubling
 
