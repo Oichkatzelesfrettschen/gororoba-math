@@ -107,6 +107,55 @@ Example endpoints : close 1 [1;2;3;1] = [2;3] /\
   reduce labels = [] /\ key [1;2;3;1;2;3] = [3;3;3;3;3;3].
 Proof. repeat split. Qed.
 
+Lemma unique_insertions a xs :
+  ~ In a xs -> NoDup (insertions a xs).
+Proof.
+  induction xs as [|x xs IH]; intro H.
+  - constructor; [intro h; inversion h|constructor].
+  - simpl. constructor.
+    + intro h. apply in_map_iff in h as [u [E _]].
+      injection E as E _. apply H. left. exact E.
+    + assert (D : NoDup (insertions a xs)) by (apply IH; intro h; apply H; right; exact h).
+      clear IH. induction D as [|u us fresh _ I]; simpl; constructor.
+      * intro h. apply in_map_iff in h as [v [E h]]. injection E as E. subst. contradiction.
+      * exact I.
+Qed.
+
+Lemma strip a xs ys :
+  ~ In a xs -> In ys (insertions a xs) -> remove Nat.eq_dec a ys = xs.
+Proof.
+  intros H h. apply insertion_spec in h as [u [v [E ->]]].
+  rewrite remove_app. simpl. destruct (Nat.eq_dec a a) as [_|bad]; [|contradiction].
+  rewrite <- remove_app, <- E. apply notin_remove. exact H.
+Qed.
+
+Theorem orders_unique xs : NoDup xs -> NoDup (orders xs).
+Proof.
+  intro H. induction H as [|a xs fresh _ IH].
+  - simpl. constructor; [intro h; inversion h|constructor].
+  - simpl.
+    assert (absent : forall w, In w (orders xs) -> ~ In a w).
+    { intros w hw ha. apply fresh. apply orders_spec in hw.
+      eapply Permutation_in; [apply Permutation_sym; exact hw|exact ha]. }
+    clear fresh. induction IH as [|w ws hw _ I].
+    + constructor.
+    + simpl. apply NoDup_app.
+      * apply unique_insertions. apply absent. left. reflexivity.
+      * apply I. intros y hy. apply absent. right. exact hy.
+      * intros y hy hz. apply in_flat_map in hz as [v [hv hz]].
+        pose proof (strip a w y (absent w (or_introl eq_refl)) hy) as E.
+        pose proof (strip a v y (absent v (or_intror hv)) hz) as F.
+        rewrite E in F. subst. contradiction.
+Qed.
+
+Theorem seventh_unique : NoDup (orders labels) /\ NoDup (map distances orbits7).
+Proof.
+  split.
+  - apply orders_unique. apply seq_NoDup.
+  - assert (E : nodup (list_eq_dec Nat.eq_dec) (map distances orbits7) = map distances orbits7)
+      by (vm_compute; reflexivity).
+    rewrite <- E. apply NoDup_nodup.
+Qed.
 Theorem seventh_counts :
   let ps := orders labels in
   let keys := map (fun p => key (reduce p)) ps in
@@ -152,3 +201,7 @@ Example range_controls :
   Raw.check rs [] (table Raw.twice) 0 (cell Raw.twice) = false /\
   Raw.check rs [] (table (add Raw.twice 1)) 1 (cell (add Raw.twice 1)) = false.
 Proof. vm_compute. repeat split. Qed.
+
+Example negative_contribution :
+  Raw.scan [(1,0)] (make 1 (add Raw.scale 1)) 0 1 0 = sub Raw.scale 1.
+Proof. vm_compute. reflexivity. Qed.

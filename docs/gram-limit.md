@@ -544,7 +544,9 @@ finite evaluation. The row equalities introduce no user axiom.
 
 [GramSeventhCount](../rocq/quantum/GramSeventhCount.v) gives an independent
 finite check of the multiplicities. `orders_spec` identifies membership in
-the insertion list with permutation. `seventh_counts` checks length 7!,
+the insertion list with permutation. `seventh_unique` proves that
+the input orderings and the orbit keys each have no repetitions.
+`seventh_counts` checks length 7!,
 weaves each ordering with the fixed list, cancels adjacent pairs and then
 equal endpoints, and minimizes directed chord distances over rotations
 and reflections. The occurrence count agrees with every orbit entry.
