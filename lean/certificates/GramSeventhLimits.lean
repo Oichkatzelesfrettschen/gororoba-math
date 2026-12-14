@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 import GramFoldAll
+import Mathlib.Probability.ProductMeasure
 
 /-!
 # Seventh Gram moment and spectral tail for uniform operands
@@ -11,6 +12,22 @@ uniform on its sphere. Different levels may use dependent operands.
 open Filter Topology GramLimit MeasureTheory SphereMoment
 
 namespace CayleyDickson.Tower
+
+theorem uniform_coupling_exists :
+    ∃ P : Measure (∀ n : ℕ, Surface (Ambient n)), IsProbabilityMeasure P ∧
+      ∀ n : ℕ, MeasurePreserving (fun f => f n) P (uniformSphere (Ambient n)) := by
+  let μ := fun n : ℕ => uniformSphere (Ambient n)
+  have prob : ∀ n, IsProbabilityMeasure (μ n) := by
+    intro n
+    constructor
+    have h := sphereMeasure_real_univ_pos (E := Ambient n)
+    rw [show μ n = uniformSphere (Ambient n) from rfl, uniformSphere,
+      Measure.smul_apply, smul_eq_mul, ENNReal.ofReal_inv_of_pos h,
+      measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    exact ENNReal.inv_mul_cancel (ne_of_apply_ne (fun x => x.toReal) (by
+      rw [ENNReal.toReal_zero]
+      exact h.ne')) (measure_ne_top _ _)
+  exact ⟨Measure.infinitePi μ, inferInstance, measurePreserving_eval_infinitePi μ⟩
 
 theorem uniform_seventh_value :
     Tendsto (fun n => ∫ x, (gram (unitOperand n x) ^ 7).trace / 2 ^ n
@@ -37,6 +54,7 @@ theorem uniform_spectral_tail :
   Projection.Seventh.seventh_tail u law
 
 #print axioms Projection.Seventh.tables_checked
+#print axioms uniform_coupling_exists
 #print axioms uniform_seventh_value
 #print axioms almost_sure_seventh_value
 #print axioms uniform_spectral_tail
