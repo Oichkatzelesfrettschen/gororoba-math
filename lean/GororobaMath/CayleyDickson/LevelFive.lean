@@ -79,7 +79,7 @@ theorem chain_orthogonal {w a b z : Tower ℝ 4} (hw : w ≠ 0) (ha : a ≠ 0)
 
 open Module
 
-/-- The common kernel has dimension four. A two-dimensional intersection
+/-- The two four-dimensional kernels coincide. A two-dimensional intersection
 would require two orthogonal imaginary subspaces of dimensions at least
 fourteen and two. -/
 theorem common_four {a b : Tower ℝ 4} (h : Maximal (mk a b)) : ann a = ann b := by

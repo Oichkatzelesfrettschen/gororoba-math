@@ -319,7 +319,9 @@ kernel graphs for w and a have opposite directions. Multiplication
 by their unit direction preserves the octonion inner product, so
 the two terms in ⟨b,z⟩ cancel. This also covers z = 0.
 
-Write s for the common nullity. The [second projection bound](gram-limit.md)
+Write s for the common nullity. The split gives s ≥ 2, enough to
+choose w. The proof of [equal_kernels](../lean/GororobaMath/CayleyDickson/GramSecondProjection.lean)
+applies the [second projection bound](gram-limit.md), which
 now gives 4 + 16 + 1 ≤ 16 + 2s. Hence s ≥ 3. Evenness forces s = 4
 and equality of the kernels. Level-four rigidity and the proportional
 case give b = ±Ja. This proves the maximal case of BDI Theorem 14.6.
