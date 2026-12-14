@@ -205,6 +205,39 @@ proof boundary and supplies no example of a zero. The Vibe sandbox
 lacks a keyring backend.
 SubQ Savant Free times out at five minutes without a verdict.
 
+## Moving gap and mixed coefficient
+
+The T3 review covers 3a0a4b07b. The in-session check tests the determinant
+before cancellation, the second root of the constant equation, the slice
+at nonzero y and the real interpretation of the complex recurrence.
+Removing δ² in the transport fails the ring check. Reversing the sign
+of 4h/3 fails against the mixed mode equation.
+
+Neon Medium identifies the fixed centers in the period theorem and the
+missing radial determinant link. Muse Ember Free tests the order of the
+scale, radius and frequency choices. SubQ Savant Free distinguishes the
+arbitrary translation in the radial equation from the physical shift.
+All three request a stronger application of the complex equations. The
+Vibe sandbox lacks a keyring backend and returns no verdict.
+
+Revision 05304c0f9 moves both centers, rules out the other constant root
+and proves the determinant multiplier exp(z)/r. The in-session replay
+checks the physical shift and gap together in small_resonance. For each
+sufficiently small nonzero scale, the proof reaches every sufficiently
+large real radius, then sufficiently small frequencies at that radius.
+It gives opposite evaluated corrections, the centered derivatives and
+the real leading coefficient. The positive scale case follows by
+restriction. The proof makes no quantitative radius claim. A prescribed
+matching point, branch normalization, reality along a varying physical
+path and the upper zero still require separate arguments. The identity
+for the two evaluations suffices here without a coefficientwise
+uniqueness assertion. In running_width, g(0) equals γ = 2R(0).
+The rotation and the logarithm give the relative limit −γ/3.
+
+The five modules pass warning-strict builds and kernel replay. All 18
+public theorem reports list only propext, Classical.choice and Quot.sound.
+The reviewed ledger binds 35 of 46 obligations.
+
 ## Operator and ray frequency
 
 The T3 review covers a92ee2826. The in-session check follows the two
