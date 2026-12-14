@@ -946,7 +946,11 @@ it gives the same equivalence with nullity D−8−4n.
 
 [GramTurn](../rocq/quantum/GramTurn.v) proves the two product
 identities, injectivity at zero and the numerical rank gap in Rocq.
-The Rocq dimension argument and quartic equivalence remain open.
+Theorem combine_tests pulls back two separating families of dot products
+and adds the six cuts. If each nonzero child kernel needs at most c
+tests and the parent needs more than 2c+6, maximal_turn forces b = ±Ja
+for a nonzero parent with pure quarters. Deriving purity and these test
+bounds from tower maximality and proving quartic equivalence remain open.
 
 
 ### Matrix eigenvalues under doubling

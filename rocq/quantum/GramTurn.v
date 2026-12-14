@@ -1,6 +1,7 @@
 (** Opposite rotations of a parent kernel vector in the real pair tower.
     The four orthogonality equations cancel the scalar error terms. *)
-From Stdlib Require Import Reals Lia Lra.
+From Stdlib Require Import Reals Lia Lra List Classical.
+Import ListNotations.
 Require Import CdTowerReal CdAnnihilatorSymmetryReal.
 Open Scope R_scope.
 
@@ -80,3 +81,85 @@ Theorem rank_gap (n d parent left right : nat) :
     (right + 12 + 4*n <= d)%nat ->
     (left + right + 6 < parent)%nat.
 Proof. lia. Qed.
+
+(** A separating family of m dot products embeds the kernel in R^m.
+    The minimum size expresses nullity in dual form. *)
+Definition separates k (a : cd k) (tests : list (cd k)) :=
+  forall x, mul k a x = zero k ->
+    (forall t, In t tests -> dot k x t = 0) -> x = zero k.
+
+Definition pull k (e : R) (t : cd (S k)) : cd (S (S k)) :=
+  (t, (scale k (-e) (snd t), scale k e (fst t))).
+
+Lemma pull_dot k e u v w z t :
+    dot (S (S k)) ((u,v),(w,z)) (pull k e t) =
+    dot (S k) (turn k e u v w z) t.
+Proof.
+  unfold pull, turn. cbn [dot fst snd].
+  rewrite !dot_add_l, !dot_scale_l, !dot_scale_r. ring.
+Qed.
+
+Definition cuts k (p q r s : cd k) : list (cd (S (S k))) :=
+  let o := zero k in
+  [((o,one k),(o,o)); ((o,o),(o,one k));
+   ((o,o),(o,p)); ((o,o),(q,o)); ((o,o),(s,o)); ((o,o),(o,r))].
+
+Theorem combine_tests k (p q r s : cd k) l h :
+    ((p,q),(r,s)) <> zero (S (S k)) ->
+    re k p = 0 -> re k q = 0 -> re k r = 0 -> re k s = 0 ->
+    separates (S k) (turn k 1 p q r s) l ->
+    separates (S k) (turn k (-1) p q r s) h ->
+    separates (S (S k)) ((p,q),(r,s))
+      (cuts k p q r s ++ map (pull k 1) l ++ map (pull k (-1)) h).
+Proof.
+  intros ne hp hq hr hs hl hh [[u v] [w z]] hx ht.
+  assert (hc : forall t, In t (cuts k p q r s) ->
+    dot (S (S k)) ((u,v),(w,z)) t = 0).
+  { intros t hi. apply ht, in_or_app. left. exact hi. }
+  assert (both : forall e, e = 1 \/ e = -1 ->
+      mul (S k) (turn k e p q r s) (turn k e u v w z) = zero (S k)).
+  { apply (six_cuts k p q r s u v w z ne hp hq hr hs hx);
+    unfold cuts in hc; cbn [In] in hc;
+    repeat match type of hc with
+    | forall t, ?a = t \/ _ -> _ =>
+      let ha := fresh "cut" in
+      pose proof (hc a (or_introl eq_refl)) as ha;
+      cbn [dot fst snd] in ha;
+      rewrite !dot_zero_r, ?dot_one_r in ha;
+      let rest := constr:(fun t h => hc t (or_intror h)) in
+      let hr' := fresh in pose proof rest as hr'; clear hc; rename hr' into hc
+    end; lra. }
+  apply turn_injective.
+  - apply hl. apply both. now left.
+    intros t hi. rewrite <- pull_dot. apply ht, in_or_app. right.
+    apply in_or_app. left. now apply in_map.
+  - apply hh. apply both. now right.
+    intros t hi. rewrite <- pull_dot. apply ht, in_or_app. right.
+    apply in_or_app. right. now apply in_map.
+Qed.
+
+Theorem maximal_turn k (p q r s : cd k) (parent child : nat) :
+    ((p,q),(r,s)) <> zero (S (S k)) ->
+    re k p = 0 -> re k q = 0 -> re k r = 0 -> re k s = 0 ->
+    (forall l, separates (S (S k)) ((p,q),(r,s)) l -> (parent <= length l)%nat) ->
+    (forall a, a <> zero (S k) ->
+      exists l, separates (S k) a l /\ (length l <= child)%nat) ->
+    (child + child + 6 < parent)%nat ->
+    exists e, (e = 1 \/ e = -1) /\ (r,s) = (scale k e q, scale k (-e) p).
+Proof.
+  intros ne hp hq hr hs lower upper gap.
+  assert (hz : exists e, (e = 1 \/ e = -1) /\ turn k e p q r s = zero (S k)).
+  { destruct (classic (turn k 1 p q r s = zero (S k))) as [a|a].
+    - exists 1. auto.
+    - destruct (classic (turn k (-1) p q r s = zero (S k))) as [b|b].
+      + exists (-1). auto.
+      + destruct (upper _ a) as [l [hl ll]], (upper _ b) as [h [hh lh]].
+        specialize (lower _ (combine_tests k p q r s l h ne hp hq hr hs hl hh)).
+        rewrite !length_app, !length_map in lower. cbn [cuts length] in lower. lia. }
+  destruct hz as [e [he h]]. exists e. split; [exact he|].
+  unfold turn in h. cbn [zero] in h. injection h as a b.
+  f_equal; apply ext; intros i _;
+    apply (f_equal (fun x => coord k x i)) in a,b;
+    cbn beta in a,b; autorewrite with coord in a,b |- *;
+    destruct he as [he|he]; subst e; lra.
+Qed.
