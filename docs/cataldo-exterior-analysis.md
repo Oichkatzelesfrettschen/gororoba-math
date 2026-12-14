@@ -211,7 +211,8 @@ a one-variable expansion valid for every sufficiently small pair. For
 
 For real C in the neutral bracket and the positive indicial root μ > 2,
 `real_resonance` eliminates p and q and identifies 2R(0) with the real
-coefficient in `wigner_log`. The width uses its negative. The theorem
+coefficient in `wigner_log`. The conditional width limit uses −2R(0)/3.
+The theorem
 `small_resonance` selects the normalized pair for every sufficiently
 small nonzero complex scale, including small positive real scales.
 After fixing that scale, take r sufficiently large, then κ sufficiently
