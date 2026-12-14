@@ -60,7 +60,7 @@ theorem five_sector_veto {ι : Type*} (eligible matched : Finset ι)
     (bound : ceiling ∈ ([20, 28, 29, 15, 25] : List ℕ)) :
     ¬ 30 ≤ matched.card := by
   apply registration_veto eligible matched 30 subset
-  simp at bound
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at bound
   omega
 
 /-- The two families and three arms share the draw index. Each draw

@@ -25,3 +25,20 @@ a quota refusal. Savant, DeepSeek, Flint and Grok timed out without
 a verdict. The live Go catalog listed metered GLM only. Each completed
 review concerns its supplied evidence. The acting review checks the
 revisions against the reported counterexamples.
+
+## Evaluated certificate
+
+The hosted review identifies the standalone replay's absence from
+the library inventory. The evaluated certificate now lives in
+rocq/open/theories/PairedScores.v. The Lean replay at c5640c478
+remains reproducible by commit. The library keeps the general
+statement and pins the simplifications before arithmetic. The
+published tree needs no raised recursion limit for the instance.
+
+The Rocq table matches all 11,400 scaled differences in that replay.
+The certificate checks six cells, 100 draws each and 19 entries per
+draw. PairedScores.joint_paired_iff instantiates the two count bounds.
+Rocq 9.3.0 compiles the file in 9.124 s and checks its object in
+8.199 s on one run. Both assumption queries close under the global
+context. The checker reports zero axioms. Replacing the first term
+by a sufficiently negative integer breaks the count proof.
