@@ -237,3 +237,29 @@ The rotation and the logarithm give the relative limit −γ/3.
 The five modules pass warning-strict builds and kernel replay. All 18
 public theorem reports list only propext, Classical.choice and Quot.sound.
 The reviewed ledger binds 35 of 46 obligations.
+
+## Operator and ray frequency
+
+The T3 review covers a92ee2826. The in-session check follows the two
+centered Schwarz estimates, the common set of full measure for the
+frequency disk and recovery of the operator norm on unit vectors.
+The moving lag cutoff is independent of frequency. The row integral
+uses positive t, which avoids a joint continuity assumption at (0,0).
+The proof rejects a reversed flux sign. Dropping the second factor of
+two breaks the centered disk argument. The test concerns that proof
+and leaves optimality of the constant undecided.
+
+Neon Medium requests the full ray equation, integrability, bound,
+nonvanishing and normalization on the same operator witness. Muse Ember
+Free tests evaluation away from a. Revision 5d3ade73b retains the ray
+conclusions and proves analytic dependence of both entries for each
+fixed y ≥ a. The evaluation convention now states the cutoff a/2.
+The in-session replay checks the revised projections from outgoing_data
+and the negative tail. SubQ Savant Free times out at five minutes.
+The Vibe sandbox lacks a keyring backend. Neither supplies a verdict.
+
+The warning-strict build and kernel replay cover Kernel, Ray, Schwarz
+and Frequency. The 11 public declarations checked in Kernel, Schwarz
+and Frequency use propext, Classical.choice and Quot.sound only.
+The frequency argument fixes both C and h. The normalized connection
+to the Whittaker solution requires its own comparison.
