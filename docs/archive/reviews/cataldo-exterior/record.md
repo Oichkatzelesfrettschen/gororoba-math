@@ -154,3 +154,25 @@ guard stays in place. A separate Lean check gives residual B/a² at
 frequency zero and y = a, including the value six for C = 0 and a = 1.
 
 SubQ Savant Free reaches the 400-second limit without a verdict.
+
+## Compactified ray
+
+The T3 review at 2afc0bba2 covers the lag bound, the moving cutoff,
+the corner and the substitution. The in-session review and Muse Ember
+Free check the exceptional singleton and the independent integrability
+proof. Neon Medium identifies the hidden operator and the solver edge.
+Revision 0be03beaa retains the same T for the kernel action, bound,
+analytic inverse and evaluated ray solution. The ledger now orders the
+solver before the physical kernel. The in-session check covers both
+revisions. The ray theorem gives a canonical solution through the compact
+inverse. Uniqueness among all functions on an unbounded ray remains a
+separate question. The pole-free quotient follows by intersecting the
+frequency neighborhood with that of `physical_residual` at nonzero κ.
+
+The warning-strict module build and `lake env leanchecker
+GororobaMath.Analysis.CataldoKernel` pass on both revisions. The four
+public theorems report only propext, Classical.choice and Quot.sound.
+Replacing the endpoint half by one breaks `physical_endpoint`. Replacing
+the squared Jacobian denominator by a cube breaks the derivative in
+`invert_tail`. The sandboxed Vibe route lacks a keyring backend.
+SubQ Savant Free times out at five minutes without a verdict.

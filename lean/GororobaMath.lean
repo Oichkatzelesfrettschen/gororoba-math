@@ -101,6 +101,10 @@ public import GororobaMath.CayleyDickson.GramSupport
 public import GororobaMath.CayleyDickson.GramEmpirical
 public import GororobaMath.CayleyDickson.GramTight
 public import GororobaMath.CayleyDickson.GramPassage
+public import GororobaMath.CayleyDickson.GramAllOrders
+public import GororobaMath.CayleyDickson.GramMeanWindow
+public import GororobaMath.CayleyDickson.GramPairTail
+public import GororobaMath.CayleyDickson.GramHalves
 public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry
@@ -257,6 +261,7 @@ public import GororobaMath.CayleyDickson.AnticommutatorNullity
 public import GororobaMath.Relativity.CataldoWormhole
 public import GororobaMath.Relativity.CataldoComposite
 public import GororobaMath.Relativity.CataldoWormholeMass
+public import GororobaMath.Relativity.GaugeTransit
 public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.Relativity.CasimirPlate
 public import GororobaMath.CayleyDickson.TwistInvariantForm
@@ -279,6 +284,8 @@ public import GororobaMath.Analysis.CataldoSymmetry
 public import GororobaMath.Analysis.CataldoTranslation
 public import GororobaMath.Analysis.CataldoResidual
 public import GororobaMath.Analysis.CataldoVolterra
+public import GororobaMath.Analysis.CataldoKernel
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.Analysis.CataldoWinding
+public import GororobaMath.Analysis.CataldoShooting
