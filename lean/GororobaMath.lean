@@ -322,3 +322,4 @@ public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.Analysis.CataldoWinding
 public import GororobaMath.Analysis.CataldoShooting
 public import GororobaMath.Analysis.CataldoPhysicalCount
+public import GororobaMath.Analysis.CataldoRealExclusion
