@@ -44,6 +44,20 @@ def seriesW (μ κ z : ℂ) :=
 def coulombUnit (μ κ y : ℂ) :=
   exp (-y) * Gamma (1 + 2 * μ) * seriesW μ κ (2 * y)
 
+/-- Every coefficient of the regularized confluent series, including the
+exponential and the gamma factor that restore the unit column. -/
+theorem coulomb_series (ν κ y : ℂ) :
+    HasSum (fun n : ℕ => exp (-y) * Gamma (1 + 2 * ν) *
+      ((2 * y) ^ n * (Polynomial.eval (1 / 2 + ν + 2 / 3 * κ) (ascPochhammer ℂ n) /
+        (n.factorial * Gamma (1 + 2 * ν + n))))) (coulombUnit ν κ y) := by
+  have h := (regularizedHGFunSeries {argW ν κ} {1 + 2 * ν}).hasSum (x := 2 * y)
+    (by rw [radius_regularizedHGFunSeries_eq_top (by simp)]; simp)
+  unfold coulombUnit seriesW regularizedHGFun
+  apply HasSum.mul_left
+  simpa only [FormalMultilinearSeries.apply_eq_pow_smul_coeff, regularizedHGFunSeries_coeff,
+    smul_eq_mul, regularizedHGFunCoeff, Multiset.map_singleton, Multiset.prod_singleton,
+    argW, whittakerShift] using h
+
 theorem coulombUnit_at_zero {μ κ : ℂ} (h : Gamma (1 + 2 * μ) ≠ 0) :
     ContinuousAt (coulombUnit μ κ) 0 ∧ coulombUnit μ κ 0 = 1 := by
   constructor
@@ -94,7 +108,7 @@ def whittakerCoeff (μ κ : ℂ) :=
 
 def whittakerRatio (μ κ : ℂ) := whittakerCoeff μ κ / whittakerCoeff (-μ) κ
 
-private theorem connection (μ κ : ℂ) (y : ℝ) (hy : 0 ≤ y) :
+theorem whittaker_connection (μ κ : ℂ) (y : ℝ) (hy : 0 ≤ y) :
     reducedWhittaker μ κ y = whittakerCoeff (-μ) κ * coulombUnit (-μ) κ y +
       whittakerCoeff μ κ * (y : ℂ) ^ (2 * μ) * coulombUnit μ κ y := by
   have hp := Gamma_mul_Gamma_one_sub (1 + 2 * μ)
@@ -139,7 +153,7 @@ private theorem at_neutral {μ : ℂ} (hμ : 0 < μ.re)
   rw [add_comm μ] at h
   rw [ratio_eq]
   simp only [argW, whittakerShift, mul_zero, add_zero, ← sub_eq_add_neg]
-  have hd : Gamma (2 * μ) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp; linarith)
+  have hd : Gamma (2 * μ) ≠ 0 := Gamma_ne_zero_of_re_pos (by rw [two_mul, add_re]; linarith)
   have hm := Gamma_ne_zero_of_re_pos hμ
   rw [div_eq_div_iff (mul_ne_zero hd hb) hm]
   calc
@@ -170,10 +184,10 @@ private theorem slope {μ : ℂ} (hp : 0 < μ.re) (h : ∀ n : ℤ, 1 / 2 - μ �
   have ha : ∀ m : ℕ, 1 / 2 + μ ≠ -(m : ℂ) := by
     intro m he
     have := congrArg Complex.re he
-    simp at this
+    simp only [add_re, div_ofNat_re, one_re, neg_re, natCast_re] at this
     linarith [Nat.cast_nonneg (α := ℝ) m]
   have hb := regular h
-  have hd : Gamma (2 * μ) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp; linarith)
+  have hd : Gamma (2 * μ) ≠ 0 := Gamma_ne_zero_of_re_pos (by rw [two_mul, add_re]; linarith)
   have h0 : Gamma (argW (-μ) 0) ≠ 0 := by
     simpa [argW, whittakerShift, sub_eq_add_neg] using Gamma_ne_zero hb
   have hr := digamma_one_sub h
@@ -210,7 +224,7 @@ private theorem unique_pair {μ κ : ℂ} (hp : 0 < μ.re)
   rw [vm] at tm
   rw [va] at ta
   have ht : Tendsto (fun y : ℝ => (y : ℂ) ^ (2 * μ)) (𝓝[>] 0) (𝓝 0) := by
-    have hh : 0 < (2 * μ).re := by simp; linarith
+    have hh : 0 < (2 * μ).re := by rw [two_mul, add_re]; linarith
     rw [tendsto_zero_iff_norm_tendsto_zero]
     have hc := (Real.continuousAt_rpow_const (x := 0) (q := (2 * μ).re) (Or.inr hh.le)).tendsto
     rw [Real.zero_rpow hh.ne'] at hc
@@ -221,7 +235,7 @@ private theorem unique_pair {μ κ : ℂ} (hp : 0 < μ.re)
       (l - whittakerCoeff (-μ) κ) * coulombUnit (-μ) κ y =
       (whittakerCoeff μ κ - u) * (y : ℂ) ^ (2 * μ) * coulombUnit μ κ y := by
     filter_upwards [rep, self_mem_nhdsWithin] with y hy hy0
-    rw [connection μ κ y (le_of_lt hy0)] at hy
+    rw [whittaker_connection μ κ y (le_of_lt hy0)] at hy
     linear_combination -hy
   have hl := tendsto_nhds_unique_of_eventuallyEq (tm.const_mul (l - whittakerCoeff (-μ) κ))
     ((ht.const_mul (whittakerCoeff μ κ - u)).mul ta) diff
@@ -237,6 +251,11 @@ private theorem unique_pair {μ κ : ℂ} (hp : 0 < μ.re)
 /-- The neutral strip excludes every gamma pole. The ratio comes from
 the unique pair of unit columns on the positive ray. -/
 theorem whittaker_identification {μ : ℂ} (lo : 4.90 ≤ 2 * μ.re) (hi : 2 * μ.re ≤ 4.91) :
+    (∀ ν κ y : ℂ, HasSum (fun n : ℕ => exp (-y) * Gamma (1 + 2 * ν) *
+      ((2 * y) ^ n * (Polynomial.eval (1 / 2 + ν + 2 / 3 * κ) (ascPochhammer ℂ n) /
+        (n.factorial * Gamma (1 + 2 * ν + n))))) (coulombUnit ν κ y)) ∧
+    (∀ κ : ℂ, ∀ y : ℝ, 0 < y → (y : ℂ) ^ (1 / 2 - μ) * reducedWhittaker μ κ y =
+      (2 : ℂ) ^ whittakerShift κ * coulombW μ κ (2 * y)) ∧
     (∀ κ : ℂ, ‖κ‖ < 0.03 →
       (∀ l u : ℂ, RepresentsW μ κ l u ↔
         l = whittakerCoeff (-μ) κ ∧ u = whittakerCoeff μ κ) ∧
@@ -249,7 +268,8 @@ theorem whittaker_identification {μ : ℂ} (lo : 4.90 ≤ 2 * μ.re) (hi : 2 * 
   have hp : 0 < μ.re := by linarith
   have hs : ∀ n : ℤ, 1 / 2 - μ ≠ n :=
     strip (j := -2) (by norm_num; linarith) (by norm_num; linarith)
-  refine ⟨?_, at_neutral hp (Gamma_ne_zero (regular hs)), slope hp hs⟩
+  refine ⟨coulomb_series, fun κ _ hy => whittaker_scale μ κ hy, ?_,
+    at_neutral hp (Gamma_ne_zero (regular hs)), slope hp hs⟩
   intro κ hk
   have hr := abs_lt.mp ((abs_re_le_norm κ).trans_lt hk)
   have hm : Gamma (1 + 2 * -μ) ≠ 0 :=
@@ -268,7 +288,7 @@ theorem whittaker_identification {μ : ℂ} (lo : 4.90 ≤ 2 * μ.re) (hi : 2 * 
   refine ⟨fun l u => ⟨unique_pair hp hm ha, ?_⟩, ?_, ?_, ratio_eq μ κ⟩
   · rintro ⟨rfl, rfl⟩
     filter_upwards [self_mem_nhdsWithin] with y hy
-    exact connection μ κ y (le_of_lt hy)
+    exact whittaker_connection μ κ y (le_of_lt hy)
   · unfold whittakerCoeff
     rw [neg_neg, show -2 * -μ = 2 * μ by ring]
     exact div_ne_zero (mul_ne_zero (mul_ne_zero (two_pow _) (two_pow _))
