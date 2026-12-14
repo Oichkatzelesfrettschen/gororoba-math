@@ -358,6 +358,58 @@ the rational data and columns through first order remain separate
 requirements in the comparison row. Continuation to a rotated ray
 and quadratic error bounds for varying μ remain downstream obligations.
 
+`whittaker_connection` applies at every fixed y > 0.
+
+## Coulomb equation and first variation
+
+For the regularized series F with coefficients cₙ and parameters A, b,
+the Euler operator zD multiplies cₙ by n. The recurrence
+
+    (n + b)(n + 1)cₙ₊₁ = (n + A)cₙ
+
+therefore gives (zD + b)DF = (zD + A)F. At b = −n the reciprocal
+gamma factor kills cₙ. The recurrence remains valid without division
+at that index. The entire series and both derivative series converge
+at each argument. Substitution of z = 2y and multiplication by
+exp(−y) Γ(1 + 2μ) give the unit column f with
+
+    y f″ + (1 + 2μ) f′ = (y + 4κ/3) f.
+
+Restoring y^(1/2+μ) gives the potential
+1 + 4κ/(3y) + (μ² − 1/4)/y². Reversing μ preserves it. The real
+positive axis connection then gives the equation for the combined W.
+
+For fixed C with B = indicialBase C nonzero and the physical shift h,
+write t = κ/y. Subtracting the Coulomb residual from the rational one
+leaves κ²(P(t)/y² + Q(t)/y⁴), where P(t) = −4h/(3(1+ht)) and
+Q(0) = inverseQuartic C − 3h inverseCube C/2. Both functions are
+continuous at zero. For each a > 0 one neighborhood of κ = 0 bounds
+them simultaneously for every y ≥ a.
+
+In the compact coordinate the density ratio D equals the Coulomb core
+divided by the rational core. Both cores equal B at κ = 0. Scalar
+analyticity and a uniform bound give analyticity in the continuous
+function norm. The defect estimate gives D(0) = 1 and D′(0) = 0.
+For the physical operator T, composing T with multiplication by D
+gives the Coulomb operator S. The two operators share their value and
+derivative at zero. Analytic inversion transfers both identities to
+the amplitudes (1 − T)⁻¹1 and (1 − S)⁻¹1.
+
+The integrated flux controls the radial derivative separately. The
+row input can differ from its output, so the physical row acts on
+D times the Coulomb amplitude. The difference from the physical input
+is κ times an analytic function that vanishes at zero. Applying the
+flux integral to that function gives the same first variation of the
+radial derivative at each fixed y ≥ a. Both compact solutions tend to
+one on the ray.
+
+The infinity row still requires equality between the carrier quotient
+of the explicit W and the normalized Coulomb solution when μ² = B + 1/4.
+The column comparison requires first variations of both signed bidisk
+columns with their diagonal normalization. The connection ratio then
+requires a nonvanishing matching determinant. Rotation and quadratic
+estimates for varying μ remain downstream obligations.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
@@ -372,7 +424,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
