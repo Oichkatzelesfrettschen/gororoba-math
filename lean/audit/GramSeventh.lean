@@ -65,10 +65,20 @@ example : Packed.fused ([] : List (Edge (BitVec 8))) (fun _ : Fin 2 => 0)
 example : fastAccepts mask column [] 0 .empty = false := by decide
 
 private def sparse : Mask.Tree :=
-  .node (.node .empty 0 5 0 .empty) 9 (-7) 2 .empty
+  .node (.node .empty 0 5 0 .empty) 9 (-7) 2 (.node .empty 13 0 4 .empty)
 
 example : Packed.findKey sparse (6 &&& 9) = some (5,0) := by decide +kernel
 example : Packed.findKey sparse (13 &&& 11) = some (-7,2) := by decide +kernel
 example : Packed.findKey sparse (13 &&& 3) = none := by decide +kernel
 example : Packed.scan 2 (fun i : Fin 2 => Packed.findKey sparse (13 &&& ![11,9] i))
     2 le_rfl = some (0,4) := by decide +kernel
+
+-- The parent has weight four. The two children saturate its population bound.
+private def signedPair (masks : Fin 2 → ℕ) : Bool :=
+  Packed.fused [(0#8,0#8,0#8)] masks (fun _ => 2) sparse 5 13
+
+example : Packed.findKey sparse (15 &&& 13) = some (0,4) := by decide +kernel
+example : signedPair ![11,9] = true := by decide +kernel
+example : signedPair ![3,1] = false := by decide +kernel
+example : Packed.scan 2 (fun i : Fin 2 => Packed.findKey sparse (13 &&& ![3,1] i))
+    2 le_rfl = none := by decide +kernel
