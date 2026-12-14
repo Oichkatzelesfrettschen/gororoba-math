@@ -258,6 +258,55 @@ recover the six-way choice from an arbitrary automorphism and prove
 that its residual map comes from below. Iterating the group equivalence
 gives n − 3 factors of the symmetric group on three letters.
 
+[MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
+proves the first two steps of the descent. A pair supported on one
+axis has twice the lower nullity, strictly below the upper maximum.
+Lemma 9.9 places the common kernel within two dimensions of the lower
+maximum. Each half has nullity divisible by four, so both attain that
+maximum. Evenness leaves codimension zero or two for the intersection.
+
+For opposite signs reflection exchanges the two graph parameters.
+Uniqueness puts one parameter in each lower kernel. Their dimensions
+bound the common kernel from above. Lemma 9.9 then gives the constant
+22 in the bound 2ⁿ − 8n + 22. Divisibility by four reduces it to 20.
+At level five this gives 12 against the maximum 16. At level four both
+bounds give four.
+
+For equal signs, [ComplexAxis](../lean/GororobaMath/CayleyDickson/ComplexAxis.lean)
+recovers b = (r + si)a from inclusion of quaternion complements.
+The coefficients r and s are the projections of b onto a and ia,
+each divided by the squared norm of a. Subtract both components.
+The remainder is perpendicular to the four generators for a and
+therefore to b, so its squared length vanishes.
+
+[IsotropicIntersection](../lean/GororobaMath/CayleyDickson/IsotropicIntersection.lean)
+splits the dimension loss into the lower annihilator and the
+quaternion complement. The first loss is even. If it is positive
+it consumes the whole budget of two, so the complement suffers
+zero loss. Otherwise the lower annihilator is included in the other.
+Inclusion alone suffices. Equality would require a dimension check.
+
+[MaximalDescent](../lean/GororobaMath/CayleyDickson/MaximalDescent.lean)
+advances two statements together. At index j, Classified j describes
+the two branches at level j + 2. Rigid j says that inclusion of
+annihilators of maximizers at level j + 1 forces one complex line.
+Classification implies rigidity at its own level by excluding
+opposite signs. The other induction step uses both hypotheses.
+At j = 3 the two inputs concern levels four and five.
+
+[SedenionRigidity](../lean/GororobaMath/CayleyDickson/SedenionRigidity.lean)
+proves the level-four input. Write a maximizer as (a,b) and a second
+one as (u,v). Let p and q be the dot products of u and v with ab.
+When p vanishes, subtract the complex multiple of (a,b) whose first
+half projects u onto a and b. The remaining first half lies in the
+associator range, perpendicular to 1, a, b and ab. If the residual
+were nonzero, it would still annihilate the original kernel. This
+kernel contains a vector with first half proportional to that residual
+coordinate by a nonzero factor, contradicting orthogonality in the
+residual kernel. For general p, rotate by q − pi. The two coefficients
+become zero and q² + p². The first case forces both to vanish. Only
+classification at level five remains as an input to descent.
+
 BDI 15.6 supplies the converse missing from the maximal witness
 construction. Normalize each branch (a,±Ja) by 1/√2. Recover a by
 multiplying the first projection by √2. On the unit locus the sign
