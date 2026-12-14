@@ -904,6 +904,9 @@ quantum	QuantumChannelFromOpen.v	deprecated-transitive-library-file-since-Stdlib
 quantum	QuantumChannelFromOpen.v	disj-pattern-notation
 quantum	SignBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	SignBridge.v	disj-pattern-notation
+quantum	SignedXorGram.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	SignedXorGram.v	disj-pattern-notation
+quantum	SignedXorGram.v	warn-transitive-library-file-stdlib-vector
 quantum	SplitDoublingTower.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	SplitDoublingTower.v	disj-pattern-notation
 quantum	SplitDoublingTower.v	using-fallback-loc

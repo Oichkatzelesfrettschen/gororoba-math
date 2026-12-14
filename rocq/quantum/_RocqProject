@@ -32,6 +32,7 @@ CdTowerAlignedPairTotal.v
 CdTowerAssociatorSpace.v
 CdTowerBasisBridge.v
 CdTowerBasisSign.v
+SignedXorGram.v
 CdTowerCanonicalKernels.v
 CdTowerCanonicalKernelsBridge.v
 CdTowerE1E18Kernel.v
