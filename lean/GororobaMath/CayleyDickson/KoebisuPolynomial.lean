@@ -140,7 +140,8 @@ theorem elementary_degree (n : ℕ) : (elementary n).IsHomogeneous (2 * n) := by
     refine IsHomogeneous.sum _ _ _ fun p hp => ?_
     split <;> rename_i h
     · have he : p.1 + p.2 = n := by simpa using hp
-      have hh := ((isHomogeneous_C (BitVec 5) ((-1 : ℝ) ^ p.1)).mul (ih p.1 h)).mul (moment_degree p.2)
+      have hh :=
+        ((isHomogeneous_C (BitVec 5) ((-1 : ℝ) ^ p.1)).mul (ih p.1 h)).mul (moment_degree p.2)
       rw [show 0 + 2 * p.1 + 2 * p.2 = 2 * n by omega] at hh
       exact hh
     · exact isHomogeneous_zero _ _ _
