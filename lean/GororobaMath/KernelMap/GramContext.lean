@@ -44,4 +44,17 @@ theorem separates (truth estimate radius : Int)
     (h : estimate - truth ≤ radius) (cut : radius < estimate) :
     0 < truth := by omega
 
+/-- Mask 5 reads bit zero and bit two. The four disjoint cells exhaust
+the assignment, and exactly the single flips reverse the product. -/
+theorem maskFive (d s d' s' : Bool) :
+    let x := d ^^ d'
+    let y := s ^^ s'
+    let clean : Nat := if !x && !y then 1 else 0
+    let data : Nat := if x && !y then 1 else 0
+    let selector : Nat := if !x && y then 1 else 0
+    let both : Nat := if x && y then 1 else 0
+    clean + data + selector + both = 1 ∧
+    (if (d ^^ s) == (d' ^^ s') then 0 else 1) = data + selector := by
+  cases d <;> cases s <;> cases d' <;> cases s' <;> decide
+
 end KernelMap.GramContext
