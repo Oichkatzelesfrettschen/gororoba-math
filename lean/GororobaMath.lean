@@ -101,6 +101,10 @@ public import GororobaMath.CayleyDickson.GramSupport
 public import GororobaMath.CayleyDickson.GramEmpirical
 public import GororobaMath.CayleyDickson.GramTight
 public import GororobaMath.CayleyDickson.GramPassage
+public import GororobaMath.CayleyDickson.GramAllOrders
+public import GororobaMath.CayleyDickson.GramMeanWindow
+public import GororobaMath.CayleyDickson.GramPairTail
+public import GororobaMath.CayleyDickson.GramHalves
 public import GororobaMath.CayleyDickson.SphereRotation
 public import GororobaMath.CayleyDickson.SphereFormula
 public import GororobaMath.CayleyDickson.SphereSymmetry

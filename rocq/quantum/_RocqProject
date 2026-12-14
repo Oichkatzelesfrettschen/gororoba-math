@@ -82,6 +82,7 @@ GaussianIntegerHom.v
 GramDiagonal.v
 GramOrbitCount.v
 GramOrbitSums.v
+GramOrders.v
 GramPassage.v
 GramPhase.v
 GramPrefix.v
