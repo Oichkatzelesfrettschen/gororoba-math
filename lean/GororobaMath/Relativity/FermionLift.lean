@@ -129,5 +129,24 @@ theorem centerTransfer {P : ℝ} (hp : 0 < P) (A m b α : ℝ) :
   · rintro ⟨rfl, rfl, rfl, rfl⟩
     exact ⟨⟨by ring, by ring, by ring⟩, by ring⟩
 
+/-- A stationary homogeneous state on the same conformal cylinder has
+energy at least the vacuum value if its flat energy obeys the cylinder
+ground bound. The trace fixes p = e - 2A. Both are input assumptions.
+A bound on total energy alone gives no such pointwise inequality. -/
+theorem cylinderFloor {P A e m b α : ℝ} (hp : 0 < P)
+    (ground : -2 * A ≤ e) (hm : 0 ≤ m) (flux : 3 * A = α * m)
+    (fit : total e (e - 2 * A) m b = ⟨-P / 3, -P, 5 * P / 6⟩) :
+    24 / 13 ≤ α := by
+  simp only [total, lift, Stress.mk.injEq] at fit
+  obtain ⟨i, j, k⟩ := fit
+  have ha : 2 * P / 9 ≤ A := by linarith
+  have pos : 0 < m := by
+    rcases hm.eq_or_lt with h | h
+    · rw [← h, mul_zero] at flux
+      linarith
+    · exact h
+  apply le_of_mul_le_mul_right _ pos
+  linarith
+
 end
 end Relativity.FermionLift
