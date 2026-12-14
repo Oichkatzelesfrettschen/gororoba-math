@@ -20,9 +20,6 @@ namespace GororobaMath.Cataldo
 
 noncomputable section
 
-def flatCore (C κ : ℂ) :=
-  indicialBase C - (whittakerShift κ + whittakerShift κ ^ 2)
-
 private def core (C : ℂ) (p : ℂ × ℂ) :=
   residualCore C (physicalShift C) p.1 p.2
 

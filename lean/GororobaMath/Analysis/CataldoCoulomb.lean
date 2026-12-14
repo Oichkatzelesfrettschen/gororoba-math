@@ -123,17 +123,19 @@ def coulombPotential (μ κ y : ℂ) :=
 
 def coulombColumn (μ κ y : ℂ) := y ^ (1 / 2 + μ) * coulombUnit μ κ y
 
-private theorem column_derivs (μ κ : ℂ) {y : ℂ} (hy : y ∈ slitPlane) :
+private theorem unit_analytic (μ κ z : ℂ) : AnalyticAt ℂ (coulombUnit μ κ) z := by
+  have hs : AnalyticAt ℂ (seriesW μ κ) (2 * z) :=
+    analyticAt_regularizedHGFun_of_card_le (by simp) _
+  exact (((analyticAt_id.neg).cexp).mul analyticAt_const).mul
+    (hs.comp (analyticAt_const.mul analyticAt_id))
+
+theorem column_derivs (μ κ : ℂ) {y : ℂ} (hy : y ∈ slitPlane) :
     HasDerivAt (coulombColumn μ κ) (deriv (coulombColumn μ κ) y) y ∧
     HasDerivAt (deriv (coulombColumn μ κ))
       (coulombPotential μ κ y * coulombColumn μ κ y) y := by
   let r := 1 / 2 + μ
   let f := coulombUnit μ κ
-  have ha (x : ℂ) : AnalyticAt ℂ f x := by
-    have hs : AnalyticAt ℂ (seriesW μ κ) (2 * x) :=
-      analyticAt_regularizedHGFun_of_card_le (by simp) _
-    exact (((analyticAt_id.neg).cexp).mul analyticAt_const).mul
-      (hs.comp (analyticAt_const.mul analyticAt_id))
+  have ha (x : ℂ) : AnalyticAt ℂ f x := unit_analytic μ κ x
   have hp (x s : ℂ) (hx : x ∈ slitPlane) :
       HasDerivAt (fun z => z ^ s) (s * x ^ (s - 1)) x := by
     simpa only [mul_one] using (hasDerivAt_id' x).cpow_const (c := s) hx
@@ -203,11 +205,26 @@ theorem coulomb_equation (μ κ : ℂ) {y : ℝ} (hy : 0 < y) :
   unfold coulombPotential
   ring
 
+/-- The constant core subtracts the full logarithmic curvature,
+including the square of the frequency shift. -/
+def flatCore (C κ : ℂ) :=
+  indicialBase C - (whittakerShift κ + whittakerShift κ ^ 2)
+
+theorem flat_residual {C μ : ℂ} (hm : μ ^ 2 = indicialBase C + 1 / 4)
+    (κ y : ℂ) (hy : y ≠ 0) :
+    flatCore C κ / y ^ 2 = coulombPotential μ κ y -
+      (1 + 2 * whittakerShift κ / y +
+        (whittakerShift κ + whittakerShift κ ^ 2) / y ^ 2) := by
+  unfold flatCore coulombPotential whittakerShift
+  rw [hm]
+  field_simp
+  ring
+
 /-- Difference between the rational and Coulomb residuals after the
 common carrier curvature cancels. -/
 def tailDefect (C κ : ℂ) (y : ℝ) :=
   carrierResidual C (physicalShift C) κ y -
-    (indicialBase C - (whittakerShift κ + whittakerShift κ ^ 2)) / (y : ℂ) ^ 2
+    flatCore C κ / (y : ℂ) ^ 2
 
 /-- The translation removes the inverse-cube term. The translated
 Coulomb pole contributes at order κ²/y² and the static part at κ²/y⁴. -/
@@ -243,7 +260,7 @@ theorem tail_comparison {C : ℂ} (hb : indicialBase C ≠ 0) {a : ℝ} (ha : 0 
       rw [dist_zero_right, norm_div, yn, div_lt_iff₀ yp]
       exact hk.trans_le (mul_le_mul_of_nonneg_left hy hd.le))
     constructor
-    · unfold tailDefect carrierResidual residualCore whittakerShift
+    · unfold tailDefect carrierResidual residualCore flatCore whittakerShift
       change (translatedTail C h (κ / y) 0 + _ - _ - _) / _ - _ = _
       rw [ht]
       unfold D P h
@@ -274,6 +291,134 @@ theorem tail_comparison {C : ℂ} (hb : indicialBase C ≠ 0) {a : ℝ} (ha : 0 
     have hκ : κ ≠ 0 := hn
     field_simp
     ring
+
+
+private def scaledSlope (μ κ z : ℂ) :=
+  (1 / 2 + μ) * coulombUnit μ κ z + z * deriv (coulombUnit μ κ) z
+
+private theorem slope_formula (μ κ : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
+    deriv (coulombColumn μ κ) z = z ^ (1 / 2 + μ) / z * scaledSlope μ κ z := by
+  have h := ((hasDerivAt_id' z).cpow_const (c := 1 / 2 + μ) hz).mul
+    (unit_analytic μ κ z).differentiableAt.hasDerivAt
+  have hn := slitPlane_ne_zero hz
+  rw [show deriv (coulombColumn μ κ) z = _ from h.deriv, cpow_sub _ _ hn, cpow_one]
+  unfold scaledSlope
+  field_simp
+
+def columnWronskian (μ κ z : ℂ) :=
+  coulombColumn (-μ) κ z * deriv (coulombColumn μ κ) z -
+  deriv (coulombColumn (-μ) κ) z * coulombColumn μ κ z
+
+private theorem wronskian_remove (μ κ : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
+    columnWronskian μ κ z =
+      coulombUnit (-μ) κ z * scaledSlope μ κ z - scaledSlope (-μ) κ z * coulombUnit μ κ z := by
+  have hn := slitPlane_ne_zero hz
+  have he : z ^ (1 / 2 + -μ) * z ^ (1 / 2 + μ) = z := by
+    rw [← cpow_add _ _ hn, show (1 / 2 + -μ) + (1 / 2 + μ) = 1 by ring, cpow_one]
+  unfold columnWronskian
+  rw [slope_formula _ _ hz, slope_formula _ _ hz]
+  unfold coulombColumn
+  generalize z ^ (1 / 2 + -μ) = u at he ⊢
+  generalize z ^ (1 / 2 + μ) = v at he ⊢
+  field_simp
+  linear_combination (coulombUnit (-μ) κ z * scaledSlope μ κ z -
+    scaledSlope (-μ) κ z * coulombUnit μ κ z) * he
+
+theorem column_wronskian (μ κ : ℂ) {y : ℝ} (hy : 0 < y)
+    (hp : Gamma (1 + 2 * μ) ≠ 0) (hm : Gamma (1 + 2 * -μ) ≠ 0) :
+    columnWronskian μ κ y = 2 * μ := by
+  have hd (x : ℝ) (hx : 0 < x) : HasDerivAt (fun t : ℝ => columnWronskian μ κ t) 0 x := by
+    have h := ofReal_mem_slitPlane.mpr hx
+    obtain ⟨a, b⟩ := column_derivs (-μ) κ h
+    obtain ⟨c, d⟩ := column_derivs μ κ h
+    have he : coulombPotential (-μ) κ x = coulombPotential μ κ x := by
+      simp [coulombPotential]
+    rw [he] at b
+    exact (complex_wronskian_derivative _ _ _ _ _ _ a c b d).comp_ofReal
+  let F := fun z => coulombUnit (-μ) κ z * scaledSlope μ κ z -
+    scaledSlope (-μ) κ z * coulombUnit μ κ z
+  have hc (ν : ℂ) : ContinuousAt (scaledSlope ν κ) 0 :=
+    (continuousAt_const.mul (unit_analytic ν κ 0).continuousAt).add
+      (continuousAt_id.mul (unit_analytic ν κ 0).deriv.continuousAt)
+  have hf : ContinuousAt F 0 :=
+    ((unit_analytic (-μ) κ 0).continuousAt.mul (hc μ)).sub
+      ((hc (-μ)).mul (unit_analytic μ κ 0).continuousAt)
+  have ht : Tendsto (fun t : ℝ => F t) (𝓝[>] 0) (𝓝 (F 0)) :=
+    hf.tendsto.comp (by
+      simpa using (continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
+  have he : columnWronskian μ κ y = F 0 := by
+    apply tendsto_nhds_unique_of_eventuallyEq tendsto_const_nhds ht
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    exact (isOpen_Ioi.is_const_of_deriv_eq_zero (f := fun t : ℝ => columnWronskian μ κ t)
+      isPreconnected_Ioi (fun x hx => (hd x hx).differentiableAt.differentiableWithinAt)
+      (fun x hx => (hd x hx).deriv) hy ht).trans
+        (wronskian_remove μ κ (ofReal_mem_slitPlane.mpr ht))
+  rw [he]
+  simp only [F, scaledSlope, (coulombUnit_at_zero (κ := κ) hp).2,
+    (coulombUnit_at_zero (κ := κ) hm).2]
+  ring
+
+/-- The predicted growing coefficient for the positive signed column. -/
+def growingCoeff (μ κ : ℂ) :=
+  (2 : ℂ) ^ (whittakerShift κ - (1 / 2 + μ)) * Gamma (1 + 2 * μ) / Gamma (argW μ κ)
+
+theorem outgoing_wronskian (μ κ : ℂ) (hn : μ ≠ 0) {y : ℝ} (hy : 0 < y)
+    (hp : Gamma (1 + 2 * μ) ≠ 0) (hm : Gamma (1 + 2 * -μ) ≠ 0) :
+    outgoingSeries μ κ y * deriv (coulombColumn μ κ) y -
+      deriv (outgoingSeries μ κ) y * coulombColumn μ κ y = 2 * growingCoeff μ κ := by
+  have hd (ν : ℂ) := (column_derivs ν κ (ofReal_mem_slitPlane.mpr hy)).1.comp_ofReal
+  have he := (((hd (-μ)).const_mul (whittakerCoeff (-μ) κ)).add
+    ((hd μ).const_mul (whittakerCoeff μ κ))).congr_of_eventuallyEq
+      (f₁ := outgoingSeries μ κ) (by
+        filter_upwards [lt_mem_nhds hy] with t ht
+        exact combine μ κ ht)
+  rw [he.deriv, combine μ κ hy]
+  calc
+    _ = whittakerCoeff (-μ) κ * columnWronskian μ κ y := by unfold columnWronskian; ring
+    _ = _ := by
+      rw [column_wronskian μ κ hy hp hm]
+      unfold whittakerCoeff growingCoeff
+      rw [neg_neg, show -2 * -μ = 2 * μ by ring, add_comm 1 (2 * μ),
+        Gamma_add_one _ (mul_ne_zero two_ne_zero hn), ← cpow_add _ _ two_ne_zero]
+      have h : (2 : ℂ) ^ (whittakerShift κ + (1 / 2 + -μ)) =
+          2 * 2 ^ (whittakerShift κ - (1 / 2 + μ)) := by
+        rw [show whittakerShift κ + (1 / 2 + -μ) =
+          1 + (whittakerShift κ - (1 / 2 + μ)) by ring, cpow_add _ _ two_ne_zero, cpow_one]
+      rw [h]
+      ring
+
+/-- The two Wronskians characterize the series without subtracting
+nearly equal growing solutions at large radius. -/
+theorem series_characterization (μ κ : ℂ) (hn : μ ≠ 0) {y : ℝ} (hy : 0 < y)
+    (hp : Gamma (1 + 2 * μ) ≠ 0) (hm : Gamma (1 + 2 * -μ) ≠ 0) (u v : ℂ) :
+    (u = outgoingSeries μ κ y ∧ v = deriv (outgoingSeries μ κ) y) ↔
+    ∀ ν ∈ ({μ, -μ} : Set ℂ), u * deriv (coulombColumn ν κ) y -
+      v * coulombColumn ν κ y = 2 * growingCoeff ν κ := by
+  have p := outgoing_wronskian μ κ hn hy hp hm
+  have m := outgoing_wronskian (-μ) κ (neg_ne_zero.mpr hn) hy hm (by simpa)
+  have eq : outgoingSeries (-μ) κ =ᶠ[𝓝 y] outgoingSeries μ κ := by
+    filter_upwards [lt_mem_nhds hy] with x hx
+    rw [combine (-μ) κ hx, combine μ κ hx, neg_neg, add_comm]
+  rw [eq.eq_of_nhds, eq.deriv_eq] at m
+  constructor
+  · rintro ⟨rfl, rfl⟩ ν h
+    rcases Set.mem_insert_iff.mp h with rfl | h
+    · exact p
+    · rw [Set.mem_singleton_iff.mp h]
+      exact m
+  intro h
+  have a := h μ (by simp)
+  have b := h (-μ) (by simp)
+  have d := column_wronskian μ κ hy hp hm
+  unfold columnWronskian at d
+  constructor
+  · apply mul_left_cancel₀ (mul_ne_zero two_ne_zero hn)
+    rw [← d]
+    linear_combination coulombColumn (-μ) κ y * (a - p) - coulombColumn μ κ y * (b - m)
+  · apply mul_left_cancel₀ (mul_ne_zero two_ne_zero hn)
+    rw [← d]
+    linear_combination deriv (coulombColumn (-μ) κ) y * (a - p) -
+      deriv (coulombColumn μ κ) y * (b - m)
 
 end
 end GororobaMath.Cataldo
