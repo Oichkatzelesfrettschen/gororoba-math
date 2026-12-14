@@ -26,16 +26,19 @@ def states(index: int) -> list[tuple[int, int]]:
         require(numerator.denominator == 1, "state denominator")
         entries.append((sum(1 << x for x in forms), numerator.numerator))
     entries.sort()
+    require(all(abs(v) <= SCALE for _, v in entries), "digit numerator bound")
     require(len({s for s, _ in entries}) == count, "distinct state keys")
     require(entries[0] == (0, SCALE) and entries[-1][1] == SCALE * value, "terminal and root")
     return entries
 
 
-def render(index: int, sample: int | None, baseline: bool) -> str:
-    require(not baseline or sample is not None, "baseline is for samples only")
-    checker = "test" if baseline else "fused"
+def render(index: int, sample: int | None, baseline: bool, fused: bool = False) -> str:
+    require(not (baseline and fused), "choose one control")
+    require(sample is not None or not (baseline or fused), "controls are for samples only")
+    checker = "Packed.test" if baseline else "Packed.fused" if fused else "Digit.check"
     entries = states(index)
     lines = [
+        "import GororobaMath.CayleyDickson.GramDigitFold",
         "import GororobaMath.CayleyDickson.GramSixthData",
         "import GororobaMath.CayleyDickson.GramSeventhFold",
         "open CayleyDickson.Tower.Projection",
@@ -63,7 +66,7 @@ def render(index: int, sample: int | None, baseline: bool) -> str:
     require(sum(size for _, _, _, size, _ in checks) == len(entries), "subtree coverage")
     lines += [
         f"def table := {top}",
-        f"def check := Packed.{checker} (walk (representatives {index})) mask column table commonScale",
+        f"def check := {checker} (walk (representatives {index})) mask column table commonScale",
     ]
     if sample is not None:
         require(2 <= sample <= len(entries), "sample size")
@@ -76,7 +79,7 @@ def render(index: int, sample: int | None, baseline: bool) -> str:
     else:
         for name, left, right, size, fork in checks:
             lines += [
-                f"/-- Rows checked: {size} × 256. Orbit 2 pilot: 32 states with tree, 20.3 s. -/",
+                f"/-- Rows checked: {size} × 256. -/",
                 f"theorem ok{name} : {name}.all check = true := by",
             ]
             if fork:
@@ -86,7 +89,8 @@ def render(index: int, sample: int | None, baseline: bool) -> str:
         lines += [
             f"theorem accepted : accepts (representatives {index}) (amounts {index}) table = true := by",
             "  rw [← numbered_accepts, fastAccepts, Bool.and_eq_true]",
-            f"  exact ⟨by decide +kernel, ok{top}⟩",
+            "  refine ⟨by decide +kernel, ?_⟩",
+            f"  exact Digit.all_sound _ _ _ _ _ table ok{top}",
             "#print axioms accepted",
         ]
     return "\n".join([*lines, f"end {NS}.Fold{index}", ""])
@@ -128,13 +132,15 @@ def main() -> None:
     mode.add_argument("--orbit", type=int, choices=range(ORBIT_COUNT))
     mode.add_argument("--assemble", action="store_true")
     parser.add_argument("--sample", type=int)
-    parser.add_argument("--baseline", action="store_true", help="sample the separate sums with the same masks")
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument("--fused", action="store_true", help="sample the signed and population pair fold")
+    controls.add_argument("--baseline", action="store_true", help="sample the separate sums with the same masks")
     args = parser.parse_args()
-    if args.baseline and args.sample is None:
-        parser.error("--baseline requires --sample")
+    if (args.baseline or args.fused) and args.sample is None:
+        parser.error("--baseline and --fused require --sample")
     if args.assemble and args.sample is not None:
         parser.error("--sample requires --orbit")
-    sys.stdout.write(assembly() if args.assemble else render(args.orbit, args.sample, args.baseline))
+    sys.stdout.write(assembly() if args.assemble else render(args.orbit, args.sample, args.baseline, args.fused))
 
 
 if __name__ == "__main__":

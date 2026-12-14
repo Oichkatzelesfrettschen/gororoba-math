@@ -750,13 +750,43 @@ gives the keep mask by complementing within 256 bits. The theorem
 `numbered_accepts` equates the resulting checker to `accepts` on every
 word, numerator and tree.
 
+### Three digits for a complete row scan
+
+[GramDigitFold](../lean/GororobaMath/CayleyDickson/GramDigitFold.lean)
+adds one natural number for each of the 256 rows. Write d for the
+positive common scale, v for a child numerator, p for its population
+and e for the sign of the row. A present child with |v| ≤ d contributes
+
+```text
+1 + 257 ((d + e v) + (512 d + 1) p).
+```
+
+A missing or out-of-range child contributes zero. The low digit counts
+successful lookups. Even 256 successes fit below 257. Only the full
+count permits decoding. The middle digit then lies between zero and
+512 d because each summand lies between zero and 2 d. This leaves the
+entire high part for population. Two opposite signs at the same child
+contribute two successes, bias 2 d and population 2 p. A missing pair
+loses two successes even when its signed sum would vanish.
+
+The prefix invariant recovers the original scan when every row in the
+prefix succeeds. `Digit.check` enforces the parent bound so `Digit.sound` can remove
+the bias without clipping. `Digit.all_sound` transfers acceptance to the original fold
+on every subtree. The implication runs from the stricter digit check
+to the pair check. The generator also checks the numerator bound before
+emission. This use of bounded digits adapts the general packing idea in
+[OpenAI math, Pack.lean](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scl/Pack.lean)
+to presence, signed bias and population. The Lean proof depends only
+on the local fold and its imports.
+
 [gram_fold.py](../ci/gram_fold.py) emits Lean source to standard output.
 From the repository root, set `out` to a fresh absolute scratch directory
 and `PYTHON` to a Python 3 interpreter. Build the checker first. Each
 full orbit compiles independently. For example, orbit 2 uses
 
 ```sh
-(cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold)
+(cd lean && lake build --wfail GororobaMath.CayleyDickson.GramSeventhFold \
+  GororobaMath.CayleyDickson.GramSixthData GororobaMath.CayleyDickson.GramDigitFold)
 "$PYTHON" -I -B -Werror ci/gram_fold.py --orbit 2 > "$out/GramFold2.lean"
 (cd lean && lake env lean -DwarningAsError=true -R "$out" \
   -o "$out/GramFold2.olean" "$out/GramFold2.lean")
@@ -766,7 +796,8 @@ The generator expands each state to absolute form positions, builds
 a balanced tree, checks subtrees and joins them with `Sixth.fork`.
 The final theorem checks the root and its numerator against the
 representative. For timing, add `--sample 32` to the generator and
-write a separate file. Add `--baseline` to compare the separate sums
+write a separate file. Add `--fused` to compare the preceding pair
+fold or `--baseline` to compare the separate sums
 on the same evenly spaced states with the same masks. A sample checks
 individual keys and supplies no `accepted` theorem.
 
