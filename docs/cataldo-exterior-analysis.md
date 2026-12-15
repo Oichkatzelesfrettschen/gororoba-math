@@ -741,9 +741,31 @@ equation to that disk. The smaller of the two radii works for both
 modes and all nearby parameters.
 
 For columns with coefficients (S,0) and (R,P), a determinant of 2m
-gives 3SP/2 = 2m. The application still requires analytic transport
-of the exterior data into the throat chart, the neutral vanishing
-condition and the exterior determinant with its physical scale.
+gives 3SP/2 = 2m.
+
+## Transport between positive radii
+
+[Segment](../lean/GororobaMath/Analysis/CataldoSegment.lean) takes
+analytic initial data at a positive radius a. Set d = b − a and
+x(t) = a + dt for 0 ≤ t ≤ 1. The interval stays positive for a
+positive destination b. The rescaled potential is d²V(x(t)).
+The initial slope becomes dv. The kernel at t integrates the
+rescaled potential times the solution against t − s for s ≤ t.
+Extending the lag by zero above the diagonal preserves continuity.
+
+The operator factors through multiplication by the potential
+followed by a fixed integration operator. The factorial estimate
+for Volterra iterates gives invertibility for every bounded
+potential. Analytic inversion gives dependence on both parameters
+in the uniform norm. Two primitives recover the derivatives,
+including at the endpoints. Dividing the terminal slope by d
+restores the physical derivative even for inward transport.
+
+The resulting analytic coordinates at b apply to supplied analytic
+data at a. The exterior construction still needs jointly analytic
+input in stiffness and energy at a fixed throat coordinate, with the
+translated radius and both column normalizations accounted for.
+Neutral vanishing and the exterior determinant remain physical inputs.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -762,7 +784,7 @@ Run from `lean/` with the pinned toolchain.
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
     Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
-    Unscaled HalfPlane Matching Transfer
+    Unscaled HalfPlane Matching Segment Transfer
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
