@@ -41,6 +41,11 @@ public import GororobaMath.CayleyDickson.FlexibleLaw
 public import GororobaMath.CayleyDickson.BasisExt
 public import GororobaMath.CayleyDickson.BooleanAnf
 public import GororobaMath.Clifford.ZeroEight
+public import GororobaMath.Clifford.SphereFields
+public import GororobaMath.Clifford.IntegralCoordinates
+public import GororobaMath.Clifford.RadonBound
+public import GororobaMath.Clifford.CompositionDimension
+public import GororobaMath.Clifford.SignedComposition
 public import GororobaMath.CayleyDickson.Ideals
 public import GororobaMath.CayleyDickson.Certificates
 public import GororobaMath.CayleyDickson.RingTowerI
