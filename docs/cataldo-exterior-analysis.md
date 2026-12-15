@@ -740,8 +740,7 @@ poles have nonpositive real part. The identity theorem extends the
 equation to that disk. The smaller of the two radii works for both
 modes and all nearby parameters.
 
-For
-columns with coefficients (S,0) and (R,P), a determinant of 2m
+For columns with coefficients (S,0) and (R,P), a determinant of 2m
 gives 3SP/2 = 2m. The application still requires analytic transport
 of the exterior data into the throat chart, the neutral vanishing
 condition and the exterior determinant with its physical scale.
