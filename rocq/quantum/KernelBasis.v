@@ -1,6 +1,6 @@
 (** A minimum separating family and a finite orthogonal basis give
     the same dimension. Each pivot splits off one perpendicular line. *)
-From Stdlib Require Import Reals Lra Lia List Classical.
+From Stdlib Require Import Reals Lra Lia List.
 Require Import CdTowerReal CdAnnihilatorSymmetryReal KernelTests FrameKernel.
 Import ListNotations.
 Open Scope R_scope.
@@ -15,6 +15,7 @@ Fixpoint expansion (l : list (cd k)) (x : cd k) : cd k :=
   end.
 
 Definition orthogonal_basis (P : cd k -> Prop) (l : list (cd k)) :=
+  P (zero k) /\
   Forall (fun u => P u /\ u <> zero k) l /\
   ForallOrdPairs (fun u v => dot k u v = 0) l /\
   forall x, P x -> expansion l x = x.
@@ -27,19 +28,19 @@ Proof.
   intros t i. apply h. now right.
 Qed.
 
-Theorem separating_basis n : forall P, linear k P -> rank_exact k P n ->
+Theorem separating_basis n : forall P : cd k -> Prop, P (zero k) -> linear k P -> rank_exact k P n ->
   exists l, orthogonal_basis P l /\ length l = n.
 Proof.
-  induction n as [|n ih]; intros P lin d.
+  induction n as [|n ih]; intros P pz lin d.
   - destruct d as [[[|t ts] [h e]] _]; [|discriminate].
-    exists nil. split; [|reflexivity]. split; [constructor|]. split; [constructor|].
+    exists nil. split; [|reflexivity]. split; [exact pz|]. split; [constructor|]. split; [constructor|].
     intros x p. symmetry. apply h; [assumption|intros t i; contradiction].
   - destruct (rank_positive k P n d) as [u [p ne]].
     pose proof (dot_self_pos _ _ ne) as pos.
-    destruct (ih _ (linear_cut k P u lin) (rank_cut k P n u u lin d p ltac:(lra)))
-      as [l [[f [g h]] len]].
+    destruct (ih _ (conj pz (dot_zero_l k u)) (linear_cut k P u lin) (rank_cut k P n u u lin d p ltac:(lra)))
+      as [l [[_ [f [g h]]] len]].
     exists (u::l). split; [|cbn [length]; now rewrite len].
-    rewrite Forall_forall in f. split.
+    split; [exact pz|]. rewrite Forall_forall in f. split.
     + constructor; [auto|]. apply Forall_forall. intros t i. specialize (f t i). tauto.
     + split.
       * constructor; [|exact g]. apply Forall_forall. intros t i.
@@ -57,14 +58,14 @@ Qed.
 Theorem basis_separating l : forall P, linear k P -> orthogonal_basis P l ->
     rank_exact k P (length l).
 Proof.
-  induction l as [|u l ih]; intros P lin [f [g h]].
+  induction l as [|u l ih]; intros P lin [pz [f [g h]]].
   - split; [|intros; cbn; lia]. exists nil. split; [|reflexivity].
     intros x p _. symmetry. exact (h x p).
   - inversion f as [|? ? [pu ne] rest]; subst.
     inversion g as [|? ? ortho tail]; subst.
     pose proof (dot_self_pos _ _ ne) as pos.
     assert (d : rank_exact k (fun x => P x /\ dot k x u = 0) (length l)).
-    { apply ih; [now apply linear_cut|]. split.
+    { apply ih; [now apply linear_cut|]. split; [exact (conj pz (dot_zero_l k u))|]. split.
       - rewrite Forall_forall in rest,ortho |- *. intros t i.
         destruct (rest t i) as [p q]. split; [|assumption]. split; [assumption|].
         rewrite dot_comm. apply ortho. assumption.
@@ -86,6 +87,6 @@ End Basis.
 Theorem nullity_basis k (a : cd k) n : nullity k a n <->
   exists l, orthogonal_basis k (fun x => mul k a x = zero k) l /\ length l = n.
 Proof.
-  split; [exact (separating_basis k n _ (kernel_linear k a))|].
+  split; [exact (separating_basis k n _ (mul_zero_r k a) (kernel_linear k a))|].
   intros [l [b <-]]. exact (basis_separating k l _ (kernel_linear k a) b).
 Qed.
