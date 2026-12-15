@@ -83,7 +83,8 @@ theorem excludePair {a b : ℝ} (v u h g : ℝ → ℝ) (ab : a < b) (hb : b < 1
     ((ch.mono sub).div ((cv.add cu).mono sub) (fun r hr => (den r hr).ne'))
   let C := h x / (v x + u x)
   have cp : 0 < C := div_pos (pos x ⟨ab.trans_le hx.1, hx.2⟩).2.2 (den x hx)
-  have early : ∀ r ∈ Ioo a b, -2 * ((1 - r ^ 2) * exp (-(r ^ 2))) * (v r * h r - u r * g r) < 0 := by
+  have early : ∀ r ∈ Ioo a b,
+      -2 * ((1 - r ^ 2) * exp (-(r ^ 2))) * (v r * h r - u r * g r) < 0 := by
     intro r hr
     obtain ⟨p, q, s⟩ := pos r ⟨hr.1, (hr.2.trans hb).le⟩
     have wp := mul_pos (sub_pos.mpr (weight r ⟨hr.1, hr.2.trans hb⟩)) (exp_pos (-(r ^ 2)))
