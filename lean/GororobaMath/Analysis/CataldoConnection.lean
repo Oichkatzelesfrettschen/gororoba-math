@@ -105,6 +105,7 @@ theorem connection_comparison {μ C ρ : ℂ} {H D G E : Bidisk} {a : ℝ}
       (∀ᶠ k in 𝓝 0, RowAction C (physicalShift C) (a / 2) k (T k) ∧
         IsUnit (1 - T k) ∧ signedMinor μ ρ H D a T k ≠ 0 ∧
         signedMinor (-μ) ρ G E a T k ≠ 0) ∧
+      AnalyticAt ℂ (signedMinor μ ρ H D a T) 0 ∧
       AnalyticAt ℂ (connectionRatio μ ρ H D G E a T) 0 ∧
       connectionRatio μ ρ H D G E a T 0 = 2 ^ (-2 * μ) * Gamma (-μ) / Gamma μ ∧
       HasDerivAt (connectionRatio μ ρ H D G E a T)
@@ -146,7 +147,7 @@ theorem connection_comparison {μ C ρ : ℂ} {H D G E : Bidisk} {a : ℝ}
   have q := n.div p x
   have eq : (fun k => -(m (-μ) k / m μ k)) =ᶠ[𝓝 0] whittakerRatio μ :=
     w.mono fun _ h => h.2.2
-  refine ⟨T, ?_, ?_, ?_, ?_⟩
+  refine ⟨T, ?_, minor_analytic (T := T) ha jp b c, ?_, ?_, ?_⟩
   · obtain ⟨ep, _, hp, _⟩ := p
     obtain ⟨en, _, hn, _⟩ := n
     filter_upwards [he, hp.continuousAt.eventually_ne (ep.trans_ne x),

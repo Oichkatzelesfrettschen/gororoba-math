@@ -266,6 +266,83 @@ def leftData (μ ρ : ℂ) (H D G E : Bidisk) (g : ℂ → ℂ) (k x : ℂ) :=
 def rightData (μ ρ : ℂ) (H D G E Q T : Bidisk) (g : ℂ → ℂ) (k x : ℂ) :=
   modeSlope (-μ) ρ G E T k x + g k * modeSlope μ ρ H D Q k x
 
+theorem transport_pair {a b : ℝ} {u p f q V : ℝ → ℂ} (hab : a ≤ b)
+    (hc : ContinuousOn V (Icc a b))
+    (hu : ∀ t ∈ Icc a b, HasDerivAt u (p t) t ∧ HasDerivAt p (V t * u t) t)
+    (hf : ∀ t ∈ Icc a b, HasDerivAt f (q t) t ∧ HasDerivAt q (V t * f t) t)
+    (hb : (u b, p b) = (f b, q b)) : u a = f a ∧ p a = q a := by
+  obtain ⟨K, hk⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((continuousOn_const (c := (1 : ℂ))).prodMk hc)
+  let L : NNReal := ⟨K, (norm_nonneg _).trans (hk a ⟨le_rfl, hab⟩)⟩
+  let v := fun t (z : ℂ × ℂ) => ((1 : ℂ) * z.2, V t * z.1)
+  have lip (t : ℝ) (ht : t ∈ Ioc a b) : LipschitzOnWith L (v t) univ := by
+    have h := hk t ⟨ht.1.le, ht.2⟩
+    rw [Prod.norm_def, max_le_iff] at h
+    apply LipschitzWith.lipschitzOnWith
+    apply LipschitzWith.of_dist_le_mul
+    intro z w
+    rw [dist_eq_norm, dist_eq_norm, Prod.norm_def, Prod.norm_def]
+    simp only [v, Prod.fst_sub, Prod.snd_sub, ← mul_sub, norm_mul]
+    exact max_le (mul_le_mul h.1 (le_max_right _ _) (norm_nonneg _) L.property)
+      (mul_le_mul h.2 (le_max_left _ _) (norm_nonneg _) L.property)
+  have pair (F P : ℝ → ℂ)
+      (h : ∀ t ∈ Icc a b, HasDerivAt F (P t) t ∧ HasDerivAt P (V t * F t) t)
+      (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun x => (F x, P x)) (v t (F t, P t)) t := by
+    simp only [v, one_mul]
+    exact (h t ht).1.prodMk (h t ht).2
+  have e := ODE_solution_unique_of_mem_Icc_left
+    (f := fun x => (u x, p x)) (g := fun x => (f x, q x)) lip
+    (fun t h => (pair u p hu t h).continuousAt.continuousWithinAt)
+    (fun t h => (pair u p hu t ⟨h.1.le,h.2⟩).hasDerivWithinAt) (fun _ _ => mem_univ _)
+    (fun t h => (pair f q hf t h).continuousAt.continuousWithinAt)
+    (fun t h => (pair f q hf t ⟨h.1.le,h.2⟩).hasDerivWithinAt) (fun _ _ => mem_univ _) hb
+  exact Prod.mk.inj (e (left_mem_Icc.mpr hab))
+
+theorem fixed_pair {C μ ρ : ℂ} {H D G E Q T : Bidisk} {g : ℂ → ℂ}
+    {a k r : ℝ} (hk : 0 < k) (hr : 0 < r) (cut : r ≤ a / k)
+    (reg : ∀ x ≥ r, Safe C x) {v : ℝ → ℂ} (hv : NormalizedRay C k r v)
+    (jets : ∀ x ∈ Icc r (a / k), ModeData C μ ρ H D Q k x ∧ ModeData C (-μ) ρ G E T k x)
+    {b : ℂ} (matchAt :
+      restored k v (a / k) = b * (signedColumn (-μ) ρ G E k a +
+        g k * signedColumn μ ρ H D k a) ∧
+      HasDerivAt (restored k v) (b * k * (deriv (signedColumn (-μ) ρ G E k) a +
+        g k * deriv (signedColumn μ ρ H D k) a)) (a / k)) :
+    restored k v r = b * leftData μ ρ H D G E g k r ∧
+      slope k v r = b * rightData μ ρ H D G E Q T g k r := by
+  have sys (x : ℝ) (hx : x ∈ Icc r (a / k)) :=
+    restored_system hv hr hx.1 (reg x hx.1).2.1 (reg x hx.1).2.2.1 (reg x hx.1).2.2.2
+  refine transport_pair (u := restored k v) (p := slope k v)
+    (f := fun x => b * leftData μ ρ H D G E g k x)
+    (q := fun x => b * rightData μ ρ H D G E Q T g k x)
+    (V := fun x => radialPotential C (physicalShift C) k x) cut ?_ sys ?_ ?_
+  · intro x hx
+    obtain ⟨_,h₀,h₁,h₂⟩ := reg x hx.1
+    apply ContinuousAt.continuousWithinAt
+    unfold radialPotential exteriorNumerator
+    fun_prop (disch := first | exact h₀ | exact h₁ | exact h₂ | positivity |
+      exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero _ h₁))
+        (pow_ne_zero _ h₂)) (pow_ne_zero _ h₀))
+  · intro x hx
+    obtain ⟨p,n⟩ := jets x hx
+    refine ⟨(n.1.comp_ofReal.add (p.1.comp_ofReal.const_mul (g k))).const_mul b, ?_⟩
+    convert (n.2.comp_ofReal.add (p.2.comp_ofReal.const_mul (g k))).const_mul b using 1
+    · rfl
+    unfold leftData
+    ring
+  · obtain ⟨ev,ed⟩ := matchAt
+    have h := right_mem_Icc.mpr cut
+    obtain ⟨p,n⟩ := jets _ h
+    have kn := ofReal_ne_zero.mpr hk.ne'
+    have xn := ofReal_ne_zero.mpr (hr.trans_le cut).ne'
+    have eq : (k : ℂ) * ((a / k : ℝ) : ℂ) = a := by
+      rw [ofReal_div, mul_div_cancel₀ _ kn]
+    unfold leftData rightData
+    rw [ev, (sys _ h).1.unique ed, slope_eq kn xn n.1, slope_eq kn xn p.1,
+      mode_eq kn xn, mode_eq kn xn, eq]
+    congr 1
+    ring
+
 theorem fixed_real {C μ ρ : ℂ} {H D G E Q T : Bidisk} {g : ℂ → ℂ}
     {a k r : ℝ} (hk : 0 < k) (hr : 0 < r) (cut : r ≤ a / k)
     (reg : ∀ x ≥ r, Safe C x) {v : ℝ → ℂ} (hv : NormalizedRay C k r v)
@@ -388,7 +465,31 @@ def CenterMatch (μ ρ k x g F P : ℂ) (H D G E : Bidisk) :=
   let W := x⁻¹ * (deriv l 0 + l 0 / 2) + c * (x⁻¹ * (deriv u 0 + u 0 / 2))
   (V,W) ≠ (0,0) ∧ F * W = P * V
 
-theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+def BoundaryProducts (μ ρ : ℂ) (H D G E : Bidisk) (g N : ℂ → ℂ)
+    (w : ℂ → ℝ → ℂ) (r δ : ℝ) :=
+  ∀ t : ℝ, 0 < t → ‖rotated t‖ < δ →
+    let k := rotated t
+    let L := matched μ ρ H D G E g k r
+    let U := matchedSlope μ ρ H D G E g k r
+    let lim := 𝓝[halfDisk δ] k
+    N k ≠ 0 ∧
+    Tendsto (fun z => restored z (w z) r) lim (𝓝 (N k * L)) ∧
+    Tendsto (fun z => slope z (w z) r) lim (𝓝 (N k * U)) ∧
+    Tendsto (fun z => restored z (w z) r * matchedSlope μ ρ H D G E g z r)
+      lim (𝓝 (N k * L * U)) ∧
+    Tendsto (fun z => slope z (w z) r * matched μ ρ H D G E g z r)
+      lim (𝓝 (N k * L * U))
+
+private theorem normalized_analytic {μ ρ k : ℂ} {H D G E : Bidisk} {a : ℝ} {S : ℂ → RayOp}
+    (h : AnalyticAt ℂ (fun z => signedMinor μ ρ H D a S z / signedWronskian μ ρ H D G E a z) k)
+    (c : k ∈ slitPlane) : AnalyticAt ℂ (normalization μ ρ H D G E a S) k := by
+  have hl : AnalyticAt ℂ log k := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    filter_upwards [isOpen_slitPlane.eventually_mem c] with z hz using differentiableAt_log hz
+  have hs : AnalyticAt ℂ whittakerShift k := by unfold whittakerShift; fun_prop
+  exact (hs.mul hl).cexp.mul h
+
+theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
@@ -402,6 +503,7 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
         AnalyticAt ℂ g 0 ∧ g 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
         HasDerivAt g (whittakerRatio μ 0 * (2 / 3 * Real.pi * tan (Real.pi * (μ : ℂ)))) 0 ∧
         ∀ᶠ r : ℝ in atTop, ∃ w : ℂ → ℝ → ℂ, ∃ δ : ℝ, 0 < δ ∧
+          BoundaryProducts μ ρ H D G E g (normalization μ ρ H D G E a S) w r δ ∧
           ∀ k ∈ halfDisk δ, NormalizedRay C k r (w k) ∧
             AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k ∧
             AnalyticAt ℂ (fun z => restored z (w z) r * matchedSlope μ ρ H D G E g z r) k ∧
@@ -434,23 +536,37 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
   have seg := segment (ρ := ρ)
     (plus.and (minus.and (read_analytic.eventually_analyticAt.and (dp.and dn))))
   filter_upwards [self_mem_nhdsWithin, win, seg] with a ha fam region
-  obtain ⟨S,an,val,ds,disk⟩ := fam
+  obtain ⟨S,scale,an,val,ds,disk⟩ := fam
   let g := connectionRatio μ ρ H D G E a S
   refine ⟨S,an,val,ds,?_⟩
   filter_upwards [disk, region, safe_tail C, eventually_gt_atTop 0, unscaled_vectors C]
     with r out area safe pos nzv
   obtain ⟨w, hw, center, realMatch⟩ := out
   obtain ⟨δ, hd, sub⟩ := Metric.eventually_nhds_iff.mp
-    (area.2.and (an.eventually_analyticAt.and center))
-  let f := fun k => restored k (w k) r * rightData μ ρ H D G E Q T g k r
-  let j := fun k => slope k (w k) r * leftData μ ρ H D G E g k r
+    (scale.eventually_analyticAt.and (area.2.and (an.eventually_analyticAt.and center)))
   have cut (k : ℂ) (hk : 0 < k.re) : k * r ∈ slitPlane := by
     left
     simpa using mul_pos hk pos
-  have analytic (k : ℂ) (hk : k ∈ halfDisk δ) : AnalyticAt ℂ f k ∧ AnalyticAt ℂ j k := by
-    obtain ⟨⟨_,_,h,_⟩,ag,_⟩ := sub (y := k) (by simpa using hk.2)
-    obtain ⟨ap,bp⟩ := mode_analytic μ H D Q (cut k hk.1) h
-    obtain ⟨am,bm⟩ := mode_analytic (-μ) G E T (cut k hk.1) h
+  let N := normalization μ ρ H D G E a S
+  let L := fun k => leftData μ ρ H D G E g k r
+  let U := fun k => rightData μ ρ H D G E Q T g k r
+  let F := fun k => restored k (w k) r
+  let P := fun k => slope k (w k) r
+  have cols (k : ℂ) (small : ‖k‖ < δ) (c : k ∈ slitPlane) (cx : k*r ∈ slitPlane) :
+      AnalyticAt ℂ N k ∧ AnalyticAt ℂ L k ∧ AnalyticAt ℂ U k := by
+    obtain ⟨sc,⟨_,_,h,_⟩,ag,_⟩ := sub (y := k) (by simpa using small)
+    obtain ⟨ap,bp⟩ := mode_analytic μ H D Q cx h
+    obtain ⟨am,bm⟩ := mode_analytic (-μ) G E T cx h
+    exact ⟨normalized_analytic sc c, am.add (ag.mul ap), bm.add (ag.mul bp)⟩
+  have toSigned (k : ℂ) (small : ‖k‖ < δ) (cx : k*r ∈ slitPlane) :
+      L k = matched μ ρ H D G E g k r ∧ U k = matchedSlope μ ρ H D G E g k r := by
+    obtain ⟨_,⟨p,n,_⟩,_⟩ := sub (y := k) (by simpa using small)
+    obtain ⟨kn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero cx)
+    unfold L U leftData rightData matched matchedSlope
+    rw [slope_eq kn rn (n _ _ (safe r le_rfl) cx rfl).1,
+      slope_eq kn rn (p _ _ (safe r le_rfl) cx rfl).1, mode_eq kn rn, mode_eq kn rn]
+    exact ⟨rfl, by ring⟩
+  have rays (k : ℂ) (hk : k ∈ halfDisk δ) : AnalyticAt ℂ F k ∧ AnalyticAt ℂ P k := by
     obtain ⟨_,aw,ad⟩ := hw k hk.1
     have ac : AnalyticAt ℂ (fun z => unscaledCarrier z r) k := by
       unfold unscaledCarrier whittakerShift
@@ -458,48 +574,69 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
     have ab : AnalyticAt ℂ (fun z => z + whittakerShift z / r) k := by
       unfold whittakerShift
       fun_prop
-    exact ⟨(ac.mul aw).mul (bm.add (ag.mul bp)),
-      (ac.mul (ad.sub (ab.mul aw))).mul (am.add (ag.mul ap))⟩
-  have realEq : ∀ᶠ t : ℝ in 𝓝[>] 0, f t = j t := by
+    exact ⟨ac.mul aw, ac.mul (ad.sub (ab.mul aw))⟩
+  have realEq : ∀ᶠ t : ℝ in 𝓝[>] 0, F t = N t * L t ∧ P t = N t * U t := by
     have pa : 0 < a := ha
     filter_upwards [self_mem_nhdsWithin, realMatch,
       mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (div_pos pa pos))] with t ht m small
     have pt : 0 < t := ht
     have bound : r ≤ a / t := ((lt_div_iff₀ pt).mpr ((lt_div_iff₀' pos).mp small)).le
-    apply fixed_real pt pos bound safe (hw t pt).1 _ m
+    obtain ⟨b,eb,_,m1⟩ := m
+    rw [eb] at m1
+    apply fixed_pair pt pos bound safe (hw t pt).1 _ m1
     intro x hx
     have c : (t : ℂ) * x ∈ slitPlane := by
       rw [← ofReal_mul]
       exact ofReal_mem_slitPlane.mpr (mul_pos pt (pos.trans_le hx.1))
     obtain ⟨p,n,_⟩ := area.1 t pt x hx
     exact ⟨p _ _ (safe x hx.1) c rfl, n _ _ (safe x hx.1) c rfl⟩
-  have he := extend_interval hd (f := f) (g := j)
-    (fun k hk => (analytic k hk).1) (fun k hk => (analytic k hk).2) realEq
-  refine ⟨w,δ,hd,?_⟩
+  have inside (k : ℂ) (hk : k ∈ halfDisk δ) := cols k hk.2 (Or.inl hk.1) (cut k hk.1)
+  have ef := extend_interval hd (f := F) (g := fun z => N z * L z)
+    (fun k h => (rays k h).1) (fun k h => (inside k h).1.mul (inside k h).2.1)
+    (realEq.mono fun _ h => h.1)
+  have ep := extend_interval hd (f := P) (g := fun z => N z * U z)
+    (fun k h => (rays k h).2) (fun k h => (inside k h).1.mul (inside k h).2.2)
+    (realEq.mono fun _ h => h.2)
+  refine ⟨w,δ,hd,?_,?_⟩
+  · intro t ht small
+    let k := rotated t
+    have im : 0 < k.im := by
+      simp only [k, rotated, I_mul_im, ofReal_re]
+      positivity
+    have cx : k*r ∈ slitPlane := Or.inr (by simpa using (mul_pos im pos).ne')
+    obtain ⟨anN,anL,anU⟩ := cols k small (Or.inr im.ne') cx
+    obtain ⟨el,eu⟩ := toSigned k small cx
+    have hl := anL.continuousAt.continuousWithinAt (s := halfDisk δ) |>.tendsto
+    have hu := anU.continuousAt.continuousWithinAt (s := halfDisk δ) |>.tendsto
+    have hn' := anN.continuousAt.continuousWithinAt (s := halfDisk δ) |>.tendsto
+    rw [el] at hl
+    rw [eu] at hu
+    have ev := eventually_mem_nhdsWithin (s := halfDisk δ) (a := k)
+    have fl := (hn'.mul hl).congr' (ev.mono fun _ h => (ef h).symm)
+    have pu := (hn'.mul hu).congr' (ev.mono fun _ h => (ep h).symm)
+    have vl := hl.congr' (ev.mono fun z h => (toSigned z h.2 (cut z h.1)).1)
+    have vu := hu.congr' (ev.mono fun z h => (toSigned z h.2 (cut z h.1)).2)
+    have hN := (sub (y := k) (by simpa using small)).2.2.2.1
+    refine ⟨hN,fl,pu,fl.mul vu,?_⟩
+    rw [mul_right_comm (N k)]
+    exact pu.mul vl
   intro k hk
   obtain ⟨hv,av,dv⟩ := hw k hk.1
   have near : ∀ᶠ z in 𝓝 k, z ∈ halfDisk δ := by
     exact (continuous_re.continuousAt.eventually (lt_mem_nhds hk.1)).and
       (continuous_norm.continuousAt.eventually (gt_mem_nhds hk.2))
   refine ⟨hv,av,dv,?_,?_,?_⟩
-  · apply (analytic k hk).1.congr
-    filter_upwards [near] with z hz
-    obtain ⟨⟨p,n,_⟩,_⟩ := sub (y := z) (by simpa using hz.2)
-    obtain ⟨zn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero (cut z hz.1))
-    unfold f rightData matchedSlope
-    rw [slope_eq zn rn (n _ _ (safe r le_rfl) (cut z hz.1) rfl).1,
-      slope_eq zn rn (p _ _ (safe r le_rfl) (cut z hz.1) rfl).1]
-    ring
-  · apply (analytic k hk).2.congr
-    filter_upwards [near] with z hz
-    obtain ⟨zn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero (cut z hz.1))
-    unfold j leftData matched
-    rw [mode_eq zn rn, mode_eq zn rn]
-  obtain ⟨⟨p,n,_,dpos,dneg⟩,_,corr,opp,A,B,da,db,ne⟩ := sub (y := k) (by simpa using hk.2)
+  · exact ((rays k hk).1.mul (inside k hk).2.2).congr
+      (near.mono fun z h => congrArg (F z * ·) (toSigned z h.2 (cut z h.1)).2)
+  · exact ((rays k hk).2.mul (inside k hk).2.1).congr
+      (near.mono fun z h => congrArg (P z * ·) (toSigned z h.2 (cut z h.1)).1)
+  obtain ⟨_,⟨p,n,_,dpos,dneg⟩,_,_,corr,opp,A,B,da,db,ne⟩ := sub (y := k) (by simpa using hk.2)
   have c := cut k hk.1
   obtain ⟨kn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero c)
-  have h := he hk
-  unfold f j rightData leftData at h
+  have h : F k * U k = P k * L k := by
+    rw [ef hk, ep hk]
+    ring
+  unfold F P U L rightData leftData at h
   have jp := p _ _ (safe r le_rfl) c rfl
   have jn := n _ _ (safe r le_rfl) c rfl
   refine ⟨?_, nzv k _ hv, corr, opp, ?_⟩
@@ -521,6 +658,40 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
   simp only [← mul_assoc (g k) (factor _ _ _ _ _), fac] at h
   unfold point at *
   linear_combination h
+
+theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
+      ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
+      (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
+       let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
+       2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
+        3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
+      PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
+        let g := connectionRatio μ ρ H D G E a S
+        AnalyticAt ℂ g 0 ∧ g 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
+        HasDerivAt g (whittakerRatio μ 0 * (2 / 3 * Real.pi * tan (Real.pi * (μ : ℂ)))) 0 ∧
+        ∀ᶠ r : ℝ in atTop, ∃ w : ℂ → ℝ → ℂ, ∃ δ : ℝ, 0 < δ ∧
+          ∀ k ∈ halfDisk δ, NormalizedRay C k r (w k) ∧
+            AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k ∧
+            AnalyticAt ℂ (fun z => restored z (w z) r * matchedSlope μ ρ H D G E g z r) k ∧
+            AnalyticAt ℂ (fun z => slope z (w z) r * matched μ ρ H D G E g z r) k ∧
+            restored k (w k) r * matchedSlope μ ρ H D G E g k r =
+              slope k (w k) r * matched μ ρ H D G E g k r ∧
+            (restored k (w k) r, slope k (w k) r) ≠ (0,0) ∧
+            readSeries (point ρ k r) D = k^2 * R k ∧
+            readSeries (point ρ k r) D = -readSeries (point ρ k r) E ∧
+            CenterMatch μ ρ k r (g k) (restored k (w k) r) (slope k (w k) r) H D G E := by
+  filter_upwards [boundary_matching lo hi hm eq hb] with ρ data
+  obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
+  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
+  filter_upwards [win] with a fam
+  obtain ⟨S,an,val,ds,disk⟩ := fam
+  refine ⟨S,an,val,ds,?_⟩
+  filter_upwards [disk] with r out
+  obtain ⟨w,δ,hd,_,inside⟩ := out
+  exact ⟨w,δ,hd,inside⟩
 
 end
 end GororobaMath.Cataldo.Physical
