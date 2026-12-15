@@ -1,4 +1,4 @@
-/- SPDX - License - Identifier: Apache - 2.0 -/
+/- SPDX-License-Identifier: Apache-2.0 -/
 module
 
 public import GororobaMath.Relativity.StressLimits
@@ -218,7 +218,7 @@ theorem potentialFloor {V k : ℝ} (u : ℝ) (hk : 0 < k) :
   · rw [min_eq_right h, zero_pow (by decide : 2 ≠ 0), neg_zero, zero_div]
     positivity
 
-/-- For a unit - coupling field on a fixed grid, let y be the nearest
+/-- For a unit-coupling field on a fixed grid, let y be the nearest
 sample with absolute error δ and S a bound on physical field speed.
 The sample spacing is at most 2d and both endpoints are sampled. -/
 theorem sampleMargin {φ : ℝ → ℝ} {a b x y z δ S d ξ lam : ℝ}
