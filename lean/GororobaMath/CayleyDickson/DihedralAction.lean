@@ -47,7 +47,8 @@ def turn (k : ℕ) : Tower ℝ (k + 1) →ₗ[ℝ] Tower ℝ (k + 1) where
 
 theorem cube (x : Tower ℝ (k + 1)) : turn k (turn k (turn k x)) = x := by
   have e (y : Tower ℝ (k + 1)) : turn k y = (2 : ℝ)⁻¹ • orderThree (Real.sqrt 3) y := rfl
-  rw [e x, _root_.map_smul, _root_.map_smul, e (orderThree _ x), _root_.map_smul, e, orderThree_cube _ root,
+  rw [e x, _root_.map_smul, _root_.map_smul, e (orderThree _ x), _root_.map_smul, e,
+    orderThree_cube _ root,
     smul_smul, smul_smul, smul_smul]
   norm_num
 
@@ -103,40 +104,43 @@ theorem reflect (k : ℕ) : mirror k * rotation k = rotation k ^ 2 * mirror k :=
     (2 : ℝ)⁻¹ • (2 : ℝ)⁻¹ • orderThree (Real.sqrt 3) (orderThree (Real.sqrt 3) (reflectPair x))
   rw [← orderThree_reflect _ root, inv_smul_smul₀ (by norm_num : (2 : ℝ) ≠ 0)]
 
-theorem rotation_ne (k : ℕ) : rotation (k+1) ≠ 1 := by
+theorem rotation_ne (k : ℕ) : rotation (k + 1) ≠ 1 := by
   intro h
   have e := DFunLike.congr_fun h (mk (mk (0 : Tower ℝ k) 1) 0)
   change (2 : ℝ)⁻¹ • orderThree (Real.sqrt 3) (mk (mk (0 : Tower ℝ k) 1) 0) =
     mk (mk (0 : Tower ℝ k) 1) 0 at e
-  simp [orderThree_mk, smul_mk, mk_inj, re_mk, re_zero] at e
-  have z := (mk_inj.mp (show mk (0 : Tower ℝ k) ((2 : ℝ)⁻¹ • Real.sqrt 3 • (1 : Tower ℝ k)) = mk 0 0 from e.2)).2
+  simp only [orderThree_mk, re_mk, re_zero, mul_zero, zero_smul, zero_sub, smul_zero,
+    add_zero, sub_zero, sub_self, smul_mk, smul_neg, mk_inj, neg_eq_zero] at e
+  have z := (mk_inj.mp (show mk (0 : Tower ℝ k) ((2 : ℝ)⁻¹ • Real.sqrt 3 • (1 : Tower ℝ k))
+    = mk 0 0 from e.2)).2
   have t := congrArg (re k) z
   simp [re_smul, re_one, re_zero] at t
 
-def rot (k : ℕ) (i : ZMod 3) := rotation (k+1) ^ i.val
+def rot (k : ℕ) (i : ZMod 3) := rotation (k + 1) ^ i.val
 
 private theorem add_rot (k : ℕ) (i j : ZMod 3) :
     rot k (i+j) = rot k i * rot k j := by
-  have ho : orderOf (rotation (k+1)) = 3 :=
+  have ho : orderOf (rotation (k + 1)) = 3 :=
     orderOf_eq_prime (rotation_cube _) (rotation_ne k)
   unfold rot
   rw [ZMod.val_add, ← pow_add]
-  simpa only [ho] using pow_mod_orderOf (rotation (k+1)) (i.val+j.val)
+  simpa only [ho] using pow_mod_orderOf (rotation (k + 1)) (i.val+j.val)
 
 private theorem commute_rot (k : ℕ) (i : ZMod 3) :
-    rot k i * mirror (k+1) = mirror (k+1) * rot k (-i) := by
-  have h := reflect (k+1)
-  have e : rotation (k+1) * mirror (k+1) = mirror (k+1) * rotation (k+1) ^ 2 := by
-    rw [pow_two, ← mul_assoc, h, mul_assoc, h, ← mul_assoc, ← pow_add, show 2+2 = 3+1 by decide, pow_succ, rotation_cube, one_mul]
+    rot k i * mirror (k + 1) = mirror (k + 1) * rot k (-i) := by
+  have h := reflect (k + 1)
+  have e : rotation (k + 1) * mirror (k + 1) = mirror (k + 1) * rotation (k + 1) ^ 2 := by
+    rw [pow_two, ← mul_assoc, h, mul_assoc, h, ← mul_assoc, ← pow_add,
+      show 2+2 = 3+1 by decide, pow_succ, rotation_cube, one_mul]
   fin_cases i <;> norm_num [rot] <;> first | exact one_mul _ | exact e | exact h.symm
 
 open DihedralGroup
 
-def action (k : ℕ) : DihedralGroup 3 →* GroupAt (k+2) where
+def action (k : ℕ) : DihedralGroup 3 →* GroupAt (k + 2) where
   toFun
     | r i => rot k i
-    | sr i => mirror (k+1) * rot k i
-  map_one' := by change rotation (k+1) ^ (0 : ℕ) = 1; rw [pow_zero]
+    | sr i => mirror (k + 1) * rot k i
+  map_one' := by change rotation (k + 1) ^ (0 : ℕ) = 1; rw [pow_zero]
   map_mul' := by
     rintro (i|i) (j|j)
     · exact add_rot k i j
@@ -150,7 +154,7 @@ def action (k : ℕ) : DihedralGroup 3 →* GroupAt (k+2) where
 
 theorem faithful (k : ℕ) : Function.Injective (action k) := by
   have hr (i : ZMod 3) (h : action k (r i) = 1) : i = 0 := by
-    have d := orderOf_dvd_iff_pow_eq_one.mpr (show rotation (k+1) ^ i.val = 1 from h)
+    have d := orderOf_dvd_iff_pow_eq_one.mpr (show rotation (k + 1) ^ i.val = 1 from h)
     rw [orderOf_eq_prime (rotation_cube _) (rotation_ne k)] at d
     apply ZMod.val_injective; exact (Nat.eq_zero_of_dvd_of_lt d i.val_lt)
   rw [injective_iff_map_eq_one]
@@ -165,20 +169,20 @@ theorem faithful (k : ℕ) : Function.Injective (action k) := by
         rw [← _root_.map_mul, r_mul_r, neg_add_cancel, r_zero, _root_.map_one])
     exact absurd (hr _ u) (by decide)
 
-private theorem rot_mul (k : ℕ) (i : ZMod 3) (x y : Tower ℝ (k+2)) :
+private theorem rot_mul (k : ℕ) (i : ZMod 3) (x y : Tower ℝ (k + 2)) :
     rot k i (x*y) = rot k i x * rot k i y := by
   unfold rot
   induction i.val with
   | zero => rw [pow_zero]; rfl
   | succ n ih =>
     rw [pow_succ']
-    exact (congrArg (rotation (k+1)) ih).trans (rotation_mul _ _)
+    exact (congrArg (rotation (k + 1)) ih).trans (rotation_mul _ _)
 
-theorem action_mul (k : ℕ) (g : DihedralGroup 3) (x y : Tower ℝ (k+2)) :
+theorem action_mul (k : ℕ) (g : DihedralGroup 3) (x y : Tower ℝ (k + 2)) :
     action k g (x*y) = action k g x * action k g y := by
   cases g with
   | r i => exact rot_mul k i x y
-  | sr i => exact (congrArg (mirror (k+1)) (rot_mul k i x y)).trans (mirror_mul _ _)
+  | sr i => exact (congrArg (mirror (k + 1)) (rot_mul k i x y)).trans (mirror_mul _ _)
 
 /-- Multiplicative linear equivalences require no associativity hypothesis. -/
 def automorphisms (k : ℕ) : Subgroup (GroupAt k) where
@@ -195,7 +199,7 @@ def automorphisms (k : ℕ) : Subgroup (GroupAt k) where
       LinearEquiv.apply_symm_apply]
 
 /-- Conjugating twice left multiplication preserves its trace, which equals
-`2 ^ (k+1)` times the real part. -/
+`2 ^ (k + 1)` times the real part. -/
 theorem preserves_re (f : automorphisms k) (x : Tower ℝ k) :
     re k (f.val x) = re k x := by
   have e : mutLeft 1 (f.val x) = f.val.conj (mutLeft 1 x) := by
@@ -211,14 +215,14 @@ theorem preserves_one (f : automorphisms k) : f.val 1 = 1 := by
   rw [one_mul, LinearEquiv.apply_symm_apply, mul_one] at h
   exact h.symm
 
-def diagonal (f : automorphisms k) : GroupAt (k+1) :=
-  let e : Tower ℝ (k+1) ≃ₗ[ℝ] Tower ℝ k × Tower ℝ k := linearEquivProd (Tower ℝ k) ℝ
+def diagonal (f : automorphisms k) : GroupAt (k + 1) :=
+  let e : Tower ℝ (k + 1) ≃ₗ[ℝ] Tower ℝ k × Tower ℝ k := linearEquivProd (Tower ℝ k) ℝ
   (e.trans (f.val.prodCongr f.val)).trans e.symm
 
 theorem diagonal_mk (f : automorphisms k) (a b : Tower ℝ k) :
     diagonal f (mk a b) = mk (f.val a) (f.val b) := rfl
 
-theorem diagonal_mul (f : automorphisms k) : diagonal f ∈ automorphisms (k+1) := by
+theorem diagonal_mul (f : automorphisms k) : diagonal f ∈ automorphisms (k + 1) := by
   have hs (a : Tower ℝ k) : f.val (star a) = star (f.val a) := by
     rw [star_eq_smul_one_sub, star_eq_smul_one_sub, _root_.map_sub, _root_.map_smul,
       preserves_re, preserves_one]
@@ -227,17 +231,17 @@ theorem diagonal_mul (f : automorphisms k) : diagonal f ∈ automorphisms (k+1) 
   change diagonal f (mk a b * mk c d) = diagonal f (mk a b) * diagonal f (mk c d)
   simp only [mk_mul_mk, diagonal_mk, _root_.map_sub, _root_.map_add, hm, hs]
 
-theorem central (f : automorphisms (k+1)) (g : DihedralGroup 3) :
+theorem central (f : automorphisms (k + 1)) (g : DihedralGroup 3) :
     Commute (diagonal f) (action k g) := by
-  have h : Commute (diagonal f) (rotation (k+1)) := by
-    show diagonal f * rotation (k+1) = rotation (k+1) * diagonal f
+  have h : Commute (diagonal f) (rotation (k + 1)) := by
+    change diagonal f * rotation (k + 1) = rotation (k + 1) * diagonal f
     ext ⟨a,b⟩
     change diagonal f ((2 : ℝ)⁻¹ • orderThree (Real.sqrt 3) (mk a b)) =
       (2 : ℝ)⁻¹ • orderThree (Real.sqrt 3) (diagonal f (mk a b))
     simp only [_root_.map_smul, diagonal_mk, orderThree_mk, _root_.map_add,
       _root_.map_sub, preserves_one, preserves_re]
-  have m : Commute (diagonal f) (mirror (k+1)) := by
-    show diagonal f * mirror (k+1) = mirror (k+1) * diagonal f
+  have m : Commute (diagonal f) (mirror (k + 1)) := by
+    change diagonal f * mirror (k + 1) = mirror (k + 1) * diagonal f
     ext ⟨a,b⟩
     change mk (f.val a) (f.val (-b)) = mk (f.val a) (-f.val b)
     rw [_root_.map_neg]
@@ -245,12 +249,12 @@ theorem central (f : automorphisms (k+1)) (g : DihedralGroup 3) :
   | r i => exact h.pow_right i.val
   | sr i => exact m.mul_right (h.pow_right i.val)
 
-def product (k : ℕ) : (automorphisms (k+1) × DihedralGroup 3) →* automorphisms (k+2) where
+def product (k : ℕ) : (automorphisms (k + 1) × DihedralGroup 3) →* automorphisms (k + 2) where
   toFun p := ⟨diagonal p.1 * action k p.2,
     (automorphisms _).mul_mem (diagonal_mul p.1) (action_mul k p.2)⟩
   map_one' := by
     apply Subtype.ext
-    change diagonal (1 : automorphisms (k+1)) * action k 1 = 1
+    change diagonal (1 : automorphisms (k + 1)) * action k 1 = 1
     rw [_root_.map_one, mul_one]
     rfl
   map_mul' := by
@@ -262,7 +266,7 @@ def product (k : ℕ) : (automorphisms (k+1) × DihedralGroup 3) →* automorphi
     rw [e, _root_.map_mul, mul_assoc, ← mul_assoc (diagonal u), (central u g).eq,
       mul_assoc, mul_assoc]
 
-private theorem center_trivial (g : DihedralGroup 3) (h : ∀ a, g*a = a*g) : g = 1 := by
+private theorem center_trivial (g : DihedralGroup 3) (h : ∀ a, g * a = a * g) : g = 1 := by
   have t : ∀ b : DihedralGroup 3, b * r 1 = r 1 * b → b * sr 0 = sr 0 * b → b = 1 := by
     decide
   exact t g (h _) (h _)
