@@ -552,3 +552,36 @@ loss of the pullback factor, reversal of damping, a reversed derivative,
 loss of κ in the moving slope and a real rotation. Removing κ from
 the moving slope also fails the TSV binding. The readers assess the
 initial head. The revision receives the local checks and hosted round.
+
+## Fixed-radius determinant
+
+The T3 brief on 4091579aa checks carrier cancellation, segment bounds,
+the principal logarithm, derivative factors, nonvanishing and the scope
+of the application. The acting reading checks the interior accumulation
+point and the extra κ in the physical derivative. Neon High and Muse
+Ember return static reports. SubQ Savant times out. DeepSeek Flash,
+HY4 Flash and Nemotron Super VL exhaust the free quota. Tidepool is
+unavailable. These routes supply no verdict.
+
+Both reports distinguish the centered ratio from the scaled coefficient
+and identify a reversed graph dependency. The window retains the full
+data and supplies the moving match. The graph now lists the window
+first. Its edges express application prerequisites. The checker binds
+row text and statement headers. Definition semantics and the actual
+proof dependencies require source inspection.
+
+Neon identifies the need for one correction witness across matching
+and the exponent calculation. Revision 2bd8fa0a8 exports R before
+choosing a or r. The same R supplies the coefficient at zero and
+D(p) = κ²R(κ) = −E(p). The theorem exports both analytic products.
+The principal power split uses the interior hypothesis Re κ > 0.
+The real interval lies in the bidisk by the two coordinate bounds.
+The fixed-radius disk can shrink with ρ, a and r. The rotated axis and
+varying physical parameters still require separate analysis.
+
+The readers examine the initial head. The revision uses the warning-strict
+module build, two kernel replays, nine axiom reports and the generated
+Lean checks. The radius-filter control changes atTop to the neighborhood
+of one in a separate copy. The binding check rejects it. The Lean controls
+alter the carrier drag, chain factor, principal power sign, half-plane,
+centered slope and quadratic correction.
