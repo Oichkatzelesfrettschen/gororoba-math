@@ -58,7 +58,7 @@ theorem outward (r a K W Q v h dv dh dW : ℝ)
 
 /-- The integrated bare null demand density after removing the boundary
 term is nonnegative under the scalar coupling slope bound. -/
-theorem bareSquare (F d u x : ℝ) (hf : 0 < F) (hd : d^2 ≤ 2*F) :
+theorem bareSquare (F d u x : ℝ) (hf : 0 < F) (hd : d ^ 2 ≤ 2 * F) :
     0 ≤ 2 * F * u ^ 2 - 2 * d * x * u + x ^ 2 := by
   apply nonneg_of_mul_nonneg_left _ (show 0 < 2 * F by positivity)
   nlinarith only [sq_nonneg (2 * F * u - d * x), mul_nonneg (sub_nonneg.mpr hd) (sq_nonneg x)]
@@ -71,7 +71,7 @@ theorem weighted (F x y u : ℝ) (hf : 0 < F) :
 
 /-- The fixed Cataldo probe has positive angular potential for l ≥ 1
 at coupling 3/2 after a positive common denominator is removed. -/
-theorem angular (z L : ℝ) (hz : z^2 ≤ 1) (hl : 2 ≤ L) :
+theorem angular (z L : ℝ) (hz : z ^ 2 ≤ 1) (hl : 2 ≤ L) :
     0 < 2 * L * (3+z ^ 2) - 9 * (1-z ^ 2) ^ 2 := by
   nlinarith [sq_nonneg z, mul_nonneg (sq_nonneg z) (sub_nonneg.mpr hz),
     mul_nonneg (sub_nonneg.mpr hl) (sq_nonneg z)]
@@ -92,7 +92,7 @@ theorem exchange (body exhaust field thrust load : ℝ)
   linarith
 
 /-- Completing the square in a symmetric two-channel kinetic form. -/
-theorem kinetic (a b c x y : ℝ) (ha : 0 < a) (det : 0 < a*c - b^2)
+theorem kinetic (a b c x y : ℝ) (ha : 0 < a) (det : 0 < a * c - b ^ 2)
     (hne : x ≠ 0 ∨ y ≠ 0) : 0 < a * x ^ 2 + 2 * b * x * y + c * y ^ 2 := by
   by_cases hy : y = 0
   · have hx := hne.resolve_right (not_not.mpr hy)
