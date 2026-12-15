@@ -240,7 +240,7 @@ def outgoingTerm (C h κ : ℂ) (g : ℝ → ℂ) (y s : ℝ) :=
   (∫ v in y..s, Complex.exp ((-2 : ℂ) * (s - v : ℝ) +
     (-(4 / 3) * κ) * Real.log (s / v))) * carrierResidual C h κ s * g s
 
-private theorem invert_tail {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
+theorem invert_tail {a y : ℝ} (ha : 0 < a) (hy : a ≤ y)
     (G F : ℝ → ℂ) (hf : Continuous F)
     (he : ∀ t ∈ Ioc 0 (a / y), F t = (↑(a / t ^ 2) : ℂ) * G (a / t)) :
     IntegrableOn G (Ici y) ∧ (∫ s in Ici y, G s) = ∫ t in (0 : ℝ)..a / y, F t := by
