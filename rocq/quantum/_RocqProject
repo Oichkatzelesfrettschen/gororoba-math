@@ -84,6 +84,7 @@ E8ConjugationMap.v
 E8ReesPfaffian.v
 E8RootExchange.v
 FoldAverageDescent.v
+FrameComponents.v
 FrameKernel.v
 GaussianIntegerHom.v
 GramDiagonal.v
@@ -124,6 +125,7 @@ KernelTests.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
 MaximalRank.v
+MorenoTopology.v
 NearbyAxis.v
 NearbyClassification.v
 NearbyFrames.v
