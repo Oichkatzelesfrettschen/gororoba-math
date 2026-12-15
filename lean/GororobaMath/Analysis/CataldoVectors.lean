@@ -109,6 +109,10 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
+      (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
+       let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
+       2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
+        3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
@@ -129,6 +133,9 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
           g ≠ 0 ∧ (decay k a * v a, decay k a * (deriv v a - drag k a * v a)) ≠ (0, 0) ∧
           (l a + g * h a, deriv l a + g * deriv h a) ≠ (0, 0) ∧
           signedWronskian μ ρ H D G E a k ≠ 0 ∧ signedMinor μ ρ H D a S k ≠ 0 ∧
+          (∃ b : ℂ, b = signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k ∧
+            b ≠ 0 ∧ decay k a * v a = b * (l a + g * h a) ∧
+            decay k a * (deriv v a - drag k a * v a) = b * (deriv l a + g * deriv h a)) ∧
           readSeries p D = k^2 * R k ∧ readSeries p E = -(k^2 * R k) ∧
           (∀ w : ℝ → ℂ, NormalizedRay C k r w →
             (unscaledCarrier k r * w r,
@@ -152,8 +159,8 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
     rw [ofReal_re]
     nlinarith [mul_nonneg (sub_nonneg.mpr lo) (show 4 - C ≥ 0 by linarith)]
   filter_upwards [self_mem_nhdsWithin, small_resonance lo hi hm eq hb] with ρ hr h
-  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hm', ⟨hd, hD, he, hE⟩, R, hc, hz, _, window⟩ := h
-  refine ⟨u, H, D, G, E, Q, T, R, hc, hz, hu, hp, hm', ?_⟩
+  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hm', ⟨hd, hD, he, hE⟩, R, hc, hz, coeff, window⟩ := h
+  refine ⟨u, H, D, G, E, Q, T, R, hc, hz, coeff, hu, hp, hm', ?_⟩
   filter_upwards [self_mem_nhdsWithin, column_comparison hb hs (show ρ ≠ 0 from hr)
     hu hp hd hD hm' he hE] with a ha j
   have pos : 0 < a := ha
@@ -166,9 +173,9 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
   refine ⟨δ, hδ, ?_⟩
   intro k hkδ
   obtain ⟨wk, hk, bk⟩ := sub (y := k) (by simpa using hkδ)
-  obtain ⟨x, y, _⟩ := connection_data bk hk.2.2.1
+  obtain ⟨x, y, scale⟩ := connection_data bk hk.2.2.1
   refine ⟨hk.1, hk.2.1, neg_ne_zero.mpr (div_ne_zero hk.2.2.2 hk.2.2.1),
-    x, y, bk, hk.2.2.1, wk.2.2.2.1, wk.2.2.2.2, ray k, wk.2.2.1, wk.2.1, fun c => ?_⟩
+    x, y, bk, hk.2.2.1, scale, wk.2.2.2.1, wk.2.2.2.2, ray k, wk.2.2.1, wk.2.1, fun c => ?_⟩
   simpa using inner_data_ne_zero (ofReal_ne_zero.mpr pr.ne') wk.1 c
 
 end
