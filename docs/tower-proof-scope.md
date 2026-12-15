@@ -393,6 +393,10 @@ remaining test to make it vanish on u. These tests separate the slice,
 and adjoining the equation recovers a separating family for the
 original space. Thus the dimension drops by one. The same elimination
 gives the lower bound for a product of two subspaces.
+[KernelBasis](../rocq/quantum/KernelBasis.v) proves the equivalence
+with an orthogonal basis of the stated size. Subtracting each projection
+leaves the perpendicular slice. Adding the projections back reconstructs
+every kernel vector.
 
 [NearbyAxis](../rocq/quantum/NearbyAxis.v) assigns a nonzero pair
 (a,b) the octonion direction (ab − ba)/(N(a) + N(b)). Its squared
