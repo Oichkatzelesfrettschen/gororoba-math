@@ -74,6 +74,16 @@ private def entryC (q : Pairs) := q.val.2.1
 example :
 EOF
 cat >>Columns.v <<'EOF'
+Lemma wrong_axis : extend p D <> c.
+Proof.
+  destruct readings as [_ [_ k]].
+  destruct (extend_auto p h) as [_ [_ [_ [_ [inj _]]]]].
+  intro e. rewrite <- k in e. apply inj in e.
+  apply (f_equal (fun x : cd 3 => fst (fst (snd x)))) in e.
+  unfold C,prod,A,B,D in e.
+  cbn [fst snd zero one mul conjugate scale add] in e.
+  ring_simplify in e. exact (R1_neq_R0 e).
+Qed.
 Let entryA (q : cd 5) := fst (fst q).
 Let entryB (q : cd 5) := snd (fst q).
 Let entryC (q : cd 5) := fst (snd q).
