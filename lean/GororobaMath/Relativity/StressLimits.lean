@@ -126,10 +126,9 @@ theorem compareArms (y z : ℝ → ℝ) (r v u h g Q K L dv du dy dz : ℝ)
         (v * (h + r * v) - u * (g + r * u))) r := by
   have left := armEquation r v h Q K dv dy hr hv cy sy ky
   have right := armEquation r u g Q L du dz hr hu cz sz kz
-  convert (weightDerivative r).mul (first.sub second) using 1
-  simp only [yr, zr]
-  symm
-  apply weightedDifference r _ _ _ _ _ _ _ _ _ inner left right
-  ring
+  have eq := weightedDifference r _ _ _ _ _ _ _ ((1 - r ^ 2) * Real.exp (-(r ^ 2)))
+    (-2 * r * (2 - r ^ 2) * Real.exp (-(r ^ 2))) inner left right (by ring)
+  rw [← eq, ← yr, ← zr]
+  exact (weightDerivative r).mul (first.sub second)
 
 end Relativity.StressLimits
