@@ -529,9 +529,10 @@ result enters the vector comparison.
 ## The ratio at fixed positive radius
 
 [Connection](../lean/GororobaMath/Analysis/CataldoConnection.lean)
-takes the two column agreements at a fixed radius a, the indicial
-identity and the strip 4.90 ≤ 2 Re μ ≤ 4.91. Write L and U for
-the lower and upper signed value and derivative pairs. With carrier
+takes the two column agreements at a fixed radius a > 0, the nonzero
+indicial base, the indicial identity and the strip 4.90 ≤ 2 Re μ ≤ 4.91.
+Write L and U for the lower and upper signed value and derivative
+pairs. With carrier
 w and resolved amplitude u, the outgoing pair at a is
 
     V = (w u, w (u′ − drag u)).
@@ -546,14 +547,20 @@ Coulomb member of `outgoing_comparison`. The Gamma recurrence gives
     M(U) =  2μ whittakerCoeff(−μ,κ)
     M(L) = −2μ whittakerCoeff( μ,κ)
 
-for the Coulomb data. The physical and Coulomb minors have equal
-values and first derivatives at zero. Both Coulomb coefficients are
+for the Coulomb data. The proof matches the physical and Coulomb minors
+through first order at zero. Both Coulomb coefficients are
 nonzero there. Continuity therefore permits division on a neighborhood
 of zero, which can depend on the radius. The physical ratio is analytic
 there after shrinking the neighborhood. Its value and derivative are
 
     g(0) = 2^(−2μ) Γ(−μ)/Γ(μ)
     g′(0) = g(0) (2π/3) tan(πμ).
+
+The theorem supplies one physical operator family T. Its row action,
+invertibility of 1 − T and both nonzero minors hold for frequencies
+sufficiently close to zero. The comparison identifies the value and
+first derivative at zero. Higher orders can differ. The unscaled ray
+on the right half disk requires a separate construction.
 
 The signed basis determinant equals 2μ at zero under the two Gamma
 nonvanishing hypotheses. Wherever it and M(U) remain nonzero, the

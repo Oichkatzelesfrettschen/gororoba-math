@@ -422,3 +422,32 @@ GLM Flash and Nemotron Ultra from the default client catalog.
 Tidepool reports model unavailability. Vibe lacks a keyring backend.
 DeepSeek, MiMo and Nemotron Super VL time out. These attempts supply
 no verdict.
+
+## Outgoing determinants and inner data
+
+The T3 review at 8763fc4cb checks both Wronskian orientations, the
+carrier derivative, the exact scale and the domain of nonvanishing.
+With M(X) = det(V,X), reversing the numerator puts the upper
+coefficient over the lower one. The determinant at zero is 2μ.
+Continuity keeps the denominator nonzero near zero at fixed radius.
+The inner argument allows every coefficient of the upper column.
+It leaves the identification of that coefficient to transport.
+
+Go Muse Ember identifies a scope ambiguity. Adding κ² preserves a
+value and first derivative at zero. Changing T outside the frequency
+neighborhood preserves the local conclusions. The comparison row and
+notes now name the first-order equality at zero and the local operator
+witness. The Coulomb identities inside the proof apply to the Coulomb
+solution. The physical solution uses a different kernel.
+
+The warning-strict build and kernel replays of Coulomb and Connection
+pass. Six axiom reports contain only propext, Classical.choice and
+Quot.sound. Lean rejects the reversed quotient sign, reversed drag,
+inverted data scale and omitted lower column. The ledger rejects a
+changed radius hypothesis and a reversed scale in the exported header.
+
+Neon High, Zen DeepSeek, HY4 and Nemotron Super VL and Go SubQ
+Savant reach the six-minute limit without a finding. Tidepool reports
+model unavailability. Vibe lacks a keyring backend. These routes supply
+no verdict. The free high-effort selection excludes contributor and
+Iceman selectors and models without advertised high effort.
