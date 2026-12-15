@@ -827,11 +827,11 @@ individual keys and supplies no `accepted` theorem.
 
 ### Replay all 43 certificates
 
-The quick gate compares the assembly with the generator and both
+The quick gate compares the assembly and contact proofs with their generators and all
 consumer sources with the recorded replay hashes. The full
-library build checks the imported library theorems. The two files in
+library build checks the imported library theorems. The files in
 `lean/certificates` require a separate on-demand run. From the repository
-root with the dependencies above built, run
+root with the dependencies above and GororobaMath.CayleyDickson.GramFactorial built, run
 
 ```sh
 set -eu
@@ -843,7 +843,7 @@ mkdir "$campaign/out" "$campaign/log"
 for i in $(seq 0 42); do
   "$PYTHON" -I -B -Werror ci/gram_fold.py --orbit "$i" >"$campaign/out/GramFold$i.lean"
 done
-cp lean/certificates/GramFoldAll.lean lean/certificates/GramSeventhLimits.lean "$campaign/out/"
+cp lean/certificates/Gram*.lean "$campaign/out/"
 cd lean
 ELAN_TOOLCHAIN=$(cat lean-toolchain)
 export ELAN_TOOLCHAIN
@@ -853,7 +853,9 @@ lake env sh -ec '
   for i in $(seq 0 42) All; do
     sh "$2/ci/replay_gram_certificate.sh" "GramFold$i"
   done
-  sh "$2/ci/replay_gram_certificate.sh" GramSeventhLimits
+  for module in GramSeventhLimits GramExactMoments GramPencil GramFraction GramContact GramEmpiricalFraction; do
+    sh "$2/ci/replay_gram_certificate.sh" "$module"
+  done
   sha256sum -c log/*.checked
 ' sh "$campaign" "$root"
 ```
@@ -863,13 +865,73 @@ The first 43 calls may run independently. Each call requires a
 fresh object path. It audits every declaration in the staged module
 against the allow list (propext, Classical.choice and Quot.sound),
 prints the target axioms, replays the module against its imports and
-publishes the object and hash pair. Both consumers verify the digest
+publishes the object and hash pair. All consumers verify the digest
 pairs of their certificate dependencies first. Keep the same
 imports throughout. Inspect `log/` on failure. Regenerate in a fresh
 directory after changing any dependency. The
 [recorded hashes](archive/measurements/gram-seventh.sha256)
 identify the source and object files from one build. Object hashes
 can vary across builds.
+
+The [additional hashes](archive/measurements/gram-pencil.sha256) cover the five new consumer sources.
+
+### Cubic threshold and a quantitative fraction above four
+
+In `CayleyDickson.Tower.Projection.AllOrders`, `exact_moments` identifies
+the first eight entries of the limiting law by uniqueness of limits.
+Set Hᵢⱼ = mᵢ₊ⱼ and Aᵢⱼ = mᵢ₊ⱼ₊₁ for indices 0 through 3.
+[GramPencil](../lean/certificates/GramPencil.lean) proves positive
+definiteness of both matrices by completing squares. The roots of
+det(xH − A) correspond exactly to Av = xHv with v nonzero. Translation
+by 4.393300 leaves a negative constant and four positive coefficients.
+The determinant changes sign before 4.393301 and increases strictly
+on the entire right ray. Thus the largest generalized root lies in
+(4.393300, 4.393301). This is the cubic threshold. A support endpoint
+would require further information.
+
+Write p = Pr(X > 4) and F(x) = (x − 4)q(x)² for a cubic q. Only moments
+through seven enter E F. For the monic cubic in
+[GramFraction](../lean/certificates/GramFraction.lean), F ≤ x⁷ above
+four and F ≤ 0 below or at four. The scaled Young inequality
+23 t¹⁶ x⁷ ≤ 16 t²³ + 7 x²³ for nonnegative x,t gives
+(E F)²³ ≤ (23!)⁷ p¹⁶. The resulting strict lower bound is
+94256750181272081 / 10²⁶. Raising its numerator by one exceeds
+the estimate, as `holder_grid_ceiling` checks.
+
+A direct majorant retains the lower powers of F. For n = 22 take
+q with coefficients (−827040, 20130743, −31605371, 10000000)
+in ascending order and r = 22.559477. Set β = F′(r)/(n rⁿ⁻¹)
+and α = F(r) − βrⁿ. Both are positive. Above four,
+α + βxⁿ − F(x) = (x − r)² R(x), where every coefficient of R is
+positive. On [0,4] the term βxⁿ alone dominates F.
+Integration gives p ≥ (E F − β n!)/α.
+[GramContact](../lean/certificates/GramContact.lean) checks the
+identity and exact rational bounds at orders 23 and 22. Their strict
+decimal bounds are 187692535410457 / 10²³ and 189464581932715 / 10²³,
+respectively. The latter also holds almost surely for the empirical
+fraction at all sufficiently large levels under any coupling with
+uniform sphere marginals. [GramEmpiricalFraction](../lean/certificates/GramEmpiricalFraction.lean)
+uses the open-set inequality for weak convergence. An atom at four
+does not affect the argument.
+
+The [generator](../ci/gram_contact.py) chooses integer coefficients by
+rounding a multiple of (A − 4H)⁻¹v(r), with v(r) = (1,r,r²,r³)ᵀ.
+For the unscaled solution u, E F = uᵀ(A − 4H)u = uᵀv(r).
+Equating E F / F(r) to n! / rⁿ suggests the contact equation
+rⁿ = n! (r − 4) v(r)ᵀu. The search only proposes witnesses.
+Lean checks the rounded polynomial identities independently.
+The bounds leave optimality and the exact tail probability open.
+
+[Lasserre, Theorems 3.3 and 3.5](https://arxiv.org/abs/1011.0138v1)
+give the support hierarchy and its polynomial dual.
+[Helton and Nie, Theorem 1.2](https://arxiv.org/abs/1105.0410v2)
+describe the extra flatness conditions for finite atomic reconstruction.
+The evaluation formulas of [Pauwels, Putinar and Lasserre, Lemma 1](https://arxiv.org/abs/1810.08480v2)
+and [Lasserre, Lemma 2.3](https://arxiv.org/abs/2011.08566v1)
+motivate the search. A − 4H is indefinite, so positive-kernel
+extremality does not transfer. [Van Eekelen, Theorem 1](https://arxiv.org/abs/2401.00090v1)
+studies strong duality under additional hypotheses. Pointwise
+domination suffices here.
 
 ## Convergence at every order
 
