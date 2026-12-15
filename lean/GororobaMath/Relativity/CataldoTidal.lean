@@ -10,8 +10,8 @@ public import GororobaMath.Relativity.GaugeTransit
 The proper coordinate satisfies r′² = 1 − b/r. A regular turning point
 inherits r″ by continuity from nearby moving points. The radial and
 transverse entries below use R₀ᵢ₀ᵢ in the radial observer frame.
-The finite separation estimate integrates local curvature bounds along
-a segment. It leaves the material constitutive law open.
+The segment estimate integrates the diagonal entries along
+a supplied path. The parameter measures spatial distance in the speed law.
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ noncomputable section
 
 def acceleration (a r : ℝ) := (shapeW3 a r - r * shapeDerivW3 a r) / (2 * r ^ 2)
 
-theorem proper_acceleration {a x : ℝ} {r : ℝ → ℝ} (hr : 0 < r x)
+theorem proper_distance_acceleration {a x : ℝ} {r : ℝ → ℝ} (hr : 0 < r x)
     (hc : ContinuousAt (deriv (deriv r)) x)
     (reg : ∀ᶠ t in 𝓝 x, DifferentiableAt ℝ r t ∧ DifferentiableAt ℝ (deriv r) t)
     (speed : ∀ᶠ t in 𝓝 x, deriv r t ^ 2 = 1 - shapeW3 a (r t) / r t)
@@ -295,6 +295,99 @@ theorem scalar_balance {a r q : ℝ} (ha : 0 < a) (hr : 0 < r) (hq : q ≠ 0) :
   have hd : 0 < 3*r+a := by positivity
   field_simp
   ring
+
+/-- Orthonormal connection in a static spherical frame at the equator.
+h is the proper derivative of log lapse and g is r′ / r. The coordinate
+order is time, radial, polar and azimuthal. The angular spin connection
+acts trivially on a radial final argument, including its derivatives. -/
+abbrev Frame := ℝ × ℝ × ℝ × ℝ
+
+def connection (h g : ℝ) (X Y : Frame) : Frame :=
+  (h * X.1 * Y.2.1,
+    h * X.1 * Y.1 - g * (X.2.2.1 * Y.2.2.1 + X.2.2.2 * Y.2.2.2),
+    g * X.2.2.1 * Y.2.1, g * X.2.2.2 * Y.2.1)
+
+/-- R(X,U)U for constant frame coefficients and radial U.
+The torsion-free bracket subtracts the last connection term. -/
+def curvatureAction (h g dh dg : ℝ) (X U : Frame) : Frame :=
+  X.2.1 • connection dh dg U U - U.2.1 • connection dh dg X U +
+    connection h g X (connection h g U U) - connection h g U (connection h g X U) -
+    connection h g (connection h g X U - connection h g U X) U
+
+theorem radial_frame (h g dh dg γ β x y z : ℝ) (boost : γ ^ 2 * (1 - β ^ 2) = 1) :
+    let K := dh + h^2
+    let J := γ ^ 2 * (g*h - β ^ 2 * (dg + g^2))
+    curvatureAction h g dh dg (γ*β*x, γ*x, y, z) (γ, γ*β, 0, 0) =
+      (γ*β*(K*x), γ*(K*x), J*y, J*z) := by
+  intro K J
+  ext <;>
+    simp only [curvatureAction, connection, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+    Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add, K, J]
+  · linear_combination γ*β*x*(dh+h^2) * boost
+  · linear_combination γ*x*(dh+h^2) * boost
+  · ring
+  · ring
+
+theorem angular_entry {a r v : ℝ} (hr : 0 < r) (speed : v ^ 2 = 1 - shapeW3 a r / r)
+    (γ β : ℝ) :
+    let g := v / r
+    let h := phiDerivW3 a r * v
+    let dg := (acceleration a r * r - v^2) / r^2
+    γ ^ 2 * (g*h - β ^ 2 * (dg + g^2)) = transverse a r γ β := by
+  dsimp only [transverse]
+  rw [← speed]
+  field_simp
+  ring
+
+/-- Fixed displacement determines an electric field whose stress is
+Z E² / 2. The reconstructed Z is specific to the chosen charge. -/
+theorem displacement {a r q : ℝ} (ha : 0 < a) (hr : 0 < r) (hq : q ≠ 0) :
+    let Z := dielectric a q r
+    let E := q / (Z * r^2)
+    r^2 * Z * E = q ∧ Z * E^2 / 2 = sector a r := by
+  intro Z E
+  have hz : 0 < Z := (sector_transfer ha hr hq).1
+  have h := (electric_profile ha hr Z).mpr rfl
+  unfold E
+  constructor
+  · field_simp
+  · field_simp
+    linarith
+
+/-- If the finite-time Jacobi displacement is at most D, the integral
+remainder from a fixed initial displacement and velocity is quadratic
+in duration. The equation is supplied in integral form. -/
+theorem jacobi_remainder {a G T D : ℝ} (ha : 0 < a) (ht : 0 ≤ T)
+    (γ β r K u : ℝ → ℝ) (v : ℝ)
+    (path : ∀ t ∈ Set.Icc 0 T, a ≤ r t ∧ |u t| ≤ D ∧
+      γ t ^ 2 * (1 - β t ^ 2) = 1 ∧ γ t ^ 2 ≤ G ^ 2 ∧
+      (K t = radialCurvature a (r t) ∨ K t = transverse a (r t) (γ t) (β t)))
+    (hf : IntervalIntegrable (fun t => (T - t) * K t * u t) MeasureTheory.volume 0 T)
+    (eq : u T = u 0 + T * v - ∫ t in (0 : ℝ)..T, (T - t) * K t * u t) :
+    |u T - (u 0 + T*v)| ≤ envelope a G * D * T^2 / 2 := by
+  rw [eq, sub_right_comm, sub_self, zero_sub, abs_neg]
+  apply (intervalIntegral.abs_integral_le_integral_abs ht).trans
+  have b : 0 ≤ envelope a G := le_trans (by positivity) (le_max_left _ _)
+  have h : Continuous (fun t => (T-t) * (envelope a G * D)) := by fun_prop
+  apply (intervalIntegral.integral_mono_on ht hf.abs (h.intervalIntegrable _ _) ?_).trans
+  · rw [intervalIntegral.integral_mul_const,
+      intervalIntegral.integral_sub (intervalIntegrable_const)
+        ((show Continuous (fun x : ℝ => x) from continuous_id).intervalIntegrable _ _),
+      intervalIntegral.integral_const, integral_id]
+    simp only [sub_zero, smul_eq_mul, zero_pow (by decide : 2 ≠ 0)]
+    exact le_of_eq (by ring)
+  · intro t ht'
+    obtain ⟨hr, hu, boost, hG, e⟩ := path t ht'
+    have bound : |K t| ≤ envelope a G := by
+      rcases e with e | e
+      · rw [e]
+        exact (radial_envelope ha hr).trans (le_max_left _ _)
+      · rw [e]
+        apply (transverse_envelope ha hr boost).trans
+        apply max_le_max le_rfl
+        gcongr
+    rw [abs_mul, abs_mul, abs_of_nonneg (sub_nonneg.mpr ht'.2), mul_assoc]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul bound hu (abs_nonneg _) b) (sub_nonneg.mpr ht'.2)
 
 end
 end Relativity.CataldoWormhole
