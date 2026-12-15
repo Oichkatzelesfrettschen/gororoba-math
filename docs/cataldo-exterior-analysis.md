@@ -733,10 +733,17 @@ the Wronskian constant on a small positive interval.
 
 At a sufficiently small fixed slit radius, `throat_coordinates`
 gives analytic coefficients for any supplied analytic value and
-slope. The ODE neighborhood can depend on the parameters. For
+slope. Joint analyticity supplies a product neighborhood. For each
+parameter the radial equation holds on a short positive interval.
+Both sides are analytic on the same right half-disk because all
+poles have nonpositive real part. The identity theorem extends the
+equation to that disk. The smaller of the two radii works for both
+modes and all nearby parameters.
+
+For
 columns with coefficients (S,0) and (R,P), a determinant of 2m
 gives 3SP/2 = 2m. The application still requires analytic transport
-of the exterior data into a common chart, the neutral vanishing
+of the exterior data into the throat chart, the neutral vanishing
 condition and the exterior determinant with its physical scale.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next

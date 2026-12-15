@@ -1128,35 +1128,6 @@ theorem throat_project {p : ℂ × ℂ} {f d g e y v : ℂ × ℂ → ℂ}
     · linear_combination y t * eq
     · linear_combination v t * eq
 
-theorem throat_coordinates (C z : ℂ) :
-    ∃ ε : ℂ, ε ≠ 0 ∧ ∃ H G : ℂ × ℂ → Bidisk,
-      (∀ᶠ p in 𝓝 (C,z), throatFactor ε (H p) 0 = 1 ∧ throatFactor ε (G p) 0 = 1 ∧
-        ∀ k : ℂ, p.2 = 3 * k ^ 2 →
-        ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
-          let f := throatMode (3 / 2) ε (H p)
-          let g := throatMode (-(3 / 2)) ε (G p)
-          HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
-          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x) ∧
-      ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
-        ∀ y v : ℂ × ℂ → ℂ, AnalyticAt ℂ y (C,z) → AnalyticAt ℂ v (C,z) →
-        ∃ A : ℂ × ℂ → ℂ × ℂ, AnalyticAt ℂ A (C,z) ∧ ∀ᶠ p in 𝓝 (C,z), ∀ S Q : ℂ,
-          let f := throatMode (3 / 2) ε (H p)
-          let g := throatMode (-(3 / 2)) ε (G p)
-          (S * f x + Q * g x = y p ∧ S * deriv f x + Q * deriv g x = v p) ↔ (S,Q) = A p := by
-  obtain ⟨ε,he,H,G,a,b,h⟩ := throat_basis C z
-  refine ⟨ε,he,H,G,?_,?_⟩
-  · filter_upwards [h] with p hp
-    refine ⟨hp.1,hp.2.1,fun k hk => ?_⟩
-    filter_upwards [hp.2.2 k hk] with x hx cut
-    exact ⟨(hx cut).1,(hx cut).2.1⟩
-  obtain ⟨k,hk⟩ : ∃ k : ℂ, z = 3 * k ^ 2 := by
-    refine ⟨(z / 3) ^ ((↑(2 : ℕ) : ℂ)⁻¹),?_⟩
-    rw [cpow_nat_inv_pow _ (by decide : (2 : ℕ) ≠ 0)]
-    ring
-  filter_upwards [h.self_of_nhds.2.2 k hk,throat_data (s := 3 / 2) a,
-    throat_data (s := -(3 / 2)) b] with x hx u w cut y v ay av
-  exact ⟨_,throat_project (u cut).1 (u cut).2 (w cut).1 (w cut).2 ay av (hx cut).2.2⟩
-
 theorem throat_neutral {f d g e y v Y V S R P m : ℂ}
     (det : f * e - d * g = 3 / 2) (outer : y * V - v * Y = 2 * m)
     (minus : throatProject f d g e y v = (S, 0))

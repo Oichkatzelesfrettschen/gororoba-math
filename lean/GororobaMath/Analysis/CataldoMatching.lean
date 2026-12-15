@@ -716,5 +716,100 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
   obtain ⟨w,δ,hd,_,inside⟩ := out
   exact ⟨w,δ,hd,inside⟩
 
+theorem throat_window {p : ℂ × ℂ} {s ε : ℂ} {H : ℂ × ℂ → Bidisk}
+    (a : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) (p,0))
+    (ode : ∀ᶠ b in 𝓝 p, ∀ k : ℂ, b.2 = 3 * k ^ 2 →
+      ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+        HasDerivAt (deriv (throatMode s ε (H b)))
+          (radialPotential b.1 0 k x * throatMode s ε (H b) x) x) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ b in 𝓝 p, ∀ k : ℂ, b.2 = 3 * k ^ 2 →
+      ∀ x ∈ halfDisk δ, let f := throatMode s ε (H b)
+        HasDerivAt f (deriv f x) x ∧ HasDerivAt (deriv f) (radialPotential b.1 0 k x * f x) x := by
+  obtain ⟨δ,hd,small⟩ := Metric.mem_nhds_iff.mp a.eventually_analyticAt
+  refine ⟨δ,hd,?_⟩
+  filter_upwards [ode,Metric.ball_mem_nhds p hd] with b hb near k hk
+  let f := throatMode s ε (H b)
+  have af : AnalyticOnNhd ℂ f (halfDisk δ) := by
+    intro x hx
+    have mem : (b,x) ∈ ball (p,0) δ := by
+      rw [mem_ball,Prod.dist_eq,max_lt_iff,dist_zero_right]
+      exact ⟨near,hx.2⟩
+    have hl : AnalyticAt ℂ log x := by
+      rw [Complex.analyticAt_iff_eventually_differentiableAt]
+      filter_upwards [isOpen_slitPlane.eventually_mem (show x ∈ slitPlane from Or.inl hx.1)]
+        with y hy using differentiableAt_log hy
+    have hf : AnalyticAt ℂ (throatFactor ε (H b)) x :=
+      (small mem).comp (f := fun y => (b,y)) (analyticAt_const.prod analyticAt_id)
+    exact ((analyticAt_const (v := (1 - s) / 2)).mul hl).cexp.mul hf
+  have av : AnalyticOnNhd ℂ (radialPotential b.1 0 k) (halfDisk δ) := by
+    intro x hx
+    have pos := hx.1
+    have n : x ≠ 0 := slitPlane_ne_zero (Or.inl pos)
+    have o : x + 1 ≠ 0 := by
+      intro h
+      have := congrArg Complex.re h
+      simp at this
+      linarith
+    have t : 3 * x + 4 ≠ 0 := by
+      intro h
+      have := congrArg Complex.re h
+      norm_num at this
+      linarith
+    unfold radialPotential exteriorNumerator
+    simp only [add_zero]
+    fun_prop (disch := first | exact n | exact o | exact t | positivity |
+      simp [n,o,t])
+  have eq : EqOn (deriv (deriv f)) (fun x => radialPotential b.1 0 k x * f x)
+      (halfDisk δ) := by
+    apply extend_interval hd (fun x hx => (af x hx).deriv.deriv)
+      (fun x hx => (av x hx).mul (af x hx))
+    have lim : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    filter_upwards [lim.eventually (hb k hk),self_mem_nhdsWithin] with x h pos
+    exact (h (ofReal_mem_slitPlane.mpr pos)).deriv
+  intro x hx
+  refine ⟨(af x hx).differentiableAt.hasDerivAt,?_⟩
+  have d := (af x hx).deriv.differentiableAt.hasDerivAt
+  rw [eq hx] at d
+  exact d
+
+theorem throat_coordinates (C z : ℂ) :
+    ∃ ε : ℂ, ε ≠ 0 ∧ ∃ H G : ℂ × ℂ → Bidisk,
+      ∃ δ : ℝ, 0 < δ ∧
+      (∀ᶠ p in 𝓝 (C,z), throatFactor ε (H p) 0 = 1 ∧ throatFactor ε (G p) 0 = 1 ∧
+        ∀ k : ℂ, p.2 = 3 * k ^ 2 →
+        ∀ x ∈ halfDisk δ,
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          HasDerivAt f (deriv f x) x ∧ HasDerivAt g (deriv g x) x ∧
+          HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
+          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x) ∧
+      ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+        ∀ y v : ℂ × ℂ → ℂ, AnalyticAt ℂ y (C,z) → AnalyticAt ℂ v (C,z) →
+        ∃ A : ℂ × ℂ → ℂ × ℂ, AnalyticAt ℂ A (C,z) ∧ ∀ᶠ p in 𝓝 (C,z), ∀ S Q : ℂ,
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          (S * f x + Q * g x = y p ∧ S * deriv f x + Q * deriv g x = v p) ↔ (S,Q) = A p := by
+  obtain ⟨ε,he,H,G,a,b,h⟩ := throat_basis C z
+  obtain ⟨r,hr,u⟩ := throat_window (s := 3 / 2) a (by
+    filter_upwards [h] with p hp k hk
+    filter_upwards [hp.2.2 k hk] with x hx cut using (hx cut).1)
+  obtain ⟨t,ht,w⟩ := throat_window (s := -(3 / 2)) b (by
+    filter_upwards [h] with p hp k hk
+    filter_upwards [hp.2.2 k hk] with x hx cut using (hx cut).2.1)
+  refine ⟨ε,he,H,G,min r t,lt_min hr ht,?_,?_⟩
+  · filter_upwards [h,u,w] with p hp m n
+    refine ⟨hp.1,hp.2.1,fun k hk x hx => ?_⟩
+    obtain ⟨i,j⟩ := m k hk x ⟨hx.1,(lt_min_iff.mp hx.2).1⟩
+    obtain ⟨l,o⟩ := n k hk x ⟨hx.1,(lt_min_iff.mp hx.2).2⟩
+    exact ⟨i,l,j,o⟩
+  obtain ⟨k,hk⟩ : ∃ k : ℂ, z = 3 * k ^ 2 := by
+    refine ⟨(z / 3) ^ ((↑(2 : ℕ) : ℂ)⁻¹),?_⟩
+    rw [cpow_nat_inv_pow _ (by decide : (2 : ℕ) ≠ 0)]
+    ring
+  filter_upwards [h.self_of_nhds.2.2 k hk,throat_data (s := 3 / 2) a,
+    throat_data (s := -(3 / 2)) b] with x hx u w cut y v ay av
+  exact ⟨_,throat_project (u cut).1 (u cut).2 (w cut).1 (w cut).2 ay av (hx cut).2.2⟩
+
 end
 end GororobaMath.Cataldo.Physical
