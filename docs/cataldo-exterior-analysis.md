@@ -525,9 +525,57 @@ neither an explicit radius nor a uniform radius over the bracket. The
 physical application still needs the indicial identity, the actual
 solution witnesses and their independence. The opposite-exponent
 result enters the vector comparison.
-The connection ratio then
-requires a nonvanishing matching determinant. Rotation and quadratic
-estimates for varying μ remain downstream obligations.
+
+## The ratio at fixed positive radius
+
+[Connection](../lean/GororobaMath/Analysis/CataldoConnection.lean)
+takes the two column agreements at a fixed radius a > 0, the nonzero
+indicial base, the indicial identity and the strip 4.90 ≤ 2 Re μ ≤ 4.91.
+Write L and U for the lower and upper signed value and derivative
+pairs. With carrier
+w and resolved amplitude u, the outgoing pair at a is
+
+    V = (w u, w (u′ − drag u)).
+
+Define M(X) = det(V,X). The upper to lower coefficient ratio is
+g = −M(L)/M(U). The minus sign reverses the numerator orientation.
+The carrier occurs in both entries and cancels from the quotient.
+
+The two Coulomb minors follow directly from `ray_wronskian` on the
+Coulomb member of `outgoing_comparison`. The Gamma recurrence gives
+
+    M(U) =  2μ whittakerCoeff(−μ,κ)
+    M(L) = −2μ whittakerCoeff( μ,κ)
+
+for the Coulomb data. The proof matches the physical and Coulomb minors
+through first order at zero. Both Coulomb coefficients are
+nonzero there. Continuity therefore permits division on a neighborhood
+of zero, which can depend on the radius. The physical ratio is analytic
+there after shrinking the neighborhood. Its value and derivative are
+
+    g(0) = 2^(−2μ) Γ(−μ)/Γ(μ)
+    g′(0) = g(0) (2π/3) tan(πμ).
+
+The theorem supplies one physical operator family T. Its row action,
+invertibility of 1 − T and both nonzero minors hold for frequencies
+sufficiently close to zero. The comparison identifies the value and
+first derivative at zero. Higher orders can differ. The unscaled ray
+on the right half disk requires a separate construction.
+
+The signed basis determinant equals 2μ at zero under the two Gamma
+nonvanishing hypotheses. Wherever it and M(U) remain nonzero, the
+outgoing pair is M(U)/det(L,U) times L + g U. Both pairs are nonzero.
+This argument concerns the fixed matching radius. Propagation to
+the inner chart, the rotated boundary and estimates for varying μ
+remain separate obligations.
+
+Independently, `inner_vectors` takes the determinant from
+`small_resonance` at each sufficiently large fixed real radius.
+For complex frequencies close enough to zero the centered lower
+column plus any multiple of the upper column has nonzero data.
+This conclusion includes zeros of either individual component.
+Identifying the transported coefficient still requires the scale
+change and the common logarithm.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -543,7 +591,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

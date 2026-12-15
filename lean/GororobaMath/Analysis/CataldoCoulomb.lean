@@ -368,6 +368,16 @@ theorem column_wronskian (μ κ : ℂ) {y : ℝ} (hy : 0 < y)
 def growingCoeff (μ κ : ℂ) :=
   (2 : ℂ) ^ (whittakerShift κ - (1 / 2 + μ)) * Gamma (1 + 2 * μ) / Gamma (argW μ κ)
 
+theorem growing_factor {μ : ℂ} (hn : μ ≠ 0) (κ : ℂ) :
+    2 * growingCoeff μ κ = whittakerCoeff (-μ) κ * (2 * μ) := by
+  unfold whittakerCoeff growingCoeff
+  rw [neg_neg, show -2 * -μ = 2 * μ by ring, add_comm 1 (2 * μ),
+    Gamma_add_one _ (mul_ne_zero two_ne_zero hn)]
+  rw [← cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0)]
+  rw [show whittakerShift κ + (1 / 2 + -μ) =
+    1 + (whittakerShift κ - (1 / 2 + μ)) by ring, cpow_add _ _ two_ne_zero, cpow_one]
+  ring
+
 theorem outgoing_wronskian (μ κ : ℂ) (hn : μ ≠ 0) {y : ℝ} (hy : 0 < y)
     (hp : Gamma (1 + 2 * μ) ≠ 0) (hm : Gamma (1 + 2 * -μ) ≠ 0) :
     outgoingSeries μ κ y * deriv (coulombColumn μ κ) y -
@@ -383,15 +393,7 @@ theorem outgoing_wronskian (μ κ : ℂ) (hn : μ ≠ 0) {y : ℝ} (hy : 0 < y)
     _ = whittakerCoeff (-μ) κ * columnWronskian μ κ y := by unfold columnWronskian; ring
     _ = _ := by
       rw [column_wronskian μ κ hy hp hm]
-      unfold whittakerCoeff growingCoeff
-      rw [neg_neg, show -2 * -μ = 2 * μ by ring, add_comm 1 (2 * μ),
-        Gamma_add_one _ (mul_ne_zero two_ne_zero hn), ← cpow_add _ _ two_ne_zero]
-      have h : (2 : ℂ) ^ (whittakerShift κ + (1 / 2 + -μ)) =
-          2 * 2 ^ (whittakerShift κ - (1 / 2 + μ)) := by
-        rw [show whittakerShift κ + (1 / 2 + -μ) =
-          1 + (whittakerShift κ - (1 / 2 + μ)) by ring, cpow_add _ _ two_ne_zero, cpow_one]
-      rw [h]
-      ring
+      exact (growing_factor hn κ).symm
 
 /-- The two Wronskians characterize the series without subtracting
 nearly equal growing solutions at large radius. -/
