@@ -517,3 +517,38 @@ resonance, forcing and radial. The ledger records these prerequisites
 directly as well. Tidepool reports model unavailability. The other
 six readers complete the static review at b5a84f9a8. The proof at
 af9936c06 passes the warning-strict build and Vectors kernel replay.
+
+## Physical radius and moving data
+
+The T3 brief on 68c3103ba asks whether the lag bound includes the
+corner, the three pole guards suffice, the analytic radius stays fixed,
+and the conversion and determinant give the stated overlap. The acting
+review checks the separate factors κ and κ² and both zero flux limits.
+Neon High, Muse Ember and HY4 Flash complete static readings. Tidepool
+returns no report. DeepSeek Flash, Nemotron Super VL and SubQ Savant
+reach the time limit without a usable reading.
+
+The readers distinguish analyticity at r from agreement on x ≥ a/κ.
+For 0 < κ < a/r the fixed point lies outside that interval. The proof
+at 71436103a applies the row and unit hypotheses from shared_vectors
+to the same operator. It matches the signed data at a/κ. Propagation
+still requires two solutions for a common potential across the segment.
+The index calculation evaluates the imaginary rotation and assumes
+the path identity and coefficient limit. The physical zero stays open.
+
+The kernel row masks the origin. The lag continuity statement excludes
+the corner. The three guards exclude poles past the chosen radius.
+The physical application requires a nonzero indicial base. The updated
+replay lists both modules and the namespace. The graph distinguishes
+the scaled data prerequisites from the later choice of operator.
+The binding covers a statement header and its row. It does not cover
+definitions or prove the correspondence to prose. The full check in
+ci/check.sh executes the generated Lean names.
+
+The warning-strict build and kernel replay cover CataldoKernel,
+CataldoUnscaled and CataldoHalfPlane. All 17 reports use standard
+axioms. Lean resolves all 81 names from the 89 rows. It rejects
+loss of the pullback factor, reversal of damping, a reversed derivative,
+loss of κ in the moving slope and a real rotation. Removing κ from
+the moving slope also fails the TSV binding. The readers assess the
+initial head. The revision receives the local checks and hosted round.

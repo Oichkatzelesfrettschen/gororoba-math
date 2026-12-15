@@ -3,8 +3,9 @@
 The [Wigner calculation](../lean/GororobaMath/Analysis/CataldoWigner.lean)
 supplies the indicial gap and the conditional coefficient identity.
 The remaining Lean modules separate the analytic estimates from their application
-to the rational radial equation. All declarations use the namespace
-`GororobaMath.Cataldo`.
+to the rational radial equation. The namespace is
+`GororobaMath.Cataldo`. The physical kernel and overlap application in
+`CataldoHalfPlane` use its `Physical` subnamespace.
 
 ## From the coefficient norm to a pair of columns
 
@@ -599,18 +600,40 @@ v = v′ = 0 and hence p = 0. Uniqueness for (v, p) on each compact
 interval contradicts v → 1. This proof permits zeros of either
 component and applies to every normalized solution on the half ray.
 
-The universal implication supplies nonvanishing wherever such a ray
-exists. Constructing that family on the open right half disk, proving
-holomorphic dependence and identifying the positive overlap form the
-`unscaled-ray` obligation. Matching still requires a common logarithm
-and the transported coefficient.
+At every sufficiently large fixed radius, `Physical.outgoing`
+constructs normalized data analytic in κ on Re κ > 0. On a neighborhood
+with Re κ > d > 0 the delay kernel has exponential majorant exp(−d u).
+The kernel sets the row at inverse radius zero to zero. Continuity of
+the lag integral excludes the corner where both coordinates vanish.
+The integral ignores the single endpoint of the integration interval.
+The flux tends to zero by the integrable tail formula. This estimate
+uses a positive d and supplies no uniform control at the imaginary axis.
+
+For positive κ, the scaled coordinate y = κx changes the carrier by
+the constant exp((2κ/3) log κ). The derivative gains another factor κ.
+The residual gains κ². Both normalized solutions have vanishing flux,
+so the conserved determinant of their value and flux pairs vanishes.
+If their values differ at one point, a linear combination normalized
+to one at infinity has zero data there, contradicting uniqueness.
+This argument avoids division by either solution. `Physical.unscaled_ray`
+identifies values and derivatives on x ≥ a/κ for sufficiently small
+positive κ under the row action and invertibility hypotheses.
+`Physical.moving_match` supplies these hypotheses from `shared_vectors`
+and matches both restored data at a/κ. The common multiplier includes
+the carrier conversion. The radial derivative also gains κ.
+`Physical.transport_match` preserves a zero determinant on a closed
+interval given two solutions for one potential. Matching at fixed
+radius still requires transporting
+the signed columns from the moving radius with a common logarithm.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
 temporary file. Inspect its diff before replacing the ledger. The last
 column hashes the first four fields and the normalized declaration
-header. It detects drift between reviews.
+header. The graph lists application prerequisites. Lean checks the
+names emitted by `--lean` in the full gate. Review checks the meaning
+of each statement and the definitions it uses.
 
 ## Replay
 
@@ -619,7 +642,8 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
+    Unscaled HalfPlane
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
