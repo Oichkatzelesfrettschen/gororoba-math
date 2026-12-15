@@ -42,6 +42,18 @@ def NormalizedRay (C k : ℂ) (r : ℝ) (v : ℝ → ℂ) : Prop :=
     HasDerivAt (fun t => unscaledCarrier k t ^ 2 * deriv v t)
       (unscaledCarrier k x ^ 2 * unscaledResidual C k x * v x) x
 
+theorem restored_derivative {C k : ℂ} {r : ℝ} {v : ℝ → ℂ} (hr : 0 < r)
+    (hv : NormalizedRay C k r v) :
+    HasDerivAt (fun x => unscaledCarrier k x * v x)
+      (unscaledCarrier k r * (deriv v r - (k + whittakerShift k / r) * v r)) r := by
+  have h := (((hasDerivAt_id' r).ofReal_comp.const_mul (-k)).sub
+    ((Real.hasDerivAt_log hr.ne').ofReal_comp.const_mul (whittakerShift k))).cexp
+  simp only [Pi.sub_apply, ofReal_one, ofReal_inv] at h
+  have e := h.mul (hv.2 r (half_lt_self hr)).1.hasDerivAt
+  unfold unscaledCarrier
+  convert e using 1
+  ring
+
 theorem unscaled_vectors (C : ℂ) :
     ∀ᶠ r : ℝ in atTop, ∀ k : ℂ, ∀ v : ℝ → ℂ, NormalizedRay C k r v →
       (unscaledCarrier k r * v r,

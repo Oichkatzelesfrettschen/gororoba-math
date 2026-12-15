@@ -591,6 +591,7 @@ uses the same operator as the scaled ray and retains the Whittaker
 value and derivative at zero.
 
 For the unscaled carrier c = exp(−κr − (2κ/3) log r), let W = c².
+The product rule gives (cv)′ = c(v′ − (κ + 2κ/(3r))v).
 The flux p = Wv′ satisfies p′ = W V v with the residual V evaluated
 at inverse radius. The three static denominators stay regular past
 a cutoff independent of κ. If the restored data vanish, c ≠ 0 gives
