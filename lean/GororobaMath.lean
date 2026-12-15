@@ -330,6 +330,7 @@ public import GororobaMath.Analysis.CataldoRadial
 public import GororobaMath.Analysis.CataldoPeriod
 public import GororobaMath.Analysis.CataldoForcing
 public import GororobaMath.Analysis.CataldoResidual
+public import GororobaMath.Analysis.CataldoVectors
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoKernel
 public import GororobaMath.Analysis.CataldoRay

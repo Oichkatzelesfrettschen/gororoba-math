@@ -192,7 +192,7 @@ theorem ray_flux (C h κ : ℂ) (g : ℝ → ℂ) {a : ℝ} (ha : 0 < a)
       HasDerivAt (fun z => W z * deriv g z) (H y) y := by
   exact row_flux C h κ g g ha hc hr he
 
-private theorem pair_ne {a : ℝ} (A B g p : ℝ → ℂ)
+theorem flux_pair_ne {a : ℝ} (A B g p : ℝ → ℂ)
     (ha : ContinuousOn A (Ioi a)) (hb : ContinuousOn B (Ioi a))
     (hd : ∀ t > a, HasDerivAt g (A t * p t) t ∧ HasDerivAt p (B t * g t) t)
     (hg : Tendsto g atTop (𝓝 1)) {y : ℝ} (hy : a < y) : (g y, p y) ≠ 0 := by
@@ -304,7 +304,7 @@ theorem outgoing_data (C h : ℂ) (a : ℝ) (ha : 0 < a) :
   have hy' := (half_lt_self ha).trans_le hy
   refine ⟨(he y hy'.le).1, (he y hy'.le).2, (hf y hy').1, ?_, (hf y hy').2⟩
   intro eq
-  apply pair_ne _ _ _ _ hA (hw.mul hr) hd hg hy'
+  apply flux_pair_ne _ _ _ _ hA (hw.mul hr) hd hg hy'
   change (g y, deriv g y) = (0, 0) at eq
   obtain ⟨h₁, h₂⟩ := Prod.mk.inj eq
   change (g y, W y * deriv g y) = (0, 0)

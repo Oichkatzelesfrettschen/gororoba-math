@@ -666,6 +666,7 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 10
     (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      (2*μ + D (0, 0) ≠ 0 ∧ reflectY D = D ∧ -(2*μ) + E (0, 0) ≠ 0 ∧ reflectY E = E) ∧
       ∃ R : ℂ → ℂ, ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
        let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
@@ -689,16 +690,21 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 10
     exact norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) h)
   have tp : Tendsto (fun ρ : ℂ => ((C : ℂ), ρ)) (𝓝[≠] 0) (𝓝 (C, (0 : ℂ))) :=
     (tendsto_const_nhds.prodMk_nhds tendsto_id).mono_left nhdsWithin_le_nhds
+  have sn : μ ≠ 0 := by linarith
+  have nz : ∀ᶠ x in 𝓝 (-s, (0 : Bidisk)), x.1 + E x (0, 0) ≠ 0 :=
+    (continuousAt_fst.add (readZero.continuous.continuousAt.comp hn.2.1.continuousAt)).eventually_ne
+      (by simp [hn.2.2.2.1, sn])
   filter_upwards [self_mem_nhdsWithin, tp.eventually eu,
     (tendsto_const_nhds.prodMk_nhds tp).eventually ep,
     (tendsto_const_nhds.prodMk_nhds tp).eventually en,
+    (tendsto_const_nhds.prodMk_nhds (lim.comp tp)).eventually nz,
     (tendsto_const_nhds.prodMk_nhds (lim.comp tp)).eventually (small_opposite hs hp hn)]
-    with ρ hr he h g o
+    with ρ hr he h g he₀ o
   change ρ ≠ 0 at hr
   obtain ⟨hd, Q, T, ht⟩ := o
   have hu : PhysicalSeries C ρ (u (C, ρ)) := he.2.2
   obtain ⟨R, hc, hz, _, er⟩ := resonance hb hr hs.self_of_nhds hu he.1 h.1 hd h.2.2
-  refine ⟨_, _, _, _, _, Q, T, hu, h.1, g.1, R, hc, hz, ?_, ?_⟩
+  refine ⟨_, _, _, _, _, Q, T, hu, h.1, g.1, ⟨hd, h.2.2, he₀, g.2.2⟩, R, hc, hz, ?_, ?_⟩
   · rw [hz, ← mul_div_assoc]
     exact real_resonance hm hiμ hb hr hs.self_of_nhds hu he.1 h.1 hd h.2.2
   · filter_upwards [radial_window (ht.and er) ρ, eventually_gt_atTop 0] with r e hr'
