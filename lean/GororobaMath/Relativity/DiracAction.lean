@@ -84,7 +84,7 @@ v the proper speed, h the lapse gradient and m the extra null load. -/
 theorem weighted (X p v h : ℝ → ℝ) (s a z m : ℝ) (ha : 0 < a)
     (dx : HasDerivAt X (p s * v s) s)
     (balance : HasDerivAt (fun x => p x * v x / 2 + a * h x)
-      (z * v s ^ 2/2 + h s * p s * v s / 2 - m) s) :
+      (z * v s ^ 2 / 2 + h s * p s * v s / 2 - m) s) :
     HasDerivAt (fun x => Real.exp (-X x / (2 * a)) * (p x * v x / 2 + a * h x))
       (Real.exp (-X s / (2 * a)) * ((z / 2 - p s ^ 2/(4 * a)) * v s ^ 2 - m)) s := by
   convert (dx.neg.div_const (2*a)).exp.mul balance using 1
