@@ -5,7 +5,7 @@ supplies the indicial gap and the conditional coefficient identity.
 The remaining Lean modules separate the analytic estimates from their application
 to the rational radial equation. The namespace is
 `GororobaMath.Cataldo`. The physical kernel and overlap application in
-`CataldoHalfPlane` use its `Physical` subnamespace.
+`CataldoHalfPlane` and `CataldoMatching` use its `Physical` subnamespace.
 
 ## From the coefficient norm to a pair of columns
 
@@ -220,8 +220,8 @@ After fixing that scale, take r sufficiently large, then κ sufficiently
 small for that r. The determinant at the centered chart is nonzero and
 the two corrections are ±κ²R(κ). The radial determinant multiplies the
 logarithmic one by exp(z)/r. A change of logarithm normalization can
-rescale the columns. Matching still needs a common normalization and
-control of the varying physical parameters. Reality of the leading
+rescale the columns. The fixed-radius calculation uses the principal logarithm.
+Varying physical parameters require separate control. Reality of the leading
 coefficient alone gives no reality statement for the full function.
 
 [Reflection](../lean/GororobaMath/Analysis/CataldoSymmetry.lean) multiplies
@@ -560,15 +560,14 @@ there after shrinking the neighborhood. Its value and derivative are
 The theorem supplies one physical operator family T. Its row action,
 invertibility of 1 − T and both nonzero minors hold for frequencies
 sufficiently close to zero. The comparison identifies the value and
-first derivative at zero. Higher orders can differ. The unscaled ray
-on the right half disk requires a separate construction.
+first derivative at zero. Higher orders can differ. The physical kernel constructs
+the unscaled ray at sufficiently large radius.
 
 The signed basis determinant equals 2μ at zero under the two Gamma
 nonvanishing hypotheses. Wherever it and M(U) remain nonzero, the
 outgoing pair is M(U)/det(L,U) times L + g U. Both pairs are nonzero.
-This argument concerns the fixed matching radius. Propagation to
-the inner chart, the rotated boundary and estimates for varying μ
-remain separate obligations.
+The signed basis uses a fixed scaled radius a. In physical distance
+the same point moves as a/κ for positive κ.
 
 Independently, `inner_vectors` takes the determinant from
 `small_resonance` at each sufficiently large fixed real radius.
@@ -622,9 +621,44 @@ positive κ under the row action and invertibility hypotheses.
 and matches both restored data at a/κ. The common multiplier includes
 the carrier conversion. The radial derivative also gains κ.
 `Physical.transport_match` preserves a zero determinant on a closed
-interval given two solutions for one potential. Matching at fixed
-radius still requires transporting
-the signed columns from the moving radius with a common logarithm.
+interval given two solutions for one potential.
+
+## Matching at fixed radius
+
+[Matching](../lean/GororobaMath/Analysis/CataldoMatching.lean) proves
+`Physical.fixed_radius_matching` for 3.27 ≤ C ≤ 3.28, μ > 2,
+μ² = 6 + (C − 4)²/64 and nonzero indicial base. Choose a sufficiently
+small nonzero scale ρ, then small positive a and sufficiently large
+physical radius r. The frequency disk can depend on all three.
+
+For real 0 < κ < a/r, the segment r ≤ x ≤ a/κ satisfies
+1/x ≤ 1/r and κx ≤ a. These bounds keep both coordinates
+(1/(ρx), κx/ρ) in one chart. The carrier c has logarithmic derivative
+−b where b = κ + 2κ/(3x). The restored slope equals
+(c²v′)/c − bcv. Differentiation cancels the v′ terms and adds
+b² − b′ to the residual. The result equals the signed columns’
+radial potential. Their Wronskian with the outgoing solution therefore
+transports the zero at a/κ to r. The derivative in x gains κ relative
+to the derivative in the scaled argument.
+
+At fixed r the two products are analytic on Re κ > 0, |κ| < δ.
+The identity theorem uses an interior point of the positive interval.
+The singular point κ = 0 plays no role as an accumulation point.
+For ν = μ + D(1/(ρr), κr/ρ), the opposite correction gives the ratio
+(κr)^(2ν) g(κ). The principal logarithm splits because r is positive.
+The radius factor r^(2ν) belongs to the centered basis. The transported
+coefficient is κ^(2ν) g(κ). The derivative of D along the fixed-product
+orbit vanishes, so the same conversion holds for the slopes.
+`CenterMatch` and the outgoing nonvanishing statement exclude zero
+vectors even when a single component vanishes.
+
+[Dereziński and Richard, equations 2.18–2.19](https://arxiv.org/abs/1712.04068v2)
+give the Wronskian convention for the Coulomb comparison.
+[Gao, Appendix A](https://arxiv.org/abs/1307.4161v1) treats a running
+characteristic exponent for an inverse fourth-power potential.
+The Lean proof uses the rational potential and its own bidisk recurrence.
+The open half disk excludes the rotated boundary. Continuity of both
+products there and the physical zero estimates remain open.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -643,7 +677,7 @@ Run from `lean/` with the pinned toolchain.
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
     Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
-    Unscaled HalfPlane
+    Unscaled HalfPlane Matching
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
