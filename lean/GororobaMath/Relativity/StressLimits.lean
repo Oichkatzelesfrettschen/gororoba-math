@@ -81,7 +81,8 @@ theorem weightDerivative (r : ℝ) :
       (-2 * r * (2 - r ^ 2) * Real.exp (-(r ^ 2))) r := by
   have sq := (hasDerivAt_id' r).pow 2
   convert (sq.const_sub 1).mul sq.neg.exp using 1
-  simp
+  simp only [neg_mul, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_one, Pi.neg_apply,
+    Pi.pow_apply, mul_neg]
   ring
 
 /-- Local cancellation in the comparison of two monotone arms.
@@ -107,7 +108,7 @@ theorem armChain (R v y : ℝ → ℝ) (s dv dy : ℝ)
   have h : HasDerivAt (fun x => v x ^ 2) (dy * v s) s :=
     (profile.comp s radius).congr_of_eventuallyEq (Filter.EventuallyEq.symm along)
   have eq := h.unique (speed.pow 2)
-  simp at eq
+  simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at eq
   linarith
 
 /-- Compare two squared speed profiles at a common positive inner radius.
