@@ -577,6 +577,34 @@ This conclusion includes zeros of either individual component.
 Identifying the transported coefficient still requires the scale
 change and the common logarithm.
 
+## Nonzero data on a common frequency disk
+
+[Vectors](../lean/GororobaMath/Analysis/CataldoVectors.lean) uses
+`small_resonance` once. Both gaps stay nonzero by continuity at zero
+scale. The same four column series enter the outer minors and the
+inner determinant. For sufficiently small nonzero scale, fix a small
+positive outer radius a, then a sufficiently large inner radius r.
+The disk radius δ can depend on all three choices. On |κ| < δ,
+`shared_vectors` gives nonzero scaled pairs, both signed corrections
+±κ²R(κ), and nonzero centered data for every coefficient. Its ratio
+uses the same operator as the scaled ray and retains the Whittaker
+value and derivative at zero.
+
+For the unscaled carrier c = exp(−κr − (2κ/3) log r), let W = c².
+The product rule gives (cv)′ = c(v′ − (κ + 2κ/(3r))v).
+The flux p = Wv′ satisfies p′ = W V v with the residual V evaluated
+at inverse radius. The three static denominators stay regular past
+a cutoff independent of κ. If the restored data vanish, c ≠ 0 gives
+v = v′ = 0 and hence p = 0. Uniqueness for (v, p) on each compact
+interval contradicts v → 1. This proof permits zeros of either
+component and applies to every normalized solution on the half ray.
+
+The universal implication supplies nonvanishing wherever such a ray
+exists. Constructing that family on the open right half disk, proving
+holomorphic dependence and identifying the positive overlap form the
+`unscaled-ray` obligation. Matching still requires a common logarithm
+and the transported coefficient.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
@@ -591,7 +619,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

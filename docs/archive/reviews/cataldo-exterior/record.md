@@ -451,3 +451,69 @@ Savant reach the six-minute limit without a finding. Tidepool reports
 model unavailability. Vibe lacks a keyring backend. These routes supply
 no verdict. The free high-effort selection excludes contributor and
 Iceman selectors and models without advertised high effort.
+
+## Common matching disk
+
+The T3 packet at b5a84f9a8 asks readers to test the signed gaps,
+the common column witnesses, the carrier signs and the distinction
+between nonzero data and existence. The acting review finds one
+choice of H, D, G and E at each admissible scale. The disk comes
+from intersecting the inner window, operator and basis conditions
+after fixing a and r. The interval uniqueness proof starts at r
+and propagates zero data forward to a point where v is nonzero.
+
+Muse, HY4 and Nemotron identify the empty-family test. The
+unscaled implication holds even for an empty family. The vectors
+row states the conditional explicitly. The unscaled-ray row
+requires construction and holomorphic dependence before matching.
+The scaled pair and the centered combination use the same signed
+columns. Equality across charts still needs transport.
+
+The checker pins text. In a scratch copy, replacing the vectors
+goal with an existence claim and regenerating the digest passes.
+Review compares the quantifiers with the Lean statement. The
+specific duplicate link to Connection.inner_data_ne_zero proposed
+by Nemotron fails because inner-data already uses that declaration.
+Changing the radius inequality alone fails the reviewed binding.
+
+At b5a84f9a8 the warning-strict build and kernel replays of Ray,
+Forcing, Connection and Vectors pass. Six axiom reports use only
+propext, Classical.choice and Quot.sound. Lean rejects a reversed
+exponent correction, an omitted lower value and a zero carrier.
+The nonvanishing argument works for every derivative shift.
+The separate product rule at 7e92a6ebb fixes the sign and factor
+in the actual derivative. The Vectors build and kernel replay pass
+again. Seven reports use the same standard set. Reversing the sign
+in restored_derivative leaves an unsolved goal.
+
+Neon High identifies the missing derivative check and two discarded
+conclusions. The joint statement retains the real formula for 2R(0)
+and the scale M(U)/det(L,U) from connection_data. A fifth mutation
+inverts the scale and fails. All five fail against the strengthened
+proof. The graph puts flux uniqueness before outgoing data and
+resonance before the common columns. Its edges track application
+requirements. They include the separate inner-vectors result as
+a check on the inner formula. The joint proof directly uses
+inner_data_ne_zero to preserve the shared witnesses.
+
+SubQ distinguishes the signed constant gaps from the integer bounds.
+The row now names the constant gaps. Comparing the two residuals
+at the same numerical argument misses the change y = κx. For
+positive κ, κ/y = 1/x and κ²/y² = 1/x². The scaled carrier differs
+by the factor κ^(−2κ/3). Proving transport remains part of the
+positive overlap. The flux assumption alone gives neither existence
+nor uniqueness of a family on the full disk.
+
+Neon also notes that a header digest omits definition bodies. A
+change to NormalizedRay needs source review. Replacing its body by
+False would invalidate the existing projections in the proof. A
+replacement proof by contradiction could still pass vacuously.
+A construction on the open right half disk tests that possibility.
+
+DeepSeek also flags the distinction between conditional and actual
+data. The row explicitly requires a normalized ray for the restored
+conclusion. The common columns use parameters and gap through
+resonance, forcing and radial. The ledger records these prerequisites
+directly as well. Tidepool reports model unavailability. The other
+six readers complete the static review at b5a84f9a8. The proof at
+af9936c06 passes the warning-strict build and Vectors kernel replay.
