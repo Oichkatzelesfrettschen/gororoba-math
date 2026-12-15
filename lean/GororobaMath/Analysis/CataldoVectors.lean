@@ -115,6 +115,7 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
         3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
+        AnalyticAt ℂ (fun k => signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k) 0 ∧
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
         connectionRatio μ ρ H D G E a S 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
         HasDerivAt (connectionRatio μ ρ H D G E a S)
@@ -164,10 +165,13 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
   filter_upwards [self_mem_nhdsWithin, column_comparison hb hs (show ρ ≠ 0 from hr)
     hu hp hd hD hm' he hE] with a ha j
   have pos : 0 < a := ha
-  obtain ⟨S, action, analytic, val, slope⟩ := connection_comparison hb ind lower upper pos j.1 j.2
+  obtain ⟨S, action, minor, analytic, val, slope⟩ :=
+    connection_comparison hb ind lower upper pos j.1 j.2
   have nz : (μ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by linarith)
   have basis := (signed_basis pos nz (gamma_gap hs) (gamma_gap hn) j.1 j.2).2
-  refine ⟨S, analytic, val, slope, ?_⟩
+  have wr : AnalyticAt ℂ (signedWronskian μ ρ H D G E a) 0 :=
+    (j.2.1.mul j.1.2.1).sub (j.2.2.1.mul j.1.1)
+  refine ⟨S, minor.div wr basis.self_of_nhds, analytic, val, slope, ?_⟩
   filter_upwards [window, eventually_gt_atTop 0, unscaled_vectors C] with r w pr ray
   obtain ⟨δ, hδ, sub⟩ := Metric.eventually_nhds_iff.mp (w.and (action.and basis))
   refine ⟨δ, hδ, ?_⟩

@@ -661,8 +661,51 @@ give the Wronskian convention for the Coulomb comparison.
 [Gao, Appendix A](https://arxiv.org/abs/1307.4161v1) treats a running
 characteristic exponent for an inverse fourth-power potential.
 The Lean proof uses the rational potential and its own bidisk recurrence.
-The open half disk excludes the rotated boundary. Continuity of both
-products there and the physical zero estimates remain open.
+[Dereziński, Faupin, Nguyen and Richard, (2.1) and Appendix A](https://arxiv.org/abs/2001.10598v2)
+use the same determinant order and exhibit a dependent pair at exceptional parameters.
+The present proof checks the signed determinant locally before dividing.
+
+## Boundary data and transfer
+
+`Physical.boundary_matching` retains the multiplier
+N = exp(whittakerShift(κ) log κ) times the positive signed minor divided
+by the signed Wronskian. The quotient is analytic at zero. The logarithm
+uses the slit plane away from zero. On the real segment, uniqueness for
+the two-component ODE with terminal data at a/κ transports the value and
+slope separately. The identity theorem then continues both equalities.
+At κ = i k/√3 with k > 0 and |κ| < δ the two products tend to N L U,
+where L is the matched value and U its physical derivative. N stays
+nonzero. This argument avoids an exponential majorant at zero real part.
+It gives limits from the open half disk. It imposes no normalization
+condition on a solution evaluated directly on the axis.
+
+[Transfer](../lean/GororobaMath/Analysis/CataldoTransfer.lean) separates
+the following inputs to the upper-zero calculation.
+
+- The neutral rotation gives A = P g(0) 3^(−m) exp(iπm).
+  Euler reflection gives g(0) 3^(−m) sin(πm) =
+  −2^(−2m) 3^(−m) π / (Γ(m) Γ(1+m)) for 2 < m < 5/2.
+- The determinant of the two static solutions stays constant. At the
+  throat subtract c times the minus column from the plus column before
+  rescaling. For X = x^(1/4) the derivative coefficients give
+  5SP/4 − (−SP/4) = 3SP/2. At infinity use Z = x^(m−1/2).
+  The difference of the powers is 2m. `throat_identity` requires the
+  eight value and derivative limits in these charts.
+- For κ = k u(k), u(k) → i/√3, the bounded log u(k) disappears after
+  division by log k. If 2R → γ, then 2κ²R log κ divided by k² log k
+  tends to −γ/3. The off-axis error in the full amplitude needs a rate.
+- The vertical mean value theorem bounds the imaginary secant error
+  from a derivative bound on the whole vertical segment. The product
+  error budget is B + M C + D L for off-axis error B, connection error C,
+  amplitude error D and the two factor bounds M and L.
+- `normalized_width` gives the positive leading coefficient and the
+  linear coefficient 2π/(3√3) under the stated zero, phase, endpoint,
+  slope and remainder hypotheses. Its logarithmic limit is −γ/3.
+
+The physical application needs the parameter-dependent throat map,
+the neutral endpoint limits, a family of upper zeros, its derivative
+bounds and the off-axis remainder estimates. The fixed-stiffness disk
+alone does not supply this family. The open rows track each use.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -681,7 +724,7 @@ Run from `lean/` with the pinned toolchain.
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
     Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
-    Unscaled HalfPlane Matching
+    Unscaled HalfPlane Matching Transfer
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
