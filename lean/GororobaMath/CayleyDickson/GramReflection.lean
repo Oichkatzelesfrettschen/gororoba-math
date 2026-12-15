@@ -18,7 +18,7 @@ open MeasureTheory Filter Set Module
 open scoped Topology
 namespace GramLimit.Reflection
 
-variable {E F : Type * } [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Minimum codimension needed to restrict the operator norm to at most t. -/
