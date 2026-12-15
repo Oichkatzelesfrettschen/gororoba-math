@@ -471,6 +471,11 @@ the automorphism at four fixed octonions. A basic pointwise neighborhood
 uses a finite list of arguments and a common positive squared radius.
 The Rocq endpoint is `moreno_homeomorphism`. Lean packages the maps
 as `morenoHomeo` and separately proves `forget_partner`.
+The on-demand check `sh ci/compare_moreno.sh` compares all eight
+images over arbitrary normalized pairs. Lean takes the third generator
+C to c. Rocq takes D to d, so (AB)D maps to (ab)d = c. Thus the common
+ordered inputs are 1, A, B, AB, C, AC, BC and (AB)C with C interpreted
+as (AB)D in Rocq. Replacing the fifth input alone with D breaks the check.
 Both proofs use unit octonion entries. Each sedenion factor then has
 norm √2. Scaling each factor by 1/√2 gives unit sedenions. Conversely,
 `unit_entries` in both provers shows that unit sedenion factors with
