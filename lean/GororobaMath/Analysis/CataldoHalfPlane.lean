@@ -670,4 +670,98 @@ theorem unscaled_ray (C : ℂ) {a : ℝ} (ha : 0 < a) (S : ℂ → RayOp) :
     exact common_tail reg h.1 ray h.2.2.2 lim ht
   exact ⟨eq.eq_of_nhds, eq.deriv_eq.trans (data x hx).1⟩
 
+theorem transport_match {a b : ℝ} {u p v q V : ℝ → ℂ} (hab : a ≤ b)
+    (hu : ∀ t ∈ Icc a b, HasDerivAt u (p t) t ∧ HasDerivAt p (V t * u t) t)
+    (hv : ∀ t ∈ Icc a b, HasDerivAt v (q t) t ∧ HasDerivAt q (V t * v t) t)
+    (hb : u b * q b = p b * v b) : u a * q a = p a * v a := by
+  let W := fun x => u x * q x - p x * v x
+  have h (t : ℝ) (ht : t ∈ Icc a b) : HasDerivAt W 0 t := by
+    convert ((hu t ht).1.mul (hv t ht).2).sub ((hu t ht).2.mul (hv t ht).1) using 1
+    ring
+  rcases hab.eq_or_lt with e | lt
+  · exact e.symm ▸ hb
+  have e := (convex_Icc a b).is_const_of_fderivWithin_eq_zero
+    (f := W) (fun t ht => (h t ht).differentiableAt.differentiableWithinAt)
+    (fun t ht => by
+      rw [(h t ht).hasFDerivAt.hasFDerivWithinAt.fderivWithin (uniqueDiffOn_Icc lt t ht)]
+      simp)
+    (left_mem_Icc.mpr hab) (right_mem_Icc.mpr hab)
+  exact sub_eq_zero.mp (e.trans (sub_eq_zero.mpr hb))
+
+noncomputable def rotated (k : ℝ) : ℂ := Complex.I * (k / (Real.sqrt 3 : ℝ) : ℝ)
+
+theorem rotated_square (k : ℝ) : rotated k ^ 2 = ((-(k ^ 2 / 3) : ℝ) : ℂ) := by
+  rw [rotated, mul_pow, Complex.I_sq, ← Complex.ofReal_pow, div_pow,
+    Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Complex.ofReal_neg, neg_one_mul]
+
+theorem rotated_phase {ν μ : ℝ → ℝ} {R : ℝ → ℂ} {γ : ℝ}
+    (hR : Tendsto (fun k => 2 * R k) (𝓝[>] 0) (𝓝 (γ : ℂ)))
+    (he : ∀ᶠ k : ℝ in 𝓝[>] 0, ((ν k - μ k : ℝ) : ℂ) = rotated k ^ 2 * R k) :
+    Tendsto (fun k => carrierLog ν μ k / logScale k) (𝓝[>] 0) (𝓝 (-γ / 3)) := by
+  apply physical_phase
+  have h := (Complex.continuous_re.tendsto _).comp hR
+  rw [Complex.ofReal_re] at h
+  apply h.congr'
+  filter_upwards [he, self_mem_nhdsWithin] with k e hk
+  rw [rotated_square] at e
+  have eq := congrArg Complex.re e
+  simp only [Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, zero_mul, sub_zero] at eq
+  have pos : 0 < k := hk
+  simp only [Function.comp_apply, two_mul, Complex.add_re, eq]
+  field_simp
+  ring
+
+
+open Complex in
+theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
+      PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
+        AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
+        connectionRatio μ ρ H D G E a S 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
+        HasDerivAt (connectionRatio μ ρ H D G E a S)
+          (whittakerRatio μ 0 * (2 / 3 * Real.pi * tan (Real.pi * (μ : ℂ)))) 0 ∧
+        ∀ᶠ r : ℝ in atTop, ∃ w : ℂ → ℝ → ℂ,
+          (∀ k : ℂ, 0 < k.re → NormalizedRay C k r (w k) ∧
+            AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k) ∧
+          ∀ᶠ k : ℝ in 𝓝[>] 0,
+            let l := signedColumn (-↑μ) ρ G E k
+            let h := signedColumn μ ρ H D k
+            let g := connectionRatio μ ρ H D G E a S k
+            let F := fun t => unscaledCarrier k t * w k t
+            ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
+              HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
+  filter_upwards [shared_vectors lo hi hm eq hb] with ρ data
+  obtain ⟨u,H,D,G,E,Q,T,R,_,_,_,hu,hp,hn,win⟩ := data
+  refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
+  filter_upwards [self_mem_nhdsWithin, win] with a ha fam
+  obtain ⟨S, an, val, slope, disk⟩ := fam
+  refine ⟨S, an, val, slope, ?_⟩
+  filter_upwards [disk, unscaled_ray C ha S, eventually_gt_atTop 0] with r rad out hr
+  obtain ⟨δ, hδ, sub⟩ := rad
+  obtain ⟨w, hw, over⟩ := out
+  refine ⟨w, hw, ?_⟩
+  have pos : 0 < a := ha
+  filter_upwards [self_mem_nhdsWithin, over,
+    mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hδ),
+    mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (div_pos pos hr))] with k hk hy small cut
+  have kp : 0 < k := hk
+  have d := sub k (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos kp]; exact small)
+  obtain ⟨act, unit, _, _, _, _, _, ⟨b, _, nb, val', slope'⟩, _⟩ := d
+  have bound : r < a / k := (lt_div_iff₀ kp).mpr ((lt_div_iff₀' hr).mp cut)
+  have h := hw k (by simpa using kp)
+  have localRay : NormalizedRay C k (a / k) (w k) :=
+    ⟨h.1.1, fun t ht => h.1.2 t (by linarith)⟩
+  obtain ⟨valw, dw⟩ := hy act unit (a / k) le_rfl
+  obtain ⟨ec, _, _, dragc⟩ := overlap_coefficients C kp (div_pos pos kp)
+  have diff := restored_derivative (div_pos pos kp) localRay
+  rw [dw, valw, ec, dragc, mul_div_cancel₀ _ kp.ne'] at diff
+  rw [mul_div_cancel₀ _ kp.ne'] at valw ec
+  refine ⟨conversion k * b, mul_ne_zero (exp_ne_zero _) nb, ?_, ?_⟩
+  · dsimp only
+    rw [ec, valw, mul_assoc, val', mul_assoc]
+  · convert diff using 1
+    linear_combination -(conversion k * k) * slope'
+
 end GororobaMath.Cataldo.Physical

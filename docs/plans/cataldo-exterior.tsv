@@ -71,13 +71,17 @@ vectors	connection-data,inner-vectors,shared-columns,unscaled-vectors	Vectors.sh
 scaled-overlap	vectors,flux,infinity	Unscaled.positive_overlap	Pull back the scaled ray and its vanishing weighted flux at positive frequency	1d57054081a03c41def5cecabd93f13d54cd198ea33aadcafa9366fba01ebda2
 physical-ray	flux	HalfPlane.outgoing	Construct normalized data analytic in frequency at each sufficiently large fixed radius for Re k > 0	043c96ca81c5ee284b946e7360ed95e062ba1bda7897b778377707d2a1744209
 common-tail	flux-pair	HalfPlane.common_tail	Identify normalized solutions with vanishing weighted flux beyond both cutoffs	fc96d4422628c7a867bbf86188ad1ef1cbf14541a97208a93ca528a7ec5b1652
-unscaled-ray	scaled-overlap,physical-ray,common-tail	HalfPlane.unscaled_ray	Construct a normalized unscaled solution with holomorphic data throughout the open right half disk and identify the scaled solution on the positive overlap	8f989103d379d49e281d7065201963fa095c7078103a81eb6fb605ede8ef68bd
+unscaled-ray	scaled-overlap,physical-ray,common-tail	HalfPlane.unscaled_ray	For each large fixed radius obtain analytic normalized data there for Re κ > 0 and identify values and derivatives for x ≥ a/κ at small positive κ under the scaled operator hypotheses	a610ae05e10f78c763675efd3cd45a17398930e29af2b4d533a662208f88f95d
 continuation	-	Width.continue_matching	Continue a product identity under analyticity and boundary continuity hypotheses	3dd06d4c5035ae49a3e6d0510813003295ab2d99aa751680fad598f233f67708
-matching	unscaled-ray	-	Verify the matching identity on the connected right half disk	6c59bc1bde8f0ec36cd10bd616ff4964134820ccbdaf71b5774490043913c0db
+moving-match	unscaled-ray	HalfPlane.moving_match	Use the shared operator to match signed values and radial derivatives at a/κ for small positive κ	a12de851a19909276ecc6bbcef0f6dbd7886b8b3f880ac62073d9407a391ac7d
+transport	-	HalfPlane.transport_match	Propagate a vanishing determinant across a closed segment given both radial systems with a common potential	81783d586041c9c7177cd94588bab4529dd5325f348d4bc3837fc8b216cf00d5
+matching	moving-match,transport	-	Verify the matching identity on the connected right half disk	69bbbff072662ce9d80156f25a3ff3618fe82fbb546776338916a821d49cdb2c
 boundary	matching,continuation	-	Extend both matched products continuously to the rotated ray away from zero	768f6011982e2369a6e7c1988421686550c2a35978504949b07d9aa02d83efaf
 amplitude	boundary	-	Identify T including P and A = P g(0) 3^(−μ*) exp(iπμ*) at neutrality	d26c492a8dff230bf88d1e90b5a00e58d17d4e8e574dd9d3f868fad57578c601
 slope	amplitude	-	Verify q = Q_z and the normalized slope bound at the upper zero	e1ebd2b5d3b76bfb034777c93df1f2217b8628bd84333a8e6a518632c8a1800c
-phase	amplitude,resonance	-	Choose the logarithm and derive the physical phase limit at the upper zero	e92a79d24963b225820063a169f167fa820bb5f230992a828b40f8bc11c431dd
+rotated-square	-	HalfPlane.rotated_square	Evaluate the square on the positive imaginary rotation κ = i k/√3	93bbd83e3589644eb293fedcc72e7c7728a22fb2aba3c6caff740d420ede78fa
+rotated-phase	rotated-square,resonance	HalfPlane.rotated_phase	Obtain the logarithmic phase limit given the rotated index identity and coefficient limit	7d5ff799d91775fcb628fd357847a3aa04ad0d098899613da7e89b4039bdcd06
+phase	amplitude,rotated-phase	-	Choose the logarithm and derive the physical phase limit at the upper zero	8508f03dd6781e21f704c7c1cb7dc0c50a453e0d523665a1f45803dabb43d2e2
 rotation	-	Flux.rotation_slope	Reduce the rotated linear coefficient under the sine and cosine hypotheses	e37eaaa956d04b0ccd29fc985ac5300bee72dbb0dda1017ea967315198c3eec0
 errors	slope,phase,rotation	-	Bound normalized e and d including rotation and quadratic amplitude variations	91975480269c72dff90c7725afa6c66757758e2a8a70401c69b09cc0e1f4b46f
 sign	-	Width.width_sign	Deduce positivity from the throat identity and signed factors	72efbca48360f998812ab22c6e3b11b6644aa84a82734902dee0f81690c963ac
