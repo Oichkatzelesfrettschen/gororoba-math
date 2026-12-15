@@ -89,7 +89,8 @@ boundary	matching,continuation,real-pair	Matching.boundary_matching	Extend both 
 neutral-ratio	comparison	Transfer.neutral_ratio	Identify the real Gamma quotient with the complex connection value	3f07dfa3b23b8678d880105dd2ac2cb6bb5cb0c32f1ee8beb8e854cbb0520c25
 principal-rotation	-	Transfer.principal_rotation	Split the principal power into real power, angular factor and index drift	76f057f6ab7b207dc108f92b2f007365a6cd70f53a3996bca1340e629e8197e1
 neutral-amplitude	principal-rotation,neutral-ratio	Transfer.neutral_amplitude	Rotate the neutral power with arbitrary real throat multiplier P	0fc7011d68fb6b7079eea2f0dcebe4c3656590f6602bdaf232fd221a8f71edcc
-amplitude	boundary,neutral-amplitude	-	Construct the throat basis and Q,P from the matched columns and identify their coefficients at neutrality	6ff1e274fe27fb35141603eabcbfd5d9394b38df96df81c974cf92b1c55fb841
+axis-limits	boundary	Matching.axis_limits	Exhibit the nontrivial approach filter and both product and component limits	3dd6ed1ea4e786bf5e02bc01d405c291b8c7fc9e72f2a1e6ad1e69a8d29f24fe
+amplitude	axis-limits,neutral-amplitude	-	Construct the throat basis and Q,P from the matched columns and identify their coefficients at neutrality	ae81016a7b83b34622ad24ecb1bb34086cb1f620c7b538860e606ad94af716f2
 vertical-secant	-	Transfer.slope_error	Bound the slope remainder from the vertical derivative variation	488bf9d3c4a0db9a0d6a4ff445ff772ab346fa5e743faab30953c290ba6b5cf9
 slope	amplitude,vertical-secant	-	Verify q = Q_z and the normalized slope bound at the upper zero	8ca93253ccb237fe6292dcf517a7e36fc74670ca2d8b65e7cef4f5e46a53338f
 rotated-square	-	HalfPlane.rotated_square	Evaluate the square on the positive imaginary rotation κ = i k/√3	93bbd83e3589644eb293fedcc72e7c7728a22fb2aba3c6caff740d420ede78fa

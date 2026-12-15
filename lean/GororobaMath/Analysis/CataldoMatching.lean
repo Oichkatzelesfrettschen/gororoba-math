@@ -480,6 +480,29 @@ def BoundaryProducts (μ ρ : ℂ) (H D G E : Bidisk) (g N : ℂ → ℂ)
     Tendsto (fun z => slope z (w z) r * matched μ ρ H D G E g z r)
       lim (𝓝 (N k * L * U))
 
+theorem axis_limits {μ ρ : ℂ} {H D G E : Bidisk} {g N : ℂ → ℂ}
+    {w : ℂ → ℝ → ℂ} {r δ t : ℝ} (h : BoundaryProducts μ ρ H D G E g N w r δ)
+    (ht : 0 < t) (small : ‖rotated t‖ < δ) :
+    let k := rotated t
+    let L := matched μ ρ H D G E g k r
+    let U := matchedSlope μ ρ H D G E g k r
+    let lim := 𝓝[halfDisk δ] k
+    lim.NeBot ∧ N k ≠ 0 ∧
+    Tendsto (fun z => restored z (w z) r) lim (𝓝 (N k * L)) ∧
+    Tendsto (fun z => slope z (w z) r) lim (𝓝 (N k * U)) ∧
+    Tendsto (fun z => restored z (w z) r * matchedSlope μ ρ H D G E g z r)
+      lim (𝓝 (N k * L * U)) ∧
+    Tendsto (fun z => slope z (w z) r * matched μ ρ H D G E g z r)
+      lim (𝓝 (N k * L * U)) := by
+  refine ⟨mem_closure_iff_nhdsWithin_neBot.mp ?_, h t ht small⟩
+  have path : Tendsto (fun x : ℝ => (x : ℂ) + rotated t) (𝓝[>] 0) (𝓝 (rotated t)) := by
+    simpa using ((continuous_ofReal.tendsto 0).add_const (rotated t)).mono_left
+      (nhdsWithin_le_nhds (s := Ioi 0))
+  apply mem_closure_of_tendsto path
+  filter_upwards [self_mem_nhdsWithin, path.norm.eventually (gt_mem_nhds small)] with x hx hδ
+  refine ⟨?_, hδ⟩
+  simpa [rotated] using (show 0 < x from hx)
+
 private theorem normalized_analytic {μ ρ k : ℂ} {H D G E : Bidisk} {a : ℝ} {S : ℂ → RayOp}
     (h : AnalyticAt ℂ (fun z => signedMinor μ ρ H D a S z / signedWronskian μ ρ H D G E a z) k)
     (c : k ∈ slitPlane) : AnalyticAt ℂ (normalization μ ρ H D G E a S) k := by
