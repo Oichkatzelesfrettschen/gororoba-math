@@ -3,9 +3,11 @@ module
 
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.NormNum
 
 /-! # Exactness of quadrature with prescribed nodes -/
 
@@ -53,5 +55,18 @@ theorem factorial_tail {d : ℕ} (z w : Fin d → ℝ)
     rw [pow_succ, ← mul_assoc]
     apply mul_le_mul_of_nonneg_left _ (mul_nonneg (hw i) (pow_nonneg (hz i) _))
     exact (cap i).trans (by exact_mod_cast (show 23 ≤ n+1 by omega))
+
+/-- The low nodes cost at most the seventh moment times a power of four.
+The high node pays from the order-22 budget at its smallest allowed radius. -/
+theorem middle (n : ℕ) (hn : 8 ≤ n) (hu : n < 22) :
+    (4 : ℝ)^(n-7) * (5019681961/9035415) +
+      Nat.factorial 22 / (22559/1000 : ℝ)^(22-n) < Nat.factorial n := by
+  interval_cases n <;> norm_num [Nat.factorial]
+
+theorem split_budget (n : ℕ) (hn : 8 ≤ n) (hu : n < 22)
+    (low high : ℝ) (hl : low ≤ 4^(n-7) * (5019681961/9035415))
+    (hh : high * (22559/1000)^(22-n) ≤ Nat.factorial 22) :
+    low + high < Nat.factorial n :=
+  lt_of_le_of_lt (add_le_add hl ((le_div_iff₀ (by positivity)).mpr hh)) (middle n hn hu)
 
 end GramLimit.Quadrature
