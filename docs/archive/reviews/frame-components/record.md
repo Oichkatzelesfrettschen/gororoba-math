@@ -76,3 +76,21 @@ Dedekind real decisions in the quantum ledger. The checker reports
 predicative Set, disabled rewrite rules, guarded recursion and checked
 positivity. Altering the label count to 3^m or requiring a squared norm
 of two on the last entry breaks compilation in the respective proof.
+
+## Generator comparison, 67f886f0d
+
+The hosted finding identifies a missing comparison. Acting review checks
+the two coordinate conventions against one eight-row table. Lean uses C
+as the new axis. Rocq uses D and reads C as (AB)D. Both recover c = (ab)d
+for every admissible input. The columns agree after this change of basis.
+
+Neon medium flags the gap between a failed tactic and an inequality.
+The Rocq lemma wrong_axis proves that inequality by injectivity and the
+first coordinate of the second half. Neon medium and free Go Muse accept
+the revised comparison. Free HY4 Flash predicts that rewriting a fixed
+generator leaves repeated occurrences unchanged. Rocq 9.3.0 compiles
+the full positive table with those repeated occurrences and refutes
+that prediction. Replacing the fifth generator alone leaves the columns
+proof unfinished. The diagnostic check targets the pinned switch and
+fails closed if the wording changes. ShellCheck and
+`sh ci/compare_moreno.sh` pass.
