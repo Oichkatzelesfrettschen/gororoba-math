@@ -599,11 +599,22 @@ v = v′ = 0 and hence p = 0. Uniqueness for (v, p) on each compact
 interval contradicts v → 1. This proof permits zeros of either
 component and applies to every normalized solution on the half ray.
 
-The universal implication supplies nonvanishing wherever such a ray
-exists. Constructing that family on the open right half disk, proving
-holomorphic dependence and identifying the positive overlap form the
-`unscaled-ray` obligation. Matching still requires a common logarithm
-and the transported coefficient.
+At every sufficiently large fixed radius, `Physical.outgoing`
+constructs normalized data analytic in κ on Re κ > 0. On a neighborhood
+with Re κ > d > 0 the delay kernel has exponential majorant exp(−d u).
+The flux tends to zero by the integrable tail formula. This estimate
+uses a positive d and supplies no uniform control at the imaginary axis.
+
+For positive κ, the scaled coordinate y = κx changes the carrier by
+the constant exp((2κ/3) log κ). The derivative gains another factor κ.
+The residual gains κ². Both normalized solutions have vanishing flux,
+so the conserved determinant of their value and flux pairs vanishes.
+If their values differ at one point, a linear combination normalized
+to one at infinity has zero data there, contradicting uniqueness.
+This argument avoids division by either solution. `Physical.unscaled_ray`
+identifies values and derivatives on x ≥ a/κ for the operator supplied
+by `shared_vectors`. Matching at fixed radius still requires transporting
+the signed columns from the moving radius with a common logarithm.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
