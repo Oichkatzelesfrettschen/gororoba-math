@@ -1,4 +1,5 @@
-(** A frame produces a nonzero sedenion annihilator. *)
+(** A frame parametrizes a four-dimensional sedenion kernel.
+    Its two shifted copies bound the common-kernel cases at level five. *)
 From Stdlib Require Import Reals Lra Lia Classical List.
 Require Import KernelTests CdTowerReal CdAnnihilatorSymmetryReal GramTurn NearbyFrames NearbyRotation NearbyAxis.
 Import ListNotations.
@@ -99,12 +100,7 @@ Theorem image_zero_divisor u : image 0 u ->
   dot 4 u u = 1 /\ exists v, v <> zero 4 /\ mul 4 u v = zero 4.
 Proof.
   intros [s [[a b] [f <-]]]. split; [exact (frame_unit 0 s _ f)|].
-  assert (h : exists y, normal a b y /\ y <> zero 3).
-  { apply NNPP. intro e.
-    assert (d : detects 3 (normal a b) []).
-    { intros y p _. apply NNPP. intro ne. apply e. now exists y. }
-    pose proof (proj2 (normal_rank a b f) [] d). cbn [length] in *. lia. }
-  destruct h as [y [p ne]]. exists ((a ** b) ** y,y).
+  destruct (rank_positive 3 (normal a b) 3 (normal_rank a b f)) as [y [p ne]]. exists ((a ** b) ** y,y).
   split; [intro e; apply ne; exact (f_equal snd e)|].
   change (mul 4 (scale 4 halfRoot (a,b)) ((a ** b) ** y,y) = zero 4).
   rewrite mul_scale_l. apply eq_trans with (scale 4 halfRoot (zero 4));
@@ -232,13 +228,9 @@ Proof.
   - intros [s [[a b] [f <-]]]. split; [exact (frame_unit 0 s _ f)|].
     apply (proj2 (scale_nullity 4 halfRoot (a,b) 4 ltac:(pose proof halfRoot_sq; nra))).
     now apply frame_four.
-  - intros [n [_ d]].
-    assert (h : exists v, v <> zero 4 /\ mul 4 u v = zero 4).
-    { apply NNPP. intro e.
-      assert (j : separates 4 u []).
-      { intros v p _. apply NNPP. intro ne. apply e. now exists v. }
-      pose proof (d [] j). cbn [length] in *. lia. }
-    destruct h as [v [ne j]]. exact (unit_kernel_frame u v n ne j).
+  - intros [n d].
+    destruct (rank_positive 4 (fun v => mul 4 u v = zero 4) 3 d) as [v [j ne]].
+    exact (unit_kernel_frame u v n ne j).
 Qed.
 
 Theorem sedenion_four u v : u <> zero 4 -> v <> zero 4 ->
@@ -255,19 +247,25 @@ Proof.
     (proj2 (scale_kernel 4 _ _ _ ne) h)))).
 Qed.
 
+Lemma unbalanced_shift (a b : cd 4) :
+  ~ (dot 4 a a = dot 4 b b /\ dot 4 a b = 0) ->
+  forall e, e = 1 \/ e = -1 -> shifted a b e <> zero 4.
+Proof.
+  intros un e sign h. pose proof (rotate_sum 3 a b e h) as f.
+  pose proof (rotate_dot 3 a a) as d. rewrite f,dot_scale_l,dot_scale_r in d.
+  assert (g : dot 4 a (rotate 3 a) = 0).
+  { destruct a as [x y]. change (x @ y + y @ scale 3 (-1) x = 0).
+    rewrite dot_scale_r, dot_comm. ring. }
+  rewrite f,dot_scale_r in g. apply un. destruct sign as [->| ->]; split; lra.
+Qed.
+
 Theorem unbalanced_ten (w a b : cd 4) :
   w <> zero 4 -> mul 4 w a = zero 4 -> mul 4 w b = zero 4 ->
   (a,b) <> zero 5 -> ~ (dot 4 a a = dot 4 b b /\ dot 4 a b = 0) ->
   exists tests, separates 5 (a,b) tests /\ length tests = 10%nat.
 Proof.
   intros hw ha hb ne un.
-  assert (nz : forall e, e = 1 \/ e = -1 -> shifted a b e <> zero 4).
-  { intros e sign h. pose proof (rotate_sum 3 a b e h) as f.
-    pose proof (rotate_dot 3 a a) as d. rewrite f,dot_scale_l,dot_scale_r in d.
-    assert (g : dot 4 a (rotate 3 a) = 0).
-    { destruct a as [x y]. change (x @ y + y @ scale 3 (-1) x = 0).
-      rewrite dot_scale_r, dot_comm. ring. }
-    rewrite f,dot_scale_r in g. apply un. destruct sign as [->| ->]; split; lra. }
+  pose proof (unbalanced_shift a b un) as nz.
   assert (four : forall e, e = 1 \/ e = -1 -> nullity 4 (shifted a b e) 4).
   { intros e j. apply (sedenion_four _ w (nz e j) hw), kernel_swap.
     unfold shifted. rewrite mul_add_r, ha, mul_scale_r, (kernel_rotated _ _ hw hb). vec. }

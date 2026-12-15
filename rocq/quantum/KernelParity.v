@@ -168,13 +168,7 @@ Theorem unbalanced_eight (w a b : cd 4) :
   nullity 5 (a,b) 8.
 Proof.
   intros hw ha hb ne un.
-  assert (nz : forall e, e = 1 \/ e = -1 -> shifted a b e <> zero 4).
-  { intros e sign h. pose proof (rotate_sum 3 a b e h) as f.
-    pose proof (rotate_dot 3 a a) as d. rewrite f,dot_scale_l,dot_scale_r in d.
-    assert (g : dot 4 a (rotate 3 a) = 0).
-    { destruct a as [x y]. change (dot 3 x y + dot 3 y (scale 3 (-1) x) = 0).
-      rewrite dot_scale_r, dot_comm. ring. }
-    rewrite f,dot_scale_r in g. apply un. destruct sign as [->| ->]; split; lra. }
+  pose proof (unbalanced_shift a b un) as nz.
   pose proof (proj1 (kernel_halves _ _ hw ha)) as pa.
   pose proof (proj1 (kernel_halves _ _ hw hb)) as pb.
   destruct (kernel_codimension 4 a b pa pb) as [m [r [d e]]].
