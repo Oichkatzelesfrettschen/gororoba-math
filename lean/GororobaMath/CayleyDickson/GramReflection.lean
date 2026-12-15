@@ -18,7 +18,7 @@ open MeasureTheory Filter Set Module
 open scoped Topology
 namespace GramLimit.Reflection
 
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E F : Type * } [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Minimum codimension needed to restrict the operator norm to at most t. -/
@@ -45,7 +45,7 @@ theorem count_of_split (t : ℝ) (A : E →ₗ[ℝ] F) (U V : Submodule ℝ E)
   have h : excess t A ≤ finrank ℝ E - finrank ℝ U :=
     Nat.sInf_le (s := {n | ∃ W : Submodule ℝ E, n = finrank ℝ E - finrank ℝ W ∧
       ∀ x ∈ W, ‖A x‖ ≤ t * ‖x‖}) ⟨_, rfl, lo⟩
-  obtain ⟨W,hw,w⟩ := attain t A
+  obtain ⟨W, hw, w⟩ := attain t A
   have hd : Disjoint W V := by
     rw [Submodule.disjoint_def]
     exact fun x hx hy => Classical.byContradiction fun h0 => (hi x hy h0).not_ge (w x hx)
@@ -53,15 +53,15 @@ theorem count_of_split (t : ℝ) (A : E →ₗ[ℝ] F) (U V : Submodule ℝ E)
   omega
 
 theorem reflected (t : ℝ) (A B : E →ₗ[ℝ] F) :
-    excess t A ≤ excess t (A+B) + excess t (A-B) := by
-  obtain ⟨U,hu,u⟩ := attain t (A+B)
-  obtain ⟨V,hv,v⟩ := attain t (A-B)
+    excess t A ≤ excess t (A + B) + excess t (A - B) := by
+  obtain ⟨U, hu, u⟩ := attain t (A + B)
+  obtain ⟨V, hv, v⟩ := attain t (A - B)
   have low : ∀ x ∈ U ⊓ V, ‖A x‖ ≤ t * ‖x‖ := by
     intro x hx
-    have e : (A+B) x + (A-B) x = (2 : ℝ) • A x := by
+    have e : (A + B) x + (A - B) x = (2 : ℝ) • A x := by
       simp only [LinearMap.add_apply, LinearMap.sub_apply]
       module
-    have h := norm_add_le ((A+B) x) ((A-B) x)
+    have h := norm_add_le ((A + B) x) ((A - B) x)
     rw [e, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at h
     linarith [u x hx.1, v x hx.2]
   have h : excess t A ≤ finrank ℝ E - finrank ℝ (U ⊓ V : Submodule ℝ E) :=
@@ -72,7 +72,7 @@ theorem reflected (t : ℝ) (A B : E →ₗ[ℝ] F) :
   omega
 
 /-- The fixed quaternion block contributes two singular values and reflection costs a half. -/
-def lower (x : ℝ) := Real.exp (-4*x) * (1 + 4*x + 8*x^2) / 4
+def lower (x : ℝ) := Real.exp (-4 * x) * (1 + 4 * x + 8 * x ^ 2) / 4
 
 theorem strict_limit {μ : ProbabilityMeasure ℝ} {ν : ℕ → ProbabilityMeasure ℝ}
     (conv : Tendsto ν atTop (𝓝 μ)) {x : ℝ}
@@ -105,25 +105,25 @@ theorem unbounded {μ : ProbabilityMeasure ℝ} {ν : ℕ → ProbabilityMeasure
 /-- A fixed positive mass above twice the target beats the geometric loss.
 This argument needs neither a density nor an explicit lower rate. -/
 theorem roots (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hs : ∀ᵐ x ∂μ, 0 ≤ x) (hi : ∀ n : ℕ, Integrable (fun x : ℝ => x^n) μ)
+    (hs : ∀ᵐ x ∂μ, 0 ≤ x) (hi : ∀ n : ℕ, Integrable (fun x : ℝ => x ^ n) μ)
     (tail : ∀ b : ℝ, 0 ≤ b → 0 < μ.real (Ioi b)) :
-    Tendsto (fun n : ℕ => (∫ x : ℝ, x^n ∂μ) ^ ((n : ℝ)⁻¹)) atTop atTop := by
+    Tendsto (fun n : ℕ => (∫ x : ℝ, x ^ n ∂μ) ^ ((n : ℝ)⁻¹)) atTop atTop := by
   refine tendsto_atTop.2 fun a => ?_
   let b := max a 1
   have hb : 0 < b := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  have hm := tail (2*b) (by positivity)
+  have hm := tail (2 * b) (by positivity)
   have ht := tendsto_pow_atTop_nhds_zero_of_lt_one
-    (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num : (1 : ℝ)/2 < 1)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 : ℝ) / 2 < 1)
   filter_upwards [eventually_gt_atTop 0, ht.eventually (gt_mem_nhds hm)] with n hn he
-  have hn' : 0 ≤ᵐ[μ] (fun x : ℝ => x^n) :=
+  have hn' : 0 ≤ᵐ[μ] (fun x : ℝ => x ^ n) :=
     hs.mono fun x hx => pow_nonneg hx _
-  have h : b^n ≤ ∫ x : ℝ, x^n ∂μ := by
+  have h : b ^ n ≤ ∫ x : ℝ, x ^ n ∂μ := by
     calc
-      _ = (1/2 : ℝ)^n * (2*b)^n := by rw [← mul_pow]; ring_nf
-      _ ≤ μ.real (Ioi (2*b)) * (2*b)^n :=
+      _ = (1 / 2 : ℝ) ^ n * (2 * b) ^ n := by rw [← mul_pow]; ring_nf
+      _ ≤ μ.real (Ioi (2 * b)) * (2 * b) ^ n :=
         mul_le_mul_of_nonneg_right he.le (by positivity)
-      _ = ∫ _ in Ioi (2*b), (2*b)^n ∂μ := by rw [setIntegral_const, smul_eq_mul]
-      _ ≤ ∫ x in Ioi (2*b), x^n ∂μ := by
+      _ = ∫ _ in Ioi (2 * b), (2 * b) ^ n ∂μ := by rw [setIntegral_const, smul_eq_mul]
+      _ ≤ ∫ x in Ioi (2 * b), x ^ n ∂μ := by
         refine integral_mono_ae (integrable_const _) (hi n).integrableOn ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
         exact pow_le_pow_left₀ (by positivity) (le_of_lt hx) n

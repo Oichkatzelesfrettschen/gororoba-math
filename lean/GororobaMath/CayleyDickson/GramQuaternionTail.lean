@@ -30,11 +30,11 @@ theorem block_gram (z : Fin 3 → ℂ) :
     simp [block, Matrix.mul_apply, Fin.sum_univ_three,
       Matrix.vecMulVec] <;> ring
 
-def primitive (x : ℝ) := -(1+x+x^2/2) * Real.exp (-x)
+def primitive (x : ℝ) := -(1 + x+x ^ 2/2) * Real.exp (-x)
 
 theorem radial (x : ℝ) :
-    (∫ y in Ioi (4*x), y^2 * Real.exp (-y) / 2) / 4 = lower x := by
-  have hd (y : ℝ) : HasDerivAt primitive (y^2 * Real.exp (-y) / 2) y := by
+    (∫ y in Ioi (4 * x), y ^ 2 * Real.exp (-y) / 2) / 4 = lower x := by
+  have hd (y : ℝ) : HasDerivAt primitive (y ^ 2 * Real.exp (-y) / 2) y := by
     have h := hasDerivAt_id' y
     convert ((h.const_add 1 |>.add ((h.pow 2).div_const 2)).neg.mul h.neg.exp) using 1
     all_goals first | rfl | (simp; ring)
@@ -43,7 +43,7 @@ theorem radial (x : ℝ) :
     have h := ((t 0).add (t 1) |>.add ((t 2).div_const 2)).neg
     norm_num at h
     exact h.congr fun y => by simp [primitive]; ring
-  have e := integral_Ioi_of_hasDerivAt_of_nonneg' (a := 4*x)
+  have e := integral_Ioi_of_hasDerivAt_of_nonneg' (a := 4 * x)
     (fun y _ => hd y) (fun y _ => by positivity) lim
   rw [e, lower, primitive, neg_mul, zero_sub, neg_mul, neg_neg]
   ring

@@ -21,8 +21,8 @@ theorem exactness {d k : ℕ} (L : ℝ[X] →ₗ[ℝ] ℝ) (z w : Fin d → ℝ)
     (g : ℝ[X]) (hm : g.Monic) (hd : g.natDegree = d) (hp : 0 < d)
     (nodes : ∀ i, g.eval (z i) = 0)
     (base : ∀ f : ℝ[X], f.natDegree < d → L f = ∑ i, w i * f.eval (z i))
-    (orth : ∀ f : ℝ[X], f.natDegree ≤ k → L (g*f) = 0)
-    (p : ℝ[X]) (deg : p.natDegree ≤ d+k) :
+    (orth : ∀ f : ℝ[X], f.natDegree ≤ k → L (g * f) = 0)
+    (p : ℝ[X]) (deg : p.natDegree ≤ d + k) :
     L p = ∑ i, w i * p.eval (z i) := by
   have hn : g ≠ 1 := by
     intro e
@@ -54,18 +54,18 @@ theorem factorial_tail {d : ℕ} (z w : Fin d → ℝ)
     refine Finset.sum_le_sum fun i _ => ?_
     rw [pow_succ, ← mul_assoc]
     apply mul_le_mul_of_nonneg_left _ (mul_nonneg (hw i) (pow_nonneg (hz i) _))
-    exact (cap i).trans (by exact_mod_cast (show 23 ≤ n+1 by omega))
+    exact (cap i).trans (by exact_mod_cast (show 23 ≤ n + 1 by omega))
 
 /-- The low nodes cost at most the seventh moment times a power of four.
-The high node pays from the order-22 budget at its smallest allowed radius. -/
+The high node pays from the order - 22 budget at its smallest allowed radius. -/
 theorem middle (n : ℕ) (hn : 8 ≤ n) (hu : n < 22) :
-    (4 : ℝ)^(n-7) * (5019681961/9035415) +
-      Nat.factorial 22 / (22559/1000 : ℝ)^(22-n) < Nat.factorial n := by
+    (4 : ℝ) ^ (n - 7) * (5019681961 / 9035415) +
+      Nat.factorial 22 / (22559 / 1000 : ℝ) ^ (22 - n) < Nat.factorial n := by
   interval_cases n <;> norm_num [Nat.factorial]
 
 theorem split_budget (n : ℕ) (hn : 8 ≤ n) (hu : n < 22)
-    (low high : ℝ) (hl : low ≤ 4^(n-7) * (5019681961/9035415))
-    (hh : high * (22559/1000)^(22-n) ≤ Nat.factorial 22) :
+    (low high : ℝ) (hl : low ≤ 4 ^ (n - 7) * (5019681961 / 9035415))
+    (hh : high * (22559 / 1000) ^ (22 - n) ≤ Nat.factorial 22) :
     low + high < Nat.factorial n :=
   lt_of_le_of_lt (add_le_add hl ((le_div_iff₀ (by positivity)).mpr hh)) (middle n hn hu)
 

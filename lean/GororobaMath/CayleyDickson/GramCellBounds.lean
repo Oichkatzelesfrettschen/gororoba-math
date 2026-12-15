@@ -25,7 +25,7 @@ theorem enclose (p high low hi₁ lo₁ hi₃ lo₃ hi₄ lo₄ q e d w : ℝ)
     (outer : hi₄ - e - d ≤ hi₃ ∧ lo₃ ≤ lo₄ + e)
     (window : lo₄ - hi₄ ≤ w) :
     left high q e ≤ p ∧ p ≤ right low q e d ∧
-      right low q e d - left high q e ≤ w + 4*q + 4*e + 2*d := by
+      right low q e d - left high q e ≤ w + 4 * q + 4 * e + 2 * d := by
   unfold left right
   constructor
   · linarith
@@ -33,7 +33,7 @@ theorem enclose (p high low hi₁ lo₁ hi₃ lo₃ hi₄ lo₄ q e d w : ℝ)
 
 /-- The mesh uses t = 2⁻ⁿ, shift t³ and reciprocal dimension t¹². -/
 theorem budget (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1 / 2) :
-    48*t^2 + 4*(2*t^3 + 3*t^12/2) + 4*t^6 + 2*(2*t^12) ≤ 64*t^2 := by
+    48 * t ^ 2 + 4 * (2 * t ^ 3 + 3 * t ^ 12 / 2) + 4 * t ^ 6 + 2 * (2 * t ^ 12) ≤ 64 * t ^ 2 := by
   have h : t ≤ 1 := by linarith
   have h₁ := pow_le_pow_of_le_one ht h (show 6 ≤ 12 by decide)
   have h₂ := pow_le_pow_of_le_one ht h (show 3 ≤ 6 by decide)
@@ -44,7 +44,7 @@ theorem limit {p : ℝ} {a b : ℕ → ℝ}
     Tendsto a atTop (𝓝 p) ∧ Tendsto b atTop (𝓝 p) := by
   have z : Tendsto (fun n : ℕ => 64 * ((1 / 2 : ℝ) ^ n) ^ 2) atTop (𝓝 0) := by
     simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one
-      (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 : ℝ)/2 < 1)).pow 2).const_mul 64
+      (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 : ℝ) / 2 < 1)).pow 2).const_mul 64
   have t : Tendsto (fun _ : ℕ => p) atTop (𝓝 p) := tendsto_const_nhds
   constructor
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le'

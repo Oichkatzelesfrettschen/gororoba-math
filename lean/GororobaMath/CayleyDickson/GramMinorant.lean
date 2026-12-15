@@ -12,28 +12,28 @@ noncomputable section
 namespace GramLimit.Contact
 
 /-- The logarithmic slope of a product of shifted factors at r. -/
-def slope (r : ℝ) (roots : List ℝ) := (roots.map fun a => (r-a)⁻¹).sum
+def slope (r : ℝ) (roots : List ℝ) := (roots.map fun a => (r - a)⁻¹).sum
 
-def weight (x : ℝ) (roots : List ℝ) := (roots.map fun a => x-a).prod
+def weight (x : ℝ) (roots : List ℝ) := (roots.map fun a => x - a).prod
 
 theorem slope_nonneg (r : ℝ) (l : List ℝ) (h : ∀ a ∈ l, a < r) :
     0 ≤ slope r l := by
   unfold slope
   exact List.sum_nonneg fun b hb => by
-    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hb
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hb
     exact inv_nonneg.mpr (sub_nonneg.mpr (h a ha).le)
 
 theorem weight_pos (x : ℝ) (l : List ℝ) (h : ∀ a ∈ l, a < x) :
     0 < weight x l := by
   unfold weight
   exact List.prod_pos fun b hb => by
-    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hb
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hb
     exact sub_pos.mpr (h a ha)
 
 /-- Tangent bound for the reciprocal, with denominators cleared. -/
 theorem reciprocal (x r : ℝ) (l : List ℝ)
     (hx : ∀ a ∈ l, a < x) (hr : ∀ a ∈ l, a < r) :
-    (1 - slope r l * (x-r)) * weight x l ≤ weight r l := by
+    (1 - slope r l * (x - r)) * weight x l ≤ weight r l := by
   induction l with
   | nil => simp [slope, weight]
   | cons a l ih =>
@@ -41,12 +41,12 @@ theorem reciprocal (x r : ℝ) (l : List ℝ)
     have ha := sub_pos.mpr hr.1
     have s := slope_nonneg r l hr.2
     have w := weight_pos x l hx.2
-    have e : (1 - ((r-a)⁻¹ + slope r l) * (x-r)) * (x-a) =
-        (r-a) * (1 - slope r l * (x-r)) - ((r-a)⁻¹ + slope r l) * (x-r)^2 := by
+    have e : (1 - ((r - a)⁻¹ + slope r l) * (x - r)) * (x - a) =
+        (r - a) * (1 - slope r l * (x - r)) - ((r - a)⁻¹ + slope r l) * (x - r) ^ 2 := by
       field_simp
       ring
-    change (1 - ((r-a)⁻¹ + slope r l) * (x-r)) * ((x-a) * weight x l) ≤
-      (r-a) * weight r l
+    change (1 - ((r - a)⁻¹ + slope r l) * (x - r)) * ((x - a) * weight x l) ≤
+      (r - a) * weight r l
     rw [← mul_assoc, e, sub_mul, mul_assoc]
     exact (sub_le_self _ (by positivity)).trans
       (mul_le_mul_of_nonneg_left (ih hx.2 hr.2) ha.le)
@@ -54,11 +54,11 @@ theorem reciprocal (x r : ℝ) (l : List ℝ)
 /-- Coefficients are scaled by r^i, so Bernoulli gives the tangent term by term. -/
 theorem tangent {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
     (y : ℝ) (hy : 0 ≤ y) :
-    (∑ i, c i) + (∑ i, c i * (i.val : ℝ)) * (y-1) ≤ ∑ i, c i * y^i.val := by
+    (∑ i, c i) + (∑ i, c i * (i.val : ℝ)) * (y - 1) ≤ ∑ i, c i * y ^ i.val := by
   rw [Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ => ?_
   have h := mul_le_mul_of_nonneg_left (one_add_mul_le_pow
-    (show -2 ≤ y-1 by linarith) i.val) (hc i)
+    (show -2 ≤ y - 1 by linarith) i.val) (hc i)
   rw [add_sub_cancel] at h
   linarith
 
@@ -68,9 +68,9 @@ theorem contact {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
     (l : List ℝ) (r x k : ℝ) (hr : 0 < r) (hx : 0 ≤ x) (hk : 0 < k)
     (hl : ∀ a ∈ l, a < r) (hu : ∀ a ∈ l, a < x)
     (balance : k * slope r l * r = ∑ i, c i * (i.val : ℝ)) :
-    ((∑ i, c i) + k - ∑ i, c i * (x/r)^i.val) * weight x l ≤ k * weight r l := by
-  have d := tangent c hc (x/r) (by positivity)
-  rw [← balance, show k * slope r l * r * (x/r - 1) = k * slope r l * (x-r) by
+    ((∑ i, c i) + k - ∑ i, c i * (x / r) ^ i.val) * weight x l ≤ k * weight r l := by
+  have d := tangent c hc (x / r) (by positivity)
+  rw [← balance, show k * slope r l * r * (x / r - 1) = k * slope r l * (x - r) by
     field_simp] at d
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (reciprocal x r l hu hl) hk.le)
   rw [← mul_assoc]
@@ -81,7 +81,7 @@ theorem minorant {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
     (l : List ℝ) (r x k : ℝ) (hr : 4 < r) (hx : 0 ≤ x) (hk : 0 < k)
     (hl : ∀ a ∈ l, a ≤ 4)
     (balance : k * slope r (4 :: (l ++ l)) * r = ∑ i, c i * (i.val : ℝ)) :
-    ((∑ i, c i) + k - ∑ i, c i * (x/r)^i.val) * weight x (4 :: (l ++ l)) ≤
+    ((∑ i, c i) + k - ∑ i, c i * (x / r) ^ i.val) * weight x (4 :: (l ++ l)) ≤
       if 4 < x then k * weight r (4 :: (l ++ l)) else 0 := by
   have h (b : ℝ) (hb : 4 < b) : ∀ a ∈ 4 :: (l ++ l), a < b := by
     simp only [List.forall_mem_cons, List.mem_append, or_self]
@@ -89,7 +89,7 @@ theorem minorant {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
   split
   · next h4 => exact contact c hc _ r x k (by linarith) hx hk (h r hr) (h x h4) balance
   · next h4 =>
-    have hsum : (∑ i, c i * (x/r)^i.val) ≤ ∑ i, c i := by
+    have hsum : (∑ i, c i * (x / r) ^ i.val) ≤ ∑ i, c i := by
       refine Finset.sum_le_sum fun i _ => mul_le_of_le_one_right (hc i) ?_
       have hr0 : 0 < r := by linarith
       exact pow_le_one₀ (by positivity) ((div_le_one hr0).mpr (by linarith))
