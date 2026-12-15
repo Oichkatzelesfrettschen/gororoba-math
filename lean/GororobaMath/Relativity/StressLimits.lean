@@ -26,7 +26,7 @@ theorem cylinderLimit (r e ρ p u v : ℝ) (hr : 0 < r) (cold : ρ + p = 0)
 
 /-- With unit lapse at a static extremum, the remaining scaled null sum
 must supply the full curvature term even when radial pressure matches. -/
-theorem residualBudget (r e ρ p u v : ℝ) (cold : ρ + p = 0)
+theorem residualBudget (r e ρ p u v : ℝ) (_hr : 0 < r) (cold : ρ + p = 0)
     (energy : r ^ 2 * (ρ + u) = 1 - 2 * r * e)
     (radial : r ^ 2 * (p + v) = -1) :
     r ^ 2 * (u + v) = -2 * r * e := by
@@ -49,6 +49,39 @@ theorem tailMismatch (a M r p : ℝ) (ha : 0 < a) (hr : 0 < r)
   apply (div_lt_iff₀ (by positivity : 0 < r ^ 4)).mpr
   apply lt_of_mul_lt_mul_right _ hr.le
   linarith
+
+/-- An independent absolute error bound on the cylinder null sum
+still requires a negative remainder if the flare exceeds that error. -/
+theorem remainderBound (r e ρ p u v δ : ℝ) (hr : 0 < r)
+    (energy : r ^ 2 * (ρ + u) = 1 - 2 * r * e)
+    (radial : r ^ 2 * (p + v) = -1) (budget : |ρ + p| ≤ δ)
+    (margin : r * δ < 2 * e) : u + v < 0 := by
+  have lower := (abs_le.mp budget).1
+  apply neg_of_mul_neg_right _ (sq_nonneg r)
+  linarith [mul_le_mul_of_nonneg_left lower (sq_nonneg r), mul_lt_mul_of_pos_left margin hr]
+
+/-- On one outward arm v = dr/ds, dv = dv/ds and dy = d(v²)/dr.
+The chain rule cancels the positive speed. At equal r the last
+parenthesis agrees for both arms carrying the same squared charge Qr². -/
+theorem armEquation (r v h Q K dv dy : ℝ) (_hr : 0 < r) (hv : 0 < v)
+    (chain : v * dy = 2 * v * dv) (speed : dv = Q / r - r * K - v * h)
+    (curvature : (r ^ 2 - 1) * K = v ^ 2 - 1 + 2 * Q) :
+    (1 - r ^ 2) * dy =
+      2 * r * v ^ 2 + (1 - r ^ 2) * (2 * r * v ^ 2 - 2 * (v * (h + r * v))) +
+      (2 * (1 - r ^ 2) * (Q / r) + 2 * r * (-1 + 2 * Q)) := by
+  have hdy : dy = 2 * dv := by
+    apply mul_left_cancel₀ hv.ne'
+    linarith
+  rw [hdy, speed]
+  linear_combination 2 * r * curvature
+
+/-- The derivative of the integrating factor with respect to radius. -/
+theorem weightDerivative (r : ℝ) :
+    HasDerivAt (fun x : ℝ => (1 - x ^ 2) * Real.exp (-(x ^ 2)))
+      (-2 * r * (2 - r ^ 2) * Real.exp (-(r ^ 2))) r := by
+  have sq := (hasDerivAt_id' r).pow 2
+  convert (sq.const_sub 1).mul sq.neg.exp using 1
+  <;> simp <;> ring
 
 /-- Local cancellation in the comparison of two monotone arms.
 Here y is squared speed, u is lapse slope plus radius times speed,
