@@ -827,7 +827,8 @@ individual keys and supplies no `accepted` theorem.
 
 ### Replay all 43 certificates
 
-The quick gate compares the assembly with the generator. The full
+The quick gate compares the assembly with the generator and both
+consumer sources with the recorded replay hashes. The full
 library build checks the imported library theorems. The two files in
 `lean/certificates` require a separate on-demand run. From the repository
 root with the dependencies above built, run
