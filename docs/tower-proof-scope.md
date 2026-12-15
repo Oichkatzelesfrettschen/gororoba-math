@@ -392,7 +392,9 @@ and the middle Moufang identity. Evaluating the resulting automorphism
 on a fixed zero product recovers all four entries. Both directions are
 continuous for the pointwise topology. Forgetting the partner loses c
 and leaves the two-frame problem after rescaling. The theorem
-`forget_partner` separates the two choices of sign for the second factor.
+`forget_partner` exhibits a partner and its negative over the same first
+factor. They give distinct automorphisms. The full set of partners is
+parametrized by the unit vectors perpendicular to the quaternion plane.
 
 ### The Rocq dimension and topology proofs
 
@@ -464,7 +466,10 @@ preserves multiplication and the dot product. The inverse evaluates
 the automorphism at four fixed octonions. A basic pointwise neighborhood
 uses a finite list of arguments and a common positive squared radius.
 Both proofs use unit octonion entries. Each sedenion factor then has
-norm √2. Scaling each factor by 1/√2 gives unit sedenions.
+norm √2. Scaling each factor by 1/√2 gives unit sedenions. Conversely,
+`unit_entries` in both provers shows that unit sedenion factors with
+zero product have four entries of squared norm 1/2. Multiplication by
+√2 therefore recovers the normalization used in the homeomorphisms.
 
 ### Composition and vector fields
 

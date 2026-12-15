@@ -304,4 +304,19 @@ theorem forget_partner :
   rw [dot_neg_left, c] at r
   norm_num at r
 
+/-- Unit sedenion factors force squared norm one half in all four octonion entries. -/
+theorem unit_entries {a b c d : O}
+    (u : dot 4 (mk a b) (mk a b) = 1) (v : dot 4 (mk c d) (mk c d) = 1)
+    (h : mk a b * mk c d = 0) :
+    dot 3 a a = 1 / 2 ∧ dot 3 b b = 1 / 2 ∧ dot 3 c c = 1 / 2 ∧ dot 3 d d = 1 / 2 := by
+  have ne (x : Tower ℝ 4) (n : dot 4 x x = 1) : x ≠ 0 := by
+    intro e
+    rw [e, dot_zero_left] at n
+    exact zero_ne_one n
+  obtain ⟨_,_,_,ab,_⟩ := criterion_of_mk_mul_mk_eq_zero mul_self_nonneg (ne _ u) (ne _ v) h
+  obtain ⟨_,_,_,cd,_⟩ := criterion_of_mk_mul_mk_eq_zero mul_self_nonneg (ne _ v) (ne _ u)
+    (mul_eq_zero_rev mul_self_nonneg h)
+  rw [dot_mk] at u v
+  exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
 end CayleyDickson.Tower.ComplexAxis.Moreno

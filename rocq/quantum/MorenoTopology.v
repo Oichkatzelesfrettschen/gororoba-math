@@ -468,3 +468,23 @@ Proof.
   split; [intros F h; exact (conj (evaluation_pairs F h) (recover_auto F h))|].
   exact (conj extend_cont evaluate_cont).
 Qed.
+
+(** Unit sedenion factors force squared norm one half in all four entries. *)
+Lemma norm_entries (p q : cd 4) : dot 4 p p = 1 -> dot 4 q q = 1 ->
+  mul 4 p q = zero 4 ->
+  dot 3 (fst p) (fst p) = /2 /\ dot 3 (snd p) (snd p) = /2.
+Proof.
+  intros u v z. assert (n : q <> zero 4) by (intro e; rewrite e,dot_zero_l in v; lra).
+  destruct (unit_kernel_frame _ _ u n z) as [s [[a b] [f <-]]].
+  destruct f as [_ [_ [a1 [b1 _]]]]. cbn [fst snd] in a1,b1.
+  change (dot 3 (scale 3 halfRoot a) (scale 3 halfRoot a) = /2 /\
+    dot 3 (scale 3 halfRoot b) (scale 3 halfRoot b) = /2).
+  rewrite !dot_scale_l,!dot_scale_r,a1,b1. pose proof halfRoot_sq. lra.
+Qed.
+Lemma unit_entries (p q : cd 4) : dot 4 p p = 1 -> dot 4 q q = 1 -> mul 4 p q = zero 4 ->
+  dot 3 (fst p) (fst p) = /2 /\ dot 3 (snd p) (snd p) = /2 /\
+  dot 3 (fst q) (fst q) = /2 /\ dot 3 (snd q) (snd q) = /2.
+Proof.
+  intros u v z. pose proof (norm_entries p q u v z).
+  pose proof (norm_entries q p v u (kernel_swap _ _ _ z)). tauto.
+Qed.
