@@ -306,6 +306,7 @@ public import GororobaMath.Relativity.StaticLapse
 public import GororobaMath.Relativity.ExteriorTrace
 public import GororobaMath.Relativity.MixedRadial
 public import GororobaMath.Relativity.RadialConstraint
+public import GororobaMath.Relativity.StressLimits
 public import GororobaMath.Relativity.VacuumExchange
 public import GororobaMath.Relativity.GaugeTransit
 public import GororobaMath.Relativity.ConeDeficit
