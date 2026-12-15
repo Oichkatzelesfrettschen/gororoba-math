@@ -225,6 +225,7 @@ public import GororobaMath.KernelMap.EstimatorReadings
 public import GororobaMath.CayleyDickson.SandwichTrace
 public import GororobaMath.KernelMap.EstimatorWalsh
 public import GororobaMath.KernelMap.GramContext
+public import GororobaMath.KernelMap.SelectorEcho
 public import GororobaMath.KernelMap.GramDecision
 public import GororobaMath.KernelMap.GramPhase
 public import GororobaMath.KernelMap.GramRetention
@@ -261,6 +262,8 @@ public import GororobaMath.CayleyDickson.IsotropicIntersection
 public import GororobaMath.CayleyDickson.MaximalDescent
 public import GororobaMath.CayleyDickson.SedenionRigidity
 public import GororobaMath.CayleyDickson.LevelFive
+public import GororobaMath.CayleyDickson.LevelFiveNullity
+public import GororobaMath.CayleyDickson.MaximalTopology
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
@@ -337,6 +340,7 @@ public import GororobaMath.Analysis.CataldoCoulomb
 public import GororobaMath.Analysis.CataldoComparison
 public import GororobaMath.Analysis.CataldoGrowth
 public import GororobaMath.Analysis.CataldoInfinity
+public import GororobaMath.Analysis.CataldoColumn
 public import GororobaMath.Analysis.CataldoWidth
 public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.ConditionalSupport

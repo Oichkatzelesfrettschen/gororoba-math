@@ -387,3 +387,38 @@ in limit_slope. The correction pins its three lemmas and the three
 analogous real-part simplifications in Growth to the lists from
 `simp?`. The warning-strict build, three kernel replays, 17 axiom
 checks and the exterior ledger check pass with those lists.
+
+## Signed data at a common radius
+
+The T3 static review at 3e881e8b9 checks the horizontal mode, the
+scale exponent, differentiation of both series and the radial
+estimate. Neon Medium identifies a gap in the interface. Equal
+nondifferentiable functions also have a difference with derivative
+zero. The revision cdbc7b2e0 exports frequency analyticity of each
+signed column and its radial derivative, plus radial differentiability
+of both families for nearby frequencies. Subtraction then gives the
+individual Coulomb frequency derivatives. The real restriction uses
+HasDerivAt.comp_ofReal.
+
+Go Muse Ember, Go SubQ Savant and Zen HY4 at high effort identify
+the conditional physical scope. The ledger removes the opposite
+exponent dependency from column comparison. The vector step retains
+it. Zen Nemotron Lightning questions the common radius. Intersection
+of two eventual sets in the same right neighborhood supplies it for
+each fixed set of inputs. Zen Flint questions global uniqueness.
+The coefficient proof uses local uniqueness of power series. The
+normalizations and bounds in the notes follow from scaled_rows,
+coef_bound and unit_sums. Reflection, the gaps and column witnesses
+are hypotheses. The real path and matching denominator remain open.
+
+The warning-strict Column build and kernel replay pass at cdbc7b2e0.
+All three public theorems use only propext, Classical.choice and
+Quot.sound. Changing n+2 to n+1 fails in scaled_rows. Moving the
+positive radius limit from zero to one fails the column-comparison
+binding. A regenerated header digest still requires semantic review.
+
+The sandboxed client lacks routes for Beam, LongCat, MiniMax Flash,
+GLM Flash and Nemotron Ultra from the default client catalog.
+Tidepool reports model unavailability. Vibe lacks a keyring backend.
+DeepSeek, MiMo and Nemotron Super VL time out. These attempts supply
+no verdict.

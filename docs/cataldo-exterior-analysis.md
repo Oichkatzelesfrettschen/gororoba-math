@@ -478,8 +478,54 @@ indicial coefficient. The Coulomb equation alone therefore cannot
 select a physical bracket. The strip allows complex μ. Reality of the
 physical path and the signs at the upper zero require separate proofs.
 
-The column comparison requires first variations of both signed bidisk
-columns with their diagonal normalization. The connection ratio then
+## Signed column recurrence
+
+In scaled coordinates (t,y), the potential has only vertical degrees
+zero and two. The quadratic coefficient is
+ρ²(1 + 4ρt/(3(1+hρt))). Its first horizontal coefficient is 4ρ³/3.
+The translated static term starts at horizontal degree two. The
+diagonal correction D vanishes at degrees zero and one by normalization,
+the nonzero gap and parity. Set Aₙ = H(0,n) + δₙ₀ and Bₙ = H(1,n)
+for the column correction H and signed gap s. Then `forcing_jet` gives
+A₀ = 1, A₁ = B₀ = B₁ = 0 and
+
+    (n+2)(n+2+s) Aₙ₊₂ = ρ² Aₙ
+    (n+1)(n+1+s) Bₙ₊₂ = ρ² Bₙ + (4/3) ρ³ Aₙ.
+
+The different denominators come from the mode index j−i. At fixed
+positive radius a the coordinates are (κ/(aρ), a/ρ). Write cₙ for the
+Taylor coefficients of the Coulomb unit in a. Its radial equation gives
+
+    (n+1)(n+1+s)cₙ₊₁ = cₙ₋₁ + (4/3)κ cₙ,    c₋₁ = 0, c₀ = 1.
+
+Consequently Aₙ = ρⁿcₙ(0) and Bₙ₊₁ = ρⁿ⁺²cₙ′(0). The extra vertical
+power cancels the inverse radius in the horizontal coordinate. With
+|k+s| ≥ 1/20 for every integer k and |κ| ≤ 1, induction bounds |cₙ|
+by 60ⁿ. The geometric majorant permits differentiation in κ for
+60|a| < 1. The bidisk evaluation also requires a sufficiently small
+radius at fixed nonzero ρ.
+
+`column_unit_jet` sums the two rows and shows that D contributes zero
+value and first variation. `signed_column_jet` restores the power
+a^(1/2 + s/2 + D) on the principal slit plane. For the column
+difference F, Schwarz estimates in frequency bound F(κ,z)/κ by a
+constant times |κ| uniformly on a disk about a. The radial derivative
+estimate on that disk preserves the bound. Thus both data differences
+have zero value and zero first frequency derivative. `column_comparison`
+uses the same sufficiently small positive a for both signs by intersecting
+the two neighborhoods. The signed column and its radial derivative
+are analytic in frequency at zero. Both signed and Coulomb columns
+are complex differentiable in radius near that frequency. Restriction
+to the real ray preserves the derivative by `HasDerivAt.comp_ofReal`.
+
+The comparison assumes two solutions of the column equations, reflection
+of each diagonal correction and the two nonzero gaps at the constant
+mode. It applies for fixed parameters and nonzero scale. It supplies
+neither an explicit radius nor a uniform radius over the bracket. The
+physical application still needs the indicial identity, the actual
+solution witnesses and their independence. The opposite-exponent
+result enters the vector comparison.
+The connection ratio then
 requires a nonvanishing matching determinant. Rotation and quadratic
 estimates for varying μ remain downstream obligations.
 
@@ -497,7 +543,7 @@ Run from `lean/` with the pinned toolchain.
 ```sh
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
-    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Width Flux
+    Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Width Flux
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
