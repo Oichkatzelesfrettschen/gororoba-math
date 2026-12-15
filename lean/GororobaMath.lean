@@ -299,6 +299,7 @@ public import GororobaMath.CayleyDickson.TwoTermGramMoment
 public import GororobaMath.CayleyDickson.AnticommutatorNullity
 public import GororobaMath.Relativity.CataldoWormhole
 public import GororobaMath.Relativity.CataldoComposite
+public import GororobaMath.Relativity.CataldoTidal
 public import GororobaMath.Relativity.CataldoWormholeMass
 public import GororobaMath.Relativity.FermionLift
 public import GororobaMath.Relativity.ScalarPair
