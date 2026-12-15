@@ -707,6 +707,38 @@ the neutral endpoint limits, a family of upper zeros, its derivative
 bounds and the off-axis remainder estimates. The fixed-stiffness disk
 alone does not supply this family. The open rows track each use.
 
+## Local throat coordinates
+
+Set x = r − 1 and z = 3κ². The constant term of x²V is 5/16.
+Removing the square root of x in logarithmic radius adds 1/4.
+The resulting 9/16 gives exponents ±3/4 before restoring that
+square root. The singular and regular powers are −1/4 and 5/4.
+
+The remainder consists of the rational static term less 5/16 and
+z(x²/3 + 4x/9). It lies in the span of 1, C, C² and z. The four
+slices at (0,0), (1,0), (−1,0) and (0,1) have weights
+1 − C² − z, (C² + C)/2, (C² − C)/2 and z. The polynomial identity
+in `throat_family` holds throughout the parameter space. Shrinking
+x = εt/2 makes the input norm small at each chosen center.
+
+The signed gaps ±3/2 stay at least 1/2 from every integer.
+On the bidisk axis (t,0) the diagonal correction vanishes.
+Reversing logarithmic radius changes the first derivative's sign
+and preserves the second derivative. Each mode is x^a F(x) on the
+principal slit plane, with F analytic and F(0) = 1. Scaling its
+derivative leaves aF + xF′. The exponents sum to one, so the
+Wronskian loses its branch powers. Its limit in singular, regular
+order is 5/4 − (−1/4) = 3/2. The common radial equation makes
+the Wronskian constant on a small positive interval.
+
+At a sufficiently small fixed slit radius, `throat_coordinates`
+gives analytic coefficients for any supplied analytic value and
+slope. The ODE neighborhood can depend on the parameters. For
+columns with coefficients (S,0) and (R,P), a determinant of 2m
+gives 3SP/2 = 2m. The application still requires analytic transport
+of the exterior data into a common chart, the neutral vanishing
+condition and the exterior determinant with its physical scale.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a

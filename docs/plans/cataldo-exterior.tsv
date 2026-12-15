@@ -90,7 +90,23 @@ neutral-ratio	comparison	Transfer.neutral_ratio	Identify the real Gamma quotient
 principal-rotation	-	Transfer.principal_rotation	Split the principal power into real power, angular factor and index drift	76f057f6ab7b207dc108f92b2f007365a6cd70f53a3996bca1340e629e8197e1
 neutral-amplitude	principal-rotation,neutral-ratio	Transfer.neutral_amplitude	Rotate the neutral power with arbitrary real throat multiplier P	0fc7011d68fb6b7079eea2f0dcebe4c3656590f6602bdaf232fd221a8f71edcc
 axis-limits	boundary	Matching.axis_limits	Exhibit the nontrivial approach filter and both product and component limits	3dd6ed1ea4e786bf5e02bc01d405c291b8c7fc9e72f2a1e6ad1e69a8d29f24fe
-amplitude	axis-limits,neutral-amplitude	-	Construct the throat basis and Q,P from the matched columns and identify their coefficients at neutrality	ae81016a7b83b34622ad24ecb1bb34086cb1f620c7b538860e606ad94af716f2
+throat-scaling	-	Potential.throat_scaling	Expand the rational remainder at half radius and shrink its bidisk norm	15c3d299bd27d7795ccea15c1ac29e9577c9945937c16061f085e9073e0b6b6c
+throat-family	throat-scaling	Forcing.throat_family	Interpolate the stiffness and energy dependence in the coefficient space	d77c61cbadfa44655d3ad0f3f9516216d4577c3246e9ebe689f1a6e4fa598989
+throat-gap	-	Forcing.throat_gap	Separate both signed gaps from all integer shifts	bde8d8f7bcfccce8ea9ffc405fd31333731805f969cb7ffea4879b6254440e90
+throat-columns	throat-family,throat-gap,inverse	Forcing.throat_columns	Construct both analytic column families and remove the diagonal correction on the axis	850611a626d6b8309f64af26033402186f0b54a56c1af8824bec0a438c85a41c
+throat-potential	-	Forcing.throat_potential	Identify the throat equation with the translated radial potential at energy three times frequency squared	9f357144a0da765d572b5e1017ecb444cb4e486c6de50306029aaa456f7fa294
+throat-factor	throat-columns	Forcing.throat_factor	Normalize each analytic factor to one at the origin	2b16f27b617535451406c8259348ac72e00b41f081f9851a2e5be7b6cc85d73c
+throat-equation	throat-columns,throat-potential,pushforward	Forcing.throat_equation	Recover the two radial derivatives on the slit plane	d55bb31539315440b48fa822c54e6efd7e3a019485261615e091f119600c3eeb
+throat-joint	throat-columns	Forcing.throat_joint	Evaluate the factor jointly in both parameters and radius	ea1af03ef1c3f51abe0f40f9dd949661957239d1060e5b5757502f27954603a5
+throat-jet	throat-factor	Forcing.throat_jet	Remove the branch power from the radial derivative and evaluate its scaled limit	b5ca7ca74a2ceaab845e5aa936feaeec6e9b62fec6b2a473949ae7db79e3257d
+throat-determinant	throat-jet	Forcing.throat_determinant	Cancel the two branch powers and prove the nonzero determinant limit	31279700161c533361c23729b78c79ecae36137bfb43bd9472e9c6fc83284857
+throat-basis	throat-determinant,throat-joint,throat-equation	Forcing.throat_basis	Supply both normalized local solutions for nearby parameters	efd13503f22f9c655a2a1206b2494cc58d277c3bf12ad9eeb9e5abb7b44b2458
+throat-wronskian	throat-determinant,throat-equation	Forcing.throat_wronskian	Prove the exact positive-ray determinant in singular then regular order	035563ac28312c4b908138461c173fac209a67f9fcb3f3b8a83598bef2b4bd43
+throat-data	throat-joint	Forcing.throat_data	Prove parameter analyticity of value and derivative at small fixed slit radii	c6e8cdb198457a25aa3d53fa22c7c41b90984b4c26ff1457794865d167919020
+throat-project	-	Forcing.throat_project	Recover unique analytic coefficients from analytic data at a nonsingular matching point	6d9541c60ef884bb3085f1510bf95710ad35f4c943d2c886023aa007075e459c
+throat-coordinates	throat-project,throat-data,throat-basis	Forcing.throat_coordinates	Construct analytic coordinates of supplied local Cauchy data in the normalized basis	69f4ed2416dd2242e89ab122811af8214fd995e65d50035512a8d3b82cdd57e4
+throat-neutral	throat-wronskian,throat-coordinates	Forcing.throat_neutral	Transfer the determinant when the minus regular coefficient vanishes and the exterior determinant is known	c7b9e5f79dc8767db47b3ff26d3563ee6d8cdea5fdbd1d5a9e192219c5921816
+amplitude	axis-limits,neutral-amplitude,throat-neutral	-	Continue the matched columns to the throat chart analytically in stiffness and energy and identify Q,P at neutrality	86d4a6f9e6e7b12924e600b6c60e3cbe48b3c58b5a3d594bb0af853787352ca6
 vertical-secant	-	Transfer.slope_error	Bound the slope remainder from the vertical derivative variation	488bf9d3c4a0db9a0d6a4ff445ff772ab346fa5e743faab30953c290ba6b5cf9
 slope	amplitude,vertical-secant	-	Verify q = Q_z and the normalized slope bound at the upper zero	8ca93253ccb237fe6292dcf517a7e36fc74670ca2d8b65e7cef4f5e46a53338f
 rotated-square	-	HalfPlane.rotated_square	Evaluate the square on the positive imaginary rotation κ = i k/√3	93bbd83e3589644eb293fedcc72e7c7728a22fb2aba3c6caff740d420ede78fa

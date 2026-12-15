@@ -400,4 +400,59 @@ theorem complex_wronskian_constant {U : Set ℂ} (ho : IsOpen U) (hc : IsPreconn
     (fun t ht => (hd t ht).differentiableAt.differentiableWithinAt)
     (fun t ht => (hd t ht).deriv) hx hy
 
+/-- The throat coordinate is x itself. Energy z equals three times the
+squared scaled frequency. Removing 5/16 leaves zero constant term. -/
+noncomputable def throatTail (C z x : ℂ) :=
+  (1 / 9216) * exteriorNumerator C 1 x * pole 1 x ^ 2 * pole (3 / 4) x ^ 2 +
+    z * (x ^ 2 / 3 + 4 / 9 * x) - 5 / 16
+
+private theorem throat_series (C z : ℂ) :
+    Represents (fun t _ => throatTail C z ((1 / 2) * t)) := by
+  have ht := (constant_series (1 / 2)).mul first_series
+  have hn : Represents (fun t _ => exteriorNumerator C 1 ((1 / 2) * t)) := by
+    unfold exteriorNumerator
+    exact ((((constant_series _).add ((constant_series _).mul ht)).add
+      ((constant_series _).mul (ht.pow 2))).add
+      ((constant_series _).mul (ht.pow 3))).add ((constant_series _).mul (ht.pow 4))
+  have hp (d : ℂ) (h : ‖d * (1 / 2)‖ < 1) :
+      Represents (fun t _ => pole d ((1 / 2) * t)) := by
+    simpa only [pole, mul_assoc] using reciprocal_series h
+  have hz := ((ht.pow 2).mul (constant_series (3 : ℂ)⁻¹)).add
+    ((constant_series (4 / 9)).mul ht)
+  unfold throatTail
+  simp only [sub_eq_add_neg, div_eq_mul_inv]
+  exact (((((constant_series _).mul hn).mul ((hp 1 (by norm_num [norm_div])).pow 2)).mul
+    ((hp (3 / 4) (by norm_num [norm_mul, norm_div])).pow 2)).add
+    ((constant_series _).mul hz)).add (constant_series _)
+
+theorem throat_scaling (C z : ℂ) :
+    ∃ u : Bidisk, Tendsto (scaledTail u) (𝓝 0) (𝓝 0) ∧
+      ∀ ε : ℂ, ‖ε‖ ≤ 1 → ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+        HasSum (fun i : ℕ × ℕ => scaledTail u ε i * (t ^ i.1 * y ^ i.2))
+          (throatTail C z (1 / 2 * ε * t)) := by
+  obtain ⟨u, hu⟩ := throat_series C z
+  have h0 : u 0 = 0 := by
+    have h := hu 0 0 (by simp) (by simp)
+    dsimp only at h
+    rw [← show throatTail C z (1 / 2 * 0) = 0 by
+      norm_num [throatTail, pole, exteriorNumerator], ← h.tsum_eq, tsum_eq_single (0, 0)]
+    · simp; rfl
+    · rintro ⟨i,j⟩ hij
+      by_cases hi : i = 0
+      · have hj : j ≠ 0 := by rintro rfl; exact hij (by simp [hi])
+        simp [zero_pow hj]
+      · simp [zero_pow hi]
+  refine ⟨u, scaled_small u, ?_⟩
+  intro ε he t y ht hy
+  have bound (a : ℂ) (ha : ‖a‖ ≤ 1) : ‖ε * a‖ ≤ 1 := by
+    rw [norm_mul]
+    exact (mul_le_of_le_one_right (norm_nonneg _) ha).trans he
+  rw [mul_assoc]
+  apply (hu _ _ (bound t ht) (bound y hy)).congr_fun
+  intro i
+  rw [scaled_mode u he]
+  split
+  next hi => subst i; simp [h0]
+  next => rw [pow_add, mul_pow, mul_pow]; ring
+
 end GororobaMath.Cataldo
