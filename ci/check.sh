@@ -214,6 +214,9 @@ cmp "$work/fifth.v" rocq/quantum/GramFifthRows.v
 "$PYTHON" -I -B -Werror ci/gram_sixth.py
 "$PYTHON" -I -B -Werror ci/gram_fold.py --assemble >"$work/GramFoldAll.lean"
 cmp "$work/GramFoldAll.lean" lean/certificates/GramFoldAll.lean
+"$PYTHON" -I -B -Werror ci/gram_contact.py >"$work/GramContact.lean"
+cmp "$work/GramContact.lean" lean/certificates/GramContact.lean
+sha256sum -c --quiet docs/archive/measurements/gram-pencil.sha256
 sh -n ci/replay_gram_certificate.sh
 for name in GramFoldAll GramSeventhLimits; do
   digest=$(sha256sum "lean/certificates/$name.lean")
