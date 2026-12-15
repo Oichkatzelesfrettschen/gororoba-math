@@ -118,10 +118,13 @@ K2CofactorSplit.v
 K2HilbertBound.v
 K2HilbertBoundFactored.v
 KernelMapEstimator.v
+KernelParity.v
 KernelTests.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
+MaximalRank.v
 NearbyAxis.v
+NearbyClassification.v
 NearbyFrames.v
 NearbyRotation.v
 Pfaffian.v
@@ -142,3 +145,4 @@ TerminalChannelSeparationReal.v
 SplitDoublingTower.v
 SplitTowerStandardBridge.v
 TowerBridge.v
+TowerNullity.v
