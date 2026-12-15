@@ -20,17 +20,17 @@ noncomputable section
 The variables denote base curvature, sphere sectional curvature and
 the base Laplacian of radius divided by radius. -/
 theorem contractions (b k l : ℝ) :
-    5 * 2 * (b + 2*k - 4*l) - 26 * 2 * (k - l) + 2 * 4*k =
-      10*b - 24*k + 12*l := by ring
+    5 * 2 * (b + 2 * k - 4 * l) - 26 * 2 * (k - l) + 2 * 4 * k =
+      10 * b - 24 * k + 12 * l := by ring
 
 /-- Removing the divergence of r⁻³ grad r leaves the kinetic
 coefficient equal to the second derivative of the curvature coupling. -/
 theorem kinetic (r d : ℝ) (hr : 0 < r) :
-    HasDerivAt (fun x => 2*x - 20*d/x^3)
-      (2 + (24 + 3*12)*d/r^4) r := by
+    HasDerivAt (fun x => 2 * x - 20 * d/x ^ 3)
+      (2 + (24 + 3 * 12) * d/r ^ 4) r := by
   convert ((hasDerivAt_id' r).const_mul 2).sub
-    ((hasDerivAt_const r (20*d)).div ((hasDerivAt_id' r).pow 3)
-      (by change r^3 ≠ 0; positivity)) using 1
+    ((hasDerivAt_const r (20 * d)).div ((hasDerivAt_id' r).pow 3)
+      (by change r ^ 3 ≠ 0; positivity)) using 1
   simp only [Pi.pow_apply]
   field_simp
   ring
@@ -57,8 +57,8 @@ theorem magnetic (v N X : ℝ → ℝ)
 /-- Electric contractions enter the first correction to the Routhian
 after fixing displacement and evaluating at the Maxwell value. -/
 theorem electric (b k l : ℝ) :
-    -10 * (b + 2*k - 4*l) + 26 * (b - 2*l) - 4*b =
-      12*b - 20*k - 12*l := by ring
+    -10 * (b + 2 * k - 4 * l) + 26 * (b - 2 * l) - 4 * b =
+      12 * b - 20 * k - 12 * l := by ring
 
 /-- An integrating factor absorbs the electric kinetic mismatch.
 A positive factor preserves the signs of the radial velocity. -/
@@ -66,7 +66,7 @@ theorem charged (v N I p q : ℝ → ℝ)
     (pos : ∀ s, 0 < N s) (reg : ∀ s, p s ≠ 0) (ip : ∀ s, 0 < I s)
     (dv : Differentiable ℝ v) (dn : Differentiable ℝ N)
     (di : ∀ s, HasDerivAt I (I s * q s * v s / p s) s)
-    (eqn : ∀ s, p s * (deriv v s - deriv N s / N s * v s) = -q s * v s^2)
+    (eqn : ∀ s, p s * (deriv v s - deriv N s / N s * v s) = -q s * v s ^ 2)
     (l r : ℝ) (left : v l < 0) (right : 0 < v r) : False := by
   apply magnetic (I * v) N p pos reg
     (Differentiable.mul (fun s => (di s).differentiableAt) dv) dn _
@@ -83,10 +83,10 @@ theorem charged (v N I p q : ℝ → ℝ)
 v the proper speed, h the lapse gradient and m the extra null load. -/
 theorem weighted (X p v h : ℝ → ℝ) (s a z m : ℝ) (ha : 0 < a)
     (dx : HasDerivAt X (p s * v s) s)
-    (balance : HasDerivAt (fun x => p x*v x/2 + a*h x)
-      (z*v s^2/2 + h s*p s*v s/2 - m) s) :
-    HasDerivAt (fun x => Real.exp (-X x/(2*a)) * (p x*v x/2 + a*h x))
-      (Real.exp (-X s/(2*a)) * ((z/2 - p s^2/(4*a))*v s^2 - m)) s := by
+    (balance : HasDerivAt (fun x => p x * v x / 2 + a * h x)
+      (z * v s ^ 2/2 + h s * p s * v s / 2 - m) s) :
+    HasDerivAt (fun x => Real.exp (-X x / (2 * a)) * (p x * v x / 2 + a * h x))
+      (Real.exp (-X s / (2 * a)) * ((z / 2 - p s ^ 2/(4 * a)) * v s ^ 2 - m)) s := by
   convert (dx.neg.div_const (2*a)).exp.mul balance using 1
   simp only [Pi.neg_apply]
   field_simp
