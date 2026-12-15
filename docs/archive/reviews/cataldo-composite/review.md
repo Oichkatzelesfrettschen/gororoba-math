@@ -48,3 +48,39 @@ findings under the Codex exception.
 
 All three reports concern the initial pair of heads. The added tests and
 proofs address the findings. The local reports do not assess the revisions.
+
+## Radial curvature and exchange
+
+The T3 static review covers 687857366. The public packet includes the
+diff, related Lean modules and proposed scope. The brief asks which
+turning point, tidal, field and sampling conclusions survive changes
+of frame or matter model. The acting review isolates the moving-point
+hypothesis, fixed boost, negative scalar kinetic sign and the distinction
+between integrated curvature and strain. Neon High, Muse Ember, DeepSeek
+Flash, HY4 Flash and Nemotron Super VL return readings. SubQ Savant and
+Tidepool return no usable report.
+
+Neon distinguishes spatial radius acceleration from observer acceleration.
+An identically constant throat fails the nearby motion assumption.
+The spatial equation uses proper distance. A timelike geodesic speed
+equation would change the independent variable. The radial observer
+bound applies to the maximum over components. The transverse component
+alone can peak away from the throat. A tangential boost requires another
+calculation.
+
+The readers question the link to curvature, the interpretation of
+the dielectric and the scope of the finite tests. Revision c88964f0c
+evaluates the specified orthonormal connection on radial boosts and
+recovers the angular entry. It assumes that connection. The Jacobi
+estimate allows variable boost with a uniform cap and requires an
+integral equation and a displacement bound. Fixed nonzero displacement
+charge gives positive coupling and the electric energy density.
+The scalar balance is a background identity with negative kinetic
+weight. It supplies neither stable matter nor a quantum state. The
+two-mode determinant tests only a quadratic form. The sample test
+requires the stated load, cap and pressure model.
+
+The revision passes the warning-strict module build and kernel replay.
+All 22 public theorems use standard axioms. Lean rejects denominator
+seven in the radial bound, the reversed dielectric slope and a weak
+determinant inequality. The static readers assess the original head.
