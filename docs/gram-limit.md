@@ -1314,3 +1314,36 @@ distance is 2 Σᵢ (xᵢ − xᵢ₊₁) Bᵢ₊₁ ≥ 0 by summation by parts
 The sum uses 0 ≤ i < d. Its last term vanishes since B_d = 0.
 A bound on the distance
 between operands or frames requires a separate geometric argument.
+
+## Reflection, contact and strict counts
+
+[GramReflection](../lean/GororobaMath/CayleyDickson/GramReflection.lean)
+defines excess by minimum codimension. Intersecting the two minimizing
+subspaces controls the average operator by the triangle inequality.
+A low and high subspace split identifies this count even at equality.
+The strict limit uses closed rays [b,∞) inside (x,∞) for b > x.
+For a nonnegative law with finite moments and positive mass above every
+b, the mass above 2b eventually exceeds 2⁻ⁿ. Thus the nth moment exceeds
+bⁿ and the moment roots diverge. [GramQuaternionTail](../lean/GororobaMath/CayleyDickson/GramQuaternionTail.lean)
+checks the complex cross-product Gram matrix and integrates the density
+y² exp(−y)/2 from 4x. The identification of the Gaussian block with
+that radial law and the eventual count bound for the tower remain inputs.
+
+[GramQuadrature](../lean/GororobaMath/CayleyDickson/GramQuadrature.lean)
+reduces degree seven to interpolation through degree four and
+orthogonality through degree two for a monic polynomial of degree five.
+The intermediate budgets use 22559/1000 as the lower radius. Above
+order 22 a support cap of 23 suffices by induction.
+[GramMinorant](../lean/GororobaMath/CayleyDickson/GramMinorant.lean)
+bounds the strict indicator by combining Bernoulli's inequality with
+a tangent inequality for the reciprocal product. For W with a simple
+root at four and doubled low roots, the normalized quantity
+W(x)(D(r)+k−D(x))/(k W(r)) lies below the indicator when the nonnegative
+coefficients and slope balance hold. At four the product vanishes.
+The five nodes, positive weights, order-22 crossing and the polynomial
+division that produces D still need a concrete Lean instance.
+
+[GramCellBounds](../lean/GororobaMath/CayleyDickson/GramCellBounds.lean)
+checks how two shifted counts, a window and finite integration errors
+give converging endpoints. It assumes those comparisons. It supplies
+neither the Gaussian integrals nor a numerical value of the strict tail.
