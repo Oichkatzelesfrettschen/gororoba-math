@@ -125,8 +125,8 @@ theorem mono (L : O →ₗ[ℝ] O) (one : L 1 = 1)
   rw [dot_smul_left, dot_one_right, re_one, mul_one, dot_zero_left] at g
   exact sub_eq_zero.mp (eq_zero_of_dot_self_eq_zero mul_self_nonneg g)
 
-set_option maxHeartbeats 800000 in
--- Checking the linear map against the nested pair projections exceeds 200000 heartbeats.
+set_option maxHeartbeats 300000 in
+-- Lean 4.35.0 measures 223837 heartbeats for the nested linear map and its projections.
 def forward (p : Pairs) : AutO := by
   let a := p.val.1.1
   let b := p.val.1.2
@@ -143,6 +143,7 @@ def forward (p : Pairs) : AutO := by
     extend_mul (pair_data p).1 (pair_data p).2.1 p.property.2.2.1 x y
   have i := mono L one mul
   exact ⟨L, ⟨i, LinearMap.injective_iff_surjective.mp i⟩, one, L.map_add, L.map_smul, mul⟩
+
 def A : O := mk (e ℝ 2 1#2) 0
 def B : O := mk (e ℝ 2 2#2) 0
 def C : O := mk 0 1
@@ -239,7 +240,8 @@ theorem forward_back (f : AutO) : forward (back f) = f := by
   change extend (linear f A) (linear f B) (linear f C) x = linear f x
   rw [extend, lower_image, lower_image, ← linear_mul, ← _root_.map_add]
   congr 1
-  simp [lower,C,mk_mul_mk,mk_add_mk]
+  simp only [lower, Nat.reduceAdd, LinearMap.coe_mk, AddHom.coe_mk, C, mk_mul_mk, mul_zero,
+    star_one, sub_self, one_mul, star_zero, add_zero, mk_add_mk, zero_add]
   rfl
 
 private theorem product_cont {X : Type} [TopologicalSpace X] {u v : X → O}
@@ -280,5 +282,26 @@ def morenoHomeo : Pairs ≃ₜ AutO where
     have ev (x : O) : Continuous (fun f : AutO => linear f x) :=
       (continuous_apply x).comp continuous_subtype_val
     exact ((ev A |>.prodMk (ev B)).prodMk ((ev C).prodMk (ev D))).subtype_mk _
+
+/-- Opposite annihilating partners give distinct automorphisms over the same first factor. -/
+theorem forget_partner :
+    ∃ p q : Pairs, p.val.1 = q.val.1 ∧ morenoHomeo p ≠ morenoHomeo q := by
+  let idAut : AutO := ⟨id, Function.bijective_id, rfl, fun _ _ => rfl,
+    fun _ _ => rfl, fun _ _ => rfl⟩
+  let p := back idAut
+  obtain ⟨a,b,c,d,z⟩ := p.property
+  let q : Pairs := ⟨(p.val.1,-p.val.2.1,-p.val.2.2),a,b,by
+    change dot 3 (-p.val.2.1) (-p.val.2.1) = 1 ∧
+      dot 3 (-p.val.2.2) (-p.val.2.2) = 1 ∧
+      mk p.val.1.1 p.val.1.2 * mk (-p.val.2.1) (-p.val.2.2) = 0
+    rw [dot_neg_left, dot_neg_right, neg_neg, c, dot_neg_left, dot_neg_right,
+      neg_neg, d, ← neg_mk, mul_neg, z, neg_zero]
+    exact ⟨rfl,rfl,rfl⟩⟩
+  refine ⟨p,q,rfl,fun e => ?_⟩
+  have t : p.val.2.1 = -p.val.2.1 :=
+    congrArg (fun u : Pairs => u.val.2.1) (morenoHomeo.injective e)
+  have r := congrArg (fun x => dot 3 x p.val.2.1) t
+  rw [dot_neg_left, c] at r
+  norm_num at r
 
 end CayleyDickson.Tower.ComplexAxis.Moreno

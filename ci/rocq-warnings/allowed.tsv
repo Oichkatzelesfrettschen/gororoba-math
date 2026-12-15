@@ -852,6 +852,8 @@ quantum	E8ReesPfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8RootExchange.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8RootExchange.v	disj-pattern-notation
 quantum	E8RootExchange.v	using-fallback-loc
+quantum	FrameComponents.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	FrameComponents.v	disj-pattern-notation
 quantum	FrameKernel.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	FrameKernel.v	disj-pattern-notation
 quantum	GaussianIntegerHom.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -916,6 +918,8 @@ quantum	MatrixSplittingCertificate.v	deprecated-transitive-library-file-since-St
 quantum	MatrixSplittingCertificate.v	using-fallback-loc
 quantum	MaximalRank.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	MaximalRank.v	disj-pattern-notation
+quantum	MorenoTopology.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	MorenoTopology.v	disj-pattern-notation
 quantum	NearbyAxis.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	NearbyAxis.v	disj-pattern-notation
 quantum	NearbyClassification.v	deprecated-transitive-library-file-since-Stdlib-9.0

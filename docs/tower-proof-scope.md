@@ -168,13 +168,13 @@ columns and spanning relations for both parts.
    Theorem 8.2 requires the multiplicities for every maximal annihilator.
    Prove quartic equality from maximal nullity or derive the multiplicities
    independently. Replay both results in Rocq.
-9. **Topology (partial).** Lean proves BDI 15.7 by explicit continuous
+9. **Topology (Lean and Rocq proved).** Lean proves BDI 15.7 by explicit continuous
    maps in both directions. Levels four and five give one and two
    copies respectively. Open the scope `CayleyDickson.Tower.ComplexAxis`
    for the real module topology on the tower. Rocq uses relative open balls
-   and proves the same classification. Lean counts connected components
-   and identifies normalized zero-product pairs with real octonion
-   automorphisms. The corresponding Rocq extensions remain open.
+   and proves the same classification. Both provers count connected components
+   and identify normalized zero-product pairs with real octonion
+   automorphisms.
 10. **Composition and vector fields (partial).** Classify unital real composition
     algebras with nondegenerate norm by dimension and signature. Include
     the split idempotent test. Construct extremal Clifford families,
@@ -391,7 +391,8 @@ The map (u,v) ↦ E(u) + E(v)c preserves multiplication by alternativity
 and the middle Moufang identity. Evaluating the resulting automorphism
 on a fixed zero product recovers all four entries. Both directions are
 continuous for the pointwise topology. Forgetting the partner loses c
-and leaves the two-frame problem after rescaling.
+and leaves the two-frame problem after rescaling. The theorem
+`forget_partner` separates the two choices of sign for the second factor.
 
 ### The Rocq dimension and topology proofs
 
@@ -451,8 +452,19 @@ single copy therefore has a neighborhood in the image with squared
 radius at most two. The converse rescales the radius. The theorem
 `maximal_image` identifies the image with the unit maximal locus
 by the dimension recurrence. The theorem `signs_count` enumerates
-all 2^m words without repetition. The Rocq component count still
-requires the connectedness argument for the frame space.
+all 2^m words without repetition. [FrameComponents.v](../rocq/quantum/FrameComponents.v)
+proves that these sheets are exactly the nonempty maximal connected
+subsets. Rational circle coordinates (1 − t², 2t) / (1 + t²) give a
+squared distance at most 8(t − u)² on the frame path. Completeness of
+the reals rules out a relatively clopen separation along this path.
+
+[MorenoTopology.v](../rocq/quantum/MorenoTopology.v) uses the fourth
+entry d as the third generator and recovers c = (ab)d. Each doubling
+preserves multiplication and the dot product. The inverse evaluates
+the automorphism at four fixed octonions. A basic pointwise neighborhood
+uses a finite list of arguments and a common positive squared radius.
+Both proofs use unit octonion entries. Each sedenion factor then has
+norm √2. Scaling each factor by 1/√2 gives unit sedenions.
 
 ### Composition and vector fields
 
