@@ -35,7 +35,22 @@ theorem crossing (r a K W Q correction : ℝ)
   rw [critical, sub_self, zero_mul] at eq
   constructor <;> linarith
 
-/-- The source-free strong branch preserves the local signs.
+/-- The radial constraint at a throat allows negative W for nonzero lapse slope. -/
+theorem throat (a Q h : ℝ) (ha : 0 < a) (hh : h ≠ 0)
+    (radial : -1 = -Q - a * h ^ 2) : Q - 1 < 0 := by
+  linarith [mul_pos ha (sq_pos_of_ne_zero hh)]
+
+/-- Completing the radial constraint excludes Q ≥ 1 on the moving inner branch. -/
+theorem admissible (r v h a Q : ℝ) (ha : r ^ 2 < a) (hv : 0 < v)
+    (radial : v ^ 2 - 1 + 2 * r * v * h = -Q - a * h ^ 2) : Q < 1 := by
+  have hp := mul_pos (sub_pos.mpr ha) (sq_pos_of_pos hv)
+  have hpos : 0 < a := lt_of_le_of_lt (sq_nonneg r) ha
+  by_contra! hn
+  nlinarith only [hp, sq_nonneg (a * h + r * v),
+    congrArg (fun x : ℝ => a * x) radial, mul_le_mul_of_nonneg_left hn hpos.le]
+
+/-- Local derivative signs under the given source-free equations.
+Physical states also satisfy the radial constraint in admissible.
 Here W = v² - 1 + Q, and dW denotes its proper radial derivative. -/
 theorem outward (r a K W Q v h dv dh dW : ℝ)
     (hr : 0 < r) (ha : r ^ 2 < a) (hw : 0 ≤ W) (hq : 0 < Q)
@@ -79,7 +94,7 @@ theorem angular (z L : ℝ) (hz : z ^ 2 ≤ 1) (hl : 2 ≤ L) :
 /-- A constant lapse cancels the radial term. The moving transverse
 term retains its speed and spatial curvature dependence. -/
 theorem ultrastatic (N dN ddN r v boost velocity radial spatial : ℝ)
-    (flat : ddN = 0) (constant : dN = 0) (tidal : radial = ddN / N) :
+    (_positive : 0 < N) (_radius : 0 < r) (flat : ddN = 0) (constant : dN = 0) (tidal : radial = ddN / N) :
     radial = 0 ∧ boost ^ 2 * (dN * v / (N * r) + velocity ^ 2 * spatial) =
       boost ^ 2 * velocity ^ 2 * spatial := by
   simp [tidal, flat, constant, mul_assoc]
