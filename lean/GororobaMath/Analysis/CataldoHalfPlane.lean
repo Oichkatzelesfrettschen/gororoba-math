@@ -715,7 +715,12 @@ theorem rotated_phase {ν μ : ℝ → ℝ} {R : ℝ → ℂ} {γ : ℝ}
 open Complex in
 theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
-    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
+      ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
+      (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
+       let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
+       2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
+        3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
@@ -727,7 +732,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
             AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k) ∧
           (∀ᶠ k : ℂ in 𝓝 0,
             let p := ((r : ℂ)⁻¹ / ρ, k * r / ρ)
-            readSeries p D = -readSeries p E ∧
+            readSeries p D = k^2 * R k ∧ readSeries p D = -readSeries p E ∧
             ∃ A B : ℂ, HasDerivAt (logColumn (-(2*μ)) G E p) A 0 ∧
               HasDerivAt (logColumn (2*μ) H D p) B 0 ∧
               ∀ c : ℂ, (logColumn (-(2*μ)) G E p 0 + c * logColumn (2*μ) H D p 0,
@@ -741,8 +746,8 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
             ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
   filter_upwards [shared_vectors lo hi hm eq hb] with ρ data
-  obtain ⟨u,H,D,G,E,Q,T,R,_,_,_,hu,hp,hn,win⟩ := data
-  refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
+  obtain ⟨u,H,D,G,E,Q,T,R,cr,rz,coef,hu,hp,hn,win⟩ := data
+  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   filter_upwards [self_mem_nhdsWithin, win] with a ha fam
   obtain ⟨S, an, val, slope, disk⟩ := fam
   refine ⟨S, an, val, slope, ?_⟩
@@ -752,7 +757,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
   refine ⟨w, hw, ?_, ?_⟩
   · filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hδ] with k hk
     obtain ⟨_,_,_,_,_,_,_,_,d,e,_,l,j,ne⟩ := sub k (by simpa using hk)
-    exact ⟨by rw [d, e, neg_neg], _, _, l, j, ne⟩
+    exact ⟨d, by rw [d, e, neg_neg], _, _, l, j, ne⟩
   have pos : 0 < a := ha
   filter_upwards [self_mem_nhdsWithin, over,
     mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hδ),
@@ -796,7 +801,7 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
             ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
   filter_upwards [moving_window lo hi hm eq hb] with ρ data
-  obtain ⟨u,H,D,G,E,hu,hp,hn,win⟩ := data
+  obtain ⟨u,H,D,G,E,_,_,_,_,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam
   obtain ⟨S,an,val,ds,disk⟩ := fam

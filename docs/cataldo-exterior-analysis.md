@@ -646,9 +646,13 @@ The identity theorem uses an interior point of the positive interval.
 The singular point κ = 0 plays no role as an accumulation point.
 For ν = μ + D(1/(ρr), κr/ρ), the opposite correction gives the ratio
 (κr)^(2ν) g(κ). The principal logarithm splits because r is positive.
-The radius factor r^(2ν) belongs to the centered basis. The transported
-coefficient is κ^(2ν) g(κ). The derivative of D along the fixed-product
-orbit vanishes, so the same conversion holds for the slopes.
+The same function R satisfies D = κ²R(κ) and E = −D throughout
+the disk. Its value at zero comes from the shared recurrence.
+The exponent therefore depends on κ even at fixed radius.
+The centered ratio `ratioAt` includes r^(2ν). Moving that factor into
+the radial basis leaves the coefficient κ^(2ν) g(κ). The derivative
+of D along the fixed-product orbit vanishes, so the same conversion
+holds for the slopes.
 `CenterMatch` and the outgoing nonvanishing statement exclude zero
 vectors even when a single component vanishes.
 

@@ -390,7 +390,12 @@ def CenterMatch (μ ρ k x g F P : ℂ) (H D G E : Bidisk) :=
 
 theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
-    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
+      ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
+      (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
+       let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
+       2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
+        3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
         let g := connectionRatio μ ρ H D G E a S
@@ -399,9 +404,12 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
         ∀ᶠ r : ℝ in atTop, ∃ w : ℂ → ℝ → ℂ, ∃ δ : ℝ, 0 < δ ∧
           ∀ k ∈ halfDisk δ, NormalizedRay C k r (w k) ∧
             AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k ∧
+            AnalyticAt ℂ (fun z => restored z (w z) r * matchedSlope μ ρ H D G E g z r) k ∧
+            AnalyticAt ℂ (fun z => slope z (w z) r * matched μ ρ H D G E g z r) k ∧
             restored k (w k) r * matchedSlope μ ρ H D G E g k r =
               slope k (w k) r * matched μ ρ H D G E g k r ∧
             (restored k (w k) r, slope k (w k) r) ≠ (0,0) ∧
+            readSeries (point ρ k r) D = k^2 * R k ∧
             readSeries (point ρ k r) D = -readSeries (point ρ k r) E ∧
             CenterMatch μ ρ k r (g k) (restored k (w k) r) (slope k (w k) r) H D G E := by
   have gap (n : ℤ) : (n : ℂ) + 2 * μ ≠ 0 := by
@@ -415,12 +423,12 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
   have ind : (μ : ℂ)^2 = 6 + ((C : ℂ) - 4)^2 / 64 := by exact_mod_cast eq
   filter_upwards [self_mem_nhdsWithin, moving_window lo hi hm eq hb] with ρ hr data
   have nz : ρ ≠ (0 : ℂ) := hr
-  obtain ⟨u,H,D,G,E,hu,hp,hn,win⟩ := data
+  obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
   obtain ⟨Q, plus⟩ := chart nz gap ind hu hp
   rw [← mul_neg] at hn
   obtain ⟨T, minus⟩ := chart nz neg (by rw [neg_sq]; exact ind) hu hn
   rw [mul_neg] at hn
-  refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
+  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   obtain ⟨_,dp⟩ := log_system gap hp
   obtain ⟨_,dn⟩ := log_system neg (by rw [mul_neg]; exact hn)
   have seg := segment (ρ := ρ)
@@ -470,15 +478,31 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
   refine ⟨w,δ,hd,?_⟩
   intro k hk
   obtain ⟨hv,av,dv⟩ := hw k hk.1
-  refine ⟨hv,av,dv,?_⟩
-  obtain ⟨⟨p,n,_,dpos,dneg⟩,_,opp,A,B,da,db,ne⟩ := sub (y := k) (by simpa using hk.2)
+  have near : ∀ᶠ z in 𝓝 k, z ∈ halfDisk δ := by
+    exact (continuous_re.continuousAt.eventually (lt_mem_nhds hk.1)).and
+      (continuous_norm.continuousAt.eventually (gt_mem_nhds hk.2))
+  refine ⟨hv,av,dv,?_,?_,?_⟩
+  · apply (analytic k hk).1.congr
+    filter_upwards [near] with z hz
+    obtain ⟨⟨p,n,_⟩,_⟩ := sub (y := z) (by simpa using hz.2)
+    obtain ⟨zn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero (cut z hz.1))
+    unfold f rightData matchedSlope
+    rw [slope_eq zn rn (n _ _ (safe r le_rfl) (cut z hz.1) rfl).1,
+      slope_eq zn rn (p _ _ (safe r le_rfl) (cut z hz.1) rfl).1]
+    ring
+  · apply (analytic k hk).2.congr
+    filter_upwards [near] with z hz
+    obtain ⟨zn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero (cut z hz.1))
+    unfold j leftData matched
+    rw [mode_eq zn rn, mode_eq zn rn]
+  obtain ⟨⟨p,n,_,dpos,dneg⟩,_,corr,opp,A,B,da,db,ne⟩ := sub (y := k) (by simpa using hk.2)
   have c := cut k hk.1
   obtain ⟨kn,rn⟩ := mul_ne_zero_iff.mp (slitPlane_ne_zero c)
   have h := he hk
   unfold f j rightData leftData at h
   have jp := p _ _ (safe r le_rfl) c rfl
   have jn := n _ _ (safe r le_rfl) c rfl
-  refine ⟨?_, nzv k _ hv, opp, ?_⟩
+  refine ⟨?_, nzv k _ hv, corr, opp, ?_⟩
   · rw [slope_eq kn rn jn.1, slope_eq kn rn jp.1, mode_eq kn rn, mode_eq kn rn] at h
     unfold matched matchedSlope
     linear_combination h
