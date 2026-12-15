@@ -2,7 +2,6 @@
 module
 
 public import GororobaMath.Relativity.StaticLapse
-public import GororobaMath.Relativity.RadialConstraint
 
 /-!
 # Stress tests at a static extremum and a distant end
@@ -14,6 +13,7 @@ equation (5.25), enter as separate inputs. The results test their consequences.
 
 @[expose] public section
 namespace Relativity.StressLimits
+open scoped Topology
 
 /-- A component with zero radial null sum leaves the entire flare test to
 the remainder. Both field equations concern the total stress. -/
@@ -24,7 +24,7 @@ theorem cylinderLimit (r e ρ p u v : ℝ) (hr : 0 < r) (cold : ρ + p = 0)
   rw [StaticLapse.radialFlare r 0 e (ρ + u) (p + v) hr rfl energy radial]
   constructor <;> intro h <;> linarith
 
-/-- With unit lapse at a static extremum, the remaining scaled null sum
+/-- At a positive static extremum, the remaining scaled null sum
 must supply the full curvature term even when radial pressure matches. -/
 theorem residualBudget (r e ρ p u v : ℝ) (_hr : 0 < r) (cold : ρ + p = 0)
     (energy : r ^ 2 * (ρ + u) = 1 - 2 * r * e)
@@ -96,5 +96,40 @@ theorem weightedDifference (r y z dy dz j k q w dw : ℝ) (inner : r ^ 2 < 1)
     dw * (y - z) + w * (dy - dz) = -2 * w * (j - k) := by
   apply mul_left_cancel₀ (sub_ne_zero.mpr inner.ne')
   linear_combination w * left - w * right + (y - z) * weight
+
+/-- Along a differentiable arm, the squared speed profile in radius
+agrees locally with the squared proper-distance derivative. -/
+theorem armChain (R v y : ℝ → ℝ) (s dv dy : ℝ)
+    (radius : HasDerivAt R (v s) s) (speed : HasDerivAt v dv s)
+    (profile : HasDerivAt y dy (R s))
+    (along : ∀ᶠ x in 𝓝 s, y (R x) = v x ^ 2) :
+    v s * dy = 2 * v s * dv := by
+  have h : HasDerivAt (fun x => v x ^ 2) (dy * v s) s :=
+    (profile.comp s radius).congr_of_eventuallyEq (Filter.EventuallyEq.symm along)
+  have eq := h.unique (speed.pow 2)
+  simp at eq
+  linarith
+
+/-- Compare two squared speed profiles at a common positive inner radius.
+The charge term Q must agree there. Each chain equation can be obtained
+from armChain. This derivative gives a local sign test only. -/
+theorem compareArms (y z : ℝ → ℝ) (r v u h g Q K L dv du dy dz : ℝ)
+    (hr : 0 < r) (inner : r ^ 2 < 1) (hv : 0 < v) (hu : 0 < u)
+    (first : HasDerivAt y dy r) (second : HasDerivAt z dz r)
+    (yr : y r = v ^ 2) (zr : z r = u ^ 2)
+    (cy : v * dy = 2 * v * dv) (cz : u * dz = 2 * u * du)
+    (sy : dv = Q / r - r * K - v * h) (sz : du = Q / r - r * L - u * g)
+    (ky : (r ^ 2 - 1) * K = v ^ 2 - 1 + 2 * Q)
+    (kz : (r ^ 2 - 1) * L = u ^ 2 - 1 + 2 * Q) :
+    HasDerivAt (fun x => (1 - x ^ 2) * Real.exp (-(x ^ 2)) * (y x - z x))
+      (-2 * ((1 - r ^ 2) * Real.exp (-(r ^ 2))) *
+        (v * (h + r * v) - u * (g + r * u))) r := by
+  have left := armEquation r v h Q K dv dy hr hv cy sy ky
+  have right := armEquation r u g Q L du dz hr hu cz sz kz
+  convert (weightDerivative r).mul (first.sub second) using 1
+  simp only [yr, zr]
+  symm
+  apply weightedDifference r _ _ _ _ _ _ _ _ _ inner left right
+  ring
 
 end Relativity.StressLimits
