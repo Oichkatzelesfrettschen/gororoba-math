@@ -94,10 +94,12 @@ columns and spanning relations for both parts.
    gives the octonion basis and the bracket-preserving linear bijection.
    Complete central simplicity and the complex root calculation in Rocq.
    Keep the characteristic-three restriction failure as a field control.
-2. **Annihilator dimensions (Lean proved, Rocq open).** The real spectrum concerns nonzero
+2. **Annihilator dimensions (Lean proved, Rocq partial).** The real spectrum concerns nonzero
    inputs. The zero input gives the whole kernel. Test the first
    upper-interval transition at level five with nullity sixteen.
-   Replay both signs, the direct sum and the spectrum in Rocq.
+   Rocq proves both signed dimensions, the common-kernel classification
+   and the maximal locus. Replay the general spectrum and the explicit
+   direct sum decomposition in Rocq.
 3. **Associator geometry (Lean subspaces proved).** Separate signed basis counts from general
    quaternionic pairs. [QuaternionPlane](../lean/GororobaMath/CayleyDickson/QuaternionPlane.lean)
    embeds level two on the axes 1, a, b, ab. Orthogonal imaginary units
@@ -169,7 +171,8 @@ columns and spanning relations for both parts.
 9. **Topology (partial).** Lean proves BDI 15.7 by explicit continuous
    maps in both directions. Levels four and five give one and two
    copies respectively. Open the scope `CayleyDickson.Tower.ComplexAxis`
-   for the real module topology on the tower. Replay the result in Rocq. The normalized space of
+   for the real module topology on the tower. Rocq uses relative open balls
+   and proves the same classification. The normalized space of
    zero-product pairs has two coordinates and requires a separate
    identification with the automorphism group. Check inverse continuity
    and the normalization in Moreno 2.14.
@@ -373,6 +376,67 @@ factor of size 2^m and the real Stiefel manifold V₂(ℝ⁷).
 Moreno 2.14 additionally chooses a normalized annihilating partner.
 Construct the associated octonion frame, its inverse and both continuity
 proofs. Forgetting the partner changes the space.
+
+### The Rocq dimension and topology proofs
+
+[NearbyClassification](../rocq/quantum/NearbyClassification.v) proves
+`level_five_nullity` and `maximal_topology` for the real pair tower.
+The level index S(m+3) equals m+4. The frame uses the imaginary
+subspace of the octonions. Each vector has seven free real coordinates.
+
+[KernelTests](../rocq/quantum/KernelTests.v) measures dimension by
+the minimum number of dot products that distinguish zero in a subspace.
+The coordinate axes give the lower bound on the full space. For a
+nontrivial linear equation, choose a vector u with nonzero evaluation.
+Some separating test a detects u. Subtract a multiple of a from each
+remaining test to make it vanish on u. These tests separate the slice,
+and adjoining the equation recovers a separating family for the
+original space. Thus the dimension drops by one. The same elimination
+gives the lower bound for a product of two subspaces.
+[KernelBasis](../rocq/quantum/KernelBasis.v) proves the equivalence
+with an orthogonal basis of the stated size. Subtracting each projection
+leaves the perpendicular slice. Adding the projections back reconstructs
+every kernel vector.
+
+[NearbyAxis](../rocq/quantum/NearbyAxis.v) assigns a nonzero pair
+(a,b) the octonion direction (ab − ba)/(N(a) + N(b)). Its squared
+length is at most one. For two nonzero pairs whose product vanishes,
+polarizing the octonion norm forces their directions to have inner
+product at most −1. The squared length of their sum forces equality
+and opposite directions. A kernel vector with second half y has first
+half Dy, where D is the direction of the multiplier. Opposite
+directions therefore cancel the two inner products at the ends of
+a chain of three zero products.
+[FrameKernel](../rocq/quantum/FrameKernel.v) identifies the four
+conditions on y for a frame. It is perpendicular to 1, a, b and ab.
+
+[KernelParity](../rocq/quantum/KernelParity.v) eliminates two alternating
+planes at a time. For an operand A with imaginary halves, the skew
+form B(x,y) = ⟨x,Ay⟩ satisfies B(Jx,y) = B(x,Jy). Given B(u,v) ≠ 0,
+replace v by v + B(Ju,v)Jv/B(u,v). The new plane and its J rotation
+are perpendicular for B. Removing both preserves the radical and
+decreases dimension by four. This gives nullity eight from the two
+tests in [NearbyRotation](../rocq/quantum/NearbyRotation.v) and the
+two four-dimensional kernels. In the balanced nonsigned case the
+extra vector raises the lower bound above eight. The six tests in
+GramTurn bound the dimension by fourteen, so
+[TowerNullity](../rocq/quantum/TowerNullity.v) gives twelve.
+
+[MaximalRank](../rocq/quantum/MaximalRank.v) uses the imaginary second
+projection and the lower kernel to bound the parent dimension by
+2^k − 1 plus the child dimension at level k. Divisibility lowers the
+bound to 2^k − 4 plus the child dimension. Both signed doubles attain
+it. The maximum at level m+4 is 2^(m+4) − 12 − 4m.
+
+[NearbyFrames](../rocq/quantum/NearbyFrames.v) computes squared distances
+on normalized doubles. Distinct sign words give squared distance two.
+Equal words halve the squared frame distance. Each open set on a
+single copy therefore has a neighborhood in the image with squared
+radius at most two. The converse rescales the radius. The theorem
+`maximal_image` identifies the image with the unit maximal locus
+by the dimension recurrence. The theorem `signs_count` enumerates
+all 2^m words without repetition. Counting connected components
+separately requires connectedness of the frame space.
 
 ### Composition and vector fields
 

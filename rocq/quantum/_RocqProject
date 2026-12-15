@@ -84,6 +84,7 @@ E8ConjugationMap.v
 E8ReesPfaffian.v
 E8RootExchange.v
 FoldAverageDescent.v
+FrameKernel.v
 GaussianIntegerHom.v
 GramDiagonal.v
 GramOrbitCount.v
@@ -116,9 +117,17 @@ K2CofactorForced.v
 K2CofactorSplit.v
 K2HilbertBound.v
 K2HilbertBoundFactored.v
+KernelBasis.v
 KernelMapEstimator.v
+KernelParity.v
+KernelTests.v
 MatrixLeftInverseCertificate.v
 MatrixSplittingCertificate.v
+MaximalRank.v
+NearbyAxis.v
+NearbyClassification.v
+NearbyFrames.v
+NearbyRotation.v
 Pfaffian.v
 QiCofactorCertificate.v
 QiLocalization.v
@@ -137,3 +146,4 @@ TerminalChannelSeparationReal.v
 SplitDoublingTower.v
 SplitTowerStandardBridge.v
 TowerBridge.v
+TowerNullity.v
