@@ -94,7 +94,8 @@ theorem angular (z L : ℝ) (hz : z ^ 2 ≤ 1) (hl : 2 ≤ L) :
 /-- A constant lapse cancels the radial term. The moving transverse
 term retains its speed and spatial curvature dependence. -/
 theorem ultrastatic (N dN ddN r v boost velocity radial spatial : ℝ)
-    (_positive : 0 < N) (_radius : 0 < r) (flat : ddN = 0) (constant : dN = 0) (tidal : radial = ddN / N) :
+    (_positive : 0 < N) (_radius : 0 < r)
+    (flat : ddN = 0) (constant : dN = 0) (tidal : radial = ddN / N) :
     radial = 0 ∧ boost ^ 2 * (dN * v / (N * r) + velocity ^ 2 * spatial) =
       boost ^ 2 * velocity ^ 2 * spatial := by
   simp [tidal, flat, constant, mul_assoc]
