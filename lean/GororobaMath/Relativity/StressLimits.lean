@@ -81,7 +81,8 @@ theorem weightDerivative (r : ℝ) :
       (-2 * r * (2 - r ^ 2) * Real.exp (-(r ^ 2))) r := by
   have sq := (hasDerivAt_id' r).pow 2
   convert (sq.const_sub 1).mul sq.neg.exp using 1
-  <;> simp <;> ring
+  simp
+  ring
 
 /-- Local cancellation in the comparison of two monotone arms.
 Here y is squared speed, u is lapse slope plus radius times speed,
