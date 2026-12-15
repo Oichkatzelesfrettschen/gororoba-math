@@ -260,8 +260,14 @@ distinguish type G₂ from a dimension count.
 In `OrderThree` write T for the existing map and F for reflection.
 The product factor 2 and cube factor 8 give the same normalization
 S = T/2 over ℝ. The reflection equation 2FT = T²F gives FS = S²F.
-Prove that the six maps SʲFᵏ are distinct and commute with all lower
-automorphism lifts. For Eakin and Sathaye (1990), Corollary 2.5,
+[DihedralAction](../lean/GororobaMath/CayleyDickson/DihedralAction.lean)
+proves that the six maps are distinct from level two onward. The trace
+of twice left multiplication determines the real part, so every lower
+automorphism preserves conjugation. Its diagonal lift therefore preserves
+the product and commutes with S and F. The six-element group has trivial
+center, so its intersection with the lifts is trivial. The theorem
+`Symmetry.product_injective` gives a subgroup isomorphic to the direct
+product. For Eakin and Sathaye (1990), Corollary 2.5, starting at level four,
 recover the six-way choice from an arbitrary automorphism and prove
 that its residual map comes from below. Iterating the group equivalence
 gives n − 3 factors of the symmetric group on three letters.
