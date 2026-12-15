@@ -713,7 +713,7 @@ theorem rotated_phase {ν μ : ℝ → ℝ} {R : ℝ → ℂ} {γ : ℝ}
 
 
 open Complex in
-theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
@@ -725,6 +725,14 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
         ∀ᶠ r : ℝ in atTop, ∃ w : ℂ → ℝ → ℂ,
           (∀ k : ℂ, 0 < k.re → NormalizedRay C k r (w k) ∧
             AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k) ∧
+          (∀ᶠ k : ℂ in 𝓝 0,
+            let p := ((r : ℂ)⁻¹ / ρ, k * r / ρ)
+            readSeries p D = -readSeries p E ∧
+            ∃ A B : ℂ, HasDerivAt (logColumn (-(2*μ)) G E p) A 0 ∧
+              HasDerivAt (logColumn (2*μ) H D p) B 0 ∧
+              ∀ c : ℂ, (logColumn (-(2*μ)) G E p 0 + c * logColumn (2*μ) H D p 0,
+                (r : ℂ)⁻¹ * (A + logColumn (-(2*μ)) G E p 0 / 2) +
+                c * ((r : ℂ)⁻¹ * (B + logColumn (2*μ) H D p 0 / 2))) ≠ (0, 0)) ∧
           ∀ᶠ k : ℝ in 𝓝[>] 0,
             let l := signedColumn (-↑μ) ρ G E k
             let h := signedColumn μ ρ H D k
@@ -741,7 +749,10 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
   filter_upwards [disk, unscaled_ray C ha S, eventually_gt_atTop 0] with r rad out hr
   obtain ⟨δ, hδ, sub⟩ := rad
   obtain ⟨w, hw, over⟩ := out
-  refine ⟨w, hw, ?_⟩
+  refine ⟨w, hw, ?_, ?_⟩
+  · filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hδ] with k hk
+    obtain ⟨_,_,_,_,_,_,_,_,d,e,_,l,j,ne⟩ := sub k (by simpa using hk)
+    exact ⟨by rw [d, e, neg_neg], _, _, l, j, ne⟩
   have pos : 0 < a := ha
   filter_upwards [self_mem_nhdsWithin, over,
     mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hδ),
@@ -763,5 +774,35 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     rw [ec, valw, mul_assoc, val', mul_assoc]
   · convert diff using 1
     linear_combination -(conversion k * k) * slope'
+
+open Complex in
+theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
+      PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
+        AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
+        connectionRatio μ ρ H D G E a S 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
+        HasDerivAt (connectionRatio μ ρ H D G E a S)
+          (whittakerRatio μ 0 * (2 / 3 * Real.pi * tan (Real.pi * (μ : ℂ)))) 0 ∧
+        ∀ᶠ r : ℝ in atTop, ∃ w : ℂ → ℝ → ℂ,
+          (∀ k : ℂ, 0 < k.re → NormalizedRay C k r (w k) ∧
+            AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k) ∧
+          ∀ᶠ k : ℝ in 𝓝[>] 0,
+            let l := signedColumn (-↑μ) ρ G E k
+            let h := signedColumn μ ρ H D k
+            let g := connectionRatio μ ρ H D G E a S k
+            let F := fun t => unscaledCarrier k t * w k t
+            ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
+              HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
+  filter_upwards [moving_window lo hi hm eq hb] with ρ data
+  obtain ⟨u,H,D,G,E,hu,hp,hn,win⟩ := data
+  refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
+  filter_upwards [win] with a fam
+  obtain ⟨S,an,val,ds,disk⟩ := fam
+  refine ⟨S,an,val,ds,?_⟩
+  filter_upwards [disk] with r out
+  obtain ⟨w,hw,_,m⟩ := out
+  exact ⟨w,hw,m⟩
 
 end GororobaMath.Cataldo.Physical

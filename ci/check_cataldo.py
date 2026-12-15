@@ -93,7 +93,7 @@ def main() -> None:
     elif args.lean:
         for ref in refs:
             module, name = ref.split(".")
-            namespace = "Physical." if module == "HalfPlane" else ""
+            namespace = "Physical." if module in {"HalfPlane", "Matching"} else ""
             print(f"#check @GororobaMath.Cataldo.{namespace}{name}")
     else:
         print(f"exterior: {len(rows) - 1} obligations, {len(refs)} theorem references, ready: {', '.join(ready)}")
