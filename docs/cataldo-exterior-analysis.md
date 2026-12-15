@@ -707,6 +707,26 @@ the neutral endpoint limits, a family of upper zeros, its derivative
 bounds and the off-axis remainder estimates. The fixed-stiffness disk
 alone does not supply this family. The open rows track each use.
 
+## Varying stiffness at fixed translation
+
+The inverse for the exterior columns uses a fixed gap s = 2μ at
+the reference stiffness C. Write B(c) = (c² − 8c + 384)/64.
+For a nearby stiffness c the input includes the constant
+u₀ = B(c) − B(C). The normalized amplitude has H₀ = 0.
+The constant projection of the exponent equation gives
+sD₀ + D₀² = u₀. Completing the square gives
+
+    (μ + D₀)² = μ² + B(c) − B(C) = 6 + (c − 4)²/64.
+
+At c = C, continuity from small input keeps s + D₀ nonzero.
+Thus D₀ = 0 there and the signed root passes through μ.
+The three stiffness slices at 0 and ±1 reconstruct the entire
+quadratic dependence at fixed translation. Only the input at
+the center has to shrink to zero for the local analytic inverse.
+The theorem applies separately to either sign of μ. Identifying
+the resulting data with the physical translated columns and
+descending from frequency to energy remain separate steps.
+
 ## Local throat coordinates
 
 Set x = r − 1 and z = 3κ². The constant term of x²V is 5/16.

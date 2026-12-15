@@ -116,7 +116,11 @@ segment-end	segment-solution,segment-equation	Segment.segment_end	Prove endpoint
 segment-family	-	Segment.segment_family	Interpolate the rescaled rational potential along the entire positive segment	8db17b8aaeaee125ab34dce147a4ddf45f0357b4307226669b252e3bcc9828a8
 segment-transport	segment-family,segment-end	Segment.segment_transport	Transport analytic Cauchy data between distinct positive radii in either direction	5e5baee8031e8e894e7a80ea93fe2b8c1929b2eba7d0944baf0249f1abd4d5f1
 throat-transport	segment-transport,throat-coordinates	Segment.throat_transport	Project transported data into the normalized basis at sufficiently small positive radii	b52c00faf0364337f705decd14449c5fe48275921c2afd82d0adea1350d4dd1c
-amplitude	axis-limits,neutral-amplitude,throat-neutral,throat-transport	-	Supply jointly analytic exterior Cauchy data in the throat coordinate and identify their physical Q,P at neutrality	324bdd53606c04253b1e1064d9d38005a084a1e09f5010846d7a83906221421e
+shifted-indicial	inverse	Forcing.shifted_indicial	Extract the exact indicial equation including the constant mode	1fc9c8b0cf5fa44cc99538b74036e61ce806965b5c9cb50789384d5020eab624
+shifted-branch	shifted-indicial,indicial	Forcing.shifted_branch	Recover the signed analytic exponent through a fixed reference root	42a91d3c5ee304501dfa7e9d6d500424a75b5af31a57b2579d94bbe4b40cc50f
+shifted-family	scaling	Forcing.shifted_family	Interpolate the translated potential with the reference static term removed	dc247c95066bfe3237a3f17421e94f482e7376951069de9b27273116b2369e12
+shifted-columns	shifted-family,shifted-branch,columns	Forcing.shifted_columns	Construct stiffness-analytic exterior columns for either signed exponent at fixed translation	35db1d380abb9e06c99ac996348f1ebd1ea6fbea187953c0ce2eb8bbc2b7ed2a
+amplitude	axis-limits,neutral-amplitude,throat-neutral,throat-transport,shifted-columns	-	Supply jointly analytic exterior Cauchy data in the throat coordinate and identify their physical Q,P at neutrality	dad94bbdf7176f866e8799ec251045c4335e58c6f2eddea10b1ab88c30bf346a
 vertical-secant	-	Transfer.slope_error	Bound the slope remainder from the vertical derivative variation	488bf9d3c4a0db9a0d6a4ff445ff772ab346fa5e743faab30953c290ba6b5cf9
 slope	amplitude,vertical-secant	-	Verify q = Q_z and the normalized slope bound at the upper zero	8ca93253ccb237fe6292dcf517a7e36fc74670ca2d8b65e7cef4f5e46a53338f
 rotated-square	-	HalfPlane.rotated_square	Evaluate the square on the positive imaginary rotation κ = i k/√3	93bbd83e3589644eb293fedcc72e7c7728a22fb2aba3c6caff740d420ede78fa

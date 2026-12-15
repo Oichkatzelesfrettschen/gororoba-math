@@ -268,22 +268,160 @@ private theorem odd_zero {u : Bidisk} (hu : reflectY u = u) (i : ℕ) : u (i, 1)
   norm_num at e
   linear_combination e / 2
 
+/-- The constant term shifts the indicial root while the inverse keeps its reference gap. -/
+theorem shifted_indicial {s : ℂ} {u H D : Bidisk} (hs : s ≠ 0)
+    (hc : ColumnAt s u H D) :
+    H (0, 0) = 0 ∧ (s / 2 + D (0, 0)) ^ 2 = s ^ 2 / 4 + u (0, 0) := by
+  obtain ⟨a,b,J,act,_,eq,hz,_⟩ := hc
+  have m := weight_mode J _ (fun i => (act i).2.2)
+  have h := m H (0, 0)
+  rw [hz] at h
+  norm_num at h
+  have h0 := h.resolve_left hs
+  refine ⟨h0,?_⟩
+  have z := congrArg (fun v : Bidisk => v (0, 0)) eq
+  norm_num [m, product_mode u H 0 0, product_mode D D 0 0, h0] at z
+  field_simp at z
+  linear_combination z
+
+theorem shifted_branch {s : ℂ} {H D : Bidisk → Bidisk} {C : ℂ}
+    (hs : s ≠ 0) (hn : s ^ 2 / 4 = indicialBase C + 1 / 4)
+    {U : ℂ → Bidisk} (hu : AnalyticAt ℂ U C)
+    (he : ∀ᶠ c in 𝓝 C, U c (0, 0) = indicialBase c - indicialBase C)
+    (hd : AnalyticAt ℂ D (U C)) (hc : ∀ᶠ c in 𝓝 C, ColumnAt s (U c) (H (U c)) (D (U c)))
+    (hz : s + D (U C) (0, 0) ≠ 0) :
+    let m := fun c => s / 2 + D (U c) (0, 0)
+    AnalyticAt ℂ m C ∧ m C = s / 2 ∧
+      ∀ᶠ c in 𝓝 C, m c ^ 2 = 6 + (c - 4) ^ 2 / 64 := by
+  have a := (readZero.analyticAt _).comp (hd.comp hu)
+  have eq : ∀ᶠ c in 𝓝 C, (s / 2 + D (U c) (0, 0)) ^ 2 = 6 + (c - 4) ^ 2 / 64 := by
+    filter_upwards [hc,he] with c e z
+    rw [(shifted_indicial hs e).2,z,hn,← indicial_identity]
+    ring
+  refine ⟨analyticAt_const.add a,?_,eq⟩
+  have zero : D (U C) (0, 0) * (s + D (U C) (0, 0)) = 0 := by
+    have e := (shifted_indicial hs hc.self_of_nhds).2
+    rw [he.self_of_nhds] at e
+    linear_combination e
+  dsimp only
+  rw [(mul_eq_zero.mp zero).resolve_right hz,add_zero]
+
+theorem shifted_family (C h : ℂ) :
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ U : ℂ → ℂ → Bidisk,
+      Tendsto (fun ε => U ε C) (𝓝 0) (𝓝 0) ∧
+      ∀ᶠ ε in 𝓝 (0 : ℂ), AnalyticAt ℂ (U ε) C ∧ ∀ c,
+        U ε c (0, 0) = indicialBase c - indicialBase C ∧
+        ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+          HasSum (fun i : ℕ × ℕ => U ε c i * (t ^ i.1 * y ^ i.2))
+            (translatedTail c h (ρ * ε * t) (ρ * ε * y) + indicialBase c - indicialBase C) := by
+  filter_upwards [translated_scaling 0 h,translated_scaling 1 h,translated_scaling (-1) h]
+    with ρ a b d
+  obtain ⟨A,la,ea⟩ := a
+  obtain ⟨B,lb,eb⟩ := b
+  obtain ⟨D,ld,ed⟩ := d
+  let U := fun ε (c : ℂ) =>
+    (1 - c ^ 2) • scaledTail A ε + ((c ^ 2 + c) / 2) • scaledTail B ε +
+      ((c ^ 2 - c) / 2) • scaledTail D ε +
+      (indicialBase c - indicialBase C) • monomial (0, 0)
+  refine ⟨U,?_,?_⟩
+  · have mul (v : ℂ → Bidisk) (hv : Tendsto v (𝓝 0) (𝓝 0)) (c : ℂ) :
+        Tendsto (fun ε => c • v ε) (𝓝 0) (𝓝 0) := by
+      simpa only [smul_zero] using hv.const_smul c
+    have lim := ((mul _ la (1 - C ^ 2)).add (mul _ lb ((C ^ 2 + C) / 2))).add
+      (mul _ ld ((C ^ 2 - C) / 2))
+    simp only [add_zero] at lim
+    simp only [U,sub_self,zero_smul,add_zero]
+    exact lim
+  have unit : ∀ᶠ ε : ℂ in 𝓝 0, ‖ε‖ < 1 :=
+    continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp))
+  filter_upwards [unit] with ε he
+  refine ⟨?_,fun c => ⟨?_,?_⟩⟩
+  · have u : AnalyticAt ℂ (fun c : ℂ => c) C := analyticAt_id
+    have v : AnalyticAt ℂ indicialBase C := by unfold indicialBase; fun_prop
+    exact ((((analyticAt_const.sub (u.pow 2)).smul analyticAt_const).add
+      (((u.pow 2).add u).div_const.smul analyticAt_const)).add
+      (((u.pow 2).sub u).div_const.smul analyticAt_const)).add
+        ((v.sub analyticAt_const).smul analyticAt_const)
+  · have zero (v : Bidisk) : readZero (scaledTail v ε) = 0 := by
+      change scaledTail v ε 0 = 0
+      simp only [scaled_mode v he.le, ↓reduceIte]
+    have one : readZero (monomial (0, 0)) = 1 := by
+      change monomial (0, 0) (0, 0) = 1
+      simp [monomial]
+    change readZero (U ε c) = _
+    simp only [U,map_add,map_smul,zero,one,mul_zero,add_zero,zero_add,smul_eq_mul,mul_one]
+  intro t y ht hy
+  obtain ⟨ev,hs,_,_⟩ := bidisk_evaluation t y ht hy
+  have z : ev (monomial (0, 0)) = 1 := by
+    rw [← (hs _).tsum_eq,tsum_eq_single (0, 0)]
+    · simp [monomial]
+    · intro i hi
+      simp [monomial,hi]
+  have value : ev (U ε c) =
+      translatedTail c h (ρ * ε * t) (ρ * ε * y) + indicialBase c - indicialBase C := by
+    simp only [U,map_add,map_smul,smul_eq_mul,z,
+      (hs _).unique (ea ε t y he.le ht hy),(hs _).unique (eb ε t y he.le ht hy),
+      (hs _).unique (ed ε t y he.le ht hy)]
+    generalize (ρ : ℂ) * ε * t = X
+    generalize (ρ : ℂ) * ε * y = Y
+    unfold translatedTail exteriorNumerator indicialBase
+    ring
+  rw [← value]
+  exact hs _
+
+theorem shifted_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+    (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∀ᶠ ε in 𝓝 (0 : ℂ),
+      ∃ U H D : ℂ → Bidisk, AnalyticAt ℂ H C ∧ AnalyticAt ℂ D C ∧
+        (let m := fun c => (μ : ℂ) + D c (0, 0)
+         AnalyticAt ℂ m C ∧ m C = μ ∧
+           ∀ᶠ c in 𝓝 (C : ℂ), m c ^ 2 = 6 + (c - 4) ^ 2 / 64) ∧
+        ∀ᶠ c in 𝓝 (C : ℂ), ColumnAt (2 * μ) (U c) (H c) (D c) ∧
+          ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+            HasSum (fun i : ℕ × ℕ => U c i * (t ^ i.1 * y ^ i.2))
+              (translatedTail c h (ρ * ε * t) (ρ * ε * y) + indicialBase c - indicialBase C) := by
+  obtain ⟨H,D,_,_,br,_,_⟩ := translated_columns lo hi hm h
+  push_cast at br
+  have sn : 2 * (μ : ℂ) ≠ 0 := by
+    have m : μ ≠ 0 := by nlinarith [sq_nonneg (C - 4)]
+    exact mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr m)
+  have hn : (2 * (μ : ℂ)) ^ 2 / 4 = indicialBase C + 1 / 4 := by
+    rw [indicial_identity]
+    have e := congrArg Complex.ofReal hm
+    push_cast at e
+    linear_combination e
+  have sol := br.eventually
+  obtain ⟨_,_,_,_,ah,ad,_,d0,_⟩ := br
+  have nz := (continuousAt_const (y := 2 * (μ : ℂ)) |>.add
+    (readZero.continuous.continuousAt.comp ad.continuousAt)).eventually_ne
+      (y := 0) (by simp [d0,sn])
+  filter_upwards [shifted_family C h] with ρ fam
+  obtain ⟨U,lim,good⟩ := fam
+  filter_upwards [good,lim.eventually ah.eventually_analyticAt,
+    lim.eventually ad.eventually_analyticAt,lim.eventually nz,
+    lim.eventually (eventually_eventually_nhds.mpr sol)] with ε input u v n near
+  obtain ⟨au,f⟩ := input
+  have hc := au.continuousAt.eventually near
+  refine ⟨U ε,H ∘ U ε,D ∘ U ε,u.comp au,v.comp au,?_,?_⟩
+  · have e := shifted_branch (U := U ε) (H := H) (D := D) sn hn au
+      (Eventually.of_forall fun c => (f c).1) v hc n
+    simpa only [Function.comp_def,mul_div_cancel_left₀ _ (two_ne_zero : (2 : ℂ) ≠ 0)] using e
+  · filter_upwards [hc] with c col
+    exact ⟨col,(f c).2⟩
+
 private theorem diagonal_modes {s : ℂ} {u H D : Bidisk} (hs : s ≠ 0)
     (hc : ColumnAt s u H D) (hu : u (0, 0) = 0) (hd : s + D (0, 0) ≠ 0) :
     H (0, 0) = 0 ∧ D (0, 0) = 0 ∧ (∀ i j, i ≠ j → D (i, j) = 0) ∧
     s * D (2, 2) = u (2, 2) + cauchyProduct u H (2, 2) - cauchyProduct D D (2, 2) := by
-  obtain ⟨a, b, J, act, _, eq, hz, _⟩ := hc
+  obtain ⟨h0,z⟩ := shifted_indicial hs hc
+  obtain ⟨a, b, J, act, _, eq, _, _⟩ := hc
   have m := weight_mode J _ (fun i => (act i).2.2)
-  have h := m H (0, 0)
-  rw [hz] at h
   have e (i j : ℕ) := congrArg (fun v : Bidisk => v (i, j)) eq
-  have z := e 0 0
   have t := e 2 2
-  norm_num [m, product_mode u H 0 0, product_mode D D 0 0, hu] at z h t
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact h.resolve_left hs
+  norm_num [m] at t
+  refine ⟨h0, ?_, ?_, ?_⟩
   · apply (mul_eq_zero.mp (show (s + D (0, 0)) * D (0, 0) = 0 from ?_)).resolve_left hd
-    field_simp at z
+    rw [hu] at z
     linear_combination z
   · intro i j hij
     simpa [m, sub_eq_zero, Ne.symm hij] using e i j
