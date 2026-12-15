@@ -543,6 +543,9 @@ The two directions use the same eight-generator period.
 2. **Continuous tangent fields.** Adams, *Vector fields on spheres*, Annals of
    Mathematics 75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102.
    Start from ρ(n) pointwise independent continuous tangent fields.
+   In §9, choose p odd with pn ≥ 2(ρ(n)+1). For the duality period r,
+   choose q with 2n dividing qr and qr ≥ pn + ρ(n) + 3. Then
+   m = qr − pn is a positive odd multiple of n, so ρ(m) = ρ(n).
    Formalize the reduction to a map from the stunted projective space
    RP^(m+ρ(m))/RP^(m−1) to Sᵐ with bottom-cell composite of
    degree one. Prove the obstruction to this map. The input must allow
@@ -553,7 +556,7 @@ The two directions use the same eight-generator period.
    valuation lemma. Check the odd factor at n = 48, the second period at
    n = 256 and the zero-field case at n = 1. Compare the signed operators
    on basis columns before transporting the upper and lower bounds.
-4. **Release dependencies.** For BCDI 8.2, first transport Gram
+4. **Release dependencies.** For the Rocq counterpart of BCDI 8.2, transport Gram
    eigenspaces through nonzero scaling and derive the full multiplicity
    recursion from the signed maximal descent. For 8.3, combine its top
    eigenvector with scalar interpolation and a universal norm bound.

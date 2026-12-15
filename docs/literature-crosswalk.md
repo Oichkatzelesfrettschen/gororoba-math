@@ -64,9 +64,11 @@ parameter belongs to the extension.
 
 `CayleyDickson/Hurwitz.hurwitzRadon_lt` establishes ρ(2ᵏ) < 2ᵏ
 for k ≥ 4. `Clifford/RadonBound.sharp` proves the matrix optimum.
-`Clifford/SphereFields.tangent_fields` supplies the continuous lower
-bound. `Clifford/SignedComposition.dimension` restricts dimensions for
-both signatures. The [scope guide](tower-proof-scope.md#composition-and-vector-fields)
+For n > 0, `Clifford/SphereFields.tangent_fields` supplies the continuous lower
+bound. `Clifford/SignedComposition.dimension` restricts dimensions for real
+finite-dimensional composition laws with a nondegenerate symmetric form B,
+a left unit e and B(e,e) = 1. The form may have either signature.
+The [scope guide](tower-proof-scope.md#composition-and-vector-fields)
 separates model classification and the continuous upper bound.
 `Surreal/Dyadic` models dyadic arithmetic.
 
@@ -221,7 +223,7 @@ The local proof imports the Gororoba sphere construction.
 * The December 14 Beal development, in
   `lean/OAI/NumberTheory/Beal/ProbeCalculus/TapMatrix.lean`,
   carries a modular condition through each row by scalar closure and
-  finite addition. A unit matrix supplies the reverse implication.
+  finite addition. An invertible square matrix supplies the reverse implication.
   [IntegralCoordinates](../lean/GororobaMath/Clifford/IntegralCoordinates.lean)
   proves a related ideal-membership theorem over a commutative ring.
   For a rectangular matrix M with NM = I, the same closure argument
@@ -231,9 +233,10 @@ The local proof imports the Gororoba sphere construction.
   input 1 and modulus 2 refutes reversal without a recovery hypothesis.
   The proof concerns ideals. Beal's number-field predicates stay upstream.
 * For the November 24 exponent result, `lean/docs/107.md` and
-  `lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean` use
+  [ExactExponent](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean) use
   division-free arithmetic programs and formal polynomial equality.
-  With sorted positive weights x ≥ y ≥ z the correction to x + y is
+  First replace each weight by its nonnegative part and sort x ≥ y ≥ z.
+  For z = 0 the exponent is x + y. For z > 0 the correction to x + y is
   max(0,(x+y)z−xy)²/(4xyz). At x = y = 1 the correction vanishes
   through z = 1/2. At z = 1 it adds 1/4, giving 9/4. These exponents
   concern unrestricted dense products. In SphereFields the grading
@@ -242,5 +245,6 @@ The local proof imports the Gororoba sphere construction.
 * [Anthropic's word RAM](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/EndStatement.lean)
   defines `Theorem_22_MinPlus` for bounded integer inputs. Its product
   takes the minimum over k of Aᵢₖ + Bₖⱼ. The stated exponent 2.99942
-  counts word operations. The signed inverses used above rely on ring
+  counts word operations. The [proof of Theorem 22](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/ThreeSumApsp/Statements/EndStatement.lean#L49-L50)
+  gives an upper bound. The signed inverses used above rely on ring
   addition, so the transfer proof does not apply to this operation.
