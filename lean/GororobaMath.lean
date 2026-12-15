@@ -264,6 +264,8 @@ public import GororobaMath.CayleyDickson.SedenionRigidity
 public import GororobaMath.CayleyDickson.LevelFive
 public import GororobaMath.CayleyDickson.LevelFiveNullity
 public import GororobaMath.CayleyDickson.MaximalTopology
+public import GororobaMath.CayleyDickson.FrameComponents
+public import GororobaMath.CayleyDickson.MorenoTopology
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
