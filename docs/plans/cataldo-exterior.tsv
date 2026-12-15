@@ -73,9 +73,16 @@ physical-ray	volterra,substitution,data,frequency,unscaled-vectors	HalfPlane.out
 common-tail	flux-pair	HalfPlane.common_tail	Identify normalized solutions with vanishing weighted flux beyond both cutoffs	fc96d4422628c7a867bbf86188ad1ef1cbf14541a97208a93ca528a7ec5b1652
 unscaled-ray	scaled-overlap,physical-ray,common-tail	HalfPlane.unscaled_ray	For each large fixed radius obtain analytic normalized data there for Re κ > 0 and identify values and derivatives for x ≥ a/κ at small positive κ under the scaled operator hypotheses	a610ae05e10f78c763675efd3cd45a17398930e29af2b4d533a662208f88f95d
 continuation	-	Width.continue_matching	Continue a product identity under analyticity and boundary continuity hypotheses	3dd06d4c5035ae49a3e6d0510813003295ab2d99aa751680fad598f233f67708
-moving-match	unscaled-ray,vectors	HalfPlane.moving_match	Use the shared operator to match signed values and radial derivatives at a/κ for small positive κ	84e41edcde08e62e6dc8cdc65591c08dfa9b2c4611c35f20a085a381476efe70
+moving-window	unscaled-ray,vectors	HalfPlane.moving_window	Retain the common quadratic exponent witness, opposite corrections and nonzero centered data with the same scaled operator	0b7e2c9286ba1e2e2006adf9cd6595a81f5662431000cefb23b7c8552c6639fd
+moving-match	moving-window	HalfPlane.moving_match	Use the shared operator to match signed values and radial derivatives at a/κ for small positive κ	a69b84b466a8c943f985e8b3d09408ccad304d8496fa39822a63a49263a72d30
 transport	-	HalfPlane.transport_match	Propagate a vanishing determinant across a closed segment given both radial systems with a common potential	81783d586041c9c7177cd94588bab4529dd5325f348d4bc3837fc8b216cf00d5
-matching	moving-match,transport,flux,infinity	-	Verify the matching identity on the connected right half disk	33823a14f61a53a27dc8e90ad13bd1bde9056fe475544bf6fe5ff702717625b9
+restored-system	physical-ray	Matching.restored_system	Recover the radial potential from the carrier and its weighted derivative	38a874fd1d4e616ae874469ae16ed872349c6850d4f6c3480e2a3ce1e1a23708
+mode-value	-	Matching.mode_eq	Identify the principal logarithm chart with the signed column at κx	a76383216305528dbcacfed4919f6e117700a9a593b6868df711c132bb3675dc
+mode-system	mode-value	Matching.chart	Derive the radial system wherever both chart coordinates and all poles are regular	a763957ab2c70843955323383562ecc953b680b62cd6ea018447741a91c59b5b
+real-matching	moving-match,restored-system,mode-system,transport	Matching.fixed_real	Transport the moving determinant to fixed radius on the positive interval	41899840e7e9312223514ec66b3627504b4a98bad10a3aa9fa344ac33105d267
+interval-extension	-	Matching.extend_interval	Extend a positive interval identity to the open right half disk by analyticity	f4546b00bfb95d4364af14818ca3e375b318213b2f8b60b34c6b454a3b92fec4
+center-factor	moving-window	Matching.factor_ratio	Separate κ and r in the principal power ratio using opposite corrections	166fcc293d421905e22f6f2cf8e300cc2ebbda97af765925d2d21b652f1eb9e3
+matching	real-matching,interval-extension,center-factor,flux,infinity	Matching.fixed_radius_matching	Identify both nonzero lines on the open right half disk with the same quadratic exponent witness and analytic products	f4fd35a1ab5294fe4dc13e2ac59fa8c15735b5b1e3c3c1554e2505e1e5c0fcfc
 boundary	matching,continuation	-	Extend both matched products continuously to the rotated ray away from zero	768f6011982e2369a6e7c1988421686550c2a35978504949b07d9aa02d83efaf
 amplitude	boundary	-	Identify T including P and A = P g(0) 3^(−μ*) exp(iπμ*) at neutrality	d26c492a8dff230bf88d1e90b5a00e58d17d4e8e574dd9d3f868fad57578c601
 slope	amplitude	-	Verify q = Q_z and the normalized slope bound at the upper zero	e1ebd2b5d3b76bfb034777c93df1f2217b8628bd84333a8e6a518632c8a1800c
