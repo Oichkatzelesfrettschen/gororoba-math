@@ -212,6 +212,16 @@ cmp "$work/fifth.lean" lean/GororobaMath/CayleyDickson/GramFifthData.lean
 "$PYTHON" -I -B -Werror ci/gram_transfer.py --emit-fifth-rows >"$work/fifth.v"
 cmp "$work/fifth.v" rocq/quantum/GramFifthRows.v
 "$PYTHON" -I -B -Werror ci/gram_sixth.py
+"$PYTHON" -I -B -Werror ci/gram_fold.py --assemble >"$work/GramFoldAll.lean"
+cmp "$work/GramFoldAll.lean" lean/certificates/GramFoldAll.lean
+sh -n ci/replay_gram_certificate.sh
+for name in GramFoldAll GramSeventhLimits; do
+  digest=$(sha256sum "lean/certificates/$name.lean")
+  grep -Fxq "${digest%% *}  out/$name.lean" docs/archive/measurements/gram-seventh.sha256 || {
+    echo "check: $name differs from the recorded Gram replay" >&2
+    exit 1
+  }
+done
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 
