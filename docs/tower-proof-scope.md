@@ -153,7 +153,7 @@ columns and spanning relations for both parts.
    reflection relations, identify commuting lifts, then prove
    existence and uniqueness of normal forms. The direct product
    requires a group equivalence including surjectivity.
-8. **Extremal spectra (partial).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
+8. **Extremal spectra (Lean proved, Rocq open).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
    proves BCDI 8.3 in both directions for all nonzero operands.
    Theorem `normalizedGram_scale` cancels the two scalar factors
    against the squared norm. At level n + 4,
@@ -165,9 +165,13 @@ columns and spanning relations for both parts.
    `dot_mul_self_le` gives ‖bx‖² ≤ 2^(n+1) ‖b‖² ‖x‖² at this level.
    Theorem `quartic_profile` includes zero with multiplicity
    2^(n+4) − 8 − 4(n+1) for the unit extremizers.
-   Theorem 8.2 requires the multiplicities for every maximal annihilator.
-   Prove quartic equality from maximal nullity or derive the multiplicities
-   independently. Replay both results in Rocq.
+   [MaximalSpectrum](../lean/GororobaMath/CayleyDickson/MaximalSpectrum.lean)
+   proves Theorem 8.2 for every nonzero operand of maximal nullity.
+   Rescaling leaves the kernel unchanged. The unit operand attains
+   quartic equality by `GramExtremum.nullity_iff_maximum`. Distinct
+   positive exponents give distinct powers greater than one. At level
+   three the exponent range is empty and the zero multiplicity is zero.
+   Replay both results in Rocq.
 9. **Topology (partial).** Lean proves BDI 15.7 by explicit continuous
    maps in both directions. Levels four and five give one and two
    copies respectively. Open the scope `CayleyDickson.Tower.ComplexAxis`
@@ -241,13 +245,13 @@ distinguish type G₂ from a dimension count.
   between the two kernels. For general quaternion pairs the subspace
   formulas in [the crosswalk](literature-crosswalk.md#quaternionic-pairs)
   use actual intersections and complements.
-* For [BCDI v1](https://arxiv.org/abs/0905.2987v1) 8.2 the proposed
+* For [BCDI v1](https://arxiv.org/abs/0905.2987v1) 8.2 the
   multiplicities at level n ≥ 4 are 2ⁿ − 4n + 4 at zero, eight at
   one and four at each 2ʲ for 1 ≤ j ≤ n − 3. They sum to 2ⁿ and
   their weighted sum is 2ⁿ. The additional second moment is
   (4ⁿ + 32)/12. That last equality is the hypothesis of
-  `quartic_multiplicity` for unit operands. Establish it for every
-  maximal annihilator using BDI 15.6 and a spectral doubling argument.
+  `quartic_multiplicity` for unit operands. Theorem `maximal_spectrum`
+  derives it after normalization from the dimension of the kernel.
   BCDI 8.3 needs just one witness per level and already follows from
   `GramExtremum.exists_witness` and the scalar interpolation above.
 
