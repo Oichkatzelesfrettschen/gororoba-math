@@ -171,7 +171,8 @@ columns and spanning relations for both parts.
    quartic equality by `GramExtremum.nullity_iff_maximum`. Distinct
    positive exponents give distinct powers greater than one. At level
    three the exponent range is empty and the zero multiplicity is zero.
-   Replay both results in Rocq.
+   The formula counts each eigenspace
+   independently. Replay both results in Rocq.
 9. **Topology (partial).** Lean proves BDI 15.7 by explicit continuous
    maps in both directions. Levels four and five give one and two
    copies respectively. Open the scope `CayleyDickson.Tower.ComplexAxis`
@@ -246,7 +247,7 @@ distinguish type G₂ from a dimension count.
   formulas in [the crosswalk](literature-crosswalk.md#quaternionic-pairs)
   use actual intersections and complements.
 * For [BCDI v1](https://arxiv.org/abs/0905.2987v1) 8.2 the
-  multiplicities at level n ≥ 4 are 2ⁿ − 4n + 4 at zero, eight at
+  multiplicities at level n ≥ 3 are 2ⁿ − 4n + 4 at zero, eight at
   one and four at each 2ʲ for 1 ≤ j ≤ n − 3. They sum to 2ⁿ and
   their weighted sum is 2ⁿ. The additional second moment is
   (4ⁿ + 32)/12. That last equality is the hypothesis of
