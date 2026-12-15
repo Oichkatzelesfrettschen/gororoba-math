@@ -121,6 +121,11 @@ public import GororobaMath.CayleyDickson.GramHigh
 public import GororobaMath.CayleyDickson.GramInterlace
 public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramNormal
+public import GororobaMath.CayleyDickson.GramCellBounds
+public import GororobaMath.CayleyDickson.GramMinorant
+public import GororobaMath.CayleyDickson.GramQuadrature
+public import GororobaMath.CayleyDickson.GramQuaternionTail
+public import GororobaMath.CayleyDickson.GramReflection
 public import GororobaMath.CayleyDickson.GramRadial
 public import GororobaMath.CayleyDickson.GramRemainder
 public import GororobaMath.CayleyDickson.GramRetained
