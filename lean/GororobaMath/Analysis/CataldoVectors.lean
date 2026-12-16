@@ -114,6 +114,7 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
        2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
         3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      SelectedColumn (2*μ) C ρ H D ∧ SelectedColumn (-(2*μ)) C ρ G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
         AnalyticAt ℂ (fun k => signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k) 0 ∧
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
@@ -161,10 +162,10 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     rw [ofReal_re]
     nlinarith [mul_nonneg (sub_nonneg.mpr lo) (show 4 - C ≥ 0 by linarith)]
   filter_upwards [self_mem_nhdsWithin, small_resonance lo hi hm eq] with ρ hr h
-  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hm', ⟨hd, hD, he, hE⟩, R, hc, hz, coeff, window⟩ := h
-  refine ⟨u, H, D, G, E, Q, T, R, hc, hz, coeff, hu, hp, hm', ?_⟩
+  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hm', posCol, negCol, R, hc, hz, coeff, window⟩ := h
+  refine ⟨u, H, D, G, E, Q, T, R, hc, hz, coeff, hu, hp, hm', posCol, negCol, ?_⟩
   filter_upwards [self_mem_nhdsWithin, column_comparison hb hs (show ρ ≠ 0 from hr)
-    hu hp hd hD hm' he hE] with a ha j
+    hu hp posCol.1 posCol.2.2.1 hm' negCol.1 negCol.2.2.1] with a ha j
   have pos : 0 < a := ha
   obtain ⟨S, action, minor, analytic, val, slope⟩ :=
     connection_comparison hb ind lower upper pos j.1 j.2

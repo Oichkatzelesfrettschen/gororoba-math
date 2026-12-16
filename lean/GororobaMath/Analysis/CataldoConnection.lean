@@ -243,7 +243,7 @@ theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
           ∀ c : ℂ, (L + c * U,
             (r : ℂ)⁻¹ * (A + L / 2) + c * ((r : ℂ)⁻¹ * (B + U / 2))) ≠ (0, 0) := by
   filter_upwards [small_resonance lo hi hm hiμ] with ρ h
-  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hn, _, _, _, _, _, e⟩ := h
+  obtain ⟨u, H, D, G, E, Q, T, hu, hp, hn, _, _, _, _, _, _, e⟩ := h
   refine ⟨u, H, D, G, E, Q, T, hu, hp, hn, ?_⟩
   filter_upwards [e, eventually_gt_atTop 0] with r f hr
   filter_upwards [f] with κ d
