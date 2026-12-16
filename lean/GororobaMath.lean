@@ -63,6 +63,7 @@ public import GororobaMath.CayleyDickson.TowerInverse
 public import GororobaMath.CayleyDickson.LeftMulMatrix
 public import GororobaMath.CayleyDickson.Hurwitz
 public import GororobaMath.CayleyDickson.Quaternion
+public import GororobaMath.CayleyDickson.QuaternionKernel
 public import GororobaMath.CayleyDickson.QuaternionPlane
 public import GororobaMath.CayleyDickson.AssociatorPlane
 public import GororobaMath.CayleyDickson.QuaternionModule
