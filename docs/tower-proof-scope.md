@@ -576,6 +576,25 @@ The two directions use the same eight-generator period.
   must still supply the group, the order and the operation identity.
   The smaller dimensions need a separate obstruction.
 
+* [RadonValuation](../rocq/open/theories/RadonValuation.v) extends
+  `rho_pow2` to every positive natural dimension. Binary trailing zeros
+  give the unique exponent b in n = 2^b (2a+1). The odd factor leaves
+  ρ unchanged. Multiplication by sixteen raises ρ by eight.
+  Theorem `radon_dimensions` proves the arithmetic criterion n ≤ ρ(n)
+  exactly for 1, 2, 4 and 8. The legacy finite table remains separate.
+  The definition assigns ρ(0) = 1 by convention. The dimension and
+  periodicity results require positivity.
+
+  For any positive period r, `adams_indices` takes p = 2(ρ(n)+1)+1,
+  b = pn+ρ(n)+3 and q = 2nb. Then qr ≥ b and 2n divides qr.
+  Consequently m = qr − pn is a positive odd multiple of n.
+  Theorem `Adams.coefficient` excludes divisibility of ck − h − k by
+  2^(f+3) for any integers k,h with 2h = c − 1. Here
+  c = 3^((2a+1)2^(f+1)). Doubling the coefficient gives
+  (2k − 1)(c − 1), which contains exactly f+3 factors of two.
+  At a = f = k = 0 the doubled coefficient is −8. Divisibility by
+  eight holds and divisibility by sixteen fails.
+
 #### Remaining acceptance checks
 
 1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
@@ -596,10 +615,10 @@ The two directions use the same eight-generator period.
    nonlinear fields. At n = 16 it must rule out nine fields even though
    the tangent space has dimension fifteen.
 3. **Rocq.** Build on the existing matrix certificates for Cl(0,8).
-   Replace the finite dimension table in the argument with a general
-   valuation lemma. Check the odd factor at n = 48, the second period at
-   n = 256 and the zero-field case at n = 1. Compare the signed operators
-   on basis columns before transporting the upper and lower bounds.
+   Derive the dimension divisibility from the anticommuting action
+   and apply the general valuation argument. The arithmetic controls
+   cover n = 48, n = 256 and n = 1.
+   Compare the signed operators on basis columns before transporting the upper and lower bounds.
 4. **Release dependencies.** For the Rocq counterpart of BCDI 8.2, transport Gram
    eigenspaces through nonzero scaling and derive the full multiplicity
    recursion from the signed maximal descent. For 8.3, combine its top
