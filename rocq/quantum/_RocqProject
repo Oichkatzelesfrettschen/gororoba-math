@@ -104,6 +104,8 @@ GramSeventhRows.v
 GramSeventhCount.v
 GramStrict.v
 GramTaper.v
+GramComparison.v
+GramIntegrated.v
 GramTurn.v
 GramWindow.v
 GramWitnessTransfer.v
