@@ -103,12 +103,12 @@ theorem quaternionInsertion_axis (n : ℕ) :
     quaternionInsertion K (n + 1) (mk 0 1) = mk 0 1 := by
   rw [quaternionInsertion_mk, (quaternionInsertion_units n).1, (quaternionInsertion_units n).2]
 
-/-- Inserting one quaternion doubling gives an algebra embedding with image
-the kernel of a derivation at every level from the octonions onward. -/
+/-- The lower quaternion copy at the octonion stage extends to a unital,
+star-preserving embedding whose image equals a derivation kernel. -/
 theorem exists_tower_kernel (K : Type*) [Field K] [StarRing K] [TrivialStar K] (n : ℕ) :
     ∃ D ∈ leibnizSubmodule K (2 + n + 1), (∀ x, D (star x) = star (D x)) ∧
       ∃ f : Tower K (2 + n) →ₗ[K] Tower K (2 + n + 1),
-        (∀ x, f x = quaternionInsertion K n x) ∧ Function.Injective f ∧
+        (∀ x, f x = quaternionInsertion K n x) ∧ f 1 = 1 ∧ Function.Injective f ∧
         (∀ x, f (star x) = star (f x)) ∧ (∀ x y, f (x * y) = f x * f y) ∧
         ∀ z, D z = 0 ↔ ∃ x, f x = z := by
   induction n with
@@ -118,7 +118,7 @@ theorem exists_tower_kernel (K : Type*) [Field K] [StarRing K] [TrivialStar K] (
       { toFun := fun x => mk x 0
         map_add' := by intros; rw [add_mk, zero_add]
         map_smul' := by intros; rw [RingHom.id_apply, smul_mk, smul_zero] }
-    refine ⟨D,hd,hs,f,fun _ => rfl,?_,?_,?_,?_⟩
+    refine ⟨D,hd,hs,f,fun _ => rfl,rfl,?_,?_,?_,?_⟩
     · exact fun _ _ h => (mk_inj.mp h).1
     · intro x
       change mk (star x) 0 = star (mk x 0)
@@ -131,12 +131,14 @@ theorem exists_tower_kernel (K : Type*) [Field K] [StarRing K] [TrivialStar K] (
       rw [hk]
       exact ⟨fun h => ⟨a, by rw [h]⟩, fun ⟨_,h⟩ => (mk_inj.mp h).2.symm⟩
   | succ n ih =>
-    obtain ⟨D,hd,hs,f,he,hi,hf,hm,hk⟩ := ih
+    obtain ⟨D,hd,hs,f,he,h1,hi,hf,hm,hk⟩ := ih
     refine ⟨doubleLinear D, mapAdd_leibniz D.toAddMonoidHom hd hs, doubleLinear_star D hs,
-      doubleLinear f, ?_, ?_, doubleLinear_star f hf, ?_, ?_⟩
+      doubleLinear f, ?_, ?_, ?_, doubleLinear_star f hf, ?_, ?_⟩
     · rintro ⟨a,b⟩
       change mk (f a) (f b) = quaternionInsertion K (n + 1) (mk a b)
       rw [quaternionInsertion_mk, he, he]
+    · rw [one_eq_mk (2 + n), doubleLinear_mk, h1, _root_.map_zero]
+      rfl
     · rintro ⟨a,b⟩ ⟨c,d⟩ h
       change mk (f a) (f b) = mk (f c) (f d) at h
       obtain ⟨rfl,rfl⟩ := And.intro (hi (mk_inj.mp h).1) (hi (mk_inj.mp h).2)

@@ -294,14 +294,17 @@ The unit sign determines whether to include reflection.
 [QuaternionKernel](../lean/GororobaMath/CayleyDickson/QuaternionKernel.lean)
 constructs a copy of level m inside level m + 1 for every m ≥ 2 over
 a field with trivial star. At the octonions the derivation sends
-(a,b) to (0,u b) with u the last quaternion unit. The first coordinate
+(a,b) to (0,u b) with u = `mk 0 1`, the quaternion doubling unit.
+The first coordinate
 of the Leibniz sum vanishes by star u = −u and quaternion associativity.
 The second coordinate gives the product rule. Since u² = −1, the kernel
 consists exactly of pairs (a,0). Theorem `exists_tower_kernel` doubles
 the embedding and the derivation together. The two kernel equations
 then give independent preimages in the two halves. This copy omits
-the octonion doubling. The coordinate formula `quaternionInsertion_mk`
-and `quaternionInsertion_axis` preserve each subsequent doubling unit.
+the octonion doubling. Theorem `quaternionInsertion_axis` sends the
+newest unit at level m ≥ 3 to the newest unit at level m + 1. For
+example, e₄ maps to e₈. The pair formula `quaternionInsertion_mk`
+and `quaternionInsertion_units` carry this shift through later doublings.
 Descent through these kernels still requires transport under arbitrary
 automorphisms and compatibility of the resulting rotations.
 
