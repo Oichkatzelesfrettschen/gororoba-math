@@ -795,11 +795,62 @@ in the uniform norm. Two primitives recover the derivatives,
 including at the endpoints. Dividing the terminal slope by d
 restores the physical derivative even for inward transport.
 
-The resulting analytic coordinates at b apply to supplied analytic
-data at a. The exterior construction still needs jointly analytic
-input in stiffness and energy at a fixed throat coordinate, with the
-translated radius and both column normalizations accounted for.
-Neutral vanishing and the exterior determinant remain physical inputs.
+## Energy coordinates and the two physical columns
+
+[Energy](../lean/GororobaMath/Analysis/CataldoEnergy.lean) evaluates both
+signed exterior columns at one fixed throat coordinate a. The translated
+radius r = a − physicalShift(C) changes with stiffness. Fixing r instead
+would change the initial point of the transport. At fixed stiffness,
+dr/da = 1, so the radial derivative gives the physical slope.
+
+Write t = 1/(ρr), y = κr/ρ and z = 3κ². Reflection gives
+uᵢⱼ = (−1)ʲuᵢⱼ. Every odd coefficient vanishes. The linear map
+sending the monomial (i,j) to (i,⌊j/2⌋) has norm at most one on the
+absolutely summable coefficients. On even input its series at
+(t,z(r/ρ)²/3) equals the original series at (t,y). The map would
+combine adjacent coefficients on arbitrary input. Reflection is
+essential. This argument covers the factor H and exponent correction D
+and avoids differentiating a square root at zero energy.
+
+For either signed central index m₀, set J(c) = 6 + (c − 4)²/64 and
+m(c) = m₀ exp(log(J(c)/J(C))/2). The logarithm starts at one in its
+argument. The two branches stay opposite near the center because their
+squares agree and their difference stays nonzero. At a large fixed a,
+the unscaled candidate is
+
+    F = exp((1/2 + m + D) log r) (1 + H).
+
+Here H and D denote the energy evaluations. The joint derivative in
+direction (0,0,1) supplies the slope without differentiating along a
+moving matching point. For positive real r and nonzero κ in the
+evaluation neighborhood, `energy_overlap` separates the original mode
+as exp((1/2 + m + D) log κ) times F. This is a value identity. Its
+use for the outgoing solution still requires the slope identity and
+agreement of the selected columns with those in `boundary_matching`.
+
+`analytic_amplitudes` takes both signs at one positive scale, one a
+and one smaller b. Write the minus and plus coordinates as (S,Q)
+and (R,P). On [b,a] the two terms containing the common potential
+cancel in the derivative of YW − VZ, where V and W are the slopes
+of Y and Z. The determinant at b therefore gives
+
+    (3/2)(SP − QR) = Y(a) W(a) − V(a) Z(a).
+
+The factor 3/2 belongs to the throat basis. The right side belongs
+to the exterior columns. At neutrality the singular mode f must
+satisfy f(b)V(b) − f′(b)Y(b) = 0. This minor equals 3Q/2 even
+when a component vanishes. Once the independent exterior determinant
+equals 2μ, the neutral identity gives 3SP/2 = 2μ and excludes S = 0
+and P = 0. The physical neutral contact and static normalization
+remain separate applications.
+
+[Dereziński and Faupin](https://arxiv.org/abs/2111.04109v2),
+Propositions 1.7 and 1.8, distinguish nonzero frequency from the
+zero-energy problem for perturbed Bessel operators. Here the
+energy-dependent Coulomb term has a 1/r tail at nonzero energy.
+The short-range assumption on the perturbation in Proposition 1.7
+does not cover that term. The series argument concerns a local
+energy representation at finite radius.
 
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
@@ -818,7 +869,7 @@ Run from `lean/` with the pinned toolchain.
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
     Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
-    Unscaled HalfPlane Matching Segment Transfer
+    Unscaled HalfPlane Matching Segment Energy Transfer
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
