@@ -68,7 +68,7 @@ private theorem remainder : ∀ y, 0 ≤ y → 0 ≤ r₀ y := by
     · norm_num
       ring
 
-/-- All cutoffs include zero, where the gain equals one eighth. -/
+/-- At cutoff zero the polynomial equals one and the additive term equals one eighth. -/
 theorem compare (x : ℝ) (hx : 0 ≤ x) :
     Reflection.lower x + exp (-8*x) * gain (4*x) / 8 ≤ octonion x := by
   have hr := mul_nonneg (exp_pos (-8*x)).le (remainder (4*x) (by positivity))
