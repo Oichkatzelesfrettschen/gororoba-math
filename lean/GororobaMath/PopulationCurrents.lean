@@ -60,19 +60,20 @@ theorem dimensions (G : SimpleGraph V) [DecidableRel G.Adj]
   rw [rank_transpose] at hv
   exact ⟨hv, by omega⟩
 
-omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 /-- Node observations hide any added boundary current in a chain complex. -/
-theorem boundary_invisible {F : Type*} (d : (E → ℝ) →ₗ[ℝ] (V → ℝ))
-    (c : (F → ℝ) →ₗ[ℝ] (E → ℝ)) (chain : d.comp c = 0)
-    (j : E → ℝ) (z : F → ℝ) : d (j + c z) = d j := by
+theorem boundary_invisible {R X Y Z : Type*} [Semiring R]
+    [AddCommMonoid X] [AddCommMonoid Y] [AddCommMonoid Z]
+    [Module R X] [Module R Y] [Module R Z]
+    (d : Y →ₗ[R] Z) (c : X →ₗ[R] Y) (chain : d.comp c = 0)
+    (j : Y) (z : X) : d (j + c z) = d j := by
   have h : d (c z) = 0 := LinearMap.congr_fun chain z
   rw [map_add, h, add_zero]
 
 /-- On a one-dimensional grid the increments leave a single boundary value free. -/
-def changes (j : ℕ → ℝ) (i : ℕ) := j (i + 1) - j i
+def changes {A : Type*} [Sub A] (j : ℕ → A) (i : ℕ) := j (i + 1) - j i
 
-theorem boundary_recovery :
-    ∀ j k, (changes j, j 0) = (changes k, k 0) → j = k := by
+theorem boundary_recovery {A : Type*} [AddGroup A] :
+    ∀ j k : ℕ → A, (changes j, j 0) = (changes k, k 0) → j = k := by
   intro j k h
   funext n
   induction n with
@@ -80,12 +81,15 @@ theorem boundary_recovery :
   | succ n ih =>
     have t : changes j n = changes k n := congrFun (congrArg Prod.fst h) n
     unfold changes at t
-    linarith
+    rw [ih] at t
+    simpa using congrArg (fun u => u + k n) t
 
-theorem missing_boundary : ¬ (∀ j k, changes j = changes k → j = k) := by
+theorem missing_boundary {A : Type*} [AddGroup A] [Nontrivial A] :
+    ¬ (∀ j k : ℕ → A, changes j = changes k → j = k) := by
   intro h
-  have e := h (fun _ => 0) (fun _ => 1) (by funext i; simp [changes])
-  exact zero_ne_one (congrFun e 0)
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne A
+  have e := h (fun _ => x) (fun _ => y) (by funext i; simp [changes])
+  exact hxy (congrFun e 0)
 
 omit [DecidableEq E] in
 /-- A scalar potential difference pairs to zero with every invisible current. -/

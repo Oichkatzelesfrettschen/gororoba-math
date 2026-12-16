@@ -24,3 +24,9 @@ image can miss every nonzero cycle. The added orthogonal lemma proves
 the vanishing dot product with a potential difference. Neither lemma
 establishes a full Hodge decomposition or constrains kinetic rates.
 Lean 4.35.0 replays the extended module with warnings fatal at compilation.
+
+Hosted review finds the chain statement unnecessarily restricted to real
+coordinate spaces. The proof now accepts modules over a semiring.
+The discrete grid proof also reduces to cancellation in an additive
+group. The counterexample assumes two distinct elements. Both changes
+pass compilation and kernel replay.
