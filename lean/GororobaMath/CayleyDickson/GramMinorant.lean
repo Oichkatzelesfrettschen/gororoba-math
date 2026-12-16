@@ -119,10 +119,11 @@ theorem integrate {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
     exact ⟨hr, fun a ha => (hl a ha).trans_lt hr⟩)
   apply (div_le_iff₀ (mul_pos hk hp)).mpr
   refine (sub_le_sub_left cap _).trans ?_
-  rw [← integral_sub hP h22, ← smul_eq_mul, ← setIntegral_const, ← integral_indicator measurableSet_Ioi]
+  rw [← integral_sub hP h22, ← smul_eq_mul, ← setIntegral_const,
+    ← integral_indicator measurableSet_Ioi]
   refine integral_mono_ae (hP.sub h22) ((integrable_const _).indicator measurableSet_Ioi) ?_
   filter_upwards [hs] with x hx
-  simp only [Pi.sub_apply, identity, Set.indicator, Set.mem_Ioi]
+  simp only [identity, Set.indicator, Set.mem_Ioi]
   exact minorant c hc l r x k hr hx hk hl balance
 
 end GramLimit.Contact
