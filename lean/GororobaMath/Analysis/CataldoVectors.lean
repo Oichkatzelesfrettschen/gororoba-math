@@ -105,8 +105,8 @@ private theorem gamma_gap {μ : ℂ} (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) 
   push_cast
   linear_combination e
 
-theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -144,6 +144,7 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
           HasDerivAt L A 0 ∧ HasDerivAt U B 0 ∧
           ∀ c : ℂ, (L 0 + c * U 0,
             (r : ℂ)⁻¹ * (A + L 0 / 2) + c * ((r : ℂ)⁻¹ * (B + U 0 / 2))) ≠ (0, 0) := by
+  have hb := real_base_ne_zero C
   have hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * μ‖ :=
     neutral_gap lo hi eq (by simp; norm_num)
   have hn : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * -(μ : ℂ)‖ := by
@@ -159,7 +160,7 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
   have upper : 2 * (μ : ℂ).re ≤ 4.91 := by
     rw [ofReal_re]
     nlinarith [mul_nonneg (sub_nonneg.mpr lo) (show 4 - C ≥ 0 by linarith)]
-  filter_upwards [self_mem_nhdsWithin, small_resonance lo hi hm eq hb] with ρ hr h
+  filter_upwards [self_mem_nhdsWithin, small_resonance lo hi hm eq] with ρ hr h
   obtain ⟨u, H, D, G, E, Q, T, hu, hp, hm', ⟨hd, hD, he, hE⟩, R, hc, hz, coeff, window⟩ := h
   refine ⟨u, H, D, G, E, Q, T, R, hc, hz, coeff, hu, hp, hm', ?_⟩
   filter_upwards [self_mem_nhdsWithin, column_comparison hb hs (show ρ ≠ 0 from hr)

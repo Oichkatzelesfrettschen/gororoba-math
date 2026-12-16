@@ -164,7 +164,7 @@ private theorem scaled_even (C h : ℂ) :
 /-- For both signs the normalized correction and the exponent correction
 are even in y. The common input represents the translated rational tail
 on the closed bidisk after both scalings. -/
-theorem translated_parity {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem translated_parity {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
     ∃ H D G E, ColumnBranch (↑(2 * μ : ℝ)) H D ∧ ColumnBranch (↑(2 * -μ : ℝ)) G E ∧
     ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ v : ℂ → Bidisk, Tendsto v (𝓝 0) (𝓝 0) ∧

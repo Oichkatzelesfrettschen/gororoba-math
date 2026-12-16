@@ -166,7 +166,7 @@ and h, choose ρ positive with |ρ d| < 1 for each d. Each reciprocal has a
 geometric series in the sum norm. Convolution and finite sums therefore
 represent the full tail. Its static constant is (C² − 8C + 384)/64.
 The second scaling evaluates this same tail at radius ρε and drives the
-coefficient norm to zero. For fixed real C in [3.27, 3.28], `translated_columns`
+coefficient norm to zero. For fixed real C in [3.27, 105/32], `translated_columns`
 retains both analytic maps in the coefficient input, local recovery near
 the origin and their equations at the same scaled input. The [translation proof](../lean/GororobaMath/Analysis/CataldoTranslation.lean)
 chooses one neighborhood before the radius for the physical shift h = b/(2B)
@@ -626,8 +626,15 @@ interval given two solutions for one potential.
 ## Matching at fixed radius
 
 [Matching](../lean/GororobaMath/Analysis/CataldoMatching.lean) proves
-`Physical.fixed_radius_matching` for 3.27 ≤ C ≤ 3.28, μ > 2,
-μ² = 6 + (C − 4)²/64 and nonzero indicial base. Choose a sufficiently
+`Physical.fixed_radius_matching` for 3.27 ≤ C ≤ 105/32, μ > 2,
+and μ² = 6 + (C − 4)²/64. The real indicial base equals
+((C − 4)² + 368)/64, so it stays positive. At C = 105/32 the square
+of 2μ equals 393745/16384. It lies between 4.90² and 4.91².
+The distance to the nearest integer is at least 0.09 throughout
+the interval. A complex displacement of size at most 0.04 therefore
+leaves a denominator of modulus at least 0.05.
+
+Choose a sufficiently
 small nonzero scale ρ, then small positive a and sufficiently large
 physical radius r. The frequency disk can depend on all three.
 
@@ -707,6 +714,93 @@ the neutral endpoint limits, a family of upper zeros, its derivative
 bounds and the off-axis remainder estimates. The fixed-stiffness disk
 alone does not supply this family. The open rows track each use.
 
+## Varying stiffness at fixed translation
+
+The inverse for the exterior columns uses a fixed gap s = 2μ at
+the reference stiffness C. Write B(c) = (c² − 8c + 384)/64.
+For a nearby stiffness c the input includes the constant
+u₀ = B(c) − B(C). The normalized amplitude has H₀ = 0.
+The constant projection of the exponent equation gives
+sD₀ + D₀² = u₀. Completing the square gives
+
+    (μ + D₀)² = μ² + B(c) − B(C) = 6 + (c − 4)²/64.
+
+At c = C, continuity from small input keeps s + D₀ nonzero.
+Thus D₀ = 0 there and the signed root passes through μ.
+The three stiffness slices at 0 and ±1 reconstruct the entire
+quadratic dependence at fixed translation. Only the input at
+the center has to shrink to zero for the local analytic inverse.
+The theorem applies separately to either sign of μ. Identifying
+the resulting data with the physical translated columns and
+descending from frequency to energy remain separate steps.
+
+## Local throat coordinates
+
+Set x = r − 1 and z = 3κ². The constant term of x²V is 5/16.
+Removing the square root of x in logarithmic radius adds 1/4.
+The resulting 9/16 gives exponents ±3/4 before restoring that
+square root. The singular and regular powers are −1/4 and 5/4.
+
+The remainder consists of the rational static term less 5/16 and
+z(x²/3 + 4x/9). It lies in the span of 1, C, C² and z. The four
+slices at (0,0), (1,0), (−1,0) and (0,1) have weights
+1 − C² − z, (C² + C)/2, (C² − C)/2 and z. The polynomial identity
+in `throat_family` holds throughout the parameter space. Shrinking
+x = εt/2 makes the input norm small at each chosen center.
+
+The signed gaps ±3/2 stay at least 1/2 from every integer.
+On the bidisk axis (t,0) the diagonal correction vanishes.
+Reversing logarithmic radius changes the first derivative's sign
+and preserves the second derivative. Each mode is x^a F(x) on the
+principal slit plane, with F analytic and F(0) = 1. Scaling its
+derivative leaves aF + xF′. The exponents sum to one, so the
+Wronskian loses its branch powers. Its limit in singular, regular
+order is 5/4 − (−1/4) = 3/2. The common radial equation makes
+the Wronskian constant on a small positive interval.
+The two columns and their derivatives are analytic on a common right
+half-disk. The identity theorem extends the determinant value 3/2
+to every point of that half-disk. Both `throat_coordinates` and
+`throat_transport` retain the identity for the very columns used in
+the projection. The exterior determinant still requires separate data.
+
+At a sufficiently small fixed slit radius, `throat_coordinates`
+gives analytic coefficients for any supplied analytic value and
+slope. Joint analyticity supplies a product neighborhood. For each
+parameter the radial equation holds on a short positive interval.
+Both sides are analytic on the same right half-disk because all
+poles have nonpositive real part. The identity theorem extends the
+equation to that disk. The smaller of the two radii works for both
+modes and all nearby parameters.
+
+The algebraic lemma `throat_neutral` takes the exterior determinant
+2m and the coefficient pairs (S,0) and (R,P) as hypotheses. Bilinearity
+cancels R and gives 3SP/2 = 2m. Applying the lemma requires a proof
+that the regular coefficient of the first exterior column vanishes.
+
+## Transport between positive radii
+
+[Segment](../lean/GororobaMath/Analysis/CataldoSegment.lean) takes
+analytic initial data at a positive radius a. Set d = b − a and
+x(t) = a + dt for 0 ≤ t ≤ 1. The interval stays positive for a
+positive destination b. The rescaled potential is d²V(x(t)).
+The initial slope becomes dv. The kernel at t integrates the
+rescaled potential times the solution against t − s for s ≤ t.
+Extending the lag by zero above the diagonal preserves continuity.
+
+The operator factors through multiplication by the potential
+followed by a fixed integration operator. The factorial estimate
+for Volterra iterates gives invertibility for every bounded
+potential. Analytic inversion gives dependence on both parameters
+in the uniform norm. Two primitives recover the derivatives,
+including at the endpoints. Dividing the terminal slope by d
+restores the physical derivative even for inward transport.
+
+The resulting analytic coordinates at b apply to supplied analytic
+data at a. The exterior construction still needs jointly analytic
+input in stiffness and energy at a fixed throat coordinate, with the
+translated radius and both column normalizations accounted for.
+Neutral vanishing and the exterior determinant remain physical inputs.
+
 Run `python3 -I ci/check_cataldo.py` from the root to list the next
 obligations. After reviewing a change to an obligation, its prerequisites
 or a theorem statement, run the same command with `--render` into a
@@ -724,7 +818,7 @@ Run from `lean/` with the pinned toolchain.
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
     Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
-    Unscaled HalfPlane Matching Transfer
+    Unscaled HalfPlane Matching Segment Transfer
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

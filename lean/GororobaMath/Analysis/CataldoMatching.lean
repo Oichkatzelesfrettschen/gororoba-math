@@ -512,8 +512,8 @@ private theorem normalized_analytic {μ ρ k : ℂ} {H D G E : Bidisk} {a : ℝ}
   have hs : AnalyticAt ℂ whittakerShift k := by unfold whittakerShift; fun_prop
   exact (hs.mul hl).cexp.mul h
 
-theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -546,7 +546,7 @@ theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 
     rw [Int.cast_neg]
     linear_combination -e
   have ind : (μ : ℂ)^2 = 6 + ((C : ℂ) - 4)^2 / 64 := by exact_mod_cast eq
-  filter_upwards [self_mem_nhdsWithin, moving_window lo hi hm eq hb] with ρ hr data
+  filter_upwards [self_mem_nhdsWithin, moving_window lo hi hm eq] with ρ hr data
   have nz : ρ ≠ (0 : ℂ) := hr
   obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
   obtain ⟨Q, plus⟩ := chart nz gap ind hu hp
@@ -682,8 +682,8 @@ theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 
   unfold point at *
   linear_combination h
 
-theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -706,7 +706,7 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
             readSeries (point ρ k r) D = k^2 * R k ∧
             readSeries (point ρ k r) D = -readSeries (point ρ k r) E ∧
             CenterMatch μ ρ k r (g k) (restored k (w k) r) (slope k (w k) r) H D G E := by
-  filter_upwards [boundary_matching lo hi hm eq hb] with ρ data
+  filter_upwards [boundary_matching lo hi hm eq] with ρ data
   obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam
@@ -715,6 +715,115 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
   filter_upwards [disk] with r out
   obtain ⟨w,δ,hd,_,inside⟩ := out
   exact ⟨w,δ,hd,inside⟩
+
+theorem throat_window {p : ℂ × ℂ} {s ε : ℂ} {H : ℂ × ℂ → Bidisk}
+    (a : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) (p,0))
+    (ode : ∀ᶠ b in 𝓝 p, ∀ k : ℂ, b.2 = 3 * k ^ 2 →
+      ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+        HasDerivAt (deriv (throatMode s ε (H b)))
+          (radialPotential b.1 0 k x * throatMode s ε (H b) x) x) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ b in 𝓝 p, ∀ k : ℂ, b.2 = 3 * k ^ 2 →
+      ∀ x ∈ halfDisk δ, let f := throatMode s ε (H b)
+        AnalyticAt ℂ f x ∧ HasDerivAt f (deriv f x) x ∧
+        HasDerivAt (deriv f) (radialPotential b.1 0 k x * f x) x := by
+  obtain ⟨δ,hd,small⟩ := Metric.mem_nhds_iff.mp a.eventually_analyticAt
+  refine ⟨δ,hd,?_⟩
+  filter_upwards [ode,Metric.ball_mem_nhds p hd] with b hb near k hk
+  let f := throatMode s ε (H b)
+  have af : AnalyticOnNhd ℂ f (halfDisk δ) := by
+    intro x hx
+    have mem : (b,x) ∈ ball (p,0) δ := by
+      rw [mem_ball,Prod.dist_eq,max_lt_iff,dist_zero_right]
+      exact ⟨near,hx.2⟩
+    have hl : AnalyticAt ℂ log x := by
+      rw [Complex.analyticAt_iff_eventually_differentiableAt]
+      filter_upwards [isOpen_slitPlane.eventually_mem (show x ∈ slitPlane from Or.inl hx.1)]
+        with y hy using differentiableAt_log hy
+    have hf : AnalyticAt ℂ (throatFactor ε (H b)) x :=
+      (small mem).comp (f := fun y => (b,y)) (analyticAt_const.prod analyticAt_id)
+    exact ((analyticAt_const (v := (1 - s) / 2)).mul hl).cexp.mul hf
+  have av : AnalyticOnNhd ℂ (radialPotential b.1 0 k) (halfDisk δ) := by
+    intro x hx
+    have pos := hx.1
+    have n : x ≠ 0 := slitPlane_ne_zero (Or.inl pos)
+    have o : x + 1 ≠ 0 := by
+      intro h
+      have := congrArg Complex.re h
+      simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at this
+      linarith
+    have t : 3 * x + 4 ≠ 0 := by
+      intro h
+      have := congrArg Complex.re h
+      norm_num at this
+      linarith
+    unfold radialPotential exteriorNumerator
+    simp only [add_zero]
+    fun_prop (disch := first | exact n | exact o | exact t | positivity |
+      simp [n,o,t])
+  have eq : EqOn (deriv (deriv f)) (fun x => radialPotential b.1 0 k x * f x)
+      (halfDisk δ) := by
+    apply extend_interval hd (fun x hx => (af x hx).deriv.deriv)
+      (fun x hx => (av x hx).mul (af x hx))
+    have lim : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    filter_upwards [lim.eventually (hb k hk),self_mem_nhdsWithin] with x h pos
+    exact (h (ofReal_mem_slitPlane.mpr pos)).deriv
+  intro x hx
+  refine ⟨af x hx,(af x hx).differentiableAt.hasDerivAt,?_⟩
+  have d := (af x hx).deriv.differentiableAt.hasDerivAt
+  rw [eq hx] at d
+  exact d
+
+theorem throat_coordinates (C z : ℂ) :
+    ∃ ε : ℂ, ε ≠ 0 ∧ ∃ H G : ℂ × ℂ → Bidisk,
+      ∃ δ : ℝ, 0 < δ ∧
+      (∀ᶠ p in 𝓝 (C,z), throatFactor ε (H p) 0 = 1 ∧ throatFactor ε (G p) 0 = 1 ∧
+        ∀ k : ℂ, p.2 = 3 * k ^ 2 →
+        ∀ x ∈ halfDisk δ,
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          HasDerivAt f (deriv f x) x ∧ HasDerivAt g (deriv g x) x ∧
+          HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
+          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x ∧
+          f x * deriv g x - deriv f x * g x = 3 / 2) ∧
+      ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+        ∀ y v : ℂ × ℂ → ℂ, AnalyticAt ℂ y (C,z) → AnalyticAt ℂ v (C,z) →
+        ∃ A : ℂ × ℂ → ℂ × ℂ, AnalyticAt ℂ A (C,z) ∧ ∀ᶠ p in 𝓝 (C,z), ∀ S Q : ℂ,
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          (S * f x + Q * g x = y p ∧ S * deriv f x + Q * deriv g x = v p) ↔ (S,Q) = A p := by
+  obtain ⟨ε,he,H,G,a,b,h⟩ := throat_basis C z
+  obtain ⟨r,hr,u⟩ := throat_window (s := 3 / 2) a (by
+    filter_upwards [h] with p hp k hk
+    filter_upwards [(hp.2.2 k hk).2] with x hx cut using (hx cut).1)
+  obtain ⟨t,ht,w⟩ := throat_window (s := -(3 / 2)) b (by
+    filter_upwards [h] with p hp k hk
+    filter_upwards [(hp.2.2 k hk).2] with x hx cut using (hx cut).2.1)
+  refine ⟨ε,he,H,G,min r t,lt_min hr ht,?_,?_⟩
+  · filter_upwards [h,u,w] with p hp m n
+    refine ⟨hp.1,hp.2.1,fun k hk x hx => ?_⟩
+    let f := throatMode (3 / 2) ε (H p)
+    let g := throatMode (-(3 / 2)) ε (G p)
+    have af : AnalyticOnNhd ℂ f (halfDisk (min r t)) :=
+      fun y hy => (m k hk y ⟨hy.1,(lt_min_iff.mp hy.2).1⟩).1
+    have ag : AnalyticOnNhd ℂ g (halfDisk (min r t)) :=
+      fun y hy => (n k hk y ⟨hy.1,(lt_min_iff.mp hy.2).2⟩).1
+    have det : EqOn (fun y => f y * deriv g y - deriv f y * g y)
+        (fun _ => (3 / 2 : ℂ)) (halfDisk (min r t)) := by
+      apply extend_interval (lt_min hr ht)
+      · exact fun y hy => ((af y hy).mul (ag y hy).deriv).sub ((af y hy).deriv.mul (ag y hy))
+      · exact fun _ _ => analyticAt_const
+      · exact (hp.2.2 k hk).1
+    obtain ⟨_,i,j⟩ := m k hk x ⟨hx.1,(lt_min_iff.mp hx.2).1⟩
+    obtain ⟨_,l,o⟩ := n k hk x ⟨hx.1,(lt_min_iff.mp hx.2).2⟩
+    exact ⟨i,l,j,o,det hx⟩
+  obtain ⟨k,hk⟩ : ∃ k : ℂ, z = 3 * k ^ 2 := by
+    refine ⟨(z / 3) ^ ((↑(2 : ℕ) : ℂ)⁻¹),?_⟩
+    rw [cpow_nat_inv_pow _ (by decide : (2 : ℕ) ≠ 0)]
+    ring
+  filter_upwards [(h.self_of_nhds.2.2 k hk).2,throat_data (s := 3 / 2) a,
+    throat_data (s := -(3 / 2)) b] with x hx u w cut y v ay av
+  exact ⟨_,throat_project (u cut).1 (u cut).2 (w cut).1 (w cut).2 ay av (hx cut).2.2⟩
 
 end
 end GororobaMath.Cataldo.Physical

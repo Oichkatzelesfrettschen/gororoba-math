@@ -228,8 +228,8 @@ theorem inner_data_ne_zero {s : ℂ} {H D Q G E T : Bidisk} {p : ℂ × ℂ}
     exp (z / 2) / r * (B + U / 2) * (exp (z / 2) * L) = 0
   linear_combination exp (z / 2) * U * hy - exp (z / 2) / r * (B + U / 2) * hx
 
-theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2 * μ) u H D ∧ ColumnAt (-(2 * μ)) u G E ∧
       ∀ᶠ r : ℝ in atTop, ∀ᶠ κ : ℂ in 𝓝 0,
@@ -242,7 +242,7 @@ theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
           HasDerivAt (logColumn (2 * μ) H D p) B 0 ∧
           ∀ c : ℂ, (L + c * U,
             (r : ℂ)⁻¹ * (A + L / 2) + c * ((r : ℂ)⁻¹ * (B + U / 2))) ≠ (0, 0) := by
-  filter_upwards [small_resonance lo hi hm hiμ hb] with ρ h
+  filter_upwards [small_resonance lo hi hm hiμ] with ρ h
   obtain ⟨u, H, D, G, E, Q, T, hu, hp, hn, _, _, _, _, _, e⟩ := h
   refine ⟨u, H, D, G, E, Q, T, hu, hp, hn, ?_⟩
   filter_upwards [e, eventually_gt_atTop 0] with r f hr

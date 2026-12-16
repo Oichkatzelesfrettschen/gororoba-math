@@ -100,6 +100,15 @@ noncomputable def exteriorNumerator (C t w : ℂ) :=
 /-- The static constant removed before applying the inverse function theorem. -/
 noncomputable def indicialBase (C : ℂ) := (C ^ 2 - 8 * C + 384) / 64
 
+theorem real_base_ne_zero (C : ℝ) : indicialBase C ≠ 0 := by
+  have hp : 0 < ((C - 4) ^ 2 + 368) / 64 := by positivity
+  have he : indicialBase C = (↑(((C - 4) ^ 2 + 368) / 64 : ℝ) : ℂ) := by
+    unfold indicialBase
+    push_cast
+    ring
+  rw [he]
+  exact Complex.ofReal_ne_zero.mpr hp.ne'
+
 /-- The scaled static potential minus its constant, plus the energy term.
 The factor 5184 includes the nine from the squared third denominator. -/
 noncomputable def translatedTail (C h t y : ℂ) :=
@@ -198,7 +207,7 @@ theorem translated_equation (C h t y x : ℂ) (ht : t ≠ 0) (hx : x * t = 1 + h
 
 /-- A rational bracket containing neutrality gives the two real centers
 used by the complex multiplier estimate. -/
-theorem neutral_gap {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem neutral_gap {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) {s : ℂ}
     (hs : ‖s - ((2 * μ : ℝ) : ℂ)‖ ≤ 4 / 100) (k : ℤ) :
     1 / 20 ≤ ‖(k : ℂ) + s‖ := by
@@ -363,7 +372,7 @@ private theorem signed_branch (s : ℂ) (gap : ∀ k : ℤ, 1 / 20 ≤ ‖(k : �
 
 /-- The same radius and the same coefficient family serve both signs
 of the indicial root. The smallness neighborhood can depend on C and h. -/
-theorem translated_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem translated_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
     ∃ H D G E, ColumnBranch (↑(2 * μ : ℝ)) H D ∧ ColumnBranch (↑(2 * -μ : ℝ)) G E ∧
     ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ u : Bidisk, Tendsto (scaledTail u) (𝓝 0) (𝓝 0) ∧
@@ -399,5 +408,60 @@ theorem complex_wronskian_constant {U : Set ℂ} (ho : IsOpen U) (hc : IsPreconn
   exact ho.is_const_of_deriv_eq_zero (f := fun t => u t * q t - p t * v t) hc
     (fun t ht => (hd t ht).differentiableAt.differentiableWithinAt)
     (fun t ht => (hd t ht).deriv) hx hy
+
+/-- The throat coordinate is x itself. Energy z equals three times the
+squared scaled frequency. Removing 5/16 leaves zero constant term. -/
+noncomputable def throatTail (C z x : ℂ) :=
+  (1 / 9216) * exteriorNumerator C 1 x * pole 1 x ^ 2 * pole (3 / 4) x ^ 2 +
+    z * (x ^ 2 / 3 + 4 / 9 * x) - 5 / 16
+
+private theorem throat_series (C z : ℂ) :
+    Represents (fun t _ => throatTail C z ((1 / 2) * t)) := by
+  have ht := (constant_series (1 / 2)).mul first_series
+  have hn : Represents (fun t _ => exteriorNumerator C 1 ((1 / 2) * t)) := by
+    unfold exteriorNumerator
+    exact ((((constant_series _).add ((constant_series _).mul ht)).add
+      ((constant_series _).mul (ht.pow 2))).add
+      ((constant_series _).mul (ht.pow 3))).add ((constant_series _).mul (ht.pow 4))
+  have hp (d : ℂ) (h : ‖d * (1 / 2)‖ < 1) :
+      Represents (fun t _ => pole d ((1 / 2) * t)) := by
+    simpa only [pole, mul_assoc] using reciprocal_series h
+  have hz := ((ht.pow 2).mul (constant_series (3 : ℂ)⁻¹)).add
+    ((constant_series (4 / 9)).mul ht)
+  unfold throatTail
+  simp only [sub_eq_add_neg, div_eq_mul_inv]
+  exact (((((constant_series _).mul hn).mul ((hp 1 (by norm_num [norm_div])).pow 2)).mul
+    ((hp (3 / 4) (by norm_num [norm_mul, norm_div])).pow 2)).add
+    ((constant_series _).mul hz)).add (constant_series _)
+
+theorem throat_scaling (C z : ℂ) :
+    ∃ u : Bidisk, Tendsto (scaledTail u) (𝓝 0) (𝓝 0) ∧
+      ∀ ε : ℂ, ‖ε‖ ≤ 1 → ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+        HasSum (fun i : ℕ × ℕ => scaledTail u ε i * (t ^ i.1 * y ^ i.2))
+          (throatTail C z (1 / 2 * ε * t)) := by
+  obtain ⟨u, hu⟩ := throat_series C z
+  have h0 : u 0 = 0 := by
+    have h := hu 0 0 (by simp) (by simp)
+    dsimp only at h
+    rw [← show throatTail C z (1 / 2 * 0) = 0 by
+      norm_num [throatTail, pole, exteriorNumerator], ← h.tsum_eq, tsum_eq_single (0, 0)]
+    · simp; rfl
+    · rintro ⟨i,j⟩ hij
+      by_cases hi : i = 0
+      · have hj : j ≠ 0 := by rintro rfl; exact hij (by simp [hi])
+        simp [zero_pow hj]
+      · simp [zero_pow hi]
+  refine ⟨u, scaled_small u, ?_⟩
+  intro ε he t y ht hy
+  have bound (a : ℂ) (ha : ‖a‖ ≤ 1) : ‖ε * a‖ ≤ 1 := by
+    rw [norm_mul]
+    exact (mul_le_of_le_one_right (norm_nonneg _) ha).trans he
+  rw [mul_assoc]
+  apply (hu _ _ (bound t ht) (bound y hy)).congr_fun
+  intro i
+  rw [scaled_mode u he]
+  split
+  next hi => subst i; simp [h0]
+  next => rw [pow_add, mul_pow, mul_pow]; ring
 
 end GororobaMath.Cataldo
