@@ -85,5 +85,19 @@ theorem flare (r b a dh correction : ℝ) (radius : 0 < r)
     (nullEq : r * b + a * dh + correction = 0) : b ≤ 0 := by
   exact nonpos_of_mul_nonpos_right (by linarith [mul_nonneg central lapse]) radius
 
+/-- At simultaneous stationary radius and lapse, the same Wick term W
+enters the angular and radial equations. Eliminating it removes the
+choice of finite mass scale. R denotes squared radius, x denotes r r'',
+d is the scaled screened null correction and c the trace contact. -/
+theorem stationary (R x a K d c W Q : ℝ)
+    (central : 0 < a) (outside : a ≤ R) (minimum : 0 ≤ x)
+    (sign : 0 ≤ d) (contact : c < 1)
+    (radial : Q = 1 + d - W - c)
+    (angular : R * K + x = Q + W)
+    (nullEq : x + a * K + d = 0) : False := by
+  have neg : K ≤ 0 := nonpos_of_mul_nonpos_right (by linarith) central
+  have loss := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr outside) neg
+  linarith
+
 end
 end Relativity.ScreenedVacuum
