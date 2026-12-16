@@ -717,7 +717,7 @@ noncomputable def normalization (μ ρ : ℂ) (H D G E : Bidisk) (a : ℝ) (S : 
     (signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k)
 
 open Complex in
-theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
@@ -790,7 +790,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
     linear_combination -(conversion k * k) * slope'
 
 open Complex in
-theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧

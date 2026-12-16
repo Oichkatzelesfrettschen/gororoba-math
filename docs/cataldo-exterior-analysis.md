@@ -166,7 +166,7 @@ and h, choose ρ positive with |ρ d| < 1 for each d. Each reciprocal has a
 geometric series in the sum norm. Convolution and finite sums therefore
 represent the full tail. Its static constant is (C² − 8C + 384)/64.
 The second scaling evaluates this same tail at radius ρε and drives the
-coefficient norm to zero. For fixed real C in [3.27, 3.28], `translated_columns`
+coefficient norm to zero. For fixed real C in [3.27, 105/32], `translated_columns`
 retains both analytic maps in the coefficient input, local recovery near
 the origin and their equations at the same scaled input. The [translation proof](../lean/GororobaMath/Analysis/CataldoTranslation.lean)
 chooses one neighborhood before the radius for the physical shift h = b/(2B)
@@ -626,8 +626,15 @@ interval given two solutions for one potential.
 ## Matching at fixed radius
 
 [Matching](../lean/GororobaMath/Analysis/CataldoMatching.lean) proves
-`Physical.fixed_radius_matching` for 3.27 ≤ C ≤ 3.28, μ > 2,
-μ² = 6 + (C − 4)²/64 and nonzero indicial base. Choose a sufficiently
+`Physical.fixed_radius_matching` for 3.27 ≤ C ≤ 105/32, μ > 2,
+and μ² = 6 + (C − 4)²/64. The real indicial base equals
+((C − 4)² + 368)/64, so it stays positive. At C = 105/32 the square
+of 2μ equals 393745/16384. It lies between 4.90² and 4.91².
+The distance to the nearest integer is at least 0.09 throughout
+the interval. A complex displacement of size at most 0.04 therefore
+leaves a denominator of modulus at least 0.05.
+
+Choose a sufficiently
 small nonzero scale ρ, then small positive a and sufficiently large
 physical radius r. The frequency disk can depend on all three.
 

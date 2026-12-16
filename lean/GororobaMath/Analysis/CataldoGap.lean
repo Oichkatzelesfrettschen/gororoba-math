@@ -182,7 +182,7 @@ def MovingColumn (s : ℂ) (H D : ℂ × Bidisk → Bidisk) : Prop :=
     ∀ᶠ p in 𝓝 (s, (0 : Bidisk)), ColumnAt p.1 p.2 (H p) (D p) ∧
       (reflectY p.2 = p.2 → reflectY (H p) = H p ∧ reflectY (D p) = D p)
 
-theorem moving_gap {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem moving_gap {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∃ H D, MovingColumn (↑(2 * μ : ℝ)) H D := by
   let s : ℂ := ↑(2 * μ : ℝ)
@@ -292,7 +292,7 @@ private theorem reflect_input {u : Bidisk} {t y z : ℂ}
 
 /-- Both signs use the same even coefficient family. The complex gap,
 closure, scale and evaluation coordinates vary independently. -/
-theorem joint_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem joint_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∃ u : ClosureScale → Bidisk, AnalyticAt ℂ u (C, 0) ∧ u (C, 0) = 0 ∧
       Tendsto u (𝓝 (C, (0 : ℂ))) (𝓝 0) ∧

@@ -369,7 +369,7 @@ theorem shifted_family (C h : ℂ) :
   rw [← value]
   exact hs _
 
-theorem shifted_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem shifted_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
     ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∀ᶠ ε in 𝓝 (0 : ℂ),
       ∃ U H D : ℂ → Bidisk, AnalyticAt ℂ H C ∧ AnalyticAt ℂ D C ∧
@@ -803,7 +803,7 @@ theorem radial_window {P : ℂ × ℂ → Prop} (h : ∀ᶠ p in 𝓝 0, P p) (�
     simpa using (show ContinuousAt (fun κ : ℂ => ((r : ℂ)⁻¹ / ρ, κ * r / ρ)) 0 by fun_prop).tendsto
   exact e.eventually hr
 
-theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧

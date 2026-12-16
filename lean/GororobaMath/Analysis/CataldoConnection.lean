@@ -228,7 +228,7 @@ theorem inner_data_ne_zero {s : ℂ} {H D Q G E T : Bidisk} {p : ℂ × ℂ}
     exp (z / 2) / r * (B + U / 2) * (exp (z / 2) * L) = 0
   linear_combination exp (z / 2) * U * hy - exp (z / 2) / r * (B + U / 2) * hx
 
-theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem inner_vectors {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2 * μ) u H D ∧ ColumnAt (-(2 * μ)) u G E ∧

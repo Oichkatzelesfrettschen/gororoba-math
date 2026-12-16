@@ -105,7 +105,7 @@ private theorem gamma_gap {μ : ℂ} (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) 
   push_cast
   linear_combination e
 
-theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧

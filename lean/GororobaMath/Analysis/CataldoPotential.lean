@@ -100,6 +100,15 @@ noncomputable def exteriorNumerator (C t w : ℂ) :=
 /-- The static constant removed before applying the inverse function theorem. -/
 noncomputable def indicialBase (C : ℂ) := (C ^ 2 - 8 * C + 384) / 64
 
+theorem real_base_ne_zero (C : ℝ) : indicialBase C ≠ 0 := by
+  have hp : 0 < ((C - 4) ^ 2 + 368) / 64 := by positivity
+  have he : indicialBase C = (↑(((C - 4) ^ 2 + 368) / 64 : ℝ) : ℂ) := by
+    unfold indicialBase
+    push_cast
+    ring
+  rw [he]
+  exact Complex.ofReal_ne_zero.mpr hp.ne'
+
 /-- The scaled static potential minus its constant, plus the energy term.
 The factor 5184 includes the nine from the squared third denominator. -/
 noncomputable def translatedTail (C h t y : ℂ) :=
@@ -198,7 +207,7 @@ theorem translated_equation (C h t y x : ℂ) (ht : t ≠ 0) (hx : x * t = 1 + h
 
 /-- A rational bracket containing neutrality gives the two real centers
 used by the complex multiplier estimate. -/
-theorem neutral_gap {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem neutral_gap {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) {s : ℂ}
     (hs : ‖s - ((2 * μ : ℝ) : ℂ)‖ ≤ 4 / 100) (k : ℤ) :
     1 / 20 ≤ ‖(k : ℂ) + s‖ := by
@@ -363,7 +372,7 @@ private theorem signed_branch (s : ℂ) (gap : ∀ k : ℤ, 1 / 20 ≤ ‖(k : �
 
 /-- The same radius and the same coefficient family serve both signs
 of the indicial root. The smallness neighborhood can depend on C and h. -/
-theorem translated_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem translated_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
     ∃ H D G E, ColumnBranch (↑(2 * μ : ℝ)) H D ∧ ColumnBranch (↑(2 * -μ : ℝ)) G E ∧
     ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ u : Bidisk, Tendsto (scaledTail u) (𝓝 0) (𝓝 0) ∧

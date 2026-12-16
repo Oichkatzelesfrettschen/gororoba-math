@@ -512,7 +512,7 @@ private theorem normalized_analytic {μ ρ k : ℂ} {H D G E : Bidisk} {a : ℝ}
   have hs : AnalyticAt ℂ whittakerShift k := by unfold whittakerShift; fun_prop
   exact (hs.mul hl).cexp.mul h
 
-theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
+theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
@@ -682,8 +682,8 @@ theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 
   unfold point at *
   linear_combination h
 
-theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -706,7 +706,7 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 32
             readSeries (point ρ k r) D = k^2 * R k ∧
             readSeries (point ρ k r) D = -readSeries (point ρ k r) E ∧
             CenterMatch μ ρ k r (g k) (restored k (w k) r) (slope k (w k) r) H D G E := by
-  filter_upwards [boundary_matching lo hi hm eq hb] with ρ data
+  filter_upwards [boundary_matching lo hi hm eq (real_base_ne_zero C)] with ρ data
   obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam
