@@ -132,6 +132,10 @@ public import GororobaMath.CayleyDickson.SphereIntegral
 public import GororobaMath.CayleyDickson.GramWalsh
 public import GororobaMath.CayleyDickson.GramHigh
 public import GororobaMath.CayleyDickson.GramInterlace
+public import GororobaMath.CayleyDickson.GramTrace
+public import GororobaMath.CayleyDickson.GramScore
+public import GororobaMath.CayleyDickson.GramWindowTest
+public import GororobaMath.CayleyDickson.GramBlockScore
 public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramNormal
 public import GororobaMath.CayleyDickson.GramCellBounds
