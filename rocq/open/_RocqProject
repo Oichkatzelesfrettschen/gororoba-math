@@ -290,6 +290,7 @@ theories/ZD_Criterion.v
 theories/SStructuralGaps.v
 theories/DeMarraisAssessors.v
 theories/BaezNormedDivAlgebra.v
+theories/RadonValuation.v
 theories/SedenionXorGroup.v
 theories/BrownAssessorEquivalence.v
 theories/G2OctonionAutomorphisms.v
