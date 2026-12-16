@@ -91,7 +91,7 @@ theorem residual (b : BitVec k) (hb : b ≠ 0#k) (u v : Bits h) :
         neg_mul, one_mul, bne_self_eq_false, Bool.bne_true, Bool.bne_false, Bool.not_false,
         p, q] <;> ring_nf <;> simp [Complex.I_sq]
 
-theorem prefix_ne (k : ℕ) (u : Bits (h+1)) : prefixMask k (h+1) u ≠ 0 := by
+theorem prefix_ne (k : ℕ) (u : Bits (h + 1)) : prefixMask k (h+1) u ≠ 0 := by
   intro he
   have hlast : ∀ (n : ℕ) (v : Bits (n+1)), prefixMask k (n+1) v (Fin.last n) = 1 := by
     intro n
@@ -160,7 +160,9 @@ theorem retained {ι : Type*} [Fintype ι] (c : ι → ι → ℝ) (a T W : ι �
     rw [hh] at both
     refine le_trans (show (∑ i, ∑ j, c i j * a i * a j) ≤
         ∑ i, ∑ j, c i j * a i ^ 2 by linarith) ?_
-    exact sum_le_sum fun i _ => by rw [← sum_mul]; exact mul_le_mul_of_nonneg_right (hw i) (sq_nonneg _)
+    exact sum_le_sum fun i _ => by
+      rw [← sum_mul]
+      exact mul_le_mul_of_nonneg_right (hw i) (sq_nonneg _)
   refine lt_of_lt_of_le ?_ (sub_le_sub_left lower _)
   rw [mul_sum, ← sum_sub_distrib]
   apply sum_lt_sum

@@ -52,7 +52,7 @@ theorem orthogonal (r a b c : ℝ) :
   rw [reproduce]
   ring
 
-theorem signs (r : ℝ) (lo : 22559/1000 ≤ r) (hi : r ≤ 22560/1000) :
+theorem signs (r : ℝ) (lo : 22559 / 1000 ≤ r) (hi : r ≤ 22560 / 1000) :
     cubic r (4/100) < 0 ∧ 0 < cubic r (5/100) ∧
     0 < cubic r (81/100) ∧ cubic r (82/100) < 0 ∧
     cubic r (230/100) < 0 ∧ 0 < cubic r (231/100) ∧ 0 < pair r 0 0 0 1 := by
@@ -64,7 +64,7 @@ theorem signs (r : ℝ) (lo : 22559/1000 ≤ r) (hi : r ≤ 22560/1000) :
   unfold cubic pair
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith only [lo, hi, l₂, l₃, u₂, u₃]
 
-theorem low_nodes (r : ℝ) (lo : 22559/1000 ≤ r) (hi : r ≤ 22560/1000) :
+theorem low_nodes (r : ℝ) (lo : 22559 / 1000 ≤ r) (hi : r ≤ 22560 / 1000) :
     ∃ a b c, a ∈ Ioo (4/100) (5/100) ∧ b ∈ Ioo (81/100) (82/100) ∧
       c ∈ Ioo (230/100) (231/100) ∧ cubic r a = 0 ∧ cubic r b = 0 ∧ cubic r c = 0 := by
   have hc : Continuous (cubic r) := by unfold cubic pair; fun_prop
