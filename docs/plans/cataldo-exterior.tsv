@@ -142,7 +142,20 @@ outgoing-identification	energy-center,boundary	Static.outgoing_identification	Ca
 static-tail	selected-germ,radial	Static.static_tail	Derive the translated static equation and decay of the minus solution and its slope	5b7b11b93566083fcc2ac95f06c87b7a51bdb25714029647c6b1cda28515ba45
 threshold-contact	static-tail,interval-wronskian	Static.threshold_contact	Prove collinearity of every transported minus column given a neutral solution	7992d29b5511713bd93c78b0af733699af88229dcea261d511a00f397bdd2491
 neutral-projection	threshold-contact,physical-projection,neutral-minor	Static.neutral_projection	At a neutral solution prove Q vanishes and the signed product equals four thirds of the index	b98f63d71b24bdaaee0ff98a8cdd1ce72e7f534f27f39b259964343d15984625
-neutral-contact	neutral-projection	-	Construct NeutralSolution for the selected singular mode at the bracketed physical stiffness from certified threshold data	e6ce837f8cb89a985be45379c36fd7e91abf480b6cf2e8cf5645984228049a09
+compact-lift	-	Compact.compact_lift	Carry both compact derivatives to the static radial equation	510eeb30cafd1d598f25184206b1671f84a30e55b26b9983c06684d3bbb561ba
+compact-splice	compact-lift	Compact.compact_neutral	Construct NeutralSolution from compatible compact ends with a vanishing minor	6f7f2d46abf31a2c50317ad9923455462e7001ab8465061751a23640602ebf5b
+compact-left	-	Compact.compact_left_poles	Separate the throat poles of the compact potential	563a7ea3fca240b4eafa78f22b65efc3912e32a56b33199e4b603ad72fcd70e7
+compact-right	-	Compact.compact_right_poles	Separate the tail poles of the compact potential	766e030a786ac418cba0a7579ce48c0e81fc0cce01ad076ab587df76d9ab1056
+compact-expansion	compact-left,compact-right	Compact.pole_series	Sum the affine geometric coefficients on the open disk	7d4036b48868d8d97d609b80cb7dcc9d1e3a28c801a5ca7df2e6fa01760c7552
+compact-recursion	-	Compact.compact_recurrence	Generate normalized coefficients for either exponent	ad912a2224a427d5f74e57fde330000942a6323eeaad7e5b0113db8f22516ecf
+compact-envelope	compact-recursion	Compact.compact_majorant	Extend the first 24 bounds to all coefficients under a linear potential bound	75c038fcb96ca9caa92d49735eb678aec726fbe9622255ea1d2e4ad5a49fc388
+compact-tail	compact-envelope	Compact.compact_remainder	Enclose the midpoint value and first moment after any finite prefix	cd5d29a34e37b937953af356ba179615f599090e29ef2547e1367cdbe8049134
+compact-sign	compact-tail	Compact.endpoint_sign	Transfer a finite interval test to the full mismatch sign	7b0e4610d130ff4ecee2d71c9ce0aefcc753ba61e1cd30f603839cb9f7dbc563
+compact-continuity	compact-envelope	Compact.mismatch_continuous	Prove continuity of the infinite mismatch across the bracket	6041a8864366563e556436bb26c171174940f14ac17cd021e0bd05f1139572ba
+compact-threshold	compact-sign,compact-continuity,compact-splice	Compact.threshold_from_jets	Construct a neutral solution in the open bracket given both endpoint tests and the matched series data	24a268aca6b013b2f94137a2c3c26ad1bc365f9b5b916906b0bade2ceacc6c6a
+compact-tests	compact-sign	-	Prove both EndpointTest inequalities in Lean from the finite recurrence	ec6ad74e7cccaa2e79bbe352f07957debba6280c609cfcff1ef4272bbb685157
+compact-ends	compact-expansion,compact-recursion,compact-tail	-	Realize CompactEnds and MidpointJets for the selected throat germ and decaying tail throughout the bracket	ed60ea96260e8d0b98c8075f6a3c2e4e883b72d3dadd6a76f8df252aa1db55e1
+neutral-contact	neutral-projection,compact-threshold,compact-tests,compact-ends	-	Construct NeutralSolution for the selected singular mode at the bracketed physical stiffness from certified threshold data	37dd9af1ce933ed3026e02d4032eee4cca080e7cdb9f68965b411ed0a0cba71c
 amplitude	physical-projection,energy-overlap,axis-limits,shifted-columns,outgoing-identification,static-normalization,neutral-contact,neutral-amplitude	-	Identify the analytic regular coefficients with physical Q and P and specialize the determinant at neutrality	b0771d91209601082145d8b5c52f150a414c9954d7966930734c4d91be587032
 vertical-secant	-	Transfer.slope_error	Bound the slope remainder from the vertical derivative variation	488bf9d3c4a0db9a0d6a4ff445ff772ab346fa5e743faab30953c290ba6b5cf9
 slope	amplitude,vertical-secant	-	Verify q = Q_z and the normalized slope bound at the upper zero	8ca93253ccb237fe6292dcf517a7e36fc74670ca2d8b65e7cef4f5e46a53338f

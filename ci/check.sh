@@ -203,6 +203,7 @@ fi
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
 "$PYTHON" -I ci/check_cataldo.py
+"$PYTHON" -I ci/cataldo_compact.py
 "$PYTHON" -I -B ci/gram_quartic_lean.py --self-test
 "$PYTHON" -I -B ci/gram_quartic_lean.py --check
 "$PYTHON" -I -B -Werror ci/gram_transfer.py --emit-fourth >"$work/fourth.lean"
