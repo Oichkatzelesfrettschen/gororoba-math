@@ -34,3 +34,35 @@ radius remains existential.
 The free routes advertise zero text prices and high effort. Each
 returns a static report. Lean elaboration and kernel replay supply
 separate checks of the revised declarations.
+
+## Energy coordinates
+
+The T3 review covers ff21e6505. The static brief asks each reader
+to test parity, scaling, the signed root, the logarithm, the order of
+the radius choices, the determinant and the physical hypotheses.
+The acting check uses an odd monomial as a control. Halving the
+second index would merge its coefficient into the preceding even
+term. Reflection excludes that input. The direction (0,0,1) holds
+stiffness and energy fixed while taking the physical slope.
+
+Neon Low identifies the zero scale in the auxiliary analytic
+statements. At zero scale division in the field gives zero, so the
+series reads its constant term. The analytic extension includes
+that case. The application in analytic_amplitudes requires a positive
+real scale before choosing the outer radius. The analysis makes
+this distinction explicit.
+
+DeepSeek Flash on Zen confirms the signed roots and the ordered
+minor calculation. The normalized coordinates remain candidates
+for the physical amplitudes. The theorem neutral_minor assumes
+the outer normalization and characterizes the neutral zero.
+The exterior ledger keeps both tasks and the outgoing identification
+open. Go lacks the free Muse selector. Zen HY4 and Zen Muse report
+their free limits. Go SubQ times out. These routes give no verdict.
+
+Lean 4.35 builds Energy and Transfer with warnings as errors.
+The separate kernel replays Energy. The twelve axiom reports use
+only propext, Classical.choice and Quot.sound. The generated checks
+resolve 146 references. Changing the index divisor, energy scale,
+translation sign, determinant cross term or neutral coordinate
+breaks the corresponding proof.

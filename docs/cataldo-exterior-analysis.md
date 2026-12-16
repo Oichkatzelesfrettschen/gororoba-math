@@ -803,6 +803,9 @@ radius r = a − physicalShift(C) changes with stiffness. Fixing r instead
 would change the initial point of the transport. At fixed stiffness,
 dr/da = 1, so the radial derivative gives the physical slope.
 
+The auxiliary analytic formulas extend to ρ = 0 by field division,
+which reduces the energy evaluation to the constant coefficient.
+The physical construction takes ρ > 0 before choosing a.
 Write t = 1/(ρr), y = κr/ρ and z = 3κ². Reflection gives
 uᵢⱼ = (−1)ʲuᵢⱼ. Every odd coefficient vanishes. The linear map
 sending the monomial (i,j) to (i,⌊j/2⌋) has norm at most one on the
