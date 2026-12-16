@@ -178,4 +178,34 @@ theorem testing {ι : Type*} [Fintype ι] (p q d : ι → ℝ)
     have k := mul_le_mul_of_nonneg_right (min_le_right (p i) (q i)) (sub_nonneg.mpr (hd i).2)
     linarith
 
+/-- The outcome-wise likelihood decision attains the finite testing bound. -/
+theorem attain {ι : Type*} [Fintype ι] (p q : ι → ℝ) :
+    ∃ d : ι → ℝ, (∀ i, 0 ≤ d i ∧ d i ≤ 1) ∧
+      (∑ i, (p i * d i + q i * (1 - d i))) = ∑ i, min (p i) (q i) := by
+  refine ⟨fun i => if p i ≤ q i then 1 else 0, ?_, ?_⟩
+  · intro i
+    by_cases h : p i ≤ q i <;> simp [h]
+  · apply Finset.sum_congr rfl
+    intro i _
+    by_cases h : p i ≤ q i
+    · simp [h]
+    · simp [h, min_eq_right (le_of_not_ge h)]
+
+/-- Known positive selection on a finite population with exact recorded values.
+The mass z normalizes the selected distribution. -/
+theorem selection {ι : Type*} [Fintype ι] (p s obs : ι → ℝ) (z : ℝ)
+    (hp : ∑ i, p i = 1) (hs : ∀ i, 0 < s i) (hz : 0 < z)
+    (ho : ∀ i, obs i = s i * p i / z) (i : ι) :
+    obs i / s i / (∑ j, obs j / s j) = p i := by
+  have e (j : ι) : obs j / s j = p j / z := by
+    rw [ho, div_right_comm, mul_div_cancel_left₀ _ (hs j).ne']
+  simp_rw [e]
+  simp_rw [div_eq_mul_inv]
+  rw [← Finset.sum_mul, hp, one_mul, inv_inv, mul_assoc, inv_mul_cancel₀ hz.ne', mul_one]
+
+/-- An invisible coordinate can change freely in an unnormalized count vector. -/
+theorem excluded : ¬ Recovers (fun p : ℕ × ℕ => p.1) Prod.snd := by
+  intro h
+  exact Nat.zero_ne_one (h (100, 0) (100, 1) rfl)
+
 end ObservationFibers
