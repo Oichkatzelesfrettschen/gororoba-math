@@ -75,32 +75,4 @@ theorem joint (F : ℕ × ℕ → ℝ) (r p : ℕ → ℝ) (target : ℝ)
   · rintro ⟨i,j⟩
     exact sub_le_iff_le_add'.mp (abs_le.mp (bound i j)).2
 
-/-- Recorded billionths at heat time 1/25. The enclosing width includes truncation. -/
-theorem sample25 :
-    ([980325427, 980325427, 980325427, 980325427, 980325427, 980325427,
-      981500596, 981500596, 981500596, 981500596, 981500596, 981500596] : List ℕ).all
-      (fun x => decide (980325427 ≤ x ∧ x < 981500597)) = true ∧
-    100 * (981500597 - 980325427 : ℕ) < 980325427 := by decide
-
-/-- Recorded billionths at heat time 1/50. The enclosing width includes truncation. -/
-theorem sample50 :
-    ([1007764375, 1007764375, 1007764375, 1007764375, 1007764375, 1007764375,
-      1008939543, 1008939543, 1008939543, 1008939543, 1008939543, 1008939543] : List ℕ).all
-      (fun x => decide (1007764375 ≤ x ∧ x < 1008939544)) = true ∧
-    100 * (1008939544 - 1007764375 : ℕ) < 1007764375 := by decide
-
-/-- Recorded billionths at heat time 1/100. The enclosing width includes truncation. -/
-theorem sample100 :
-    ([1022833881, 1022833890, 1022833890, 1022833881, 1022833890, 1022833890,
-      1024009049, 1024009058, 1024009058, 1024009049, 1024009058, 1024009058] : List ℕ).all
-      (fun x => decide (1022833881 ≤ x ∧ x < 1024009059)) = true ∧
-    100 * (1024009059 - 1022833881 : ℕ) < 1022833881 := by decide
-
-/-- Recorded billionths at heat time 1/200. The enclosing width includes truncation. -/
-theorem sample200 :
-    ([1030613174, 1030920189, 1030928717, 1030613174, 1030920189, 1030928717,
-      1031788342, 1032095357, 1032103886, 1031788342, 1032095357, 1032103886] : List ℕ).all
-      (fun x => decide (1030613174 ≤ x ∧ x < 1032103887)) = true ∧
-    100 * (1032103887 - 1030613174 : ℕ) < 1030613174 := by decide
-
 end Relativity.OpticalStress

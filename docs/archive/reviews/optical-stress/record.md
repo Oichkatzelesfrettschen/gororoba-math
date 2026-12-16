@@ -61,7 +61,18 @@ independent validation.
    The import follows the existing relativity chain. The identities
    use real calculus and algebra independently of the earlier geometry.
 
-The workstation builds with warnings fatal, checks all nine axiom
+The original workstation run builds with warnings fatal, checks all nine axiom
 reports, replays the module in leanchecker and passes the quick gate.
 The four integer checks use zero axioms. The other five use only
 propext, Classical.choice and Quot.sound.
+
+## Certificate placement
+
+Hosted review identifies the repository rule for evaluated tables.
+The final split retains the five analytic theorems in Lean and places
+the four recorded sample checks in rocq/quantum/OpticalStressSamples.v.
+The project lists the source. Rocq 9.3 compiles with all warnings
+enabled and the default warnings fatal. Independent kernel checking
+reports an empty axiom set. Replacing the first sample by zero makes
+the proof fail on the comparison of true with false. The numerical
+generator reproduces the Rocq source from the recorded values.
