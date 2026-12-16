@@ -90,3 +90,17 @@ It times out on the Adams diff. Free SubQ times out on all three
 inputs. These attempts supply no verdict. Muse, DeepSeek and HY4
 return reports on each input. The independent review requirement
 is satisfied by completed reports.
+
+## Finite decision costs
+
+Hosted review requests the sizes and costs of the finite decisions.
+The measurements use Lean 4.35.0 on Linux, one thread and a 2 GiB
+job limit. Take the SphereFields prefix through `generators`, close
+the namespace and run `lake env lean -j1 -DElab.async=false
+-Dtrace.profiler=true -Dtrace.profiler.threshold=1 Tables.lean`.
+The docstrings give elapsed seconds from Elab.command and the nested
+Kernel events for the generated proofs. The times come from one run.
+They include profiler overhead. For each seed dimension n, the r = n−1
+generators give n²(2r + r(r−1)) scalar equalities after excluding equal
+indices from anticommutation. The largest decision compares the
+ordered distinct pairs among the seven octonion generators.
