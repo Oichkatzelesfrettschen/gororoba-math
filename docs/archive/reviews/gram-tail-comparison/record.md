@@ -49,3 +49,10 @@ spaces and line length. Rocq 9.3 compiles both modules and
 `rocq check -silent GramIntegrated GramComparison` passes.
 Print Assumptions reports the classical Dedekind real decision principles,
 dependent functional extensionality and classical logic.
+
+Hosted review identifies the missing cross-prover comparison. Commit
+be7989379 adds `sh ci/compare_radial.sh`. It appends the same three
+expressions to scratch copies of both modules and checks the identities
+for every real argument. Both provers accept all three and reject a
+reference that changes the sixth-degree denominator from 45 to 44.
+The check needs a built Lean dependency, the Rocq 9.3 switch and trash-cli.
