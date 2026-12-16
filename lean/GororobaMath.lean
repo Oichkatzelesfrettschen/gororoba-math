@@ -215,6 +215,8 @@ public import GororobaMath.CayleyDickson.GramQuarticLevelFive
 public import GororobaMath.CayleyDickson.MorenoKernel
 public import GororobaMath.CayleyDickson.SignCode
 public import GororobaMath.CayleyDickson.OrderThree
+public import GororobaMath.CayleyDickson.DihedralAction
+public import GororobaMath.CayleyDickson.DihedralDescent
 public import GororobaMath.KernelMap.Estimator
 public import GororobaMath.KernelMap.TwoTermBins
 public import GororobaMath.CayleyDickson.BasisIsometry
