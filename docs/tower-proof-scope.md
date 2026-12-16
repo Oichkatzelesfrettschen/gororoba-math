@@ -566,8 +566,7 @@ The two directions use the same eight-generator period.
 1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
    and Corollary 2.12, give four definite models and three split models.
    Construct orthogonal doubling generators, prove the table and exhibit
-   multiplicative
-   linear equivalences to the seven models. Test `splitComplex_idempotent`
+   multiplicative linear equivalences to the seven models. Test `splitComplex_idempotent`
    in SquareZero against accidental use of positivity.
 2. **Continuous tangent fields.** Adams, *Vector fields on spheres*, Annals of
    Mathematics 75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102.
