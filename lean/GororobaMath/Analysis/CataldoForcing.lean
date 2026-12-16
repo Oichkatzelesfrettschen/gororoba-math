@@ -804,7 +804,7 @@ theorem radial_window {P : ℂ × ℂ → Prop} (h : ∀ᶠ p in 𝓝 0, P p) (�
   exact e.eventually hr
 
 theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
-    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       (2*μ + D (0, 0) ≠ 0 ∧ reflectY D = D ∧ -(2*μ) + E (0, 0) ≠ 0 ∧ reflectY E = E) ∧
@@ -819,7 +819,8 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32
           HasDerivAt (logColumn (2*μ) H D p) (logSlope (2*μ) H D Q p 0) 0 ∧
           HasDerivAt (logColumn (-(2*μ)) G E p) (logSlope (-(2*μ)) G E T p 0) 0 ∧
           readSeries p D = κ^2 * R κ ∧ readSeries p E = -(κ^2 * R κ) := by
-  obtain ⟨u, _, _, lim, eu, sol⟩ := joint_columns lo hi hiμ hb
+  have hb := real_base_ne_zero C
+  obtain ⟨u, _, _, lim, eu, sol⟩ := joint_columns lo hi hiμ
   obtain ⟨H, D, hp, _, _, ep⟩ := sol μ (.inl rfl)
   obtain ⟨G, E, hn, _, _, en⟩ := sol (-μ) (.inr rfl)
   simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_neg, mul_neg] at hp hn ep en
@@ -1156,32 +1157,6 @@ theorem throat_determinant {ε : ℂ} {U H D G E : Bidisk}
     (throatFactor ε H x * throatSlope (-(3 / 2)) ε G x -
       throatSlope (3 / 2) ε H x * throatFactor ε G x) * ex
 
-theorem throat_basis (C z : ℂ) :
-    ∃ ε : ℂ, ε ≠ 0 ∧ ∃ H G : ℂ × ℂ → Bidisk,
-      AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) ((C,z),0) ∧
-      AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (G q.1) q.2) ((C,z),0) ∧
-      ∀ᶠ p in 𝓝 (C,z), throatFactor ε (H p) 0 = 1 ∧ throatFactor ε (G p) 0 = 1 ∧
-        ∀ k : ℂ, p.2 = 3 * k ^ 2 →
-        ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
-          let f := throatMode (3 / 2) ε (H p)
-          let g := throatMode (-(3 / 2)) ε (G p)
-          HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
-          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x ∧
-          f x * deriv g x - deriv f x * g x ≠ 0 := by
-  obtain ⟨ε,⟨U,H,D,G,E,_,a,b,ev⟩,he⟩ :=
-    ((throat_columns C z).filter_mono nhdsWithin_le_nhds |>.and
-      (self_mem_nhdsWithin (s := {0}ᶜ))).exists
-  refine ⟨ε,he,H,G,throat_joint a,throat_joint b,?_⟩
-  filter_upwards [ev] with p hp
-  obtain ⟨h,g,u⟩ := hp
-  refine ⟨(throat_factor h).2,(throat_factor g).2,?_⟩
-  intro k hk
-  rw [hk] at u
-  have ne : ε ≠ 0 := he
-  filter_upwards [throat_equation (Or.inl rfl) ne h u,throat_equation (Or.inr rfl) ne g u,
-    (throat_determinant (ε := ε) h g).2] with x m n d cut
-  exact ⟨m cut,n cut,(d cut).1.trans_ne (d cut).2⟩
-
 theorem throat_wronskian {C k ε : ℂ} {U H D G E : Bidisk}
     (he : ε ≠ 0) (h : ThroatColumn (3 / 2) U H D) (g : ThroatColumn (-(3 / 2)) U G E)
     (u : ∀ᶠ t in 𝓝 (0 : ℂ), readSeries (t, 0) U = throatTail C (3 * k ^ 2) (1 / 2 * ε * t)) :
@@ -1213,6 +1188,37 @@ theorem throat_wronskian {C k ε : ℂ} {U H D G E : Bidisk}
   exact (isOpen_Ioo.is_const_of_deriv_eq_zero (f := W)
     isPreconnected_Ioo (fun _ hz => (sub hz).differentiableAt.differentiableWithinAt)
     (fun _ hz => (sub hz).deriv) hx hy).trans (ey (ofReal_mem_slitPlane.mpr hy.1)).1
+
+theorem throat_basis (C z : ℂ) :
+    ∃ ε : ℂ, ε ≠ 0 ∧ ∃ H G : ℂ × ℂ → Bidisk,
+      AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) ((C,z),0) ∧
+      AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (G q.1) q.2) ((C,z),0) ∧
+      ∀ᶠ p in 𝓝 (C,z), throatFactor ε (H p) 0 = 1 ∧ throatFactor ε (G p) 0 = 1 ∧
+        ∀ k : ℂ, p.2 = 3 * k ^ 2 →
+        (∀ᶠ t : ℝ in 𝓝[>] 0,
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          f t * deriv g t - deriv f t * g t = 3 / 2) ∧
+        ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
+          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x ∧
+          f x * deriv g x - deriv f x * g x ≠ 0 := by
+  obtain ⟨ε,⟨U,H,D,G,E,_,a,b,ev⟩,he⟩ :=
+    ((throat_columns C z).filter_mono nhdsWithin_le_nhds |>.and
+      (self_mem_nhdsWithin (s := {0}ᶜ))).exists
+  refine ⟨ε,he,H,G,throat_joint a,throat_joint b,?_⟩
+  filter_upwards [ev] with p hp
+  obtain ⟨h,g,u⟩ := hp
+  refine ⟨(throat_factor h).2,(throat_factor g).2,?_⟩
+  intro k hk
+  rw [hk] at u
+  have ne : ε ≠ 0 := he
+  refine ⟨throat_wronskian ne h g u,?_⟩
+  filter_upwards [throat_equation (Or.inl rfl) ne h u,throat_equation (Or.inr rfl) ne g u,
+    (throat_determinant (ε := ε) h g).2] with x m n d cut
+  exact ⟨m cut,n cut,(d cut).1.trans_ne (d cut).2⟩
 
 theorem throat_data {p : ℂ × ℂ} {H : ℂ × ℂ → Bidisk} {s ε : ℂ}
     (a : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) (p,0)) :

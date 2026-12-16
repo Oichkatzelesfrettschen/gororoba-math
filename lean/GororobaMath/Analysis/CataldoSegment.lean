@@ -287,7 +287,8 @@ theorem throat_transport (C z : ℂ) {a : ℝ} (ha : 0 < a) :
           let g := throatMode (-(3 / 2)) ε (G p)
           HasDerivAt f (deriv f x) x ∧ HasDerivAt g (deriv g x) x ∧
           HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
-          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x) ∧
+          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x ∧
+          f x * deriv g x - deriv f x * g x = 3 / 2) ∧
       ∀ᶠ b : ℝ in 𝓝[>] 0, b < a ∧ (b : ℂ) ∈ halfDisk δ ∧
         ∀ y v : ℂ × ℂ → ℂ, AnalyticAt ℂ y (C,z) → AnalyticAt ℂ v (C,z) →
         ∃ Y P : ℂ × ℂ → ℝ → ℂ, ∃ A : ℂ × ℂ → ℂ × ℂ, AnalyticAt ℂ A (C,z) ∧

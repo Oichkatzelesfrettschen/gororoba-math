@@ -718,7 +718,7 @@ noncomputable def normalization (μ ρ : ℂ) (H D G E : Bidisk) (a : ℝ) (S : 
 
 open Complex in
 theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -751,7 +751,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
             let F := fun t => unscaledCarrier k t * w k t
             ∃ b : ℂ, b = normalization μ ρ H D G E a S k ∧ b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
-  filter_upwards [shared_vectors lo hi hm eq hb] with ρ data
+  filter_upwards [shared_vectors lo hi hm eq] with ρ data
   obtain ⟨u,H,D,G,E,Q,T,R,cr,rz,coef,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   filter_upwards [self_mem_nhdsWithin, win] with a ha fam
@@ -791,7 +791,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
 
 open Complex in
 theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
@@ -809,7 +809,7 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
             let F := fun t => unscaledCarrier k t * w k t
             ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
-  filter_upwards [moving_window lo hi hm eq hb] with ρ data
+  filter_upwards [moving_window lo hi hm eq] with ρ data
   obtain ⟨u,H,D,G,E,_,_,_,_,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam

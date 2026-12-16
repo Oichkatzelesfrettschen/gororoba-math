@@ -293,7 +293,7 @@ private theorem reflect_input {u : Bidisk} {t y z : ℂ}
 /-- Both signs use the same even coefficient family. The complex gap,
 closure, scale and evaluation coordinates vary independently. -/
 theorem joint_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
-    (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+    (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∃ u : ClosureScale → Bidisk, AnalyticAt ℂ u (C, 0) ∧ u (C, 0) = 0 ∧
       Tendsto u (𝓝 (C, (0 : ℂ))) (𝓝 0) ∧
       (∀ᶠ p : ClosureScale in 𝓝 (C, 0), reflectY (u p) = u p ∧ u p (0, 0) = 0 ∧
@@ -307,6 +307,7 @@ theorem joint_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
             ColumnAt p.1 (u p.2) (H (p.1, u p.2)) (D (p.1, u p.2)) ∧
             reflectY (H (p.1, u p.2)) = H (p.1, u p.2) ∧
             reflectY (D (p.1, u p.2)) = D (p.1, u p.2) := by
+  have hb := real_base_ne_zero C
   obtain ⟨v, hv, hz, _, he⟩ := physical_coefficients hb
   let u := fun p => evenPart (v p)
   have hu : AnalyticAt ℂ u (C, 0) :=

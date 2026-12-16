@@ -757,6 +757,11 @@ derivative leaves aF + xF′. The exponents sum to one, so the
 Wronskian loses its branch powers. Its limit in singular, regular
 order is 5/4 − (−1/4) = 3/2. The common radial equation makes
 the Wronskian constant on a small positive interval.
+The two columns and their derivatives are analytic on a common right
+half-disk. The identity theorem extends the determinant value 3/2
+to every point of that half-disk. Both `throat_coordinates` and
+`throat_transport` retain the identity for the very columns used in
+the projection. The exterior determinant still requires separate data.
 
 At a sufficiently small fixed slit radius, `throat_coordinates`
 gives analytic coefficients for any supplied analytic value and
@@ -767,8 +772,10 @@ poles have nonpositive real part. The identity theorem extends the
 equation to that disk. The smaller of the two radii works for both
 modes and all nearby parameters.
 
-For columns with coefficients (S,0) and (R,P), a determinant of 2m
-gives 3SP/2 = 2m.
+The algebraic lemma `throat_neutral` takes the exterior determinant
+2m and the coefficient pairs (S,0) and (R,P) as hypotheses. Bilinearity
+cancels R and gives 3SP/2 = 2m. Applying the lemma requires a proof
+that the regular coefficient of the first exterior column vanishes.
 
 ## Transport between positive radii
 
