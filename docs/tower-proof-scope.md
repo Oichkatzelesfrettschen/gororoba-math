@@ -539,6 +539,17 @@ The two directions use the same eight-generator period.
   zero. Theorem `dimensions` leaves positive definite forms in the four
   dimensions above and indefinite signatures (1,1), (2,2) and (4,4).
 
+* [AdamsArithmetic](../lean/GororobaMath/Clifford/AdamsArithmetic.lean)
+  proves the integer contradiction in Adams §8 and the index identity
+  in §9. Write m/2 = (2a+1)2^(f+1), so the exponent of two in m is
+  f+2. Lemma 8.1 gives 3^(m/2) − 1 as 2^(f+3) times an odd integer.
+  Squaring raises the exponent by one because the other factor
+  3^(m/2) + 1 is twice an odd integer. Thus multiplying by 2N − 1
+  cannot give a multiple of 2^(f+4), the condition obtained after
+  clearing the denominator in the operation identity. The evenness
+  of m/2 matters. At exponent one, 3 − 1 is indivisible by four.
+  The paper uses this argument in the range where 8 divides m.
+
 #### Remaining acceptance checks
 
 1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
