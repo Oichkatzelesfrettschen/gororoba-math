@@ -179,6 +179,26 @@ private theorem positiveError (t y : ℝ) (ht : 0 < t) (hy : 0 < y) :
   linarith [mul_le_mul_of_nonneg_right (show (2:ℝ) ≤ π by linarith [pi_gt_three])
     (inv_nonneg.mpr hz.le), show 2 / z = 2 * z⁻¹ by ring]
 
+/-- The paired kernel never subtracts more than a half from either side. -/
+theorem kernel_floor (t y : ℝ) (ht : 0 < t) : -(1/2 : ℝ) ≤ kernel t y / π := by
+  have pos (z : ℝ) (hz : 0 < z) : 0 ≤ kernel t z ∧ kernel t z ≤ π / 2 := by
+    rw [scaleKernel t z ht hz, kernelUnit _ (mul_pos ht hz)]
+    have hn (x : ℝ) : 0 ≤ density x :=
+      div_nonneg (sub_nonneg.mpr (cos_le_one x)) (sq_nonneg x)
+    refine ⟨integral_nonneg hn, ?_⟩
+    rw [← densityMass]
+    exact setIntegral_mono_set densityInt (Filter.Eventually.of_forall hn)
+      (Filter.Eventually.of_forall fun _ hx => hx.1)
+  rw [le_div_iff₀ pi_pos]
+  rcases lt_trichotomy y 0 with h|h|h
+  · have ho : kernel t (-y) = -kernel t y := by
+      simp only [kernel, mul_neg, sin_neg, neg_div, integral_neg]
+    linarith [(pos _ (neg_pos.mpr h)).2]
+  · subst y
+    simp only [kernel, mul_zero, sin_zero, zero_div, integral_zero]
+    linarith [pi_pos]
+  · linarith [(pos y h).1, pi_pos]
+
 theorem kernelEstimate : KernelEstimate := by
   intro n y
   have ht : 0 < (8:ℝ)^n := by positivity

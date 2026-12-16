@@ -145,6 +145,7 @@ public import GororobaMath.CayleyDickson.GramSlice
 public import GororobaMath.CayleyDickson.GramSliceAction
 public import GororobaMath.CayleyDickson.GramSphereSlice
 public import GororobaMath.CayleyDickson.GramShift
+public import GororobaMath.CayleyDickson.GramStrictReadout
 public import GororobaMath.CayleyDickson.GramReflection
 public import GororobaMath.CayleyDickson.GramRadial
 public import GororobaMath.CayleyDickson.GramRemainder
