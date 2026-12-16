@@ -38,7 +38,7 @@ theorem slice_action (f g : BitVec 2 → Bits h → ℂ) (t : Bits h) (i : Fin 3
 
 /-- Removing the low-zero row of coefficients deletes exactly the diagonal term. -/
 theorem retained_action (a : Tower ℝ (2+h)) (g : BitVec 2 → Bits h → ℂ)
-    (ha : ∀ u, coeff a 0#2 u = 0) (t : Bits h) (i : Fin 3) :
+    (ha : ∀ u : Bits h, coeff a 0#2 u = 0) (t : Bits h) (i : Fin 3) :
     walsh (fun x => retained a g (lowLabel i) x / phaseI h x) t =
       Reflection.cross (amplitudes (coeff a) t) (inputs g t) i := by
   have hn : ∀ j, lowLabel j ≠ 0#2 := by decide

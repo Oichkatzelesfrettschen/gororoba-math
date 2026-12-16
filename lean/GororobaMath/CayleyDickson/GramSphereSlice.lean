@@ -42,9 +42,21 @@ theorem beta_integral (k : ℕ) (u : ℝ) :
     rw [survival, sub_self, zero_pow (Nat.succ_ne_zero k), zero_mul],
     neg_zero, zero_sub] using h
 
-/-- n is half the real dimension. The cut at one keeps finite levels exact. -/
+/-- Algebraic extension of the upper tail. The probability interpretation requires
+0 ≤ b and n ≥ 4, where n is half the real dimension. -/
 def sliceTail (b : ℝ) (n : ℕ) :=
   if 4*b/n < 1 then survival (n-3) (4*b/n) else 0
+
+/-- In the probability domain the cutoff clips the integral at its upper endpoint. -/
+theorem slice_integral (b : ℝ) (k : ℕ) :
+    sliceTail b (k+4) =
+      ∫ x in min (4*b/((k+4 : ℕ) : ℝ)) 1..1, density k x := by
+  unfold sliceTail
+  split
+  next h =>
+    rw [min_eq_left h.le, beta_integral, show k+4-3 = k+1 by omega]
+  next h =>
+    rw [min_eq_right (le_of_not_gt h), intervalIntegral.integral_same]
 
 theorem slice_limit (b : ℝ) :
     Tendsto (sliceTail b) atTop (𝓝 (4 * lower b)) := by

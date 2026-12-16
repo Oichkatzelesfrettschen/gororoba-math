@@ -4,6 +4,8 @@ module
 public import GororobaMath.CayleyDickson.GramQuadrature
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FinCases
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-! # Positivity of the four lower weights from the first eight Gram moments -/
 
@@ -112,5 +114,58 @@ theorem high_weight (z w : Fin d → ℝ) (m : FirstEight z w)
   · subst j
     exact mul_nonneg_of_nonpos_of_nonpos hn (sub_nonpos.mpr high.le)
   exact mul_nonneg (low j he).2 (sub_nonneg.mpr (low j he).1)
+
+/-- On the five prescribed nodes the eight moments force strict positivity.
+The single high-order cap then gives every remaining factorial bound. -/
+theorem five_weights (a b c r : ℝ) (w : Fin 5 → ℝ)
+    (ha : a ∈ Set.Icc (0 : ℝ) 4) (hb : b ∈ Set.Icc (0 : ℝ) 4)
+    (hc : c ∈ Set.Icc (0 : ℝ) 4) (hr : r ∈ Set.Icc (22559/1000 : ℝ) 23)
+    (m : FirstEight ![a,b,c,4,r] w)
+    (cap : moment ![a,b,c,4,r] w 22 ≤ (Nat.factorial 22 : ℝ)) :
+    (∀ i, 0 < w i) ∧ ∀ n ≥ 8, moment ![a,b,c,4,r] w n ≤ (Nat.factorial n : ℝ) := by
+  let z : Fin 5 → ℝ := ![a,b,c,4,r]
+  have h : 22 ≤ r := by linarith [hr.1]
+  have h₀ : 0 < w 0 := by
+    apply low_weight z w m r h hr.2 0 (show a < r by linarith [ha.2]) b c 4
+    intro j hj
+    fin_cases j <;> first | exact (hj rfl).elim | exact Or.inl rfl |
+      exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) |
+      exact Or.inr (Or.inr (Or.inr rfl))
+  have h₁ : 0 < w 1 := by
+    apply low_weight z w m r h hr.2 1 (show b < r by linarith [hb.2]) a c 4
+    intro j hj
+    fin_cases j <;> first | exact (hj rfl).elim | exact Or.inl rfl |
+      exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) |
+      exact Or.inr (Or.inr (Or.inr rfl))
+  have h₂ : 0 < w 2 := by
+    apply low_weight z w m r h hr.2 2 (show c < r by linarith [hc.2]) a b 4
+    intro j hj
+    fin_cases j <;> first | exact (hj rfl).elim | exact Or.inl rfl |
+      exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) |
+      exact Or.inr (Or.inr (Or.inr rfl))
+  have h₃ : 0 < w 3 := by
+    apply low_weight z w m r h hr.2 3 (show (4 : ℝ) < r by linarith) a b c
+    intro j hj
+    fin_cases j <;> first | exact (hj rfl).elim | exact Or.inl rfl |
+      exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) |
+      exact Or.inr (Or.inr (Or.inr rfl))
+  have h₄ : 0 < w 4 := by
+    apply high_weight z w m 4 (show (4 : ℝ) < r by linarith)
+    intro j hj
+    fin_cases j <;> first | contradiction | exact ⟨ha.2,h₀.le⟩ | exact ⟨hb.2,h₁.le⟩ |
+      exact ⟨hc.2,h₂.le⟩ | exact ⟨le_rfl,h₃.le⟩
+  have pos : ∀ i, 0 < w i := by
+    intro i
+    fin_cases i <;> assumption
+  refine ⟨pos, factorial_gap z w ?_ (fun i => (pos i).le) ?_ ?_ m.seven.le cap⟩
+  · intro i
+    fin_cases i <;> first | exact ha.1 | exact hb.1 | exact hc.1 |
+      exact (show (0 : ℝ) ≤ 4 by norm_num) | exact (show 0 ≤ r by linarith)
+  · intro i
+    fin_cases i <;> first | exact ha.2.trans (by norm_num) | exact hb.2.trans (by norm_num) |
+      exact hc.2.trans (by norm_num) | exact (show (4 : ℝ) ≤ 23 by norm_num) | exact hr.2
+  · intro i
+    fin_cases i <;> first | exact Or.inl ha.2 | exact Or.inl hb.2 | exact Or.inl hc.2 |
+      exact Or.inl le_rfl | exact Or.inr hr.1
 
 end GramLimit.Quadrature

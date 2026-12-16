@@ -130,6 +130,7 @@ public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramNormal
 public import GororobaMath.CayleyDickson.GramCellBounds
 public import GororobaMath.CayleyDickson.GramProductMass
+public import GororobaMath.CayleyDickson.GramEdgeCost
 public import GororobaMath.CayleyDickson.GramContact
 public import GororobaMath.CayleyDickson.GramMinorant
 public import GororobaMath.CayleyDickson.GramQuadrature
@@ -138,6 +139,7 @@ public import GororobaMath.CayleyDickson.GramQuaternionTail
 public import GororobaMath.CayleyDickson.GramSlice
 public import GororobaMath.CayleyDickson.GramSliceAction
 public import GororobaMath.CayleyDickson.GramSphereSlice
+public import GororobaMath.CayleyDickson.GramShift
 public import GororobaMath.CayleyDickson.GramReflection
 public import GororobaMath.CayleyDickson.GramRadial
 public import GororobaMath.CayleyDickson.GramRemainder
