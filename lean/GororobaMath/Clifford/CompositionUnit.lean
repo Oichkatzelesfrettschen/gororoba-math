@@ -61,13 +61,19 @@ theorem normalize (B : LinearMap.BilinForm ℝ V) (L : V →ₗ[ℝ] Module.End 
 argument followed by complex multiplication. -/
 noncomputable def twist : (ℝ × ℝ) →ₗ[ℝ] Module.End ℝ (ℝ × ℝ) :=
   LinearMap.mk₂ ℝ (fun x y => (x.1*y.1+x.2*y.2, x.1*y.2-x.2*y.1))
-    (by intros; ext <;> simp <;> ring) (by intros; ext <;> simp <;> ring)
-    (by intros; ext <;> simp <;> ring) (by intros; ext <;> simp <;> ring)
+    (by intros; ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.mk_add_mk] <;> ring)
+    (by intros; ext <;>
+      simp only [Prod.smul_fst, smul_eq_mul, Prod.smul_snd, Prod.smul_mk] <;> ring)
+    (by intros; ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.mk_add_mk] <;> ring)
+    (by intros; ext <;>
+      simp only [Prod.smul_fst, smul_eq_mul, Prod.smul_snd, Prod.smul_mk] <;> ring)
 
 noncomputable def plane : LinearMap.BilinForm ℝ (ℝ × ℝ) :=
   LinearMap.mk₂ ℝ (fun x y => x.1*y.1+x.2*y.2)
-    (by intros; simp; ring) (by intros; simp; ring)
-    (by intros; simp; ring) (by intros; simp; ring)
+    (by intros; simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (by intros; simp only [Prod.smul_fst, smul_eq_mul, Prod.smul_snd]; ring)
+    (by intros; simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (by intros; simp only [Prod.smul_fst, smul_eq_mul, Prod.smul_snd]; ring)
 
 theorem left_only :
     plane.IsSymm ∧ (∀ x, (∀ y, plane x y = 0) → x = 0) ∧
@@ -77,21 +83,22 @@ theorem left_only :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · constructor
     intro x y
-    simp [plane]
+    simp only [plane, LinearMap.mk₂_apply, RingHom.id_apply]
     ring
   · intro x h
     apply Prod.ext
     · simpa [plane] using h (1,0)
     · simpa [plane] using h (0,1)
   · intro a x
-    simp [plane, twist]
+    simp only [plane, twist, LinearMap.mk₂_apply]
     ring
   · simp [plane]
   · apply LinearMap.ext; intro x; ext <;> simp [twist]
   · rintro ⟨e,h⟩
     have h₁ := congrArg Prod.fst (h (1,0))
     have h₂ := congrArg Prod.snd (h (0,1))
-    simp [twist] at h₁ h₂
+    simp only [twist, LinearMap.mk₂_apply, one_mul, zero_mul, add_zero, sub_zero,
+      Prod.mk.eta, zero_add, zero_sub] at h₁ h₂
     linarith
 
 /-- Even an equivalence of sets preserving multiplication would
@@ -113,8 +120,10 @@ noncomputable def swapped : (ℝ × ℝ) →ₗ[ℝ] Module.End ℝ (ℝ × ℝ)
 
 noncomputable def splitForm : LinearMap.BilinForm ℝ (ℝ × ℝ) :=
   LinearMap.mk₂ ℝ (fun x y => (x.1*y.2+x.2*y.1)/2)
-    (by intros; simp; ring) (by intros; simp; ring)
-    (by intros; simp; ring) (by intros; simp; ring)
+    (by intros; simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (by intros; simp only [Prod.smul_fst, smul_eq_mul, Prod.smul_snd]; ring)
+    (by intros; simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (by intros; simp only [Prod.smul_fst, smul_eq_mul, Prod.smul_snd]; ring)
 
 theorem split_normalization :
     ∃ (T : (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ)) (U : (ℝ × ℝ) →ₗ[ℝ] Module.End ℝ (ℝ × ℝ)),
@@ -124,7 +133,7 @@ theorem split_normalization :
   have symm : splitForm.IsSymm := by
     constructor
     intro x y
-    simp [splitForm]
+    simp only [splitForm, LinearMap.mk₂_apply, RingHom.id_apply]
     ring
   have nd (x : ℝ × ℝ) (h : ∀ y, splitForm x y = 0) : x = 0 := by
     apply Prod.ext
@@ -132,7 +141,7 @@ theorem split_normalization :
     · simpa [splitForm] using h (1,0)
   have comp (a x : ℝ × ℝ) :
       splitForm (swapped a x) (swapped a x) = splitForm a a * splitForm x x := by
-    simp [splitForm, swapped]
+    simp only [splitForm, swapped, LinearMap.mk₂_apply]
     ring
   obtain ⟨T,U,_,iso,_,right,_,tw⟩ := normalize splitForm swapped symm nd comp (1,1)
     (by norm_num [splitForm]) (by apply LinearMap.ext; intro x; ext <;> simp [swapped])
