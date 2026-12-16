@@ -60,4 +60,12 @@ theorem limit {p : ℝ} {a b : ℕ → ℝ}
       change b n ≤ p + 64 * ((1 / 2 : ℝ) ^ n) ^ 2
       linarith [h n hn]
 
+/-- The dimension m = 1/(4t⁸) spends 4t² on each compression error.
+The mesh t⁷ spends t⁸ on each midpoint comparison. -/
+theorem reduced_budget (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1 / 2) :
+    41 * t ^ 2 + 4 * (2 * t ^ 3 + 3 * t ^ 8 / 2) + 4 * (4 * t ^ 2) +
+      2 * (8 * t ^ 8) ≤ 64 * t ^ 2 := by
+  have h := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ht hu 6) (sq_nonneg t)
+  nlinarith [mul_le_mul_of_nonneg_right hu (sq_nonneg t)]
+
 end GramLimit.Cells
