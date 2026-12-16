@@ -546,6 +546,10 @@ The two directions use the same eight-generator period.
   Theorem `left_only` verifies the obstruction on the real plane.
   The law x ∘ y = conjugate(x)y has left identity 1, while a right
   identity would equal 1 and would send i to −i.
+  Theorem `no_unital_model` excludes even a multiplicative bijection
+  to a product with a right identity. For the split norm Q(x,y) = xy,
+  `split_normalization` recovers coordinatewise multiplication from
+  the product (a,b) ∘ (x,y) = (bx,ay). The isometry exchanges coordinates.
 
 * [SignedComposition](../lean/GororobaMath/Clifford/SignedComposition.lean)
   starts with a symmetric nondegenerate real form B, B(e,e) = 1,

@@ -4,8 +4,8 @@ module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Recovering a two-sided identity from a left identity
@@ -93,5 +93,58 @@ theorem left_only :
     have h₂ := congrArg Prod.snd (h (0,1))
     simp [twist] at h₁ h₂
     linarith
+
+/-- Even an equivalence of sets preserving multiplication would
+transport a right identity back to the plane. -/
+theorem no_unital_model {W : Type*} (op : W → W → W) (u : W)
+    (hu : ∀ w, op w u = w) (f : (ℝ × ℝ) ≃ W) :
+    ¬∀ x y, f (twist x y) = op (f x) (f y) := by
+  intro h
+  apply left_only.2.2.2.2.2
+  refine ⟨f.symm u, fun x => f.injective ?_⟩
+  rw [h, Equiv.apply_symm_apply, hu]
+
+/-- Swapping the first factor in the coordinatewise product preserves
+the split quadratic form Q(x) = x₁x₂. -/
+noncomputable def swapped : (ℝ × ℝ) →ₗ[ℝ] Module.End ℝ (ℝ × ℝ) :=
+  LinearMap.mk₂ ℝ (fun x y => (x.2*y.1, x.1*y.2))
+    (by intros; ext <;> simp [add_mul]) (by intros; ext <;> simp [mul_assoc])
+    (by intros; ext <;> simp [mul_add]) (by intros; ext <;> simp [mul_left_comm])
+
+noncomputable def splitForm : LinearMap.BilinForm ℝ (ℝ × ℝ) :=
+  LinearMap.mk₂ ℝ (fun x y => (x.1*y.2+x.2*y.1)/2)
+    (by intros; simp; ring) (by intros; simp; ring)
+    (by intros; simp; ring) (by intros; simp; ring)
+
+theorem split_normalization :
+    ∃ (T : (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ)) (U : (ℝ × ℝ) →ₗ[ℝ] Module.End ℝ (ℝ × ℝ)),
+      (∀ x, T x = x.swap) ∧ (∀ x y, U x y = (x.1*y.1, x.2*y.2)) ∧
+      (∀ x y, splitForm (T x) (T y) = splitForm x y) ∧
+      (∀ x, swapped x = U (T x)) := by
+  have symm : splitForm.IsSymm := by
+    constructor
+    intro x y
+    simp [splitForm]
+    ring
+  have nd (x : ℝ × ℝ) (h : ∀ y, splitForm x y = 0) : x = 0 := by
+    apply Prod.ext
+    · simpa [splitForm] using h (0,1)
+    · simpa [splitForm] using h (1,0)
+  have comp (a x : ℝ × ℝ) :
+      splitForm (swapped a x) (swapped a x) = splitForm a a * splitForm x x := by
+    simp [splitForm, swapped]
+    ring
+  obtain ⟨T,U,_,iso,_,right,_,tw⟩ := normalize splitForm swapped symm nd comp (1,1)
+    (by norm_num [splitForm]) (by apply LinearMap.ext; intro x; ext <;> simp [swapped])
+  have t (x : ℝ × ℝ) : T x = x.swap := by
+    have h := right (T x)
+    rw [← tw] at h
+    simpa [swapped, Prod.swap] using h.symm
+  refine ⟨T,U,t,?_,iso,tw⟩
+  intro x y
+  have h := tw x.swap
+  rw [t, Prod.swap_swap] at h
+  rw [← h]
+  rfl
 
 end Clifford.CompositionUnit
