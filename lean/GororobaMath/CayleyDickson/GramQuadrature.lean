@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Basic.Real.Basic
