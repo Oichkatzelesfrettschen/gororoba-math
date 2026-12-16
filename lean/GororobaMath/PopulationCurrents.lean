@@ -87,4 +87,20 @@ theorem missing_boundary : ¬ (∀ j k, changes j = changes k → j = k) := by
   have e := h (fun _ => 0) (fun _ => 1) (by funext i; simp [changes])
   exact zero_ne_one (congrFun e 0)
 
+omit [DecidableEq E] in
+/-- A scalar potential difference pairs to zero with every invisible current. -/
+theorem orthogonal (a b : E → V) (x : V → ℝ) (j : E → ℝ)
+    (h : incidence a b *ᵥ j = 0) :
+    dotProduct ((incidence a b)ᵀ *ᵥ x) j = 0 := by
+  rw [mulVec_transpose, ← dotProduct_mulVec, h, dotProduct_zero]
+
+/-- The directed large-to-middle, middle-to-small, large-to-small example
+has zero nonnegative kernel although two feasible currents can differ. -/
+theorem directed_zero (a b c : ℝ) (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (h : (-a - c, a - b, b + c) = ((0 : ℝ), (0 : ℝ), (0 : ℝ))) :
+    a = 0 ∧ b = 0 ∧ c = 0 := by
+  simp only [Prod.mk.injEq] at h
+  obtain ⟨h₁, h₂, _⟩ := h
+  exact ⟨by linarith, by linarith, by linarith⟩
+
 end PopulationCurrents
