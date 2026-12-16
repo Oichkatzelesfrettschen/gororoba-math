@@ -85,20 +85,28 @@ Proof.
     unfold is_composition_exp in eq. lia.
 Qed.
 
-Theorem adams_index n p q r : 0 < n -> Nat.Odd p ->
+Lemma index_factor n p q r : 0 < n -> Nat.Odd p ->
   Nat.divide (2*n) (q*r) -> p*n < q*r ->
-  radon (q*r-p*n) = radon n.
+  exists k, q*r-p*n = (2*k+1)*n.
 Proof.
   intros hn [a ha] [s hs] h.
   assert (e : q*r = (2*s)*n) by (rewrite hs; ring).
   assert (l : p < 2*s) by nia.
   rewrite e, <- Nat.mul_sub_distr_r.
   replace (2*s-p) with (2*(s-a-1)+1) by lia.
-  now apply radon_odd_multiple.
+  exists (s-a-1). reflexivity.
+Qed.
+
+Theorem adams_index n p q r : 0 < n -> Nat.Odd p ->
+  Nat.divide (2*n) (q*r) -> p*n < q*r ->
+  radon (q*r-p*n) = radon n.
+Proof.
+  intros hn o d l. destruct (index_factor n p q r hn o d l) as [k e].
+  rewrite e. now apply radon_odd_multiple.
 Qed.
 
 Example radon_controls :
-  radon 1 = 1 /\ radon 48 = 9 /\ radon 256 = 17.
+  radon 0 = 1 /\ radon 1 = 1 /\ radon 48 = 9 /\ radon 256 = 17.
 Proof. repeat split. Qed.
 
 (** For every positive period, explicit choices meet the size,
@@ -106,7 +114,8 @@ Proof. repeat split. Qed.
 Theorem adams_indices n r : 0 < n -> 0 < r ->
   exists p q, Nat.Odd p /\ 2*(radon n+1) <= p*n /\
     Nat.divide (2*n) (q*r) /\ p*n+radon n+3 <= q*r /\
-    radon (q*r-p*n) = radon n.
+    radon (q*r-p*n) = radon n /\
+    exists a, q*r-p*n = 2^twos n * (2*a+1).
 Proof.
   intros hn hr. set (p := 2*(radon n+1)+1).
   set (b := p*n+radon n+3). set (q := 2*n*b).
@@ -116,7 +125,11 @@ Proof.
   { unfold q. assert (b <= 2*n*b) by nia. nia. }
   exists p, q. split; [exact o|]. split; [unfold p; nia|].
   split; [exact d|]. split; [exact l|].
-  apply adams_index; try assumption. unfold b in l. lia.
+  assert (lt : p*n < q*r) by (unfold b in l; lia).
+  split; [exact (adams_index n p q r hn o d lt)|].
+  destruct (index_factor n p q r hn o d lt) as [k eq].
+  destruct (odd_part n hn) as [a ha].
+  exists (2*k*a+k+a). rewrite eq. rewrite ha at 1. ring.
 Qed.
 
 
@@ -198,4 +211,35 @@ Qed.
 
 Example divisor_boundary : Z.divide 8 ((2*0-1)*(3^((2*0+1)*2^(0+1))-1)).
 Proof. exists (0-1). reflexivity. Qed.
+Example coefficient_boundary :
+  Z.divide 4 (0-4) /\ ~ Z.divide 8 (0-4).
+Proof.
+  split.
+  - exists (0-1). reflexivity.
+  - exact (coefficient 0 0 0 4 eq_refl).
+Qed.
+
+(** For dimensions divisible by four, feed the actual half-index into
+    the obstruction. The paper uses the positive parameter f+1. *)
+Theorem at_index (n r f : nat) (hn : (0 < n)%nat) (hr : (0 < r)%nat)
+    (hf : twos n = (f+2)%nat) :
+  exists p q : nat, Nat.Odd p /\ (2*(radon n+1) <= p*n)%nat /\
+    Nat.divide (2*n) (q*r) /\ (p*n+radon n+3 <= q*r)%nat /\
+    radon (q*r-p*n) = radon n /\
+    forall k h : Z, let c := 3^Z.of_nat ((q*r-p*n)/2) in
+      2*h = c-1 -> ~ Z.divide (2^(Z.of_nat f+3)) (c*k-h-k).
+Proof.
+  destruct (adams_indices n r hn hr) as [p [q [o [l [d [u [e [a ha]]]]]]]].
+  exists p,q. split; [exact o|]. split; [exact l|]. split; [exact d|].
+  split; [exact u|]. split; [exact e|].
+  assert (half : ((q*r-p*n)/2 = (2*a+1)*2^(f+1))%nat).
+  { rewrite ha, hf. replace (f+2)%nat with (S (f+1)) by lia.
+    rewrite Nat.pow_succ_r by lia.
+    replace (2*2^(f+1)*(2*a+1))%nat with ((2*a+1)*2^(f+1)*2)%nat by ring.
+    apply Nat.div_mul. lia. }
+  intros k h. rewrite half.
+  rewrite !Znat.Nat2Z.inj_mul, Znat.Nat2Z.inj_pow, !Znat.Nat2Z.inj_add,
+    Znat.Nat2Z.inj_mul.
+  exact (coefficient a f k h).
+Qed.
 End Adams.

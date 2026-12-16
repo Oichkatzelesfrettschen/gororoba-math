@@ -591,9 +591,13 @@ The two directions use the same eight-generator period.
   Theorem `Adams.coefficient` excludes divisibility of ck − h − k by
   2^(f+3) for any integers k,h with 2h = c − 1. Here
   c = 3^((2a+1)2^(f+1)). Doubling the coefficient gives
-  (2k − 1)(c − 1), which contains exactly f+3 factors of two.
+  (2k − 1)(c − 1), divisible by 2^(f+3) and indivisible by 2^(f+4).
   At a = f = k = 0 the doubled coefficient is −8. Divisibility by
-  eight holds and divisibility by sixteen fails.
+  eight holds and divisibility by sixteen fails. The undoubled
+  coefficient −4 is divisible by four and indivisible by eight.
+  For n with exactly f+2 trailing binary zeros, `Adams.at_index`
+  derives the obstruction with c = 3^(m/2) for the constructed m.
+  The case of fewer than two trailing zeros needs separate treatment.
 
 #### Remaining acceptance checks
 
