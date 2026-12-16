@@ -9,8 +9,8 @@ public import GororobaMath.ObservationFibers
 /-!
 # Observing dynamics, currents and finite records
 
-The finite record includes every sampling time explicitly. The repeated testing
-bound assumes independent draws from a pair of finite laws.
+The autonomous linear record allows any schedule, even an empty one. The testing
+bound assumes equal priors and independent draws from two fixed finite laws.
 -/
 
 public section
