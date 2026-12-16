@@ -534,6 +534,19 @@ The two directions use the same eight-generator period.
   Setting a equal to the unit makes imaginary multiplication skew
   relative to B. An orthonormal basis perpendicular to the unit
   therefore gives n − 1 generators. The matrix bound forces n ≤ ρ(n).
+* [CompositionUnit](../lean/GororobaMath/Clifford/CompositionUnit.lean)
+  separates the left identity in the dimension argument from the
+  two-sided identity of a Hurwitz algebra. For a product L with left
+  identity e, put T(x) = L(x,e). Composition and polarization make T
+  an isometry. Nondegeneracy gives injectivity even in split signature,
+  and finite dimension gives surjectivity. The product
+  U(x,y) = L(T⁻¹x,y) has two-sided identity e and the same norm law.
+  The original product is L(x,y) = U(Tx,y). An isomorphism to a unital
+  model requires a right identity in the original product as well.
+  Theorem `left_only` verifies the obstruction on the real plane.
+  The law x ∘ y = conjugate(x)y has left identity 1, while a right
+  identity would equal 1 and would send i to −i.
+
 * [SignedComposition](../lean/GororobaMath/Clifford/SignedComposition.lean)
   starts with a symmetric nondegenerate real form B, B(e,e) = 1,
   a bilinear product with left identity e and B(ax,ax) = B(a,a)B(x,x).
@@ -580,6 +593,7 @@ The two directions use the same eight-generator period.
 
 1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
    and Corollary 2.12, give four definite models and three split models.
+   Assume a two-sided identity for the model isomorphisms.
    Construct orthogonal doubling generators, prove the table and exhibit
    multiplicative linear equivalences to the seven models. Test `splitComplex_idempotent`
    in SquareZero against accidental use of positivity.
