@@ -61,7 +61,7 @@ theorem limit {p : ℝ} {a b : ℕ → ℝ}
       change b n ≤ p + 64 * ((1 / 2 : ℝ) ^ n) ^ 2
       linarith [h n hn]
 
-/-- The dimension m = 1/(4t⁸) spends 4t² on each compression error.
+/-- The dimension m = 1/(4t⁸) spends 4t² on each remainder error.
 The mesh t⁷ spends t⁸ on each midpoint comparison. -/
 theorem reduced_budget (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1 / 2) :
     41 * t ^ 2 + 4 * (2 * t ^ 3 + 3 * t ^ 8 / 2) + 4 * (4 * t ^ 2) +

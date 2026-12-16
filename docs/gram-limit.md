@@ -1326,7 +1326,7 @@ For a nonnegative law with finite moments and positive mass above every
 b, the mass above 2b eventually exceeds 2⁻ⁿ. Thus the nth moment exceeds
 bⁿ and the moment roots diverge. [GramQuaternionTail](../lean/GororobaMath/CayleyDickson/GramQuaternionTail.lean)
 checks the Gram matrix and its characteristic determinant u(u−S)².
-The six-dimensional Gaussian integral over ‖v‖² > 8x equals
+For x ≥ 0 the six-dimensional Gaussian integral over ‖v‖² > 8x equals
 exp(−4x)(1+4x+8x²) times its total integral. The radial factor r⁵
 gives the coefficient 8 after y = r²/2 and Gamma normalization.
 The identification of the retained operator with these scaled blocks
@@ -1336,16 +1336,20 @@ and the eventual count bound for the tower remain open.
 reduces degree seven to interpolation through degree four and
 orthogonality through degree two for a monic polynomial of degree five.
 The intermediate budgets use 22559/1000 as the lower radius. Above
-order 22 a support cap of 23 suffices by induction. For nodes in
-[0,4] or [22559/1000,23], the seventh and 22nd moments together
+order 22 a support cap of 23 suffices by induction. For nonnegative weights on
+[0,4] ∪ [22559/1000,23], the caps m₇ ≤ 5019681961/9035415 and m₂₂ ≤ 22!
 control every order from eight onward.
 [GramMinorant](../lean/GororobaMath/CayleyDickson/GramMinorant.lean)
 bounds the strict indicator by combining Bernoulli's inequality with
-a tangent inequality for the reciprocal product. For W with a simple
-root at four and doubled low roots, the normalized quantity
-W(x)(D(r)+k−D(x))/(k W(r)) lies below the indicator when the nonnegative
-coefficients and slope balance hold. At four the product vanishes. The integral inequality
-permits an atom there and uses the moment cap at order 22.
+a tangent inequality for the reciprocal product. Take x ≥ 0, r > 4 and k > 0.
+Write W(x) = (x−4)∏ᵢ(x−zᵢ)² with zᵢ ≤ 4. Let D have nonnegative
+coefficients and satisfy k∑ₐ 1/(r−a) = D′(r), counting all roots a
+of W with multiplicity.
+The normalized quantity
+W(x)(D(r)+k−D(x))/(k W(r)) is at most the strict indicator.
+At four the product vanishes.
+The integral inequality permits an atom there and uses the moment cap
+at order 22.
 The five nodes, positive weights, order-22 crossing and the polynomial
 division that produces D still need a concrete Lean instance.
 
