@@ -363,6 +363,7 @@ public import GororobaMath.Analysis.CataldoUnscaled
 public import GororobaMath.Analysis.CataldoHalfPlane
 public import GororobaMath.Analysis.CataldoMatching
 public import GororobaMath.Analysis.CataldoSegment
+public import GororobaMath.Analysis.CataldoEnergy
 public import GororobaMath.Analysis.CataldoTransfer
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoKernel
