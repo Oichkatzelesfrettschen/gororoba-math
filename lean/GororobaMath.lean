@@ -311,6 +311,7 @@ public import GororobaMath.Relativity.RadialBounds
 public import GororobaMath.Relativity.NullBalance
 public import GororobaMath.Relativity.DiracAction
 public import GororobaMath.Relativity.Screened
+public import GororobaMath.Relativity.Magnetic
 public import GororobaMath.Relativity.StressLimits
 public import GororobaMath.Relativity.VacuumExchange
 public import GororobaMath.Relativity.GaugeTransit
