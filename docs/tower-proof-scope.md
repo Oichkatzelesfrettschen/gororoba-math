@@ -622,6 +622,7 @@ The two directions use the same eight-generator period.
    recursion from the signed maximal descent. For 8.3, combine its top
    eigenvector with scalar interpolation and a universal norm bound.
    Test level four at 0, 1, 2 and 3 for multiplicities 4, 8, 4 and 0.
-   For Eakin–Sathaye, prove that one of the three rotations restores
-   the lower algebra, then recover the unique lower lift from the residual
-   automorphism. Injectivity alone leaves the classification open.
+   For Eakin–Sathaye, prove that every automorphism at level k + 2
+   with k ≥ 2 admits an i in ZMod 3 for which the corrected map
+   preserves the lower algebra. Then `rotation_range` gives surjectivity
+   of `product k` and `product_injective` gives uniqueness.

@@ -66,7 +66,7 @@ private theorem both (hk : 3 ≤ k) (f : automorphisms (k + 1))
   rw [dot_sub_left] at q
   constructor <;> linarith
 
-private theorem partner_exists (hk : 3 ≤ k) (a : BitVec k) (ha : a ≠ 0#k) :
+private theorem partner_exists (hk : 3 ≤ k) (a : BitVec k) :
     ∃ b : BitVec k, b ≠ 0#k ∧ a ≠ b ∧ alignedPairCount k a b = 0 := by
   obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hk
   rw [Nat.add_comm] at hm; subst k
@@ -101,7 +101,7 @@ private theorem outside (hk : 3 ≤ k) (f : automorphisms (k + 1))
     cases he : i.msb with
     | false => exact hz ((setWidth_eq_zero_iff he).mp h)
     | true => exact hi (by rw [← BitVec.cons_msb_setWidth i, he, h])
-  obtain ⟨b,hb,hab,h⟩ := partner_exists hk a ha
+  obtain ⟨b,hb,hab,h⟩ := partner_exists hk a
   conv => lhs; arg 2; arg 3; rw [← BitVec.cons_msb_setWidth i]
   cases i.msb
   · exact (both hk f ha hb hab h).1
