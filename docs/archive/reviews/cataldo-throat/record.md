@@ -92,3 +92,24 @@ Forcing, Connection, Vectors, HalfPlane, Matching and Static. Lean rejects
 changes to the determinant sign, half-slope sign, coefficient exponent,
 neutral product and decaying branch. The numerical bracket receives
 no new interval replay.
+
+## Compact threshold matching
+
+The T3 review of c2f1d9dc0 covers the proof, the two rational interval
+calculations and the ledger bindings. Neon Low checks the change of
+variable, both splice derivatives, the factor 2AB in the oriented minor,
+the positive-index recurrence and the outward rounding. The read finds
+no defect in the diff. It excludes execution and imported definitions.
+
+Go and Zen lack the selected Beam, LongCat and MiniMax routes. Zen also
+lacks GLM Flash and Nemotron Ultra. MiMo and Nemotron Lightning lack the
+high variant. DeepSeek Flash and Nemotron Super VL report free limits.
+These attempts supply no verdict.
+
+The quick gate passes with the pinned Ruff. Lake builds CataldoCompact
+with warnings fatal. Leanchecker replays the module. The eleven linked
+theorems use only propext, Classical.choice and Quot.sound. A modified
+copy with potential exponent 3, moment constant 5 and a positive tail
+derivative fails at the potential identity, moment bound and jet binding.
+The rational replay separates both signs. Lean still requires the two
+finite tests and the physical endpoint data.

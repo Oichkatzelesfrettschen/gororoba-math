@@ -916,3 +916,34 @@ do
     lake env leanchecker "$module"
 done
 ```
+
+### Compact threshold certificate
+
+Set u = x/(1+x) and y(x) = (1+x)v(u). Differentiation gives
+y′ = v + v′/(1+x). The two terms in v′ cancel in y″, leaving
+v″/(1+x)³. The change preserves the oriented Wronskian. At the
+right endpoint t = 1−u reverses the derivative.
+
+For either local coordinate t, remove the indicial term s(s−1)
+from t² times the potential. The remaining positive coefficients
+pⱼ come from the two simple and double pole pairs. The throat uses
+s = −1/4 and the tail uses s = 1/2 + √(6+(C−4)²/64). The recurrence
+n(n−1+2s)aₙ = ∑ⱼ₌₁ⁿ pⱼ aₙ₋ⱼ starts at a₀ = 1. The linear bound
+32(j+1) has weighted sum 512 at radius 3/4. For n ≥ 24 even the
+smaller denominator n(n−3/2) exceeds 512. A bound K for the first
+24 weighted coefficients therefore controls the full series.
+
+At t = 1/2 write V and D for the sum and its first index moment.
+The discarded terms starting at m contribute at most 3K(2/3)ᵐ
+and (6+3m)K(2/3)ᵐ respectively. After removing a positive factor
+the minor is −Vₗ(sᵣVᵣ+Dᵣ)−(sₗVₗ+Dₗ)Vᵣ. The exact rational replay
+in `ci/cataldo_compact.py` uses m = 120 and rounds outward to a
+192-bit fractional grid. The lower and upper signs enclose a crossing.
+They give existence conditional on the series identification.
+They give no uniqueness statement.
+
+`threshold_from_jets` consumes both finite tests, compact solutions
+with the required endpoint behavior and their midpoint data. The
+Python replay supplies separate arithmetic evidence. The two Lean
+tests and the physical realization of the endpoint solutions remain
+open in the [application ledger](plans/cataldo-exterior.tsv).
