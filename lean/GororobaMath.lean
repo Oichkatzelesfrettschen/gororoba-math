@@ -105,6 +105,10 @@ public import GororobaMath.CayleyDickson.GramExtremum
 public import GororobaMath.CayleyDickson.ComplexPairKernel
 public import GororobaMath.CayleyDickson.GramStrict
 public import GororobaMath.CayleyDickson.GramApproximation
+public import GororobaMath.CayleyDickson.GramComparison
+public import GororobaMath.CayleyDickson.GramIntegrated
+public import GororobaMath.CayleyDickson.GramMatching
+public import GororobaMath.CayleyDickson.GramNodes
 public import GororobaMath.CayleyDickson.GramKernel
 public import GororobaMath.CayleyDickson.GramWindow
 public import GororobaMath.CayleyDickson.GramWitnessTransfer
