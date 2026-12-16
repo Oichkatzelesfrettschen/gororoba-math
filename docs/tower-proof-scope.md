@@ -149,10 +149,9 @@ columns and spanning relations for both parts.
    and the adjoined unit. The raw Gram eigenvalue equals the squared
    norm. Normalizing gives eigenvalue one for every nonzero operand.
    At zero the raw inclusion holds and the normalized fixed space vanishes.
-7. **Automorphisms (partial).** Normalize the order-three operator, prove the
-   reflection relations, identify commuting lifts, then prove
-   existence and uniqueness of normal forms. The direct product
-   requires a group equivalence including surjectivity.
+7. **Automorphisms (partial).** The order-three rotation and reflection
+   commute with diagonal lifts. Their direct product embeds faithfully.
+   The remaining surjectivity problem begins at level four.
 8. **Extremal spectra (Lean proved, Rocq open).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
    proves BCDI 8.3 in both directions for all nonzero operands.
    Theorem `normalizedGram_scale` cancels the two scalar factors
@@ -267,10 +266,18 @@ automorphism preserves conjugation. Its diagonal lift therefore preserves
 the product and commutes with S and F. The six-element group has trivial
 center, so its intersection with the lifts is trivial. The theorem
 `Symmetry.product_injective` gives a subgroup isomorphic to the direct
-product. For Eakin and Sathaye (1990), Corollary 2.5, starting at level four,
-recover the six-way choice from an arbitrary automorphism and prove
-that its residual map comes from below. Iterating the group equivalence
-gives n − 3 factors of the symmetric group on three letters.
+product. [DihedralDescent](../lean/GororobaMath/CayleyDickson/DihedralDescent.lean)
+characterizes its image. For each of the six group elements g, compose
+the candidate automorphism on the right with the inverse action of g.
+Theorem `product_range` requires one such composite to preserve the lower
+subalgebra and fix the new unit j. The first condition gives an injective
+restriction, hence a bijection by finite dimension. The second determines
+the action on (a,b) = (a,0) + (b,0)j. The rotation fixes j but mixes the
+halves, so the unit condition alone fails to characterize diagonal lifts.
+
+Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
+every real automorphism from level four onward admits such a correction.
+Iteration would then give n − 3 factors of the symmetric group on three letters.
 
 [MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
 proves the first two steps of the descent. A pair supported on one
