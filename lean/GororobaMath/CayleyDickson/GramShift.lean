@@ -13,10 +13,10 @@ namespace CayleyDickson.Tower.Projection.AllOrders
 /-- The compressed dilation pays one unit of total normalized rank.
 The final term accounts for both deleted coordinate sets. -/
 theorem pair_budget {ι : Type*} [Fintype ι] (m δ p e : ℝ)
-    (hm : 0 < m) (hd : 0 ≤ δ) (hu : δ ≤ 1/2) (hp : 0 ≤ p)
+    (hm : 0 < m) (hd : 0 ≤ δ) (hu : δ ≤ 1 / 2) (hp : 0 ≤ p)
     (r c : ι → ℝ) (hr : ∑ i, r i ≤ 1)
     (hc : ∀ i, c i ≤ 8 * δ * Real.sqrt m * r i)
-    (energy : e^2 ≤ p/m) (radial : (2-δ)*p ≤ (∑ i, c i) + e) :
+    (energy : e ^ 2 ≤ p / m) (radial : (2 - δ) * p ≤ (∑ i, c i) + e) :
     p + 2/m ≤ 8 * δ * Real.sqrt m + 5/(2*m) := by
   have hsum : ∑ i, c i ≤ 8 * δ * Real.sqrt m := by
     refine (Finset.sum_le_sum (fun i _ => hc i)).trans ?_
@@ -32,14 +32,14 @@ theorem pair_budget {ι : Type*} [Fintype ι] (m δ p e : ℝ)
 /-- The finite input allows different bounds and different exceptional
 sets at every dimension. Its final estimate precedes the rank summation. -/
 def PairEstimates : Prop :=
-  ∀ (n : ℕ) (δ : ℝ), 0 < δ → δ ≤ 1/2 →
+  ∀ (n : ℕ) (δ : ℝ), 0 < δ → δ ≤ 1 / 2 →
     ∃ f : ∀ j, Surface (Ambient j) → ℝ≥0∞, (∀ j, Measurable (f j)) ∧
       (∀ᶠ j in atTop, ∀ᵐ u ∂uniformSphere (Ambient j),
         gramMeasure (unitOperand j u) {x | |2 - Real.sqrt x| < δ} ≤ f j u) ∧
       ∀ᶠ j in atTop, ∃ (k : ℕ) (r c : Fin k → ℝ) (p e : ℝ),
         let m : ℝ := 2^(n+1)
         0 ≤ p ∧ (∑ i, r i) ≤ 1 ∧ (∀ i, c i ≤ 8 * δ * Real.sqrt m * r i) ∧
-        e^2 ≤ p/m ∧ (2-δ)*p ≤ (∑ i, c i) + e ∧
+        e ^ 2 ≤ p / m ∧ (2 - δ) * p ≤ (∑ i, c i) + e ∧
         (∫⁻ u, f j u ∂uniformSphere (Ambient j)) ≤ ENNReal.ofReal (p + 2/m)
 
 theorem mean_of_pairs (bounds : PairEstimates) : MeanCompression := by
@@ -57,5 +57,37 @@ theorem tail_of_pairs (bounds : PairEstimates) :
     ∀ n, |(limitingLaw : Measure ℝ).real (Ioi 4) - momentMass moments n| ≤
       50 * (1/4 : ℝ)^n :=
   tail_of_mean (mean_of_pairs bounds)
+
+theorem series_of_pairs (bounds : PairEstimates) :
+    let A := momentMass moments
+    Summable (fun n => |A (n+1) - A n|) ∧
+    HasSum (fun n => A (n+1) - A n) ((limitingLaw : Measure ℝ).real (Ioi 4) - A 0) :=
+  (tail_of_window (limiting_window (mean_of_pairs bounds))).2
+
+/-- A measurable upper estimate on the complementary open ray suffices.
+The empirical spectral measure itself need not be a measurable function of the operand. -/
+theorem strict_of_complement {x : ℝ} (g : ℝ → ℝ)
+    (cont : ContinuousWithinAt g (Ioi x) x)
+    (bound : ∀ b > x, ∃ f : ∀ j, Surface (Ambient j) → ℝ≥0∞,
+      (∀ j, Measurable (f j)) ∧
+      (∀ᶠ j in atTop, ∀ᵐ u ∂uniformSphere (Ambient j),
+        gramMeasure (unitOperand j u) (Iio b) ≤ f j u) ∧
+      liminf (fun j => ∫⁻ u, f j u ∂uniformSphere (Ambient j)) atTop +
+        ENNReal.ofReal (g b) ≤ 1) :
+    g x ≤ (limitingLaw : Measure ℝ).real (Ioi x) := by
+  refine le_of_tendsto cont ?_
+  filter_upwards [self_mem_nhdsWithin] with b hb
+  obtain ⟨f,hf,hd,hm⟩ := bound b hb
+  have h := (add_le_add (open_bound _ isOpen_Iio f hf hd)
+    (le_refl (ENNReal.ofReal (g b)))).trans hm
+  have r := ENNReal.toReal_mono ENNReal.one_ne_top h
+  rw [ENNReal.toReal_add (measure_ne_top _ _) ENNReal.ofReal_ne_top,
+    ENNReal.toReal_one, ← Measure.real, ← compl_Ici,
+    probReal_compl_eq_one_sub measurableSet_Ici] at r
+  refine le_trans ?_ (measureReal_mono (μ := (limitingLaw : Measure ℝ))
+    (Ici_subset_Ioi.mpr hb))
+  have he : g b ≤ (ENNReal.ofReal (g b)).toReal :=
+    (ENNReal.ofReal_le_iff_le_toReal ENNReal.ofReal_ne_top).mp le_rfl
+  linarith
 
 end CayleyDickson.Tower.Projection.AllOrders

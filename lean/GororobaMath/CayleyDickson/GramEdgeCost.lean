@@ -37,7 +37,7 @@ theorem active_bounds :
 /-- The two premises isolate the probabilistic selection and the integral bound. -/
 theorem edge_endpoint (p c : ℝ)
     (loss : active * (1 - c * active) / 4 ≤ p)
-    (cost : c ≤ 376718911461384/10^14) :
+    (cost : c ≤ 376718911461384 / 10 ^ 14) :
     526737391303759/10^18 < p := by
   obtain ⟨lo,hi⟩ := active_bounds
   have hp := lt_trans (by norm_num : (0 : ℝ) < 21239438735940729/10^19) lo

@@ -8,7 +8,7 @@ public import GororobaMath.CayleyDickson.GramRetained
 
 @[expose] public section
 noncomputable section
-open Finset CayleyDickson CayleyDickson.Tower
+open Matrix Finset CayleyDickson CayleyDickson.Tower
 namespace GramLimit.High
 
 variable {h : ℕ}
@@ -34,10 +34,13 @@ theorem slice_action (f g : BitVec 2 → Bits h → ℂ) (t : Bits h) (i : Fin 3
   change _ = (Reflection.block (amplitudes f t).ofLp *ᵥ (inputs g t).ofLp) i
   rw [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   fin_cases i <;>
-    norm_num [lowLabel, Reflection.block, amplitudes, inputs, sign, negSign] <;> ring
+    norm_num [lowLabel, Reflection.block, amplitudes, inputs,
+      show sign 2 1#2 2#2 = 1 by decide, show sign 2 2#2 1#2 = -1 by decide,
+      show sign 2 2#2 3#2 = 1 by decide, show sign 2 3#2 2#2 = -1 by decide,
+      show sign 2 3#2 1#2 = 1 by decide, show sign 2 1#2 3#2 = -1 by decide]
 
 /-- Removing the low-zero row of coefficients deletes exactly the diagonal term. -/
-theorem retained_action (a : Tower ℝ (2+h)) (g : BitVec 2 → Bits h → ℂ)
+theorem retained_action (a : Tower ℝ (2 + h)) (g : BitVec 2 → Bits h → ℂ)
     (ha : ∀ u : Bits h, coeff a 0#2 u = 0) (t : Bits h) (i : Fin 3) :
     walsh (fun x => retained a g (lowLabel i) x / phaseI h x) t =
       Reflection.cross (amplitudes (coeff a) t) (inputs g t) i := by

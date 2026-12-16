@@ -119,11 +119,11 @@ theorem high_weight (z w : Fin d → ℝ) (m : FirstEight z w)
 The single high-order cap then gives every remaining factorial bound. -/
 theorem five_weights (a b c r : ℝ) (w : Fin 5 → ℝ)
     (ha : a ∈ Set.Icc (0 : ℝ) 4) (hb : b ∈ Set.Icc (0 : ℝ) 4)
-    (hc : c ∈ Set.Icc (0 : ℝ) 4) (hr : r ∈ Set.Icc (22559/1000 : ℝ) 23)
-    (m : FirstEight ![a,b,c,4,r] w)
-    (cap : moment ![a,b,c,4,r] w 22 ≤ (Nat.factorial 22 : ℝ)) :
-    (∀ i, 0 < w i) ∧ ∀ n ≥ 8, moment ![a,b,c,4,r] w n ≤ (Nat.factorial n : ℝ) := by
-  let z : Fin 5 → ℝ := ![a,b,c,4,r]
+    (hc : c ∈ Set.Icc (0 : ℝ) 4) (hr : r ∈ Set.Icc (22559 / 1000 : ℝ) 23)
+    (m : FirstEight ![a, b, c, 4, r] w)
+    (cap : moment ![a, b, c, 4, r] w 22 ≤ (Nat.factorial 22 : ℝ)) :
+    (∀ i, 0 < w i) ∧ ∀ n ≥ 8, moment ![a, b, c, 4, r] w n ≤ (Nat.factorial n : ℝ) := by
+  let z : Fin 5 → ℝ := ![a, b, c, 4, r]
   have h : 22 ≤ r := by linarith [hr.1]
   have h₀ : 0 < w 0 := by
     apply low_weight z w m r h hr.2 0 (show a < r by linarith [ha.2]) b c 4
@@ -152,8 +152,12 @@ theorem five_weights (a b c r : ℝ) (w : Fin 5 → ℝ)
   have h₄ : 0 < w 4 := by
     apply high_weight z w m 4 (show (4 : ℝ) < r by linarith)
     intro j hj
-    fin_cases j <;> first | contradiction | exact ⟨ha.2,h₀.le⟩ | exact ⟨hb.2,h₁.le⟩ |
-      exact ⟨hc.2,h₂.le⟩ | exact ⟨le_rfl,h₃.le⟩
+    fin_cases j
+    · exact ⟨ha.2, h₀.le⟩
+    · exact ⟨hb.2, h₁.le⟩
+    · exact ⟨hc.2, h₂.le⟩
+    · exact ⟨le_rfl, h₃.le⟩
+    · exact (hj rfl).elim
   have pos : ∀ i, 0 < w i := by
     intro i
     fin_cases i <;> assumption
