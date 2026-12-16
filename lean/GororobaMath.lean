@@ -41,6 +41,13 @@ public import GororobaMath.CayleyDickson.FlexibleLaw
 public import GororobaMath.CayleyDickson.BasisExt
 public import GororobaMath.CayleyDickson.BooleanAnf
 public import GororobaMath.Clifford.ZeroEight
+public import GororobaMath.Clifford.SphereFields
+public import GororobaMath.Clifford.IntegralCoordinates
+public import GororobaMath.Clifford.RadonBound
+public import GororobaMath.Clifford.CompositionDimension
+public import GororobaMath.Clifford.SignedComposition
+public import GororobaMath.Clifford.Inertia
+public import GororobaMath.Clifford.AdamsArithmetic
 public import GororobaMath.CayleyDickson.Ideals
 public import GororobaMath.CayleyDickson.Certificates
 public import GororobaMath.CayleyDickson.RingTowerI
@@ -221,6 +228,8 @@ public import GororobaMath.CayleyDickson.GramQuarticLevelFive
 public import GororobaMath.CayleyDickson.MorenoKernel
 public import GororobaMath.CayleyDickson.SignCode
 public import GororobaMath.CayleyDickson.OrderThree
+public import GororobaMath.CayleyDickson.DihedralAction
+public import GororobaMath.CayleyDickson.DihedralDescent
 public import GororobaMath.KernelMap.Estimator
 public import GororobaMath.KernelMap.TwoTermBins
 public import GororobaMath.CayleyDickson.BasisIsometry
@@ -314,6 +323,11 @@ public import GororobaMath.Relativity.ExteriorTrace
 public import GororobaMath.Relativity.MixedRadial
 public import GororobaMath.Relativity.RadialConstraint
 public import GororobaMath.Relativity.RadialBounds
+public import GororobaMath.Relativity.NullBalance
+public import GororobaMath.Relativity.DiracAction
+public import GororobaMath.Relativity.Screened
+public import GororobaMath.Relativity.Magnetic
+public import GororobaMath.Relativity.ScreenedVacuum
 public import GororobaMath.Relativity.StressLimits
 public import GororobaMath.Relativity.VacuumExchange
 public import GororobaMath.Relativity.GaugeTransit
@@ -347,6 +361,8 @@ public import GororobaMath.Analysis.CataldoVectors
 public import GororobaMath.Analysis.CataldoUnscaled
 public import GororobaMath.Analysis.CataldoHalfPlane
 public import GororobaMath.Analysis.CataldoMatching
+public import GororobaMath.Analysis.CataldoSegment
+public import GororobaMath.Analysis.CataldoTransfer
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoKernel
 public import GororobaMath.Analysis.CataldoRay

@@ -105,8 +105,8 @@ private theorem gamma_gap {μ : ℂ} (hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) 
   push_cast
   linear_combination e
 
-theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -115,6 +115,7 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
         3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
+        AnalyticAt ℂ (fun k => signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k) 0 ∧
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
         connectionRatio μ ρ H D G E a S 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
         HasDerivAt (connectionRatio μ ρ H D G E a S)
@@ -143,6 +144,7 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
           HasDerivAt L A 0 ∧ HasDerivAt U B 0 ∧
           ∀ c : ℂ, (L 0 + c * U 0,
             (r : ℂ)⁻¹ * (A + L 0 / 2) + c * ((r : ℂ)⁻¹ * (B + U 0 / 2))) ≠ (0, 0) := by
+  have hb := real_base_ne_zero C
   have hs : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * μ‖ :=
     neutral_gap lo hi eq (by simp; norm_num)
   have hn : ∀ k : ℤ, 1 / 20 ≤ ‖(k : ℂ) + 2 * -(μ : ℂ)‖ := by
@@ -158,16 +160,19 @@ theorem shared_vectors {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100
   have upper : 2 * (μ : ℂ).re ≤ 4.91 := by
     rw [ofReal_re]
     nlinarith [mul_nonneg (sub_nonneg.mpr lo) (show 4 - C ≥ 0 by linarith)]
-  filter_upwards [self_mem_nhdsWithin, small_resonance lo hi hm eq hb] with ρ hr h
+  filter_upwards [self_mem_nhdsWithin, small_resonance lo hi hm eq] with ρ hr h
   obtain ⟨u, H, D, G, E, Q, T, hu, hp, hm', ⟨hd, hD, he, hE⟩, R, hc, hz, coeff, window⟩ := h
   refine ⟨u, H, D, G, E, Q, T, R, hc, hz, coeff, hu, hp, hm', ?_⟩
   filter_upwards [self_mem_nhdsWithin, column_comparison hb hs (show ρ ≠ 0 from hr)
     hu hp hd hD hm' he hE] with a ha j
   have pos : 0 < a := ha
-  obtain ⟨S, action, analytic, val, slope⟩ := connection_comparison hb ind lower upper pos j.1 j.2
+  obtain ⟨S, action, minor, analytic, val, slope⟩ :=
+    connection_comparison hb ind lower upper pos j.1 j.2
   have nz : (μ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by linarith)
   have basis := (signed_basis pos nz (gamma_gap hs) (gamma_gap hn) j.1 j.2).2
-  refine ⟨S, analytic, val, slope, ?_⟩
+  have wr : AnalyticAt ℂ (signedWronskian μ ρ H D G E a) 0 :=
+    (j.2.1.mul j.1.2.1).sub (j.2.2.1.mul j.1.1)
+  refine ⟨S, minor.div wr basis.self_of_nhds, analytic, val, slope, ?_⟩
   filter_upwards [window, eventually_gt_atTop 0, unscaled_vectors C] with r w pr ray
   obtain ⟨δ, hδ, sub⟩ := Metric.eventually_nhds_iff.mp (w.and (action.and basis))
   refine ⟨δ, hδ, ?_⟩

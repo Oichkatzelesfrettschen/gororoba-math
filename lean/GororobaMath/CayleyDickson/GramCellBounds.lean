@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
@@ -59,5 +60,20 @@ theorem limit {p : ℝ} {a b : ℕ → ℝ}
     · filter_upwards [eventually_ge_atTop 1] with n hn
       change b n ≤ p + 64 * ((1 / 2 : ℝ) ^ n) ^ 2
       linarith [h n hn]
+
+/-- The dimension m = 1/(4t⁸) spends 4t² on each remainder error.
+The mesh t⁷ spends t⁸ on each midpoint comparison. -/
+theorem reduced_budget (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1 / 2) :
+    41 * t ^ 2 + 4 * (2 * t ^ 3 + 3 * t ^ 8 / 2) + 4 * (4 * t ^ 2) +
+      2 * (8 * t ^ 8) ≤ 64 * t ^ 2 := by
+  have h := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ht hu 6) (sq_nonneg t)
+  nlinarith [mul_le_mul_of_nonneg_right hu (sq_nonneg t)]
+
+theorem window_cost (t : ℝ) (ht : 0 ≤ t) :
+    16 * (4 * t ^ 3) ^ (2 / 3 : ℝ) ≤ 41 * t ^ 2 := by
+  apply le_of_pow_le_pow_left₀ (by decide : (3 : ℕ) ≠ 0) (by positivity)
+  rw [mul_pow, ← Real.rpow_mul_natCast (by positivity : 0 ≤ 4 * t ^ 3),
+    show (2 / 3 : ℝ) * (↑(3 : ℕ) : ℝ) = 2 by norm_num, Real.rpow_two]
+  nlinarith [show 0 ≤ t ^ 6 by positivity]
 
 end GramLimit.Cells

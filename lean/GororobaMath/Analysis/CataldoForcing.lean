@@ -1,8 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Complex.CauchyIntegral
 public import GororobaMath.Analysis.CataldoPeriod
 public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Tactic.IntervalCases
@@ -265,22 +268,160 @@ private theorem odd_zero {u : Bidisk} (hu : reflectY u = u) (i : ℕ) : u (i, 1)
   norm_num at e
   linear_combination e / 2
 
+/-- The constant term shifts the indicial root while the inverse keeps its reference gap. -/
+theorem shifted_indicial {s : ℂ} {u H D : Bidisk} (hs : s ≠ 0)
+    (hc : ColumnAt s u H D) :
+    H (0, 0) = 0 ∧ (s / 2 + D (0, 0)) ^ 2 = s ^ 2 / 4 + u (0, 0) := by
+  obtain ⟨a,b,J,act,_,eq,hz,_⟩ := hc
+  have m := weight_mode J _ (fun i => (act i).2.2)
+  have h := m H (0, 0)
+  rw [hz] at h
+  norm_num at h
+  have h0 := h.resolve_left hs
+  refine ⟨h0,?_⟩
+  have z := congrArg (fun v : Bidisk => v (0, 0)) eq
+  norm_num [m, product_mode u H 0 0, product_mode D D 0 0, h0] at z
+  field_simp at z
+  linear_combination z
+
+theorem shifted_branch {s : ℂ} {H D : Bidisk → Bidisk} {C : ℂ}
+    (hs : s ≠ 0) (hn : s ^ 2 / 4 = indicialBase C + 1 / 4)
+    {U : ℂ → Bidisk} (hu : AnalyticAt ℂ U C)
+    (he : ∀ᶠ c in 𝓝 C, U c (0, 0) = indicialBase c - indicialBase C)
+    (hd : AnalyticAt ℂ D (U C)) (hc : ∀ᶠ c in 𝓝 C, ColumnAt s (U c) (H (U c)) (D (U c)))
+    (hz : s + D (U C) (0, 0) ≠ 0) :
+    let m := fun c => s / 2 + D (U c) (0, 0)
+    AnalyticAt ℂ m C ∧ m C = s / 2 ∧
+      ∀ᶠ c in 𝓝 C, m c ^ 2 = 6 + (c - 4) ^ 2 / 64 := by
+  have a := (readZero.analyticAt _).comp (hd.comp hu)
+  have eq : ∀ᶠ c in 𝓝 C, (s / 2 + D (U c) (0, 0)) ^ 2 = 6 + (c - 4) ^ 2 / 64 := by
+    filter_upwards [hc,he] with c e z
+    rw [(shifted_indicial hs e).2,z,hn,← indicial_identity]
+    ring
+  refine ⟨analyticAt_const.add a,?_,eq⟩
+  have zero : D (U C) (0, 0) * (s + D (U C) (0, 0)) = 0 := by
+    have e := (shifted_indicial hs hc.self_of_nhds).2
+    rw [he.self_of_nhds] at e
+    linear_combination e
+  dsimp only
+  rw [(mul_eq_zero.mp zero).resolve_right hz,add_zero]
+
+theorem shifted_family (C h : ℂ) :
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∃ U : ℂ → ℂ → Bidisk,
+      Tendsto (fun ε => U ε C) (𝓝 0) (𝓝 0) ∧
+      ∀ᶠ ε in 𝓝 (0 : ℂ), AnalyticAt ℂ (U ε) C ∧ ∀ c,
+        U ε c (0, 0) = indicialBase c - indicialBase C ∧
+        ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+          HasSum (fun i : ℕ × ℕ => U ε c i * (t ^ i.1 * y ^ i.2))
+            (translatedTail c h (ρ * ε * t) (ρ * ε * y) + indicialBase c - indicialBase C) := by
+  filter_upwards [translated_scaling 0 h,translated_scaling 1 h,translated_scaling (-1) h]
+    with ρ a b d
+  obtain ⟨A,la,ea⟩ := a
+  obtain ⟨B,lb,eb⟩ := b
+  obtain ⟨D,ld,ed⟩ := d
+  let U := fun ε (c : ℂ) =>
+    (1 - c ^ 2) • scaledTail A ε + ((c ^ 2 + c) / 2) • scaledTail B ε +
+      ((c ^ 2 - c) / 2) • scaledTail D ε +
+      (indicialBase c - indicialBase C) • monomial (0, 0)
+  refine ⟨U,?_,?_⟩
+  · have mul (v : ℂ → Bidisk) (hv : Tendsto v (𝓝 0) (𝓝 0)) (c : ℂ) :
+        Tendsto (fun ε => c • v ε) (𝓝 0) (𝓝 0) := by
+      simpa only [smul_zero] using hv.const_smul c
+    have lim := ((mul _ la (1 - C ^ 2)).add (mul _ lb ((C ^ 2 + C) / 2))).add
+      (mul _ ld ((C ^ 2 - C) / 2))
+    simp only [add_zero] at lim
+    simp only [U,sub_self,zero_smul,add_zero]
+    exact lim
+  have unit : ∀ᶠ ε : ℂ in 𝓝 0, ‖ε‖ < 1 :=
+    continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp))
+  filter_upwards [unit] with ε he
+  refine ⟨?_,fun c => ⟨?_,?_⟩⟩
+  · have u : AnalyticAt ℂ (fun c : ℂ => c) C := analyticAt_id
+    have v : AnalyticAt ℂ indicialBase C := by unfold indicialBase; fun_prop
+    exact ((((analyticAt_const.sub (u.pow 2)).smul analyticAt_const).add
+      (((u.pow 2).add u).div_const.smul analyticAt_const)).add
+      (((u.pow 2).sub u).div_const.smul analyticAt_const)).add
+        ((v.sub analyticAt_const).smul analyticAt_const)
+  · have zero (v : Bidisk) : readZero (scaledTail v ε) = 0 := by
+      change scaledTail v ε 0 = 0
+      simp only [scaled_mode v he.le, ↓reduceIte]
+    have one : readZero (monomial (0, 0)) = 1 := by
+      change monomial (0, 0) (0, 0) = 1
+      simp [monomial]
+    change readZero (U ε c) = _
+    simp only [U,map_add,map_smul,zero,one,mul_zero,add_zero,zero_add,smul_eq_mul,mul_one]
+  intro t y ht hy
+  obtain ⟨ev,hs,_,_⟩ := bidisk_evaluation t y ht hy
+  have z : ev (monomial (0, 0)) = 1 := by
+    rw [← (hs _).tsum_eq,tsum_eq_single (0, 0)]
+    · simp [monomial]
+    · intro i hi
+      simp [monomial,hi]
+  have value : ev (U ε c) =
+      translatedTail c h (ρ * ε * t) (ρ * ε * y) + indicialBase c - indicialBase C := by
+    simp only [U,map_add,map_smul,smul_eq_mul,z,
+      (hs _).unique (ea ε t y he.le ht hy),(hs _).unique (eb ε t y he.le ht hy),
+      (hs _).unique (ed ε t y he.le ht hy)]
+    generalize (ρ : ℂ) * ε * t = X
+    generalize (ρ : ℂ) * ε * y = Y
+    unfold translatedTail exteriorNumerator indicialBase
+    ring
+  rw [← value]
+  exact hs _
+
+theorem shifted_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (h : ℂ) :
+    ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∀ᶠ ε in 𝓝 (0 : ℂ),
+      ∃ U H D : ℂ → Bidisk, AnalyticAt ℂ H C ∧ AnalyticAt ℂ D C ∧
+        (let m := fun c => (μ : ℂ) + D c (0, 0)
+         AnalyticAt ℂ m C ∧ m C = μ ∧
+           ∀ᶠ c in 𝓝 (C : ℂ), m c ^ 2 = 6 + (c - 4) ^ 2 / 64) ∧
+        ∀ᶠ c in 𝓝 (C : ℂ), ColumnAt (2 * μ) (U c) (H c) (D c) ∧
+          ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+            HasSum (fun i : ℕ × ℕ => U c i * (t ^ i.1 * y ^ i.2))
+              (translatedTail c h (ρ * ε * t) (ρ * ε * y) + indicialBase c - indicialBase C) := by
+  obtain ⟨H,D,_,_,br,_,_⟩ := translated_columns lo hi hm h
+  push_cast at br
+  have sn : 2 * (μ : ℂ) ≠ 0 := by
+    have m : μ ≠ 0 := by nlinarith [sq_nonneg (C - 4)]
+    exact mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr m)
+  have hn : (2 * (μ : ℂ)) ^ 2 / 4 = indicialBase C + 1 / 4 := by
+    rw [indicial_identity]
+    have e := congrArg Complex.ofReal hm
+    push_cast at e
+    linear_combination e
+  have sol := br.eventually
+  obtain ⟨_,_,_,_,ah,ad,_,d0,_⟩ := br
+  have nz := (continuousAt_const (y := 2 * (μ : ℂ)) |>.add
+    (readZero.continuous.continuousAt.comp ad.continuousAt)).eventually_ne
+      (y := 0) (by simp [d0,sn])
+  filter_upwards [shifted_family C h] with ρ fam
+  obtain ⟨U,lim,good⟩ := fam
+  filter_upwards [good,lim.eventually ah.eventually_analyticAt,
+    lim.eventually ad.eventually_analyticAt,lim.eventually nz,
+    lim.eventually (eventually_eventually_nhds.mpr sol)] with ε input u v n near
+  obtain ⟨au,f⟩ := input
+  have hc := au.continuousAt.eventually near
+  refine ⟨U ε,H ∘ U ε,D ∘ U ε,u.comp au,v.comp au,?_,?_⟩
+  · have e := shifted_branch (U := U ε) (H := H) (D := D) sn hn au
+      (Eventually.of_forall fun c => (f c).1) v hc n
+    simpa only [Function.comp_def,mul_div_cancel_left₀ _ (two_ne_zero : (2 : ℂ) ≠ 0)] using e
+  · filter_upwards [hc] with c col
+    exact ⟨col,(f c).2⟩
+
 private theorem diagonal_modes {s : ℂ} {u H D : Bidisk} (hs : s ≠ 0)
     (hc : ColumnAt s u H D) (hu : u (0, 0) = 0) (hd : s + D (0, 0) ≠ 0) :
     H (0, 0) = 0 ∧ D (0, 0) = 0 ∧ (∀ i j, i ≠ j → D (i, j) = 0) ∧
     s * D (2, 2) = u (2, 2) + cauchyProduct u H (2, 2) - cauchyProduct D D (2, 2) := by
-  obtain ⟨a, b, J, act, _, eq, hz, _⟩ := hc
+  obtain ⟨h0,z⟩ := shifted_indicial hs hc
+  obtain ⟨a, b, J, act, _, eq, _, _⟩ := hc
   have m := weight_mode J _ (fun i => (act i).2.2)
-  have h := m H (0, 0)
-  rw [hz] at h
   have e (i j : ℕ) := congrArg (fun v : Bidisk => v (i, j)) eq
-  have z := e 0 0
   have t := e 2 2
-  norm_num [m, product_mode u H 0 0, product_mode D D 0 0, hu] at z h t
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact h.resolve_left hs
+  norm_num [m] at t
+  refine ⟨h0, ?_, ?_, ?_⟩
   · apply (mul_eq_zero.mp (show (s + D (0, 0)) * D (0, 0) = 0 from ?_)).resolve_left hd
-    field_simp at z
+    rw [hu] at z
     linear_combination z
   · intro i j hij
     simpa [m, sub_eq_zero, Ne.symm hij] using e i j
@@ -662,8 +803,8 @@ theorem radial_window {P : ℂ × ℂ → Prop} (h : ∀ᶠ p in 𝓝 0, P p) (�
     simpa using (show ContinuousAt (fun κ : ℂ => ((r : ℂ)⁻¹ / ρ, κ * r / ρ)) 0 by fun_prop).tendsto
   exact e.eventually hr
 
-theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       (2*μ + D (0, 0) ≠ 0 ∧ reflectY D = D ∧ -(2*μ) + E (0, 0) ≠ 0 ∧ reflectY E = E) ∧
@@ -678,7 +819,8 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 10
           HasDerivAt (logColumn (2*μ) H D p) (logSlope (2*μ) H D Q p 0) 0 ∧
           HasDerivAt (logColumn (-(2*μ)) G E p) (logSlope (-(2*μ)) G E T p 0) 0 ∧
           readSeries p D = κ^2 * R κ ∧ readSeries p E = -(κ^2 * R κ) := by
-  obtain ⟨u, _, _, lim, eu, sol⟩ := joint_columns lo hi hiμ hb
+  have hb := real_base_ne_zero C
+  obtain ⟨u, _, _, lim, eu, sol⟩ := joint_columns lo hi hiμ
   obtain ⟨H, D, hp, _, _, ep⟩ := sol μ (.inl rfl)
   obtain ⟨G, E, hn, _, _, en⟩ := sol (-μ) (.inr rfl)
   simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_neg, mul_neg] at hp hn ep en
@@ -720,4 +862,425 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 10
     linear_combination eq
 end
 
+noncomputable section
+
+/-- The rational numerator is quadratic in stiffness and affine in energy
+with a constant energy coefficient. Four exact slices suffice. -/
+theorem throat_family (C z : ℂ) :
+    ∃ U : ℂ → (ℂ × ℂ) → Bidisk,
+      Tendsto (fun ε => U ε (C,z)) (𝓝 0) (𝓝 0) ∧
+      ∀ᶠ ε in 𝓝 (0 : ℂ), AnalyticAt ℂ (U ε) (C,z) ∧
+        ∀ p : ℂ × ℂ, U ε p (0,0) = 0 ∧ ∀ t : ℂ, ‖t‖ ≤ 1 →
+          HasSum (fun i : ℕ × ℕ => U ε p i * (t ^ i.1 * (0 : ℂ) ^ i.2))
+            (throatTail p.1 p.2 (1 / 2 * ε * t)) := by
+  obtain ⟨a,ha,ea⟩ := throat_scaling 0 0
+  obtain ⟨b,hb,eb⟩ := throat_scaling 1 0
+  obtain ⟨d,hd,ed⟩ := throat_scaling (-1) 0
+  obtain ⟨e,he,ee⟩ := throat_scaling 0 1
+  let U := fun ε (p : ℂ × ℂ) =>
+    (1 - p.1 ^ 2 - p.2) • scaledTail a ε + ((p.1 ^ 2 + p.1) / 2) • scaledTail b ε +
+      ((p.1 ^ 2 - p.1) / 2) • scaledTail d ε + p.2 • scaledTail e ε
+  refine ⟨U, ?_, ?_⟩
+  · have mul (v : ℂ → Bidisk) (hv : Tendsto v (𝓝 0) (𝓝 0)) (c : ℂ) :
+        Tendsto (fun ε => c • v ε) (𝓝 0) (𝓝 0) := by
+      simpa only [smul_zero] using hv.const_smul c
+    have lim := (((mul _ ha (1 - C ^ 2 - z)).add
+      (mul _ hb ((C ^ 2 + C) / 2))).add
+      (mul _ hd ((C ^ 2 - C) / 2))).add (mul _ he z)
+    simp only [add_zero] at lim
+    exact lim
+  have unit : ∀ᶠ ε : ℂ in 𝓝 0, ‖ε‖ < 1 :=
+    continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp))
+  filter_upwards [unit] with ε h
+  refine ⟨?_, fun p => ⟨?_, ?_⟩⟩
+  · have x : AnalyticAt ℂ (fun p : ℂ × ℂ => p.1) (C,z) := analyticAt_fst
+    have y : AnalyticAt ℂ (fun p : ℂ × ℂ => p.2) (C,z) := analyticAt_snd
+    exact (((((analyticAt_const.sub (x.pow 2)).sub y).smul analyticAt_const).add
+      (((x.pow 2).add x).div_const.smul analyticAt_const)).add
+      (((x.pow 2).sub x).div_const.smul analyticAt_const)).add (y.smul analyticAt_const)
+  · have zero (v : Bidisk) : readZero (scaledTail v ε) = 0 := by
+      change scaledTail v ε 0 = 0
+      simp only [scaled_mode v h.le, ↓reduceIte]
+    change readZero (U ε p) = 0
+    simp only [U, map_add, map_smul, zero, smul_zero, add_zero]
+  intro t ht
+  obtain ⟨ev,hs,_,_⟩ := bidisk_evaluation t 0 ht (by simp)
+  have E (w : Bidisk) (m n : ℂ)
+      (s : ∀ t y : ℂ, ‖t‖ ≤ 1 → ‖y‖ ≤ 1 →
+        HasSum (fun i : ℕ × ℕ => w i * (t ^ i.1 * y ^ i.2))
+          (throatTail m n (1 / 2 * ε * t))) :
+      ev w = throatTail m n (1 / 2 * ε * t) :=
+    (hs w).unique (s _ _ ht (by simp))
+  have value : ev (U ε p) = throatTail p.1 p.2 (1 / 2 * ε * t) := by
+    simp only [U, map_add, map_smul, smul_eq_mul,
+      E _ 0 0 (ea ε h.le), E _ 1 0 (eb ε h.le),
+      E _ (-1) 0 (ed ε h.le), E _ 0 1 (ee ε h.le)]
+    generalize (1 / 2 : ℂ) * ε * t = x
+    unfold throatTail exteriorNumerator
+    ring
+  rw [← value]
+  exact hs _
+
+end
+theorem throat_gap (s : ℂ) (hs : s = 3 / 2 ∨ s = -(3 / 2)) (n : ℤ) :
+    1 / 20 ≤ ‖(n : ℂ) + s‖ := by
+  have pos (k : ℤ) : 1 / 20 ≤ ‖(k : ℂ) + 3 / 2‖ := by
+    refine le_trans ?_ (Complex.abs_re_le_norm _)
+    norm_num
+    rcases le_or_gt k (-2) with h | h
+    · have h' : (k : ℝ) ≤ -2 := by exact_mod_cast h
+      exact le_trans (by linarith) (neg_le_abs _)
+    · have h' : (-1 : ℝ) ≤ k := by exact_mod_cast (show -1 ≤ k by omega)
+      exact le_trans (by linarith) (le_abs_self _)
+  rcases hs with rfl | rfl
+  · exact pos n
+  · rw [← norm_neg, neg_add, neg_neg, ← Int.cast_neg]
+    exact pos (-n)
+
+noncomputable section
+
+def ThroatColumn (s : ℂ) (u H D : Bidisk) :=
+  ColumnAt s u H D ∧ H (0,0) = 0 ∧
+    ∀ᶠ t : ℂ in 𝓝 0, readSeries (t,0) D = 0
+
+private theorem throat_branch {s : ℂ} (hs : s = 3 / 2 ∨ s = -(3 / 2)) :
+    ∃ H D : Bidisk → Bidisk, AnalyticAt ℂ H 0 ∧ AnalyticAt ℂ D 0 ∧
+      ∀ᶠ u in 𝓝 (0 : Bidisk), u (0,0) = 0 → ThroatColumn s u (H u) (D u) := by
+  obtain ⟨a,b,j,act,H,D,ah,ad,h0,d0,uniq,sol⟩ := bidisk_columns s (throat_gap s hs)
+  have branch : ColumnBranch s H D := ⟨a,b,j,act,ah,ad,h0,d0,uniq,sol⟩
+  have sn : s ≠ 0 := by rcases hs with rfl | rfl <;> norm_num
+  have nz : ∀ᶠ u in 𝓝 (0 : Bidisk), s + D u (0,0) ≠ 0 :=
+    (continuousAt_const.add (readZero.continuous.continuousAt.comp ad.continuousAt)).eventually_ne
+      (by simp [d0, sn])
+  refine ⟨H,D,ah,ad,?_⟩
+  filter_upwards [branch.eventually, nz] with u col ne hu
+  obtain ⟨h,d,off,_⟩ := diagonal_modes sn col hu ne
+  refine ⟨col,h,?_⟩
+  have lim : Tendsto (fun t : ℂ => (t,(0 : ℂ))) (𝓝 0) (𝓝 0) :=
+    tendsto_id.prodMk_nhds tendsto_const_nhds
+  filter_upwards [lim.eventually read_sum] with t ht
+  rw [← (ht (D u)).tsum_eq]
+  refine Eq.trans (tsum_congr (g := fun _ => (0 : ℂ)) ?_) (by simp)
+  rintro ⟨i,k⟩
+  cases k with
+  | zero =>
+    cases i with
+    | zero => simp [d]
+    | succ n => simp [off (n+1) 0 (by omega)]
+  | succ k => simp
+
+theorem throat_columns (C z : ℂ) :
+    ∀ᶠ ε in 𝓝 (0 : ℂ), ∃ U H D G E : (ℂ × ℂ) → Bidisk,
+      AnalyticAt ℂ U (C,z) ∧ AnalyticAt ℂ H (C,z) ∧ AnalyticAt ℂ G (C,z) ∧
+      ∀ᶠ p in 𝓝 (C,z), ThroatColumn (3 / 2) (U p) (H p) (D p) ∧
+        ThroatColumn (-(3 / 2)) (U p) (G p) (E p) ∧
+        ∀ᶠ t in 𝓝 (0 : ℂ), readSeries (t,0) (U p) = throatTail p.1 p.2 (1 / 2 * ε * t) := by
+  obtain ⟨U,small,fam⟩ := throat_family C z
+  obtain ⟨H,D,ah,_,pos⟩ := throat_branch (Or.inl rfl)
+  obtain ⟨G,E,ag,_,neg⟩ := throat_branch (Or.inr rfl)
+  filter_upwards [fam, small.eventually ah.eventually_analyticAt,
+    small.eventually ag.eventually_analyticAt,
+    small.eventually (eventually_eventually_nhds.mpr (pos.and neg))] with ε h a b near
+  obtain ⟨au,ev⟩ := h
+  refine ⟨U ε, H ∘ U ε, D ∘ U ε, G ∘ U ε, E ∘ U ε, au, a.comp au, b.comp au, ?_⟩
+  filter_upwards [au.continuousAt.eventually near] with p hp
+  obtain ⟨hz,hv⟩ := ev p
+  refine ⟨hp.1 hz,hp.2 hz,?_⟩
+  have lim : Tendsto (fun t : ℂ => (t,(0 : ℂ))) (𝓝 0) (𝓝 0) :=
+    tendsto_id.prodMk_nhds tendsto_const_nhds
+  filter_upwards [lim.eventually read_sum, continuous_norm.continuousAt.eventually
+    (gt_mem_nhds (show ‖(0 : ℂ)‖ < 1 by simp))] with t ht h
+  exact (ht _).unique (hv t h.le)
+
+end
+open Complex
+noncomputable section
+
+theorem throat_potential (C k x : ℂ) (hx : x ≠ 0)
+    (h1 : x + 1 ≠ 0) (h2 : 3 * x + 4 ≠ 0) :
+    9 / 16 + throatTail C (3 * k ^ 2) x =
+      1 / 4 + x ^ 2 * radialPotential C 0 k x := by
+  unfold throatTail radialPotential pole
+  simp only [add_zero, one_mul]
+  rw [show 1 + 3 / 4 * x = (3 * x + 4) / 4 by ring, add_comm 1 x]
+  generalize exteriorNumerator C 1 x = A
+  generalize x + 1 = B at h1 ⊢
+  generalize 3 * x + 4 = E at h2 ⊢
+  field_simp
+  ring
+
+def throatFactor (ε : ℂ) (H : Bidisk) (x : ℂ) :=
+  1 + readSeries (2 / ε * x,0) H
+
+def throatMode (s ε : ℂ) (H : Bidisk) (x : ℂ) :=
+  exp (((1 - s) / 2) * log x) * throatFactor ε H x
+
+theorem throat_factor {s ε : ℂ} {U H D : Bidisk} (h : ThroatColumn s U H D) :
+    AnalyticAt ℂ (throatFactor ε H) 0 ∧ throatFactor ε H 0 = 1 := by
+  have ev : readSeries 0 H = H (0,0) := by
+    rw [← (read_sum.self_of_nhds H).tsum_eq, tsum_eq_single (0,0)]
+    · simp
+    · rintro ⟨i,j⟩ hij
+      by_cases hi : i = 0
+      · have hj : j ≠ 0 := by rintro rfl; exact hij (by simp [hi])
+        simp [zero_pow hj]
+      · simp [zero_pow hi]
+  have p : AnalyticAt ℂ (fun x : ℂ => (2 / ε * x,(0 : ℂ))) 0 :=
+    (analyticAt_const.mul analyticAt_id).prod analyticAt_const
+  have a : AnalyticAt ℂ readSeries (2 / ε * 0,0) := by
+    rw [mul_zero]
+    exact read_analytic
+  exact ⟨analyticAt_const.add (((ContinuousLinearMap.apply ℂ ℂ H).analyticAt _).comp
+    (a.comp (f := fun x : ℂ => (2 / ε * x,(0 : ℂ))) p)),
+    by rw [throatFactor, mul_zero, show ((0,0) : ℂ × ℂ) = 0 from rfl,
+      ev,h.2.1,add_zero]⟩
+
+/-- The first bidisk coordinate grows with radius in this chart.
+Reversing log radius negates the slope and preserves the second derivative. -/
+theorem throat_equation {s C k ε : ℂ} {U H D : Bidisk}
+    (hs : s = 3 / 2 ∨ s = -(3 / 2)) (he : ε ≠ 0) (hc : ThroatColumn s U H D)
+    (hu : ∀ᶠ t in 𝓝 (0 : ℂ), readSeries (t, 0) U = throatTail C (3 * k ^ 2) (1 / 2 * ε * t)) :
+    ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+      HasDerivAt (deriv (throatMode s ε H))
+        (radialPotential C 0 k x * throatMode s ε H x) x := by
+  have gap (n : ℤ) : (n : ℂ) + s ≠ 0 :=
+    norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) (throat_gap s hs n))
+  obtain ⟨Q,jet⟩ := log_system gap hc.1
+  let p : ℂ × ℂ := (2 / ε,0)
+  let v := fun y => logColumn s H D p (-y)
+  let q := fun y => -logSlope s H D Q p (-y)
+  let F := fun x => exp (log x / 2) * v (log x)
+  let P := fun x => exp (log x / 2) / x * (q (log x) + v (log x) / 2)
+  have lim : Tendsto (fun x : ℂ => 2 / ε * x) (𝓝 0) (𝓝 0) := by
+    simpa using (tendsto_id : Tendsto (fun x : ℂ => x) (𝓝 0) (𝓝 0)).const_mul (2 / ε)
+  have orb (x : ℂ) (hx : x ∈ slitPlane) : orbit p (-log x) = (2 / ε * x,0) := by
+    simp [orbit,p,exp_log (slitPlane_ne_zero hx)]
+  have data : ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+      throatMode s ε H x = F x ∧ HasDerivAt F (P x) x ∧
+      HasDerivAt P (radialPotential C 0 k x * F x) x := by
+    filter_upwards [lim.eventually hu,lim.eventually hc.2.2,
+      (lim.prodMk_nhds tendsto_const_nhds).eventually jet,
+      (show ContinuousAt (fun x : ℂ => x + 1) 0 by fun_prop).eventually_ne (y := 0) (by norm_num),
+      (show ContinuousAt (fun x : ℂ => 3 * x + 4) 0 by fun_prop).eventually_ne
+        (y := 0) (by norm_num)]
+      with x u d j h1 h2 hx
+    obtain ⟨_,dv,dq⟩ := j _ _ (orb x hx)
+    have xn := slitPlane_ne_zero hx
+    have val : 1 / 2 * ε * (2 / ε * x) = x := by field_simp
+    rw [val] at u
+    have sq : s ^ 2 / 4 = 9 / 16 := by rcases hs with rfl | rfl <;> norm_num
+    rw [u,sq,throat_potential C k x xn h1 h2] at dq
+    have dn := (hasDerivAt_id' (log x)).neg
+    refine ⟨?_, complex_radial_pushforward v q log x _ xn
+      (by simpa using (hasDerivAt_id' x).clog hx) ?_ ?_⟩
+    · unfold F v throatMode throatFactor logColumn along
+      rw [orb x hx,d,add_zero,← mul_assoc,← exp_add]
+      congr 2
+      ring
+    · simpa [v,q,Function.comp_def] using dv.comp _ dn
+    · simpa [v,q,Function.comp_def,Pi.neg_def] using! (dq.comp _ dn).neg
+  filter_upwards [eventually_eventually_nhds.mpr data] with x h hx
+  have ev := h.and (isOpen_slitPlane.eventually_mem hx)
+  have eq : throatMode s ε H =ᶠ[𝓝 x] F := ev.mono fun _ e => (e.1 e.2).1
+  have der : deriv (throatMode s ε H) =ᶠ[𝓝 x] P :=
+    eq.deriv.trans (ev.mono fun _ e => (e.1 e.2).2.1.deriv)
+  rw [eq.eq_of_nhds]
+  exact (h.self_of_nhds hx).2.2.congr_of_eventuallyEq der
+
+theorem throat_joint {ε : ℂ} {p : ℂ × ℂ} {H : ℂ × ℂ → Bidisk}
+    (h : AnalyticAt ℂ H p) :
+    AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) (p,0) := by
+  let L := ContinuousLinearMap.id ℂ (Bidisk →L[ℂ] ℂ)
+  have a : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => (2 / ε * q.2,(0 : ℂ))) (p,0) :=
+    (analyticAt_const.mul analyticAt_snd).prod analyticAt_const
+  have r : AnalyticAt ℂ readSeries (2 / ε * 0,0) := by
+    rw [mul_zero]
+    exact read_analytic
+  have ra : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => readSeries (2 / ε * q.2,0)) (p,0) :=
+    r.comp (g := readSeries) (f := fun q : (ℂ × ℂ) × ℂ => (2 / ε * q.2,(0 : ℂ))) a
+  have ha : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => H q.1) (p,0) := h.comp analyticAt_fst
+  exact analyticAt_const.add ((L.analyticAt_bilinear _).comp (ra.prod ha))
+
+def throatSlope (s ε : ℂ) (H : Bidisk) (x : ℂ) :=
+  (1 - s) / 2 * throatFactor ε H x + x * deriv (throatFactor ε H) x
+
+theorem throat_jet {s ε : ℂ} {U H D : Bidisk} (h : ThroatColumn s U H D) :
+    ContinuousAt (throatSlope s ε H) 0 ∧ throatSlope s ε H 0 = (1 - s) / 2 ∧
+    ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+      HasDerivAt (throatMode s ε H)
+        (exp (((1 - s) / 2) * log x) / x * throatSlope s ε H x) x := by
+  obtain ⟨a,b⟩ := throat_factor (ε := ε) h
+  refine ⟨(continuousAt_const.mul a.continuousAt).add
+    (continuousAt_id.mul a.deriv.continuousAt), by simp [throatSlope,b],?_⟩
+  filter_upwards [a.eventually_analyticAt] with x hx cut
+  have dx := (((hasDerivAt_id' x).clog cut).const_mul ((1 - s) / 2)).cexp
+  convert dx.mul hx.differentiableAt.hasDerivAt using 1
+  · rfl
+  unfold throatSlope
+  have xn := slitPlane_ne_zero cut
+  field_simp
+
+def throatDet (ε : ℂ) (H G : Bidisk) (x : ℂ) :=
+  throatFactor ε H x * throatSlope (-(3 / 2)) ε G x -
+    throatSlope (3 / 2) ε H x * throatFactor ε G x
+
+theorem throat_determinant {ε : ℂ} {U H D G E : Bidisk}
+    (h : ThroatColumn (3 / 2) U H D) (g : ThroatColumn (-(3 / 2)) U G E) :
+    Tendsto (throatDet ε H G) (𝓝 0) (𝓝 (3 / 2)) ∧
+    ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+      let f := throatMode (3 / 2) ε H
+      let v := throatMode (-(3 / 2)) ε G
+      f x * deriv v x - deriv f x * v x = throatDet ε H G x ∧ throatDet ε H G x ≠ 0 := by
+  obtain ⟨a,b⟩ := throat_factor (ε := ε) h
+  obtain ⟨c,d⟩ := throat_factor (ε := ε) g
+  obtain ⟨e,i,j⟩ := throat_jet (ε := ε) h
+  obtain ⟨l,m,n⟩ := throat_jet (ε := ε) g
+  have ct : ContinuousAt (throatDet ε H G) 0 :=
+    (a.continuousAt.mul l).sub (e.mul c.continuousAt)
+  have val : throatDet ε H G 0 = 3 / 2 := by
+    rw [throatDet,b,d,i,m]
+    norm_num
+  refine ⟨val ▸ ct.tendsto,?_⟩
+  filter_upwards [j,n,ct.eventually_ne (y := 0) (by rw [val]; norm_num)] with x u v ne cut
+  refine ⟨?_,ne⟩
+  rw [(u cut).deriv,(v cut).deriv]
+  have xn := slitPlane_ne_zero cut
+  have ex : exp (((1 - (3 / 2 : ℂ)) / 2) * log x) *
+      exp (((1 - -(3 / 2 : ℂ)) / 2) * log x) = x := by
+    rw [← exp_add,show (1 - (3 / 2 : ℂ)) / 2 * log x +
+      (1 - -(3 / 2 : ℂ)) / 2 * log x = log x by ring,exp_log xn]
+  unfold throatMode throatDet
+  generalize exp (((1 - (3 / 2 : ℂ)) / 2) * log x) = A at ex ⊢
+  generalize exp (((1 - -(3 / 2 : ℂ)) / 2) * log x) = B at ex ⊢
+  field_simp
+  linear_combination
+    (throatFactor ε H x * throatSlope (-(3 / 2)) ε G x -
+      throatSlope (3 / 2) ε H x * throatFactor ε G x) * ex
+
+theorem throat_wronskian {C k ε : ℂ} {U H D G E : Bidisk}
+    (he : ε ≠ 0) (h : ThroatColumn (3 / 2) U H D) (g : ThroatColumn (-(3 / 2)) U G E)
+    (u : ∀ᶠ t in 𝓝 (0 : ℂ), readSeries (t, 0) U = throatTail C (3 * k ^ 2) (1 / 2 * ε * t)) :
+    ∀ᶠ x : ℝ in 𝓝[>] 0,
+      let f := throatMode (3 / 2) ε H
+      let v := throatMode (-(3 / 2)) ε G
+      f x * deriv v x - deriv f x * v x = 3 / 2 := by
+  let f := throatMode (3 / 2) ε H
+  let v := throatMode (-(3 / 2)) ε G
+  let W := fun x : ℝ => f x * deriv v x - deriv f x * v x
+  have lim : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[>] 0) (𝓝 0) := by
+    simpa using (continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  have hd : ∀ᶠ x in 𝓝[>] (0 : ℝ), HasDerivAt W 0 x := by
+    filter_upwards [lim.eventually (throat_equation (Or.inl rfl) he h u),
+      lim.eventually (throat_equation (Or.inr rfl) he g u),
+      lim.eventually (throat_jet (ε := ε) h).2.2,lim.eventually (throat_jet (ε := ε) g).2.2,
+      self_mem_nhdsWithin] with x a b c d pos
+    have cut := ofReal_mem_slitPlane.mpr pos
+    exact (complex_wronskian_derivative f v (deriv f) (deriv v) _ _
+      (c cut).differentiableAt.hasDerivAt (d cut).differentiableAt.hasDerivAt
+      (a cut) (b cut)).comp_ofReal
+  obtain ⟨δ,hδ,sub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hd
+  obtain ⟨t,e⟩ := throat_determinant (ε := ε) h g
+  have small : Set.Ioo 0 δ ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT hδ
+  filter_upwards [small] with x hx
+  change W x = _
+  apply tendsto_nhds_unique_of_eventuallyEq tendsto_const_nhds (t.comp lim)
+  filter_upwards [small,lim.eventually e] with y hy ey
+  exact (isOpen_Ioo.is_const_of_deriv_eq_zero (f := W)
+    isPreconnected_Ioo (fun _ hz => (sub hz).differentiableAt.differentiableWithinAt)
+    (fun _ hz => (sub hz).deriv) hx hy).trans (ey (ofReal_mem_slitPlane.mpr hy.1)).1
+
+theorem throat_basis (C z : ℂ) :
+    ∃ ε : ℂ, ε ≠ 0 ∧ ∃ H G : ℂ × ℂ → Bidisk,
+      AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) ((C,z),0) ∧
+      AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (G q.1) q.2) ((C,z),0) ∧
+      ∀ᶠ p in 𝓝 (C,z), throatFactor ε (H p) 0 = 1 ∧ throatFactor ε (G p) 0 = 1 ∧
+        ∀ k : ℂ, p.2 = 3 * k ^ 2 →
+        (∀ᶠ t : ℝ in 𝓝[>] 0,
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          f t * deriv g t - deriv f t * g t = 3 / 2) ∧
+        ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+          let f := throatMode (3 / 2) ε (H p)
+          let g := throatMode (-(3 / 2)) ε (G p)
+          HasDerivAt (deriv f) (radialPotential p.1 0 k x * f x) x ∧
+          HasDerivAt (deriv g) (radialPotential p.1 0 k x * g x) x ∧
+          f x * deriv g x - deriv f x * g x ≠ 0 := by
+  obtain ⟨ε,⟨U,H,D,G,E,_,a,b,ev⟩,he⟩ :=
+    ((throat_columns C z).filter_mono nhdsWithin_le_nhds |>.and
+      (self_mem_nhdsWithin (s := {0}ᶜ))).exists
+  refine ⟨ε,he,H,G,throat_joint a,throat_joint b,?_⟩
+  filter_upwards [ev] with p hp
+  obtain ⟨h,g,u⟩ := hp
+  refine ⟨(throat_factor h).2,(throat_factor g).2,?_⟩
+  intro k hk
+  rw [hk] at u
+  have ne : ε ≠ 0 := he
+  refine ⟨throat_wronskian ne h g u,?_⟩
+  filter_upwards [throat_equation (Or.inl rfl) ne h u,throat_equation (Or.inr rfl) ne g u,
+    (throat_determinant (ε := ε) h g).2] with x m n d cut
+  exact ⟨m cut,n cut,(d cut).1.trans_ne (d cut).2⟩
+
+theorem throat_data {p : ℂ × ℂ} {H : ℂ × ℂ → Bidisk} {s ε : ℂ}
+    (a : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => throatFactor ε (H q.1) q.2) (p,0)) :
+    ∀ᶠ x in 𝓝 (0 : ℂ), x ∈ slitPlane →
+      AnalyticAt ℂ (fun b => throatMode s ε (H b) x) p ∧
+      AnalyticAt ℂ (fun b => deriv (throatMode s ε (H b)) x) p := by
+  let F := fun q : (ℂ × ℂ) × ℂ => throatMode s ε (H q.1) q.2
+  have lim : Tendsto (fun x : ℂ => (p,x)) (𝓝 0) (𝓝 (p,0)) :=
+    tendsto_const_nhds.prodMk_nhds tendsto_id
+  filter_upwards [lim.eventually a.eventually_analyticAt] with x hx cut
+  have hl : AnalyticAt ℂ log x := by
+    rw [Complex.analyticAt_iff_eventually_differentiableAt]
+    filter_upwards [isOpen_slitPlane.eventually_mem cut] with y hy using differentiableAt_log hy
+  have hf : AnalyticAt ℂ F (p,x) :=
+    ((analyticAt_const (v := (1 - s) / 2)).mul (hl.comp (g := log) analyticAt_snd)).cexp.mul hx
+  have ht : AnalyticAt ℂ (fun b : ℂ × ℂ => (b,x)) p := analyticAt_id.prod analyticAt_const
+  refine ⟨hf.comp (f := fun b => (b,x)) ht,?_⟩
+  have d : AnalyticAt ℂ (fun b => fderiv ℂ F (b,x) (0,1)) p :=
+    ((ContinuousLinearMap.apply ℂ ℂ ((0,1) : (ℂ × ℂ) × ℂ)).analyticAt _).comp
+      (hf.fderiv.comp (f := fun b => (b,x)) ht)
+  apply d.congr
+  filter_upwards [ht.continuousAt.tendsto.eventually hf.eventually_analyticAt] with b hb
+  exact (hb.differentiableAt.hasFDerivAt.comp_hasDerivAt x
+    (HasDerivAt.prodMk (hasDerivAt_const x b) (hasDerivAt_id' x))).deriv.symm
+
+def throatProject (f d g e y v : ℂ) :=
+  ((y * e - v * g) / (f * e - d * g), (f * v - d * y) / (f * e - d * g))
+
+theorem throat_project {p : ℂ × ℂ} {f d g e y v : ℂ × ℂ → ℂ}
+    (a : AnalyticAt ℂ f p) (b : AnalyticAt ℂ d p) (c : AnalyticAt ℂ g p)
+    (l : AnalyticAt ℂ e p) (u : AnalyticAt ℂ y p) (w : AnalyticAt ℂ v p)
+    (ne : f p * e p - d p * g p ≠ 0) :
+    let A := fun t => throatProject (f t) (d t) (g t) (e t) (y t) (v t)
+    AnalyticAt ℂ A p ∧ ∀ᶠ t in 𝓝 p, ∀ S Q : ℂ,
+      (S * f t + Q * g t = y t ∧ S * d t + Q * e t = v t) ↔ (S,Q) = A t := by
+  have det := (a.mul l).sub (b.mul c)
+  refine ⟨(((u.mul l).sub (w.mul c)).div det ne).prod
+    (((a.mul w).sub (b.mul u)).div det ne),?_⟩
+  filter_upwards [det.continuousAt.eventually_ne ne] with t ht
+  change f t * e t - d t * g t ≠ 0 at ht
+  intro S Q
+  simp only [throatProject, Prod.mk.injEq]
+  constructor
+  · rintro ⟨r,s⟩
+    rw [← r,← s]
+    constructor <;> apply (eq_div_iff ht).mpr <;> ring
+  · rintro ⟨r,s⟩
+    rw [r,s]
+    generalize eq : f t * e t - d t * g t = A at ht ⊢
+    constructor <;> field_simp
+    · linear_combination y t * eq
+    · linear_combination v t * eq
+
+theorem throat_neutral {f d g e y v Y V S R P m : ℂ}
+    (det : f * e - d * g = 3 / 2) (outer : y * V - v * Y = 2 * m)
+    (minus : throatProject f d g e y v = (S, 0))
+    (plus : throatProject f d g e Y V = (R, P)) :
+    3 * S * P / 2 = 2 * m := by
+  simp only [throatProject,det,Prod.mk.injEq] at minus plus
+  rw [← minus.1,← plus.2,← outer]
+  have q := (div_eq_zero_iff.mp minus.2).resolve_right (by norm_num)
+  linear_combination (2 / 3) * (y * V - v * Y) * det + (2 / 3) * (Y * e - V * g) * q
+
+end
 end GororobaMath.Cataldo

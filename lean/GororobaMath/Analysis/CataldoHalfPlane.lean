@@ -712,9 +712,13 @@ theorem rotated_phase {ν μ : ℝ → ℝ} {R : ℝ → ℂ} {γ : ℝ}
   ring
 
 
+noncomputable def normalization (μ ρ : ℂ) (H D G E : Bidisk) (a : ℝ) (S : ℂ → RayOp) (k : ℂ) :=
+  Complex.exp (whittakerShift k * Complex.log k) *
+    (signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k)
+
 open Complex in
-theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk, ∃ R : ℂ → ℂ,
       ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
@@ -723,6 +727,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
         3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
+        AnalyticAt ℂ (fun k => signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k) 0 ∧
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
         connectionRatio μ ρ H D G E a S 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
         HasDerivAt (connectionRatio μ ρ H D G E a S)
@@ -732,6 +737,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
             AnalyticAt ℂ (fun z => w z r) k ∧ AnalyticAt ℂ (fun z => deriv (w z) r) k) ∧
           (∀ᶠ k : ℂ in 𝓝 0,
             let p := ((r : ℂ)⁻¹ / ρ, k * r / ρ)
+            normalization μ ρ H D G E a S k ≠ 0 ∧
             readSeries p D = k^2 * R k ∧ readSeries p D = -readSeries p E ∧
             ∃ A B : ℂ, HasDerivAt (logColumn (-(2*μ)) G E p) A 0 ∧
               HasDerivAt (logColumn (2*μ) H D p) B 0 ∧
@@ -743,28 +749,29 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
             let h := signedColumn μ ρ H D k
             let g := connectionRatio μ ρ H D G E a S k
             let F := fun t => unscaledCarrier k t * w k t
-            ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
+            ∃ b : ℂ, b = normalization μ ρ H D G E a S k ∧ b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
-  filter_upwards [shared_vectors lo hi hm eq hb] with ρ data
+  filter_upwards [shared_vectors lo hi hm eq] with ρ data
   obtain ⟨u,H,D,G,E,Q,T,R,cr,rz,coef,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   filter_upwards [self_mem_nhdsWithin, win] with a ha fam
-  obtain ⟨S, an, val, slope, disk⟩ := fam
-  refine ⟨S, an, val, slope, ?_⟩
+  obtain ⟨S, scale, an, val, slope, disk⟩ := fam
+  refine ⟨S, scale, an, val, slope, ?_⟩
   filter_upwards [disk, unscaled_ray C ha S, eventually_gt_atTop 0] with r rad out hr
   obtain ⟨δ, hδ, sub⟩ := rad
   obtain ⟨w, hw, over⟩ := out
   refine ⟨w, hw, ?_, ?_⟩
   · filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hδ] with k hk
-    obtain ⟨_,_,_,_,_,_,_,_,d,e,_,l,j,ne⟩ := sub k (by simpa using hk)
-    exact ⟨d, by rw [d, e, neg_neg], _, _, l, j, ne⟩
+    obtain ⟨_,_,_,_,_,wr,mi,_,d,e,_,l,j,ne⟩ := sub k (by simpa using hk)
+    exact ⟨mul_ne_zero (exp_ne_zero _) (div_ne_zero mi wr), d,
+      by rw [d, e, neg_neg], _, _, l, j, ne⟩
   have pos : 0 < a := ha
   filter_upwards [self_mem_nhdsWithin, over,
     mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hδ),
     mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (div_pos pos hr))] with k hk hy small cut
   have kp : 0 < k := hk
   have d := sub k (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos kp]; exact small)
-  obtain ⟨act, unit, _, _, _, _, _, ⟨b, _, nb, val', slope'⟩, _⟩ := d
+  obtain ⟨act, unit, _, _, _, _, _, ⟨b, eb, nb, val', slope'⟩, _⟩ := d
   have bound : r < a / k := (lt_div_iff₀ kp).mpr ((lt_div_iff₀' hr).mp cut)
   have h := hw k (by simpa using kp)
   have localRay : NormalizedRay C k (a / k) (w k) :=
@@ -774,15 +781,17 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
   have diff := restored_derivative (div_pos pos kp) localRay
   rw [dw, valw, ec, dragc, mul_div_cancel₀ _ kp.ne'] at diff
   rw [mul_div_cancel₀ _ kp.ne'] at valw ec
-  refine ⟨conversion k * b, mul_ne_zero (exp_ne_zero _) nb, ?_, ?_⟩
+  refine ⟨conversion k * b, ?_, mul_ne_zero (exp_ne_zero _) nb, ?_, ?_⟩
+  · rw [normalization, ← Complex.ofReal_log kp.le, ← eb]
+    rfl
   · dsimp only
     rw [ec, valw, mul_assoc, val', mul_assoc]
   · convert diff using 1
     linear_combination -(conversion k * k) * slope'
 
 open Complex in
-theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
-    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) (hb : indicialBase C ≠ 0) :
+theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
+    (hm : 2 < μ) (eq : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
@@ -800,14 +809,17 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 328 / 100)
             let F := fun t => unscaledCarrier k t * w k t
             ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
-  filter_upwards [moving_window lo hi hm eq hb] with ρ data
+  filter_upwards [moving_window lo hi hm eq] with ρ data
   obtain ⟨u,H,D,G,E,_,_,_,_,hu,hp,hn,win⟩ := data
   refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam
-  obtain ⟨S,an,val,ds,disk⟩ := fam
+  obtain ⟨S,_,an,val,ds,disk⟩ := fam
   refine ⟨S,an,val,ds,?_⟩
   filter_upwards [disk] with r out
   obtain ⟨w,hw,_,m⟩ := out
-  exact ⟨w,hw,m⟩
+  refine ⟨w,hw,?_⟩
+  filter_upwards [m] with k h
+  obtain ⟨b,_,t⟩ := h
+  exact ⟨b,t⟩
 
 end GororobaMath.Cataldo.Physical

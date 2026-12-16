@@ -585,3 +585,40 @@ Lean checks. The radius-filter control changes atTop to the neighborhood
 of one in a separate copy. The binding check rejects it. The Lean controls
 alter the carrier drag, chain factor, principal power sign, half-plane,
 centered slope and quadratic correction.
+
+## Normalization and rotated limits
+
+The T3 static review at 43fa36f1f checks the moving data, common
+normalization, derivative factor, branch and transfer hypotheses.
+The acting review follows the signed minor over the Wronskian from
+shared_vectors through moving_window. The principal carrier conversion
+uses the positive shift in exp(whittakerShift(κ) log κ). The derivative
+gains κ by the chain rule. The conversion multiplies both components.
+The two analytic identities therefore extend separately. The argument
+requires a disk for each fixed choice of parameters.
+
+The boundary predicate packages four limits. To bind their statements
+and exclude a vacuous approach filter, c2c6746ce adds axis_limits.
+The path x + rotated t for real x decreasing to zero supplies approach
+points. The limits hold from the entire open half disk. The statement
+assigns no normalized solution at zero frequency.
+
+Neon High, Muse Ember and SubQ Savant time out on the full packet.
+DeepSeek Flash, HY4 Flash and Nemotron Super VL reach the free limit.
+Tidepool is unavailable. Those routes supply no verdict.
+Neon High separately checks the endpoint addition at c2c6746ce and
+confirms the four limits and nontrivial filter under the stated hypotheses.
+
+Lean 4.35 builds the transfer target with warnings as errors. Separate
+kernel replays cover Connection, Vectors, HalfPlane, Matching and
+Transfer. Fourteen axiom reports contain only the standard three.
+The generated Lean checks resolve 103 names in 109 ledger rows.
+Changing one product limit by one, reversing the angular power,
+flipping the logarithmic sign or replacing 2m with 3m in the throat
+identity breaks the respective proof. Removing the nontrivial filter
+condition in a copy breaks the axis-limits binding.
+
+The static determinant evaluation depends on eight spatial limits.
+The path phase uses a converging rescaled frequency. The normalized
+width requires quantitative slope and amplitude bounds at actual zeros.
+The fixed-stiffness theorem cannot supply a varying family.
