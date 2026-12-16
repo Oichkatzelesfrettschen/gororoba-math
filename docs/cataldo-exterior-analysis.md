@@ -864,7 +864,11 @@ multiplier acts on the value and slope. `outgoing_identification`
 transfers the nonzero centered pair and its vanishing minor with
 the outgoing data to the energy combination. The multiplier of the
 plus column is κ^(2(μ+D)) g. The complex power uses the principal
-logarithm. The nonzero outgoing pair comes from `boundary_matching`.
+logarithm. The nonzero outgoing pair comes from `boundary_matching`,
+which takes the scale in a punctured neighborhood. At scale zero,
+Lean division sets the inverse coordinate to zero. The determinant
+identity extends to that auxiliary case. The physical tail and
+contact theorems explicitly require a nonzero scale.
 `physical_projection` specializes the projected determinant to those
 germs at zero energy.
 

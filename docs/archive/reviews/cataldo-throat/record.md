@@ -66,3 +66,29 @@ only propext, Classical.choice and Quot.sound. The generated checks
 resolve 146 references. Changing the index divisor, energy scale,
 translation sign, determinant cross term or neutral coordinate
 breaks the corresponding proof.
+
+## Selected exterior columns and static normalization
+
+The T3 review covers 5d3e3cd12. The acting review checks the small root,
+the reversed determinant, the outgoing minor and the endpoint assumptions.
+The nonzero outgoing data come from boundary_matching. A vanishing minor
+alone also admits zero data. The threshold implication requires a global
+neutral solution. Its existence at the enclosed stiffness remains open.
+
+Neon Low identifies two scope issues. The outgoing line uses the centered
+derivative and boundary match. The ledger moves the wider application
+dependencies to amplitude. The static identity also admits scale zero,
+where the inverse coordinate evaluates to zero. The analysis distinguishes
+that extension from the punctured matching window and nonzero tail scale.
+
+DeepSeek Flash, HY4 Flash, Muse and Nemotron Super VL on Zen report free
+limits. Tidepool is unavailable. Go lacks the free Muse selector and
+SubQ Savant times out. These routes supply no verdict.
+
+Lean 4.35 builds Static and Transfer with warnings as errors. The generated
+checks resolve 155 references. Nine new public theorem reports use only
+propext, Classical.choice and Quot.sound. Separate kernel runs replay
+Forcing, Connection, Vectors, HalfPlane, Matching and Static. Lean rejects
+changes to the determinant sign, half-slope sign, coefficient exponent,
+neutral product and decaying branch. The numerical bracket receives
+no new interval replay.
