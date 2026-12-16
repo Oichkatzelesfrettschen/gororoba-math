@@ -300,7 +300,8 @@ The second coordinate gives the product rule. Since u² = −1, the kernel
 consists exactly of pairs (a,0). Theorem `exists_tower_kernel` doubles
 the embedding and the derivation together. The two kernel equations
 then give independent preimages in the two halves. This copy omits
-the octonion doubling and retains all subsequent doubling units.
+the octonion doubling. The coordinate formula `quaternionInsertion_mk`
+and `quaternionInsertion_axis` preserve each subsequent doubling unit.
 Descent through these kernels still requires transport under arbitrary
 automorphisms and compatibility of the resulting rotations.
 
