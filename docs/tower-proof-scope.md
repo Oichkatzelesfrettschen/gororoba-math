@@ -531,12 +531,14 @@ The two directions use the same eight-generator period.
   and size conditions. Both dimension theorems assume finite dimension.
 * [Inertia](../lean/GororobaMath/Clifford/Inertia.lean) proves the signature
   restriction. A negative vector rescales to a vector u with Q(u) = −1.
-  Then Q(ux) = −Q(x). The radical is zero, so left multiplication by u
+  Then Q(ux) = −Q(x). If ux = 0, applying the identity to x+y shows
+  Q(x+y) = Q(y) for every y. Thus x lies in the zero radical and Lᵤ
   is injective and hence bijective. The isometry to −Q exchanges the
   two inertia indices. If every square is nonnegative and Q(x) = 0,
   then Q(tx+y) is affine in t and nonnegative for every real t. Its
   slope vanishes for each y. Thus x belongs to the radical and equals
-  zero. Theorem `dimensions` leaves positive definite forms in the four
+  zero. Theorem `dimensions` uses `SignedComposition.dimension` and only
+  permits positive definite forms in the four
   dimensions above and indefinite signatures (1,1), (2,2) and (4,4).
 
 * [AdamsArithmetic](../lean/GororobaMath/Clifford/AdamsArithmetic.lean)
@@ -548,14 +550,23 @@ The two directions use the same eight-generator period.
   cannot give a multiple of 2^(f+4), the condition obtained after
   clearing the denominator in the operation identity. The evenness
   of m/2 matters. At exponent one, 3 − 1 is indivisible by four.
-  The paper uses this argument in the range where 8 divides m.
+  The base f = 0 has m ≡ 4 modulo 8. Adams uses f ≥ 1. For every odd
+  exponent n, 3^n − 1 is congruent to two modulo four.
+
+  Theorem `operation_obstruction` rules out the identity
+  c(u + Nv) = cu + ((c − 1)/2)v + Nv in an additive commutative group
+  when c = 3^(m/2) and v has order 2^(f+3). Subtract cu and collect
+  the coefficients of v. The order divides cN − (c−1)/2 − N. Doubling
+  gives the impossible divisibility above. The topological argument
+  must still supply the group, the order and the operation identity.
+  The smaller dimensions need a separate obstruction.
 
 #### Remaining acceptance checks
 
 1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
    and Corollary 2.12, give four definite models and three split models.
-   Construct orthogonal
-   doubling generators, prove the table and exhibit multiplicative
+   Construct orthogonal doubling generators, prove the table and exhibit
+   multiplicative
    linear equivalences to the seven models. Test `splitComplex_idempotent`
    in SquareZero against accidental use of positivity.
 2. **Continuous tangent fields.** Adams, *Vector fields on spheres*, Annals of
@@ -563,7 +574,8 @@ The two directions use the same eight-generator period.
    Assume for contradiction that ρ(n) pointwise independent continuous tangent fields exist.
    In §9, choose p odd with pn ≥ 2(ρ(n)+1). For the duality period r,
    choose q with 2n dividing qr and qr ≥ pn + ρ(n) + 3. Then
-   m = qr − pn is a positive odd multiple of n, so ρ(m) = ρ(n).
+   m = qr − pn is a positive odd multiple of n. Theorem `adams_index`
+   gives ρ(m) = ρ(n).
    Formalize the reduction to a map from the stunted projective space
    RP^(m+ρ(m))/RP^(m−1) to Sᵐ with bottom-cell composite of
    degree one. Prove the obstruction to this map. The input must allow

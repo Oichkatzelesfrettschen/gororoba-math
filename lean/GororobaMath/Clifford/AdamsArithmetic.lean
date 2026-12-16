@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.Clifford.RadonBound
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # The integer obstruction in Adams's vector field argument
@@ -64,5 +65,39 @@ theorem adams_index {n p q r : ℕ} (hn : 0 < n) (hp : Odd p) (h : 2 * n ∣ q *
       exact Nat.not_even_iff_odd.mpr hodd)
   rw [← Nat.sub_mul, hurwitzRadon, hurwitzRadon,
     Nat.factorization_mul (by omega) hn.ne', Finsupp.add_apply, hz, zero_add]
+
+theorem operation_obstruction {A : Type*} [AddCommGroup A] (u v : A) (a f : ℕ)
+    (N : ℤ) (ord : addOrderOf v = 2 ^ (f + 3)) :
+    let c : ℤ := 3 ^ ((2 * a + 1) * 2 ^ (f + 1))
+    c • (u + N • v) ≠ c • u + ((c - 1) / 2) • v + N • v := by
+  intro c h
+  rw [smul_add, add_assoc, add_left_cancel_iff, smul_smul, ← add_smul] at h
+  have hd : (addOrderOf v : ℤ) ∣ c * N - ((c - 1) / 2 + N) := by
+    rw [addOrderOf_dvd_iff_zsmul_eq_zero, sub_smul, h, sub_self]
+  rw [ord, Nat.cast_pow, Nat.cast_ofNat] at hd
+  have even : 2 * ((c - 1) / 2) = c - 1 := by
+    obtain ⟨z, hz⟩ := factor a f
+    unfold c
+    rw [hz, add_sub_cancel_left, pow_succ 2 (f + 2), mul_right_comm]
+    omega
+  apply obstruction a f N
+  change (2 : ℤ) ^ (f + 4) ∣ (2 * N - 1) * (c - 1)
+  rw [pow_succ 2 (f + 3), show (2 * N - 1) * (c - 1) =
+    (c * N - ((c - 1) / 2 + N)) * 2 by linear_combination even]
+  obtain ⟨t, ht⟩ := hd
+  exact ⟨t, by rw [ht]; ring⟩
+
+theorem odd_exponent (a : ℕ) : ¬(4 : ℤ) ∣ 3 ^ (2 * a + 1) - 1 := by
+  have h : ∃ z : ℤ, (3 : ℤ) ^ (2 * a + 1) = 4 * z + 3 := by
+    induction a with
+    | zero => exact ⟨0, by norm_num⟩
+    | succ a ih =>
+      obtain ⟨z, hz⟩ := ih
+      refine ⟨9 * z + 6, ?_⟩
+      rw [show 2 * (a + 1) + 1 = 2 * a + 1 + 2 by omega, pow_add, hz]
+      ring
+  obtain ⟨z, hz⟩ := h
+  rw [hz]
+  omega
 
 end Clifford.AdamsArithmetic
