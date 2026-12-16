@@ -396,6 +396,7 @@ public import GororobaMath.Analysis.CataldoFlux
 public import GororobaMath.ConditionalSupport
 public import GororobaMath.ObservationFibers
 public import GororobaMath.PopulationCurrents
+public import GororobaMath.RecordObservability
 public import GororobaMath.Analysis.CataldoWinding
 public import GororobaMath.Analysis.CataldoShooting
 public import GororobaMath.Analysis.CataldoPhysicalCount
