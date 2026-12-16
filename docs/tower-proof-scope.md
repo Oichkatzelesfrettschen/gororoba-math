@@ -529,20 +529,27 @@ The two directions use the same eight-generator period.
   Hence n ≤ ρ(2n). For b the exponent of two in n, ρ(2n) ≤ 2b + 4
   excludes b ≥ 4. For b < 4 only n = 1, 2, 4, 8 survive the divisibility
   and size conditions. Both dimension theorems assume finite dimension.
+* [Inertia](../lean/GororobaMath/Clifford/Inertia.lean) proves the signature
+  restriction. A negative vector rescales to a vector u with Q(u) = −1.
+  Then Q(ux) = −Q(x). The radical is zero, so left multiplication by u
+  is injective and hence bijective. The isometry to −Q exchanges the
+  two inertia indices. If every square is nonnegative and Q(x) = 0,
+  then Q(tx+y) is affine in t and nonnegative for every real t. Its
+  slope vanishes for each y. Thus x belongs to the radical and equals
+  zero. Theorem `dimensions` leaves positive definite forms in the four
+  dimensions above and indefinite signatures (1,1), (2,2) and (4,4).
 
 #### Remaining acceptance checks
 
 1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
    and Corollary 2.12, give four definite models and three split models.
-   For an isotropic nondegenerate form, construct a vector of norm −1
-   from a hyperbolic pair. Left multiplication by it reverses the form,
-   forcing equal positive and negative indices. Construct orthogonal
+   Construct orthogonal
    doubling generators, prove the table and exhibit multiplicative
    linear equivalences to the seven models. Test `splitComplex_idempotent`
    in SquareZero against accidental use of positivity.
 2. **Continuous tangent fields.** Adams, *Vector fields on spheres*, Annals of
    Mathematics 75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102.
-   Start from ρ(n) pointwise independent continuous tangent fields.
+   Assume for contradiction that ρ(n) pointwise independent continuous tangent fields exist.
    In §9, choose p odd with pn ≥ 2(ρ(n)+1). For the duality period r,
    choose q with 2n dividing qr and qr ≥ pn + ρ(n) + 3. Then
    m = qr − pn is a positive odd multiple of n, so ρ(m) = ρ(n).

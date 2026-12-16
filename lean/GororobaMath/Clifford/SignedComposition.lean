@@ -9,7 +9,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 A negative direction gives a left multiplication of positive square.
 A quarter-turn on the extra copy converts its square to minus one.
-All the quarter-turns commute with the diagonal actions.
+The quarter-turn on the two copies commutes with each diagonal action.
+The doubled generators retain their anticommutation relations.
 -/
 
 @[expose] public section

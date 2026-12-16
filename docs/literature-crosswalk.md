@@ -67,7 +67,7 @@ for k ≥ 4. `Clifford/RadonBound.sharp` proves the matrix optimum.
 For n > 0, `Clifford/SphereFields.tangent_fields` supplies the continuous lower
 bound. `Clifford/SignedComposition.dimension` restricts dimensions for real
 finite-dimensional composition laws with a nondegenerate symmetric form B,
-a left unit e and B(e,e) = 1. The form may have either signature.
+a left unit e and B(e,e) = 1. The form may be positive definite or indefinite.
 The [scope guide](tower-proof-scope.md#composition-and-vector-fields)
 separates model classification and the continuous upper bound.
 `Surreal/Dyadic` models dyadic arithmetic.
