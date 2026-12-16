@@ -199,7 +199,7 @@ theorem segment_family (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (p : ℂ × ℂ) :
   have o (t) : x t + 1 ≠ 0 := by
     intro h
     have := congrArg Complex.re h
-    simp at this
+    simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at this
     linarith [pos t]
   have r (t) : 3 * x t + 4 ≠ 0 := by
     intro h

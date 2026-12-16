@@ -749,7 +749,7 @@ theorem throat_window {p : ℂ × ℂ} {s ε : ℂ} {H : ℂ × ℂ → Bidisk}
     have o : x + 1 ≠ 0 := by
       intro h
       have := congrArg Complex.re h
-      simp at this
+      simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at this
       linarith
     have t : 3 * x + 4 ≠ 0 := by
       intro h
