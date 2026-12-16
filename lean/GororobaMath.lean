@@ -136,6 +136,7 @@ public import GororobaMath.CayleyDickson.GramTrace
 public import GororobaMath.CayleyDickson.GramScore
 public import GororobaMath.CayleyDickson.GramWindowTest
 public import GororobaMath.CayleyDickson.GramBlockScore
+public import GororobaMath.CayleyDickson.GramResponse
 public import GororobaMath.CayleyDickson.GramWalshCompression
 public import GororobaMath.CayleyDickson.GramNormal
 public import GororobaMath.CayleyDickson.GramCellBounds
