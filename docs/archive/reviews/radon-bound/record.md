@@ -27,8 +27,8 @@ quota exhaustion. The Vibe catalog lists a free GLM selector but
 omits both unit prices, so the price check excludes it.
 
 Free Flint, MiMo, Nemotron Lightning and Nemotron Super VL report
-quota exhaustion. Go SubQ times out without a report. The independent
-free review remains open.
+quota exhaustion. Go SubQ times out without a report. The first round of independent
+free review ends without a verdict.
 
 The five modules pass the strict Lean 4.35.0 build, individual kernel
 replays and external axiom queries. The proof head passes the quick
@@ -37,3 +37,56 @@ Changing eight to nine produces a type mismatch. A separate consumer
 checks the arithmetic of the Adams reduction under the oddness,
 divisibility and positivity conditions. The continuous upper bound
 and real algebra isomorphism classification remain open.
+
+## Matrix and composition review
+
+The fixed inputs are fcadaed04 for the matrix package, 8ca063fc0 for
+inertia and 48e4ee282 for the Adams arithmetic. The extension briefs
+ask readers to check both signs, the radical, the powers of two, the
+odd boundary and the difference between integer and continuous results.
+
+The acting check uses Q(tx+y) to detect radical vectors and the
+factorization of a difference of squares to track the power of two.
+Neon medium, free Go Muse, DeepSeek and HY4 check the matrix head.
+Neon and DeepSeek flag the signature wording. A normalized unit
+excludes negative definite forms. The crosswalk now distinguishes
+positive definite and indefinite forms. The half-turn sign comes from
+squaring the quarter-turn. It commutes with the diagonal action on the
+two copies. Distinct doubled generators still anticommute. The Adams
+guide now labels the assumed extra field as a contradiction hypothesis.
+
+For the inertia extension, Muse requests the kernel argument in prose.
+Neon points out that the final numerical corollary omits the isometry
+and rank equation. The general theorem `dichotomy` retains both.
+
+Neon medium, Muse and DeepSeek ask how the denominator enters Adams §8.
+Theorem `operation_obstruction` supplies the calculation in an additive
+commutative group. If v has order 2^(f+3), cancellation of the common
+term makes that order divide cN − (c−1)/2 − N. Doubling this relation
+forces 2^(f+4) to divide (2N−1)(c−1), contradicting `obstruction`.
+This theorem still needs the topological construction of the classes,
+the torsion order and the operation identity. The arithmetic of §9 uses
+the paper's sufficient condition 2n dividing qr. A weaker hypothesis
+on the two-part alone is unnecessary for that application.
+
+The boundary check now covers every odd exponent. The case f = 0
+starts induction. The paper works with f ≥ 1 in this argument.
+A Lean consumer checks that sixteen does not divide eight at a = f = 0
+and N = 1. Replacing sixteen by eight fails. The composition extension
+uses the imported dimension theorem at its stated assumptions and
+gives necessary signatures. The model isomorphisms remain open.
+
+HY4 raises possible elaboration failures for the normalization,
+the isometry constructor and the induction step of `factor`.
+The strict builds and independent kernel replays of Inertia and
+AdamsArithmetic settle all three. The induction squares 1 + 2^(f+3)w.
+After dividing the difference from one by 2^(f+4), the new odd
+factor is w + 2^(f+2)w². The signature and Adams scope findings agree
+with the restrictions above.
+
+Free Nemotron Super VL checks the matrix and signature arguments and
+confirms the distinction between inertia and model classification.
+It times out on the Adams diff. Free SubQ times out on all three
+inputs. These attempts supply no verdict. Muse, DeepSeek and HY4
+return reports on each input. The independent review requirement
+is satisfied by completed reports.
