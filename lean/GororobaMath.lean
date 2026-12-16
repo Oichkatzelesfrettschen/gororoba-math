@@ -131,6 +131,7 @@ public import GororobaMath.CayleyDickson.GramNormal
 public import GororobaMath.CayleyDickson.GramCellBounds
 public import GororobaMath.CayleyDickson.GramMinorant
 public import GororobaMath.CayleyDickson.GramQuadrature
+public import GororobaMath.CayleyDickson.GramFrequency
 public import GororobaMath.CayleyDickson.GramQuaternionTail
 public import GororobaMath.CayleyDickson.GramReflection
 public import GororobaMath.CayleyDickson.GramRadial
