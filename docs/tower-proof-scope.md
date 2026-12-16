@@ -274,6 +274,23 @@ onward, the rotation fixes j but mixes the halves.
 Theorem `unit_insufficient` gives an algebra automorphism that
 fixes j and lies outside the diagonal lifts.
 
+[ZeroDivisorAxis](../lean/GororobaMath/CayleyDickson/ZeroDivisorAxis.lean)
+proves the real axis statement of Eakin and Sathaye (1990), Lemma 2.1(i),
+by two-term nullity. Let d be the lower dimension. Each nonzero lower
+basis index pairs with the previous doubling unit. For that unit itself,
+choose the unit from one level earlier. The lower aligned count vanishes
+in either order. The mixed recursion gives nullity d − 4 for both signs.
+This is positive from level four onward. Pulling each zero product back
+through the automorphism gives orthogonality to j. Preservation of the
+trace form then forces the image of j to have zero coordinate on both
+axes in each pair. Its real part vanishes and its length is one.
+Thus `unit_sign` gives exactly the alternatives j and −j.
+
+Reflection fixes the lower algebra pointwise and reverses j.
+Theorem `rotation_range` reduces membership in the product image to
+preservation of the lower algebra after one of three rotations.
+The unit sign determines whether to include reflection.
+
 Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
 every real automorphism from level four onward admits such a correction.
 Iteration would then give n − 3 factors of the symmetric group on three letters.
@@ -605,6 +622,7 @@ The two directions use the same eight-generator period.
    recursion from the signed maximal descent. For 8.3, combine its top
    eigenvector with scalar interpolation and a universal norm bound.
    Test level four at 0, 1, 2 and 3 for multiplicities 4, 8, 4 and 0.
-   For Eakin–Sathaye, verify the six maps on the adjoined unit and
-   imaginary axes, then recover a unique lower lift from each residual
-   automorphism. Injectivity alone leaves the classification open.
+   For Eakin–Sathaye, prove that every automorphism at level k + 2
+   with k ≥ 2 admits an i in ZMod 3 for which the corrected map
+   preserves the lower algebra. Then `rotation_range` gives surjectivity
+   of `product k` and `product_injective` gives uniqueness.
