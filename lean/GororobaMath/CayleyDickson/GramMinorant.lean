@@ -2,6 +2,8 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 
@@ -96,5 +98,31 @@ theorem minorant {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
     apply mul_nonpos_of_nonneg_of_nonpos (by linarith)
     simp only [weight, List.map_cons, List.prod_cons, List.map_append, List.prod_append]
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (mul_self_nonneg _)
+
+open MeasureTheory
+
+/-- A polynomial identity and a moment cap turn contact into a strict mass bound.
+The measure may put positive mass at four. -/
+theorem integrate {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
+    (l : List ℝ) (r k : ℝ) (hr : 4 < r) (hk : 0 < k) (hl : ∀ a ∈ l, a ≤ 4)
+    (balance : k * slope r (4 :: (l ++ l)) * r = ∑ i, c i * (i.val : ℝ))
+    (μ : Measure ℝ) [IsFiniteMeasure μ] (hs : ∀ᵐ x ∂μ, 0 ≤ x)
+    (P : ℝ → ℝ) (hP : Integrable P μ)
+    (h22 : Integrable (fun x : ℝ => x ^ 22) μ)
+    (cap : (∫ x : ℝ, x ^ 22 ∂μ) ≤ (Nat.factorial 22 : ℝ))
+    (identity : ∀ x : ℝ, P x - x ^ 22 =
+      ((∑ i, c i) + k - ∑ i, c i * (x / r) ^ i.val) * weight x (4 :: (l ++ l))) :
+    ((∫ x, P x ∂μ) - Nat.factorial 22) / (k * weight r (4 :: (l ++ l))) ≤
+      μ.real (Set.Ioi 4) := by
+  have hp := weight_pos r (4 :: (l ++ l)) (by
+    simp only [List.forall_mem_cons, List.mem_append, or_self]
+    exact ⟨hr, fun a ha => (hl a ha).trans_lt hr⟩)
+  apply (div_le_iff₀ (mul_pos hk hp)).mpr
+  refine (sub_le_sub_left cap _).trans ?_
+  rw [← integral_sub hP h22, ← smul_eq_mul, ← setIntegral_const, ← integral_indicator measurableSet_Ioi]
+  refine integral_mono_ae (hP.sub h22) ((integrable_const _).indicator measurableSet_Ioi) ?_
+  filter_upwards [hs] with x hx
+  simp only [Pi.sub_apply, identity, Set.indicator, Set.mem_Ioi]
+  exact minorant c hc l r x k hr hx hk hl balance
 
 end GramLimit.Contact
