@@ -179,14 +179,11 @@ columns and spanning relations for both parts.
    and proves the same classification. Both provers count connected components
    and identify normalized zero-product pairs with real octonion
    automorphisms.
-10. **Composition and vector fields (partial).** Classify unital real composition
-    algebras with nondegenerate norm by dimension and signature. Include
-    the split idempotent test. Construct extremal Clifford families,
-    prove the matrix-family upper bound, and turn the families into
-    continuous independent tangent fields. Adams's converse concerns
-    arbitrary continuous fields. It requires a topological obstruction
-    beyond matrix relations. Check dimensions 1, 2, 4, 8 and 16 against
-    the arithmetic function before the general periodic argument.
+10. **Composition and vector fields (partial).** Lean proves the sharp
+    Radon–Hurwitz matrix bound and constructs continuous orthonormal
+    tangent fields. Both positive and indefinite composition laws force
+    dimension 1, 2, 4 or 8. The [classification steps](#composition-and-vector-fields)
+    require model isomorphisms, the continuous obstruction and Rocq proofs.
 
 ## Release checks
 
@@ -504,23 +501,110 @@ zero product have four entries of squared norm 1/2. Multiplication by
 
 ### Composition and vector fields
 
-Elduque, *Composition algebras*, Theorem 2.11 and Corollary 2.12,
-separate the definite real cases in dimensions 1, 2, 4 and 8 from
-the split cases in dimensions 2, 4 and 8. Polarize the norm, construct
-orthogonal doubling generators and prove the resulting multiplication
-table. Exhibit isomorphisms with the real models. A nontrivial
-idempotent in the split complex algebra tests a misplaced definiteness
-assumption. Positive-definite arguments in the tower stop at that boundary.
-
 For n = odd · 2^(4d+c), 0 ≤ c < 4, write ρ(n) = 8d + 2ᶜ.
-A family of skew matrices satisfying AᵢAⱼ + AⱼAᵢ = −2δᵢⱼI gives
-orthonormal tangent fields x ↦ Aᵢx. Prove the Clifford representation
-dimension constraint and matching constructions with period eight.
-The target on S^(n−1) is ρ(n) − 1 independent fields.
-At n = 16 this gives nine minus one, or eight fields. A count of sixteen coordinates
-alone permits fifteen. For arbitrary continuous fields use the separate
-obstruction in Adams, *Vector fields on spheres*, Annals of Mathematics
-75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102. Formalize the reduction
-to the stunted real projective space, its bottom-cell map and the
-obstruction to a retraction. A matrix upper bound controls only the
-linear family.
+The two directions use the same eight-generator period.
+
+* [SphereFields](../lean/GororobaMath/Clifford/SphereFields.lean)
+  starts with the imaginary axes in dimensions 1, 2, 4 and 8. The
+  grading Q exchanges the two octonion halves and conjugates both.
+  Q is symmetric, Q² = I and GᵢQ = −QGᵢ for the eight signed matrices
+  of ZeroEight. Tensor products Gᵢ ⊗ I and Q ⊗ Aⱼ give eight new
+  generators and preserve all the old ones. Tensoring with an identity
+  handles the odd factor. Theorem `tangent_fields` evaluates the real
+  matrices on the Euclidean unit sphere. Skewness gives tangency,
+  AᵢᵀAᵢ = I gives unit length and skewness of AᵢᵀAⱼ gives orthogonality
+  for distinct indices. Each map is the restriction of a linear map.
+* [RadonBound](../lean/GororobaMath/Clifford/RadonBound.lean)
+  starts with arbitrary anticommuting real endomorphisms of square −I.
+  In a block A,B,C,D the involution ABCD anticommutes with A. Thus A
+  exchanges the two eigenspaces bijectively. The positive eigenspace
+  keeps AB, AC and all unused generators. A second block gives another
+  quaternion pair. For commuting pairs (I,J) and (K,L), the involutions
+  IK and JL commute. J exchanges the IK spaces, then I exchanges the
+  JL spaces inside the positive IK space. Four halvings remove eight
+  generators and divide dimension by sixteen. The residual thresholds
+  1, 2, 4 and 8 force factors 2, 4, 8 and 16 by determinant parity,
+  quaternion dimension, one block and two blocks respectively.
+  Thus ρ(n) generators require an extra factor of two in n.
+  Theorem `sharp` gives the attained greatest size ρ(n) − 1 for n > 0.
+  In dimensions 1, 2, 4, 8, 16 and 32 the sizes are 0, 1, 3, 7, 8 and 9.
+* [CompositionDimension](../lean/GororobaMath/Clifford/CompositionDimension.lean)
+  polarizes the positive norm law twice. For a symmetric form B, the
+  mixed coefficient is B(ax,by) + B(bx,ay) = 2B(a,b)B(x,y).
+  Setting a equal to the unit makes imaginary multiplication skew
+  relative to B. An orthonormal basis perpendicular to the unit
+  therefore gives n − 1 generators. The matrix bound forces n ≤ ρ(n).
+* [SignedComposition](../lean/GororobaMath/Clifford/SignedComposition.lean)
+  starts with a symmetric nondegenerate real form B, B(e,e) = 1,
+  a bilinear product with left identity e and B(ax,ax) = B(a,a)B(x,x).
+  The perpendicular of e has an orthogonal basis with nonzero diagonal.
+  Normalizing by √|B(a,a)| gives signs ±1. For B(a,a) = −1, multiplication
+  L squares to I. Use (x,y) ↦ (−Ly,Lx) on two copies. Positive directions
+  act diagonally. These operators all square to −I and anticommute.
+  Hence n ≤ ρ(2n). For b the exponent of two in n, ρ(2n) ≤ 2b + 4
+  excludes b ≥ 4. For b < 4 only n = 1, 2, 4, 8 survive the divisibility
+  and size conditions. Both dimension theorems assume finite dimension.
+* [Inertia](../lean/GororobaMath/Clifford/Inertia.lean) proves the signature
+  restriction. A negative vector rescales to a vector u with Q(u) = −1.
+  Then Q(ux) = −Q(x). If ux = 0, applying the identity to x+y shows
+  Q(x+y) = Q(y) for every y. Thus x lies in the zero radical and Lᵤ
+  is injective and hence bijective. The isometry to −Q exchanges the
+  two inertia indices. If every square is nonnegative and Q(x) = 0,
+  then Q(tx+y) is affine in t and nonnegative for every real t. Its
+  slope vanishes for each y. Thus x belongs to the radical and equals
+  zero. Theorem `dimensions` uses `SignedComposition.dimension` and only
+  permits positive definite forms in the four
+  dimensions above and indefinite signatures (1,1), (2,2) and (4,4).
+
+* [AdamsArithmetic](../lean/GororobaMath/Clifford/AdamsArithmetic.lean)
+  proves the integer contradiction in Adams §8 and the index identity
+  in §9. Write m/2 = (2a+1)2^(f+1), so the exponent of two in m is
+  f+2. Lemma 8.1 gives 3^(m/2) − 1 as 2^(f+3) times an odd integer.
+  Squaring raises the exponent by one because the other factor
+  3^(m/2) + 1 is twice an odd integer. Thus multiplying by 2N − 1
+  cannot give a multiple of 2^(f+4), the condition obtained after
+  clearing the denominator in the operation identity. The evenness
+  of m/2 matters. At exponent one, 3 − 1 is indivisible by four.
+  The base f = 0 has m ≡ 4 modulo 8. Adams uses f ≥ 1. For every odd
+  exponent n, 3^n − 1 is congruent to two modulo four.
+
+  Theorem `operation_obstruction` rules out the identity
+  c(u + Nv) = cu + ((c − 1)/2)v + Nv in an additive commutative group
+  when c = 3^(m/2) and v has order 2^(f+3). Subtract cu and collect
+  the coefficients of v. The order divides cN − (c−1)/2 − N. Doubling
+  gives the impossible divisibility above. The topological argument
+  must still supply the group, the order and the operation identity.
+  The smaller dimensions need a separate obstruction.
+
+#### Remaining acceptance checks
+
+1. **Model isomorphisms.** Elduque, *Composition algebras*, Theorem 2.11
+   and Corollary 2.12, give four definite models and three split models.
+   Construct orthogonal doubling generators, prove the table and exhibit
+   multiplicative linear equivalences to the seven models. Test `splitComplex_idempotent`
+   in SquareZero against accidental use of positivity.
+2. **Continuous tangent fields.** Adams, *Vector fields on spheres*, Annals of
+   Mathematics 75 (1962), Theorems 1.1 and 1.2, Zbl 0112.38102.
+   Assume for contradiction that ρ(n) pointwise independent continuous tangent fields exist.
+   In §9, choose p odd with pn ≥ 2(ρ(n)+1). For the duality period r,
+   choose q with 2n dividing qr and qr ≥ pn + ρ(n) + 3. Then
+   m = qr − pn is a positive odd multiple of n. Theorem `adams_index`
+   gives ρ(m) = ρ(n).
+   Formalize the reduction to a map from the stunted projective space
+   RP^(m+ρ(m))/RP^(m−1) to Sᵐ with bottom-cell composite of
+   degree one. Prove the obstruction to this map. The input must allow
+   nonlinear fields. At n = 16 it must rule out nine fields even though
+   the tangent space has dimension fifteen.
+3. **Rocq.** Build on the existing matrix certificates for Cl(0,8).
+   Replace the finite dimension table in the argument with a general
+   valuation lemma. Check the odd factor at n = 48, the second period at
+   n = 256 and the zero-field case at n = 1. Compare the signed operators
+   on basis columns before transporting the upper and lower bounds.
+4. **Release dependencies.** For the Rocq counterpart of BCDI 8.2, transport Gram
+   eigenspaces through nonzero scaling and derive the full multiplicity
+   recursion from the signed maximal descent. For 8.3, combine its top
+   eigenvector with scalar interpolation and a universal norm bound.
+   Test level four at 0, 1, 2 and 3 for multiplicities 4, 8, 4 and 0.
+   For Eakin–Sathaye, verify the six maps on the adjoined unit and
+   imaginary axes, then recover a unique lower lift from each residual
+   automorphism. Injectivity alone leaves the classification open.

@@ -63,9 +63,13 @@ parameter belongs to the extension.
 ## Arithmetic scope
 
 `CayleyDickson/Hurwitz.hurwitzRadon_lt` establishes ρ(2ᵏ) < 2ᵏ
-for k ≥ 4. Classification of real composition algebras, the maximum
-size of a Hurwitz–Radon family and the sharp continuous vector field
-bound on spheres each require additional arguments.
+for k ≥ 4. `Clifford/RadonBound.sharp` proves the matrix optimum.
+For n > 0, `Clifford/SphereFields.tangent_fields` supplies the continuous lower
+bound. `Clifford/SignedComposition.dimension` restricts dimensions for real
+finite-dimensional composition laws with a nondegenerate symmetric form B,
+a left unit e and B(e,e) = 1. The form may be positive definite or indefinite.
+The [scope guide](tower-proof-scope.md#composition-and-vector-fields)
+separates model classification and the continuous upper bound.
 `Surreal/Dyadic` models dyadic arithmetic.
 
 ## Real tower results outside the headline registry
@@ -209,3 +213,38 @@ The following computations take place in the Lean kernel.
 The [tower roadmap](tower-proof-scope.md) separates the Rocq counterpart
 from the Lean result. A replay of the trace formula alone would miss
 the polynomial and sign obligations.
+
+## Matrix operations and transfer
+
+The [OpenAI math snapshot](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676)
+uses Lean 4.34.1. These upstream statements have a separate toolchain.
+The local proof imports the Gororoba sphere construction.
+
+* The December 14 Beal development, in
+  `lean/OAI/NumberTheory/Beal/ProbeCalculus/TapMatrix.lean`,
+  carries a modular condition through each row by scalar closure and
+  finite addition. An invertible square matrix supplies the reverse implication.
+  [IntegralCoordinates](../lean/GororobaMath/Clifford/IntegralCoordinates.lean)
+  proves a related ideal-membership theorem over a commutative ring.
+  For a rectangular matrix M with NM = I, the same closure argument
+  applied to N recovers every input coordinate. For each signed
+  generator G, take N = −G. Thus every common integer divisor survives
+  in both directions, including composite moduli. The zero matrix at
+  input 1 and modulus 2 refutes reversal without a recovery hypothesis.
+  The proof concerns ideals. Beal's number-field predicates stay upstream.
+* For the November 24 exponent result, `lean/docs/107.md` and
+  [ExactExponent](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean) use
+  division-free arithmetic programs and formal polynomial equality.
+  First replace each weight by its nonnegative part and sort x ≥ y ≥ z.
+  For z = 0 the exponent is x + y. For z > 0 the correction to x + y is
+  max(0,(x+y)z−xy)²/(4xyz). At x = y = 1 the correction vanishes
+  through z = 1/2. At z = 1 it adds 1/4, giving 9/4. These exponents
+  concern unrestricted dense products. In SphereFields the grading
+  has one entry per column, so `times_grade` selects one column and
+  multiplies by its sign. The dense exponent supplies no timing claim.
+* [Anthropic's word RAM](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/EndStatement.lean)
+  defines `Theorem_22_MinPlus` for bounded integer inputs. Its product
+  takes the minimum over k of Aᵢₖ + Bₖⱼ. The stated exponent 2.99942
+  counts word operations. The [proof of Theorem 22](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/ThreeSumApsp/Statements/EndStatement.lean#L49-L50)
+  gives an upper bound. The signed inverses used above rely on ring
+  addition, so the transfer proof does not apply to this operation.
