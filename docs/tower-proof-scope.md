@@ -272,8 +272,10 @@ the candidate automorphism on the right with the inverse action of g.
 Theorem `product_range` requires one such composite to preserve the lower
 subalgebra and fix the new unit j. The first condition gives an injective
 restriction, hence a bijection by finite dimension. The second determines
-the action on (a,b) = (a,0) + (b,0)j. The rotation fixes j but mixes the
-halves, so the unit condition alone fails to characterize diagonal lifts.
+the action on (a,b) = (a,0) + (b,0)j by multiplicativity. From level two
+onward, the rotation fixes j but mixes the
+Theorem `unit_insufficient` gives an algebra automorphism that
+fixes j and lies outside the diagonal lifts.
 
 Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
 every real automorphism from level four onward admits such a correction.

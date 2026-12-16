@@ -104,4 +104,10 @@ theorem product_range (f : automorphisms (k + 2)) :
   rw [← hu]
   exact inv_mul_cancel_right f.val (action k g)
 
+theorem unit_insufficient (k : ℕ) :
+    ∃ f : automorphisms (k + 2), f.val (mk 0 1) = mk 0 1 ∧
+      ¬∃ g : automorphisms (k + 1), f.val = diagonal g := by
+  let f : automorphisms (k + 2) := ⟨rotation (k + 1), rotation_mul⟩
+  exact ⟨f, rotation_unit _, fun h => rotation_mixes k ((diagonal_iff f).mp h).1⟩
+
 end CayleyDickson.Tower.Symmetry
