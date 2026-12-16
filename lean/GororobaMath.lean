@@ -46,6 +46,7 @@ public import GororobaMath.Clifford.IntegralCoordinates
 public import GororobaMath.Clifford.RadonBound
 public import GororobaMath.Clifford.CompositionDimension
 public import GororobaMath.Clifford.SignedComposition
+public import GororobaMath.Clifford.CompositionUnit
 public import GororobaMath.Clifford.Inertia
 public import GororobaMath.Clifford.AdamsArithmetic
 public import GororobaMath.CayleyDickson.Ideals
