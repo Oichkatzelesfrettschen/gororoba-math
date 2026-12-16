@@ -827,9 +827,8 @@ Here H and D denote the energy evaluations. The joint derivative in
 direction (0,0,1) supplies the slope without differentiating along a
 moving matching point. For positive real r and nonzero κ in the
 evaluation neighborhood, `energy_overlap` separates the original mode
-as exp((1/2 + m + D) log κ) times F. This is a value identity. Its
-use for the outgoing solution still requires the slope identity and
-agreement of the selected columns with those in `boundary_matching`.
+as exp((1/2 + m + D) log κ) times F. The slope and branch identification
+uses the same witnesses as `boundary_matching` through `SelectedColumn`.
 
 `analytic_amplitudes` takes both signs at one positive scale, one a
 and one smaller b. Write the minus and plus coordinates as (S,Q)
@@ -844,8 +843,46 @@ to the exterior columns. At neutrality the singular mode f must
 satisfy f(b)V(b) − f′(b)Y(b) = 0. This minor equals 3Q/2 even
 when a component vanishes. Once the independent exterior determinant
 equals 2μ, the neutral identity gives 3SP/2 = 2μ and excludes S = 0
-and P = 0. The physical neutral contact and static normalization
-remain separate applications.
+and P = 0. `CataldoStatic` evaluates the exterior determinant and proves the
+contact implication under the neutral solution hypothesis.
+
+### Static normalization and threshold contact
+
+`small_resonance` retains the selected analytic germs through
+`shared_vectors`, `moving_window` and `boundary_matching`. The constant
+equation is D₀₀(s + D₀₀) = 0. The small branch excludes s + D₀₀ = 0.
+This step fixes which solution decays. At zero frequency one unit
+of logarithmic translation carries (t,0) to (t/e,0). The opposite
+exponents cancel. The logarithmic Wronskian is constant on this step,
+so continuity and iteration give its value at the origin, −s in
+plus, minus order. Reversing the columns gives 2μ. The two factors
+of the radial square root cancel the inverse radius in the slope.
+
+`energy_center` differentiates the orbit with log x − log r at r.
+The exponent has zero derivative on that orbit. Thus the same
+multiplier acts on the value and slope. `outgoing_identification`
+transfers the nonzero centered pair and its vanishing minor with
+the outgoing data to the energy combination. The multiplier of the
+plus column is κ^(2(μ+D)) g. The complex power uses the principal
+logarithm. The nonzero outgoing pair comes from `boundary_matching`,
+which takes the scale in a punctured neighborhood. At scale zero,
+Lean division sets the inverse coordinate to zero. The determinant
+identity extends to that auxiliary case. The physical tail and
+contact theorems explicitly require a nonzero scale.
+`physical_projection` specializes the projected determinant to those
+germs at zero energy.
+
+`static_tail` uses the orbit through (1/ρ,0) and the real translation
+x = r + physicalShift(C). Both minus data tend to zero. A neutral
+solution in `NeutralSolution` agrees with the normalized singular
+throat mode near zero and has decaying value and slope. Its Wronskian
+with the minus solution tends to zero and stays constant on each
+overlap interval. `threshold_contact` carries this zero through any
+valid inward transport. `neutral_projection` gives Q = 0 and
+3SP/2 = 2μ. The remaining physical input is a construction of that
+neutral solution at the enclosed stiffness for the selected throat
+mode. A numerical bracket alone supplies neither the function nor
+the proof of its endpoint conditions.
 
 [Dereziński and Faupin](https://arxiv.org/abs/2111.04109v2),
 Propositions 1.7 and 1.8, distinguish nonzero frequency from the
@@ -872,7 +909,7 @@ Run from `lean/` with the pinned toolchain.
 set -eu
 for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap Radial Period Forcing \
     Residual Volterra Kernel Ray Schwarz Frequency Whittaker Coulomb Comparison Growth Infinity Column Connection Vectors Width Flux \
-    Unscaled HalfPlane Matching Segment Energy Transfer
+    Unscaled HalfPlane Matching Segment Energy Static Transfer
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"

@@ -409,7 +409,7 @@ theorem shifted_columns {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32
   · filter_upwards [hc] with c col
     exact ⟨col,(f c).2⟩
 
-private theorem diagonal_modes {s : ℂ} {u H D : Bidisk} (hs : s ≠ 0)
+theorem diagonal_modes {s : ℂ} {u H D : Bidisk} (hs : s ≠ 0)
     (hc : ColumnAt s u H D) (hu : u (0, 0) = 0) (hd : s + D (0, 0) ≠ 0) :
     H (0, 0) = 0 ∧ D (0, 0) = 0 ∧ (∀ i j, i ≠ j → D (i, j) = 0) ∧
     s * D (2, 2) = u (2, 2) + cauchyProduct u H (2, 2) - cauchyProduct D D (2, 2) := by
@@ -803,11 +803,53 @@ theorem radial_window {P : ℂ × ℂ → Prop} (h : ∀ᶠ p in 𝓝 0, P p) (�
     simpa using (show ContinuousAt (fun κ : ℂ => ((r : ℂ)⁻¹ / ρ, κ * r / ρ)) 0 by fun_prop).tendsto
   exact e.eventually hr
 
+/-- The actual fixed-scale witnesses extend jointly in gap and stiffness.
+The inequality selects the small root of the constant-mode equation. -/
+def SelectedColumn (s C ρ : ℂ) (H D : Bidisk) : Prop :=
+  s + D (0, 0) ≠ 0 ∧ reflectY H = H ∧ reflectY D = D ∧
+  ∃ h d : ℂ × ℂ → Bidisk, AnalyticAt ℂ h (s, C) ∧ AnalyticAt ℂ d (s, C) ∧
+    h (s, C) = H ∧ d (s, C) = D ∧
+    ∀ᶠ p in 𝓝 (s, C), reflectY (h p) = h p ∧ reflectY (d p) = d p ∧
+      ∃ u, PhysicalSeries p.2 ρ u ∧ ColumnAt p.1 u (h p) (d p)
+
+private theorem select_column {s C : ℂ} {u : ClosureScale → Bidisk}
+    {H D : ℂ × Bidisk → Bidisk} (hu : AnalyticAt ℂ u (C, 0)) (hz : u (C, 0) = 0)
+    (he : ∀ᶠ p : ClosureScale in 𝓝 (C, 0), PhysicalSeries p.1 p.2 (u p))
+    (hm : MovingColumn s H D)
+    (hs : ∀ᶠ p : ℂ × ClosureScale in 𝓝 (s, (C, 0)),
+      ColumnAt p.1 (u p.2) (H (p.1, u p.2)) (D (p.1, u p.2)) ∧
+      reflectY (H (p.1, u p.2)) = H (p.1, u p.2) ∧ reflectY (D (p.1, u p.2)) = D (p.1, u p.2)) :
+    ∀ᶠ ρ : ℂ in 𝓝[≠] 0, s + D (s, u (C, ρ)) (0, 0) ≠ 0 →
+      SelectedColumn s C ρ (H (s, u (C, ρ))) (D (s, u (C, ρ))) := by
+  let v := fun p : ℂ × ClosureScale => (p.1, u p.2)
+  have av : AnalyticAt ℂ v (s, (C, 0)) :=
+    analyticAt_fst.prod (hu.fun_comp (f := Prod.snd) (x := (s, C, 0)) analyticAt_snd)
+  have e : v (s, (C, 0)) = (s, 0) := by simp [v, hz]
+  have a : AnalyticAt ℂ H (v (s, (C, 0))) := e ▸ hm.1
+  have b : AnalyticAt ℂ D (v (s, (C, 0))) := e ▸ hm.2.1
+  have lim : Tendsto (fun ρ : ℂ => (s, C, ρ)) (𝓝[≠] 0) (𝓝 (s, C, 0)) :=
+    (tendsto_const_nhds.prodMk_nhds
+      (tendsto_const_nhds.prodMk_nhds tendsto_id)).mono_left nhdsWithin_le_nhds
+  have snd : Tendsto (fun p : ℂ × ClosureScale => p.2) (𝓝 (s, C, 0)) (𝓝 (C, 0)) :=
+    continuous_snd.continuousAt
+  have good := hs.and (snd.eventually he)
+  filter_upwards [lim.eventually (a.fun_comp av).eventually_analyticAt,
+    lim.eventually (b.fun_comp av).eventually_analyticAt, lim.eventually good.eventually_nhds]
+    with ρ ah ad g nz
+  let i := fun p : ℂ × ℂ => (p.1, p.2, ρ)
+  have ai : AnalyticAt ℂ i (s, C) := analyticAt_fst.prod (analyticAt_snd.prod analyticAt_const)
+  refine ⟨nz, g.self_of_nhds.1.2.1, g.self_of_nhds.1.2.2, _, _,
+    ah.fun_comp (f := i) (x := (s, C)) ai, ad.fun_comp (f := i) (x := (s, C)) ai,
+    rfl, rfl, ?_⟩
+  filter_upwards [(show Tendsto i (𝓝 (s, C)) (𝓝 (s, C, ρ)) from ai.continuousAt).eventually g]
+    with p h
+  exact ⟨h.1.2.1, h.1.2.2, _, h.2, h.1.1⟩
+
 theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
     (hm : 2 < μ) (hiμ : μ ^ 2 = 6 + (C - 4) ^ 2 / 64) :
     ∀ᶠ ρ : ℂ in 𝓝[≠] 0, ∃ u H D G E Q T : Bidisk,
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
-      (2*μ + D (0, 0) ≠ 0 ∧ reflectY D = D ∧ -(2*μ) + E (0, 0) ≠ 0 ∧ reflectY E = E) ∧
+      SelectedColumn (2*μ) C ρ H D ∧ SelectedColumn (-(2*μ)) C ρ G E ∧
       ∃ R : ℂ → ℂ, ContinuousAt R 0 ∧ R 0 = D (2, 2) / ρ^4 ∧
       (let b := -121 / 9 + 2 * C / 9 - C ^ 2 / 32
        let c := 2014 / 81 - 43 * C / 216 + 3 * C ^ 2 / 64
@@ -820,7 +862,7 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32
           HasDerivAt (logColumn (-(2*μ)) G E p) (logSlope (-(2*μ)) G E T p 0) 0 ∧
           readSeries p D = κ^2 * R κ ∧ readSeries p E = -(κ^2 * R κ) := by
   have hb := real_base_ne_zero C
-  obtain ⟨u, _, _, lim, eu, sol⟩ := joint_columns lo hi hiμ
+  obtain ⟨u, au, zu, lim, eu, sol⟩ := joint_columns lo hi hiμ
   obtain ⟨H, D, hp, _, _, ep⟩ := sol μ (.inl rfl)
   obtain ⟨G, E, hn, _, _, en⟩ := sol (-μ) (.inr rfl)
   simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_neg, mul_neg] at hp hn ep en
@@ -837,16 +879,18 @@ theorem small_resonance {μ C : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32
     (continuousAt_fst.add (readZero.continuous.continuousAt.comp hn.2.1.continuousAt)).eventually_ne
       (by simp [hn.2.2.2.1, sn])
   filter_upwards [self_mem_nhdsWithin, tp.eventually eu,
+    select_column au zu (eu.mono fun _ h => h.2.2) hp ep,
+    select_column au zu (eu.mono fun _ h => h.2.2) hn en,
     (tendsto_const_nhds.prodMk_nhds tp).eventually ep,
     (tendsto_const_nhds.prodMk_nhds tp).eventually en,
     (tendsto_const_nhds.prodMk_nhds (lim.comp tp)).eventually nz,
     (tendsto_const_nhds.prodMk_nhds (lim.comp tp)).eventually (small_opposite hs hp hn)]
-    with ρ hr he h g he₀ o
+    with ρ hr he pos neg h g he₀ o
   change ρ ≠ 0 at hr
   obtain ⟨hd, Q, T, ht⟩ := o
   have hu : PhysicalSeries C ρ (u (C, ρ)) := he.2.2
   obtain ⟨R, hc, hz, _, er⟩ := resonance hb hr hs.self_of_nhds hu he.1 h.1 hd h.2.2
-  refine ⟨_, _, _, _, _, Q, T, hu, h.1, g.1, ⟨hd, h.2.2, he₀, g.2.2⟩, R, hc, hz, ?_, ?_⟩
+  refine ⟨_, _, _, _, _, Q, T, hu, h.1, g.1, pos hd, neg he₀, R, hc, hz, ?_, ?_⟩
   · rw [hz, ← mul_div_assoc]
     exact real_resonance hm hiμ hb hr hs.self_of_nhds hu he.1 h.1 hd h.2.2
   · filter_upwards [radial_window (ht.and er) ρ, eventually_gt_atTop 0] with r e hr'

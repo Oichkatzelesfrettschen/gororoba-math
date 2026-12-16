@@ -521,6 +521,7 @@ theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 
        2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
         3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      SelectedColumn (2*μ) C ρ H D ∧ SelectedColumn (-(2*μ)) C ρ G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
         let g := connectionRatio μ ρ H D G E a S
         AnalyticAt ℂ g 0 ∧ g 0 = 2 ^ (-2 * (μ : ℂ)) * Gamma (-↑μ) / Gamma μ ∧
@@ -548,12 +549,12 @@ theorem boundary_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 
   have ind : (μ : ℂ)^2 = 6 + ((C : ℂ) - 4)^2 / 64 := by exact_mod_cast eq
   filter_upwards [self_mem_nhdsWithin, moving_window lo hi hm eq] with ρ hr data
   have nz : ρ ≠ (0 : ℂ) := hr
-  obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
+  obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,posCol,negCol,win⟩ := data
   obtain ⟨Q, plus⟩ := chart nz gap ind hu hp
   rw [← mul_neg] at hn
   obtain ⟨T, minus⟩ := chart nz neg (by rw [neg_sq]; exact ind) hu hn
   rw [mul_neg] at hn
-  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
+  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,posCol,negCol,?_⟩
   obtain ⟨_,dp⟩ := log_system gap hp
   obtain ⟨_,dn⟩ := log_system neg (by rw [mul_neg]; exact hn)
   have seg := segment (ρ := ρ)
@@ -707,7 +708,7 @@ theorem fixed_radius_matching {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 10
             readSeries (point ρ k r) D = -readSeries (point ρ k r) E ∧
             CenterMatch μ ρ k r (g k) (restored k (w k) r) (slope k (w k) r) H D G E := by
   filter_upwards [boundary_matching lo hi hm eq] with ρ data
-  obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,win⟩ := data
+  obtain ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,_,_,win⟩ := data
   refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam
   obtain ⟨S,an,val,ds,disk⟩ := fam

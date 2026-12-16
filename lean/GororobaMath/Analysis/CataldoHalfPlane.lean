@@ -726,6 +726,7 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
        2 * R 0 = ((-c / (2 * μ * (μ ^ 2 - 1)) - 2 * (4/3) * b / (μ * (4 * μ ^ 2 - 1)) +
         3 * b ^ 2 / (2 * μ * (μ ^ 2 - 1) * (4 * μ ^ 2 - 1)) : ℝ) : ℂ)) ∧
       PhysicalSeries C ρ u ∧ ColumnAt (2*μ) u H D ∧ ColumnAt (-(2*μ)) u G E ∧
+      SelectedColumn (2*μ) C ρ H D ∧ SelectedColumn (-(2*μ)) C ρ G E ∧
       ∀ᶠ a : ℝ in 𝓝[>] 0, ∃ S : ℂ → RayOp,
         AnalyticAt ℂ (fun k => signedMinor μ ρ H D a S k / signedWronskian μ ρ H D G E a k) 0 ∧
         AnalyticAt ℂ (connectionRatio μ ρ H D G E a S) 0 ∧
@@ -752,8 +753,8 @@ theorem moving_window {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
             ∃ b : ℂ, b = normalization μ ρ H D G E a S k ∧ b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
   filter_upwards [shared_vectors lo hi hm eq] with ρ data
-  obtain ⟨u,H,D,G,E,Q,T,R,cr,rz,coef,hu,hp,hn,win⟩ := data
-  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,?_⟩
+  obtain ⟨u,H,D,G,E,Q,T,R,cr,rz,coef,hu,hp,hn,posCol,negCol,win⟩ := data
+  refine ⟨u,H,D,G,E,R,cr,rz,coef,hu,hp,hn,posCol,negCol,?_⟩
   filter_upwards [self_mem_nhdsWithin, win] with a ha fam
   obtain ⟨S, scale, an, val, slope, disk⟩ := fam
   refine ⟨S, scale, an, val, slope, ?_⟩
@@ -810,7 +811,7 @@ theorem moving_match {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)
             ∃ b : ℂ, b ≠ 0 ∧ F (a / k) = b * (l a + g * h a) ∧
               HasDerivAt F (b * k * (deriv l a + g * deriv h a)) (a / k) := by
   filter_upwards [moving_window lo hi hm eq] with ρ data
-  obtain ⟨u,H,D,G,E,_,_,_,_,hu,hp,hn,win⟩ := data
+  obtain ⟨u,H,D,G,E,_,_,_,_,hu,hp,hn,_,_,win⟩ := data
   refine ⟨u,H,D,G,E,hu,hp,hn,?_⟩
   filter_upwards [win] with a fam
   obtain ⟨S,_,an,val,ds,disk⟩ := fam
