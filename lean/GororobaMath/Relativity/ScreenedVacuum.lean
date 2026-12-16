@@ -63,13 +63,13 @@ theorem lower (u v U : ℝ → ℝ) (w x : ℝ)
 The arms may have different logarithmic derivatives. -/
 theorem subtraction (l r w k : ℝ) (freq : 0 < w)
     (lo : w ≤ l) (ro : w ≤ r) (lh : l ≤ k) (rh : r ≤ k) :
-    0 ≤ (k - w)^2 / (2*k) - (l - w)*(r - w)/(l+r) := by
+    0 ≤ (k - w) ^ 2 / (2 * k) - (l - w) * (r - w) / (l + r) := by
   have hl : 0 < l := freq.trans_le lo
   have hr : 0 < r := freq.trans_le ro
   have hk : 0 < k := hl.trans_le lh
   apply sub_nonneg.mpr
   calc
-    _ ≤ (k-w)*(r-w)/(k+r) := by
+    _ ≤ (k - w) * (r - w) / (k + r) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       linarith [mul_nonneg (mul_nonneg (sub_nonneg.mpr lh)
         (sub_nonneg.mpr ro)) (add_pos hr freq).le]
@@ -82,7 +82,7 @@ theorem subtraction (l r w k : ℝ) (freq : 0 < w)
 screened correction and nonnegative lapse curvature in log variables. -/
 theorem flare (r b a dh correction : ℝ) (radius : 0 < r)
     (central : 0 ≤ a) (lapse : 0 ≤ dh) (sign : 0 ≤ correction)
-    (nullEq : r*b + a*dh + correction = 0) : b ≤ 0 := by
+    (nullEq : r * b + a * dh + correction = 0) : b ≤ 0 := by
   exact nonpos_of_mul_nonpos_right (by linarith [mul_nonneg central lapse]) radius
 
 end
