@@ -67,7 +67,7 @@ private theorem shell (a : ℝ) (ha : 0 ≤ a) :
     have h := ((hasDerivAt_id' r).pow 2).div_const 2
     unfold F primitive
     convert (((h.const_add 1 |>.add ((h.pow 2).div_const 2)).neg.mul h.neg.exp).const_mul 8) using 1
-    all_goals first | rfl | (simp; ring)
+    all_goals simp <;> ring
   have lim : Tendsto primitive atTop (𝓝 0) := by
     have t := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero
     have h := ((t 0).add (t 1) |>.add ((t 2).div_const 2)).neg
@@ -85,7 +85,7 @@ private theorem shell (a : ℝ) (ha : 0 ≤ a) :
 /-- In six real dimensions the Gaussian radial Jacobian is r⁵.
 The common surface factor cancels against the total Gaussian integral. -/
 theorem gaussian_six {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    [FiniteDimensional ℝ E] [Nontrivial E] [MeasurableSpace E] [BorelSpace E]
     (μ : Measure E) [μ.IsAddHaarMeasure] (dim : Module.finrank ℝ E = 6)
     (x : ℝ) (hx : 0 ≤ x) :
     (∫ v : E, (if 8 * x < ‖v‖ ^ 2 then Real.exp (-(‖v‖ ^ 2 / 2)) else 0) ∂μ) =
