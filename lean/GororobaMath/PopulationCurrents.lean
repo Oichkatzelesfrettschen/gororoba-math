@@ -1,0 +1,90 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
+public import Mathlib.LinearAlgebra.Matrix.Rank
+
+/-!
+# Invisible population currents
+
+A labeled transition subtracts its current from its tail and adds it to its head.
+Parallel labels count separately. The kernel counts unrestricted signed changes.
+-/
+
+public section
+
+namespace PopulationCurrents
+
+open Matrix Module LinearMap
+
+variable {V E : Type*} [Fintype V] [DecidableEq V]
+
+def incidence (a b : E → V) : Matrix V E ℝ :=
+  Matrix.of fun v e => (if v = b e then 1 else 0) - (if v = a e then 1 else 0)
+
+theorem difference (a b : E → V) (x : V → ℝ) (e : E) :
+    ((incidence a b)ᵀ *ᵥ x) e = x (b e) - x (a e) := by
+  simp [incidence, mulVec, dotProduct, sub_mul, Finset.sum_sub_distrib]
+
+variable [Fintype E] [DecidableEq E]
+
+/-- Every label joins adjacent vertices and every adjacency has at least one label. -/
+theorem dimensions (G : SimpleGraph V) [DecidableRel G.Adj]
+    (a b : E → V) (edges : ∀ u v, G.Adj u v ↔
+      ∃ e, (a e = u ∧ b e = v) ∨ (a e = v ∧ b e = u)) :
+    (incidence a b).rank + Fintype.card G.ConnectedComponent = Fintype.card V ∧
+    finrank ℝ (incidence a b).toLin'.ker + Fintype.card V =
+      Fintype.card E + Fintype.card G.ConnectedComponent := by
+  have eq : (incidence a b)ᵀ.toLin'.ker = (G.lapMatrix ℝ).toLin'.ker := by
+    ext x
+    rw [mem_ker, mem_ker, toLin'_apply, toLin'_apply,
+      SimpleGraph.lapMatrix_mulVec_eq_zero_iff_forall_adj]
+    constructor
+    · intro h u v huv
+      obtain ⟨e, he⟩ := (edges u v).mp huv
+      have t := congrFun h e
+      rw [difference, Pi.zero_apply, sub_eq_zero] at t
+      rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact t.symm
+      · exact t
+    · intro h
+      funext e
+      rw [difference, Pi.zero_apply, sub_eq_zero]
+      exact h _ _ ((edges _ _).mpr ⟨e, Or.inr ⟨rfl, rfl⟩⟩)
+  have hv := (incidence a b)ᵀ.toLin'.finrank_range_add_finrank_ker
+  have he := (incidence a b).toLin'.finrank_range_add_finrank_ker
+  rw [eq, ← G.card_connectedComponent_eq_finrank_ker_toLin'_lapMatrix, finrank_pi] at hv
+  rw [finrank_pi] at he
+  change (incidence a b)ᵀ.rank + _ = _ at hv
+  change (incidence a b).rank + _ = _ at he
+  rw [rank_transpose] at hv
+  exact ⟨hv, by omega⟩
+
+omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
+/-- Node observations hide any added boundary current in a chain complex. -/
+theorem boundary_invisible {F : Type*} (d : (E → ℝ) →ₗ[ℝ] (V → ℝ))
+    (c : (F → ℝ) →ₗ[ℝ] (E → ℝ)) (chain : d.comp c = 0)
+    (j : E → ℝ) (z : F → ℝ) : d (j + c z) = d j := by
+  have h : d (c z) = 0 := LinearMap.congr_fun chain z
+  rw [map_add, h, add_zero]
+
+/-- On a one-dimensional grid the increments leave a single boundary value free. -/
+def changes (j : ℕ → ℝ) (i : ℕ) := j (i + 1) - j i
+
+theorem boundary_recovery :
+    ∀ j k, (changes j, j 0) = (changes k, k 0) → j = k := by
+  intro j k h
+  funext n
+  induction n with
+  | zero => exact congrArg Prod.snd h
+  | succ n ih =>
+    have t : changes j n = changes k n := congrFun (congrArg Prod.fst h) n
+    unfold changes at t
+    linarith
+
+theorem missing_boundary : ¬ (∀ j k, changes j = changes k → j = k) := by
+  intro h
+  have e := h (fun _ => 0) (fun _ => 1) (by funext i; simp [changes])
+  exact zero_ne_one (congrFun e 0)
+
+end PopulationCurrents
