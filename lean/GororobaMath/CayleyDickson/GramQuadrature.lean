@@ -57,7 +57,7 @@ theorem factorial_tail {d : ℕ} (z w : Fin d → ℝ)
     exact (cap i).trans (by exact_mod_cast (show 23 ≤ n + 1 by omega))
 
 /-- The low nodes cost at most the seventh moment times a power of four.
-The high node pays from the order - 22 budget at its smallest allowed radius. -/
+The high node pays from the order-22 budget at its smallest allowed radius. -/
 theorem middle (n : ℕ) (hn : 8 ≤ n) (hu : n < 22) :
     (4 : ℝ) ^ (n - 7) * (5019681961 / 9035415) +
       Nat.factorial 22 / (22559 / 1000 : ℝ) ^ (22 - n) < Nat.factorial n := by
@@ -68,5 +68,36 @@ theorem split_budget (n : ℕ) (hn : 8 ≤ n) (hu : n < 22)
     (hh : high * (22559 / 1000) ^ (22 - n) ≤ Nat.factorial 22) :
     low + high < Nat.factorial n :=
   lt_of_le_of_lt (add_le_add hl ((le_div_iff₀ (by positivity)).mpr hh)) (middle n hn hu)
+
+/-- The gap in the support lets two moments control all orders above seven.
+The estimate also allows several high nodes in the indicated range. -/
+theorem factorial_gap {d : ℕ} (z w : Fin d → ℝ)
+    (hz : ∀ i, 0 ≤ z i) (hw : ∀ i, 0 ≤ w i) (cap : ∀ i, z i ≤ 23)
+    (gap : ∀ i, z i ≤ 4 ∨ 22559 / 1000 ≤ z i)
+    (seven : ∑ i, w i * z i ^ 7 ≤ 5019681961 / 9035415)
+    (seed : ∑ i, w i * z i ^ 22 ≤ (Nat.factorial 22 : ℝ)) :
+    ∀ n ≥ 8, ∑ i, w i * z i ^ n ≤ (Nat.factorial n : ℝ) := by
+  intro n hn
+  by_cases hu : n < 22
+  · refine le_trans ?_ (middle n hn hu).le
+    have hp : 0 < (22559 / 1000 : ℝ) ^ (22 - n) := by positivity
+    refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left seven
+      (pow_nonneg (by norm_num : (0 : ℝ) ≤ 4) (n - 7))) (div_le_div_of_nonneg_right seed hp.le))
+    rw [Finset.mul_sum, Finset.sum_div, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have h := hz i
+    have g := hw i
+    rcases gap i with hi | hi
+    · refine le_add_of_le_of_nonneg ?_ (by positivity)
+      calc
+        _ = z i ^ (n - 7) * (w i * z i ^ 7) := by
+          rw [mul_left_comm, ← pow_add, Nat.sub_add_cancel (by omega : 7 ≤ n)]
+        _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h hi _) (by positivity)
+    · refine le_add_of_nonneg_of_le (by positivity) ((le_div_iff₀ hp).mpr ?_)
+      calc
+        _ ≤ w i * z i ^ n * z i ^ (22 - n) := mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (by norm_num) hi _) (by positivity)
+        _ = _ := by rw [mul_assoc, ← pow_add, Nat.add_sub_of_le hu.le]
+  · exact factorial_tail z w hz hw cap seed n (le_of_not_gt hu)
 
 end GramLimit.Quadrature
