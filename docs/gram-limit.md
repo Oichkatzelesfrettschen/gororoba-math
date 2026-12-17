@@ -1017,7 +1017,8 @@ is a witness of `CoupledCompression`, so `gauss_tail` and
 `gauss_window` state the zero mass at four, the moment readout error
 23/4^n and the window bound 7 r^(2/3) without hypothesis, and
 `sphere_tail_limit` gives almost sure convergence of the strict fraction.
-The marginal form `MeanCompression` stays unproved.
+The marginal form `MeanCompression` stays conditional on `PairEstimates`
+(`mean_of_pairs`).
 
 ## Tail readout using the pairing bound
 
