@@ -1028,3 +1028,21 @@ The phase limit −γ/3 requires κ/k → i/√3. The radius and remainder
 constant may depend on the selected scale and stiffness. The upper-zero
 family still needs that tangent, the real base identity, the quadratic
 window and uniform control as the stiffness varies.
+
+### Real base data
+
+Coefficientwise conjugation of a bidisk family is conjugate-linear,
+fixes every monomial and commutes with the Cauchy product. At a real
+gap every column multiplier has a real symbol. The conjugated triple
+then solves the column equations at the conjugated input, and local
+recovery near zero identifies it with the branch value there
+(`star_branch`). The translated tail has real coefficients, so at real
+stiffness, translation and both scales the averaged family
+(u + ū)/2 represents the same tail. Averaging after the reflection
+keeps the input even. `translated_reality` gives a real even input with
+real corrections of both signs for every small real second scale.
+The exported columns of `moving_window` and the projected coefficients
+use complex scales and an existential throat basis. The reality of
+Q(c,z) on real arguments therefore still requires the selected columns,
+the throat basis and the translated exterior data at real scale. The
+rows real-selection and real-data track those steps.
