@@ -8,10 +8,12 @@ public import GororobaMath.Analysis.CataldoSymmetry
 
 Coefficientwise conjugation of a bidisk family is conjugate-linear and
 commutes with the Cauchy product. The column multipliers of a real gap
-have real symbols. Local recovery therefore identifies the conjugated
-solution at a conjugated input, and a real input gives real columns.
+have real symbols.
+Local recovery near zero therefore identifies the conjugated solution
+at a conjugated input, and a real input near zero gives real columns.
 The translated tail has real coefficients at real stiffness and
-translation, so a real scale admits a real and even common input.
+translation, so small positive real first scales and small real second
+scales admit a real and even common input.
 -/
 
 @[expose] public section
@@ -85,8 +87,8 @@ private theorem commute_star (A : Bidisk →L[ℂ] Bidisk)
 private theorem conj_real {c : ℂ} (r : ℝ) (h : c = r) : conj c = c := by
   rw [h, Complex.conj_ofReal]
 
-/-- The conjugated branch is the same normalized branch at the conjugated
-input when the gap is real. -/
+/-- Near zero, the conjugated branch is the same normalized branch at the
+conjugated input when the gap is real. -/
 theorem star_branch {s : ℝ} {H D : Bidisk → Bidisk} (hb : ColumnBranch (s : ℂ) H D) :
     ∀ᶠ u in 𝓝 0, H (star u) = star (H u) ∧ D (star u) = star (D u) := by
   obtain ⟨a, b, j, act, ha, hd, h0, d0, recov, sol⟩ := hb
@@ -123,7 +125,8 @@ theorem star_branch {s : ℝ} {H D : Bidisk → Bidisk} (hb : ColumnBranch (s : 
     nth_rw 1 [d]
     abel
 
-/-- Real inputs give real columns on the recovery neighborhood. -/
+/-- On a sufficiently small neighborhood of zero, real inputs give real
+columns. -/
 theorem real_branch {s : ℝ} {H D : Bidisk → Bidisk} (hb : ColumnBranch (s : ℂ) H D) :
     ∀ᶠ u in 𝓝 0, star u = u → star (H u) = H u ∧ star (D u) = D u := by
   filter_upwards [star_branch hb] with u hu e
@@ -167,9 +170,12 @@ private theorem real_sum {u : Bidisk} {F : ℂ → ℂ → ℂ} {t y : ℂ}
     smul_eq_mul, lp.star_apply, Complex.star_def, map_mul, map_pow, Complex.conj_conj]
   ring
 
-/-- At real stiffness, translation and scale, the common input of both
-signed branches can be chosen real and even for every small real
-second scale. Both normalized corrections and both exponent corrections
+/-- For real stiffness 327/100 ≤ C ≤ 105/32, the root μ of
+μ² = 6 + (C − 4)²/64 and a real translation h, every sufficiently small
+positive first scale ρ admits a family v of common inputs of both signed
+branches that tends to zero, such that for every sufficiently small real
+second scale ε the input v ε is real and even with zero constant
+coefficient. Both normalized corrections and both exponent corrections
 are then real and even, and the input represents the translated tail on
 the closed bidisk. -/
 theorem translated_reality {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 / 32)

@@ -1041,8 +1041,22 @@ stiffness, translation and both scales the averaged family
 (u + ū)/2 represents the same tail. Averaging after the reflection
 keeps the input even. `translated_reality` gives a real even input with
 real corrections of both signs for every small real second scale.
-The exported columns of `moving_window` and the projected coefficients
-use complex scales and an existential throat basis. The reality of
-Q(c,z) on real arguments therefore still requires the selected columns,
-the throat basis and the translated exterior data at real scale. The
-rows real-selection and real-data track those steps.
+This family is defined at fixed stiffness and is not the selected
+analytic germ of `moving_window`. The punctured scale filter of
+`moving_window` already contains small positive real scales, so the
+complex scale is no obstruction. The obstruction is the interface.
+`ProjectedCoefficients` keeps the throat normalization and one
+Wronskian at b, but drops the throat equation and 0 < b < a. Without
+the equation, the jets of f + λg at b satisfy the same conditions and
+change Q to Q − λS. `neutral_exterior_contact` also drops the analytic
+germ data of `selected_germ`. The proposed route has three steps. First, a real
+physical series has real coefficients by uniqueness, and with
+u(0,0) = H(0,0) = D(0,0) = 0 the column equations fix every coefficient
+by induction on total degree, so the selected columns are real. Second,
+the normalized throat modes are real for real (c,z). The singular mode
+follows the A(x)² = xW² argument of `compact_mode_eq_throat`, and the
+regular mode has a Wronskian with its conjugate that vanishes at the
+throat. Third, real transport on [b,a] and the Wronskian 3/2 give Q, S
+and P real. The rows real-selection and real-data track these steps.
+The zero family also needs uniform constants as the stiffness moves
+(row uniform-jet). The sign of its height follows from positivity.

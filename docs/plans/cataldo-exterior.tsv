@@ -173,10 +173,11 @@ rotated-phase	rotated-square,resonance	HalfPlane.rotated_phase	Obtain the logari
 path-phase	rotated-square	Transfer.path_phase	Prove the complex logarithmic limit for paths with convergent scaled frequency and correction	e4dc1684857f396341e1d2062145712da7474fb3f39aca41c5691f8aeb39af38
 connection-jet	moving-window,path-phase	Jet.moving_window_jet	Bind the phase on paths with prescribed tangent and bound the connection remainder at fixed stiffness	b1924ca32e750692d1f671c8c9ebe10a545d8ed2059aa9c21e8fe1326d176976
 reality	parity	Conjugate.translated_reality	At real stiffness, translation and scale choose a real even common input and obtain real normalized and exponent corrections for both signs	994c1d4836ea7890aa6c20e66673fd34ddf2eae9e42af5f5d4d56343c3145e70
-real-selection	reality,amplitude	-	Carry reality to the selected columns at real scale and to their analytic families at real stiffness	d52c7b66f2d195aa2d8723fe3c4bae9cba618c596e464bdbac9ccc6ff76d12ba
-real-data	real-selection	-	Prove Q(c,z) real for real (c,z) near (C,0) at real scale through the throat basis and the translated exterior data	fa762493f2d7f0fc416759149bdc0269213617d2fe2914f1c4ade13548080c39
-upper-zero	real-data,energy-secant,connection-jet	-	Construct upper zeros on a quadratic window with real base data, positive height and κ/k → i/√3 as k → 0	4a78cc8c2762fd47e63619cccd1401317bd5e420062af5f103f7640569d11b29
-slope	energy-secant,upper-zero	-	Verify q = Q_z and the normalized slope bound at the upper zero	be10f03b250e45f58ba99aa4a033a5f4eff7859d8ac7c107c99c27c02bd492ce
+real-selection	reality,amplitude	-	Retain the throat equation, 0 < b < a and the analytic selected germ in the contact interface and show its columns real at small positive real scale	e95e7185393bd0126e8bfa715d3272c93fa6a7f33e5662e722cec71788a1e501
+real-data	real-selection	-	Prove Q(c,z) real for real (c,z) near (C,0), and S and P real, through real throat modes and real transport on [b,a]	c6312322c4c46864a103e91ebe0c132b17de881d30a7d009c4415b2d91406e8a
+uniform-jet	connection-jet	-	Bound the connection remainder, angular variation and off-axis error uniformly as the stiffness moves along the zero path	d896a4692603a698c639760c87f51ddb6b444e45ad3679a936013a0eebc38ad1
+upper-zero	real-data,energy-secant,uniform-jet	-	Construct zeros on a quadratic window with real base data and κ/k → i/√3 as k → 0	f707e3e7b6284cb9c712fe60652afc7fd4e91211455e08db4a1636e753b84512
+slope	energy-secant,upper-zero	-	Verify q = Re Q_z(C,0) and the normalized slope bound at the upper zero	39417fd0e92a8c0ec9462b3d0c91ace88b8db8e64eca72ddf299c5c707612cc9
 phase	amplitude,rotated-phase,connection-jet,upper-zero	-	Choose the logarithm and derive the physical phase limit at the upper zero	4ed56f52dfe8347b89aae2b80551c5ecf20a23d90bbad9508db3c15bbc0183fd
 rotation	-	Flux.rotation_slope	Reduce the rotated linear coefficient under the sine and cosine hypotheses	e37eaaa956d04b0ccd29fc985ac5300bee72dbb0dda1017ea967315198c3eec0
 product-error	-	Transfer.product_error	Combine the off-axis, connection and amplitude error budgets	712dc4cf2f8fd6409622fd6bcfe162b6b61174e70cb5830e38b8dad62bb2a68c
