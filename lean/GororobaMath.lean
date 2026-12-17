@@ -157,6 +157,7 @@ public import GororobaMath.CayleyDickson.GramReflection
 public import GororobaMath.CayleyDickson.GramRadial
 public import GororobaMath.CayleyDickson.GramRemainder
 public import GororobaMath.CayleyDickson.GramRetained
+public import GororobaMath.CayleyDickson.GramDilation
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk
