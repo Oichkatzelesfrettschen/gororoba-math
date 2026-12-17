@@ -40,6 +40,10 @@ with every left table (`Tower.leftEnvelope_two_ne_top`), and over every nontrivi
 of characteristic two every sign is `1`, so the tables commute with the XOR shift by `1` at every
 `k ≥ 1` (`Tower.leftEnvelope_charTwo_ne_top`).
 
+Left and right multiplications together generate every endomorphism from level 2 on
+(`Tower.mulAlgebra_eq_top`, through sandwich maps); the left tables alone need level 3, where the
+associator phases separate the coordinates.
+
 ## Main results
 
 * `Tower.leftEnvelope_eq_top`: for `k ≥ 3` over a commutative ring in which `2` is a unit, the left
