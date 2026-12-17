@@ -9,7 +9,7 @@ public import GororobaMath.CayleyDickson.CompatibleRotation
 From the sedenions on, every real automorphism of the Cayley–Dickson tower is a
 diagonal lift composed with one element of the dihedral group of order six.
 The proof corrects an automorphism by the octonion automorphism of
-\`compatible_rotation\`, reads its coefficient as a power of the order-three
+`compatible_rotation`, reads its coefficient as a power of the order-three
 rotation, and inducts through the quaternion insertion: the restriction to the
 inserted copy is an automorphism one level down, whose rotation is already known.
 -/
@@ -250,7 +250,7 @@ theorem left_of_lower {n : ℕ} (σ : automorphisms (2 + n + 2)) (g : automorphi
 private theorem coeffMul_zero (a b : Tower ℝ 0) : coeffMul 0 a b = a * b := rfl
 
 /-- The idempotent unit coefficients at level one are the three cube roots of unity,
-reached from \`1\` by the rotation. -/
+reached from `1` by the rotation. -/
 theorem base_theta {θ : Tower ℝ 1} (h1 : dot 1 θ θ = 1) (h2 : coeffMul 1 θ θ = θ) :
     ∃ j < 3, θ = (turnCoeff 0)^[j] 1 := by
   obtain ⟨a, b⟩ := θ
@@ -414,7 +414,7 @@ theorem left_form : ∀ n (σ : automorphisms (2 + n + 2)), ∃ i : ZMod 3,
 /-! ## The decomposition -/
 
 /-- A rotation that leaves the lower algebra on the left places an automorphism in the
-image of \`product\`. -/
+image of `product`. -/
 theorem mem_range_of_left {k : ℕ} (hk : 2 ≤ k) (f : automorphisms (k + 2)) (i : ZMod 3)
     (h : PreservesLower ((symmetry k (r i))⁻¹ * f).val) : f ∈ Set.range (product k) := by
   let d := (symmetry k (r i))⁻¹ * f
@@ -455,7 +455,7 @@ theorem mem_range_of_left {k : ℕ} (hk : 2 ≤ k) (f : automorphisms (k + 2)) (
       _ = f.val := by
           rw [mul_assoc d.val, MM, mul_one, hD, mul_inv_cancel_left]
 
-/-- **Eakin–Sathaye.** From level four on, \`product\` is surjective. -/
+/-- **Eakin–Sathaye.** From level four on, `product` is surjective. -/
 theorem product_surjective {k : ℕ} (hk : 2 ≤ k) : Function.Surjective (product k) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hk
   intro f
@@ -468,7 +468,7 @@ theorem exists_rotation_preservesLower {k : ℕ} (hk : 2 ≤ k) (f : automorphis
     ∃ i : ZMod 3, PreservesLower (f * (symmetry k (r i))⁻¹).val :=
   (rotation_range hk f).mp (product_surjective hk f)
 
-/-- The automorphism group at level \`k + 2\` is the direct product of the group one level
+/-- The automorphism group at level `k + 2` is the direct product of the group one level
 down with the dihedral group of order six. -/
 def productEquiv (k : ℕ) (hk : 2 ≤ k) :
     (automorphisms (k + 1) × DihedralGroup 3) ≃* automorphisms (k + 2) :=
@@ -495,7 +495,7 @@ def snocEquiv (G : Type*) [Group G] (n : ℕ) : (Fin n → G) × G ≃* (Fin (n 
     · simp only [Fin.snoc_last, Prod.snd_mul, Pi.mul_apply]
     · simp only [Fin.snoc_castSucc, Prod.fst_mul, Pi.mul_apply]
 
-/-- **Iterated decomposition.** The real automorphisms of level \`3 + n\` are the octonion
+/-- **Iterated decomposition.** The real automorphisms of level `3 + n` are the octonion
 automorphisms times one dihedral factor of order six for each doubling past the octonions. -/
 def towerEquiv : (n : ℕ) →
     automorphisms (2 + n + 1) ≃* (automorphisms 3 × (Fin n → DihedralGroup 3))
@@ -506,8 +506,8 @@ def towerEquiv : (n : ℕ) →
 
 /-! ## The symmetric group on three letters -/
 
-/-- The dihedral group of order six acts on \`ZMod 3\`: \`r i\` translates by \`i\`,
-and \`sr i\` sends \`x\` to \`-x - i\`. -/
+/-- The dihedral group of order six acts on `ZMod 3`: `r i` translates by `i`,
+and `sr i` sends `x` to `-x - i`. -/
 def dihedralPerm : DihedralGroup 3 →* Equiv.Perm (ZMod 3) where
   toFun
     | r i => Equiv.addRight i
@@ -550,7 +550,7 @@ def symmetricEquiv : DihedralGroup 3 ≃* Equiv.Perm (ZMod 3) :=
     ⟨dihedralPerm_injective, by rw [DihedralGroup.card, Fintype.card_perm, ZMod.card]; decide⟩)
 
 /-- **Iterated decomposition with symmetric groups.** The real automorphisms of level
-\`3 + n\` are the octonion automorphisms times one symmetric group on three letters for
+`3 + n` are the octonion automorphisms times one symmetric group on three letters for
 each doubling past the octonions. -/
 def towerPermEquiv (n : ℕ) :
     automorphisms (2 + n + 1) ≃* (automorphisms 3 × (Fin n → Equiv.Perm (ZMod 3))) :=

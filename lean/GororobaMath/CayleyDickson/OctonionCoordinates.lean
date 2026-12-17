@@ -9,11 +9,11 @@ public import GororobaMath.CayleyDickson.AnnihilatorBound
 # Octonion coordinates of the real tower
 
 Level 3 + n splits into 2ⁿ octonion coordinates by its last n doublings.
-The scalar copy \`up\` places a coefficient of level n in the real part of
-each coordinate, and \`tens z c\` places the multiples \`c\` of one octonion
-\`z\`. For pure \`z\` the second is the product of \`iota z\` with \`up c\`.
+The scalar copy `up` places a coefficient of level n in the real part of
+each coordinate, and `tens z c` places the multiples `c` of one octonion
+`z`. For pure `z` the second is the product of `iota z` with `up c`.
 Products of two such pure pieces with anticommuting octonions follow one
-coefficient rule \`coeffMul\`, the same for every pair.
+coefficient rule `coeffMul`, the same for every pair.
 -/
 
 @[expose] public section
@@ -22,13 +22,13 @@ namespace CayleyDickson.Tower.Coordinates
 
 abbrev O := Tower ℝ 3
 
-/-- The level of a tower with \`n\` doublings above the octonions. -/
+/-- The level of a tower with `n` doublings above the octonions. -/
 abbrev Lvl (n : ℕ) := Tower ℝ (2 + n + 1)
 
 
 /-! ## Block subspaces -/
 
-/-- Elements whose octonion coordinates all lie in \`S\`. -/
+/-- Elements whose octonion coordinates all lie in `S`. -/
 def blocks (S : Submodule ℝ O) : (n : ℕ) → Submodule ℝ (Lvl n)
   | 0 => S
   | n + 1 => (blocks S n).comap (reHalf ℝ (2 + n + 1)) ⊓ (blocks S n).comap (imHalf ℝ (2 + n + 1))
@@ -129,7 +129,7 @@ theorem blocks_injective {S T : Submodule ℝ O} {n : ℕ} (h : blocks S n = blo
 
 /-! ## The scalar copy of level n -/
 
-/-- A coefficient of level \`n\` in the real parts of the octonion coordinates. -/
+/-- A coefficient of level `n` in the real parts of the octonion coordinates. -/
 def up : (n : ℕ) → Tower ℝ n → Lvl n
   | 0, r => base r • (1 : O)
   | n + 1, ⟨a, b⟩ => mk (up n a) (up n b)
@@ -222,8 +222,8 @@ theorem blocks_one_eq_range (n : ℕ) : blocks (ℝ ∙ (1 : O)) n = LinearMap.r
 
 /-! ## Multiples of one octonion -/
 
-/-- The element whose octonion coordinates are multiples of \`z\` with
-coefficients \`c\`, twisted by conjugation in each upper half. -/
+/-- The element whose octonion coordinates are multiples of `z` with
+coefficients `c`, twisted by conjugation in each upper half. -/
 def tens : (n : ℕ) → O → Tower ℝ n → Lvl n
   | 0, z, r => base r • z
   | n + 1, z, ⟨a, b⟩ => mk (tens n z a) (tens n z (star b))
@@ -409,7 +409,7 @@ theorem coeffMul_neg_neg : ∀ n (a b : Tower ℝ n), coeffMul n (-a) (-b) = coe
 
 /-! ## Coefficient extraction -/
 
-/-- The coefficient of the octonion \`p\` in each coordinate, inverting \`tens\`
+/-- The coefficient of the octonion `p` in each coordinate, inverting `tens`
 against a dual vector. -/
 def coeffAt (p : O) : (n : ℕ) → Lvl n → Tower ℝ n
   | 0, z => (dot 3 z p : ℝ)
@@ -431,7 +431,7 @@ theorem coeffAt_tens (p z : O) : ∀ n (c : Tower ℝ n), coeffAt p n (tens n z 
       dot 3 z p • mk a b
     rw [coeffAt_tens p z n a, coeffAt_tens p z n (star b), star_smul', star_star, smul_mk]
 
-/-- The octonion paired with the coefficient \`θ\`, adjoint to \`tens · θ\`. -/
+/-- The octonion paired with the coefficient `θ`, adjoint to `tens · θ`. -/
 def pairWith : (n : ℕ) → Tower ℝ n → Lvl n → O
   | 0, θ, z => base θ • z
   | n + 1, ⟨θ₁, θ₂⟩, ⟨x, y⟩ => pairWith n θ₁ x + pairWith n (star θ₂) y

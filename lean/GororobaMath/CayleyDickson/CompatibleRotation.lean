@@ -8,12 +8,12 @@ public import GororobaMath.CayleyDickson.MorenoTopology
 # One octonion rotation for every quaternion copy
 
 Every real automorphism of level 3 + n moves the quaternion block copies
-by the derivation kernels of \`QuaternionClassification\`. Intersecting two
+by the derivation kernels of `QuaternionClassification`. Intersecting two
 copies through one imaginary unit isolates a complex line, and the copies
 over two orthogonal units force a common coefficient. The result is a
-single octonion automorphism \`g\` and a single unit coefficient \`θ\` with
-\`σ (iota z) = lift g (tens z θ)\` for every pure octonion \`z\`, and
-\`coeffMul θ θ = θ\`.
+single octonion automorphism `g` and a single unit coefficient `θ` with
+`σ (iota z) = lift g (tens z θ)` for every pure octonion `z`, and
+`coeffMul θ θ = θ`.
 -/
 
 @[expose] public section
@@ -74,8 +74,8 @@ theorem map_lift_blocks (g : automorphisms 3) (S : Submodule ℝ O) (n : ℕ) :
 
 /-! ## Octonion automorphisms from a quaternion pair and a perpendicular unit -/
 
-/-- Jacobson's construction: send the standard quaternion pair to \`(a, b)\` and the
-octonion doubling unit to \`c\`. -/
+/-- Jacobson's construction: send the standard quaternion pair to `(a, b)` and the
+octonion doubling unit to `c`. -/
 def extendAut {a b c : O} (h : QuaternionPair a b) (hc : c ∈ perp a b) (n : dot 3 c c = 1) :
     automorphisms 3 :=
   let L : O →ₗ[ℝ] O :=
@@ -219,7 +219,7 @@ theorem finrank_line {v : O} (hv : re 3 v = 0) (hn : dot 3 v v = 1) :
   rw [hi, finrank_bot, finrank_span_singleton h1, finrank_span_singleton hv0, add_zero] at e
   exact e
 
-/-- A two-dimensional subspace through \`1\` is the complex line of a pure unit. -/
+/-- A two-dimensional subspace through `1` is the complex line of a pure unit. -/
 theorem exists_line_eq {S : Submodule ℝ O} (h2 : Module.finrank ℝ S = 2) (h1 : (1 : O) ∈ S) :
     ∃ v, re 3 v = 0 ∧ dot 3 v v = 1 ∧ S = line v := by
   obtain ⟨P, hP, hPre⟩ : ∃ P : Submodule ℝ O, 7 ≤ Module.finrank ℝ P ∧ ∀ w ∈ P, re 3 w = 0 := by
@@ -269,7 +269,7 @@ theorem exists_unit_of_finrank_pos {S : Submodule ℝ O} (h : 0 < Module.finrank
   obtain ⟨t, _, hn⟩ := exists_normalize hw0
   exact ⟨t⁻¹ • w, Submodule.smul_mem _ _ hw, hn⟩
 
-/-- The kernel of a linear map to a space of dimension \`m < 8\` contains a unit. -/
+/-- The kernel of a linear map to a space of dimension `m < 8` contains a unit. -/
 theorem exists_unit_ker {M : Type*} [AddCommGroup M] [Module ℝ M] [FiniteDimensional ℝ M]
     (L : O →ₗ[ℝ] M) (h : Module.finrank ℝ M < 8) : ∃ u, L u = 0 ∧ dot 3 u u = 1 := by
   have r := LinearMap.finrank_range_add_finrank_ker L
@@ -420,7 +420,7 @@ theorem map_line {n : ℕ} (σ : automorphisms (2 + n + 1)) {x : O} (hx : re 3 x
   obtain ⟨v, hv, hvn, e⟩ := exists_line_eq h2 h1
   exact ⟨v, hv, hvn, key.trans (by rw [e])⟩
 
-/-- An automorphism maps the real block copy, the image of \`up\`, onto itself. -/
+/-- An automorphism maps the real block copy, the image of `up`, onto itself. -/
 theorem map_blocks_one {n : ℕ} (σ : automorphisms (2 + n + 1)) :
     (blocks (ℝ ∙ (1 : O)) n).map σ.val.toLinearMap = blocks (ℝ ∙ (1 : O)) n := by
   have h1 : (1#3 : BitVec 3) ≠ 0 := by decide
@@ -692,9 +692,9 @@ theorem pure_mul (V : O →ₗ[ℝ] O) (hpure : ∀ z, re 3 z = 0 → re 3 (V z)
       div_mul_cancel₀ _ hxx, sub_neg_eq_add]
   rw [e1, e2, law x _ hx hy' hxy']
 
-/-- **Compatible rotation.** Every automorphism of level \`3 + n\` agrees on the pure
+/-- **Compatible rotation.** Every automorphism of level `3 + n` agrees on the pure
 octonion copy with one octonion automorphism acting coordinatewise, after the
-coefficient \`θ\` replaces the unit. -/
+coefficient `θ` replaces the unit. -/
 theorem compatible_rotation {n : ℕ} (σ : automorphisms (2 + n + 1)) :
     ∃ (g : automorphisms 3) (θ : Tower ℝ n), dot n θ θ = 1 ∧ coeffMul n θ θ = θ ∧
       ∀ z, re 3 z = 0 → σ.val (iota n z) = (lift g n).val (tens n z θ) := by
