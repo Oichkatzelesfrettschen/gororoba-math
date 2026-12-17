@@ -32,7 +32,7 @@ count once.
 | `k = 0` gives the full algebra over every ring, and the controls leave `k = 1` over `ℚ` unproved | agy | Boundary: both are true and outside the statement, which concerns `k ≥ 3`; `k = 1` belongs to the low-level commutant work of A5-633 |
 | The PR body should give the exact audit and ruff invocations | codex | Fixed in the PR body: it names the seven audited declarations and the `uvx` route of the pinned ruff |
 | Closure route for A5-633: identify the commutant at `k = 1, 2` with right multiplications and read off dimensions 2 and 4 | both | Boundary: a follow-up proof; the claims row keeps `partial` and names it open |
-| `exists_other_index` repeats `other_axis` of `AssociatorWitness.lean` on main | both | Fixed in the commit after the record: `other_axis` turns public and `LeftEnvelope.lean` uses it. `one_index_ne_zero` stays private, since its general form `ofNat_ne_ofNat` lives in `MulAlgebraTop.lean`, outside this module's imports |
+| `exists_other_index` repeats `other_axis` of `AssociatorWitness.lean` on main | both | Fixed in bd37442d3: `other_axis` turns public and `LeftEnvelope.lean` uses it. `one_index_ne_zero` stays private, since its general form `ofNat_ne_ofNat` lives in `MulAlgebraTop.lean`, outside this module's imports |
 | Shared witness lemmas with the unmerged commutant branch | both | Boundary: whichever branch lands second moves the witness into `AssociatorWitness.lean`. The matrix corollary and the controls stay here, and the right-nucleus iff stays in `ScalarCommutant.lean` |
 
 The readers propose four conjectures, three from both and one in two
