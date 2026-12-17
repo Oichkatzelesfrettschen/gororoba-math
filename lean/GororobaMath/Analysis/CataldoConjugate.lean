@@ -156,7 +156,7 @@ private theorem real_sum {u : Bidisk} {F : ℂ → ℂ → ℂ} {t y : ℂ}
     smul_eq_mul, lp.star_apply, Complex.star_def, map_mul, map_pow, Complex.conj_conj]
   ring
 
-/-- For real stiffness 327/100 ≤ C ≤ 105/32, the root μ of
+/-- For real stiffness 327/100 ≤ C ≤ 105/32, any real μ with
 μ² = 6 + (C − 4)²/64 and a real translation h, every sufficiently small
 positive first scale ρ admits a family v of common inputs of both signed
 branches that tends to zero, such that for every sufficiently small real

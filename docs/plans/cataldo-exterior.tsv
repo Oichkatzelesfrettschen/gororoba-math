@@ -173,20 +173,21 @@ rotated-phase	rotated-square,resonance	HalfPlane.rotated_phase	Obtain the logari
 path-phase	rotated-square	Transfer.path_phase	Prove the complex logarithmic limit for paths with convergent scaled frequency and correction	e4dc1684857f396341e1d2062145712da7474fb3f39aca41c5691f8aeb39af38
 connection-jet	moving-window,path-phase	Jet.moving_window_jet	Bind the phase on paths with prescribed tangent and bound the connection remainder at fixed stiffness	b1924ca32e750692d1f671c8c9ebe10a545d8ed2059aa9c21e8fe1326d176976
 reality	parity	Conjugate.translated_reality	In the neutral bracket at real translation and small real scales choose a real even input with zero constant coefficient and real corrections of both signs	065a21b69d02135fe1d86c41d0a194ac74a95fd7cdaba4640b637f687ac19b6d
-real-selection	reality,amplitude	-	Retain the throat equation, 0 < b < a and the analytic selected germ in the contact interface and show its columns real at small positive real scale	e95e7185393bd0126e8bfa715d3272c93fa6a7f33e5662e722cec71788a1e501
+real-selection	reality,amplitude	-	Retain the throat equation and the analytic selected germ in the contact interface and show its columns real at small positive real scale	a52db5db71709c247902bf7bc502afed144700c74027bbd0d7ff25e9534517d3
 real-data	real-selection	-	Prove Q(c,z) real for real (c,z) near (C,0), and S and P real, through real throat modes and real transport on [b,a]	c6312322c4c46864a103e91ebe0c132b17de881d30a7d009c4415b2d91406e8a
 uniform-jet	connection-jet	-	Bound the connection remainder, angular variation and off-axis error uniformly as the stiffness moves along the zero path	d896a4692603a698c639760c87f51ddb6b444e45ad3679a936013a0eebc38ad1
-upper-zero	real-data,energy-secant,uniform-jet	-	Construct zeros on a quadratic window with real base data and κ/k → i/√3 as k → 0	f707e3e7b6284cb9c712fe60652afc7fd4e91211455e08db4a1636e753b84512
-slope	energy-secant,upper-zero	-	Verify q = Re Q_z(C,0) and the normalized slope bound at the upper zero	39417fd0e92a8c0ec9462b3d0c91ace88b8db8e64eca72ddf299c5c707612cc9
-phase	amplitude,rotated-phase,connection-jet,upper-zero	-	Choose the logarithm and derive the physical phase limit at the upper zero	4ed56f52dfe8347b89aae2b80551c5ecf20a23d90bbad9508db3c15bbc0183fd
-rotation	-	Flux.rotation_slope	Reduce the rotated linear coefficient under the sine and cosine hypotheses	e37eaaa956d04b0ccd29fc985ac5300bee72dbb0dda1017ea967315198c3eec0
-product-error	-	Transfer.product_error	Combine the off-axis, connection and amplitude error budgets	712dc4cf2f8fd6409622fd6bcfe162b6b61174e70cb5830e38b8dad62bb2a68c
-errors	slope,phase,rotation,product-error	-	Bound normalized e and d including rotation and quadratic amplitude variations	c02ce5377c15d46231bdc6095ddcdd459e91c55d41de40ed4a4bef673d1b27d4
 sign	-	Width.width_sign	Deduce positivity from the throat identity and signed factors	72efbca48360f998812ab22c6e3b11b6644aa84a82734902dee0f81690c963ac
 endpoint-determinant	-	Transfer.throat_identity	Evaluate the constant determinant from the eight scaled endpoint limits	5f4df1d7a09b36d0074c1dd5b02af61db2a1e18c6bd4f77fb2abbdab0e05a258
 reflection	neutral-ratio	Transfer.reflected_factor	Cancel the Gamma pole against the sine and prove the rotated factor negative	8fac48e12cfa1aceb33d5c8f277fb847e63b3c9a14582313a4ed04ba14af23e0
 prefactor	sign,reflection,endpoint-determinant	Transfer.positive_prefactor	Prove positivity under the endpoint identity and positive slope ratio	008176986bb2709c2ffb83bc7254e4af7496049f8193e6d0739c62e485c3d377
-positivity	prefactor,slope	-	Establish the scaled endpoint limits and positive slope ratio for the actual neutral columns	284ade39bf71e9bcc5cd787aaec666ad63186dcb60e8042b84c0d5fdf74f9274
+neutral-slope	energy-secant,real-data	-	Identify q = Re Q_z(C,0) as a real number for the actual neutral columns	356d7f99a5f9536a1dc3c32b392fd65d866df6879322c6f400c7d86ed1fd6c2f
+positivity	prefactor,neutral-slope	-	Establish the scaled endpoint limits and q/S > 0 for the actual neutral columns	cdc8ab7602ba213e979634ee2ed91276f3948afa1121379ca7cbfff9b154f2b5
+upper-zero	real-data,energy-secant,uniform-jet,positivity	-	Construct zeros on a quadratic window with real base data, κ/k → i/√3 as k → 0 and positive height from the positive prefactor	b9d77942ea3f8e568cb0b11fc788706880cce817bdc1a0048a813a6fbd4cb6f9
+slope	upper-zero	-	Prove the normalized slope bound at the upper zero	8cbdd478f700fccbfece2ce32c043f281e0a63920e7a761ff579b30ccdd2fd51
+phase	amplitude,rotated-phase,connection-jet,upper-zero	-	Choose the logarithm and derive the physical phase limit at the upper zero	4ed56f52dfe8347b89aae2b80551c5ecf20a23d90bbad9508db3c15bbc0183fd
+rotation	-	Flux.rotation_slope	Reduce the rotated linear coefficient under the sine and cosine hypotheses	e37eaaa956d04b0ccd29fc985ac5300bee72dbb0dda1017ea967315198c3eec0
+product-error	-	Transfer.product_error	Combine the off-axis, connection and amplitude error budgets	712dc4cf2f8fd6409622fd6bcfe162b6b61174e70cb5830e38b8dad62bb2a68c
+errors	slope,phase,rotation,product-error	-	Bound normalized e and d including rotation and quadratic amplitude variations	c02ce5377c15d46231bdc6095ddcdd459e91c55d41de40ed4a4bef673d1b27d4
 transfer	-	Flux.running_width	Deduce the relative logarithmic limit under the recurrence and normalized zero hypotheses	f8d10e2d2a6e9e46a90d595e9a54e80a885df2a1bbb3532de06799a547d81e5b
 normalized-width	rotation,prefactor,vertical-secant,product-error	Transfer.normalized_width	Transfer two unnormalized quadratic bounds to the explicit linear and logarithmic coefficients	6094d3b304baba329722dcc26ca2b83ce93d02752b24cd30b7196619902d6d2d
 physical-width	errors,positivity,transfer,normalized-width	-	Specialize the running width and positivity to the actual upper zero with standard axioms	73382673528d82168b10f7760a17867d65d806ac7d004b17bb50dd5add83a167

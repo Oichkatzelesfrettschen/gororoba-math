@@ -1046,10 +1046,11 @@ analytic germ of `moving_window`. The punctured scale filter of
 `moving_window` already contains small positive real scales, so the
 complex scale is no obstruction. The obstruction is the interface.
 `ProjectedCoefficients` keeps the throat normalization and one
-Wronskian at b, but drops the throat equation and 0 < b < a. Without
-the equation, the jets of f + λg at b satisfy the same conditions and
+Wronskian at b, but drops the throat equation; 0 < b < a stays
+available from the filters of b and a. Without the equation, the jets of f + λg at b satisfy the same conditions and
 change Q to Q − λS. `neutral_exterior_contact` also drops the analytic
-germ data of `selected_germ`. The proposed route has three steps. First, a real
+germ data of `selected_germ`. The proposed route has three steps,
+each a hypothesis until proved. First, a real
 physical series has real coefficients by uniqueness, and with
 u(0,0) = H(0,0) = D(0,0) = 0 the column equations fix every coefficient
 by induction on total degree, so the selected columns are real. Second,
