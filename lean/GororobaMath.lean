@@ -402,6 +402,7 @@ public import GororobaMath.Analysis.CataldoEnds
 public import GororobaMath.Analysis.CataldoDecay
 public import GororobaMath.Analysis.CataldoGerm
 public import GororobaMath.Analysis.CataldoUnique
+public import GororobaMath.Analysis.CataldoContact
 public import GororobaMath.Analysis.CataldoTransfer
 public import GororobaMath.Analysis.CataldoVolterra
 public import GororobaMath.Analysis.CataldoKernel

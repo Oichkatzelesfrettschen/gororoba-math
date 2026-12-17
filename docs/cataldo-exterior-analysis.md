@@ -709,7 +709,7 @@ the following inputs to the upper-zero calculation.
   linear coefficient 2π/(3√3) under the stated zero, phase, endpoint,
   slope and remainder hypotheses. Its logarithmic limit is −γ/3.
 
-The physical application needs the parameter-dependent throat map,
+The width calculation still needs reality of the coefficients,
 the neutral endpoint limits, a family of upper zeros, its derivative
 bounds and the off-axis remainder estimates. The fixed-stiffness disk
 alone does not supply this family. The open rows track each use.
@@ -1002,3 +1002,15 @@ nonzero. Both factors tend to one, fixing the quotient at one.
 Thus the same stiffness works for every normalized analytic singular
 germ satisfying the equation. The theorem `neutral_basis` selects
 such a germ with its regular partner of Wronskian 3/2.
+
+### Neutral projection
+
+For each sufficiently small nonzero scale, the two selected energy
+columns determine analytic pairs A = (S,Q) and B = (R,P). The first
+component multiplies the singular throat mode and the second multiplies
+its regular partner. The theorem `neutral_exterior_contact` retains
+the transported data at both radii in `ProjectedCoefficients`.
+The neutral exterior column lies on the singular line, so Q(C,0) = 0.
+At the center the determinant identity reduces to 3SP/2 = 2μ with
+2 < μ < 5/2. This gives two nonvanishing complex coefficients. The
+sign of the real slope ratio needs additional information.
