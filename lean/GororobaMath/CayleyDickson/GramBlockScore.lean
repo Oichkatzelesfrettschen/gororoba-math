@@ -155,28 +155,45 @@ theorem primitive_continuous (P : V →ₗ[ℝ] E →ₗ[ℝ] E)
   rw [ContinuousAt, ← tendsto_sub_nhds_zero_iff]
   simpa only [sub_self, add_zero, sub_add_cancel] using hc
 
-/-- Center once at the matrix with the whole block removed. All coordinates
-then share the same primitive difference in the integration by parts identity. -/
+/-- Linearity bounds every primitive difference by C. Center the enclosing
+interval of length C at its midpoint before integration by parts. -/
 theorem block_response (P : (Fin (n + 1) → ℝ) →ₗ[ℝ] E →ₗ[ℝ] E)
     (sym : ∀ z, (A + P z).IsSymmetric) {f : ℝ → ℝ} {L : ℝ} (hf : Integrable f)
     (hL : 0 ≤ L) (lip : ∀ s t, |f t - f s| ≤ L * |t - s|) (unit : ∀ s, |f s| ≤ 1)
     (r : ℕ) (rank : ∀ z, finrank ℝ (P z).range ≤ r) :
     |∫ z, response (sym z) f (P z) ∂normalVector (n + 1)| ≤
-      Real.sqrt (2 * (↑(n + 1) : ℝ)) * (r * ∫ t, |f t|) := by
-  let F := fun z => primitiveSum (sym z) f - primitiveSum (sym 0) f
+      Real.sqrt (2 * (↑(n + 1) : ℝ)) * ((r * ∫ t, |f t|) / 2) := by
+  let G := fun z => primitiveSum (sym z) f
   let C := (r : ℝ) * ∫ t, |f t|
+  let M := sSup (Set.range G)
+  let F := fun z => G z - (M - C / 2)
   let basis (i : Fin (n+1)) : Fin (n+1) → ℝ := Pi.single i 1
   let g := fun i z => response (sym z) f (P (basis i))
+  have hdiam (z w : Fin (n + 1) → ℝ) : |G z - G w| ≤ C := by
+    have p := primitive_rank (sym z) (sym w) hf
+    have he : (A + P z - (A + P w)).range = (P (z - w)).range := by
+      have hsub : A + P z - (A + P w) = P (z - w) := by
+        rw [map_sub]
+        abel
+      rw [hsub]
+    rw [he] at p
+    exact p.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast rank (z - w))
+      (integral_nonneg fun _ => abs_nonneg _))
+  have hbdd : BddAbove (Set.range G) := by
+    refine ⟨G 0 + C, ?_⟩
+    rintro _ ⟨z, rfl⟩
+    linarith [(abs_sub_le_iff.mp (hdiam z 0)).1]
+  have hle (z) : G z ≤ M := le_csSup hbdd (Set.mem_range_self z)
+  have hge (z) : M ≤ G z + C := by
+    refine csSup_le (Set.range_nonempty G) ?_
+    rintro _ ⟨w, rfl⟩
+    linarith [(abs_sub_le_iff.mp (hdiam w z)).1]
   have hm : Measurable F :=
     ((primitive_continuous P sym hf hL lip).sub continuous_const).measurable
-  have bf (z) : ‖F z‖ ≤ C := by
-    have p := primitive_rank (sym z) (sym 0) hf
-    have he : (A + P z - (A + P 0)).range = (P z).range := by
-      rw [map_zero, add_zero, add_sub_cancel_left]
-    rw [he] at p
-    rw [Real.norm_eq_abs]
-    exact p.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast rank z)
-      (integral_nonneg fun _ => abs_nonneg _))
+  have bf (z) : ‖F z‖ ≤ C / 2 := by
+    rw [Real.norm_eq_abs, abs_le]
+    unfold F
+    exact ⟨by linarith [hge z], by linarith [hle z]⟩
   have bg (i) : ∃ K : ℝ, ∀ z, ‖g i z‖ ≤ K :=
     ⟨_, fun z => response_bound (sym z) unit (P (basis i))⟩
   have hd (i z) : HasDerivAt (fun t : ℝ => F (z + t • basis i)) (g i z) 0 := by
@@ -186,8 +203,8 @@ theorem block_response (P : (Fin (n + 1) → ℝ) →ₗ[ℝ] E →ₗ[ℝ] E)
       rw [← eq]
       exact sym _
     have he : (fun t : ℝ => F (z + t • basis i)) =
-        fun t => primitiveSum (s t) f - primitiveSum (sym 0) f :=
-      funext fun t => congrArg (· - primitiveSum (sym 0) f)
+        fun t => primitiveSum (s t) f - (M - C / 2) :=
+      funext fun t => congrArg (· - (M - C / 2))
         (congr_primitive _ _ (eq t) f)
     have hg : response (s 0) f (P (basis i)) = g i z := by
       have aux {U V : E →ₗ[ℝ] E} (a : U.IsSymmetric) (b : V.IsSymmetric) (h : U = V) :
@@ -209,8 +226,9 @@ theorem block_response (P : (Fin (n + 1) → ℝ) →ₗ[ℝ] E →ₗ[ℝ] E)
   have hp := block_parts F g hm bf bg hd
   simp_rw [hz] at hp
   rw [hp]
-  have hc : 0 ≤ C := mul_nonneg (by positivity) (integral_nonneg fun _ => abs_nonneg _)
-  simpa only [Fintype.card_fin] using score_bound F C hc
+  have hc : 0 ≤ C / 2 := div_nonneg (mul_nonneg (by positivity)
+    (integral_nonneg fun _ => abs_nonneg _)) (by norm_num)
+  simpa only [Fintype.card_fin] using score_bound F (C / 2) hc
     (fun z => by rw [← Real.norm_eq_abs]; exact bf z)
 
 /-- Two real coordinates per retained label and a test of total mass at most
@@ -221,7 +239,7 @@ theorem pair_response (P : (Fin (n + 1) → ℝ) →ₗ[ℝ] E →ₗ[ℝ] E)
     (r : ℕ) (rank : ∀ z, finrank ℝ (P z).range ≤ r)
     (dim : (n : ℝ) + 1 ≤ 2 * m) (mass : ∫ t, |f t| ≤ 4 * δ) :
     |∫ z, response (sym z) f (P z) ∂normalVector (n + 1)| ≤
-      8 * δ * Real.sqrt m * r := by
+      4 * δ * Real.sqrt m * r := by
   have hm : 0 ≤ m := by linarith [Nat.cast_nonneg (α := ℝ) n]
   have hs : Real.sqrt (2 * (↑(n + 1) : ℝ)) ≤ 2 * Real.sqrt m := by
     apply Real.sqrt_le_iff.mpr
@@ -230,9 +248,13 @@ theorem pair_response (P : (Fin (n + 1) → ℝ) →ₗ[ℝ] E →ₗ[ℝ] E)
     exact ⟨by positivity, by linarith⟩
   refine (block_response P sym hf hL lip unit r rank).trans ?_
   calc
-    _ ≤ 2 * Real.sqrt m * (r * (4 * δ)) :=
-      mul_le_mul hs (mul_le_mul_of_nonneg_left mass (by positivity))
-        (mul_nonneg (by positivity) (integral_nonneg fun _ => abs_nonneg _)) (by positivity)
+    _ ≤ 2 * Real.sqrt m * ((r * (4 * δ)) / 2) :=
+      mul_le_mul hs
+        (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left mass (by positivity))
+          (by norm_num))
+        (div_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _ => abs_nonneg _))
+          (by norm_num))
+        (by positivity)
     _ = _ := by ring
 
 /-- Young's inequality absorbs the diagonal contribution before averaging.
@@ -300,17 +322,17 @@ theorem mean_window {ι κ Ω Y : Type*} [Fintype ι] [Fintype κ]
     ∃ G : Ω → ℝ, Measurable G ∧ Integrable G μ ∧
       (∀ᵐ ω ∂μ, (∑ j, if |2 - (|(sym ω).eigenvalues rfl j|)| ≤ ρ then (1 : ℝ) else 0) ≤ G ω) ∧
       ∫ ω, G ω ∂μ ≤
-      8 * δ * Real.sqrt m * N + N / m / 2 := by
+      4 * δ * Real.sqrt m * N + N / m / 2 := by
   let f := signedWindow ρ δ
   obtain ⟨hf, mass, lip, unit, support, flat⟩ := window_test hr hw hu
   have hL : 0 ≤ 2 / (δ - ρ) := div_nonneg (by norm_num) (sub_nonneg.mpr hw.le)
   let c := fun i ω => response (sym ω) f (T i ω)
-  have cost (i) : ∫ ω, c i ω ∂μ ≤ 8 * δ * Real.sqrt m * r i := by
+  have cost (i) : ∫ ω, c i ω ∂μ ≤ 4 * δ * Real.sqrt m * r i := by
     have h : Integrable (c i ∘ (e i)) (ν.prod (normalVector (n + 1))) :=
       ((law i).integrable_comp (hi i).1).mpr (hi i)
     rw [← (law i).integral_comp' (c i), integral_prod (fun p => c i (e i p)) h]
     refine (integral_mono h.integral_prod_left (integrable_const
-      (8 * δ * Real.sqrt m * r i)) (fun y => ?_)).trans_eq ?_
+      (4 * δ * Real.sqrt m * r i)) (fun y => ?_)).trans_eq ?_
     · have s (z) : (H (e i (y, 0)) + P i z).IsSymmetric := by
         rw [← affine]
         exact sym _
