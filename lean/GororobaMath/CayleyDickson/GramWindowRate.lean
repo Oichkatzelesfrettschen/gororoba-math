@@ -80,7 +80,7 @@ theorem coupled_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
     (hi : ∀ j, Integrable (G j) P) (hn : ∀ j, 0 ≤ᵐ[P] G j)
     (dom : ∀ᵐ ω ∂P, ∀ᶠ j in atTop,
       (gramMeasure (unitOperand j (u j ω)) : Measure ℝ) W ≤
-        ENNReal.ofReal (G j ω / N j + 2/m))
+        ENNReal.ofReal (G j ω / N j + 2 / m))
     (mean : ∀ᶠ j in atTop, ∫ ω, G j ω ∂P ≤ 4 * δ * Real.sqrt m * N j + N j / m / 2) :
     (limitingLaw : Measure ℝ).real W ≤ 4 * δ * Real.sqrt m + 5 / (2*m) := by
   have hpos : 0 ≤ 4 * δ * Real.sqrt m + 5 / (2 * m) := by positivity
@@ -129,15 +129,17 @@ theorem coupled_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
 cutoff before the outer radius. Only the comparison and mean are eventual. -/
 def CoupledCompression {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (u : ∀ j, Ω → Surface (Ambient j)) : Prop :=
-  ∀ (n : ℕ) (ρ δ : ℝ), 0 < ρ → ρ < δ → δ ≤ 1 / 2 →
-    ∃ (N : ℕ → ℝ) (G : ℕ → Ω → ℝ),
-      (∀ j, 0 < N j) ∧ (∀ j, Measurable (G j)) ∧
-      (∀ j, Integrable (G j) P) ∧ (∀ j, 0 ≤ᵐ[P] G j) ∧
-      (∀ᵐ ω ∂P, ∀ᶠ j in atTop,
-        gramMeasure (unitOperand j (u j ω)) {x | |2 - Real.sqrt x| < ρ} ≤
-          ENNReal.ofReal (G j ω / N j + 2 / 2^(n+1))) ∧
-      (∀ᶠ j in atTop, ∫ ω, G j ω ∂P ≤
-        4 * δ * Real.sqrt (2^(n+1)) * N j + N j / 2^(n+1) / 2)
+  ∃ (R : ℕ → Ω → ℝ),
+    (∀ᵐ ω ∂P, Tendsto (fun j => R j ω) atTop (𝓝 1)) ∧
+    ∀ (n : ℕ) (ρ δ : ℝ), 0 < ρ → ρ < δ → δ ≤ 1 / 2 →
+      ∃ (N : ℕ → ℝ) (G : ℕ → Ω → ℝ),
+        (∀ j, 0 < N j) ∧ (∀ j, Measurable (G j)) ∧
+        (∀ j, Integrable (G j) P) ∧ (∀ j, 0 ≤ᵐ[P] G j) ∧
+        (∀ᵐ ω ∂P, ∀ᶠ j in atTop,
+          gramMeasure (unitOperand j (u j ω)) {x | |2 - R j ω * Real.sqrt x| ≤ ρ} ≤
+            ENNReal.ofReal (G j ω / N j + 2 / 2 ^ (n + 1))) ∧
+        (∀ᶠ j in atTop, ∫ ω, G j ω ∂P ≤
+          4 * δ * Real.sqrt (2 ^ (n + 1)) * N j + N j / 2 ^ (n + 1) / 2)
 
 theorem closed_window_of_open_bound
     (hopen : ∀ (n : ℕ) (ρ δ : ℝ), 0 < ρ → ρ < δ → δ ≤ 1 / 2 →
@@ -161,6 +163,24 @@ theorem closed_window_of_open_bound
   exact (measureReal_mono hs).trans
     ((hopen n (201 * r / 200) (101 * r / 100) (by linarith) (by linarith) (by linarith)).trans hn)
 
+private lemma unscaled_subset_scaled {r ρ σ : ℝ} (hρ : ρ ≤ 1) (hR : |r - 1| < (σ - ρ) / 3) :
+    {x : ℝ | |2 - Real.sqrt x| < ρ} ⊆ {x : ℝ | |2 - r * Real.sqrt x| ≤ σ} := by
+  intro x hx
+  change |2 - Real.sqrt x| < ρ at hx
+  change |2 - r * Real.sqrt x| ≤ σ
+  have hsq0 : 0 ≤ Real.sqrt x := Real.sqrt_nonneg x
+  have hsq3 : Real.sqrt x ≤ 3 := by
+    have := (abs_lt.mp hx).1
+    linarith
+  have hmul : |(r - 1) * Real.sqrt x| ≤ σ - ρ := by
+    rw [abs_mul, abs_of_nonneg hsq0]
+    nlinarith [abs_nonneg (r - 1)]
+  have htri : |2 - r * Real.sqrt x| ≤ |2 - Real.sqrt x| + |(r - 1) * Real.sqrt x| := by
+    have hEq : 2 - r * Real.sqrt x = (2 - Real.sqrt x) - (r - 1) * Real.sqrt x := by ring
+    rw [hEq]
+    exact abs_sub _ _
+  linarith
+
 theorem coupled_window {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {u : ∀ j, Ω → Surface (Ambient j)}
     (law : ∀ j, MeasurePreserving (u j) P (uniformSphere (Ambient j)))
@@ -168,9 +188,48 @@ theorem coupled_window {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPro
     (limitingLaw : Measure ℝ).real {x | |2 - Real.sqrt x| ≤ r} ≤ 7 * r ^ (2 / 3 : ℝ) := by
   refine closed_window_of_open_bound ?_ r hr
   intro n ρ δ hp hw hu
-  obtain ⟨N,G,hN,hg,hi,hn,dom,mean⟩ := h n ρ δ hp hw hu
-  exact coupled_bound u law _ (isOpen_lt (by fun_prop) continuous_const) (2^(n+1)) δ
-    (by positivity) (hp.trans hw) N hN G hg hi hn dom mean
+  obtain ⟨R, hR, hcomp⟩ := h
+  set σ : ℝ := (ρ + δ) / 2
+  have hσ_pos : 0 < σ := by linarith
+  have hσ_lt : σ < δ := by linarith
+  have hρ_lt_σ : ρ < σ := by linarith
+  have hρ_le : ρ ≤ 1 := by linarith
+  obtain ⟨N, G, hN, hg, hi, hn, dom, mean⟩ := hcomp n σ δ hσ_pos hσ_lt hu
+  have dom' : ∀ᵐ ω ∂P, ∀ᶠ j in atTop,
+      (gramMeasure (unitOperand j (u j ω)) : Measure ℝ) {x | |2 - Real.sqrt x| < ρ} ≤
+        ENNReal.ofReal (G j ω / N j + 2 / 2 ^ (n + 1)) := by
+    filter_upwards [hR, dom] with ω hRω hdomω
+    have hnear : ∀ᶠ j in atTop, |R j ω - 1| < (σ - ρ) / 3 := by
+      have hε : 0 < (σ - ρ) / 3 := by linarith
+      simpa only [Real.dist_eq] using (Metric.tendsto_nhds.mp hRω) ((σ - ρ) / 3) hε
+    filter_upwards [hnear, hdomω] with j hj hle
+    exact (measure_mono (unscaled_subset_scaled hρ_le hj)).trans hle
+  exact coupled_bound u law _ (isOpen_lt (by fun_prop) continuous_const) (2 ^ (n + 1)) δ
+    (by positivity) (hp.trans hw) N hN G hg hi hn dom' mean
+
+theorem gram_window
+    (mass : ∀ r : ℝ, 0 < r →
+      (limitingLaw : Measure ℝ).real {x | |2 - Real.sqrt x| ≤ r} ≤ 7 * r ^ (2 / 3 : ℝ))
+    (ε : ℝ) (hε : 0 < ε) :
+    (limitingLaw : Measure ℝ).real (Icc (4 - ε) (4 + ε)) ≤ 7 * (ε / 2) ^ (2 / 3 : ℝ) := by
+  have hw := mass (ε / 2) (by linarith)
+  refine (measureReal_mono ?_).trans hw
+  intro x hx
+  change |2 - Real.sqrt x| ≤ ε / 2
+  by_cases hx0 : x < 0
+  · rw [Real.sqrt_eq_zero_of_nonpos hx0.le, sub_zero, abs_of_nonneg (by norm_num)]
+    linarith [hx.1]
+  · have hx' : 0 ≤ x := not_lt.mp hx0
+    have hs := Real.sq_sqrt hx'
+    have hn := Real.sqrt_nonneg x
+    have hg : |2 - Real.sqrt x| * (2 + Real.sqrt x) = |4 - x| := by
+      rw [← abs_of_nonneg (show 0 ≤ 2 + Real.sqrt x by positivity), ← abs_mul]
+      congr 1
+      nlinarith
+    have habs : |4 - x| ≤ ε := abs_le.mpr ⟨by linarith [hx.2], by linarith [hx.1]⟩
+    have hmul : |2 - Real.sqrt x| * 2 ≤ |2 - Real.sqrt x| * (2 + Real.sqrt x) :=
+      mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+    linarith
 
 theorem sharp_rate
     (mass : ∀ r : ℝ, 0 < r →
@@ -215,13 +274,17 @@ theorem coupled_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProba
 noncomputable def propagatedError (err : ℕ → ℝ) (n : ℕ) : ℝ :=
   (∑ j ∈ Finset.range (8 * (8 ^ n) ^ 2),
     |sineWeight (8 ^ n) j| *
-      ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * err (m / 2)) / Real.pi
+      ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * |err (m / 2)|) / Real.pi
+
+theorem propagatedError_nonneg (err : ℕ → ℝ) (n : ℕ) : 0 ≤ propagatedError err n := by
+  unfold propagatedError
+  positivity
 
 theorem abs_seriesTerm_sub_le (a b err : ℕ → ℝ) (t : ℝ) (j : ℕ)
     (h : ∀ m < 2 * j + 2, |a (m / 2) - b (m / 2)| ≤ err (m / 2)) :
     |seriesTerm a t j - seriesTerm b t j| ≤
       |sineWeight t j| *
-        ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * err (m / 2) := by
+        ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * |err (m / 2)| := by
   unfold seriesTerm
   rw [← mul_sub, abs_mul, ← Finset.sum_sub_distrib]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
@@ -231,10 +294,10 @@ theorem abs_seriesTerm_sub_le (a b err : ℕ → ℝ) (t : ℝ) (j : ℕ)
       ≤ ∑ m ∈ Finset.range (2 * j + 2),
           |pairWeight (2 * j + 1) m * a (m / 2) - pairWeight (2 * j + 1) m * b (m / 2)| :=
         Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * err (m / 2) := by
+    _ ≤ ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * |err (m / 2)| := by
         refine Finset.sum_le_sum fun m hm => ?_
         rw [← mul_sub, abs_mul]
-        exact mul_le_mul_of_nonneg_left (h m (Finset.mem_range.mp hm)) (abs_nonneg _)
+        exact mul_le_mul_of_nonneg_left ((h m (Finset.mem_range.mp hm)).trans (le_abs_self _)) (abs_nonneg _)
 
 theorem abs_momentMass_sub_le (a err : ℕ → ℝ) (n : ℕ)
     (h : ∀ k < 8 * (8 ^ n) ^ 2, |a k - moments k| ≤ err k) :
@@ -257,7 +320,7 @@ theorem abs_momentMass_sub_le (a err : ℕ → ℝ) (n : ℕ)
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ j ∈ Finset.range (8 * (8 ^ n) ^ 2),
           |sineWeight (8 ^ n) j| *
-            ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * err (m / 2) := by
+            ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * |err (m / 2)| := by
         refine Finset.sum_le_sum fun j hj => ?_
         refine abs_seriesTerm_sub_le a moments err (8 ^ n) j fun m hm => ?_
         have hj' : j < 8 * (8 ^ n) ^ 2 := Finset.mem_range.mp hj
