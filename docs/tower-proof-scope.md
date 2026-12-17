@@ -307,12 +307,18 @@ example, e₄ maps to e₈. The pair formula `quaternionInsertion_mk`
 and `quaternionInsertion_units` carry this shift through later doublings.
 
 [KernelTransport](../lean/GororobaMath/CayleyDickson/KernelTransport.lean)
-proves that any multiplicative linear equivalence g sends this embedded
-copy to the kernel of the derivation g ∘ D ∘ g⁻¹. The product rule uses
-multiplicativity of g and its inverse. The kernel equality uses linearity
-and injectivity and requires neither associativity nor preservation of
-the star by g. Descent still requires identifying the resulting octonion
-kernels as quaternion algebras and proving compatibility of the rotations.
+works over a field K with trivial star. Let g be a multiplicative K-linear
+equivalence of level m + 1 with itself, where m ≥ 2. Conjugating D gives
+the derivation E = g ∘ D ∘ g⁻¹. The product rule uses multiplicativity of
+g and its inverse and requires neither associativity nor a separate
+assumption that g preserves star.
+
+The identity E(g x) = g(D x) and injectivity give E(g x) = 0 exactly
+when D x = 0. Applying the original kernel characterization at x = g⁻¹ z
+identifies the kernel of E with the image under g of the explicit
+quaternion insertion. For real automorphism descent, the next step
+restricts E to the octonions. Identifying the kernel of that restriction
+as a quaternion algebra and matching the rotations across kernels remain open.
 
 Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
 every real automorphism from level four onward admits such a correction.
