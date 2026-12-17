@@ -352,8 +352,45 @@ algebras](https://doi.org/10.1016/0021-8693%2890%2990221-9), *Journal of
 Algebra* 129 (1990), 263–278, Corollary 2.5, give a one-step direct
 product decomposition. In the standard real tower the extra factor
 at each level from four onward is the symmetric group on three letters.
-The formalization still needs a correcting rotation that works on the
-whole lower algebra, including agreement across the embedded copies.
+
+[OctonionCoordinates](../lean/GororobaMath/CayleyDickson/OctonionCoordinates.lean)
+writes each element of level n + 3 through its 2ⁿ octonion coordinates.
+The block tensor `tens n z c` places the octonion z with coefficient
+c ∈ level n. For orthogonal pure octonions the product of two block
+tensors is again a block tensor, with coefficient `coeffMul`
+(`tens_mul_tens`).
+
+[CompatibleRotation](../lean/GororobaMath/CayleyDickson/CompatibleRotation.lean)
+proves the agreement across the embedded copies, in the form of Eakin and
+Sathaye's Lemmas 2.3 and 2.4 that the induction uses. Two quaternion
+copies through one pure unit x meet in the complex line of x, so an
+automorphism maps the blocks over each complex line onto the blocks over
+another (`map_line`) and the real blocks onto themselves
+(`map_blocks_one`). Orthogonality to the real blocks writes the image of
+x as a block tensor, and dual vectors on two image lines force the
+coefficients of orthogonal units to agree up to sign (`coeff_sign`).
+Theorem `compatible_rotation` collects one octonion automorphism g and one
+unit coefficient θ with `coeffMul n θ θ = θ` and σ(ι z) = lift g (tens z θ)
+for every pure octonion z. The pure map is an isometry that respects
+orthogonal products, `pure_mul` extends it to every product, and the
+sign of `coeffMul n θ θ` is absorbed by replacing θ with −θ.
+
+[EakinSathaye](../lean/GororobaMath/CayleyDickson/EakinSathaye.lean)
+inducts from the sedenions. At level four the idempotent unit
+coefficients are the three cube roots of unity (`base_theta`), each
+reached from 1 by the rotation, so one rotation and the diagonal lift of
+g fix the octonion copy. Above level four the corrected map preserves the
+inserted quaternion copy (`map_blocks_standard`), restricts to an
+automorphism one level down (`exists_restrict`), and inherits that
+level's rotation through the insertion (`ins_rotation_pow`). The
+corrected coefficient then has zero second half, and the octonion copy
+with the real blocks generates the lower algebra (`preservesLower_of`).
+Theorem `product_surjective` makes `product k` surjective for k ≥ 2,
+`exists_rotation_preservesLower` gives the rotation that
+`rotation_range` asks for, `productEquiv` is the resulting group
+isomorphism, and `towerEquiv` the iterated form: the automorphisms of
+level n + 3 are the octonion automorphisms times n dihedral factors of
+order six.
 
 [MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
 proves the first two steps of the descent. A pair supported on one
@@ -723,7 +760,5 @@ The two directions use the same eight-generator period.
    recursion from the signed maximal descent. For 8.3, combine its top
    eigenvector with scalar interpolation and a universal norm bound.
    Test level four at 0, 1, 2 and 3 for multiplicities 4, 8, 4 and 0.
-   For Eakin–Sathaye, prove that every automorphism at level k + 2
-   with k ≥ 2 admits an i in ZMod 3 for which the corrected map
-   preserves the lower algebra. Then `rotation_range` gives surjectivity
-   of `product k` and `product_injective` gives uniqueness.
+   For Eakin–Sathaye, replay `compatible_rotation`, `product_surjective`
+   and `towerEquiv` in Rocq.
