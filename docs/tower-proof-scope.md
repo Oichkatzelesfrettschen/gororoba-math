@@ -316,9 +316,29 @@ assumption that g preserves star.
 The identity E(g x) = g(D x) and injectivity give E(g x) = 0 exactly
 when D x = 0. Applying the original kernel characterization at x = g⁻¹ z
 identifies the kernel of E with the image under g of the explicit
-quaternion insertion. For real automorphism descent, the next step
-restricts E to the octonions. Identifying the kernel of that restriction
-as a quaternion algebra and matching the rotations across kernels remain open.
+quaternion insertion.
+
+[QuaternionClassification](../lean/GororobaMath/CayleyDickson/QuaternionClassification.lean)
+classifies these images over ℝ. In a four-dimensional octonion derivation
+kernel, the two linear conditions of purity and orthogonality to a chosen
+vector leave a nonzero solution. Normalize twice to obtain orthogonal
+pure units a and b in the kernel. Alternativity gives the quaternion
+relations. The derivation kills 1, a, b and ab by the product rule.
+Their quaternion embedding is injective, so its image fills the kernel
+by equality of dimensions.
+
+At level n + 3, a derivation with kernel dimension 4 · 2ⁿ restricts
+to a derivation with half that kernel dimension at each step down
+to the octonions. The two halves satisfy the same kernel equation.
+Theorem `exists_quaternionPair_ker_eq_blocks` therefore uses a single
+quaternion subalgebra H for all 2ⁿ octonion coordinates.
+
+Theorem `exists_quaternionPair_image_eq_blocks` proves the dimension
+hypothesis for the transported insertion from injectivity. Its image
+consists exactly of the elements whose octonion coordinates all belong
+to H. At level five, this gives four copies of H inside the 32-dimensional
+algebra. The remaining descent argument must reconcile rotations on
+different embedded copies.
 
 Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
 every real automorphism from level four onward admits such a correction.
