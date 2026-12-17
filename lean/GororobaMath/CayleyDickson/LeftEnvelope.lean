@@ -15,9 +15,10 @@ Convention: `Tower K k` and its basis `Tower.e K k p`, `p : BitVec k`, are those
 `GororobaMath.CayleyDickson.Tower` and `GororobaMath.CayleyDickson.TowerModule`, top bit
 outermost, and `e k p * e k q = -e k (p ^^^ q)` exactly when `Tower.negSign k p q` holds.
 `Tower.leftTable K k a` is the matrix of left multiplication by `e k a` in that basis: column
-`x` holds the sign of `e k a * e k x` at row `a ^^^ x` (`Tower.toMatrix_mulLeft_e`), the left
-table of `cd_core.cd_sign` in gororoba-quantum. `Tower.leftEnvelope K k` is the subalgebra of
-matrices that the left tables generate.
+`x` holds the sign of `e k a * e k x` at row `a ^^^ x` (`Tower.toMatrix_mulLeft_e`), with the
+signs of `Tower.negSign`, which `ci/compare_signs.sh` compares with `cd_core.cd_sign` of
+gororoba-quantum. `Tower.leftEnvelope K k` is the subalgebra of matrices that the left tables
+generate.
 
 Over a field in which `2 ≠ 0` and at every level `k ≥ 3`, the left tables generate the whole
 matrix algebra (`Tower.leftEnvelope_eq_top`). The proof builds every matrix unit from the tables:
@@ -41,6 +42,8 @@ commute with the XOR shift by `1` (`Tower.leftEnvelope_zmodTwo_ne_top`).
 
 * `Tower.leftEnvelope_eq_top`: for `k ≥ 3` over a field with `2 ≠ 0`, the left tables generate
   `Matrix (BitVec k) (BitVec k) K`.
+* `Tower.mem_range_scalar_of_commute_leftTable`: under the same hypotheses, a matrix that commutes
+  with every left table is a scalar matrix.
 * `Tower.adjoin_mulLeft_e_eq_top`: the same statement for the `K`-linear left multiplications
   `mulLeft K k (e K k a)` in `Module.End K (Tower K k)`.
 * `Tower.adjoin_mulLeft_e_rat_eq_top`: over `ℚ`, the associative envelope of the rational left
@@ -65,9 +68,6 @@ def pm (b : Bool) : K := if b then -1 else 1
 
 theorem pm_xor (a b : Bool) : (pm (a ^^ b) : K) = pm a * pm b := by
   cases a <;> cases b <;> simp [pm]
-
-theorem pm_mul_self (b : Bool) : (pm b : K) * pm b = 1 := by
-  cases b <;> simp [pm]
 
 /-- The matrix whose column `x` holds `f x` at row `a ^^^ x` and zero elsewhere. -/
 def xorMono (a : BitVec k) (f : BitVec k → K) : Matrix (BitVec k) (BitVec k) K :=
@@ -234,20 +234,34 @@ theorem leftEnvelope_eq_top (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) : leftEnvelope K
   rw [hs]
   exact Subalgebra.smul_mem _ (single_one_mem h2 hk i j) _
 
+/-- A matrix that commutes with every left table commutes with the whole envelope. -/
+theorem leftEnvelope_le_centralizer {C : Matrix (BitVec k) (BitVec k) K}
+    (hC : ∀ a, C * leftTable K k a = leftTable K k a * C) :
+    leftEnvelope K k ≤ Subalgebra.centralizer K {C} := by
+  refine Algebra.adjoin_le ?_
+  rintro _ ⟨a, rfl⟩
+  rw [SetLike.mem_coe, Subalgebra.mem_centralizer_iff]
+  rintro g rfl
+  exact hC a
+
+/-- For `k ≥ 3` over a field in which `2 ≠ 0`, a matrix that commutes with every left table is a
+scalar matrix, since it commutes with every matrix unit of the envelope. -/
+theorem mem_range_scalar_of_commute_leftTable (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k)
+    {C : Matrix (BitVec k) (BitVec k) K} (hC : ∀ a, C * leftTable K k a = leftTable K k a * C) :
+    C ∈ Set.range (Matrix.scalar (BitVec k)) := by
+  refine Matrix.mem_range_scalar_of_commute_single fun i j _ => ?_
+  have hmem : Matrix.single i j (1 : K) ∈ Subalgebra.centralizer K {C} :=
+    leftEnvelope_le_centralizer hC (single_one_mem h2 hk i j)
+  exact ((Subalgebra.mem_centralizer_iff K).1 hmem C rfl).symm
+
 /-- A matrix that commutes with every left table and has a nonzero entry off the diagonal keeps
 the envelope proper: it would commute with every matrix unit. -/
 theorem leftEnvelope_ne_top_of_commute {C : Matrix (BitVec k) (BitVec k) K}
     (hC : ∀ a, C * leftTable K k a = leftTable K k a * C) {i j : BitVec k} (hij : i ≠ j)
     (hCij : C i j ≠ 0) : leftEnvelope K k ≠ ⊤ := by
   intro htop
-  have hle : leftEnvelope K k ≤ Subalgebra.centralizer K {C} := by
-    refine Algebra.adjoin_le ?_
-    rintro _ ⟨a, rfl⟩
-    rw [SetLike.mem_coe, Subalgebra.mem_centralizer_iff]
-    rintro g rfl
-    exact hC a
   have hmem : Matrix.single j j (1 : K) ∈ Subalgebra.centralizer K {C} :=
-    hle (htop ▸ Algebra.mem_top)
+    leftEnvelope_le_centralizer hC (htop ▸ Algebra.mem_top)
   have hcomm := (Subalgebra.mem_centralizer_iff K).1 hmem C rfl
   have h1 := congrFun (congrFun hcomm i) j
   rw [Matrix.mul_single_apply_same, Matrix.single_mul_apply_of_ne (1 : K) j j i j hij C,
