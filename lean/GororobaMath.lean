@@ -164,6 +164,7 @@ public import GororobaMath.CayleyDickson.GramDilation
 public import GororobaMath.CayleyDickson.GramPolar
 public import GororobaMath.CayleyDickson.GramFrequencyBlocks
 public import GororobaMath.CayleyDickson.GramCountBridge
+public import GororobaMath.CayleyDickson.GramSphereCoupling
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk
