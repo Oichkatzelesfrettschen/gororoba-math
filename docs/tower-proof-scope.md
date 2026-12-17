@@ -390,7 +390,10 @@ Theorem `product_surjective` makes `product k` surjective for k ≥ 2,
 `rotation_range` asks for, `productEquiv` is the resulting group
 isomorphism, and `towerEquiv` the iterated form: the automorphisms of
 level n + 3 are the octonion automorphisms times n dihedral factors of
-order six.
+order six. The action of `r i` by translation and of `sr i` by
+x ↦ −x − i on ZMod 3 is faithful, and equal orders make it the
+isomorphism `symmetricEquiv` with the permutations of three letters, so
+`towerPermEquiv` states the decomposition with symmetric groups.
 
 [MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
 proves the first two steps of the descent. A pair supported on one

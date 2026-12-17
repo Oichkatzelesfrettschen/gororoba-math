@@ -504,4 +504,57 @@ def towerEquiv : (n : ℕ) →
       ((towerEquiv n).prodCongr (MulEquiv.refl _))).trans
       (MulEquiv.prodAssoc.trans ((MulEquiv.refl _).prodCongr (snocEquiv _ n)))
 
+/-! ## The symmetric group on three letters -/
+
+/-- The dihedral group of order six acts on \`ZMod 3\`: \`r i\` translates by \`i\`,
+and \`sr i\` sends \`x\` to \`-x - i\`. -/
+def dihedralPerm : DihedralGroup 3 →* Equiv.Perm (ZMod 3) where
+  toFun
+    | r i => Equiv.addRight i
+    | sr i => (Equiv.neg (ZMod 3)).trans (Equiv.addRight (-i))
+  map_one' := by
+    ext x
+    change x + 0 = x
+    rw [add_zero]
+  map_mul' := by
+    rintro (i | i) (j | j) <;> ext x
+    · change x + (i + j) = x + j + i
+      ring
+    · change -x + -(j - i) = -x + -j + i
+      ring
+    · change -x + -(i + j) = -(x + j) + -i
+      ring
+    · change x + (j - i) = -(-x + -j) + -i
+      ring
+
+theorem dihedralPerm_injective : Function.Injective dihedralPerm := by
+  rw [injective_iff_map_eq_one]
+  rintro (i | i) h
+  · have t := DFunLike.congr_fun h 0
+    change 0 + i = 0 at t
+    rw [zero_add] at t
+    rw [t, r_zero]
+  · exfalso
+    have t0 := DFunLike.congr_fun h 0
+    have t1 := DFunLike.congr_fun h 1
+    change -0 + -i = 0 at t0
+    change -1 + -i = 1 at t1
+    rw [neg_zero, zero_add, neg_eq_zero] at t0
+    rw [t0, neg_zero, add_zero] at t1
+    revert t1
+    decide
+
+/-- The dihedral group of order six is the symmetric group on three letters. -/
+def symmetricEquiv : DihedralGroup 3 ≃* Equiv.Perm (ZMod 3) :=
+  MulEquiv.ofBijective dihedralPerm ((Fintype.bijective_iff_injective_and_card _).mpr
+    ⟨dihedralPerm_injective, by rw [DihedralGroup.card, Fintype.card_perm, ZMod.card]; decide⟩)
+
+/-- **Iterated decomposition with symmetric groups.** The real automorphisms of level
+\`3 + n\` are the octonion automorphisms times one symmetric group on three letters for
+each doubling past the octonions. -/
+def towerPermEquiv (n : ℕ) :
+    automorphisms (2 + n + 1) ≃* (automorphisms 3 × (Fin n → Equiv.Perm (ZMod 3))) :=
+  (towerEquiv n).trans
+    ((MulEquiv.refl _).prodCongr (MulEquiv.piCongrRight fun _ => symmetricEquiv))
+
 end CayleyDickson.Tower.Coordinates
