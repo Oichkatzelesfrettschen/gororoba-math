@@ -138,9 +138,8 @@ theorem exists_quaternionPair_ker_eq_blocks :
     change D.val (mk x y) = 0 ↔ quaternionBlocks a b n x ∧ quaternionBlocks a b n y
     rw [← LinearMap.mem_ker, hker_mk, LinearMap.mem_ker, LinearMap.mem_ker, hblocks, hblocks]
 
-/-- Unconditional all-level classification: for any automorphism `g` of `Tower ℝ (2 + n + 1)`,
-the `g`-image of `quaternionInsertion ℝ n` is characterized by `quaternionBlocks a b n`
-for some `QuaternionPair a b`. -/
+/-- A multiplicative real linear equivalence sends the standard insertion to the vectors
+whose octonion coordinates all belong to a single quaternion subalgebra. -/
 theorem exists_quaternionPair_image_eq_blocks (n : ℕ)
     (g : Tower ℝ (2 + n + 1) ≃ₗ[ℝ] Tower ℝ (2 + n + 1))
     (hg : ∀ x y, g (x * y) = g x * g y) :
@@ -159,5 +158,20 @@ theorem exists_quaternionPair_image_eq_blocks (n : ℕ)
     rw [hker_eq, LinearMap.finrank_range_of_inj hi, finrank_eq]
   obtain ⟨a, b, hab, hblocks⟩ := exists_quaternionPair_ker_eq_blocks n ⟨D, hD⟩ hdim
   exact ⟨a, b, hab, fun z => (hker z).symm.trans (hblocks z)⟩
+
+/-- Pointwise agreement of `quaternionBlocks` at any fixed tower depth `n` determines the
+underlying octonionic `QuaternionPair.embed` range uniquely as a subspace. -/
+theorem quaternionBlocks_range_eq_of_iff {a b a' b' : Tower ℝ 3} {n : ℕ}
+    (h : ∀ z : Tower ℝ (2 + n + 1), quaternionBlocks a b n z ↔ quaternionBlocks a' b' n z) :
+    LinearMap.range (QuaternionPair.embed a b) = LinearMap.range (QuaternionPair.embed a' b') := by
+  induction n with
+  | zero =>
+    ext z
+    exact h z
+  | succ n ih =>
+    apply ih
+    intro x
+    have hx := h ⟨x, x⟩
+    exact ⟨fun h1 => (hx.mp ⟨h1, h1⟩).1, fun h2 => (hx.mpr ⟨h2, h2⟩).1⟩
 
 end CayleyDickson.Tower
