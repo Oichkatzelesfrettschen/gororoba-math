@@ -18,8 +18,8 @@ the sphere law of the Gaussian direction, the frequency-block window with
 N = 2^(h+2) (2^k - 1), the deterministic level bridge with defect
 2 / 2^k, the radius limit, and the witness with its two corollaries. Both
 check the witness for vacuity: `gaussDir` and the radius sit outside the
-quantifier over n, rho and delta; N j = 2 * 2^j is the full dilation
-dimension; the zero majorant below level n + 2 fills a finite prefix that
+quantifier over n, rho and delta; N j = 2 * 2^j is the dimension of the
+full dilation of the Gram operand, an upper bound for the retained one; the zero majorant below level n + 2 fills a finite prefix that
 the eventual bounds ignore. `codex` adds a nonvacuity control at
 n = 1, rho = 1/128, delta = 1/64.
 
@@ -44,13 +44,31 @@ n = 1, rho = 1/128, delta = 1/64.
 | agy | `empirical_tail` of GramPairTail needs only a `Window` bound, which `gauss_window` gives | survives; `gauss_window_law` and `sphere_tail_limit` in 995f45047 state the window and the almost sure strict tail limit for every coupling of uniform unit vectors |
 | agy | `radius_tendsto` uses only the marginals of `gaussLaw`; `hρ : 0 < ρ` of `level_bridge` relaxes to `0 ≤ ρ` | boundary: the witness needs neither generality |
 | codex | a sign conjugation by diag(I, -I) pairs the two sign intervals and halves the interlacing work | boundary: an alternative proof route with the same constant |
+| Savant | the record gives GramCountBridge 53 declarations, the brief 51 | refuted: the audit at 995f45047 measures 53 after `cellEquiv` moved into GramCountBridge; 51 is the count at cc50c4fa0 |
+| Savant | no quick run covers the repair | survives; hosted run 50144676502 at d14bca8b2 passes the jobs `quick`, `build` and `rocq-changed`, now in the evidence |
+| Savant | N j = 2 * 2^j is not the dimension of the retained dilation | refuted: N j is the dimension of the full dilation of the 2^j by 2^j Gram operand, as the claims paragraph now says; the retained dimension is smaller, and the witness only needs an upper bound |
+| Savant | the docstring of `pole` calls it a fixed point | survives; the docstring now names the first basis vector |
+| Savant | `readout_bound` with `factorial_bound` already gives the zero mass at four and error 50 * 4⁻ⁿ once a window bound holds | boundary: true; the change supplies the window bound, and `sharp_rate` gives the constant 23 |
 | codex, agy | Mathlib routes for `count_le_of_eigenspace` (`Multiset.le_iff_count`), `hermitian_count`, `draw_law` and the Gaussian density of GramPolar (`stdGaussian_map`), each marked hypothesis by its reader | boundary: no reader verified a Mathlib v4.35.0 statement that replaces a lemma, and the local proofs build, audit and replay |
 
 ## Further readers
 
-The offer of further readers (the pair alone, `opencode`, `grok` at
-high) went through the question tool and received no answer; further
-readers are `not run`, and the choice stays open with the owner.
+The owner chose the free readers that the reviewer fallback of the
+workspace reference documents (2026-12-17). The model listings of that
+day price every selected route at zero. They read the brief of
+d14bca8b2, extended to name the repair commit 995f45047.
+
+- `opencode/muse-ember-1.1-free`, `opencode/deepseek-v4.1-flash-free`
+  and `opencode/hy4-flash-free` at high: the first launch ran from a
+  directory outside the worktree, where the sandbox denied every read, so
+  the two reports that returned hold no review content; the relaunch from
+  the worktree met `provider.free-limit` on all three.
+- `opencode-go/subq-savant-1.4-free`: a full report on d14bca8b2.
+- vibe on `zai-glm-5-3-flash-vibe-free` (cost 0): stopped at its turn
+  limit after headless shell calls were denied, with no report.
+
+Savant grades claims 1 to 5 proved against the source and finds no
+statement weaker than claimed; its findings stand in the table.
 
 ## Conjectures recorded as hypotheses
 
@@ -62,7 +80,20 @@ readers are `not run`, and the choice stays open with the owner.
   the three named results.
 - Radial fluctuations (codex): the radius deviation reaches
   sqrt(log j / 2^j) infinitely often and no faster. Falsifier: reversed
-  summability of the chi-square moderate deviations.
+  summability of the chi-square moderate deviations. Savant proposes the
+  iterated-logarithm scale sqrt(log log j / 2^j); the levels of
+  `gaussLaw` are independent blocks, not partial sums, so the maximum
+  of the normalized deviations grows like sqrt(2 log j), which refutes
+  that scale.
+- Finite-level rate (Savant): for 0 < r ≤ 1/8 and 1 ≤ k ≤ j - 1 the
+  expected window mass at level j is at most
+  16 r 2^(k/2) + 5 / (2 * 2^k) + 2 / (2^j r^2), so the limit superior in j
+  is at most about 16.3 r^(2/3). Falsifier: Monte Carlo window masses at
+  j = 8 to 10 and r = 2^-9 far below that order.
+- Readout exponent (Savant): the decay of the `gauss_tail` error at
+  r = 8^-n measures the edge exponent; a bounded density at four would
+  give error O(8^-n). Falsifier: a numerical readout decaying faster
+  than 4^-n at n = 4 to 8.
 - Exponent at the edge (agy): positive limiting mass above 4.3933
   (`tail_of_six_limits`) puts four inside the support, so a bounded
   density there would give window mass of order r, and 2/3 would come from
@@ -80,4 +111,6 @@ readers are `not run`, and the choice stays open with the owner.
 - `lake env lean --run ../ci/replay_modules.lean M`, one module per call
   at 995f45047: PASS for each of the seven modules.
 - `sh ci/check.sh --quick` at cc50c4fa0: exit 0; hosted `quick` run
-  50118512894 at cc50c4fa0: success.
+  50118512894 at cc50c4fa0: success; hosted run 50144676502 at d14bca8b2:
+  jobs `quick`, `build` and `rocq-changed` pass, and `main-gate` fails
+  on the red `lean` run 50136325695 of main.

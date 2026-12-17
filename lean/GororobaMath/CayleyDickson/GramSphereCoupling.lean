@@ -75,7 +75,7 @@ end GramLimit.High
 namespace GramLimit
 open High
 
-/-- A fixed point of the unit sphere of `Ambient j`. -/
+/-- The first basis vector of `Ambient j`, the direction assigned to the zero vector. -/
 def pole (j : ℕ) : Surface (Ambient j) :=
   ⟨EuclideanSpace.single ⟨0, Nat.two_pow_pos j⟩ 1, by simp⟩
 
