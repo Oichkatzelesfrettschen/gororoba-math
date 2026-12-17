@@ -75,4 +75,21 @@ theorem sample_gradient (v : ℝ) (hv : v ^ 2 ≤ 1) :
   linarith only [(abs_le.mp (bound hw h₁)).2, (abs_le.mp (bound (bound hw ht) h₂)).2,
     (abs_le.mp (bound ht h₃)).1]
 
+/-- For x = 1/u and v = s/u, the derivative factors without dividing by v at the throat. -/
+theorem radius_derivative (u v x : ℝ → ℝ) (s D E F : ℝ)
+    (hu : HasDerivAt u (v s) s) (hv : HasDerivAt v (x s ^ 3) s)
+    (hx : HasDerivAt x (-v s * x s ^ 2) s) (h : x s ^ 2 = 1 - v s ^ 2) :
+    HasDerivAt (fun t => u t + D * v t ^ 3 * x t + E * v t ^ 3 * x t ^ 3 +
+      F * v t ^ 2 * x t ^ 3) (v s * gradient (v s) D E F) s := by
+  convert (((hu.add (((hv.pow 3).const_mul D).mul hx)).add
+    (((hv.pow 3).const_mul E).mul (hx.pow 3))).add
+    (((hv.pow 2).const_mul F).mul (hx.pow 3))) using 1
+  unfold gradient
+  simp only [Pi.pow_apply]
+  let a := x s ^ 2 + (1 - v s ^ 2)
+  let b := x s ^ 4 + x s ^ 2 * (1 - v s ^ 2) + (1 - v s ^ 2) ^ 2
+  linear_combination -(D * (3 * v s ^ 2 * a - v s ^ 4) +
+    E * (3 * v s ^ 2 * b - 3 * v s ^ 4 * a) +
+    F * (2 * v s * b - 3 * v s ^ 3 * a)) * h
+
 end Relativity.TraceMatching
