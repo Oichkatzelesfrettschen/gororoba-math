@@ -189,10 +189,8 @@ theorem coupled_window {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPro
   refine closed_window_of_open_bound ?_ r hr
   intro n ρ δ hp hw hu
   obtain ⟨R, hR, hcomp⟩ := h
-  set σ : ℝ := (ρ + δ) / 2
-  have hσ_pos : 0 < σ := by linarith
-  have hσ_lt : σ < δ := by linarith
-  have hρ_lt_σ : ρ < σ := by linarith
+  obtain ⟨σ, hρ_lt_σ, hσ_lt⟩ := exists_between hw
+  have hσ_pos := hp.trans hρ_lt_σ
   have hρ_le : ρ ≤ 1 := by linarith
   obtain ⟨N, G, hN, hg, hi, hn, dom, mean⟩ := hcomp n σ δ hσ_pos hσ_lt hu
   have dom' : ∀ᵐ ω ∂P, ∀ᶠ j in atTop,
@@ -297,7 +295,8 @@ theorem abs_seriesTerm_sub_le (a b err : ℕ → ℝ) (t : ℝ) (j : ℕ)
     _ ≤ ∑ m ∈ Finset.range (2 * j + 2), |pairWeight (2 * j + 1) m| * |err (m / 2)| := by
         refine Finset.sum_le_sum fun m hm => ?_
         rw [← mul_sub, abs_mul]
-        exact mul_le_mul_of_nonneg_left ((h m (Finset.mem_range.mp hm)).trans (le_abs_self _)) (abs_nonneg _)
+        exact mul_le_mul_of_nonneg_left
+          ((h m (Finset.mem_range.mp hm)).trans (le_abs_self _)) (abs_nonneg _)
 
 theorem abs_momentMass_sub_le (a err : ℕ → ℝ) (n : ℕ)
     (h : ∀ k < 8 * (8 ^ n) ^ 2, |a k - moments k| ≤ err k) :
