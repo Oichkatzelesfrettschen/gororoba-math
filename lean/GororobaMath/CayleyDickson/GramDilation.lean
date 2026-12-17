@@ -8,9 +8,9 @@ public import Mathlib.Data.Matrix.Block
 /-! # Real symmetric dilation of retained Cayley-Dickson multiplication
 
 The same embedding restricts both axes before the Walsh transform.
-The two copies of the retained space account for the two signs.
-At a nonzero signed value, the second component determines the first.
-At zero the two components satisfy independent kernel equations.
+For σ ≠ 0 each of the two signed eigenspaces is linearly equivalent
+to the σ² eigenspace of AᵀA. The second component determines the first.
+At zero the equations are Av = 0 and Aᵀu = 0.
 -/
 
 @[expose] public section
