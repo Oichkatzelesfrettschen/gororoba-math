@@ -20,8 +20,8 @@ An `R`-linear endomorphism `f` of `Tower R k` commutes with all basis left multi
 nucleus (`Tower.commutes_mulLeft_e_iff`). For every level `k ≥ 3` and every nonzero index
 `x : BitVec k`, splitting `x` by its top bit yields basis indices `a, b : BitVec k` with
 `assocPhase a b x = true`, hence `assocCoeff R a x b = ±2`. Isolating coordinates by XOR
-(paralleling `Tower.mem_assocSpace_e_iff`), every coordinate of `f 1` off index zero vanishes when `2` is
-left-regular in `R`, forcing `f 1 = c • 1` and `f = c • LinearMap.id`.
+(paralleling `Tower.mem_assocSpace_e_iff`), every coordinate of `f 1` off index zero vanishes
+when `2` is left-regular in `R`, forcing `f 1 = c • 1` and `f = c • LinearMap.id`.
 
 ## Main results
 
@@ -111,8 +111,8 @@ theorem assocCoeff_eq_two_or_neg_two_of_assocPhase {k : ℕ} {a b x : BitVec k}
     assocCoeff R a x b = 2 ∨ assocCoeff R a x b = -2 := by
   unfold assocCoeff
   unfold assocPhase associates at h
-  generalize negSign k a b ^^ negSign k (a ^^^ b) x = s at h ⊢
-  generalize negSign k b x ^^ negSign k a (b ^^^ x) = t at h ⊢
+  generalize (negSign k a b ^^ negSign k (a ^^^ b) x) = s at h ⊢
+  generalize (negSign k b x ^^ negSign k a (b ^^^ x)) = t at h ⊢
   cases s <;> cases t
   · simp at h
   · left
@@ -164,7 +164,7 @@ theorem repr_rightAssociatorMap {k : ℕ} (a b x : BitVec k) (u : Tower R k) :
         rfl
     by_cases hz : z = x
     · subst hz
-      simp [hiff]
+      simp
     · simp [hiff, hz]
   have := LinearMap.congr_fun hfg u
   simpa [f, g] using this
@@ -178,7 +178,7 @@ theorem eq_smul_one_of_right_assoc (h2 : IsLeftRegular (2 : R)) {k : ℕ} (hk : 
   ext x
   by_cases hx : x = 0#k
   · subst hx
-    rw [map_smul, ← e_zero (R := R) k, repr_e]
+    rw [map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e]
     simp
   · obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true hk hx
     have hzero : rightAssociatorMap R k (e R k a) (e R k b) u = 0 := by
@@ -194,7 +194,7 @@ theorem eq_smul_one_of_right_assoc (h2 : IsLeftRegular (2 : R)) {k : ℕ} (hk : 
       rw [ht] at hab
       simp at hab
     have hux : (basis R k).repr u x = 0 := hmul.resolve_left hna
-    rw [hux, map_smul, ← e_zero (R := R) k, repr_e]
+    rw [hux, map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e]
     simp [Ne.symm hx]
 
 /-- At every level `k ≥ 3`, when `2` is left-regular in `R`, an `R`-linear endomorphism commutes
@@ -207,10 +207,9 @@ theorem commutes_mulLeft_e_iff_exists_smul_id (h2 : IsLeftRegular (2 : R)) {k : 
     obtain ⟨hf, ha⟩ := (commutes_mulLeft_e_iff f).1 h
     refine ⟨(basis R k).repr (f 1) 0#k, ?_⟩
     have hu := eq_smul_one_of_right_assoc h2 hk ha
-    apply LinearMap.ext
-    intro y
-    rw [hf, hu, mulRight_apply, mul_smul_comm', mul_one]
-    rfl
+    refine hf.trans (LinearMap.ext fun y => ?_)
+    rw [mulRight_apply, LinearMap.smul_apply, LinearMap.id_apply]
+    exact (congrArg (y * ·) hu).trans (by rw [mul_smul_comm', mul_one])
   · rintro ⟨c, rfl⟩ i y
     simp only [LinearMap.smul_apply, LinearMap.id_apply, mul_smul_comm']
 
@@ -236,8 +235,7 @@ section Controls
 
 variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R]
 
-/-- Right multiplication by a basis element of nonzero index is never a scalar multiple of the identity
-over a nontrivial ring. -/
+/-- Right multiplication by a basis element of nonzero index is nonscalar over a nontrivial ring. -/
 theorem mulRight_e_ne_smul_id [Nontrivial R] {k : ℕ} {p : BitVec k} (hp : p ≠ 0#k) :
     ¬ ∃ c : R, mulRight R k (e R k p) = c • LinearMap.id := by
   rintro ⟨c, hc⟩
@@ -245,7 +243,7 @@ theorem mulRight_e_ne_smul_id [Nontrivial R] {k : ℕ} {p : BitVec k} (hp : p �
     LinearMap.congr_fun hc 1
   simp only [mulRight_apply, one_mul, LinearMap.smul_apply, LinearMap.id_apply] at h1
   have hrepr := congrArg (fun z => (basis R k).repr z p) h1
-  rw [repr_e, map_smul, ← e_zero (R := R) k, repr_e] at hrepr
+  rw [repr_e, map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e] at hrepr
   simp [Ne.symm hp] at hrepr
 
 /-- Control at level `k = 2` (quaternions over `ℚ`): right multiplication by `e ℚ 2 1#2` commutes
@@ -282,6 +280,7 @@ theorem charTwo_nonscalar_commutant [Nontrivial R] [CharP R 2] {k : ℕ} (hk : 1
   · rfl
 
 local instance instStarRingZModTwo : StarRing (ZMod 2) := starRingOfComm
+local instance : TrivialStar (ZMod 2) := ⟨fun _ => rfl⟩
 
 /-- Control over `ZMod 2` at every level `k ≥ 3`: right multiplication by `e (ZMod 2) k 1#k`
 commutes with all basis left multiplications and is not a scalar map. -/
@@ -290,7 +289,7 @@ theorem zmodTwo_nonscalar_commutant {k : ℕ} (hk : 3 ≤ k) :
       (∀ i, f ∘ₗ mulLeft (ZMod 2) k (e (ZMod 2) k i) =
         mulLeft (ZMod 2) k (e (ZMod 2) k i) ∘ₗ f) ∧
         ¬ ∃ c : ZMod 2, f = c • LinearMap.id :=
-  charTwo_nonscalar_commutant (R := ZMod 2) (by omega)
+  charTwo_nonscalar_commutant (R := ZMod 2) (k := k) (by omega)
 
 end Controls
 
