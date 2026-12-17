@@ -305,8 +305,14 @@ the octonion doubling. Theorem `quaternionInsertion_axis` sends the
 newest unit at level m ≥ 3 to the newest unit at level m + 1. For
 example, e₄ maps to e₈. The pair formula `quaternionInsertion_mk`
 and `quaternionInsertion_units` carry this shift through later doublings.
-Descent through these kernels still requires transport under arbitrary
-automorphisms and compatibility of the resulting rotations.
+
+[KernelTransport](../lean/GororobaMath/CayleyDickson/KernelTransport.lean)
+proves that any multiplicative linear equivalence g sends this embedded
+copy to the kernel of the derivation g ∘ D ∘ g⁻¹. The product rule uses
+multiplicativity of g and its inverse. The kernel equality uses linearity
+and injectivity and requires neither associativity nor preservation of
+the star by g. Descent still requires identifying the resulting octonion
+kernels as quaternion algebras and proving compatibility of the rotations.
 
 Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
 every real automorphism from level four onward admits such a correction.
