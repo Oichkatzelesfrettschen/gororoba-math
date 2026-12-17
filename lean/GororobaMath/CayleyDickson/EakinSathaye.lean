@@ -408,6 +408,9 @@ theorem left_step {n : ℕ}
     obtain ⟨y, hy⟩ := hlow w
     exact ⟨quaternionInsertion ℝ (n + 1) y, by rw [← hw, mk_ins, hy]⟩
 
+/-- **Left correction.** From the sedenions on, one of the three rotations, applied on the
+left, corrects every automorphism to one that preserves the lower algebra. The proof inducts
+from `left_base` through `left_step`. -/
 theorem left_form : ∀ n (σ : automorphisms (2 + n + 2)), ∃ i : ZMod 3,
     PreservesLower ((symmetry (2 + n) (r i))⁻¹ * σ).val
   | 0, σ => left_base σ
