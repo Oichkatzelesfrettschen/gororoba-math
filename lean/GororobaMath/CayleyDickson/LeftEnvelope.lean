@@ -145,24 +145,12 @@ private theorem one_index_ne_zero {n : ℕ} (hn : 1 ≤ n) : (1#n : BitVec n) �
   have ht := congrArg BitVec.toNat he
   simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h] at ht
 
-private theorem exists_other_index {n : ℕ} (hn : 2 ≤ n) (r : BitVec n) :
-    ∃ i : BitVec n, i ≠ 0#n ∧ i ≠ r := by
-  by_cases h : 1#n = r
-  · subst r
-    have h2 : 2 < 2 ^ n :=
-      lt_of_lt_of_le (by decide : 2 < 2 ^ 2) (Nat.pow_le_pow_right (by omega) hn)
-    have h1 : 1 < 2 ^ n := by omega
-    refine ⟨2#n, ?_, ?_⟩ <;> intro he <;>
-      have ht := congrArg BitVec.toNat he <;>
-      simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt h1] at ht
-  · exact ⟨1#n, one_index_ne_zero (by omega), h⟩
-
 /-- At every level `k ≥ 3` each nonzero index `x` has basis indices `a, b` whose associator phase
 with `x` is true, so that `[e a, e b, e x]` is nonzero wherever `2 ≠ 0`: take `a` nonzero and
 distinct from `x`, and `b` from `Tower.common_witness`. -/
 theorem exists_assocPhase_eq_true_of_ne_zero (hk : 3 ≤ k) {x : BitVec k} (hx : x ≠ 0#k) :
     ∃ a b : BitVec k, assocPhase a b x = true := by
-  obtain ⟨a, ha, hax⟩ := exists_other_index (by omega) x
+  obtain ⟨a, ha, hax⟩ := other_axis (by omega) x
   obtain ⟨b, hb, -⟩ := common_witness hk a x ha hx hax
   exact ⟨a, b, hb⟩
 

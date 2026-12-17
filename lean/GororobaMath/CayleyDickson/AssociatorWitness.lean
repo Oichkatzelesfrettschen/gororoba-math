@@ -25,7 +25,8 @@ namespace CayleyDickson.Tower
 
 variable {k : ℕ}
 
-private theorem other_axis (hk : 2 ≤ k) (a : BitVec k) :
+/-- At every level `k ≥ 2` each index `a` has a nonzero index distinct from it. -/
+theorem other_axis (hk : 2 ≤ k) (a : BitVec k) :
     ∃ b : BitVec k, b ≠ 0 ∧ b ≠ a := by
   have h : 4 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide : 0 < 2) hk
   have hlt : ({0, a} : Finset (BitVec k)).card < (Finset.univ : Finset (BitVec k)).card := by
