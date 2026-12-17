@@ -264,7 +264,7 @@ theorem gaussian_mean_window {ι κ : Type*} [Fintype ι] [Fintype κ]
     ∃ G : Draw k h → ℝ, Measurable G ∧ Integrable G (arrayLaw k h) ∧
       (∀ᵐ z ∂arrayLaw k h,
         (∑ j, if |2 - (|(sym z).eigenvalues rfl j|)| ≤ ρ then (1 : ℝ) else 0) ≤ G z) ∧
-      ∫ z, G z ∂arrayLaw k h ≤ 8 * δ * Real.sqrt m * N + N / m / 2 := by
+      ∫ z, G z ∂arrayLaw k h ≤ 4 * δ * Real.sqrt m * N + N / m / 2 := by
   obtain ⟨hf, _, lip, unit, _⟩ := window_test hr hw hu
   have hL : 0 ≤ 2 / (δ - ρ) := div_nonneg (by norm_num) (sub_nonneg.mpr hw.le)
   have block (i y z) : T i (assemble (p i) (y, z)) = P i z := by

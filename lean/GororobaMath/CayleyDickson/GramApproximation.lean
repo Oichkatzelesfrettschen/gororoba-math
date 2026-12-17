@@ -46,13 +46,13 @@ theorem layerBound (f : ℝ → ℝ) (hf : Integrable f μ)
       exact tail u hu.1
     _ = _ := by rw [integral_const_mul, hi, mul_comm]
 
-theorem smoothing (n : ℕ) (f : ℝ → ℝ) (hf : Integrable f μ)
+theorem smoothingWith (c : ℝ) (n : ℕ) (f : ℝ → ℝ) (hf : Integrable f μ)
     (h0 : ∀ x, 0 ≤ f x) (h1 : ∀ x, f x ≤ 1)
     (hdecay : ∀ x, |2 - Real.sqrt x| * f x ≤ (1 / 8 : ℝ) ^ n)
     (mass : ∀ r : ℝ, 0 < r →
-      μ.real {x | |2 - Real.sqrt x| ≤ r} ≤ 16 * r ^ (2/3 : ℝ)) :
-    (∫ x, f x ∂μ) ≤ 48 * (1 / 4 : ℝ)^n := by
-  rw [show (48 : ℝ) = 3 * 16 by norm_num, mul_assoc]
+      μ.real {x | |2 - Real.sqrt x| ≤ r} ≤ c * r ^ (2/3 : ℝ)) :
+    (∫ x, f x ∂μ) ≤ 3 * c * (1 / 4 : ℝ)^n := by
+  rw [mul_assoc]
   apply layerBound f hf h0 h1
   intro u hu
   have he : ((1/8 : ℝ)^n / u) ^ (2/3 : ℝ) =
@@ -70,6 +70,14 @@ theorem smoothing (n : ℕ) (f : ℝ → ℝ) (hf : Integrable f μ)
     exact (le_div_iff₀ hu).mpr ((mul_le_mul_of_nonneg_left (le_of_lt hx)
       (abs_nonneg _)).trans (hdecay x))
   · rw [he, mul_assoc]
+
+theorem smoothing (n : ℕ) (f : ℝ → ℝ) (hf : Integrable f μ)
+    (h0 : ∀ x, 0 ≤ f x) (h1 : ∀ x, f x ≤ 1)
+    (hdecay : ∀ x, |2 - Real.sqrt x| * f x ≤ (1 / 8 : ℝ) ^ n)
+    (mass : ∀ r : ℝ, 0 < r →
+      μ.real {x | |2 - Real.sqrt x| ≤ r} ≤ 16 * r ^ (2/3 : ℝ)) :
+    (∫ x, f x ∂μ) ≤ 48 * (1 / 4 : ℝ)^n := by
+  simpa only [show (3 : ℝ) * 16 = 48 by norm_num] using smoothingWith 16 n f hf h0 h1 hdecay mass
 
 open Finset
 noncomputable section
@@ -505,6 +513,32 @@ theorem Window.noAtom (h : Window μ) : μ {4} = 0 := by
   rw [hg, abs_le]
   exact ⟨by linarith [hx.2], by linarith [hx.1]⟩
 
+theorem smooth_error (h : KernelEstimate) (c : ℝ)
+    (mass : ∀ r : ℝ, 0 < r → μ.real {x | |2 - Real.sqrt x| ≤ r} ≤ c * r ^ (2/3 : ℝ))
+    (n : ℕ) (hi : Integrable (approx (kernel (8 ^ n))) μ) :
+    |μ.real (Ioi 4) - smoothMass μ n| ≤ 1/2 * (1/8 : ℝ)^n + 3*c*(1/4 : ℝ)^n := by
+  have he : Integrable (envelope n) μ := by
+    apply (integrable_const (μ := μ) (1 : ℝ)).mono'
+    · unfold envelope
+      exact (by fun_prop : Measurable _).aestronglyMeasurable
+    filter_upwards with x
+    rw [Real.norm_eq_abs, abs_of_nonneg (envelopeBounds n x).1]
+    exact (envelopeBounds n x).2.1
+  have ha := smoothingWith c n _ he (fun x => (envelopeBounds n x).1)
+    (fun x => (envelopeBounds n x).2.1) (fun x => (envelopeBounds n x).2.2) mass
+  have hind : Integrable ((Ioi (4 : ℝ)).indicator (1 : ℝ → ℝ)) μ :=
+    (integrable_const (1 : ℝ)).indicator measurableSet_Ioi
+  unfold smoothMass
+  rw [← integral_indicator_one measurableSet_Ioi, ← integral_sub hind hi]
+  refine abs_integral_le_integral_abs.trans ?_
+  refine (integral_mono_of_nonneg (Eventually.of_forall fun _ => abs_nonneg _)
+    ((integrable_const (μ := μ) (1/2 * (1/8 : ℝ)^n)).add he)
+    (Eventually.of_forall (pointwiseError h n))).trans ?_
+  simp only [Pi.add_apply]
+  rw [integral_add (integrable_const _) he, integral_const]
+  simp only [probReal_univ, one_smul]
+  exact add_le_add_right ha (1/2 * (1/8 : ℝ)^n)
+
 theorem seriesOfError
     (he : ∀ n : ℕ, Integrable (pairError (8*(8^n)^2) (8^n)) μ ∧
       |∫ x, pairError (8*(8^n)^2) (8^n) x ∂μ| ≤ (1/4 : ℝ)^n)
@@ -517,27 +551,7 @@ theorem seriesOfError
   have hj := fun n => taperedOfError h n (he n).1
   refine strictSeries _ (smoothMass μ) _ ?_ (fun n => approxErrorOfRate n (he n).2 (hi n) (hj n))
   intro n
-  have he : Integrable (envelope n) μ := by
-    apply (integrable_const (μ := μ) (1 : ℝ)).mono'
-    · unfold envelope
-      exact (by fun_prop : Measurable _).aestronglyMeasurable
-    filter_upwards with x
-    rw [Real.norm_eq_abs, abs_of_nonneg (envelopeBounds n x).1]
-    exact (envelopeBounds n x).2.1
-  have ha := smoothing n _ he (fun x => (envelopeBounds n x).1)
-    (fun x => (envelopeBounds n x).2.1) (fun x => (envelopeBounds n x).2.2) mass.all
-  have hind : Integrable ((Ioi (4 : ℝ)).indicator (1 : ℝ → ℝ)) μ :=
-    (integrable_const (1 : ℝ)).indicator measurableSet_Ioi
-  unfold smoothMass
-  rw [← integral_indicator_one measurableSet_Ioi, ← integral_sub hind (hi n)]
-  refine abs_integral_le_integral_abs.trans ?_
-  refine (integral_mono_of_nonneg (Eventually.of_forall fun _ => abs_nonneg _)
-    ((integrable_const (μ := μ) (1/2 * (1/8 : ℝ)^n)).add he)
-    (Eventually.of_forall (pointwiseError h n))).trans ?_
-  simp only [Pi.add_apply]
-  rw [integral_add (integrable_const _) he, integral_const]
-  simp only [probReal_univ, one_smul]
-  exact add_le_add_right ha (1/2 * (1/8 : ℝ)^n)
+  simpa only [show (3 : ℝ) * 16 = 48 by norm_num] using smooth_error h 16 mass.all n (hi n)
 
 theorem strictTailSeries (hμ : FactorialLaw μ) (h : KernelEstimate) (mass : Window μ) :
     (∀ n, |μ.real (Ioi 4) - partialMass μ n| ≤ 50 * (1/4 : ℝ)^n) ∧
