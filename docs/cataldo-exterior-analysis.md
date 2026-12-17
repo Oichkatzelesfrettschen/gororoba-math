@@ -947,3 +947,25 @@ with the required endpoint behavior and their midpoint data. The
 Python replay supplies separate arithmetic evidence. The two Lean
 tests and the physical realization of the endpoint solutions remain
 open in the [application ledger](plans/cataldo-exterior.tsv).
+
+### Running midpoint sums
+
+For each pole ratio z in {1,r}, let G and H store the geometric
+sum and its weighted counterpart. With the current coefficient aₙ,
+the next pair is z(aₙ+G), z(2aₙ+G+H). Both updates use the old G.
+The factor 2 comes from the weight j+1 at the first positive index
+j = 1. Combining the two pairs with the pole coefficients A, B, D, E
+gives the next numerator. The divisor (n+1)(n+2s) starts negative
+at the throat. Taking reciprocals reverses the interval endpoints
+on either side of zero.
+
+The initial state already contains a₀. For 120 terms the last state
+has index 119. The replay checks overlap with direct convolution for
+the first 24 coefficients of each column, then carries the same four
+sums through the last term. The update count grows linearly with the
+prefix length. Both calculations share the same pole parameters.
+
+`prefix_walk_exact` identifies the two accumulated sums.
+`endpoint_test_of_streamed` transfers the finite sign criterion to
+`EndpointTest`. The kernel still needs the two concrete interval
+comparisons. The rational replay checks them outside Lean.
