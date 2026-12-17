@@ -1014,3 +1014,17 @@ The neutral exterior column lies on the singular line, so Q(C,0) = 0.
 At the center the determinant identity reduces to 3SP/2 = 2μ with
 2 < μ < 5/2. This gives two nonvanishing complex coefficients. The
 sign of the real slope ratio needs additional information.
+
+The vertical secant uses the real part of the energy derivative.
+Along the segment z + iy the chain rule gives Im(i Q_z) = Re(Q_z).
+Analyticity bounds the derivative variation by a constant times the
+distance to (C,0). Thus the error after dividing by the positive height
+Y is O(k²) throughout any fixed quadratic window, even when Y is much
+smaller than k². The subtraction disappears for real base data.
+
+At fixed stiffness, `moving_window_jet` ties R to the signed series
+and gives a quadratic Taylor remainder for the connection ratio.
+The phase limit −γ/3 requires κ/k → i/√3. The radius and remainder
+constant may depend on the selected scale and stiffness. The upper-zero
+family still needs that tangent, the real base identity, the quadratic
+window and uniform control as the stiffness varies.
