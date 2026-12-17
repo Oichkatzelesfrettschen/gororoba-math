@@ -113,3 +113,26 @@ copy with potential exponent 3, moment constant 5 and a positive tail
 derivative fails at the potential identity, moment bound and jet binding.
 The rational replay separates both signs. Lean still requires the two
 finite tests and the physical endpoint data.
+
+## Compact pole histories
+
+The T3 review at 798023fdf checks whether the running state preserves
+the original finite test. The weighted update uses the old geometric
+sum. Its first term has weight 2. State zero contains the constant
+term, so state 119 contains 120 terms. The tail uses the opposite
+derivative orientation. A single exponent lemma serves both modules.
+
+The implementation comes from Neon Low and the existing recurrence
+proof. The in-session review adds the lower bound of 24 on the control
+length and requires a strictly positive reversed lower mismatch.
+The control shares the input parameters and inverse denominators.
+It checks overlap of the first 24 coefficient intervals in each column.
+The full 120-term mismatch intervals at both endpoints overlap those
+from the direct calculation at 356825cce.
+
+The quick gate passes. Lean builds with warnings fatal and replays
+Compact and History separately. Five axiom reports list only propext,
+Classical.choice and Quot.sound. Lean rejects a copy with weight 1
+and an omitted term. The arithmetic check rejects weight 1 at index 1,
+a 23-term control and a reversed tail derivative. The concrete endpoint
+inequalities still require kernel proofs.

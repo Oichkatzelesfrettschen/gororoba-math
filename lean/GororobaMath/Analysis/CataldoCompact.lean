@@ -434,7 +434,7 @@ def tailIndex (C : ℝ) := 1/2 + Real.sqrt (6 + (C-4)^2/64)
 def nearCoeffs (C : ℝ) := compactCoeff (-1/4) (leftP C)
 def farCoeffs (C : ℝ) := compactCoeff (tailIndex C) (rightP C)
 
-private theorem index_gt (C : ℝ) : 2 < tailIndex C := by
+theorem tail_index_gt (C : ℝ) : 2 < tailIndex C := by
   have h : 2 < Real.sqrt (6 + (C-4)^2/64) := by
     apply (Real.lt_sqrt (by norm_num : (0 : ℝ) ≤ 2)).2
     nlinarith [sq_nonneg (C-4)]
@@ -506,7 +506,7 @@ theorem mismatch_continuous :
     (by intro n; unfold leftP poleCoefficient; fun_prop) (fun _ => Or.inl rfl)
     (fun _ h n => (compact_coefficients h n).1)
   have r := mid_continuous (p := rightP) cs
-    (by intro n; unfold rightP poleCoefficient; fun_prop) (fun C => Or.inr (index_gt C))
+    (by intro n; unfold rightP poleCoefficient; fun_prop) (fun C => Or.inr (tail_index_gt C))
     (fun _ h n => (compact_coefficients h n).2)
   exact ((l.1.mul ((cs.continuousOn.mul r.1).add r.2)).add
     (((continuousOn_const.mul l.1).add l.2).mul r.1)).neg
@@ -533,9 +533,9 @@ theorem endpoint_sign {C σ : ℝ} (hc : C ∈ Icc thresholdLo thresholdHi)
   · exact compact_remainder (compact_majorant (le_refl (-1/4))
       (fun n => (compact_coefficients hc n).1)
       (compact_recurrence (Or.inl rfl) _) l) m
-  · exact compact_remainder (compact_majorant (by linarith [index_gt C])
+  · exact compact_remainder (compact_majorant (by linarith [tail_index_gt C])
       (fun n => (compact_coefficients hc n).2)
-      (compact_recurrence (Or.inr (index_gt C)) _) r) m
+      (compact_recurrence (Or.inr (tail_index_gt C)) _) r) m
 
 def MidpointJets (C : ℝ) (v w g h : ℝ → ℂ) : Prop :=
   ∃ A B : ℝ, 0 < A ∧ 0 < B ∧
