@@ -19,8 +19,8 @@ It does not identify the two independent gravitational couplings.
 
 ## Reconciliation
 
-The initial implementation sets F = 0 and solves the odd parts. At D = −B
-and E = (16A−34)B/36 the common residual at second order still equals
+The initial implementation sets F = 0 and solves the odd parts. After the leading equations set K = −2−4A and D = −B, the choice
+E = (16A−34)B/36 leaves the same second-order residual at both ends,
 8A−8A²+6B²−12CK. The sample A = 1, B = 1/2, K = −6, C = 0 leaves 3/2
 on each end. An equality check alone accepts this mismatch.
 
@@ -32,7 +32,8 @@ matches each end to the source separately. It keeps B free and obtains
     E = −B(2K+21)/18
     F = (12B²−24CK−K²−8K−12)/72
 
-The solution stays regular at K = 0. The example gives D = −1/2,
+At K = 0 the formula stays regular and C drops out through this order.
+These coefficients cannot identify C in that case. The example gives D = −1/2,
 E = −1/4 and F = 1/24. These inputs exercise the equations. They
 carry no measurement claim.
 
@@ -44,8 +45,9 @@ With z = v², direct differentiation gives
 
 For 0 ≤ z ≤ 1 the maximum of sqrt(z)(1−z) is 2/(3 sqrt(3)).
 The first two linear factors have absolute value at most three.
-The last polynomial has extrema at 0, 3/5 and 1 with absolute value
-at most two. Thus r'/v ≥ 1−2(|D|+|E|)/sqrt(3)−2|F|.
+The full last factor (1−z)²(2−5z) has derivative (1−z)(15z−9).
+Its absolute value at 0, 3/5 and 1 stays at most two. The Lean bound
+uses the shorter factor (1−z)(2−5z), stationary at 7/10, and |1−z| ≤ 1. Thus r'/v ≥ 1−2(|D|+|E|)/sqrt(3)−2|F|.
 For the sample the bound is 11/12−sqrt(3)/2 > 0. The radius has
 one minimum, r(0) = 1 and r''(0) = 13/12. The lapse stays positive.
 A nonpositive bound leaves the shape undecided.

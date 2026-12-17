@@ -1,52 +1,44 @@
-# Exterior trace and curvature calibration
+# Exterior coefficient and derivative review
 
-The T3 review covers the proof at `5ab1e4be7` and its root import.
-The acting check finds rank four for the profiles and five with the target.
-Neon high, Go Savant and Go Muse independently restrict the conclusion
-to constant coefficients. The free Vibe client fails at keyring startup
-and supplies no verdict. The Sonnet high fallback reaches its quota.
-The completed Muse read supplies the independent fallback.
+The T3 review covers mathematical head
+30569144b9b68ea98bc235e3c14539fda37d488f. The static public brief has
+SHA256 aff13923bb4b5920b5948d81cb01b88cb2d6cb078a91fd58165d2c8917af9a05.
+Carbon Low supplies the initial coefficient proof. The integrated
+proof removes a malformed expansion and uses direct elimination.
+The acting review checks signs, both source equations, the zero leading
+source, the compact interval and the scope of the geometric claim.
+Neon High reaches its five-minute limit without a verdict. The live
+Go list omits free Muse Ember. Zen lists Muse Ember, DeepSeek and HY4
+with high effort and zero input and output prices.
 
-## Input convention
+Muse, DeepSeek and HY4 return independent static reports. HY4 checks
+the odd and even coefficients separately and finds no additional defect.
 
-Use unit throat radius, proper radial distance s, areal radius r ≥ 1,
-shape B = 2/3 + 1/(3r), f = (dr/ds)² = 1 − B/r and N = 3r/(3r+1).
-Primes in the following inputs denote r derivatives.
+## Reconciliation
 
-- A = −(f N″ + f′ N′/2)/N and X = −f N′/(Nr).
-- C = −f′/(2r) and D = (1−f)/r².
-- R = 2(A + 2X + 2C + D). The scalar Laplacian gives
-  f R″ + [f′/2 + f(2/r + N′/N)] R′.
+- Muse and DeepSeek identify an implicit leading condition. The
+  derivation now sets K = -2 - 4A before replacing 48AC + 24C by
+  -12CK. The coefficient solver already enforces both leading equations.
+- Muse proposes 7/10 in place of 3/5. The cubic factor in the
+  derivation has derivative (1-z)(15z-9). The quadratic factor
+  used inside the Lean inequality has derivative 10z-7. The derivation
+  distinguishes both stationary points.
+- At K = 0, Muse notes the loss of sensitivity to C. DeepSeek requests
+  the simultaneous zero input. The replay adds (0,0) beside (0,7) and
+  checks symbolically that the entire solution loses C at K = 0.
+- The proof checks the two coefficient equations at each sign,
+  the nonzero common residual without the even correction, the radial
+  derivative given the coordinate derivatives, and a lower bound of
+  1/60 on the sample derivative factor. The elementary estimate in
+  the derivation is stronger. Both bounds apply to that sample.
+- SymPy checks the expansion in two variables related by x = y + O(y^3).
+  The shared curvature formula and input profiles make these related
+  checks. Formal control of the analytic remainder, physical source
+  calibration and interior balance remain open.
 
-Muse flags the missing link to the input polynomials. Commit `d16d2db75`
-adds the four sectionals multiplied by r⁴(3r+1) and the Laplacian scaled
-by its square. Lean reduces the contractions to the polynomial and
-transfers the contradiction. Differentiation remains an external input.
-Savant flags overloaded names. In the matching polynomial b weights
-the Laplacian and m weights a possible quantum trace proportional to
-r⁻⁴. Classical Maxwell stress has zero trace. Matching the r⁶ and r⁵
-coefficients would require both 9m = 12 and 6m = 4.
+## Validation
 
-## Physical limits
-
-The independent a and b in `identify` multiply R² and Ricci squared.
-The inputs are stipulated local densities. Neon's unit Euler counterexample
-adds (0,8) to the two values and biases the inverse by (1,−2).
-The theorem assumes the two-term basis. An independent response
-measurement must fix the physical coefficients.
-
-All readers distinguish the zero-trace trial lapse 2 − x² from 3/(4 − x²),
-where 1/r = 1 − x². Both endpoints represent infinity. The identity
-uses both endpoint values and supplied derivatives. One endpoint leaves
-a free homogeneous mode proportional to x√(4−x²) after renormalization.
-The trial lapse has asymptotic mass −1 while the shape gives 1/3.
-The proof establishes neither uniqueness nor a quantum state.
-
-## Checks
-
-The clean proof commit `d16d2db75` passes Lean 4.35.0 on Linux.
-Run in `lean/` with `lake build --wfail GororobaMath.Relativity.ExteriorTrace`
-and `lake env leanchecker GororobaMath.Relativity.ExteriorTrace`.
-All five theorem axiom reports list propext, Classical.choice and Quot.sound.
-The root check `uv run --no-project --with ruff==0.14.11 sh ci/check.sh --quick`
-passes. The full workspace build and audit remain outside the local quick run.
+The warning-fatal Lake build, individual leanchecker replay and quick
+gate pass on the compute workstation. The four axiom reports contain
+only propext, Classical.choice and Quot.sound. The symbolic replay
+reproduces result.json byte for byte with SymPy 1.14.0.

@@ -63,7 +63,9 @@ def check():
             raise ArithmeticError("common subleading trace")
     ends = equations()
     solution = solve(ends)
-    for k, c in [(-6, 0), (-6, -sp.Rational(1, 48)), (0, 7)]:
+    if any(expr.subs(K, 0).has(C) for expr in solution.values()):
+        raise ArithmeticError("zero leading trace retains the Laplacian coefficient")
+    for k, c in [(-6, 0), (-6, -sp.Rational(1, 48)), (0, 7), (0, 0)]:
         data = {K: k, C: c, B: sp.S.Half}
         shape = {var: expr.subs(data) for var, expr in solution.items()}
         if any(v.subs(shape).subs(data) != 0 for row in ends.values() for v in row):
