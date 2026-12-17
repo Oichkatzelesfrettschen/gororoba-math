@@ -69,11 +69,12 @@ Validation of 8c6c45a87 on the compute workstation, Lean 4.35.0:
 - The module replay passes.
 - `sh ci/check.sh --quick` exits 0.
 
-The Advisor reads the reconciliation above, every reader finding
-against the source, and the head 6ef53e45f. It confirms each
-disposition and finds no statement-level defect in 8c6c45a87 or
-bd37442d3. It asked for the corrections now in the table: the
-attribution of the hypotheses finding, the two forms of the octonion
+The Advisor compares every row of the table above with the two reader
+reports, the edits of 8c6c45a87 and bd37442d3, and the build, axiom,
+replay, full-gate and sign outputs; it does not open the files on disk.
+Each disposition is consistent with those, and it finds no
+statement-level defect. It asked for the corrections now in the table:
+the attribution of the hypotheses finding, the two forms of the octonion
 conjecture, the dropped `ℤ` claim, the rows for `k = 1`, the audit
 invocations and the A5-633 route, and the reuse of `other_axis`.
 
