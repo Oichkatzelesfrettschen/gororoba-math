@@ -709,7 +709,7 @@ the following inputs to the upper-zero calculation.
   linear coefficient 2π/(3√3) under the stated zero, phase, endpoint,
   slope and remainder hypotheses. Its logarithmic limit is −γ/3.
 
-The physical application needs the parameter-dependent throat map,
+The width calculation still needs reality of the coefficients,
 the neutral endpoint limits, a family of upper zeros, its derivative
 bounds and the off-axis remainder estimates. The fixed-stiffness disk
 alone does not supply this family. The open rows track each use.
@@ -879,10 +879,8 @@ throat mode near zero and has decaying value and slope. Its Wronskian
 with the minus solution tends to zero and stays constant on each
 overlap interval. `threshold_contact` carries this zero through any
 valid inward transport. `neutral_projection` gives Q = 0 and
-3SP/2 = 2μ. The remaining physical input is a construction of that
-neutral solution at the enclosed stiffness for the selected throat
-mode. A numerical bracket alone supplies neither the function nor
-the proof of its endpoint conditions.
+3SP/2 = 2μ. The compact construction below supplies the neutral
+solution for the selected throat mode at an interior stiffness.
 
 [Dereziński and Faupin](https://arxiv.org/abs/2111.04109v2),
 Propositions 1.7 and 1.8, distinguish nonzero frequency from the
@@ -939,14 +937,15 @@ and (6+3m)K(2/3)ᵐ respectively. After removing a positive factor
 the minor is −Vₗ(sᵣVᵣ+Dᵣ)−(sₗVₗ+Dₗ)Vᵣ. The exact rational replay
 in `ci/cataldo_compact.py` uses m = 120 and rounds outward to a
 192-bit fractional grid. The lower and upper signs enclose a crossing.
-They give existence conditional on the series identification.
-They give no uniqueness statement.
+The sign change gives a zero of `compactMismatch`. Uniqueness of
+the stiffness remains open.
 
 `threshold_from_jets` consumes both finite tests, compact solutions
 with the required endpoint behavior and their midpoint data. The
-Python replay supplies separate arithmetic evidence. The two Lean
-tests and the physical realization of the endpoint solutions remain
-open in the [application ledger](plans/cataldo-exterior.tsv).
+Python replay supplies separate arithmetic evidence. Lean checks both
+signs and constructs the normalized neutral solution in the open
+bracket. The [application ledger](plans/cataldo-exterior.tsv) tracks
+the identification with the physical columns.
 
 ### Running midpoint sums
 
@@ -967,5 +966,65 @@ prefix length. Both calculations share the same pole parameters.
 
 `prefix_walk_exact` identifies the two accumulated sums.
 `endpoint_test_of_streamed` transfers the finite sign criterion to
-`EndpointTest`. The kernel still needs the two concrete interval
-comparisons. The rational replay checks them outside Lean.
+`EndpointTest`. The kernel evaluates both rows in `compact_tests`.
+An interval of radius 2⁻⁵⁶ covers each omitted sum and moment. On
+the 192-bit grid this adds 2¹³⁶ units at each end.
+
+### Normalized endpoint solutions
+
+The coefficient bound at radius 3/4 dominates both differentiated
+series on smaller disks. The recurrence cancels the Cauchy product
+in the differential equation. At the far end the regular sum tends
+to one and the first moment tends to zero. The indicial exponent
+exceeds two, so both lifted data decay. A vanishing midpoint pair
+would force the entire tail to vanish by Gronwall’s inequality,
+contradicting the regular limit.
+
+At the throat, substituting u = x/(1+x) into (1+x)u⁻¹ᐟ⁴ leaves
+x⁻¹ᐟ⁴ times (1+x)⁵ᐟ⁴. The latter multiplies the regular series to
+give an analytic factor with value one. Its complex derivative
+restricts to the real derivative on the positive ray. The midpoint
+minor then matches the two columns up to a scalar. The theorem
+`neutral_solution_exists` supplies a decaying solution and its slope.
+
+The singular power alone leaves a possible admixture of the regular
+solution. Analyticity of the factor removes that ambiguity. Write
+the two normalized factors as F and G. The differential equation
+makes the full Wronskian W constant on a short positive interval.
+The derivatives of the common power cancel, leaving
+
+    A = F G′ − F′ G,    A(x)² = x W².
+
+Continuity gives A(0) = 0. The right derivative at zero now gives
+0 = W². The quotient is constant where the denominator stays
+nonzero. Both factors tend to one, fixing the quotient at one.
+Thus the same stiffness works for every normalized analytic singular
+germ satisfying the equation. The theorem `neutral_basis` selects
+such a germ with its regular partner of Wronskian 3/2.
+
+### Neutral projection
+
+For each sufficiently small nonzero scale, the two selected energy
+columns determine analytic pairs A = (S,Q) and B = (R,P). The first
+component multiplies the singular throat mode and the second multiplies
+its regular partner. The theorem `neutral_exterior_contact` retains
+the transported data at both radii in `ProjectedCoefficients`.
+The neutral exterior column lies on the singular line, so Q(C,0) = 0.
+At the center the determinant identity reduces to 3SP/2 = 2μ with
+2 < μ < 5/2. This gives two nonvanishing complex coefficients. The
+sign of the real slope ratio needs additional information.
+
+The vertical secant uses the real part of the energy derivative.
+Along the segment z + iy the chain rule gives Im(i Q_z) = Re(Q_z).
+Analyticity bounds the derivative variation by a constant times the
+distance to (C,0). Thus the error after dividing by the positive height
+Y is O(k²) throughout any fixed quadratic window, even when Y is much
+smaller than k². The subtraction disappears when Im Q(c,z) = 0. Real coordinates
+alone do not imply this condition.
+
+At fixed stiffness, `moving_window_jet` ties R to the signed series
+and gives a quadratic Taylor remainder for the connection ratio.
+The phase limit −γ/3 requires κ/k → i/√3. The radius and remainder
+constant may depend on the selected scale and stiffness. The upper-zero
+family still needs that tangent, the real base identity, the quadratic
+window and uniform control as the stiffness varies.
