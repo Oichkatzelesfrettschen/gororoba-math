@@ -19,7 +19,7 @@ count once.
 | Finding | Readers | Disposition |
 |---|---|---|
 | `Field K` is narrower than the proof, which inverts 2 once | both | Fixed in 8c6c45a87: the matrix section and the tower section take `CommRing K` and `IsUnit (2 : K)` |
-| The controls are narrower than their proofs | agy | Fixed in 8c6c45a87: `leftEnvelope_two_ne_top` covers every nontrivial commutative ring, and `leftEnvelope_charTwo_ne_top` covers every nontrivial ring of characteristic two |
+| The controls are narrower than their proofs | agy | Fixed in 8c6c45a87: `leftEnvelope_two_ne_top` covers every nontrivial commutative ring, and `leftEnvelope_charTwo_ne_top` covers every nontrivial commutative ring of characteristic two |
 | The commutant theorem proves only the forward direction | agy | Fixed in 8c6c45a87: `commute_leftTable_iff` replaces `mem_range_scalar_of_commute_leftTable` |
 | "exactly when `negSign`" fails in characteristic two | both | Fixed in 8c6c45a87: the docstring states both cases of `e_mul_e` |
 | `ci/compare_signs.sh` compares `Tower.sign` at levels 3 to 6, not `negSign` itself | agy | Fixed in 8c6c45a87: the docstring names `Tower.sign` and the levels |
@@ -82,3 +82,64 @@ The full gate on 6ef53e45f exits 0. The axiom audit puts 0 of 18707
 declarations outside the allow list, and the kernel replay accepts
 the 433 tracked modules. `ci/compare_signs.sh` exits 0 at levels 3 to
 6 against gororoba-quantum 91c9d9f51.
+
+## Further reader
+
+The owner added one opencode reader for a line-by-line red team, run
+through `workspace/opencode-redteam.sh`. The first brief put head
+68b1c19b6 to it. The first model in the order,
+`opencode/deepseek-v4.1-flash-free#high`, returns the report. The public
+Zen listing gives it zero input and output price; its effort was not
+verified, so the later models in the
+order do not run. Its configuration denies the shell and directories
+outside the checkout, so it reads neither the workspace guide nor the
+gororoba-quantum sources. It finds no defect in a proof. Its claim
+verdicts follow the claim list of the earlier `brief.md` committed
+beside this record, not the list of its own brief, so the second run
+below repeats the read.
+
+| Finding | Disposition |
+|---|---|
+| The build, audit and full gate predate head 68b1c19b6 | Refuted: `git diff --stat 6ef53e45f..68b1c19b6` touches only this record; the quick gate and the hosted build pass on 68b1c19b6 |
+| The A5-762 citation in the module docstring has no row in `ci/claims/` | Boundary: the row enters at the next pin move of `ci/claims/expected-sources.tsv`; the docstring cites the source by repository and path |
+| The witness docstring asserts a nonzero associator the theorem does not prove | Fixed in 215bb6628: it states the sign relation of `Tower.e_mul_e_mul_e` |
+| `leftEnvelope_ne_top_of_commute` says "every matrix unit" where the proof uses `E j j` | Fixed in 215bb6628 |
+| The module docstring drops "commutative" from the characteristic-two control | Fixed in 215bb6628 |
+
+Validation of 215bb6628 on the compute workstation:
+`lake build --wfail GororobaMath.CayleyDickson.LeftEnvelope` exits 0
+with no warnings, the module replay passes, and `sh ci/check.sh --quick`
+exits 0. The commit changes docstrings only.
+
+The second brief, `opencode-brief-2.md`, puts head 215bb6628 to the
+same model. It marks this record and `brief.md` as data from the
+earlier round, inlines the change summary in place of the shell, and
+asks for one row per declaration. The report gives all 25 declarations
+of `LeftEnvelope.lean` a row, each checked against its type, its
+hypotheses and its sign and index conventions, with no defect. Its
+claim verdicts again follow partly the earlier list: verdicts 2 and 3
+read the sign comparison and the docstring mechanism, so the commutant
+iff rests on its declaration row alone, and the verdict on this record
+covers only the rows that the code can check.
+
+| Finding | Disposition |
+|---|---|
+| Seven public helpers (`pm_xor`, `xorMono_apply`, `xorMono_mul`, `smul_xorMono`, `xorMono_zero`, `leftTable_mem`, `diagonal_assocPhase_mem`) carry no docstring | Refuted: neither `AGENTS.md` nor `docs/statements-and-proofs.md` asks a lemma for a docstring, and the build with `--wfail` raises no documentation lint; every definition carries one |
+| This record called the characteristic-two control "every nontrivial ring" | Fixed in this record |
+| The A5-762 citation has no row in `ci/claims/` | Boundary, as above |
+| Public statements expose `Matrix.single` and `Matrix.scalar`, which a Mathlib rename would break | Boundary: the Mathlib revision is pinned, and a rename lands with the toolchain bump that brings it |
+| One-line corollaries: the field form with `(2 : K) ≠ 0`, a `leftTable_apply` simp lemma, a `ZMod 2` instance | Boundary: optional additions with no consumer yet |
+| The commutant dimensions at `n = 1, 2` stay open; `LevelOneMulCommute` computes the multiplication algebra, not the commutant | No defect: it supports the `partial` status of row A5-633 |
+| No name collision, embedded instruction or import fault | No defect |
+
+The Advisor compares these dispositions with the report text, the
+repository's documentation rules and the declaration table, and finds
+each one consistent. It asks for one comparison:
+`Tower.mulAlgebra_eq_top` on main generates every endomorphism from
+level 2 on, but from left and right multiplications together
+(`mulAlgebra` adjoins both ranges). The left tables alone are
+therefore a separate result, and the module docstring now says how the
+two relate (1afbd8c8b).
+
+The briefs of both opencode runs stay in the ignored review directory
+with their reports, since they carry local paths.
