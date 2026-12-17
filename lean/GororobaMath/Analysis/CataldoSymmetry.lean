@@ -18,7 +18,7 @@ open scoped lp
 
 namespace GororobaMath.Cataldo
 
-private theorem basis_ext {A B : Bidisk →L[ℂ] Bidisk}
+theorem basis_ext {A B : Bidisk →L[ℂ] Bidisk}
     (eq : ∀ i, A (monomial i) = B (monomial i)) : A = B := by
   apply lp.ext_continuousLinearMap (by simp)
   intro i

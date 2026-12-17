@@ -22,20 +22,6 @@ open Filter Topology ComplexConjugate
 
 namespace GororobaMath.Cataldo
 
-private theorem basis_ext' {A B : Bidisk →L[ℂ] Bidisk}
-    (eq : ∀ i, A (monomial i) = B (monomial i)) : A = B := by
-  apply lp.ext_continuousLinearMap (by simp)
-  intro i
-  apply ContinuousLinearMap.ext
-  intro c
-  have hs : lp.single (E := fun _ : ℕ × ℕ => ℂ) 1 i c = c • monomial i := by
-    ext j
-    by_cases hj : j = i
-    · simp [hj, monomial]
-    · simp [monomial, Pi.single_eq_of_ne hj]
-  change A (lp.single 1 i c) = B (lp.single 1 i c)
-  rw [hs, map_smul, map_smul, eq]
-
 theorem star_monomial (i : ℕ × ℕ) : star (monomial i) = monomial i := by
   ext j
   rw [lp.star_apply]
@@ -57,11 +43,11 @@ theorem conjOp_apply (A : Bidisk →L[ℂ] Bidisk) (x : Bidisk) :
 theorem star_product (f g : Bidisk) :
     star (cauchyProduct f g) = cauchyProduct (star f) (star g) := by
   have one (i) : conjOp (cauchyProduct (monomial i)) = cauchyProduct (monomial i) := by
-    apply basis_ext'
+    apply basis_ext
     intro j
     rw [conjOp_apply, star_monomial, cauchy_monomial, star_monomial]
   have both : conjOp (cauchyProduct.flip g) = cauchyProduct.flip (star g) := by
-    apply basis_ext'
+    apply basis_ext
     intro i
     have h := DFunLike.congr_fun (one i) (star g)
     rw [conjOp_apply, star_star] at h
@@ -77,7 +63,7 @@ private theorem commute_star (A : Bidisk →L[ℂ] Bidisk)
     (diag : ∀ i, ∃ c : ℂ, conj c = c ∧ A (monomial i) = c • monomial i) (u : Bidisk) :
     star (A u) = A (star u) := by
   have he : conjOp A = A := by
-    apply basis_ext'
+    apply basis_ext
     intro i
     obtain ⟨c, hc, hA⟩ := diag i
     rw [conjOp_apply, star_monomial, hA, star_smul, star_monomial, show star c = c from hc]
