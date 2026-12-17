@@ -2,17 +2,37 @@
 
 The local round read commit 36099ff1 against base 0c9764268 on the
 brief beside this record. Codex (gpt-6.2-sol, high effort) and agy
-(Gemini 4 Neon high) read it as the standing T3 pair. The offer of
-further readers through the question tool is open, and the pair's
-reads are the complete local round until the owner answers it.
+(Gemini 4 Neon high) read it as the standing T3 pair. The owner then
+chose two further readers, grok at high and free Muse, on the same
+brief.
 
-Both readers confirm the headline statements against the source:
+- grok reached its six-minute cap with no findings (exit 124).
+- Muse returned no verdict. The Go row has no route today
+  (`provider.no-route`), and the Zen row refused with
+  `provider.free-limit`.
+- Under the standing fallback, DeepSeek and HY4 refused with the same
+  Zen free limit. The free vibe GLM route stopped at its turn limit after
+  its shell calls were denied, with no findings.
+- The first rung of the fallback, agy on Claude Sonnet 5.5 high, was
+  tried for grok's vacancy on beb3c9140 and returned no report: the
+  third-party quota was spent (HTTP 429, reset in 41 hours).
+- SubQ Savant on OpenCode Go returned a report. It read the branch head
+  c22ce84c0 (the fixes below included), not 36099ff1, since its launcher
+  reads the checkout.
+
+Codex and agy confirm the headline statements against the source:
 `compatible_rotation`, `left_form`, `product_surjective`,
 `exists_rotation_preservesLower`, `productEquiv`, `towerEquiv` and
 `towerPermEquiv`. Both solve the sedenion base by hand and get the
 three cube roots of unity. Both check the four multiplication cases of
 `dihedralPerm` against Mathlib's `DihedralGroup`. Both find that
 `automorphisms k` assumes only real linearity and multiplicativity.
+Savant confirms claims 1 to 4, confirms claim 5 with a correction to
+the brief's wording, leaves the axiom half of claim 6 unchecked, and
+calls claim 7 mostly confirmed, where agy finds it partially
+falsified (the fixed rows below). Savant had no shell beyond `pwd` and
+`ls`, so it read no git history, and it could not read the workspace
+guides outside the checkout.
 
 ## Findings and dispositions
 
@@ -27,6 +47,11 @@ three cube roots of unity. Both check the four multiplication cases of
 | The axiom report of `towerPermEquiv` and `symmetricEquiv` is unrecorded | codex, agy | Fixed: both report propext, Classical.choice and Quot.sound on 64e83e6cf |
 | `hc` and `hd` of `coeff_sign` follow from the other hypotheses | codex | Kept: the single caller supplies them, and a derivation inside the lemma changes no headline |
 | `hxn` of `coeff_sign` stands at the end of its parameter list | agy | Kept: order only |
+| `left_form` has no docstring | Savant | Fixed |
+| "At level four the idempotent unit coefficients" misnames `base_theta` | Savant | Refuted: at level four (n = 1) the coefficient θ lies in `Tower ℝ 1`, the type `base_theta` classifies |
+| "Equal orders" overstates how `symmetricEquiv` is built | Savant | Refuted: the sentence states faithfulness first; equal orders are the equal cardinalities the proof uses |
+| The terminal `simp [axis]` of CompatibleRotation could be `simp only` | Savant | Kept: the proof-hygiene rule admits a `simp` that closes its goal |
+| The brief lists unit and star as conditions of `automorphisms` | Savant | Boundary: brief wording; the carrier requires multiplicativity alone, as the brief's falsifier asks the reader to check |
 | `ci/headline-results.tsv` has no row for the decomposition | codex | Boundary: a headline row needs a Rocq partner and a challenge configuration, which wait for the open Rocq replay |
 
 The session also found escaped backticks in the docstrings of the three
@@ -40,13 +65,16 @@ commit removes them.
 the kernel replay of 436 tracked modules, with both fixtures rejected.
 On the fix commit 64e83e6cf the three modules build with `--wfail`, each
 replays through `leanchecker`, and the eight headline declarations report
-only propext, Classical.choice and Quot.sound.
+only propext, Classical.choice and Quot.sound. On 768fc7e13, which adds
+the `left_form` docstring, EakinSathaye builds with `--wfail` and
+replays through `leanchecker`.
 
 ## Conjectures recorded, not proved here
 
-- For fixed σ the pair (g, θ) of `compatible_rotation` is unique. Both
-  readers derive this by hand from `coeffAt`, `coeffMul_neg_neg` and
-  `pairWith`. A Lean lemma would falsify or confirm it.
+- For fixed σ the pair (g, θ) of `compatible_rotation` is unique. Codex
+  and agy derive this by hand from `coeffAt`, `coeffMul_neg_neg` and
+  `pairWith`; Savant derives it from `blocks_inf` and `tens_injective`.
+  A Lean lemma would falsify or confirm it.
 - An upper split doubling over the definite octonions admits no real
   order-three mixing automorphism. agy argues this by hand from the
   system whose nonzero branch needs b² = −3/4. Codex shows only that the
@@ -56,6 +84,6 @@ only propext, Classical.choice and Quot.sound.
 
 ## Open
 
-The Rocq replay of the headline statements stays open. Both readers
+The Rocq replay of the headline statements stays open. Codex and agy
 estimate 2,500 to 4,500 Rocq lines on existing `rocq/quantum`
-foundations; the estimate is a hypothesis.
+foundations, and Savant 3,000 to 5,000; each estimate is a hypothesis.
