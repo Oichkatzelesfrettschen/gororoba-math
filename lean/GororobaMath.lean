@@ -136,6 +136,7 @@ public import GororobaMath.CayleyDickson.GramHigh
 public import GororobaMath.CayleyDickson.GramInterlace
 public import GororobaMath.CayleyDickson.GramTrace
 public import GororobaMath.CayleyDickson.GramScore
+public import GororobaMath.CayleyDickson.GramRadius
 public import GororobaMath.CayleyDickson.GramWindowTest
 public import GororobaMath.CayleyDickson.GramBlockScore
 public import GororobaMath.CayleyDickson.GramResponse
