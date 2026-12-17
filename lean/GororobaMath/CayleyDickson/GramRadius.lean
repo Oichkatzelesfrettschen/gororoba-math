@@ -79,3 +79,4 @@ theorem radius_tendsto : ∀ᵐ ω ∂gaussLaw,
   simp only [Real.norm_eq_abs, sq_abs]
 
 end GramLimit
+end

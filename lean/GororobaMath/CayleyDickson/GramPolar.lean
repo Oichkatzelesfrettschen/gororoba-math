@@ -175,9 +175,10 @@ theorem gaussian_direction {ι : Type*} [Fintype ι] [Nonempty ι]
     change C = ENNReal.ofReal (((volume : Measure F).toSphere univ).toReal)⁻¹
     rw [ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hT0 hTt),
       ENNReal.ofReal_toReal hTt]
-    exact (ENNReal.eq_inv_of_mul_eq_one_left (by rwa [mul_comm] at hone)).trans rfl
+    exact ENNReal.eq_inv_of_mul_eq_one_left (by rwa [mul_comm] at hone)
   refine ⟨hf, Measure.ext fun s hs => ?_⟩
   rw [key s hs, CayleyDickson.Tower.uniformSphere, Measure.smul_apply, smul_eq_mul, ← hC,
     mul_comm]
 
 end GramLimit
+end

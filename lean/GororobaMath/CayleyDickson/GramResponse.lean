@@ -113,12 +113,7 @@ theorem pair_law (t : Bits (h + 1)) (k : ℕ) :
     MeasurePreserving (fun g : Draw k h =>
       (assemble (pairOrder t k)).symm (fun i => row i (g i)))
       (arrayLaw k h) ((normalVector (restDim k h)).prod (normalVector (pairDim k))) := by
-  have hr : MeasurePreserving (fun g : Draw k h => fun i => row i (g i))
-      (arrayLaw k h) (arrayLaw k h) :=
-    ⟨Measurable.of_eval fun i => (row_law (h := h) i).measurable.comp
-        (show Measurable (fun g : Draw k h => g i) from measurable_pi_apply i),
-      array_law⟩
-  exact (MeasurePreserving.symm _ (assemble_law (pairOrder t k))).comp hr
+  exact (MeasurePreserving.symm _ (assemble_law (pairOrder t k))).comp row_map_law
 
 theorem pair_read (t : Bits (h + 1)) (g : Draw k h) (i : PairIndex k) :
     ((assemble (pairOrder t k)).symm g).2 (Fintype.equivFinOfCardEq (pair_size k) i) =

@@ -11,7 +11,7 @@ public import GororobaMath.CayleyDickson.GramPolar
 
 An eigenvalue count transfers along an injective map of eigenvalues whose
 eigenspaces do not shrink. A Gram eigenvector at `σ ^ 2` lifts to dilation
-eigenvectors at `σ` and `-σ`, so twice a Gram count is at most the dilation
+eigenvectors at `σ` and `-σ` when `σ ≠ 0`, so twice a Gram count is at most the dilation
 count over the two sign intervals. Restricting the full dilation to the
 retained coordinates moves an interval count by at most the number of
 deleted coordinates.
@@ -225,7 +225,6 @@ theorem submatrix_interval (M : Matrix β β ℝ) {e : α → β} (he : Function
 
 end Compress
 
-
 section Direction
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -281,9 +280,13 @@ open GramLimit
 
 variable {k h : ℕ}
 
-/-- A Gaussian vector of dimension §2 ^ j§ read as a draw over the index split. -/
+/-- The cells of a draw labeled by the coordinates of a vector of dimension `2 ^ j`. -/
+def cellEquiv {j : ℕ} (e : j = k + (h + 1)) : Cell k h ≃ Fin (2 ^ j) :=
+  (idxEquiv k (h + 1)).trans ((labels (k + (h + 1))).trans (finCongr (congrArg (2 ^ ·) e.symm)))
+
+/-- A Gaussian vector of dimension `2 ^ j` read as a draw over the index split. -/
 def drawOf {j : ℕ} (e : j = k + (h + 1)) (ξ : Fin (2 ^ j) → ℝ) : Draw k h :=
-  fun b u => ξ (Fin.cast (congrArg (2 ^ ·) e.symm) (labels (k + (h + 1)) (idx b (h + 1) u)))
+  fun b u => ξ (cellEquiv e (b, u))
 
 /-- The unit operand of a nonzero Gaussian vector is a multiple of the Gaussian operand. -/
 theorem unit_eq (u₀ : Surface (Ambient (k + (h + 1)))) (ξ : Fin (2 ^ (k + (h + 1))) → ℝ)
@@ -417,8 +420,9 @@ theorem level_count (u₀ : Surface (Ambient (k + (h + 1))))
   omega
 
 open Classical in
-/-- At one level, the sphere window of the unit operand is bounded by the absolute window count
-of the Gaussian dilation spectrum, halved, plus the deleted-coordinate defect. -/
+/-- At level `j = k + (h + 1)`, the Gram spectral mass of the unit operand in the scaled window
+is at most the absolute window count of the Gaussian dilation spectrum over `2 * 2 ^ j`, plus
+the deleted-coordinate defect `2 / 2 ^ k`. -/
 theorem level_bridge (u₀ : Surface (Ambient (k + (h + 1))))
     (ξ : Fin (2 ^ (k + (h + 1))) → ℝ) {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ : ρ < ρ') (hρ1 : ρ' ≤ 1 / 2) :
     gramMeasure (unitOperand (k + (h + 1)) (direction u₀ (WithLp.toLp 2 ξ)))

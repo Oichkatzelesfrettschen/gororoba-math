@@ -13,7 +13,9 @@ One probability space carries an independent standard Gaussian vector of every d
 tends to one almost surely. At level `j = k + (h + 1)` the unit operand of the direction is the
 Gaussian frequency-block operand divided by that radius, so the frequency-block window bound
 majorizes the sphere window. The resulting witness of `CoupledCompression` removes the
-compression hypothesis from the tail rate and the atom bound of the limiting law.
+compression hypothesis from the tail rate, the zero mass at four and the edge window bound
+`7 r^(2/3)` of the limiting law, and with the window bound the fraction of Gram eigenvalues above
+four converges almost surely for every family of uniform unit vectors.
 -/
 
 @[expose] public section
@@ -26,18 +28,16 @@ namespace GramLimit.High
 
 variable {j k h : ℕ}
 
-/-- The cells of a draw labeled by the coordinates of a vector of dimension `2 ^ j`. -/
-def cellEquiv (e : j = k + (h + 1)) : Cell k h ≃ Fin (2 ^ j) :=
-  (idxEquiv k (h + 1)).trans ((labels (k + (h + 1))).trans (finCongr (congrArg (2 ^ ·) e.symm)))
-
 /-- Reading a Gaussian vector as a draw preserves the law. -/
 theorem draw_law (e : j = k + (h + 1)) :
     MeasurePreserving (drawOf e) (Measure.pi fun _ : Fin (2 ^ j) => gaussianReal 0 1)
       (arrayLaw k h) := by
   have hp := measurePreserving_piCongrLeft (fun _ : Cell k h => gaussianReal 0 1)
     (cellEquiv e).symm
-  have hc := MeasurePreserving.symm _ (flatten_law k h)
-  have hfun : drawOf e = (MeasurableEquiv.curry (BitVec k) (Bits (h + 1)) ℝ).symm.symm ∘
+  have hc : MeasurePreserving (MeasurableEquiv.curry (BitVec k) (Bits (h + 1)) ℝ)
+      (Measure.pi fun _ : Cell k h => gaussianReal 0 1) (arrayLaw k h) :=
+    MeasurePreserving.symm _ (flatten_law k h)
+  have hfun : drawOf e = MeasurableEquiv.curry (BitVec k) (Bits (h + 1)) ℝ ∘
       MeasurableEquiv.piCongrLeft (fun _ : Cell k h => ℝ) (cellEquiv e).symm := by
     funext ξ b u
     change ξ (cellEquiv e (b, u)) =
@@ -53,12 +53,7 @@ def rowDraw (e : j = k + (h + 1)) (ω : ∀ i : ℕ, Fin (2 ^ i) → ℝ) : Draw
 
 theorem rowDraw_law (e : j = k + (h + 1)) :
     MeasurePreserving (rowDraw e) gaussLaw (arrayLaw k h) := by
-  have hr : MeasurePreserving (fun g : Draw k h => fun i => row i (g i))
-      (arrayLaw k h) (arrayLaw k h) :=
-    ⟨Measurable.of_eval fun i => (row_law (h := h) i).measurable.comp
-        (show Measurable (fun g : Draw k h => g i) from measurable_pi_apply i),
-      array_law⟩
-  exact (hr.comp (draw_law e)).comp (gaussLaw_eval j)
+  exact (row_map_law.comp (draw_law e)).comp (gaussLaw_eval j)
 
 theorem rowInv_rowDraw (e : j = k + (h + 1)) (ω : ∀ i : ℕ, Fin (2 ^ i) → ℝ) :
     rowInv k h (rowDraw e ω) = drawOf e (ω j) :=
@@ -178,19 +173,32 @@ theorem gauss_coupled : CoupledCompression gaussLaw gaussDir := by
         2 * 2 ^ j / 2 ^ (n + 1) / 2 := by gcongr
     linarith
 
-/-- The limiting law has no atom at four, and its tail above four is the moment-series mass up
-to `23 · 4⁻ⁿ`. -/
+/-- The limiting law gives mass zero to four, and its tail above four is the moment-series mass
+up to `23 · 4⁻ⁿ`. -/
 theorem gauss_tail :
     (limitingLaw : Measure ℝ) {4} = 0 ∧
     ∀ n, |(limitingLaw : Measure ℝ).real (Set.Ioi 4) - momentMass moments n| ≤
       23 * (1 / 4 : ℝ) ^ n :=
   coupled_tail gaussDir_law gauss_coupled
 
-/-- The limiting law gives the closed window of half-width `r` around the edge at most
-`7 r^(2/3)`. -/
+/-- The limiting law gives mass at most `7 r^(2/3)` to the eigenvalues `x` whose square root
+lies within `r` of `2`. -/
 theorem gauss_window (r : ℝ) (hr : 0 < r) :
     (limitingLaw : Measure ℝ).real {x | |2 - Real.sqrt x| ≤ r} ≤ 7 * r ^ (2 / 3 : ℝ) :=
   coupled_window gaussDir_law gauss_coupled r hr
+
+/-- The limiting law satisfies the edge window bound `Window`. -/
+theorem gauss_window_law : Window (limitingLaw : Measure ℝ) := fun r hr _ =>
+  (gauss_window r hr).trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
+
+/-- For every family of uniform unit vectors on one probability space, the fraction of Gram
+eigenvalues above four converges almost surely to the tail mass of the limiting law above four. -/
+theorem sphere_tail_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (v : ∀ n : ℕ, Ω → Surface (Ambient n))
+    (law : ∀ n, MeasurePreserving (v n) P (uniformSphere (Ambient n))) :
+    ∀ᵐ x ∂P, Tendsto (fun n => (gramLaw (unitOperand n (v n x)) : Measure ℝ).real (Set.Ioi 4))
+      atTop (𝓝 ((limitingLaw : Measure ℝ).real (Set.Ioi 4))) :=
+  (empirical_limit v law).mono fun _ hw => gauss_window_law.strictTailLimit hw
 
 end GramLimit
 end

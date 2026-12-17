@@ -254,7 +254,7 @@ end Gaussian
 section Rows
 variable {h : ℕ}
 
-/-- The inverse of `mixing`. -/
+/-- The isometry `mixing` as a linear isometry equivalence. -/
 def mixingEquiv (h : ℕ) : Space h ≃ₗᵢ[ℝ] Space h :=
   LinearIsometryEquiv.ofSurjective (mixing h)
     (LinearMap.surjective_of_injective (f := (mixing h).toLinearMap) (mixing h).injective)
@@ -647,7 +647,6 @@ theorem frequency_window (hk : 1 ≤ k) {δ ρ : ℝ} (hr : 0 ≤ ρ) (hw : ρ <
     fun t => blockOrder hk t.1
   let P : Rep h → (Fin (pairDim k - 1 + 1) → ℝ) →ₗ[ℝ] E →ₗ[ℝ] E :=
     fun t => gaussDil k h ∘ₗ embedZ (p t)
-  have hpow : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
   refine gaussian_mean_window (gaussDil k h) D
     (fun w => dilationLin_isSymmetric (gaussLin k (h + 1) (rowInv k h w)))
     (fun w => dilationLin_isSymmetric _) (EuclideanSpace.basisFun _ ℝ) T
@@ -692,7 +691,6 @@ theorem frequency_window (hk : 1 ≤ k) {δ ρ : ℝ} (hr : 0 ≤ ρ) (hw : ρ <
     ring_nf
     exact le_rfl
   · rw [(zero_energy k h).2]
-    have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
     rw [pow_succ, pow_succ]
     apply le_of_eq
     field_simp
