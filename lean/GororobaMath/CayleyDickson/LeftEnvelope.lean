@@ -36,8 +36,8 @@ tables:
 The construction uses neither the commutant nor semisimplicity; it holds over `ℚ`, over every field
 of odd characteristic and over `ℤ[1/2]`. Neither hypothesis can be dropped from the general
 theorem: at `k = 2` over every nontrivial commutative ring, right multiplication by `e 1` commutes
-with every left table (`Tower.leftEnvelope_two_ne_top`), and over every nontrivial ring of
-characteristic two every sign is `1`, so the tables commute with the XOR shift by `1` at every
+with every left table (`Tower.leftEnvelope_two_ne_top`), and over every nontrivial commutative ring
+of characteristic two every sign is `1`, so the tables commute with the XOR shift by `1` at every
 `k ≥ 1` (`Tower.leftEnvelope_charTwo_ne_top`).
 
 ## Main results
@@ -146,8 +146,8 @@ private theorem one_index_ne_zero {n : ℕ} (hn : 1 ≤ n) : (1#n : BitVec n) �
   simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h] at ht
 
 /-- At every level `k ≥ 3` each nonzero index `x` has basis indices `a, b` whose associator phase
-with `x` is true, so that `[e a, e b, e x]` is nonzero wherever `2 ≠ 0`: take `a` nonzero and
-distinct from `x`, and `b` from `Tower.common_witness`. -/
+with `x` is true, so that `e a * (e b * e x)` is `-((e a * e b) * e x)` (`Tower.e_mul_e_mul_e`):
+take `a` nonzero and distinct from `x`, and `b` from `Tower.common_witness`. -/
 theorem exists_assocPhase_eq_true_of_ne_zero (hk : 3 ≤ k) {x : BitVec k} (hx : x ≠ 0#k) :
     ∃ a b : BitVec k, assocPhase a b x = true := by
   obtain ⟨a, ha, hax⟩ := other_axis (by omega) x
@@ -253,8 +253,9 @@ theorem commute_leftTable_iff (h2 : IsUnit (2 : K)) (hk : 3 ≤ k)
   · rintro ⟨c, rfl⟩ a
     exact (Matrix.scalar_commute c (fun r => Commute.all c r) (leftTable K k a)).eq
 
-/-- A matrix that commutes with every left table and has a nonzero entry off the diagonal keeps
-the envelope proper: it would commute with every matrix unit. -/
+/-- A matrix that commutes with every left table and has a nonzero entry `C i j`, `i ≠ j`, keeps the
+envelope proper: a full envelope would make it commute with the matrix unit `E j j`, whose
+products with `C` differ at `(i, j)`. -/
 theorem leftEnvelope_ne_top_of_commute {C : Matrix (BitVec k) (BitVec k) K}
     (hC : ∀ a, C * leftTable K k a = leftTable K k a * C) {i j : BitVec k} (hij : i ≠ j)
     (hCij : C i j ≠ 0) : leftEnvelope K k ≠ ⊤ := by
