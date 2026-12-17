@@ -13,7 +13,8 @@ copies through one imaginary unit isolates a complex line, and the copies
 over two orthogonal units force a common coefficient. The result is a
 single octonion automorphism `g` and a single unit coefficient `θ` with
 `σ (iota z) = lift g (tens z θ)` for every pure octonion `z`, and
-`coeffMul θ θ = θ`.
+`coeffMul θ θ = θ`. The tower doubles by
+`mk a b * mk c d = mk (a * c - star d * b) (d * a + b * star c)` (`Tower.mk_mul_mk`).
 -/
 
 @[expose] public section
@@ -325,9 +326,8 @@ private theorem pair_of_perp {x b c : O} (h : QuaternionPair x b) (hc : c ∈ pe
         rw [right_alternative_three, mul_self_eq_neg_smul_of_re_eq_zero hc1, hcn, one_smul,
           mul_neg, mul_one] }
 
-private theorem swap_perp {x b c : O} (h : QuaternionPair x b) (hc : c ∈ perp x b)
-    (hcn : dot 3 c c = 1) : b ∈ perp x c := by
-  have h' := pair_of_perp h hc hcn
+private theorem swap_perp {x b c : O} (h : QuaternionPair x b) (hc : c ∈ perp x b) :
+    b ∈ perp x c := by
   have hp := mem_perp.mp hc
   refine mem_perp.mpr (fun i => ?_)
   have all : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by revert i; decide
@@ -347,7 +347,7 @@ theorem range_inf_range {x b c : O} (h : QuaternionPair x b) (hc : c ∈ perp x 
     (hcn : dot 3 c c = 1) :
     LinearMap.range (embed x b) ⊓ LinearMap.range (embed x c) = line x := by
   have h' := pair_of_perp h hc hcn
-  have hb := swap_perp h hc hcn
+  have hb := swap_perp h hc
   have hxb : x * b ∈ perp x c := (h'.perp_stable ⟨e ℝ 2 1#2, by rw [embed_e]; rfl⟩ hb).1
   apply le_antisymm
   · rintro z ⟨⟨q, rfl⟩, hz⟩
@@ -403,7 +403,7 @@ theorem map_line {n : ℕ} (σ : automorphisms (2 + n + 1)) {x : O} (hx : re 3 x
   obtain ⟨b, c, hp, hc, hcn⟩ := exists_frame hx hxn
   obtain ⟨a₁, b₁, -, e₁⟩ := exists_map_image σ (extendAut hp hc hcn)
   obtain ⟨a₂, b₂, -, e₂⟩ := exists_map_image σ
-    (extendAut (pair_of_perp hp hc hcn) (swap_perp hp hc hcn) hp.right_unit)
+    (extendAut (pair_of_perp hp hc hcn) (swap_perp hp hc) hp.right_unit)
   rw [map_standard] at e₁
   rw [map_standard] at e₂
   have key : (blocks (line x) n).map σ.val.toLinearMap =

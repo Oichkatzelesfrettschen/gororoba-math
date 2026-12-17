@@ -149,9 +149,11 @@ columns and spanning relations for both parts.
    and the adjoined unit. The raw Gram eigenvalue equals the squared
    norm. Normalizing gives eigenvalue one for every nonzero operand.
    At zero the raw inclusion holds and the normalized fixed space vanishes.
-7. **Automorphisms (partial).** The order-three rotation and reflection
-   commute with diagonal lifts. Their direct product embeds faithfully.
-   The remaining surjectivity problem begins at level four.
+7. **Automorphisms (Lean proved, Rocq open).** The order-three rotation
+   and reflection commute with diagonal lifts. From level four on, their
+   direct product with the lower automorphism group is the whole group
+   (`productEquiv`), and iteration from the octonions gives
+   `towerPermEquiv`.
 8. **Extremal spectra (Lean proved, Rocq open).** [EigenvalueInterval](../lean/GororobaMath/CayleyDickson/EigenvalueInterval.lean)
    proves BCDI 8.3 in both directions for all nonzero operands.
    Theorem `normalizedGram_scale` cancels the two scalar factors
@@ -371,9 +373,12 @@ x as a block tensor, and dual vectors on two image lines force the
 coefficients of orthogonal units to agree up to sign (`coeff_sign`).
 Theorem `compatible_rotation` collects one octonion automorphism g and one
 unit coefficient θ with `coeffMul n θ θ = θ` and σ(ι z) = lift g (tens z θ)
-for every pure octonion z. The pure map is an isometry that respects
-orthogonal products, `pure_mul` extends it to every product, and the
-sign of `coeffMul n θ θ` is absorbed by replacing θ with −θ.
+for every pure octonion z. The pure map V is an isometry that sends
+products of orthogonal pure octonions to a common multiple μ = ±1 of the
+image products. When μ = −1, replacing V and θ by −V and −θ keeps every
+block tensor and makes θ idempotent. `pure_mul` carries the product
+rule from orthogonal pairs to all pairs of pure octonions, and the
+extension of V that fixes 1 is then multiplicative on all octonions.
 
 [EakinSathaye](../lean/GororobaMath/CayleyDickson/EakinSathaye.lean)
 inducts from the sedenions. At level four the idempotent unit
@@ -763,5 +768,5 @@ The two directions use the same eight-generator period.
    recursion from the signed maximal descent. For 8.3, combine its top
    eigenvector with scalar interpolation and a universal norm bound.
    Test level four at 0, 1, 2 and 3 for multiplicities 4, 8, 4 and 0.
-   For Eakin–Sathaye, replay `compatible_rotation`, `product_surjective`
-   and `towerEquiv` in Rocq.
+   For Eakin–Sathaye, replay `compatible_rotation`, `product_surjective`,
+   `towerEquiv` and `towerPermEquiv` in Rocq.

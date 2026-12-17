@@ -12,6 +12,8 @@ The proof corrects an automorphism by the octonion automorphism of
 `compatible_rotation`, reads its coefficient as a power of the order-three
 rotation, and inducts through the quaternion insertion: the restriction to the
 inserted copy is an automorphism one level down, whose rotation is already known.
+The tower doubles by `mk a b * mk c d = mk (a * c - star d * b) (d * a + b * star c)`
+(`Tower.mk_mul_mk`), and the dihedral group is Mathlib's `DihedralGroup 3`.
 -/
 
 @[expose] public section
@@ -462,7 +464,7 @@ theorem product_surjective {k : ℕ} (hk : 2 ≤ k) : Function.Surjective (produ
   obtain ⟨i, hi⟩ := left_form n f
   exact mem_range_of_left hk f i hi
 
-/-- The open obligation of the dihedral descent: one of the three rotations corrects
+/-- From the sedenions on, one of the three rotations, applied on the right, corrects
 every automorphism to one that preserves the lower algebra. -/
 theorem exists_rotation_preservesLower {k : ℕ} (hk : 2 ≤ k) (f : automorphisms (k + 2)) :
     ∃ i : ZMod 3, PreservesLower (f * (symmetry k (r i))⁻¹).val :=

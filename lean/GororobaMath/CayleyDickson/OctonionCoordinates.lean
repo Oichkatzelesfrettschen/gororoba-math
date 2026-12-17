@@ -8,10 +8,12 @@ public import GororobaMath.CayleyDickson.AnnihilatorBound
 /-!
 # Octonion coordinates of the real tower
 
-Level 3 + n splits into 2ⁿ octonion coordinates by its last n doublings.
-The scalar copy `up` places a coefficient of level n in the real part of
-each coordinate, and `tens z c` places the multiples `c` of one octonion
-`z`. For pure `z` the second is the product of `iota z` with `up c`.
+Level 3 + n splits into 2ⁿ octonion coordinates by its last n doublings,
+under the product `mk a b * mk c d = mk (a * c - star d * b) (d * a + b * star c)`
+(`Tower.mk_mul_mk`). The scalar copy `up` places a coefficient of level n in
+the real part of each coordinate, and `tens z c` places the multiples `c` of
+one octonion `z`, conjugating the upper half of `c` at each doubling
+(`tens_mk`). For pure `z` the second is the product of `iota z` with `up c`.
 Products of two such pure pieces with anticommuting octonions follow one
 coefficient rule `coeffMul`, the same for every pair.
 -/
