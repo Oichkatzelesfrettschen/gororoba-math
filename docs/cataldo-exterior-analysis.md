@@ -879,10 +879,8 @@ throat mode near zero and has decaying value and slope. Its Wronskian
 with the minus solution tends to zero and stays constant on each
 overlap interval. `threshold_contact` carries this zero through any
 valid inward transport. `neutral_projection` gives Q = 0 and
-3SP/2 = 2μ. The remaining physical input is a construction of that
-neutral solution at the enclosed stiffness for the selected throat
-mode. A numerical bracket alone supplies neither the function nor
-the proof of its endpoint conditions.
+3SP/2 = 2μ. The compact construction below supplies the neutral
+solution for the selected throat mode at an interior stiffness.
 
 [Dereziński and Faupin](https://arxiv.org/abs/2111.04109v2),
 Propositions 1.7 and 1.8, distinguish nonzero frequency from the
@@ -939,7 +937,8 @@ and (6+3m)K(2/3)ᵐ respectively. After removing a positive factor
 the minor is −Vₗ(sᵣVᵣ+Dᵣ)−(sₗVₗ+Dₗ)Vᵣ. The exact rational replay
 in `ci/cataldo_compact.py` uses m = 120 and rounds outward to a
 192-bit fractional grid. The lower and upper signs enclose a crossing.
-The sign change gives existence. Uniqueness of the stiffness remains open.
+The sign change gives a zero of `compactMismatch`. Uniqueness of
+the stiffness remains open.
 
 `threshold_from_jets` consumes both finite tests, compact solutions
 with the required endpoint behavior and their midpoint data. The
@@ -1020,7 +1019,8 @@ Along the segment z + iy the chain rule gives Im(i Q_z) = Re(Q_z).
 Analyticity bounds the derivative variation by a constant times the
 distance to (C,0). Thus the error after dividing by the positive height
 Y is O(k²) throughout any fixed quadratic window, even when Y is much
-smaller than k². The subtraction disappears for real base data.
+smaller than k². The subtraction disappears when Im Q(c,z) = 0. Real coordinates
+alone do not imply this condition.
 
 At fixed stiffness, `moving_window_jet` ties R to the signed series
 and gives a quadratic Taylor remainder for the connection ratio.

@@ -136,3 +136,36 @@ Classical.choice and Quot.sound. Lean rejects a copy with weight 1
 and an omitted term. The arithmetic check rejects weight 1 at index 1,
 a 23-term control and a reversed tail derivative. The concrete endpoint
 inequalities still require kernel proofs.
+
+## Neutral contact and the two local estimates
+
+The T3 review at a336b27f8 covers the finite comparisons, the endpoint
+equations and the specialization of the projected pair. The acting
+review checks that state 119 contains 120 terms and that the initial
+bound covers indices 0 through 23. The negative throat denominator
+reverses the reciprocal endpoints. Lean rejects the opposite lower
+sign and a proposed zero reciprocal of −2.
+
+The quick gate passes. Lean 4.35 builds the fourteen modules with
+warnings fatal. Individual kernel replays pass. The axiom reports for
+the endpoint tests, selected basis, exterior contact, projected secant
+and connection estimate list propext, Classical.choice and Quot.sound.
+
+Muse checks the two signs, the singular normalization and the joint
+coefficient witnesses. The diff omits imported definitions. Direct
+inspection gives rotated(1) = i/√3 and logScale(k) = k² log k.
+Two Lean examples confirm the limits of the conclusions. The choice
+S = i and P = −4μi/3 satisfies 3SP/2 = 2μ with Im S = 1. The constant
+Q = i has zero subtracted secant and uncorrected quotient 1/Y.
+The secant theorem keeps Im Q(c,z) = 0 explicit. The fixed-stiffness
+estimate supplies a remainder constant for each selected germ.
+The upper-zero family and uniform bounds remain separate obligations.
+
+HY4 checks the reciprocal order, both tail widths, derivative
+orientation and the Wronskian argument. Its wording finding separates
+the zero of compactMismatch from the physical contact. The analysis
+now names the mismatch explicitly. The compact lift includes the
+coordinate derivative and value rescaling. A bare equality of the
+two potentials would omit those factors. The Go SubQ read times
+out after 150 seconds and supplies no verdict. Both completed Zen
+reviews use the same public diff and assume the imported lemmas.
