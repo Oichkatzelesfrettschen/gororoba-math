@@ -5,23 +5,24 @@ public import GororobaMath.CayleyDickson.AssociatorWitness
 public import GororobaMath.CayleyDickson.TowerModule
 public import Mathlib.Algebra.Star.Rat
 public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.CharP.Two
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # The associative envelope of the left tables
 
 Convention: `Tower K k` and its basis `Tower.e K k p`, `p : BitVec k`, are those of
-`GororobaMath.CayleyDickson.Tower` and `GororobaMath.CayleyDickson.TowerModule`, top bit
-outermost, and `e k p * e k q = -e k (p ^^^ q)` exactly when `Tower.negSign k p q` holds.
-`Tower.leftTable K k a` is the matrix of left multiplication by `e k a` in that basis: column
-`x` holds the sign of `e k a * e k x` at row `a ^^^ x` (`Tower.toMatrix_mulLeft_e`), with the
-signs of `Tower.negSign`, which `ci/compare_signs.sh` compares with `cd_core.cd_sign` of
-gororoba-quantum. `Tower.leftEnvelope K k` is the subalgebra of matrices that the left tables
-generate.
+`GororobaMath.CayleyDickson.Tower` and `GororobaMath.CayleyDickson.TowerModule`, top bit outermost,
+and `e k p * e k q` is `-e k (p ^^^ q)` when `Tower.negSign k p q` holds and `e k (p ^^^ q)`
+otherwise (`Tower.e_mul_e`). `Tower.leftTable K k a` is the matrix of left multiplication by
+`e k a` in that basis: column `x` holds the sign of `e k a * e k x` at row `a ^^^ x`
+(`Tower.toMatrix_mulLeft_e`), with the signs of `Tower.sign`, the integer form of `Tower.negSign`,
+which `ci/compare_signs.sh` compares with `cd_core.cd_sign` of gororoba-quantum at levels 3 to 6.
+`Tower.leftEnvelope K k` is the subalgebra of matrices that the left tables generate.
 
-Over a field in which `2 ≠ 0` and at every level `k ≥ 3`, the left tables generate the whole
-matrix algebra (`Tower.leftEnvelope_eq_top`). The proof builds every matrix unit from the tables:
+Over a commutative ring in which `2` is a unit and at every level `k ≥ 3`, the left tables generate
+the whole matrix algebra (`Tower.leftEnvelope_eq_top`). The proof builds every matrix unit from the
+tables:
 
 * `L (a ^^^ b) * (L a * L b)` is the diagonal matrix with entry `±(-1)^(assocPhase a b x)` at
   `x` (`Tower.diagonal_assocPhase_eq`), the basis form of the associator `[e a, e b, e x]`.
@@ -32,25 +33,26 @@ matrix algebra (`Tower.leftEnvelope_eq_top`). The proof builds every matrix unit
 * `L i * P₀ * L j` is `±` the matrix unit `E i j` (`Tower.single_one_mem`), and the matrix
   units span every matrix.
 
-The construction uses neither the commutant nor semisimplicity, and holds over every field of
-characteristic other than two, finite fields of odd characteristic included. Both hypotheses are
-needed: at `k = 2` over `ℚ` right multiplication by `e 1` commutes with every left table
-(`Tower.leftEnvelope_rat_two_ne_top`), and over `ZMod 2` every sign is `1`, so the tables
-commute with the XOR shift by `1` (`Tower.leftEnvelope_zmodTwo_ne_top`).
+The construction uses neither the commutant nor semisimplicity; it holds over `ℚ`, over every field
+of odd characteristic and over `ℤ[1/2]`. Neither hypothesis can be dropped from the general
+theorem: at `k = 2` over every nontrivial commutative ring, right multiplication by `e 1` commutes
+with every left table (`Tower.leftEnvelope_two_ne_top`), and over every nontrivial ring of
+characteristic two every sign is `1`, so the tables commute with the XOR shift by `1` at every
+`k ≥ 1` (`Tower.leftEnvelope_charTwo_ne_top`).
 
 ## Main results
 
-* `Tower.leftEnvelope_eq_top`: for `k ≥ 3` over a field with `2 ≠ 0`, the left tables generate
-  `Matrix (BitVec k) (BitVec k) K`.
-* `Tower.mem_range_scalar_of_commute_leftTable`: under the same hypotheses, a matrix that commutes
-  with every left table is a scalar matrix.
-* `Tower.adjoin_mulLeft_e_eq_top`: the same statement for the `K`-linear left multiplications
-  `mulLeft K k (e K k a)` in `Module.End K (Tower K k)`.
+* `Tower.leftEnvelope_eq_top`: for `k ≥ 3` over a commutative ring in which `2` is a unit, the left
+  tables generate `Matrix (BitVec k) (BitVec k) K`.
+* `Tower.commute_leftTable_iff`: under the same hypotheses, a matrix commutes with every left table
+  exactly when it is a scalar matrix.
+* `Tower.adjoin_mulLeft_e_eq_top`: the envelope statement for the `K`-linear left multiplications
+  `mulLeft K k (e K k a)` in `Module.End K (Tower K k)`, over a ring whose star is the identity.
 * `Tower.adjoin_mulLeft_e_rat_eq_top`: over `ℚ`, the associative envelope of the rational left
   tables is the full matrix algebra at every level `k ≥ 3`, the envelope statement of ledger row
   A5-762 of gororoba-quantum (`docs/evidence/a5-left-table-census/README.md`, statement 2).
-* `Tower.leftEnvelope_rat_two_ne_top` and `Tower.leftEnvelope_zmodTwo_ne_top`: the controls at
-  the quaternions and in characteristic two.
+* `Tower.leftEnvelope_two_ne_top` and `Tower.leftEnvelope_charTwo_ne_top`: the controls at the
+  quaternions and in characteristic two.
 -/
 
 @[expose] public section
@@ -61,7 +63,7 @@ namespace Tower
 
 section Matrices
 
-variable {K : Type*} [Field K] {k : ℕ}
+variable {K : Type*} [CommRing K] {k : ℕ}
 
 /-- The sign `-1` for `true` and `1` for `false`. -/
 def pm (b : Bool) : K := if b then -1 else 1
@@ -155,8 +157,9 @@ private theorem exists_other_index {n : ℕ} (hn : 2 ≤ n) (r : BitVec n) :
       simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt h1] at ht
   · exact ⟨1#n, one_index_ne_zero (by omega), h⟩
 
-/-- At every level `k ≥ 3` each nonzero index `x` has basis indices `a, b` whose associator with
-`e x` is nonzero: take `a` nonzero and distinct from `x`, and `b` from `Tower.common_witness`. -/
+/-- At every level `k ≥ 3` each nonzero index `x` has basis indices `a, b` whose associator phase
+with `x` is true, so that `[e a, e b, e x]` is nonzero wherever `2 ≠ 0`: take `a` nonzero and
+distinct from `x`, and `b` from `Tower.common_witness`. -/
 theorem exists_assocPhase_eq_true_of_ne_zero (hk : 3 ≤ k) {x : BitVec k} (hx : x ≠ 0#k) :
     ∃ a b : BitVec k, assocPhase a b x = true := by
   obtain ⟨a, ha, hax⟩ := exists_other_index (by omega) x
@@ -166,7 +169,7 @@ theorem exists_assocPhase_eq_true_of_ne_zero (hk : 3 ≤ k) {x : BitVec k} (hx :
 /-- The coordinate projection onto `e 0` lies in the envelope: for one pair `a, b` per nonzero
 `x` with `assocPhase a b x` true, it is the product of the diagonal idempotents
 `(1 + (-1)^(assocPhase a b ·)) / 2`, each `1` at `0` and `0` at its `x`. -/
-theorem diagonal_single_zero_mem (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) :
+theorem diagonal_single_zero_mem (h2 : IsUnit (2 : K)) (hk : 3 ≤ k) :
     Matrix.diagonal (Pi.single (0#k) (1 : K)) ∈ leftEnvelope K k := by
   have hw : ∀ x : BitVec k, ∃ ab : BitVec k × BitVec k,
       x ≠ 0#k → assocPhase ab.1 ab.2 x = true := by
@@ -176,15 +179,16 @@ theorem diagonal_single_zero_mem (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) :
     · obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true_of_ne_zero hk hx
       exact ⟨(a, b), fun _ => hab⟩
   choose w hw using hw
+  obtain ⟨u, hu⟩ := h2
   let S := (leftEnvelope K k).comap (Matrix.diagonalAlgHom K)
   have hphase (a b : BitVec k) : (fun x => (pm (assocPhase a b x) : K)) ∈ S :=
     diagonal_assocPhase_mem a b
   have hprod : (∏ x ∈ Finset.univ.erase (0#k),
-      (2 : K)⁻¹ • (1 + fun y => (pm (assocPhase (w x).1 (w x).2 y) : K))) ∈ S :=
+      (↑u⁻¹ : K) • (1 + fun y => (pm (assocPhase (w x).1 (w x).2 y) : K))) ∈ S :=
     Subalgebra.prod_mem _ fun x _ =>
       Subalgebra.smul_mem _ (Subalgebra.add_mem _ (Subalgebra.one_mem _) (hphase _ _)) _
   have heq : (∏ x ∈ Finset.univ.erase (0#k),
-      (2 : K)⁻¹ • (1 + fun y => (pm (assocPhase (w x).1 (w x).2 y) : K))) =
+      (↑u⁻¹ : K) • (1 + fun y => (pm (assocPhase (w x).1 (w x).2 y) : K))) =
         Pi.single (0#k) 1 := by
     funext y
     rw [Finset.prod_apply]
@@ -194,8 +198,8 @@ theorem diagonal_single_zero_mem (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) :
       refine Finset.prod_eq_one fun x _ => ?_
       rw [Pi.smul_apply, Pi.add_apply, Pi.one_apply,
         assocPhase_eq_false_of_dependent (Or.inr (Or.inr (Or.inl rfl)))]
-      simp only [pm, Bool.false_eq_true, ite_false, smul_eq_mul, one_add_one_eq_two]
-      exact inv_mul_cancel₀ h2
+      simp only [pm, Bool.false_eq_true, ite_false, smul_eq_mul, one_add_one_eq_two, ← hu]
+      exact u.inv_mul
     · rw [Pi.single_eq_of_ne hy]
       refine Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hy, Finset.mem_univ y⟩) ?_
       rw [Pi.smul_apply, Pi.add_apply, Pi.one_apply, hw y hy]
@@ -205,7 +209,7 @@ theorem diagonal_single_zero_mem (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) :
 
 /-- Each matrix unit lies in the envelope: `E i j = ±L i * P₀ * L j`, with `P₀` the coordinate
 projection onto `e 0`. -/
-theorem single_one_mem (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) (i j : BitVec k) :
+theorem single_one_mem (h2 : IsUnit (2 : K)) (hk : 3 ≤ k) (i j : BitVec k) :
     Matrix.single i j (1 : K) ∈ leftEnvelope K k := by
   have heq : Matrix.single i j (1 : K) = (pm (negSign k j j) : K) •
       (leftTable K k i * Matrix.diagonal (Pi.single (0#k) 1) * leftTable K k j) := by
@@ -224,8 +228,9 @@ theorem single_one_mem (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) (i j : BitVec k) :
   exact Subalgebra.smul_mem _ (Subalgebra.mul_mem _
     (Subalgebra.mul_mem _ (leftTable_mem i) (diagonal_single_zero_mem h2 hk)) (leftTable_mem j)) _
 
-/-- For `k ≥ 3` over a field in which `2 ≠ 0`, the left tables generate the full matrix algebra. -/
-theorem leftEnvelope_eq_top (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) : leftEnvelope K k = ⊤ := by
+/-- For `k ≥ 3` over a commutative ring in which `2` is a unit, the left tables generate the full
+matrix algebra. -/
+theorem leftEnvelope_eq_top (h2 : IsUnit (2 : K)) (hk : 3 ≤ k) : leftEnvelope K k = ⊤ := by
   refine eq_top_iff.2 fun M _ => ?_
   rw [Matrix.matrix_eq_sum_single M]
   refine Subalgebra.sum_mem _ fun i _ => Subalgebra.sum_mem _ fun j _ => ?_
@@ -244,15 +249,21 @@ theorem leftEnvelope_le_centralizer {C : Matrix (BitVec k) (BitVec k) K}
   rintro g rfl
   exact hC a
 
-/-- For `k ≥ 3` over a field in which `2 ≠ 0`, a matrix that commutes with every left table is a
-scalar matrix, since it commutes with every matrix unit of the envelope. -/
-theorem mem_range_scalar_of_commute_leftTable (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k)
-    {C : Matrix (BitVec k) (BitVec k) K} (hC : ∀ a, C * leftTable K k a = leftTable K k a * C) :
-    C ∈ Set.range (Matrix.scalar (BitVec k)) := by
-  refine Matrix.mem_range_scalar_of_commute_single fun i j _ => ?_
-  have hmem : Matrix.single i j (1 : K) ∈ Subalgebra.centralizer K {C} :=
-    leftEnvelope_le_centralizer hC (single_one_mem h2 hk i j)
-  exact ((Subalgebra.mem_centralizer_iff K).1 hmem C rfl).symm
+/-- For `k ≥ 3` over a commutative ring in which `2` is a unit, a matrix commutes with every left
+table exactly when it is a scalar matrix: in one direction it commutes with every matrix unit of the
+envelope, and scalar matrices commute with every matrix. -/
+theorem commute_leftTable_iff (h2 : IsUnit (2 : K)) (hk : 3 ≤ k)
+    (C : Matrix (BitVec k) (BitVec k) K) :
+    (∀ a, C * leftTable K k a = leftTable K k a * C) ↔
+      C ∈ Set.range (Matrix.scalar (BitVec k)) := by
+  constructor
+  · intro hC
+    refine Matrix.mem_range_scalar_of_commute_single fun i j _ => ?_
+    have hmem : Matrix.single i j (1 : K) ∈ Subalgebra.centralizer K {C} :=
+      leftEnvelope_le_centralizer hC (single_one_mem h2 hk i j)
+    exact ((Subalgebra.mem_centralizer_iff K).1 hmem C rfl).symm
+  · rintro ⟨c, rfl⟩ a
+    exact (Matrix.scalar_commute c (fun r => Commute.all c r) (leftTable K k a)).eq
 
 /-- A matrix that commutes with every left table and has a nonzero entry off the diagonal keeps
 the envelope proper: it would commute with every matrix unit. -/
@@ -273,10 +284,10 @@ end Matrices
 section Controls
 
 /-- Control at the quaternions: right multiplication by `e 1` commutes with the four left tables
-of level `2` over `ℚ` (the basis triples of level `2` associate, `Tower.assocPhase_two`), so
-the envelope is a proper subalgebra. -/
-theorem leftEnvelope_rat_two_ne_top : leftEnvelope ℚ 2 ≠ ⊤ := by
-  let C : Matrix (BitVec 2) (BitVec 2) ℚ := xorMono 1#2 fun x => pm (negSign 2 x 1#2)
+of level `2` over every nontrivial commutative ring (the basis triples of level `2` associate,
+`Tower.assocPhase_two`), so the envelope is a proper subalgebra. -/
+theorem leftEnvelope_two_ne_top {R : Type*} [CommRing R] [Nontrivial R] : leftEnvelope R 2 ≠ ⊤ := by
+  let C : Matrix (BitVec 2) (BitVec 2) R := xorMono 1#2 fun x => pm (negSign 2 x 1#2)
   refine leftEnvelope_ne_top_of_commute (C := C) (i := 0#2) (j := 1#2) (fun a => ?_)
     (by decide) ?_
   · simp only [C, leftTable, xorMono_mul]
@@ -297,13 +308,17 @@ theorem leftEnvelope_rat_two_ne_top : leftEnvelope ℚ 2 ≠ ⊤ := by
   · have hs : negSign 2 1#2 1#2 = true := by decide
     simp [C, xorMono_apply, hs, pm]
 
-/-- Control in characteristic two: over `ZMod 2` every sign is `1`, so the XOR shift by `1`
-commutes with every left table at every level `k ≥ 1`, and the envelope is a proper subalgebra. -/
-theorem leftEnvelope_zmodTwo_ne_top {k : ℕ} (hk : 1 ≤ k) : leftEnvelope (ZMod 2) k ≠ ⊤ := by
-  have hpm : ∀ b : Bool, (pm b : ZMod 2) = 1 := by
+/-- Control in characteristic two: over a nontrivial commutative ring of characteristic two every
+sign is `1`, so the XOR shift by `1` commutes with every left table at every level `k ≥ 1`, and the
+envelope is a proper subalgebra. -/
+theorem leftEnvelope_charTwo_ne_top {R : Type*} [CommRing R] [Nontrivial R] [CharP R 2] {k : ℕ}
+    (hk : 1 ≤ k) : leftEnvelope R k ≠ ⊤ := by
+  have hpm : ∀ b : Bool, (pm b : R) = 1 := by
     intro b
-    cases b <;> decide
-  let C : Matrix (BitVec k) (BitVec k) (ZMod 2) := xorMono 1#k fun _ => 1
+    cases b
+    · rfl
+    · exact CharTwo.neg_eq (1 : R)
+  let C : Matrix (BitVec k) (BitVec k) R := xorMono 1#k fun _ => 1
   refine leftEnvelope_ne_top_of_commute (C := C) (i := 0#k) (j := 1#k) (fun a => ?_)
     (Ne.symm (one_index_ne_zero hk)) ?_
   · simp only [C, leftTable, xorMono_mul, hpm, mul_one, BitVec.xor_comm a]
@@ -313,7 +328,7 @@ end Controls
 
 section TowerAlgebra
 
-variable {K : Type*} [Field K] [StarRing K] [TrivialStar K] {k : ℕ}
+variable {K : Type*} [CommRing K] [StarRing K] [TrivialStar K] {k : ℕ}
 
 /-- In the basis `Tower.basis`, left multiplication by `e k a` has the matrix `leftTable K k a`. -/
 theorem toMatrix_mulLeft_e (a : BitVec k) :
@@ -327,9 +342,9 @@ theorem toMatrix_mulLeft_e (a : BitVec k) :
   · have h' : ¬ a ^^^ x = y := fun h'' => h h''.symm
     cases negSign k a x <;> simp [repr_e, h', h]
 
-/-- For `k ≥ 3` over a field in which `2 ≠ 0`, the left multiplications by the basis elements
-generate every `K`-linear endomorphism of `Tower K k`. -/
-theorem adjoin_mulLeft_e_eq_top (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) :
+/-- For `k ≥ 3` over a commutative ring with trivial star in which `2` is a unit, the left
+multiplications by the basis elements generate every `K`-linear endomorphism of `Tower K k`. -/
+theorem adjoin_mulLeft_e_eq_top (h2 : IsUnit (2 : K)) (hk : 3 ≤ k) :
     Algebra.adjoin K (Set.range fun a : BitVec k => mulLeft K k (e K k a)) = ⊤ := by
   let φ := LinearMap.toMatrixAlgEquiv (basis K k)
   refine eq_top_iff.2 fun f _ => ?_
@@ -352,7 +367,7 @@ theorem adjoin_mulLeft_e_eq_top (h2 : (2 : K) ≠ 0) (hk : 3 ≤ k) :
 basis elements is the full algebra of `ℚ`-linear endomorphisms, `M_(2^k)(ℚ)`. -/
 theorem adjoin_mulLeft_e_rat_eq_top (hk : 3 ≤ k) :
     Algebra.adjoin ℚ (Set.range fun a : BitVec k => mulLeft ℚ k (e ℚ k a)) = ⊤ :=
-  adjoin_mulLeft_e_eq_top two_ne_zero hk
+  adjoin_mulLeft_e_eq_top (Ne.isUnit two_ne_zero) hk
 
 end TowerAlgebra
 
