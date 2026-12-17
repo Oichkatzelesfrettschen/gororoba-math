@@ -55,15 +55,17 @@ n = 1, rho = 1/128, delta = 1/64.
 
 The owner chose the free readers that the reviewer fallback of the
 workspace reference documents (2026-12-17). The model listings of that
-day price every selected route at zero. They read the brief of
+day price every selected route at zero; the listings do not state the
+effort levels, so the high selector stays unverified. They read the brief of
 d14bca8b2, extended to name the repair commit 995f45047.
 
 - `opencode/muse-ember-1.1-free`, `opencode/deepseek-v4.1-flash-free`
   and `opencode/hy4-flash-free` at high: the first launch ran from a
-  directory outside the worktree, where the sandbox denied every read, so
-  the two reports that returned hold no review content; the relaunch from
+  directory outside the worktree, where the sandbox denied every read of
+  the worktree, so the two reports that returned hold no review content; the relaunch from
   the worktree met `provider.free-limit` on all three.
-- `opencode-go/subq-savant-1.4-free`: a full report on d14bca8b2.
+- `opencode-go/subq-savant-1.4-free`: a full report on d14bca8b2, read
+  before commit 3d01cb6d5 changed the docstring of `pole`.
 - vibe on `zai-glm-5-3-flash-vibe-free` (cost 0): stopped at its turn
   limit after headless shell calls were denied, with no report.
 
@@ -83,8 +85,8 @@ statement weaker than claimed; its findings stand in the table.
   summability of the chi-square moderate deviations. Savant proposes the
   iterated-logarithm scale sqrt(log log j / 2^j); the levels of
   `gaussLaw` are independent blocks, not partial sums, so the maximum
-  of the normalized deviations grows like sqrt(2 log j), which refutes
-  that scale.
+  of the normalized deviations grows like sqrt(2 log j), a heuristic that
+  argues against that scale.
 - Finite-level rate (Savant): for 0 < r ≤ 1/8 and 1 ≤ k ≤ j - 1 the
   expected window mass at level j is at most
   16 r 2^(k/2) + 5 / (2 * 2^k) + 2 / (2^j r^2), so the limit superior in j
