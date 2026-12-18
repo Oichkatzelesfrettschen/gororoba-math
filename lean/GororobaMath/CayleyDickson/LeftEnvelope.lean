@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Star.Rat
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Algebra.CharP.Two
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The associative envelope of the left tables
@@ -38,7 +39,12 @@ of odd characteristic and over `ℤ[1/2]`. Neither hypothesis can be dropped fro
 theorem: at `k = 2` over every nontrivial commutative ring, right multiplication by `e 1` commutes
 with every left table (`Tower.leftEnvelope_two_ne_top`), and over every nontrivial commutative ring
 of characteristic two every sign is `1`, so the tables commute with the XOR shift by `1` at every
-`k ≥ 1` (`Tower.leftEnvelope_charTwo_ne_top`).
+`k ≥ 1` (`Tower.leftEnvelope_charTwo_ne_top`). Nor can the unit `2` be weakened to a cancellable
+`2`: over `ℤ` the tables generate a proper subalgebra at every `k ≥ 1`
+(`Tower.leftEnvelope_int_ne_top`, by reduction mod `2`), while their commutant there is still scalar
+from `k = 3` on (`Tower.commute_leftTable_iff_of_isLeftRegular` of
+`GororobaMath.CayleyDickson.ScalarCommutant`, which reaches the commutant through the right
+nucleus).
 
 Left and right multiplications together generate every endomorphism from level 2 on
 (`Tower.mulAlgebra_eq_top`, through sandwich maps); the left tables alone need level 3, where the
@@ -55,8 +61,9 @@ associator phases separate the coordinates.
 * `Tower.adjoin_mulLeft_e_rat_eq_top`: over `ℚ`, the associative envelope of the rational left
   tables is the full matrix algebra at every level `k ≥ 3`, the envelope statement of ledger row
   A5-762 of gororoba-quantum (`docs/evidence/a5-left-table-census/README.md`, statement 2).
-* `Tower.leftEnvelope_two_ne_top` and `Tower.leftEnvelope_charTwo_ne_top`: the controls at the
-  quaternions and in characteristic two.
+* `Tower.leftEnvelope_two_ne_top`, `Tower.leftEnvelope_charTwo_ne_top` and
+  `Tower.leftEnvelope_int_ne_top`: the controls at the quaternions, in characteristic two and over
+  `ℤ`.
 -/
 
 @[expose] public section
@@ -143,7 +150,8 @@ theorem diagonal_assocPhase_mem (a b : BitVec k) :
   exact Subalgebra.smul_mem _ (Subalgebra.mul_mem _ (leftTable_mem _)
     (Subalgebra.mul_mem _ (leftTable_mem _) (leftTable_mem _))) _
 
-private theorem one_index_ne_zero {n : ℕ} (hn : 1 ≤ n) : (1#n : BitVec n) ≠ 0#n := by
+/-- The index `1#n` is nonzero from width `1` on. -/
+theorem one_index_ne_zero {n : ℕ} (hn : 1 ≤ n) : (1#n : BitVec n) ≠ 0#n := by
   have h : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
   intro he
   have ht := congrArg BitVec.toNat he
@@ -316,6 +324,41 @@ theorem leftEnvelope_charTwo_ne_top {R : Type*} [CommRing R] [Nontrivial R] [Cha
     (Ne.symm (one_index_ne_zero hk)) ?_
   · simp only [C, leftTable, xorMono_mul, hpm, mul_one, BitVec.xor_comm a]
   · simp [C, xorMono_apply]
+
+/-- Reduction mod `2` sends the integer left table of `e a` to the left table of `e a` over
+`ZMod 2`. -/
+theorem map_leftTable_int {k : ℕ} (a : BitVec k) :
+    (leftTable ℤ k a).map (Int.castRingHom (ZMod 2)) = leftTable (ZMod 2) k a := by
+  ext y x
+  simp only [Matrix.map_apply, leftTable, xorMono_apply, pm]
+  split_ifs <;> simp
+
+/-- Control over `ℤ`: at every level `k ≥ 1` the integer left tables generate a proper subalgebra.
+Reduction mod `2` maps the integer envelope into the envelope over `ZMod 2`
+(`Tower.map_leftTable_int`) and maps the integer matrices onto all matrices over `ZMod 2`, so a
+full integer envelope would give a full envelope over `ZMod 2`, against
+`Tower.leftEnvelope_charTwo_ne_top`. -/
+theorem leftEnvelope_int_ne_top {k : ℕ} (hk : 1 ≤ k) : leftEnvelope ℤ k ≠ ⊤ := by
+  intro htop
+  let ρ : Matrix (BitVec k) (BitVec k) ℤ →ₐ[ℤ] Matrix (BitVec k) (BitVec k) (ZMod 2) :=
+    (Int.castRingHom (ZMod 2)).mapMatrix.toIntAlgHom
+  have hle : leftEnvelope ℤ k ≤ ((leftEnvelope (ZMod 2) k).restrictScalars ℤ).comap ρ := by
+    refine Algebra.adjoin_le ?_
+    rintro _ ⟨a, rfl⟩
+    rw [SetLike.mem_coe, Subalgebra.mem_comap, Subalgebra.mem_restrictScalars]
+    have hρ : ρ (leftTable ℤ k a) = leftTable (ZMod 2) k a := map_leftTable_int a
+    rw [hρ]
+    exact leftTable_mem a
+  refine leftEnvelope_charTwo_ne_top (R := ZMod 2) hk (eq_top_iff.2 fun N _ => ?_)
+  have hN : ρ (N.map fun z => ((ZMod.cast z : ℤ))) = N := by
+    ext y x
+    change (Int.castRingHom (ZMod 2)) ((ZMod.cast (N y x) : ℤ)) = N y x
+    simp
+  have hM := hle (show N.map (fun z => ((ZMod.cast z : ℤ))) ∈ leftEnvelope ℤ k by
+    rw [htop]
+    exact Algebra.mem_top)
+  rw [Subalgebra.mem_comap, Subalgebra.mem_restrictScalars, hN] at hM
+  exact hM
 
 end Controls
 

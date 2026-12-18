@@ -40,6 +40,7 @@ public import GororobaMath.CayleyDickson.LeftEnvelope
 public import GororobaMath.CayleyDickson.AnticommutingAssociator
 public import GororobaMath.CayleyDickson.FlexibleLaw
 public import GororobaMath.CayleyDickson.BasisExt
+public import GororobaMath.CayleyDickson.ScalarCommutant
 public import GororobaMath.CayleyDickson.BooleanAnf
 public import GororobaMath.Clifford.ZeroEight
 public import GororobaMath.Clifford.SphereFields

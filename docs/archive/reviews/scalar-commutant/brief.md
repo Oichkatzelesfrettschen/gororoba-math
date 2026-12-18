@@ -1,0 +1,16 @@
+# Adversarial brief: gororoba-math branch tower/scalar-commutant (PR 364), Lean commutant and envelope controls
+
+Read first: <worktree>/AGENTS.md and the workspace AGENTS.md. Work read-only: change no file, never commit, push, stash or post, spawn no subagents, and run no build (this host takes no builds; the Lean results below were measured on another host). You may run git, rg, cat and sed inside <worktree>.
+
+Material: `git -C <worktree> diff origin/main...HEAD` (four commits). The first three are a Codex session's work from 2026-12-16, cherry-picked; the fourth (86e4f12de) merges it with lean/GororobaMath/CayleyDickson/LeftEnvelope.lean, already on main.
+
+Measured on the compute workstation (Lean 4.35.0, Mathlib pinned by lean/lake-manifest.json): `lake build --wfail` of both modules exits 0 with no warning; a scoped `#audit_axioms` reports ScalarCommutant 22 declarations and LeftEnvelope 31, 0 outside the allow list. So the kernel accepts every proof. Your job is whether the statements say what the docstrings, the PR and the claims say.
+
+## Claims under review (each: status hypothesis; push on the falsifier)
+
+1. `commute_leftTable_iff_of_isLeftRegular` (ScalarCommutant.lean) states, for every commutative ring K with `IsLeftRegular (2 : K)` and k >= 3, that a matrix commutes with every `leftTable K k a` iff it is scalar, and it strictly extends `commute_leftTable_iff` (LeftEnvelope.lean, hypothesis `IsUnit (2 : K)`). Falsifier: a hidden hypothesis (an instance the statement silently needs, e.g. a StarRing that a caller over ℤ cannot supply), or a statement weaker than the docstring says.
+2. `leftEnvelope_int_ne_top` (LeftEnvelope.lean) proves the integer envelope is proper for every k >= 1, and `int_commutant_scalar_envelope_ne_top` therefore shows that the unit hypothesis of `leftEnvelope_eq_top` cannot be weakened to a cancellable 2. Falsifier: a gap in that inference, e.g. the docstrings claiming more than "IsLeftRegular does not suffice for the envelope", or the mod-2 reduction argument proving something other than what the docstring describes.
+3. The merge keeps every result of the three Codex commits that main lacks, removes only true duplicates (the branch's `exists_assocPhase_eq_true` and private helpers, replaced by `exists_assocPhase_eq_true_of_ne_zero`; the quaternion control over ℚ, replaced by the same control over every nontrivial ring with trivial star), and keeps the claims-ledger proof entries valid (ci/claims/ledger.tsv names LeftEnvelope.lean declarations by path and name). Falsifier: a dropped theorem with no replacement, or a ledger proof entry that no longer resolves.
+4. The module docstrings of both files and the PR body (`gh pr view 364 --repo Oichkatzelesfrettschen/gororoba-math`) describe the mechanisms accurately, follow the repository's comment rules (AGENTS.md, "Text" and comment sections), and name no host, path outside the repository, session or reviewer. Falsifier: a sentence the code does not carry, or a style rule broken.
+
+Report each claim's verdict (confirmed, refuted with file:line evidence, or unverified with the reason), plus any other defect you find with file:line, under 60 lines. Print it as your answer.
