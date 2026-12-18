@@ -374,9 +374,10 @@ merges on the quick tier and the full gates catch the rest).
     while the newest Lean or Rocq verdict of `main` is not a success. The
     Lean verdicts are the completed `lean` runs on, and the newest
     non-pending `lean-full-gate` commit status of, each of the last 30
-    commits of `main`, the newest of either kind deciding, and `main` with none
-    passes the Lean half; the Rocq verdict is the latest completed `rocq` run of `main` (a cancelled
-    or skipped run is no verdict). A pull request whose own head is green in
+    commits of `main`, the newest of either kind deciding, and `main`
+    with none passes the Lean half; the Rocq verdict is the latest
+    completed `rocq` run of `main` (a cancelled or skipped run is no
+    verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch
     protection, so this check is the whole rule. It runs at pull-request
     events and reads completed runs only: a merge can land while a push run
@@ -403,8 +404,7 @@ merges on the quick tier and the full gates catch the rest).
   --ref BRANCH`), in 31 to 102 minutes (six hosted push runs of
   2026-11-27), queue time included; a push run that a newer push replaces
   while it waits reads cancelled, so only the last commit of a burst of
-  merges is gated. The `rocq` runs of a
-  push and of a dispatch set `ROCQ_CHECK_VM=1`, under which `rocq check`
+  merges is gated. The `rocq` runs of a push and of a dispatch set `ROCQ_CHECK_VM=1`, under which `rocq check`
   converts with the bytecode machine the compiler used; the nightly run, and
   a dispatch with `-f kernel=pure`, re-check with the checker's own
   reduction (owner, 2026-11-23: one certificate re-checks in 73 s against
@@ -433,15 +433,15 @@ merges on the quick tier and the full gates catch the rest).
   workflow, the toolchain or a `_RocqProject`, may be checked on its head
   before the merge: `sh ci/check.sh` on the compute workstation with a
   `lean-full-gate` status posted on the head for a change under `lean/`,
-  a dispatch of `rocq.yml` for one under `rocq/`, both for the others. The head of a pull
-  request from a fork is pushed by a maintainer to a branch of this
+  a dispatch of `rocq.yml` for one under `rocq/`, both for the others. The
+  head of a pull request from a fork is pushed by a maintainer to a branch of this
   repository and dispatched there, so code from a fork runs with this
   repository's caches only after a maintainer read it. A dispatch of
   `rocq.yml` with `-f save_objects=true` saves the objects of its branch,
   which a dispatch of `quick.yml` on that branch restores.
 - A commit of `main` is fully gated when its newest Lean verdict (a
-  `lean-full-gate` status or a `lean` run) and its `rocq` run are green; a record that cites a proof by
-  commit and digest names such a commit.
+  `lean-full-gate` status or a `lean` run) and its `rocq` run are green;
+  a record that cites a proof by commit and digest names such a commit.
 
 ## Text
 
