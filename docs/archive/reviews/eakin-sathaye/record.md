@@ -34,6 +34,10 @@ falsified (the fixed rows below). Savant had no shell beyond `pwd` and
 `ls`, so it read no git history, and it could not read the workspace
 guides outside the checkout.
 
+The owner accepted the Neon, Savant and Advisor reads as this pull
+request's review on 2026-12-18 and deferred the hosted Codex round,
+since its plan usage stands at 4 percent until 2026-12-21.
+
 ## Findings and dispositions
 
 | Finding | Reader | Disposition |
