@@ -374,9 +374,10 @@ merges on the quick tier and the full gates catch the rest).
     while the newest Lean or Rocq verdict of `main` is not a success. The
     Lean verdicts are the completed `lean` runs on, and the newest
     non-pending `lean-full-gate` commit status of, each of the last 30
-    commits of `main`, the newest of either kind deciding, and `main` with none
-    passes the Lean half; the Rocq verdict is the latest completed `rocq` run of `main` (a cancelled
-    or skipped run is no verdict). A pull request whose own head is green in
+    commits of `main`, the newest of either kind deciding, and `main`
+    with none passes the Lean half; the Rocq verdict is the latest
+    completed `rocq` run of `main` (a cancelled or skipped run is no
+    verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch
     protection, so this check is the whole rule. It runs at pull-request
     events and reads completed runs only: a merge can land while a push run
@@ -386,32 +387,31 @@ merges on the quick tier and the full gates catch the rest).
     HEAD_SHA=SHA sh ci/main_gate.sh` from the build host, and wait for the
     repair when it exits 1 (a checklist line, chosen over a `workflow_run`
     job because it adds no merge latency and no workflow).
-- The full Lean gate, `sh ci/check.sh`, runs on the compute workstation
-  on demand, and no scheduled run produces its verdict (owner, 2026-12-18:
-  the full Lean gate is not part of regular CI). The nine `GramSixthRows`
+- The full Lean gate, `sh ci/check.sh`, runs on the compute workstation on
+  demand, and no scheduled run produces its verdict (owner, 2026-12-18: the
+  full Lean gate is not part of regular CI). The nine `GramSixthRows`
   modules peak at 4.0 to 5.6 GB RSS each, about 3.8 GB each once shared
   pages count once, so four built at once nearly fill the 16 GB hosted
   runner, where three runs died; GitHub offers no larger runner free. A
   session that runs the gate on a commit posts the result from the build
-  host as the commit status `lean-full-gate`:
-  `gh api repos/OWNER/REPO/statuses/SHA -f state=success -f
-  context=lean-full-gate -f description=...`, with `state=failure` for a
-  red run. The `lean` workflow runs the same script on manual dispatch
-  alone (`gh workflow run lean.yml --ref BRANCH`). The `rocq` workflow
-  runs `sh ci/check_rocq.sh`, the full Rocq gate: nightly on `main`, on
-  every push to `main`, and on manual dispatch (`gh workflow run rocq.yml
-  --ref BRANCH`), in 31 to 102 minutes (six hosted push runs of
-  2026-11-27), queue time included; a push run that a newer push replaces
-  while it waits reads cancelled, so only the last commit of a burst of
-  merges is gated. The `rocq` runs of a
-  push and of a dispatch set `ROCQ_CHECK_VM=1`, under which `rocq check`
-  converts with the bytecode machine the compiler used; the nightly run, and
-  a dispatch with `-f kernel=pure`, re-check with the checker's own
-  reduction (owner, 2026-11-23: one certificate re-checks in 73 s against
-  1,902 s). A red run on `main` opens the issue "The lean gate is red on
-  main" or "The rocq gate is red on main", or adds a comment to it, and
-  `main-gate` holds further merges at the next pull-request event; a red
-  `lean-full-gate` status holds them the same way and opens no issue.
+  host as the commit status `lean-full-gate`: `gh api
+  repos/OWNER/REPO/statuses/SHA -f state=success -f context=lean-full-gate
+  -f description=...`, with `state=failure` for a red run. The `lean`
+  workflow runs the same script on manual dispatch alone (`gh workflow run
+  lean.yml --ref BRANCH`). The `rocq` workflow runs `sh ci/check_rocq.sh`,
+  the full Rocq gate: nightly on `main`, on every push to `main`, and on
+  manual dispatch (`gh workflow run rocq.yml --ref BRANCH`), in 31 to 102
+  minutes (six hosted push runs of 2026-11-27), queue time included; a push
+  run that a newer push replaces while it waits reads cancelled, so only the
+  last commit of a burst of merges is gated. The `rocq` runs of a push and
+  of a dispatch set `ROCQ_CHECK_VM=1`, under which `rocq check` converts
+  with the bytecode machine the compiler used; the nightly run, and a
+  dispatch with `-f kernel=pure`, re-check with the checker's own reduction
+  (owner, 2026-11-23: one certificate re-checks in 73 s against 1,902 s). A
+  red run on `main` opens the issue "The lean gate is red on main" or "The
+  rocq gate is red on main", or adds a comment to it, and `main-gate` holds
+  further merges at the next pull-request event; a red `lean-full-gate`
+  status holds them the same way and opens no issue.
 - The quick tier leaves these checks to a later run. A change that only one
   of them rejects reaches `main` and turns that run red.
 
@@ -432,16 +432,16 @@ merges on the quick tier and the full gates catch the rest).
 - A pull request that adds a `vm_compute` certificate, or changes `ci/`, a
   workflow, the toolchain or a `_RocqProject`, may be checked on its head
   before the merge: `sh ci/check.sh` on the compute workstation with a
-  `lean-full-gate` status posted on the head for a change under `lean/`,
-  a dispatch of `rocq.yml` for one under `rocq/`, both for the others. The head of a pull
-  request from a fork is pushed by a maintainer to a branch of this
-  repository and dispatched there, so code from a fork runs with this
-  repository's caches only after a maintainer read it. A dispatch of
+  `lean-full-gate` status posted on the head for a change under `lean/`, a
+  dispatch of `rocq.yml` for one under `rocq/`, both for the others. The
+  head of a pull request from a fork is pushed by a maintainer to a branch
+  of this repository and dispatched there, so code from a fork runs with
+  this repository's caches only after a maintainer read it. A dispatch of
   `rocq.yml` with `-f save_objects=true` saves the objects of its branch,
   which a dispatch of `quick.yml` on that branch restores.
 - A commit of `main` is fully gated when its newest Lean verdict (a
-  `lean-full-gate` status or a `lean` run) and its `rocq` run are green; a record that cites a proof by
-  commit and digest names such a commit.
+  `lean-full-gate` status or a `lean` run) and its `rocq` run are green;
+  a record that cites a proof by commit and digest names such a commit.
 
 ## Text
 
