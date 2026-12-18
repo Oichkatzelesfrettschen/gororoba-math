@@ -372,9 +372,9 @@ merges on the quick tier and the full gates catch the rest).
     `docs/archive/measurements/rocq-changed-source-tier.md`).
   - `main-gate` runs `sh ci/main_gate.sh`, which fails a pull request
     while the newest Lean or Rocq verdict of `main` is not a success. The
-    Lean verdicts are the completed `lean` runs and the newest non-pending
-    `lean-full-gate` commit status of each of the last 30 commits of
-    `main`, the newest of either kind deciding, and `main` with none
+    Lean verdicts are the completed `lean` runs on, and the newest
+    non-pending `lean-full-gate` commit status of, each of the last 30
+    commits of `main`, the newest of either kind deciding, and `main` with none
     passes the Lean half; the Rocq verdict is the latest completed `rocq` run of `main` (a cancelled
     or skipped run is no verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch
@@ -409,7 +409,7 @@ merges on the quick tier and the full gates catch the rest).
   1,902 s). A red run on `main` opens the issue "The lean gate is red on
   main" or "The rocq gate is red on main", or adds a comment to it, and
   `main-gate` holds further merges at the next pull-request event; a red
-  `lean-full-gate` status holds them the same way.
+  `lean-full-gate` status holds them the same way and opens no issue.
 - The quick tier leaves these checks to a later run. A change that only one
   of them rejects reaches `main` and turns that run red.
 
@@ -437,8 +437,8 @@ merges on the quick tier and the full gates catch the rest).
   repository's caches only after a maintainer read it. A dispatch of
   `rocq.yml` with `-f save_objects=true` saves the objects of its branch,
   which a dispatch of `quick.yml` on that branch restores.
-- A commit of `main` is fully gated when its `lean-full-gate` status or
-  `lean` run and its `rocq` run are green; a record that cites a proof by
+- A commit of `main` is fully gated when its newest Lean verdict (a
+  `lean-full-gate` status or a `lean` run) and its `rocq` run are green; a record that cites a proof by
   commit and digest names such a commit.
 
 ## Text

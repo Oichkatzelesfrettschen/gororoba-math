@@ -20,6 +20,8 @@
 set -eu
 
 context="lean-full-gate"
+REPOSITORY=${REPOSITORY-}
+HEAD_SHA=${HEAD_SHA-}
 skip='select(.conclusion != "cancelled" and .conclusion != "skipped")'
 
 # gh_call reads MAIN_GATE_GH at each call, so the self-test can set a stub.
@@ -34,9 +36,10 @@ newest_status() {
 }
 
 # newest prints the newest line of its input, which holds TIME STATE SOURCE
-# lines with ISO 8601 UTC times, so the lexical order is the time order.
+# lines with ISO 8601 UTC times, so the lexical order is the time order; at
+# one time a red state (error, failure) sorts before success.
 newest() {
-	sed '/^$/d' | LC_ALL=C sort -r | sed -n 1p
+	sed '/^$/d' | LC_ALL=C sort -k1,1r -k2,2 | sed -n 1p
 }
 
 # main_lean_verdict prints the newest Lean verdict of main, or nothing.
@@ -76,12 +79,11 @@ head_lean_green() {
 	return 1
 }
 
-# head_rocq_green succeeds when HEAD_SHA has a green completed rocq run.
+# head_rocq_green succeeds when the newest completed rocq run of HEAD_SHA
+# with a verdict is green.
 head_rocq_green() {
-	count=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --commit "$HEAD_SHA" --status completed --json conclusion --jq 'map(select(.conclusion == "success")) | length') || return 1
-	case $count in
-	"" | 0 | *[!0-9]*) return 1 ;;
-	esac
+	conclusion=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --commit "$HEAD_SHA" --status completed --json conclusion --jq "map($skip) | .[0].conclusion // empty") || return 1
+	[ "$conclusion" = success ]
 }
 
 gate() {
@@ -113,9 +115,11 @@ gate() {
 	return 1
 }
 
+# The self-test runs this script ($1) under a stub gh against each case.
 # The stub answers from the files of the case directory CASE; a missing file
 # answers nothing, and the file fail-KEY makes the call of that key fail.
 self_test() {
+	self=$1
 	tmp=$(mktemp -d)
 	trap 'rm -rf -- "$tmp" </dev/null' EXIT
 	trap 'exit 130' INT
@@ -143,7 +147,8 @@ STUB
 	# expect EXIT NAME: runs the gate on case NAME and compares its exit.
 	expect() {
 		rc=0
-		(CASE="$tmp/$2" MAIN_GATE_GH="$tmp/gh" REPOSITORY=o/r HEAD_SHA=h gate) >/dev/null 2>&1 || rc=$?
+		CASE="$tmp/$2" MAIN_GATE_GH="$tmp/gh" REPOSITORY=o/r HEAD_SHA=h \
+			sh "$self" >/dev/null 2>&1 || rc=$?
 		if [ "$rc" -ne "$1" ]; then
 			echo "main-gate: self-test FAIL, case $2 returned $rc, expected $1"
 			failures=$((failures + 1))
@@ -191,33 +196,37 @@ STUB
 	mkcase repair
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/repair/status-a"
 	echo "2026-12-18T07:00:00Z success" >"$tmp/repair/status-h"
-	echo 1 >"$tmp/repair/rocq-head"
+	echo success >"$tmp/repair/rocq-head"
 	expect 0 repair
 	# A head green by a lean run alone repairs too.
 	mkcase repair-by-run
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/repair-by-run/status-a"
 	echo "2026-12-18T07:00:00Z success https://x/lean" >"$tmp/repair-by-run/lean-head"
-	echo 1 >"$tmp/repair-by-run/rocq-head"
+	echo success >"$tmp/repair-by-run/rocq-head"
 	expect 0 repair-by-run
 	# A head whose green lean run precedes a red status does not repair.
 	mkcase head-status-newer-red
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/head-status-newer-red/status-a"
 	echo "2026-12-18T07:00:00Z success https://x/lean" >"$tmp/head-status-newer-red/lean-head"
 	echo "2026-12-18T08:00:00Z failure" >"$tmp/head-status-newer-red/status-h"
-	echo 1 >"$tmp/head-status-newer-red/rocq-head"
+	echo success >"$tmp/head-status-newer-red/rocq-head"
 	expect 1 head-status-newer-red
 	# A head green in Lean alone does not repair.
 	mkcase repair-lean-only
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/repair-lean-only/status-a"
 	echo "2026-12-18T07:00:00Z success" >"$tmp/repair-lean-only/status-h"
-	echo 0 >"$tmp/repair-lean-only/rocq-head"
+	echo failure >"$tmp/repair-lean-only/rocq-head"
 	expect 1 repair-lean-only
-	# A count that is not a number does not repair.
-	mkcase rocq-head-garbled
-	echo "2026-12-18T06:00:00Z failure" >"$tmp/rocq-head-garbled/status-a"
-	echo "2026-12-18T07:00:00Z success" >"$tmp/rocq-head-garbled/status-h"
-	echo null >"$tmp/rocq-head-garbled/rocq-head"
-	expect 1 rocq-head-garbled
+	# A head with no rocq verdict does not repair.
+	mkcase rocq-head-none
+	echo "2026-12-18T06:00:00Z failure" >"$tmp/rocq-head-none/status-a"
+	echo "2026-12-18T07:00:00Z success" >"$tmp/rocq-head-none/status-h"
+	expect 1 rocq-head-none
+	# A red and a green verdict at one time read red.
+	mkcase same-second
+	echo "2026-12-18T06:00:00Z success a https://x/lean" >"$tmp/same-second/lean-runs"
+	echo "2026-12-18T06:00:00Z failure" >"$tmp/same-second/status-b"
+	expect 1 same-second
 	# Failed reads hold the merge.
 	for key in lean-runs main-shas status-a rocq-runs; do
 		mkcase "fail-read-$key"
@@ -229,7 +238,7 @@ STUB
 		echo "2026-12-18T06:00:00Z failure" >"$tmp/fail-head-$key/status-a"
 		echo "2026-12-18T07:00:00Z success https://x/lean" >"$tmp/fail-head-$key/lean-head"
 		echo "2026-12-18T07:00:00Z success" >"$tmp/fail-head-$key/status-h"
-		echo 1 >"$tmp/fail-head-$key/rocq-head"
+		echo success >"$tmp/fail-head-$key/rocq-head"
 		: >"$tmp/fail-head-$key/fail-$key"
 		expect 1 "fail-head-$key"
 	done
@@ -242,7 +251,7 @@ STUB
 
 case ${1-} in
 --self-test)
-	self_test
+	self_test "$0"
 	exit 0
 	;;
 "") ;;
@@ -251,5 +260,8 @@ case ${1-} in
 	exit 2
 	;;
 esac
-: "${REPOSITORY:?main_gate.sh: REPOSITORY is unset}" "${HEAD_SHA:?main_gate.sh: HEAD_SHA is unset}"
+[ -n "$REPOSITORY" ] && [ -n "$HEAD_SHA" ] || {
+	echo "main_gate.sh: REPOSITORY and HEAD_SHA name the repository and the pull-request head" >&2
+	exit 2
+}
 gate

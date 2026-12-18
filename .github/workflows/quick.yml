@@ -4,7 +4,7 @@ name: quick
 # main. The job quick runs the checks of ci/check.sh that need no build: the
 # lints of shell scripts, Python files and workflows, the signal-trap check,
 # the headline registry and the claims ledger. The job build restores the
-# Lean build tree that the last full gate on main saved and runs
+# Lean build tree that the last green lean run on main saved and runs
 # ci/check.sh --build, which compiles the changed modules and those that
 # import them, audits the axioms and stops before the kernel replay. The job
 # main-gate runs ci/main_gate.sh, which fails a pull request while the newest
@@ -73,8 +73,10 @@ jobs:
           auto-config: "false"
           build: "false"
           use-mathlib-cache: "true"
-      # The lean workflow saves this tree after a green gate on main. Without
-      # a restored tree the build compiles every module (about 5 minutes).
+      # The lean workflow saves this tree after a green run on main, which a
+      # manual dispatch alone starts, so the tree ages between dispatches.
+      # Without a restored tree the build compiles every module, which starves
+      # the runner once the GramSixthRows modules rebuild (AGENTS.md, "Landing").
       - name: Restore the library build tree of main
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
