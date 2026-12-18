@@ -398,7 +398,11 @@ level n + 3 are the octonion automorphisms times n dihedral factors of
 order six. The action of `r i` by translation and of `sr i` by
 x ↦ −x − i on ZMod 3 is faithful, and equal orders make it the
 isomorphism `symmetricEquiv` with the permutations of three letters, so
-`towerPermEquiv` states the decomposition with symmetric groups.
+`towerPermEquiv` states the decomposition with symmetric groups. At the
+sedenions, `sedenion_automorphisms` gives Aut(S) ≅ Aut(O) × S₃; the claims
+ledger links it to gororoba-open C-028 and to the gororoba-quantum
+statement Aut(sedenions) = G2 × S3, both partial, since the identification
+of Aut(O) with the Lie group G2 stays open.
 
 [MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
 proves the first two steps of the descent. A pair supported on one

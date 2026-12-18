@@ -73,6 +73,17 @@ only propext, Classical.choice and Quot.sound. On 768fc7e13, which adds
 the `left_form` docstring, EakinSathaye builds with `--wfail` and
 replays through `leanchecker`.
 
+## After the review
+
+`sedenion_automorphisms` states the level-four case of `towerPermEquiv`
+as a theorem, so the claims ledger can cite it: Aut(S) ≅ Aut(O) × S₃. It
+builds with `--wfail`, reports propext, Classical.choice and Quot.sound,
+and `leanchecker` replays its module (exit 0). Rows gororoba-open C-028
+and the gororoba-quantum statement Aut(sedenions) = G2 × S3 cite it and
+read partial: Aut(O) as the Lie group G2 and the map from cd_core's
+convention to the tower stay open. The branch merges main at 39ec64c40
+before its final gate.
+
 ## Conjectures recorded, not proved here
 
 - For fixed σ the pair (g, θ) of `compatible_rotation` is unique. Codex
