@@ -80,9 +80,22 @@ as a theorem, so the claims ledger can cite it: Aut(S) ≅ Aut(O) × S₃. It
 builds with `--wfail`, reports propext, Classical.choice and Quot.sound,
 and `leanchecker` replays its module (exit 0). Rows gororoba-open C-028
 and the gororoba-quantum statement Aut(sedenions) = G2 × S3 cite it and
-read partial: Aut(O) as the Lie group G2 and the map from cd_core's
-convention to the tower stay open. The branch merges main at 39ec64c40
+read partial: Aut(O) as the Lie group G2, the S₃ action on the three
+octonion subalgebras and the map from cd_core's convention to the tower
+stay open. The branch merges main at 39ec64c40
 before its final gate.
+
+The delta from 39ec64c40 to 20a4f16d5 went to agy on Neon low and SubQ
+Savant (OpenCode Go, free, its shell denied); Muse was not reached, since
+the launcher stops at the first model that answers. Both confirmed the
+statement, the level index and the two partial rows.
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| The scope note names only the G2 identification as open | agy | Fixed: it names the S₃ action and the cd_core map too |
+| C-028 keeps placement `rocq` while citing a Lean proof | Savant | Boundary: placement records the prover the clause assigns; the Rocq statement stays owed |
+| `Nonempty` returns no usable map | Savant | Boundary: `towerPermEquiv 1` is the map; the theorem form lets the ledger cite it |
+| Build, axiom and replay figures unverified by the readers | Savant | Measured by the session; the readers' shells were denied |
 
 ## Conjectures recorded, not proved here
 

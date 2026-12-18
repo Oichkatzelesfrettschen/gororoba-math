@@ -401,8 +401,10 @@ isomorphism `symmetricEquiv` with the permutations of three letters, so
 `towerPermEquiv` states the decomposition with symmetric groups. At the
 sedenions, `sedenion_automorphisms` gives Aut(S) ≅ Aut(O) × S₃; the claims
 ledger links it to gororoba-open C-028 and to the gororoba-quantum
-statement Aut(sedenions) = G2 × S3, both partial, since the identification
-of Aut(O) with the Lie group G2 stays open.
+statement Aut(sedenions) = G2 × S3. Both rows stay partial: the
+identification of Aut(O) with the Lie group G2, the S₃ action on the three
+octonion subalgebras and the map from cd_core's sign convention to the
+tower stay open.
 
 [MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
 proves the first two steps of the descent. A pair supported on one
