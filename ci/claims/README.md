@@ -66,7 +66,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 730 rows of the findings ledger
+- The 736 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads

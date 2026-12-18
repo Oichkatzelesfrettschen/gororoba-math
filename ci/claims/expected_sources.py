@@ -66,9 +66,9 @@ TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
-# QUANTUM_LATER, the findings ledger (730 rows to A5-756) at QUANTUM_FINDINGS, and the analysis
+# QUANTUM_LATER, the findings ledger (736 rows to A5-762) at QUANTUM_FINDINGS, and the analysis
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
-QUANTUM_FINDINGS = "c720db57c20d59f662ed9947d0eb2606882bba36"
+QUANTUM_FINDINGS = "8c127f04647a46b2e422ced8e1b95277c3c465ea"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
 # The Casimir-like wormhole reconciliation note, read at the commit that cites the general-omega
 # Lean successor by digest.
