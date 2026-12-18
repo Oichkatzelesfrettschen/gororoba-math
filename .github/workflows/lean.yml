@@ -5,9 +5,9 @@ name: lean
 # fixture, and the kernel replay (ci/replay_modules.lean) replays every
 # tracked library module under lean/GororobaMath/. It runs on manual dispatch
 # on a named ref (gh workflow run lean.yml --ref BRANCH) alone: the full gate
-# runs on the compute workstation, since the nine GramSixthRows modules peak
-# at 4.0 to 5.6 GB each and four of them at once starve the 16 GB hosted
-# runner, and its result reaches main-gate as the commit status
+# runs on the compute workstation on demand, since four of the nine
+# GramSixthRows modules built at once (about 3.8 GB each) nearly fill the
+# 16 GB hosted runner, and its result reaches main-gate as the commit status
 # lean-full-gate (AGENTS.md, "Landing"). The quick workflow builds the
 # changed modules on every pull request.
 on:

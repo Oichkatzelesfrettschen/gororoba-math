@@ -387,11 +387,13 @@ merges on the quick tier and the full gates catch the rest).
     repair when it exits 1 (a checklist line, chosen over a `workflow_run`
     job because it adds no merge latency and no workflow).
 - The full Lean gate, `sh ci/check.sh`, runs on the compute workstation
-  (owner, 2026-12-18: the nine `GramSixthRows` modules peak at 4.0 to
-  5.6 GB each, four built at once starve the 16 GB hosted runner, and
-  GitHub offers no larger runner free). The session that lands a change
-  under `lean/` runs it there on the merge commit and posts the result from
-  the build host as the commit status `lean-full-gate`:
+  on demand, and no scheduled run produces its verdict (owner, 2026-12-18:
+  the full Lean gate is not part of regular CI). The nine `GramSixthRows`
+  modules peak at 4.0 to 5.6 GB RSS each, about 3.8 GB each once shared
+  pages count once, so four built at once nearly fill the 16 GB hosted
+  runner, where three runs died; GitHub offers no larger runner free. A
+  session that runs the gate on a commit posts the result from the build
+  host as the commit status `lean-full-gate`:
   `gh api repos/OWNER/REPO/statuses/SHA -f state=success -f
   context=lean-full-gate -f description=...`, with `state=failure` for a
   red run. The `lean` workflow runs the same script on manual dispatch
@@ -415,7 +417,7 @@ merges on the quick tier and the full gates catch the rest).
 
   | Check | Caught by | Stays on `main` at most |
   |---|---|---|
-  | Lean build, axiom audit and kernel replay (`ci/replay_modules.lean`) | the landing session's `lean-full-gate` status, or a dispatched `lean` run | until that run, about 70 min on the workstation |
+  | Lean build, axiom audit and kernel replay (`ci/replay_modules.lean`) of `main` | no scheduled run; a `lean-full-gate` status posted on demand (about 70 min on the workstation) or a dispatched `lean` run | indefinitely |
   | `rocq check` and the axiom ledgers, bytecode conversion | `rocq` push run | 102 min |
   | `vm_compute` certificate that only the pure kernel rejects | `rocq` nightly run | 24 h |
   | K2 instance modules | `k2-instances` nightly run | 24 h |
