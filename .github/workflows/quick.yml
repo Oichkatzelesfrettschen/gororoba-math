@@ -4,14 +4,16 @@ name: quick
 # main. The job quick runs the checks of ci/check.sh that need no build: the
 # lints of shell scripts, Python files and workflows, the signal-trap check,
 # the headline registry and the claims ledger. The job build restores the
-# Lean build tree that the last full gate on main saved and runs
+# Lean build tree that the last green lean run on main saved and runs
 # ci/check.sh --build, which compiles the changed modules and those that
 # import them, audits the axioms and stops before the kernel replay. The job
-# main-gate fails a pull request while the latest completed lean or rocq run
-# on main is not a success, so a red main stops merges. The lean and rocq
-# workflows hold the full gate; they run nightly, on every push to main and
-# on manual dispatch (AGENTS.md, "Landing"). A pull request merges when this
-# workflow is green; the full gates then run on the push to main. A
+# main-gate runs ci/main_gate.sh, which fails a pull request while the newest
+# Lean verdict of main (a lean run or a lean-full-gate commit status) or its
+# latest rocq run with a verdict is not a success, so a red main stops
+# merges. The full Lean gate runs on the compute workstation, and the lean
+# workflow on manual dispatch alone; the rocq workflow runs nightly, on every
+# push to main and on manual dispatch (AGENTS.md, "Landing"). A pull request
+# merges when this workflow is green. A
 # manual dispatch of this workflow runs the jobs quick, build and rocq-changed
 # on a ref. The job rocq-changed compiles the Rocq sources a pull request
 # changes, and those that import them, over the objects that the last green
@@ -71,8 +73,10 @@ jobs:
           auto-config: "false"
           build: "false"
           use-mathlib-cache: "true"
-      # The lean workflow saves this tree after a green gate on main. Without
-      # a restored tree the build compiles every module (about 5 minutes).
+      # The lean workflow saves this tree after a green run on main, which a
+      # manual dispatch alone starts, so the tree ages between dispatches.
+      # Without a restored tree the build compiles every module, which starves
+      # the runner once the GramSixthRows modules rebuild (AGENTS.md, "Landing").
       - name: Restore the library build tree of main
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -171,36 +175,17 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      contents: read
+      statuses: read
     steps:
-      # A run that a newer run replaced while it waited reads cancelled; it
-      # is no verdict, so the latest run with one decides. A pull request
-      # whose own head is green in both workflows passes, so the repair of
-      # a red main can merge.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ci/main_gate.sh reads the Lean verdict of main from the lean runs and
+      # the lean-full-gate commit statuses, and the Rocq verdict from the rocq
+      # runs; a pull request whose own head is green in both passes, so the
+      # repair of a red main can merge.
       - name: Require the latest full gate on main to be green
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          green_on_head() {
-            count=$(gh run list --repo "$REPOSITORY" --workflow "$1" --commit "$HEAD_SHA" --status completed --json conclusion --jq 'map(select(.conclusion == "success")) | length')
-            case $count in
-            "" | 0) return 1 ;;
-            esac
-          }
-          status=0
-          for workflow in lean.yml rocq.yml; do
-            conclusion=$(gh run list --repo "$REPOSITORY" --workflow "$workflow" --branch main --status completed --limit 30 --json conclusion,url --jq 'map(select(.conclusion != "cancelled" and .conclusion != "skipped")) | .[0] | "\(.conclusion) \(.url)"')
-            echo "$workflow on main: $conclusion"
-            case $conclusion in
-            "success "*) ;;
-            *) status=1 ;;
-            esac
-          done
-          [ "$status" -ne 0 ] || exit 0
-          if green_on_head lean.yml && green_on_head rocq.yml; then
-            echo "main-gate: main is red and both full workflows are green on this head; the pull request may repair it"
-            exit 0
-          fi
-          echo "main-gate: the latest full gate on main with a verdict is not a success; main is repaired before another merge" >&2
-          exit 1
+        run: sh ci/main_gate.sh
