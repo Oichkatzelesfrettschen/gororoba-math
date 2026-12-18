@@ -67,6 +67,9 @@ public import GororobaMath.CayleyDickson.Quaternion
 public import GororobaMath.CayleyDickson.QuaternionKernel
 public import GororobaMath.CayleyDickson.KernelTransport
 public import GororobaMath.CayleyDickson.QuaternionClassification
+public import GororobaMath.CayleyDickson.OctonionCoordinates
+public import GororobaMath.CayleyDickson.CompatibleRotation
+public import GororobaMath.CayleyDickson.EakinSathaye
 public import GororobaMath.CayleyDickson.QuaternionPlane
 public import GororobaMath.CayleyDickson.AssociatorPlane
 public import GororobaMath.CayleyDickson.QuaternionModule
