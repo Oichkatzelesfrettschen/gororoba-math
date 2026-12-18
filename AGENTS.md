@@ -333,11 +333,15 @@ merges on the quick tier and the full gates catch the rest).
   on every pull request and every push to `main`, in four jobs.
   - `quick` runs `sh ci/check.sh --quick`: the lints, the headline
     registry and the claims ledger, no build (11 s measured).
-  - `build` restores the Lean build tree that the last green gate on
-    `main` saved and runs `sh ci/check.sh --build`: the changed modules
+  - `build` restores the Lean build tree that the last green `lean` run
+    on `main` saved and runs `sh ci/check.sh --build`: the changed modules
     and the modules that import them compile with warnings as errors and
     the axiom audit runs; without a saved tree it compiles every module
-    (342 s measured).
+    (342 s measured before the `GramSixthRows` modules). Since the `lean`
+    workflow runs only on dispatch, the saved tree ages; a change that
+    rebuilds the `GramSixthRows` modules there (a toolchain bump, a change
+    to a module they import, an evicted tree) can starve this job as it
+    starved the `lean` workflow.
   - `rocq-changed` runs `sh ci/check_rocq.sh --changed` on a pull request
     that changes a path the tier reads (`rocq/`, `ci/install_rocq.sh`, the
     Rocq gate scripts and warning lists, the evidence producer, the
@@ -368,10 +372,10 @@ merges on the quick tier and the full gates catch the rest).
     `docs/archive/measurements/rocq-changed-source-tier.md`).
   - `main-gate` runs `sh ci/main_gate.sh`, which fails a pull request
     while the newest Lean or Rocq verdict of `main` is not a success. The
-    Lean verdicts are the completed `lean` runs of `main` and the
-    `lean-full-gate` commit statuses of its last 30 commits, the newest of
-    either kind deciding, and `main` with none passes the Lean half; the
-    Rocq verdict is the latest completed `rocq` run of `main` (a cancelled
+    Lean verdicts are the completed `lean` runs and the newest non-pending
+    `lean-full-gate` commit status of each of the last 30 commits of
+    `main`, the newest of either kind deciding, and `main` with none
+    passes the Lean half; the Rocq verdict is the latest completed `rocq` run of `main` (a cancelled
     or skipped run is no verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch
     protection, so this check is the whole rule. It runs at pull-request
@@ -424,9 +428,10 @@ merges on the quick tier and the full gates catch the rest).
   | An unchanged Lean module outside the import closure of a changed one | cannot change; no run is needed | none |
 
 - A pull request that adds a `vm_compute` certificate, or changes `ci/`, a
-  workflow, the toolchain or a `_RocqProject`, may be dispatched by hand
-  on its head (`lean.yml` for a change under `lean/`, `rocq.yml` for one
-  under `rocq/`, both for the others) before the merge. The head of a pull
+  workflow, the toolchain or a `_RocqProject`, may be checked on its head
+  before the merge: `sh ci/check.sh` on the compute workstation with a
+  `lean-full-gate` status posted on the head for a change under `lean/`,
+  a dispatch of `rocq.yml` for one under `rocq/`, both for the others. The head of a pull
   request from a fork is pushed by a maintainer to a branch of this
   repository and dispatched there, so code from a fork runs with this
   repository's caches only after a maintainer read it. A dispatch of

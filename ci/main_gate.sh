@@ -3,14 +3,14 @@
 #
 # The Lean half of the full gate runs on the compute workstation, and its
 # result reaches GitHub as the commit status lean-full-gate on the commit it
-# checked; a dispatched lean workflow run on main gives a verdict too. The
-# newest Lean verdict of either kind decides: the completed lean runs of main
-# (a cancelled or skipped run is no verdict) and the newest non-pending
-# lean-full-gate status of each of the last 30 commits of main. Main with no
-# Lean verdict passes the Lean half, since no scheduled run produces one. The
-# Rocq half is the newest completed rocq run of main with a verdict. A pull
-# request whose own head is green in both halves passes, so the repair of a
-# red main can merge.
+# checked; a dispatched lean workflow run gives a verdict too. A Lean verdict
+# is a completed lean run (a cancelled or skipped run is no verdict) or the
+# newest non-pending lean-full-gate status of a commit, and the newest verdict
+# by time decides. On main the verdicts of the last 30 commits count, runs and
+# statuses alike, and main with none passes the Lean half, since no scheduled
+# run produces one. The Rocq half is the newest completed rocq run of main
+# with a verdict. A pull request whose own head is green in both halves
+# passes, so the repair of a red main can merge.
 #
 # Usage: REPOSITORY=OWNER/NAME HEAD_SHA=SHA sh main_gate.sh
 #        sh main_gate.sh --self-test
@@ -20,28 +20,11 @@
 set -eu
 
 context="lean-full-gate"
+skip='select(.conclusion != "cancelled" and .conclusion != "skipped")'
 
 # gh_call reads MAIN_GATE_GH at each call, so the self-test can set a stub.
 gh_call() {
 	"${MAIN_GATE_GH:-gh}" "$@"
-}
-
-# lean_verdict prints the newest Lean verdict of main as TIME STATE SOURCE,
-# or nothing when main has none.
-lean_verdict() {
-	runs=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --branch main --status completed --limit 30 --json conclusion,updatedAt,url --jq '.[] | select(.conclusion != "cancelled" and .conclusion != "skipped") | "\(.updatedAt) \(.conclusion) \(.url)"') || return 1
-	shas=$(gh_call api "repos/$REPOSITORY/commits?sha=main&per_page=30" --jq '.[].sha') || return 1
-	[ -n "$shas" ] || {
-		echo "main-gate: the commit list of main is empty" >&2
-		return 1
-	}
-	statuses=
-	for sha in $shas; do
-		line=$(newest_status "$sha") || return 1
-		[ -z "$line" ] || statuses="$statuses$line status of $sha
-"
-	done
-	printf '%s\n%s' "$runs" "$statuses" | sed '/^$/d' | LC_ALL=C sort -r | sed -n 1p
 }
 
 # newest_status prints TIME STATE of the newest non-pending lean-full-gate
@@ -50,25 +33,60 @@ newest_status() {
 	gh_call api "repos/$REPOSITORY/commits/$1/statuses" --jq "map(select(.context == \"$context\" and .state != \"pending\")) | .[0] // empty | \"\\(.updated_at) \\(.state)\""
 }
 
-green_run_on_head() {
-	count=$(gh_call run list --repo "$REPOSITORY" --workflow "$1" --commit "$HEAD_SHA" --status completed --json conclusion --jq 'map(select(.conclusion == "success")) | length') || return 1
-	case $count in
-	"" | 0) return 1 ;;
-	esac
+# newest prints the newest line of its input, which holds TIME STATE SOURCE
+# lines with ISO 8601 UTC times, so the lexical order is the time order.
+newest() {
+	sed '/^$/d' | LC_ALL=C sort -r | sed -n 1p
 }
 
-lean_green_on_head() {
-	green_run_on_head lean.yml && return 0
+# main_lean_verdict prints the newest Lean verdict of main, or nothing.
+main_lean_verdict() {
+	shas=$(gh_call api "repos/$REPOSITORY/commits?sha=main&per_page=30" --jq '.[].sha') || return 1
+	[ -n "$shas" ] || {
+		echo "main-gate: the commit list of main is empty" >&2
+		return 1
+	}
+	runs=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --branch main --status completed --limit 100 --json conclusion,updatedAt,url,headSha --jq ".[] | $skip | \"\\(.updatedAt) \\(.conclusion) \\(.headSha) \\(.url)\"") || return 1
+	window=" $(printf '%s' "$shas" | tr '\n' ' ') "
+	verdicts=
+	while read -r time state sha url; do
+		case $window in
+		*" $sha "*) verdicts="$verdicts$time $state run $url
+" ;;
+		esac
+	done <<EOF
+$runs
+EOF
+	for sha in $shas; do
+		line=$(newest_status "$sha") || return 1
+		[ -z "$line" ] || verdicts="$verdicts$line status of $sha
+"
+	done
+	printf '%s' "$verdicts" | newest
+}
+
+# head_lean_green succeeds when the newest Lean verdict of HEAD_SHA is green.
+head_lean_green() {
+	runs=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --commit "$HEAD_SHA" --status completed --json conclusion,updatedAt,url --jq ".[] | $skip | \"\\(.updatedAt) \\(.conclusion) \\(.url)\"") || return 1
 	line=$(newest_status "$HEAD_SHA") || return 1
-	case $line in
-	*" success") return 0 ;;
+	verdict=$(printf '%s\n%s\n' "$runs" "$line" | newest)
+	case $verdict in
+	*" success" | *" success "*) return 0 ;;
 	esac
 	return 1
 }
 
+# head_rocq_green succeeds when HEAD_SHA has a green completed rocq run.
+head_rocq_green() {
+	count=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --commit "$HEAD_SHA" --status completed --json conclusion --jq 'map(select(.conclusion == "success")) | length') || return 1
+	case $count in
+	"" | 0 | *[!0-9]*) return 1 ;;
+	esac
+}
+
 gate() {
 	status=0
-	lean=$(lean_verdict) || {
+	lean=$(main_lean_verdict) || {
 		echo "main-gate: the Lean verdicts of main could not be read" >&2
 		return 1
 	}
@@ -77,7 +95,7 @@ gate() {
 	"" | *" success "*) ;;
 	*) status=1 ;;
 	esac
-	rocq=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --branch main --status completed --limit 30 --json conclusion,url --jq 'map(select(.conclusion != "cancelled" and .conclusion != "skipped")) | .[0] | "\(.conclusion) \(.url)"') || {
+	rocq=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --branch main --status completed --limit 30 --json conclusion,url --jq "map($skip) | .[0] | \"\\(.conclusion) \\(.url)\"") || {
 		echo "main-gate: the rocq runs of main could not be read" >&2
 		return 1
 	}
@@ -87,7 +105,7 @@ gate() {
 	*) status=1 ;;
 	esac
 	[ "$status" -ne 0 ] || return 0
-	if lean_green_on_head && green_run_on_head rocq.yml; then
+	if head_lean_green && head_rocq_green; then
 		echo "main-gate: main is red and both halves are green on this head; the pull request may repair it"
 		return 0
 	fi
@@ -96,8 +114,7 @@ gate() {
 }
 
 # The stub answers from the files of the case directory CASE; a missing file
-# answers nothing, and the file fail-ARG makes the call with that first
-# selector fail.
+# answers nothing, and the file fail-KEY makes the call of that key fail.
 self_test() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf -- "$tmp" </dev/null' EXIT
@@ -132,6 +149,7 @@ STUB
 			failures=$((failures + 1))
 		fi
 	}
+	# mkcase NAME: main holds commits a and b, and rocq is green on main.
 	mkcase() {
 		mkdir -p "$tmp/$1"
 		printf 'a\nb\n' >"$tmp/$1/main-shas"
@@ -139,17 +157,22 @@ STUB
 	}
 	# A green status posted after a red run clears main.
 	mkcase cleared
-	echo "2026-12-17T22:39:18Z failure https://x/lean" >"$tmp/cleared/lean-runs"
+	echo "2026-12-17T22:39:18Z failure a https://x/lean" >"$tmp/cleared/lean-runs"
 	echo "2026-12-18T03:04:21Z success" >"$tmp/cleared/status-a"
 	expect 0 cleared
 	# A red run after a green status holds.
 	mkcase red-run-newer
-	echo "2026-12-19T00:00:00Z failure https://x/lean" >"$tmp/red-run-newer/lean-runs"
-	echo "2026-12-18T03:04:21Z success" >"$tmp/red-run-newer/status-b"
+	echo "2026-12-19T00:00:00Z failure b https://x/lean" >"$tmp/red-run-newer/lean-runs"
+	echo "2026-12-18T03:04:21Z success" >"$tmp/red-run-newer/status-a"
 	expect 1 red-run-newer
+	# A red run on a commit outside the 30-commit window is no verdict.
+	mkcase run-outside-window
+	echo "2026-12-19T00:00:00Z failure z https://x/lean" >"$tmp/run-outside-window/lean-runs"
+	echo "2026-12-18T03:04:21Z success" >"$tmp/run-outside-window/status-a"
+	expect 0 run-outside-window
 	# A red status on an older commit, posted last, holds.
 	mkcase red-status-newer
-	echo "2026-12-18T00:00:00Z success https://x/lean" >"$tmp/red-status-newer/lean-runs"
+	echo "2026-12-18T00:00:00Z success a https://x/lean" >"$tmp/red-status-newer/lean-runs"
 	echo "2026-12-18T05:00:00Z success" >"$tmp/red-status-newer/status-a"
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/red-status-newer/status-b"
 	expect 1 red-status-newer
@@ -170,17 +193,45 @@ STUB
 	echo "2026-12-18T07:00:00Z success" >"$tmp/repair/status-h"
 	echo 1 >"$tmp/repair/rocq-head"
 	expect 0 repair
-	# A head green in Lean alone does not.
+	# A head green by a lean run alone repairs too.
+	mkcase repair-by-run
+	echo "2026-12-18T06:00:00Z failure" >"$tmp/repair-by-run/status-a"
+	echo "2026-12-18T07:00:00Z success https://x/lean" >"$tmp/repair-by-run/lean-head"
+	echo 1 >"$tmp/repair-by-run/rocq-head"
+	expect 0 repair-by-run
+	# A head whose green lean run precedes a red status does not repair.
+	mkcase head-status-newer-red
+	echo "2026-12-18T06:00:00Z failure" >"$tmp/head-status-newer-red/status-a"
+	echo "2026-12-18T07:00:00Z success https://x/lean" >"$tmp/head-status-newer-red/lean-head"
+	echo "2026-12-18T08:00:00Z failure" >"$tmp/head-status-newer-red/status-h"
+	echo 1 >"$tmp/head-status-newer-red/rocq-head"
+	expect 1 head-status-newer-red
+	# A head green in Lean alone does not repair.
 	mkcase repair-lean-only
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/repair-lean-only/status-a"
 	echo "2026-12-18T07:00:00Z success" >"$tmp/repair-lean-only/status-h"
 	echo 0 >"$tmp/repair-lean-only/rocq-head"
 	expect 1 repair-lean-only
+	# A count that is not a number does not repair.
+	mkcase rocq-head-garbled
+	echo "2026-12-18T06:00:00Z failure" >"$tmp/rocq-head-garbled/status-a"
+	echo "2026-12-18T07:00:00Z success" >"$tmp/rocq-head-garbled/status-h"
+	echo null >"$tmp/rocq-head-garbled/rocq-head"
+	expect 1 rocq-head-garbled
 	# Failed reads hold the merge.
 	for key in lean-runs main-shas status-a rocq-runs; do
 		mkcase "fail-read-$key"
 		: >"$tmp/fail-read-$key/fail-$key"
 		expect 1 "fail-read-$key"
+	done
+	for key in lean-head status-h rocq-head; do
+		mkcase "fail-head-$key"
+		echo "2026-12-18T06:00:00Z failure" >"$tmp/fail-head-$key/status-a"
+		echo "2026-12-18T07:00:00Z success https://x/lean" >"$tmp/fail-head-$key/lean-head"
+		echo "2026-12-18T07:00:00Z success" >"$tmp/fail-head-$key/status-h"
+		echo 1 >"$tmp/fail-head-$key/rocq-head"
+		: >"$tmp/fail-head-$key/fail-$key"
+		expect 1 "fail-head-$key"
 	done
 	mkcase empty-main
 	: >"$tmp/empty-main/main-shas"

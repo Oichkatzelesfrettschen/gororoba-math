@@ -7,11 +7,13 @@ name: quick
 # Lean build tree that the last full gate on main saved and runs
 # ci/check.sh --build, which compiles the changed modules and those that
 # import them, audits the axioms and stops before the kernel replay. The job
-# main-gate fails a pull request while the latest completed lean or rocq run
-# on main is not a success, so a red main stops merges. The lean and rocq
-# workflows hold the full gate; they run nightly, on every push to main and
-# on manual dispatch (AGENTS.md, "Landing"). A pull request merges when this
-# workflow is green; the full gates then run on the push to main. A
+# main-gate runs ci/main_gate.sh, which fails a pull request while the newest
+# Lean verdict of main (a lean run or a lean-full-gate commit status) or its
+# latest rocq run with a verdict is not a success, so a red main stops
+# merges. The full Lean gate runs on the compute workstation, and the lean
+# workflow on manual dispatch alone; the rocq workflow runs nightly, on every
+# push to main and on manual dispatch (AGENTS.md, "Landing"). A pull request
+# merges when this workflow is green. A
 # manual dispatch of this workflow runs the jobs quick, build and rocq-changed
 # on a ref. The job rocq-changed compiles the Rocq sources a pull request
 # changes, and those that import them, over the objects that the last green
