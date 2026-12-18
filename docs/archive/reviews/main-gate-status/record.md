@@ -21,7 +21,7 @@ Reviewers, per the owner's ruling of 2026-12-18 (codex out of usage until 2026-1
 | 1 | A rerun of an old failed run outside the window is discarded. | Refuted: a run on a commit outside the last 30 is a verdict on that commit, not on the current `main`; the window is the design agy's finding 2 asked for. |
 | 2 | A red verdict 31 commits back is forgotten. | Boundary: a repair merge brings the head's own green status into `main`'s history (merge commits keep the head as a parent, and `commits?sha=main` lists it), so a red `main` leaves the window only after a green verdict entered it. A commit with no verdict is no verdict, by the owner's ruling. |
 | 3 | The head's rocq half accepts any old success. | Fixed: `head_rocq_green` reads the newest completed rocq run of the head with a verdict; mutant `m_rocq_head_any` fails the self-test. |
-| 4 | Status order and pagination are assumed. | Refuted for the order: GitHub's REST reference for "List commit statuses for a reference" states that statuses come back in reverse chronological order, the first being the latest. Boundary for pagination: no workflow of this repository posts commit statuses (Actions report check runs), so a commit holds far fewer than 30. |
+| 4 | Status order and pagination are assumed. | Refuted for the order: docs.github.com/en/rest/commits/statuses, "List commit statuses for a reference" (read 2026-12-18): "Statuses are returned in reverse chronological order. The first status in the list will be the latest one." Boundary for pagination: no workflow of this repository posts commit statuses (Actions report check runs), so a commit holds far fewer than 30. |
 | 5 | A pending status falls back to an older verdict. | Boundary: a pending status is no verdict by design; the poster sets success or failure when the run ends. |
 | 6 | At one timestamp a green line sorts above a red one. | Fixed: `newest` sorts time descending, then state ascending, so error and failure precede success; case `same-second`, mutant `m_tie_green`. |
 | 7 | Guide and comment text diverge (run window wording, "fully gated", build-tree comments, red status and the issue). | Fixed: "runs on, and statuses of, each of the last 30 commits", "newest Lean verdict" in the fully-gated line, the two `quick.yml` comments, and "opens no issue". The 70-minute figure is the measured gate run at 974fc379f (23:04 to 00:11 UTC on 2026-12-17). |
@@ -29,6 +29,16 @@ Reviewers, per the owner's ruling of 2026-12-18 (codex out of usage until 2026-1
 | 9 | Permissions read correctly. | Confirmed by measurement: the hosted `main-gate` job passed on 81e070a45 in 14 s. |
 | 10 | Every read failure is guarded. | Agrees with the self-test cases `fail-read-*`, `fail-head-*` and `empty-main`. |
 | 11 | `VAR=x function` leaves export unspecified in POSIX. | Fixed: each self-test case runs the script as a child process, `CASE=... sh "$0"`, where the assignments are exported by definition. |
+
+## Advisor (last reader), head aaa4720de
+
+| # | Point | Disposition |
+|---|---|---|
+| 1 | Read the hosted checks on the final head before merge. | Done before the merge: see the pull request checks. |
+| 2 | The guide made every `lean/` landing run and post the 70-minute gate, against the owner's "not part of regular CI". | Fixed: the gate runs on demand, a session that runs it posts the status, and the gap table reads "no scheduled run; indefinitely". |
+| 3 | Confirm the free-runner sizes on GitHub's own page. | Done: docs.github.com/en/actions/reference/runners/github-hosted-runners (read 2026-12-18) lists 16 GB for Linux x64 and arm64 public-repository runners and offers larger runners only on the Team and Enterprise Cloud plans. |
+| 4 | "About 22 GB" sums RSS that counts shared pages more than once. | Fixed: system memory in use peaked at 36.2 GB over a 2.2 GB idle baseline with all nine modules building, about 3.8 GB each, so four take about 15 GB on the 16 GB runner; the guide, `lean.yml` and the pull-request body carry the corrected figure. |
+| 5 | The nightly trigger on `main` fires at 09:17 UTC and would post a red run newer than the status. | The merge lands before 09:17 UTC on 2026-12-18. |
 
 ## Validation on the final head
 
