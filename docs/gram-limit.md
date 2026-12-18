@@ -1011,7 +1011,14 @@ At each radius the measurable majorants must dominate the empirical
 mass almost everywhere at all sufficiently large levels. The lower limit
 of their expectations suffices. Theorem `limiting_window` reduces the
 closed window estimate to this marginal bound, `MeanCompression`.
-The finite Gaussian compression estimate remains open in Lean.
+[GramSphereCoupling](../lean/GororobaMath/CayleyDickson/GramSphereCoupling.lean)
+proves the coupled form of the finite Gaussian estimate: `gauss_coupled`
+is a witness of `CoupledCompression`, so `gauss_tail` and
+`gauss_window` state the zero mass at four, the moment readout error
+23/4^n and the window bound 7 r^(2/3) without hypothesis, and
+`sphere_tail_limit` gives almost sure convergence of the strict fraction.
+The marginal form `MeanCompression` stays conditional on `PairEstimates`
+(`mean_of_pairs`).
 
 ## Tail readout using the pairing bound
 

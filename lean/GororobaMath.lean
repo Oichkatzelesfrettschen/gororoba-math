@@ -140,6 +140,7 @@ public import GororobaMath.CayleyDickson.GramHigh
 public import GororobaMath.CayleyDickson.GramInterlace
 public import GororobaMath.CayleyDickson.GramTrace
 public import GororobaMath.CayleyDickson.GramScore
+public import GororobaMath.CayleyDickson.GramRadius
 public import GororobaMath.CayleyDickson.GramWindowTest
 public import GororobaMath.CayleyDickson.GramBlockScore
 public import GororobaMath.CayleyDickson.GramResponse
@@ -164,6 +165,10 @@ public import GororobaMath.CayleyDickson.GramRadial
 public import GororobaMath.CayleyDickson.GramRemainder
 public import GororobaMath.CayleyDickson.GramRetained
 public import GororobaMath.CayleyDickson.GramDilation
+public import GororobaMath.CayleyDickson.GramPolar
+public import GororobaMath.CayleyDickson.GramFrequencyBlocks
+public import GororobaMath.CayleyDickson.GramCountBridge
+public import GororobaMath.CayleyDickson.GramSphereCoupling
 public import GororobaMath.CayleyDickson.GramBinary
 public import GororobaMath.CayleyDickson.GramKyFan
 public import GororobaMath.CayleyDickson.GramWalk

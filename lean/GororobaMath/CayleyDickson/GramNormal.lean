@@ -159,6 +159,14 @@ theorem array_law :
     (fun a => (row_law a).measurable.aemeasurable)]
   simp only [(row_law _).map_eq]
 
+/-- Rotating each row of an array of normals keeps the array law. -/
+theorem row_map_law :
+    MeasurePreserving (fun x : BitVec k → Bits (h + 1) → ℝ => fun a => row a (x a))
+      (arrayLaw k h) (arrayLaw k h) :=
+  ⟨Measurable.of_eval fun a => (row_law (h := h) a).measurable.comp
+      (show Measurable (fun x : BitVec k → Bits (h + 1) → ℝ => x a) from measurable_pi_apply a),
+    array_law⟩
+
 theorem frequency_pair (x : BitVec k → Bits (h + 1) → ℝ)
     (a : BitVec k) (ha : a ≠ 0#k) (t : Bits (h + 1)) (ht : t 0 = 0) :
     (Real.sqrt 2 : ℂ) * amplitude (fun b u => x b u) a t =
