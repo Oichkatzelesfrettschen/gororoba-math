@@ -316,13 +316,44 @@ assumption that g preserves star.
 The identity E(g x) = g(D x) and injectivity give E(g x) = 0 exactly
 when D x = 0. Applying the original kernel characterization at x = g⁻¹ z
 identifies the kernel of E with the image under g of the explicit
-quaternion insertion. For real automorphism descent, the next step
-restricts E to the octonions. Identifying the kernel of that restriction
-as a quaternion algebra and matching the rotations across kernels remain open.
+quaternion insertion.
 
-Eakin and Sathaye (1990), Corollary 2.5, still requires a proof that
-every real automorphism from level four onward admits such a correction.
-Iteration would then give n − 3 factors of the symmetric group on three letters.
+[QuaternionClassification](../lean/GororobaMath/CayleyDickson/QuaternionClassification.lean)
+describes these images over ℝ. In a four-dimensional octonion derivation
+kernel, the two linear conditions of purity and orthogonality to a chosen
+vector leave a nonzero solution. Normalize twice to obtain orthogonal
+pure units a and b in the kernel. Alternativity gives the quaternion
+relations. The derivation kills 1, a, b and ab by the product rule.
+Their quaternion embedding is injective, so its image fills the kernel
+by equality of dimensions.
+
+At level n + 3, a derivation with kernel dimension 4 · 2ⁿ restricts
+to a derivation with half that kernel dimension at each step down
+to the octonions. The two halves satisfy the same kernel equation.
+Theorem `exists_quaternionPair_ker_eq_blocks` therefore uses a single
+quaternion subalgebra H for all 2ⁿ octonion coordinates.
+
+For a multiplicative real linear equivalence g, the proof uses
+`exists_tower_kernel` for the injective insertion and
+`exists_transported_tower_kernel` for its image under g.
+Theorem `exists_quaternionPair_image_eq_blocks` derives the required
+dimension from injectivity. The image consists exactly of the elements
+whose octonion coordinates all belong to H. At level five, this gives
+four copies of H inside the 32-dimensional algebra.
+
+The image determines H uniquely. If two coordinate tests agree at one
+level, evaluating both on (x,x) shows that they agree one level lower.
+Iteration recovers equality of the original subspaces in the octonions
+by `quaternionBlocks_range_eq_of_iff`. The generators may vary. The
+theorem leaves open which pairs arise from a given class of maps.
+
+Eakin and Sathaye, [On automorphisms and derivations of Cayley-Dickson
+algebras](https://doi.org/10.1016/0021-8693%2890%2990221-9), *Journal of
+Algebra* 129 (1990), 263–278, Corollary 2.5, give a one-step direct
+product decomposition. In the standard real tower the extra factor
+at each level from four onward is the symmetric group on three letters.
+The formalization still needs a correcting rotation that works on the
+whole lower algebra, including agreement across the embedded copies.
 
 [MaximalHalves](../lean/GororobaMath/CayleyDickson/MaximalHalves.lean)
 proves the first two steps of the descent. A pair supported on one
