@@ -171,36 +171,17 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      contents: read
+      statuses: read
     steps:
-      # A run that a newer run replaced while it waited reads cancelled; it
-      # is no verdict, so the latest run with one decides. A pull request
-      # whose own head is green in both workflows passes, so the repair of
-      # a red main can merge.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ci/main_gate.sh reads the Lean verdict of main from the lean runs and
+      # the lean-full-gate commit statuses, and the Rocq verdict from the rocq
+      # runs; a pull request whose own head is green in both passes, so the
+      # repair of a red main can merge.
       - name: Require the latest full gate on main to be green
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          green_on_head() {
-            count=$(gh run list --repo "$REPOSITORY" --workflow "$1" --commit "$HEAD_SHA" --status completed --json conclusion --jq 'map(select(.conclusion == "success")) | length')
-            case $count in
-            "" | 0) return 1 ;;
-            esac
-          }
-          status=0
-          for workflow in lean.yml rocq.yml; do
-            conclusion=$(gh run list --repo "$REPOSITORY" --workflow "$workflow" --branch main --status completed --limit 30 --json conclusion,url --jq 'map(select(.conclusion != "cancelled" and .conclusion != "skipped")) | .[0] | "\(.conclusion) \(.url)"')
-            echo "$workflow on main: $conclusion"
-            case $conclusion in
-            "success "*) ;;
-            *) status=1 ;;
-            esac
-          done
-          [ "$status" -ne 0 ] || exit 0
-          if green_on_head lean.yml && green_on_head rocq.yml; then
-            echo "main-gate: main is red and both full workflows are green on this head; the pull request may repair it"
-            exit 0
-          fi
-          echo "main-gate: the latest full gate on main with a verdict is not a success; main is repaired before another merge" >&2
-          exit 1
+        run: sh ci/main_gate.sh
