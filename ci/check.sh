@@ -228,6 +228,7 @@ for name in GramFoldAll GramSeventhLimits; do
 done
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
+sh ci/main_gate.sh --self-test
 
 git ls-files -- '.github/workflows/*.yml' >"$work/workflows.txt"
 if [ -s "$work/workflows.txt" ]; then

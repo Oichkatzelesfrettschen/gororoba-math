@@ -381,6 +381,7 @@ public import GororobaMath.Analysis.CataldoExterior
 public import GororobaMath.Analysis.CataldoBidisk
 public import GororobaMath.Analysis.CataldoPotential
 public import GororobaMath.Analysis.CataldoSymmetry
+public import GororobaMath.Analysis.CataldoConjugate
 public import GororobaMath.Analysis.CataldoTranslation
 public import GororobaMath.Analysis.CataldoParameters
 public import GororobaMath.Analysis.CataldoGap
