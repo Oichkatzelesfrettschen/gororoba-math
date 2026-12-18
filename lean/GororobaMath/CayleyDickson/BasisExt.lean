@@ -98,7 +98,9 @@ theorem commutes_mulLeft_e_iff {k : ℕ} (f : Tower R k →ₗ[R] Tower R k) :
     exact (LinearMap.congr_fun hf _).trans
       ((ha _ y).trans (congrArg (e R k i * ·) (LinearMap.congr_fun hf y).symm))
 
-/-- The rational left tables at level five act on a 32-dimensional space. -/
+/-- At level five over `ℚ`, an endomorphism commutes with every basis left multiplication exactly
+when it is right multiplication by its value at the unit and that value lies in the right nucleus:
+the composition form of `Tower.commutes_mulLeft_e_iff` on the 32-dimensional `Tower ℚ 5`. -/
 theorem commutes_mulLeft_a5_iff (f : Tower ℚ 5 →ₗ[ℚ] Tower ℚ 5) :
     (∀ i, f ∘ₗ mulLeft ℚ 5 (e ℚ 5 i) = mulLeft ℚ 5 (e ℚ 5 i) ∘ₗ f) ↔
       f = mulRight ℚ 5 (f 1) ∧ ∀ x y : Tower ℚ 5, (x * y) * f 1 = x * (y * f 1) := by

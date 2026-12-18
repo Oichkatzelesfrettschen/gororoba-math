@@ -25,8 +25,8 @@ when `2` is left-regular in `R`, forcing `f 1 = c • 1` and `f = c • LinearMa
 This route needs `2` cancellable, where the matrix-unit route of `Tower.leftEnvelope_eq_top` needs
 `2` a unit. Over `ℤ` the two hypotheses part: the commutant of the integer left tables is scalar
 (`Tower.commute_leftTable_iff_of_isLeftRegular`), and their envelope is a proper subalgebra
-(`Tower.leftEnvelope_int_ne_top`), so a scalar commutant does not give a full envelope without the
-semisimplicity that a field supplies.
+(`Tower.leftEnvelope_int_ne_top`), so over `ℤ` a scalar commutant holds while the envelope is
+proper.
 
 ## Main results
 
@@ -45,9 +45,11 @@ semisimplicity that a field supplies.
 * `Tower.quaternion_nonscalar_commutant`: control at `k = 2` over every nontrivial commutative ring
   with trivial star, where right multiplication by `e R 2 1#2` commutes with all basis left
   multiplications and is not scalar.
-* `Tower.charTwo_nonscalar_commutant` and `Tower.zmodTwo_nonscalar_commutant`: control in
-  characteristic two (`ZMod 2`, `k ≥ 3`), where right multiplication by `e (ZMod 2) k 1#k` commutes
-  with all basis left multiplications and is not scalar.
+* `Tower.charTwo_nonscalar_commutant`: control over every nontrivial commutative ring of
+  characteristic two with trivial star at every `k ≥ 1`, where right multiplication by `e R k 1#k`
+  commutes with all basis left multiplications and is not scalar;
+  `Tower.zmodTwo_nonscalar_commutant` is its instance over `ZMod 2` at the levels `k ≥ 3` where the
+  commutant theorem holds otherwise.
 -/
 
 @[expose] public section
