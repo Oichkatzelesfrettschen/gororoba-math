@@ -97,6 +97,15 @@ statement, the level index and the two partial rows.
 | `Nonempty` returns no usable map | Savant | Boundary: `towerPermEquiv 1` is the map; the theorem form lets the ledger cite it |
 | Build, axiom and replay figures unverified by the readers | Savant | Measured by the session; the readers' shells were denied |
 
+The full gate `sh ci/check.sh` on 20a4f16d5 (the branch merged with main
+974fc379f) exited 0 on the compute workstation: 437 tracked modules built
+with no warning, 19043 declarations audited with 0 outside the allow list,
+437 modules replayed by the kernel and the fixtures rejected, in 7706 s at a
+peak of 11.2 GB. The commit status `lean-full-gate` on 20a4f16d5 records it.
+The branch then merged main 624544351, whose Cataldo modules lie outside
+the import closure of the three new modules; the merge commit on main gets
+its own gate.
+
 ## Conjectures recorded, not proved here
 
 - For fixed σ the pair (g, θ) of `compatible_rotation` is unique. Codex
