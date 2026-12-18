@@ -562,4 +562,10 @@ def towerPermEquiv (n : ℕ) :
   (towerEquiv n).trans
     ((MulEquiv.refl _).prodCongr (MulEquiv.piCongrRight fun _ => symmetricEquiv))
 
+/-- **Sedenion automorphisms.** The real automorphisms of the sedenions are the octonion
+automorphisms times the symmetric group on three letters. -/
+theorem sedenion_automorphisms :
+    Nonempty (automorphisms 4 ≃* (automorphisms 3 × Equiv.Perm (ZMod 3))) :=
+  ⟨(towerPermEquiv 1).trans ((MulEquiv.refl _).prodCongr (MulEquiv.funUnique (Fin 1) _))⟩
+
 end CayleyDickson.Tower.Coordinates
