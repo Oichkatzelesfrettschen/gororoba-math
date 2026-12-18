@@ -1028,3 +1028,36 @@ The phase limit −γ/3 requires κ/k → i/√3. The radius and remainder
 constant may depend on the selected scale and stiffness. The upper-zero
 family still needs that tangent, the real base identity, the quadratic
 window and uniform control as the stiffness varies.
+
+### Real base data
+
+Coefficientwise conjugation of a bidisk family is conjugate-linear,
+fixes every monomial and commutes with the Cauchy product. At a real
+gap every column multiplier has a real symbol. The conjugated triple
+then solves the column equations at the conjugated input, and local
+recovery near zero identifies it with the branch value there
+(`star_branch`). The translated tail has real coefficients, so at real
+stiffness, translation and both scales the averaged family
+(u + ū)/2 represents the same tail. Averaging after the reflection
+keeps the input even. `translated_reality` gives a real even input with
+real corrections of both signs for every small real second scale.
+This family is defined at fixed stiffness and is not the selected
+analytic germ of `moving_window`. The punctured scale filter of
+`moving_window` already contains small positive real scales, so the
+complex scale is no obstruction. The obstruction is the interface.
+`ProjectedCoefficients` keeps the throat normalization and one
+Wronskian at b, but drops the throat equation; 0 < b < a stays
+available from the filters of b and a. Without the equation, the jets of f + λg at b satisfy the same conditions and
+change Q to Q − λS. `neutral_exterior_contact` also drops the analytic
+germ data of `selected_germ`. The proposed route has three steps,
+each a hypothesis until proved. First, a real
+physical series has real coefficients by uniqueness, and with
+u(0,0) = H(0,0) = D(0,0) = 0 the column equations fix every coefficient
+by induction on total degree, so the selected columns are real. Second,
+the normalized throat modes are real for real (c,z). The singular mode
+follows the A(x)² = xW² argument of `compact_mode_eq_throat`, and the
+regular mode has a Wronskian with its conjugate that vanishes at the
+throat. Third, real transport on [b,a] and the Wronskian 3/2 give Q, S
+and P real. The rows real-selection and real-data track these steps.
+The zero family also needs uniform constants as the stiffness moves
+(row uniform-jet). The sign of its height follows from positivity.
