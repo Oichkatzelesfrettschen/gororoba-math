@@ -1,11 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
-public import GororobaMath.CayleyDickson.AssociatorPhase
 public import GororobaMath.CayleyDickson.BasisExt
+public import GororobaMath.CayleyDickson.LeftEnvelope
 public import GororobaMath.CayleyDickson.Quaternion
-public import Mathlib.Algebra.CharP.Two
-public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The commutant of the basis left multiplications
@@ -13,20 +11,25 @@ public import Mathlib.Data.ZMod.Basic
 Convention: `Tower R k` is the `k`-fold Cayley-Dickson double of `GororobaMath.CayleyDickson.Tower`
 over a commutative ring `R` whose star is the identity (`TrivialStar R`), with the basis
 `Tower.e R k p` indexed by `p : BitVec k` (top bit outermost) and `R`-linear left and right
-multiplications `Tower.mulLeft` and `Tower.mulRight`.
+multiplications `Tower.mulLeft` and `Tower.mulRight`. `Tower.leftTable K k a` is the matrix of
+`mulLeft K k (e K k a)` in the basis (`Tower.toMatrix_mulLeft_e`).
 
 An `R`-linear endomorphism `f` of `Tower R k` commutes with all basis left multiplications
 `mulLeft R k (e R k i)` if and only if `f = mulRight R k (f 1)` and `f 1` lies in the right
-nucleus (`Tower.commutes_mulLeft_e_iff`). For every level `k ≥ 3` and every nonzero index
-`x : BitVec k`, splitting `x` by its top bit yields basis indices `a, b : BitVec k` with
-`assocPhase a b x = true`, hence `assocCoeff R a x b = ±2`. Isolating coordinates by XOR
-(paralleling `Tower.mem_assocSpace_e_iff`), every coordinate of `f 1` off index zero vanishes
+nucleus (`Tower.commutes_mulLeft_e_iff`). For every level `k ≥ 3` each nonzero index `x` has
+basis indices `a, b` with `assocPhase a b x = true` (`Tower.exists_assocPhase_eq_true_of_ne_zero`),
+hence `assocCoeff R a x b = ±2`. Isolating coordinates by XOR (paralleling
+`Tower.mem_assocSpace_e_iff`), every coordinate of a right-nuclear element off index zero vanishes
 when `2` is left-regular in `R`, forcing `f 1 = c • 1` and `f = c • LinearMap.id`.
+
+This route needs `2` cancellable, where the matrix-unit route of `Tower.leftEnvelope_eq_top` needs
+`2` a unit. Over `ℤ` the two hypotheses part: the commutant of the integer left tables is scalar
+(`Tower.commute_leftTable_iff_of_isLeftRegular`), and their envelope is a proper subalgebra
+(`Tower.leftEnvelope_int_ne_top`), so a scalar commutant does not give a full envelope without the
+semisimplicity that a field supplies.
 
 ## Main results
 
-* `Tower.exists_assocPhase_eq_true`: for `k ≥ 3` and `x ≠ 0#k`, there exist `a, b : BitVec k` with
-  `assocPhase a b x = true`.
 * `Tower.exists_assocCoeff_pm_two`: for `k ≥ 3` and `x ≠ 0#k`, there exist `a, b : BitVec k` with
   `assocCoeff R a x b = 2 ∨ assocCoeff R a x b = -2`.
 * `Tower.commutes_mulLeft_e_iff_exists_smul_id` and
@@ -34,8 +37,14 @@ when `2` is left-regular in `R`, forcing `f 1 = c • 1` and `f = c • LinearMa
   endomorphism commutes with all basis left multiplications iff it is a scalar multiple of the
   identity.
 * `Tower.commutes_mulLeft_rat_iff`: the specialization to `ℚ` for all `k ≥ 3`.
-* `Tower.quaternion_nonscalar_commutant`: control at `k = 2` over `ℚ`, where right multiplication
-  by `e ℚ 2 1#2` commutes with all basis left multiplications and is not scalar.
+* `Tower.commute_leftTable_iff_of_isLeftRegular`: the matrix form, a matrix commutes with every left
+  table iff it is scalar, for `k ≥ 3` over every commutative ring in which `2` is left-regular; it
+  extends `Tower.commute_leftTable_iff`, which asks `2` to be a unit.
+* `Tower.int_commutant_scalar_envelope_ne_top`: over `ℤ` at every `k ≥ 3`, scalar commutant and
+  proper envelope together.
+* `Tower.quaternion_nonscalar_commutant`: control at `k = 2` over every nontrivial commutative ring
+  with trivial star, where right multiplication by `e R 2 1#2` commutes with all basis left
+  multiplications and is not scalar.
 * `Tower.charTwo_nonscalar_commutant` and `Tower.zmodTwo_nonscalar_commutant`: control in
   characteristic two (`ZMod 2`, `k ≥ 3`), where right multiplication by `e (ZMod 2) k 1#k` commutes
   with all basis left multiplications and is not scalar.
@@ -48,57 +57,6 @@ namespace CayleyDickson
 namespace Tower
 
 universe u
-
-section Witnesses
-
-private theorem one_index_ne_zero {n : ℕ} (hn : 1 ≤ n) : (1#n : BitVec n) ≠ 0#n := by
-  have h : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
-  intro he
-  have ht := congrArg BitVec.toNat he
-  simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h] at ht
-
-private theorem exists_other_index {n : ℕ} (hn : 2 ≤ n) (r : BitVec n) :
-    ∃ i : BitVec n, i ≠ 0#n ∧ i ≠ r := by
-  by_cases h : 1#n = r
-  · subst r
-    have h2 : 2 < 2 ^ n :=
-      lt_of_lt_of_le (by decide : 2 < 2 ^ 2) (Nat.pow_le_pow_right (by omega) hn)
-    have h1 : 1 < 2 ^ n := by omega
-    refine ⟨2#n, ?_, ?_⟩ <;> intro he <;>
-      have ht := congrArg BitVec.toNat he <;>
-      simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt h1] at ht
-  · exact ⟨1#n, one_index_ne_zero (by omega), h⟩
-
-/-- At every level `k ≥ 3` and every nonzero index `x : BitVec k`, there exist basis indices `a`
-and `b` whose associator phase at `x` is `true`. Splitting `x = BitVec.cons X r` by its top bit:
-for `X = false`, take low pure `i ≠ r` and high `0`; for `X = true`, take two distinct low pure
-indices `i, j` with `i = r` when `r ≠ 0`. -/
-theorem exists_assocPhase_eq_true {k : ℕ} (hk : 3 ≤ k) {x : BitVec k} (hx : x ≠ 0#k) :
-    ∃ a b : BitVec k, assocPhase a b x = true := by
-  obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
-  have hn : 2 ≤ n := by omega
-  obtain ⟨X, r, rfl⟩ : ∃ X r, x = BitVec.cons X r :=
-    ⟨_, _, (BitVec.cons_msb_setWidth x).symm⟩
-  cases X
-  · have hr : r ≠ 0#n := cons_false_ne_zero hx
-    obtain ⟨i, hi0, hir⟩ := exists_other_index hn r
-    refine ⟨BitVec.cons false i, BitVec.cons true 0#n, ?_⟩
-    rw [assocPhase_cons, assocPhase_eq_false_of_degenerate (Or.inr (Or.inl rfl))]
-    simp only [Bool.false_and, Bool.true_and, Bool.false_xor, Bool.xor_false, BitVec.zero_xor,
-      commPhase_eq]
-    simp [hi0, hr, hir]
-  · obtain ⟨i, hi, hir⟩ : ∃ i : BitVec n, i ≠ 0#n ∧ (r = 0#n ∨ i = r) := by
-      by_cases hr : r = 0#n
-      · exact ⟨1#n, one_index_ne_zero (by omega), Or.inl hr⟩
-      · exact ⟨r, hr, Or.inr rfl⟩
-    obtain ⟨j, hj, hji⟩ := exists_other_index hn i
-    have hp : assocPhase i j r = false :=
-      assocPhase_eq_false_of_dependent (by tauto)
-    refine ⟨BitVec.cons false i, BitVec.cons false j, ?_⟩
-    rw [assocPhase_cons, hp, commPhase_xor_triple, pairCoeff_eq_true hi hj hji.symm]
-    rfl
-
-end Witnesses
 
 section Commutant
 
@@ -129,7 +87,7 @@ and `b` with `assocPhase a b x = true` and `assocCoeff R a x b = ±2`. -/
 theorem exists_assocCoeff_pm_two {k : ℕ} (hk : 3 ≤ k) {x : BitVec k} (hx : x ≠ 0#k) :
     ∃ a b : BitVec k, assocPhase a b x = true ∧
       (assocCoeff R a x b = 2 ∨ assocCoeff R a x b = -2) := by
-  obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true hk hx
+  obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true_of_ne_zero hk hx
   exact ⟨a, b, hab, assocCoeff_eq_two_or_neg_two_of_assocPhase hab⟩
 
 variable (R) in
@@ -180,7 +138,7 @@ theorem eq_smul_one_of_right_assoc (h2 : IsLeftRegular (2 : R)) {k : ℕ} (hk : 
   · subst hx
     rw [map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e]
     simp
-  · obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true hk hx
+  · obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true_of_ne_zero hk hx
     have hzero : rightAssociatorMap R k (e R k a) (e R k b) u = 0 := by
       simp only [rightAssociatorMap, LinearMap.sub_apply, LinearMap.comp_apply, mulLeft_apply]
       exact sub_eq_zero.2 (ha (e R k a) (e R k b))
@@ -231,6 +189,53 @@ theorem commutes_mulLeft_rat_iff {k : ℕ} (hk : 3 ≤ k) (f : Tower ℚ k →�
 
 end Commutant
 
+section Matrices
+
+variable {K : Type u} [CommRing K]
+
+/-- At every level `k ≥ 3`, when `2` is left-regular in `K`, a matrix commutes with every left
+table exactly when it is a scalar matrix. The matrix is the matrix of an endomorphism of `Tower K k`
+for the trivial star of `K`, and `Tower.commutes_mulLeft_comp_iff_exists_smul_id` applies; this
+extends `Tower.commute_leftTable_iff` from a unit `2` to a cancellable one, `ℤ` included. -/
+theorem commute_leftTable_iff_of_isLeftRegular (h2 : IsLeftRegular (2 : K)) {k : ℕ} (hk : 3 ≤ k)
+    (C : Matrix (BitVec k) (BitVec k) K) :
+    (∀ a, C * leftTable K k a = leftTable K k a * C) ↔
+      C ∈ Set.range (Matrix.scalar (BitVec k)) := by
+  let : StarRing K := starRingOfComm
+  have : TrivialStar K := ⟨fun _ => rfl⟩
+  obtain ⟨f, rfl⟩ := (LinearMap.toMatrixAlgEquiv (basis K k)).surjective C
+  have hcomm (a : BitVec k) :
+      (LinearMap.toMatrixAlgEquiv (basis K k) f * leftTable K k a =
+          leftTable K k a * LinearMap.toMatrixAlgEquiv (basis K k) f ↔
+        f ∘ₗ mulLeft K k (e K k a) = mulLeft K k (e K k a) ∘ₗ f) := by
+    rw [← toMatrix_mulLeft_e a, ← map_mul, ← map_mul,
+      (LinearMap.toMatrixAlgEquiv (basis K k)).injective.eq_iff]
+    exact Iff.rfl
+  simp only [hcomm]
+  rw [commutes_mulLeft_comp_iff_exists_smul_id h2 hk]
+  have hscalar (c : K) : Matrix.scalar (BitVec k) c =
+      LinearMap.toMatrixAlgEquiv (basis K k) (c • LinearMap.id) := by
+    rw [map_smul, ← Module.End.one_eq_id, map_one, Matrix.scalar_apply,
+      Matrix.smul_one_eq_diagonal]
+  constructor
+  · rintro ⟨c, rfl⟩
+    exact ⟨c, hscalar c⟩
+  · rintro ⟨c, hc⟩
+    exact ⟨c, (LinearMap.toMatrixAlgEquiv (basis K k)).injective ((hscalar c).symm.trans hc).symm⟩
+
+/-- Over `ℤ`, at every level `k ≥ 3`, the left tables have scalar commutant and generate a proper
+subalgebra. The unit `2` of `Tower.leftEnvelope_eq_top` therefore cannot be weakened to the
+cancellable `2` under which `Tower.commute_leftTable_iff_of_isLeftRegular` holds. -/
+theorem int_commutant_scalar_envelope_ne_top {k : ℕ} (hk : 3 ≤ k) :
+    (∀ C : Matrix (BitVec k) (BitVec k) ℤ,
+        (∀ a, C * leftTable ℤ k a = leftTable ℤ k a * C) ↔
+          C ∈ Set.range (Matrix.scalar (BitVec k))) ∧
+      leftEnvelope ℤ k ≠ ⊤ :=
+  ⟨commute_leftTable_iff_of_isLeftRegular (fun _ _ h => mul_left_cancel₀ two_ne_zero h) hk,
+    leftEnvelope_int_ne_top (by omega)⟩
+
+end Matrices
+
 section Controls
 
 variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R]
@@ -246,13 +251,14 @@ theorem mulRight_e_ne_smul_id [Nontrivial R] {k : ℕ} {p : BitVec k} (hp : p �
   rw [repr_e, map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e] at hrepr
   simp [Ne.symm hp] at hrepr
 
-/-- Control at level `k = 2` (quaternions over `ℚ`): right multiplication by `e ℚ 2 1#2` commutes
-with all basis left multiplications and is not a scalar map. -/
-theorem quaternion_nonscalar_commutant :
-    ∃ f : Tower ℚ 2 →ₗ[ℚ] Tower ℚ 2,
-      (∀ i, f ∘ₗ mulLeft ℚ 2 (e ℚ 2 i) = mulLeft ℚ 2 (e ℚ 2 i) ∘ₗ f) ∧
-        ¬ ∃ c : ℚ, f = c • LinearMap.id := by
-  refine ⟨mulRight ℚ 2 (e ℚ 2 1#2), fun i => ?_,
+/-- Control at level `k = 2` (the quaternions over every nontrivial commutative ring with trivial
+star): right multiplication by `e R 2 1#2` commutes with all basis left multiplications, since the
+level-2 product is associative (`Tower.mul_assoc_two`), and is not a scalar map. -/
+theorem quaternion_nonscalar_commutant [Nontrivial R] :
+    ∃ f : Tower R 2 →ₗ[R] Tower R 2,
+      (∀ i, f ∘ₗ mulLeft R 2 (e R 2 i) = mulLeft R 2 (e R 2 i) ∘ₗ f) ∧
+        ¬ ∃ c : R, f = c • LinearMap.id := by
+  refine ⟨mulRight R 2 (e R 2 1#2), fun i => ?_,
     mulRight_e_ne_smul_id (by decide : (1#2 : BitVec 2) ≠ 0#2)⟩
   apply LinearMap.ext
   intro y
