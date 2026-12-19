@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
-public import GororobaMath.CayleyDickson.Kaplansky
 public import GororobaMath.CayleyDickson.OrderThree
 public import GororobaMath.CayleyDickson.PureDoublingTransport
 public import GororobaMath.CayleyDickson.TowerModule
