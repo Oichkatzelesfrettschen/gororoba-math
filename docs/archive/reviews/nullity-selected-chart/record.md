@@ -6,9 +6,14 @@ and their registrations at 9a295b45 against main 03b69c6f0. The chart is
 salvaged from an archived gororoba-open branch, where it failed at line
 697; adding StdlibRealFieldAdapter to its Require Import repairs it, with
 chart_real_kernel_complete unchanged. Readers: agy gemini-4-neon-low and
-opencode subq-savant-1.4-free on one brief, each read-only. The hosted
-Codex round is skipped: Codex usage is exhausted until 2026-12-21 (owner,
-2026-12-18). Both readers find no blocker.
+opencode subq-savant-1.4-free on one brief, each read-only, at tier T3
+(review_tier.py); the owner's reviewer ruling of 2026-12-19 for this
+session (agy Neon low, Savant, the Advisor, no Codex) answers the offer
+of further readers, and the Advisor read last. The hosted Codex round is
+skipped: Codex usage is exhausted until 2026-12-21. Both readers find no
+blocker. A diff against the archived commit 91d9ea7a of gororoba-open
+shows two hunks in the chart (the first comment; the added import with
+its one-line comment) and no change in the checker.
 
 ## Findings and disposition
 
