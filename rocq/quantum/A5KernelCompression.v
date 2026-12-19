@@ -13,13 +13,15 @@
     annihilates P and every frame, that P e_16 = 0, that each chart projector F (F^T F)^-1 F^T equals P, and that
     left_mult x has rank at least 16. An idempotent has rank equal to its trace, so the range of P is a 16-dimensional
     subspace of the kernel of left_mult x, whose dimension is at most 16: P is the orthogonal projector onto that
-    kernel, an argument stated here and in no theorem, and the three charts of each sign give the same compression. With B = P L^Q_(e_j) P, D = B^T B, S = tr D + tr (B B),
+    kernel, an argument stated here and in no theorem, and the three charts of each sign give the same compression.
+    With B = P L^Q_(e_j) P, D = B^T B, S = tr D + tr (B B),
     V = tr (D D) / 16 - (tr D / 16)^2 and J the sum over j = 1, 2 of S + V^2, the compressed operators of I and
     I + E_(16,16) coincide and both have J = 9/2048, while the full invariant, with V normalized as
     (tr (D D) - 2) / 30 - ((tr D - 2) / 30)^2, changes from 0 to 10841/5000. 2 I and the cross twist are the
     sensitivity controls. The generator takes the chart pivots from transition_atlas.py, outside the kernel.
-    On the compute workstation (Rocq 9.3, measured 2026-12-19) the file compiles in 3.0 s, and rocq check re-checks it
-    with its imports in 142 s on its lazy machine and in 16 s with -bytecode-compiler yes. *)
+    On the compute workstation (Rocq 9.3, 2026-12-19, load average about 20) the file compiled in 3 to 17 s over two
+    runs, and rocq check re-checked it with its imports in 142 s on its lazy machine and in 16 to 42 s with
+    -bytecode-compiler yes. *)
 
 From Stdlib Require Import ZArith QArith List PeanoNat.
 Require CdTowerBasisBridge.
