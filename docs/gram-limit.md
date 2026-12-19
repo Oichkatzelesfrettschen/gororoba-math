@@ -973,9 +973,10 @@ child is a strict subset, so recursion on the number of surviving forms
 terminates. [GramMomentRecurrence](../lean/GororobaMath/CayleyDickson/GramMomentRecurrence.lean)
 sums this value over the insertion codes. `Pairing.moments_eq` gives
 moments k = momentValue k with momentValue k rational, for every k.
-Kernel evaluation recovers 1, 1 and 2 at orders zero through two. The
-recursion revisits shared children, so its cost grows exponentially
-with the order.
+Kernel evaluation recovers 1, 1 and 2 at orders zero through two, and
+compiled evaluation gives 5 at order three. The recursion recomputes
+shared children; compiled evaluation at order four did not finish in
+25 minutes (one run, Lean 4.35.0).
 
 The Rocq module [PairInsertion](../rocq/quantum/GramOrders.v) enumerates
 partner slots with labels in descending order. It proves the doubled
