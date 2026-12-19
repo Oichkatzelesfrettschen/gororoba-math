@@ -33,6 +33,8 @@ cancel, and the two terms `p = 0` and `p = r`, products with the unit `1`, each 
 * `Tower.signWalsh_cons`: the transform through one doubling.
 * `Tower.signWalsh_values`: the transform is `±2^k` everywhere and `2^k` on both axes.
 * `Tower.signWalsh_sq`: `signWalsh k a b ^ 2 = 4 ^ k` for every `a b`.
+* `Tower.shiftWalsh_eq`, `Tower.shiftWalsh_sq`: the translate table `sign k p (r ^^^ p)` has the
+  transform of the sign table at `(a ^^^ b, a)`, so it is bent too.
 * `Tower.rowSum_zero`, `Tower.rowSum_of_ne`: the translate row sums.
 * `Tower.sum_abs_rowSum`: for `k ≥ 1` their absolute values add up to `3 · 2^k - 4`.
 -/
@@ -226,6 +228,66 @@ theorem signWalsh_values : ∀ k : ℕ,
 theorem signWalsh_sq (k : ℕ) (a b : BitVec k) : signWalsh k a b ^ 2 = 4 ^ k := by
   have h4 : (4 : ℤ) ^ k = 2 ^ k * 2 ^ k := by rw [← mul_pow]; norm_num
   rcases (signWalsh_values k).2.2 a b with h | h <;> rw [h, h4] <;> ring
+
+/-- The parity is additive in its frequency. -/
+theorem parity_xor_left : ∀ (k : ℕ) (a b p : BitVec k),
+    parity k (a ^^^ b) p = (parity k a p ^^ parity k b p)
+  | 0, _, _, _ => rfl
+  | k + 1, a, b, p => by
+    obtain ⟨A, a', rfl⟩ : ∃ A a', a = BitVec.cons A a' :=
+      ⟨a.msb, a.setWidth k, (BitVec.cons_msb_setWidth a).symm⟩
+    obtain ⟨B, b', rfl⟩ : ∃ B b', b = BitVec.cons B b' :=
+      ⟨b.msb, b.setWidth k, (BitVec.cons_msb_setWidth b).symm⟩
+    obtain ⟨P, p', rfl⟩ : ∃ P p', p = BitVec.cons P p' :=
+      ⟨p.msb, p.setWidth k, (BitVec.cons_msb_setWidth p).symm⟩
+    rw [BitVec.cons_xor_cons, parity_cons, parity_cons, parity_cons, parity_xor_left k]
+    generalize parity k a' p' = x
+    generalize parity k b' p' = y
+    cases A <;> cases B <;> cases P <;> cases x <;> cases y <;> rfl
+
+/-- The parity is additive in its index. -/
+theorem parity_xor_right : ∀ (k : ℕ) (a p q : BitVec k),
+    parity k a (p ^^^ q) = (parity k a p ^^ parity k a q)
+  | 0, _, _, _ => rfl
+  | k + 1, a, p, q => by
+    obtain ⟨A, a', rfl⟩ : ∃ A a', a = BitVec.cons A a' :=
+      ⟨a.msb, a.setWidth k, (BitVec.cons_msb_setWidth a).symm⟩
+    obtain ⟨P, p', rfl⟩ : ∃ P p', p = BitVec.cons P p' :=
+      ⟨p.msb, p.setWidth k, (BitVec.cons_msb_setWidth p).symm⟩
+    obtain ⟨Q, q', rfl⟩ : ∃ Q q', q = BitVec.cons Q q' :=
+      ⟨q.msb, q.setWidth k, (BitVec.cons_msb_setWidth q).symm⟩
+    rw [BitVec.cons_xor_cons, parity_cons, parity_cons, parity_cons, parity_xor_right k]
+    generalize parity k a' p' = x
+    generalize parity k a' q' = y
+    cases A <;> cases P <;> cases Q <;> cases x <;> cases y <;> rfl
+
+theorem bsign_mul_self (x : Bool) : bsign x * bsign x = 1 := by
+  cases x <;> rfl
+
+/-- The Walsh transform of the translate table `S k r p = sign k p (r ^^^ p)`, row `r` and
+column `p`, at the frequency `(a, b)`. -/
+def shiftWalsh (k : ℕ) (a b : BitVec k) : ℤ :=
+  ∑ r : BitVec k, ∑ p : BitVec k,
+    bsign (negSign k p (r ^^^ p)) * bsign (parity k a r) * bsign (parity k b p)
+
+/-- The substitution `q = r ^^^ p` carries the translate table's transform to the sign table's,
+taken at the frequency `(a ^^^ b, a)`. -/
+theorem shiftWalsh_eq (k : ℕ) (a b : BitVec k) : shiftWalsh k a b = signWalsh k (a ^^^ b) a := by
+  unfold shiftWalsh signWalsh
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun p _ => ?_
+  have hinv : Function.Involutive (fun q : BitVec k => p ^^^ q) := fun q => by
+    change p ^^^ (p ^^^ q) = q
+    rw [← BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor]
+  refine Fintype.sum_bijective (fun r => p ^^^ r) hinv.bijective _ _ fun r => ?_
+  rw [BitVec.xor_comm r p, parity_xor_left, parity_xor_right, bsign_xor, bsign_xor]
+  linear_combination (-(bsign (negSign k p (p ^^^ r)) * bsign (parity k a r) *
+    bsign (parity k b p))) * bsign_mul_self (parity k a p)
+
+/-- The translate table is bent: its transform squares to `4^k` at every frequency. -/
+theorem shiftWalsh_sq (k : ℕ) (a b : BitVec k) : shiftWalsh k a b ^ 2 = 4 ^ k := by
+  rw [shiftWalsh_eq]
+  exact signWalsh_sq k _ _
 
 /-- The sum of the signs along the translate `q = r ^^^ p`. -/
 def rowSum (k : ℕ) (r : BitVec k) : ℤ := ∑ p : BitVec k, sign k p (r ^^^ p)
