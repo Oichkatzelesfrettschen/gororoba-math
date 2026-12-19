@@ -8,10 +8,10 @@ public import GororobaMath.CayleyDickson.GramCertificate
 
 A row whose child equals the current state multiplies the current value
 by its sign. Moving those rows to the left leaves the denominator
-\`card R - c\`, where \`c\` sums their signs. Every other child is a strict
+`card R - c`, where `c` sums their signs. Every other child is a strict
 subset, so recursion on the number of surviving forms evaluates the limit
-of every state in \`ℚ\`. A row that reads zero on every form has sign one,
-so \`c\` exceeds \`-card R\`.
+of every state in `ℚ`. A row that reads zero on every form has sign one,
+so `c` exceeds `-card R`.
 -/
 
 @[expose] public section
@@ -22,11 +22,11 @@ namespace CayleyDickson.Tower.Projection
 
 variable {A R : Type*} [DecidableEq A] [Fintype R]
 
-/-- Signed count of the rows that remove no form of \`s\`. -/
+/-- Signed count of the rows that remove no form of `s`. -/
 def selfSign (w : List (Edge A)) (row : R → A → Bool) (s : Finset A) : ℤ :=
   ∑ r, if nextState row s r = s then factor w row s r else 0
 
-/-- The fuel bounds the recursion depth; \`limitValue\` supplies one more
+/-- The fuel bounds the recursion depth; `limitValue` supplies one more
 than the number of forms. -/
 def limitAux (w : List (Edge A)) (row : R → A → Bool) : ℕ → Finset A → ℚ
   | 0, _ => 0
@@ -39,7 +39,7 @@ def limitAux (w : List (Edge A)) (row : R → A → Bool) : ℕ → Finset A →
 def limitValue (w : List (Edge A)) (row : R → A → Bool) (s : Finset A) : ℚ :=
   limitAux w row (s.card + 1) s
 
-/-- A contraction with factor \`c / N\` and converging forcing converges to
+/-- A contraction with factor `c / N` and converging forcing converges to
 the fixed point of the limiting equation. -/
 theorem affine_limit {x d : ℕ → ℝ} {c N D : ℝ} (hN : 0 < N) (hc : |c| < N)
     (hx : ∀ n, x (n + 1) = (c * x n + d n) / N) (hd : Tendsto d atTop (𝓝 D)) :
