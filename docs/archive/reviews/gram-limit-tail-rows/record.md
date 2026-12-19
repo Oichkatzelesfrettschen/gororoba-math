@@ -1,6 +1,6 @@
 # Review record: claims-ledger rows of the limiting Gram law and its strict tail
 
-Pull request 367, branch `claims/gram-limit-tail-rows`, closing PROOF-273 of the work pool. Tier T3 (structured data and a gate script), read by `workspace/review_tier.py` of gororoba-infrastructure.
+Pull request 367, branch `claims/gram-limit-tail-rows`. Tier T3 (structured data and a gate script), read by `workspace/review_tier.py` of gororoba-infrastructure.
 
 Readers, per the owner's ruling of 2026-12-18 (codex is out of usage until 2026-12-21, so no codex reader and no hosted `@Codex review` round): `agy` on gemini-4-neon-low and the free `opencode-go/subq-savant-1.4-free` reader on one brief (`brief.md` beside this file), then the Advisor. agy read 75b23427c; Savant read 3cce7695c. Both read the two source READMEs through copies of gororoba-quantum at the pinned commits. The launcher was also given `opencode/muse-ember-1.1-free` and ran Savant alone.
 
@@ -16,8 +16,9 @@ The branch places 35 rows: 4 proved, 11 partial, 17 owed and 3 no-proof-owed.
 | Savant 6 | Witness quartic: a finite range under a clause for every level | fixed in de35b2208: the clause names a result already in a proof tree |
 | agy 4 | Octonion Gram moments under the analysis clause | fixed in 3cce7695c: partial with `dot_mul_self_of_le_three` under the fixed-algebra clause |
 | agy 5, Savant 7 | Gaussian block enclosure drops `m ≥ 2` | fixed in 3cce7695c |
-| Savant 1 | Mass beyond four and beyond 4.3933 are owed though `GramLimit.gramTail` proves positive mass beyond 4.3933 for every law with the listed moments | fixed in de35b2208: both partial with `gramTail`, open the seventh moment of the limiting law in the library |
+| Savant 1 | Mass beyond four and beyond 4.3933 are owed though `GramLimit.gramTail` proves positive mass beyond 4.3933 for every law with the listed moments | fixed in de35b2208: both partial with `gramTail`, open the seventh moment of the limiting law in the library; `tail_of_one_limit` and `tail_of_seventh_value`, which state the almost-sure lower limit of the empirical fraction, move to the row of that claim |
 | Savant 1, 2, 3 | `lean/certificates` proves the seventh value, the lower enclosure and the root isolation | Boundary: `ci/check_claims_ledger.py` resolves proof entries in the library and the Rocq trees, and `lean/certificates` is the on-demand certificate tree outside the library, so those rows stay partial or owed and their notes name the certificate theorems |
+| Advisor | The constants of the seventh moment appear in `rocq/quantum` | fixed in the record commit: First seven moments takes the both-axes clause with `GramOrbitSums.orbit_sum_7` and `GramSeventhCount.seventh_instance`, the Rocq check of the weighted orbit sum 5019681961/9035415, and the pencil root isolation moves to the certificate clause, owed in Rocq, its Lean certificate named in the note |
 | Savant 4 | Rational moment limits omits `Pairing.factorial_bound` | fixed in de35b2208 |
 | Savant 5 | Spectral tail estimates says 0.0056, above the dimension-16384 mean 0.0055898 | fixed in de35b2208: 0.0055 |
 | Savant 9 | Third path determinant names an undefined `G` | fixed in de35b2208: `det(zI − L_x^T L_x)` |
