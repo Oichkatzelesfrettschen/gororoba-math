@@ -9,15 +9,17 @@
     Q acting on the 31 pure units; the four twists are I, 2 I, I + E_(16,16) and I + (E_(2,10) + E_(10,2)) / 5, each
     with an integer c making c Q integral. The tables are data: 4P, three chart frames F per sign scaled to integers
     with integer H and e satisfying (F^T F) H = e I, and a 16 x 16 minor of left_mult x with an integer inverse
-    witness. vm_compute checks that P is symmetric and idempotent with trace 16, that left_mult x annihilates P and
-    every frame, that P e_16 = 0, that each chart projector F (F^T F)^-1 F^T equals P, and that left_mult x has
-    rank at least 16; P is then the orthogonal projector onto the kernel of left_mult x, and the three charts of each
-    sign give the same compression. With B = P L^Q_(e_j) P, D = B^T B, S = tr D + tr (B B),
+    witness. vm_compute checks on the table 4P that P is symmetric and idempotent with trace 16, that left_mult x
+    annihilates P and every frame, that P e_16 = 0, that each chart projector F (F^T F)^-1 F^T equals P, and that
+    left_mult x has rank at least 16. An idempotent has rank equal to its trace, so the range of P is a 16-dimensional
+    subspace of the kernel of left_mult x, whose dimension is at most 16: P is the orthogonal projector onto that
+    kernel, an argument stated here and in no theorem, and the three charts of each sign give the same compression. With B = P L^Q_(e_j) P, D = B^T B, S = tr D + tr (B B),
     V = tr (D D) / 16 - (tr D / 16)^2 and J the sum over j = 1, 2 of S + V^2, the compressed operators of I and
     I + E_(16,16) coincide and both have J = 9/2048, while the full invariant, with V normalized as
     (tr (D D) - 2) / 30 - ((tr D - 2) / 30)^2, changes from 0 to 10841/5000. 2 I and the cross twist are the
-    sensitivity controls. The chart pivots are those of transition_atlas.py; the generator checks that identity
-    outside the kernel. *)
+    sensitivity controls. The generator takes the chart pivots from transition_atlas.py, outside the kernel.
+    On the compute workstation (Rocq 9.3, measured 2026-12-19) the file compiles in 3.0 s, and rocq check re-checks it
+    with its imports in 142 s on its lazy machine and in 16 s with -bytecode-compiler yes. *)
 
 From Stdlib Require Import ZArith QArith List PeanoNat.
 Require CdTowerBasisBridge.
@@ -169,7 +171,7 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem plus_projector_kills_e16 : col plus_p4 16 = repeat 0 32.
 Proof. vm_compute. reflexivity. Qed.
 
-Theorem plus_rank_sixteen : mul (minor plus_L plus_rows plus_cols) plus_minor_inverse 16 = scale 2 (eye 16).
+Theorem plus_rank_at_least_sixteen : mul (minor plus_L plus_rows plus_cols) plus_minor_inverse 16 = scale 2 (eye 16).
 Proof. vm_compute. reflexivity. Qed.
 
 (** Sign plus, chart 1: pivots 0, 1, 2, 3, 4, 5, 8, 9, frame scaled by 1. *)
@@ -448,7 +450,7 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem minus_projector_kills_e16 : col minus_p4 16 = repeat 0 32.
 Proof. vm_compute. reflexivity. Qed.
 
-Theorem minus_rank_sixteen : mul (minor minus_L minus_rows minus_cols) minus_minor_inverse 16 = scale 2 (eye 16).
+Theorem minus_rank_at_least_sixteen : mul (minor minus_L minus_rows minus_cols) minus_minor_inverse 16 = scale 2 (eye 16).
 Proof. vm_compute. reflexivity. Qed.
 
 (** Sign minus, chart 1: pivots 0, 1, 2, 3, 4, 5, 8, 9, frame scaled by 1. *)

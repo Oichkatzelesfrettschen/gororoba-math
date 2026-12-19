@@ -11,8 +11,9 @@ table 4P, the scaled chart frames with their Gram inverse witnesses and a rank w
 vm_compute.
 
 --check recomputes every table from the gororoba-quantum checkout, verifies in exact arithmetic that the Python ports
-of the Rocq formulas (TowerSign, the left action and the twisted operator) agree with cd_core.cd_sign,
-cd_core.left_mult_matrix_exact and a5_twist_invariants.left_operator on all indices, that the compressed and full
+of the Rocq formulas agree with gororoba-quantum (TowerSign with cd_core.cd_sign on all 32 x 32 index pairs, the left
+action with cd_core.left_mult_matrix_exact on every entry, the twisted operator with a5_twist_invariants.left_operator
+on every entry at e_1 and e_2, and the full invariant with a5_twist_invariants.invariant), that the compressed and full
 invariants equal the retained record, and that the tracked Rocq file is the rendering; --write renders the file.
 
 Usage:
@@ -166,6 +167,7 @@ def ports_agree() -> None:
                 ),
                 f"twisted operator {name} at e_{i}",
             )
+        require(str(full(name, c)) == twist.invariant(DIM, q)["J"], f"full invariant of {name}")
 
 
 def sign_data(sign: int) -> dict[str, Any]:
@@ -245,15 +247,17 @@ PREAMBLE = """(** Compression to the rank-16 atlas kernels of the N cone at w = 
     Q acting on the 31 pure units; the four twists are I, 2 I, I + E_(16,16) and I + (E_(2,10) + E_(10,2)) / 5, each
     with an integer c making c Q integral. The tables are data: 4P, three chart frames F per sign scaled to integers
     with integer H and e satisfying (F^T F) H = e I, and a 16 x 16 minor of left_mult x with an integer inverse
-    witness. vm_compute checks that P is symmetric and idempotent with trace 16, that left_mult x annihilates P and
-    every frame, that P e_16 = 0, that each chart projector F (F^T F)^-1 F^T equals P, and that left_mult x has
-    rank at least 16; P is then the orthogonal projector onto the kernel of left_mult x, and the three charts of each
-    sign give the same compression. With B = P L^Q_(e_j) P, D = B^T B, S = tr D + tr (B B),
+    witness. vm_compute checks on the table 4P that P is symmetric and idempotent with trace 16, that left_mult x
+    annihilates P and every frame, that P e_16 = 0, that each chart projector F (F^T F)^-1 F^T equals P, and that
+    left_mult x has rank at least 16. An idempotent has rank equal to its trace, so the range of P is a 16-dimensional
+    subspace of the kernel of left_mult x, whose dimension is at most 16: P is the orthogonal projector onto that
+    kernel, an argument stated here and in no theorem, and the three charts of each sign give the same compression. With B = P L^Q_(e_j) P, D = B^T B, S = tr D + tr (B B),
     V = tr (D D) / 16 - (tr D / 16)^2 and J the sum over j = 1, 2 of S + V^2, the compressed operators of I and
     I + E_(16,16) coincide and both have J = 9/2048, while the full invariant, with V normalized as
     (tr (D D) - 2) / 30 - ((tr D - 2) / 30)^2, changes from 0 to 10841/5000. 2 I and the cross twist are the
-    sensitivity controls. The chart pivots are those of transition_atlas.py; the generator checks that identity
-    outside the kernel. *)
+    sensitivity controls. The generator takes the chart pivots from transition_atlas.py, outside the kernel.
+    On the compute workstation (Rocq 9.3, measured 2026-12-19) the file compiles in 3.0 s, and rocq check re-checks it
+    with its imports in 142 s on its lazy machine and in 16 s with -bytecode-compiler yes. *)
 
 From Stdlib Require Import ZArith QArith List PeanoNat.
 Require CdTowerBasisBridge.
@@ -345,7 +349,7 @@ def render(data: dict[int, dict[str, Any]], values: dict[tuple[int, str], Fracti
         blocks.append(
             vm(
                 f"mul (minor {s}_L {s}_rows {s}_cols) {s}_minor_inverse 16 = scale {item['d']} (eye 16)",
-                f"{s}_rank_sixteen",
+                f"{s}_rank_at_least_sixteen",
             )
         )
         for number, chart in enumerate(item["charts"], start=1):
