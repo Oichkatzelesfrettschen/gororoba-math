@@ -339,6 +339,8 @@ public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
 public import GororobaMath.LinearAlgebra.CodeCut
 public import GororobaMath.LinearAlgebra.RobustCut
+public import GororobaMath.RingTheory.FirstOrderLift
+public import GororobaMath.Analysis.BoseFermiTail
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic

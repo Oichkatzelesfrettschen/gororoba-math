@@ -10,6 +10,8 @@ uses.
 
 * [Fixed cuts](docs/arithmetic-tensor-geometry.md) bound real approximation rank under numerical and dyadic errors and derive subgroup-code rank over every field.
 
+* [First-order lifts and Bose tails](docs/arithmetic-tensor-geometry.md#the-december-14-family-first-order-lifts-and-the-bose-law) prove the jet product, the power rule of the Teichmueller lift, the separator of simple from repeated prime factors, and the Bose and Fermi tails as single-mode occupations.
+
 * [GramCancellation](lean/GororobaMath/CayleyDickson/GramCancellation.lean)
   evaluates a mixed symmetric unit in [signedGram](lean/GororobaMath/CayleyDickson/SignedXorGram.lean).
   For a nonzero row pair c,d with c distinct from d, take w outside
