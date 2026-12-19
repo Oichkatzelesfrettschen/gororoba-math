@@ -24,8 +24,9 @@ the operator identity of row A5-757 of the findings ledger of gororoba-quantum
 of two anticommutators with a pure factor, and the polarization
 `Tower.mul_add_mul_of_re_eq_zero` of `GororobaMath.CayleyDickson.PureDoublingTransport` reduces
 each to multiples of that factor and of `1`. `Tower.newest_mul_mk` states over every such ring
-the product that `AnnihilatorBound` states over an ordered field. The proof uses no associativity
-or alternativity, so the identity holds at every level and over every such ring.
+the product that `Tower.iota_mul_mk_of_star_eq_neg` of `AnnihilatorBound` states over a field.
+The proof uses no associativity or alternativity, so the identity holds at every level and over
+every such ring.
 -/
 
 @[expose] public section
