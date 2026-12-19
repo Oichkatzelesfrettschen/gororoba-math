@@ -7,7 +7,7 @@ shell refused; the Advisor reads last. The hosted Codex round is omitted (owner,
 2026-12-21).
 
 Build evidence: `lake build --wfail GororobaMath.CayleyDickson.SignBent` and the scoped `#audit_axioms`
-(48 declarations, none outside the allow list) on Lean 4.35.0 at 05b676a9f.
+(58 declarations, none outside the allow list) on Lean 4.35.0 at 02d6075af.
 
 ## agy (gemini-4-neon-low)
 
@@ -26,3 +26,18 @@ Build evidence: `lake build --wfail GororobaMath.CayleyDickson.SignBent` and the
 | The row-sum sentence does not say where the off-diagonal 2 comes from | survives: the terms `p = 0` and `p = r` are named |
 | `signWalsh_values` is missing from the main results | survives: listed |
 | `simp_rw [sum_bitVec_succ]` is the one non-terminal simp-family step outside `simp only` | boundary: it rewrites by one named lemma, which no change of the simp set moves |
+
+## agy repair pass (gemini-4-neon-low, diff 30b794a58..02d6075af)
+
+The Advisor read the module last and found that it proved bentness of `negSign k p q` while the law reads the
+translate table `sign k p (r ^^^ p)`; 02d6075af adds `shiftWalsh_eq` and `shiftWalsh_sq`. A short agy pass on that
+diff reports no defect and proves its five claims (table alignment with `rowSum`, unconditional statements, parity
+additivity, docstrings and hygiene, commit bodies). The run exited 5 because this record changed in the tree while
+the reader ran; the state file shows that edit alone.
+
+| Finding | Disposition |
+|---|---|
+| Claims 1 to 5 | hold (proved by the reader) |
+
+Kernel replay: `lake env lean --run ../ci/replay_modules.lean GororobaMath.CayleyDickson.SignBent` prints `PASS`.
+
