@@ -974,9 +974,9 @@ terminates. [GramMomentRecurrence](../lean/GororobaMath/CayleyDickson/GramMoment
 sums this value over the insertion codes. `Pairing.moments_eq` gives
 moments k = momentValue k with momentValue k rational, for every k.
 Kernel evaluation recovers 1, 1 and 2 at orders zero through two, and
-compiled evaluation gives 5 at order three. The recursion recomputes
-shared children; compiled evaluation at order four did not finish in
-25 minutes (one run, Lean 4.35.0).
+`#eval` gives 5 at order three. The recursion recomputes shared
+children; `#eval` at order four did not finish in 25 minutes (one run,
+Lean 4.35.0).
 
 The Rocq module [PairInsertion](../rocq/quantum/GramOrders.v) enumerates
 partner slots with labels in descending order. It proves the doubled

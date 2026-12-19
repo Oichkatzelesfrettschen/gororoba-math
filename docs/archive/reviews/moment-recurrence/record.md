@@ -1,16 +1,19 @@
 # Rational limit moments by self-row elimination: review record
 
-The T3 review covers GramLimitValue and GramMomentRecurrence, two
+The review covers GramLimitValue and GramMomentRecurrence, two
 claims-ledger rows and one paragraph of docs/gram-limit.md at 8dfb1d533
 against main 03b69c6f0. Readers: agy gemini-4-neon-low and opencode
-subq-savant-1.4-free on one brief, each read-only. The hosted Codex round
-is skipped: Codex usage is exhausted until 2026-12-21 (owner, 2026-12-18).
+subq-savant-1.4-free on one brief, each read-only, at tier T3
+(review_tier.py); the owner's reviewer ruling of 2026-12-19 for this
+session (agy Neon low, Savant, the Advisor, no Codex) answers the offer
+of further readers, and the Advisor read last. The hosted Codex round is
+skipped: Codex usage is exhausted until 2026-12-21.
 Both readers pass the six claims with no blocker.
 
 ## Findings and disposition
 
 - The cost sentence of the docs paragraph had no measurement (agy nit,
-  savant N4). Fixed: compiled evaluation of momentValue 4 did not finish
+  savant N4). Fixed: `#eval momentValue 4` did not finish
   in 1500 s under a 2 GB cap (one run, Lean 4.35.0), and the paragraph
   states that.
 - The ledger note of "Finite moment recurrence" explained the open gap by
