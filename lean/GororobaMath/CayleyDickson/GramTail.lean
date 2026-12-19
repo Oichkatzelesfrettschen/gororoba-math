@@ -75,6 +75,79 @@ theorem gramTail (μ : Measure ℝ)
   simp only [integral_const_mul, h0, h1, h2, h3, h4, h5, h6, h7] at hn
   norm_num at hn
 
+/-- The square of the cubic `Q` over `Q 4 ^ 2` majorizes the indicator of `x > 4` on the whole
+line, because `Q (4 + y) - Q 4` has positive coefficients; integrating it against the moments
+zero to six bounds the mass beyond four. -/
+theorem gramUpper (μ : Measure ℝ)
+    (hi : ∀ k : ℕ, k ≤ 6 → Integrable (fun x : ℝ => x ^ k) μ)
+    (h0 : (∫ x : ℝ, x ^ 0 ∂μ) = 1)
+    (h1 : (∫ x : ℝ, x ^ 1 ∂μ) = 1)
+    (h2 : (∫ x : ℝ, x ^ 2 ∂μ) = 2)
+    (h3 : (∫ x : ℝ, x ^ 3 ∂μ) = 5)
+    (h4 : (∫ x : ℝ, x ^ 4 ∂μ) = 2216 / 155)
+    (h5 : (∫ x : ℝ, x ^ 5 ∂μ) = 87970 / 1953)
+    (h6 : (∫ x : ℝ, x ^ 6 ∂μ) = 63332348 / 413385) :
+    μ.real (Set.Ioi 4) ≤ 5637793722697 / 195379853383612 := by
+  have i0 := (hi 0 (by decide)).const_mul (146864567601519715984 : ℝ)
+  have i1 := (hi 1 (by decide)).const_mul (-339110876064453248892720 : ℝ)
+  have i2 := (hi 2 (by decide)).const_mul (196373673118888459503393060 : ℝ)
+  have i3 := (hi 3 (by decide)).const_mul (-717823136087428046728169880 : ℝ)
+  have i4 := (hi 4 (by decide)).const_mul (898047508995476647504836300 : ℝ)
+  have i5 := (hi 5 (by decide)).const_mul (-440580858531312794627442600 : ℝ)
+  have i6 := (hi 6 (by decide)).const_mul (73786128461366423650517025 : ℝ)
+  have addTerms {f g : ℝ → ℝ} (a : Integrable f μ) (b : Integrable g μ) :
+      Integrable (fun x => f x + g x) μ := a.add b
+  have s1 := addTerms i0 i1
+  have s2 := addTerms s1 i2
+  have s3 := addTerms s2 i3
+  have s4 := addTerms s3 i4
+  have s5 := addTerms s4 i5
+  have s6 := addTerms s5 i6
+  have one : Integrable (fun _ : ℝ => (1 : ℝ)) μ := by simpa using hi 0 (by decide)
+  have flag := (one.indicator (measurableSet_Ioi (a := (4 : ℝ)))).const_mul
+    ((195379853383612 : ℝ) ^ 2)
+  have hm : (∫ x, (195379853383612 : ℝ) ^ 2 * (Set.Ioi (4 : ℝ)).indicator (fun _ => 1) x ∂μ) ≤
+      ∫ x : ℝ,
+        (146864567601519715984 : ℝ) * x ^ 0 +
+        (-339110876064453248892720 : ℝ) * x ^ 1 +
+        (196373673118888459503393060 : ℝ) * x ^ 2 +
+        (-717823136087428046728169880 : ℝ) * x ^ 3 +
+        (898047508995476647504836300 : ℝ) * x ^ 4 +
+        (-440580858531312794627442600 : ℝ) * x ^ 5 +
+        (73786128461366423650517025 : ℝ) * x ^ 6 ∂μ := by
+    refine integral_mono flag s6 (fun x => ?_)
+    dsimp only
+    have hq : (146864567601519715984 : ℝ) * x ^ 0 +
+        (-339110876064453248892720 : ℝ) * x ^ 1 +
+        (196373673118888459503393060 : ℝ) * x ^ 2 +
+        (-717823136087428046728169880 : ℝ) * x ^ 3 +
+        (898047508995476647504836300 : ℝ) * x ^ 4 +
+        (-440580858531312794627442600 : ℝ) * x ^ 5 +
+        (73786128461366423650517025 : ℝ) * x ^ 6 =
+        (8589885241455 * x ^ 3 - 25645328554860 * x ^ 2 + 13991143394370 * x -
+          12118769228) ^ 2 := by ring
+    rw [hq]
+    by_cases h : 4 < x
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr h), mul_one]
+      obtain ⟨y, hy, rfl⟩ := exists_nonneg_add_of_le h.le
+      have hQ : (195379853383612 : ℝ) ≤
+          8589885241455 * (4 + y) ^ 3 - 25645328554860 * (4 + y) ^ 2 +
+            13991143394370 * (4 + y) - 12118769228 := by
+        nlinarith [pow_nonneg hy 2, pow_nonneg hy 3]
+      exact pow_le_pow_left₀ (by norm_num) hQ 2
+    · rw [Set.indicator_of_notMem (mt Set.mem_Ioi.mp h), mul_zero]
+      exact sq_nonneg _
+  rw [integral_add s5 i6] at hm
+  rw [integral_add s4 i5] at hm
+  rw [integral_add s3 i4] at hm
+  rw [integral_add s2 i3] at hm
+  rw [integral_add s1 i2] at hm
+  rw [integral_add i0 i1] at hm
+  simp only [integral_const_mul, h0, h1, h2, h3, h4, h5, h6,
+    integral_indicator_const (1 : ℝ) measurableSet_Ioi, smul_eq_mul, mul_one] at hm
+  norm_num at hm
+  rw [le_div_iff₀ (by norm_num)]
+  linarith
 
 theorem radialVarianceBound {a b r s c : ℝ} (hr : 1 ≤ r)
     (hs : r ^ 2 ≤ s) (hc : 0 ≤ c) (h : b - a ^ 2 ≤ c) :
