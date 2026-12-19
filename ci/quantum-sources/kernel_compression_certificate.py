@@ -342,8 +342,12 @@ def render(data: dict[int, dict[str, Any]], values: dict[tuple[int, str], Fracti
         blocks.append(vm(f"trace {s}_p4 = 64", f"{s}_projector_trace"))
         blocks.append(vm(f"mul {s}_L {s}_p4 32 = zeros 32 32", f"{s}_projector_annihilated"))
         blocks.append(vm(f"col {s}_p4 16 = repeat 0 32", f"{s}_projector_kills_e16"))
-        blocks.append(vm(f"mul (minor {s}_L {s}_rows {s}_cols) {s}_minor_inverse 16 = scale {item['d']} (eye 16)",
-                         f"{s}_rank_sixteen"))
+        blocks.append(
+            vm(
+                f"mul (minor {s}_L {s}_rows {s}_cols) {s}_minor_inverse 16 = scale {item['d']} (eye 16)",
+                f"{s}_rank_sixteen",
+            )
+        )
         for number, chart in enumerate(item["charts"], start=1):
             pivot = ", ".join(str(v) for v in chart["pivot"])
             blocks.append(f"(** Sign {s}, chart {number}: pivots {pivot}, frame scaled by {chart['scale']}. *)\n")
@@ -351,19 +355,30 @@ def render(data: dict[int, dict[str, Any]], values: dict[tuple[int, str], Fracti
             blocks.append(f"Definition {s}_gram_inverse{number} : mat :=\n    {z_table(chart['h'])}.\n\n")
             frame, inverse, e = f"{s}_frame{number}", f"{s}_gram_inverse{number}", chart["e"]
             blocks.append(vm(f"mul {s}_L {frame} 16 = zeros 32 16", f"{s}_chart{number}_annihilated"))
-            blocks.append(vm(f"mul (mul (transpose {frame} 16) {frame} 16) {inverse} 16 = scale {e} (eye 16)",
-                             f"{s}_chart{number}_gram_inverse"))
-            blocks.append(vm(f"scale 4 (mul (mul {frame} {inverse} 16) (transpose {frame} 16) 32) = scale {e} {s}_p4",
-                             f"{s}_chart{number}_projector"))
+            blocks.append(
+                vm(
+                    f"mul (mul (transpose {frame} 16) {frame} 16) {inverse} 16 = scale {e} (eye 16)",
+                    f"{s}_chart{number}_gram_inverse",
+                )
+            )
+            blocks.append(
+                vm(
+                    f"scale 4 (mul (mul {frame} {inverse} 16) (transpose {frame} 16) 32) = scale {e} {s}_p4",
+                    f"{s}_chart{number}_projector",
+                )
+            )
         blocks.append(f"(** Sign {s}: compression forgets the e_16 output. *)\n")
         for i in (1, 2):
-            blocks.append(vm(f"compressed {s}_p4 tw_identity 1 {i} = compressed {s}_p4 tw_rank_one 1 {i}",
-                             f"{s}_blind_e{i}"))
+            blocks.append(
+                vm(f"compressed {s}_p4 tw_identity 1 {i} = compressed {s}_p4 tw_rank_one 1 {i}", f"{s}_blind_e{i}")
+            )
         for name, c, rocq in TWISTS:
-            blocks.append(vm(f"(compressed_J {s}_p4 tw_{rocq} {c} == {q_lit(values[sign, name])})%Q",
-                             f"{s}_compressed_{rocq}"))
-        blocks.append(vm(f"(fst (SV {s}_p4 tw_cross 5 1) == {q_lit(values[sign, 'cross:S1'])})%Q",
-                         f"{s}_cross_visible"))
+            blocks.append(
+                vm(f"(compressed_J {s}_p4 tw_{rocq} {c} == {q_lit(values[sign, name])})%Q", f"{s}_compressed_{rocq}")
+            )
+        blocks.append(
+            vm(f"(fst (SV {s}_p4 tw_cross 5 1) == {q_lit(values[sign, 'cross:S1'])})%Q", f"{s}_cross_visible")
+        )
     return "".join(blocks).rstrip() + "\n"
 
 
