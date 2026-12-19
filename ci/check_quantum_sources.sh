@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: GOROROBA_QUANTUM=PATH sh ci/check_quantum_sources.sh
-# Renders the twelve generated sources of rocq/quantum again from the
+# Renders the thirteen generated sources of rocq/quantum again from the
 # gororoba-quantum checkout at $GOROROBA_QUANTUM and requires each rendering
-# to equal the tracked file. Ten generators in ci/quantum-sources/ render
+# to equal the tracked file. Eleven generators in ci/quantum-sources/ render
 # them (gaussian_certificates.py and iso_qi_column.py render two each); each
 # runs with --check and reads gororoba_quantum/cd_core.py, parallel.py and
 # the evidence records of that checkout (python-flint under $PYTHON). A
@@ -72,6 +72,7 @@ pairs='cd_sign_rocq_ast:CdSignPythonSemantics.v
 cd_sign_source_ast:CdSignSourceCertificate.v
 target_flip_certificate:TargetFlipN21.v
 kernel_certificates:CdTowerCanonicalKernels.v
+kernel_compression_certificate:A5KernelCompression.v
 gaussian_certificates:CdTowerG2Derivations.v
 gaussian_certificates:A5W8ArcMatrixRanks.v
 render_span:CdTowerG2DerivationSpan.v
