@@ -2,7 +2,7 @@
 
 Pull request 369, branch `rocq/kernel-compression`. Tier T3 (`rocq/` and the claims ledger), read by `workspace/review_tier.py` of gororoba-infrastructure.
 
-The readers follow the owner's ruling of 2026-12-18: codex is out of usage until 2026-12-21, so this round has no codex reader and no hosted `@Codex review` round. `agy` on gemini-4-neon-low and the free `opencode-go/subq-savant-1.4-free` reader read one brief (`brief.md` beside this file), and the Advisor reviews last. Savant read 038ef5137; agy read 345b30d15, which differs from it in formatting only. Neither reader could run Rocq or the gororoba-quantum Python environment. Savant had no shell and could not read gororoba-quantum. agy ran `python3 ci/check_claims_ledger.py` on its host, outside the read-only brief's intent; the run wrote nothing.
+The readers follow the owner's ruling of 2026-12-18: codex is out of usage until 2026-12-21, so this round has no codex reader and no hosted `@Codex review` round. `agy` on gemini-4-neon-low and the free `opencode/subq-savant-1.4-free` reader read one brief (`brief.md` beside this file), and the Advisor reviews last. Both readers started on 345b30d15. The worktree moved under both reads, to de9ef2ffb (a final newline) and to 1a4aaf17a (the proof list and the source count), so their line numbers mix those heads. Neither reader could run Rocq or the gororoba-quantum Python environment. Savant had no shell and could not read gororoba-quantum. agy ran `python3 ci/check_claims_ledger.py` on its host, outside the read-only brief's intent; the run wrote nothing.
 
 | Claim | agy | Savant | Disposition |
 |---|---|---|---|
@@ -24,7 +24,8 @@ The readers follow the owner's ruling of 2026-12-18: codex is out of usage until
 8. Savant 6, `rank_sixteen` proves rank at least 16: renamed `rank_at_least_sixteen` in 3cffb10da.
 9. Savant 7, the docstring index range: fixed in 3cffb10da.
 10. Savant 8, the compressed J of I is missing from the proof list: fixed in 1a4aaf17a.
-11. Savant 9, the certificate states no cost: fixed in 3cffb10da (measured below).
+11. Savant 9, the certificate states no cost: fixed in 3cffb10da and 7e2513f4d (measured below).
+13. Hosted quick and build, a missing final newline (ruff W292) and a 171-column header line (E501): fixed in de9ef2ffb and 7e2513f4d.
 12. Savant 10, plus and minus give equal values: kept as an open observation. Both rows of `record.json` agree, and no theorem relates the two fixtures.
 
 ## Conjectures
@@ -34,10 +35,13 @@ The readers follow the owner's ruling of 2026-12-18: codex is out of usage until
 
 ## Measured
 
-On the compute workstation, with Rocq 9.3 and gororoba-quantum cc45aa6a1:
+On the compute workstation, with Rocq 9.3 and gororoba-quantum cc45aa6a1, on the final source (sha256 fb4299296a1c24db…, head 7e2513f4d):
 
 - `kernel_compression_certificate.py --write` and `--check` both exit 0.
-- `make A5KernelCompression.vo` exits 0 in 3.0 s, with the two allowed Require-line warnings.
-- `rocq check -silent -o` exits 0 in 142 s on the lazy machine and in 16 s with `-bytecode-compiler yes`. It reports no axioms, no type-in-type, no unsafe fixpoint and no assumed positivity.
-- `sh ci/check_quantum_sources.sh` exits 0, rejecting 13 perturbed copies.
-- `python3 ci/check_claims_ledger.py` reads 1542 rows.
+- Pinned ruff 0.14.11 `check` and `format --check` pass.
+- `make A5KernelCompression.vo` exits 0 in 2.8 s, with the two allowed Require-line warnings.
+- `rocq check -silent -o -bytecode-compiler yes` exits 0 in 17.8 s and reports no axioms.
+- The lazy `rocq check -silent -o` exits 0 in 142 s. It ran on an earlier render whose proof text is the same; that render differs only in the header comment.
+- No axioms, type-in-type, unsafe fixpoint or assumed positivity appear in either check.
+- On head 9879b4202, `sh ci/check_quantum_sources.sh` exits 0, rejecting 13 perturbed copies, and `python3 ci/check_claims_ledger.py` reads 1542 rows.
+- None of the edited tracked files is pinned by digest in gororoba-quantum or gororoba-open.
