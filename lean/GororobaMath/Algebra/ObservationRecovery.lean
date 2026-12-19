@@ -22,7 +22,7 @@ this file does not assert a Smith normal form algorithm.
 
 namespace ObservationRecovery
 
-/-- The canonical nonnegative output digit block. -/
+/-- The output digit block, nonnegative for `p ≠ 0`. -/
 def observe (p : ℤ) (s v : ℕ) (x : ℤ) : ℤ :=
   (p ^ v * x) % p ^ s
 
@@ -67,13 +67,14 @@ theorem recoverable_iff {p : ℤ} (hp : 1 < p) (s v t w : ℕ) :
     exact (observe_eq_iff hn t w x y).mpr
       ((pow_dvd_pow p h).trans ((observe_eq_iff hn s v x y).mp hxy))
 
-/-- Decode on realizable observation values. Division is exact there when
-the scale is smaller than the observation modulus; if t ≤ w the target
-is identically zero. -/
+/-- Decode on realizable observation values. Division by `p^v` is exact
+there: the value is a multiple of `p^v` when `v ≤ s` and zero when
+`v > s`. If `t ≤ w` the target is identically zero. -/
 def decode (p : ℤ) (v t w : ℕ) (y : ℤ) : ℤ :=
   (p ^ w * (y / p ^ v)) % p ^ t
 
-/-- The decoder is correct on every integer input at the optimal precision. -/
+/-- The decoder recovers the target digits from the observation of every
+integer `x` at the optimal precision. -/
 theorem decode_observe {p : ℤ} (hp : 1 < p) (s v t w : ℕ)
     (h : t - w ≤ s - v) (x : ℤ) :
     decode p v t w (observe p s v x) = observe p t w x := by

@@ -11,7 +11,7 @@ public import Mathlib.Data.Int.ModEq
 If two integer matrices differ by the half-modulus identity modulo a
 power of two, their difference has full rational rank. Consequently
 such matrices cannot both have rank less than half the dimension.
-This is the separation lemma needed to restrict a two-element Gram
+This is the separation lemma needed to restrict a two-class Gram
 observation fiber to a low-rank input population. The fiber description
 is an explicit hypothesis, not an assertion about an unspecified map.
 -/
@@ -73,7 +73,9 @@ theorem full_rank_scaled_identity (N : Matrix n n ℤ) {c : ℤ} (hc : c ≠ 0) 
   rw [Matrix.det_smul]
   exact mul_ne_zero (pow_ne_zero _ hc) (det_one_add_two_smul_ne_zero N)
 
-/-- Every difference in the half-modulus identity class is full rank. -/
+/-- Two matrices whose difference lies in the half-modulus identity class have
+rational ranks summing to at least the dimension, because that difference is
+`2^k` times an invertible matrix. -/
 theorem rank_sum_ge_of_half_shift (H K : Matrix n n ℤ) (k : ℕ)
     (h : ∀ i j, H i j - K i j ≡ (2 : ℤ) ^ k * (1 : Matrix n n ℤ) i j
       [ZMOD (2 : ℤ) ^ (k + 1)]) :
@@ -106,8 +108,8 @@ theorem no_half_shift_of_rank_sum_lt (H K : Matrix n n ℤ) (k : ℕ)
   intro h
   exact (not_le_of_gt hr) (rank_sum_ge_of_half_shift H K k h)
 
-/-- A two-class observation is injective on matrix residues whenever the
-sum of the original rational ranks is smaller than the dimension. -/
+/-- Given the two-class fiber `hfiber`, the residues agree whenever the sum of
+the rational ranks is smaller than the dimension. -/
 theorem same_residues_of_two_class_fiber (H K : Matrix n n ℤ) (k : ℕ)
     (hr : rationalRank H + rationalRank K < Fintype.card n)
     (hfiber : (∀ i j, H i j ≡ K i j [ZMOD (2 : ℤ) ^ (k + 1)]) ∨
@@ -140,9 +142,11 @@ theorem rationalRank_vecMulVec_le (a : n → ℤ) :
   rw [hm]
   exact Matrix.rank_vecMulVec_le _ _
 
-/-- At least three coordinates suffice for rank-one Gram residue recovery.
+/-- Given the two-class fiber `hfiber` and at least three coordinates, the
+rank-one Gram matrices of `a` and `b` agree entrywise modulo `2^(k+1)`.
 No primitivity, sign, nonzero-coordinate or coefficient-bound assumption
-is needed to reject the half-modulus identity ambiguity. -/
+is needed to reject the half-modulus identity ambiguity. The conclusion
+concerns the Gram residues, not the vectors: `a` and `-a` share them. -/
 theorem rank_one_same_residues (a b : n → ℤ) (k : ℕ)
     (hdim : 2 < Fintype.card n)
     (hfiber : (∀ i j, a i * a j ≡ b i * b j [ZMOD (2 : ℤ) ^ (k + 1)]) ∨
