@@ -24,12 +24,14 @@ elsewhere (`Tower.parSum_eq`), and the transform equals `2^k` along both axes `a
 `b = 0`, which the induction carries and which closes the correction terms.
 
 The row sums of the table along the translates `q = r ^^^ p` are `2 - 2^k` at `r = 0` and `2`
-elsewhere (`Tower.rowSum_zero`, `Tower.rowSum_of_ne`): the squares of the units other than `1`
-are `-1`, and the anticommuting pairs `(p, r ^^^ p)`, `(r ^^^ p, p)` cancel.
+elsewhere (`Tower.rowSum_zero`, `Tower.rowSum_of_ne`). On the diagonal the squares of the
+units other than `1` are `-1`. Off it, the anticommuting pairs `(p, r ^^^ p)`, `(r ^^^ p, p)`
+cancel, and the two terms `p = 0` and `p = r`, products with the unit `1`, each contribute `+1`.
 
 ## Main results
 
 * `Tower.signWalsh_cons`: the transform through one doubling.
+* `Tower.signWalsh_values`: the transform is `±2^k` everywhere and `2^k` on both axes.
 * `Tower.signWalsh_sq`: `signWalsh k a b ^ 2 = 4 ^ k` for every `a b`.
 * `Tower.rowSum_zero`, `Tower.rowSum_of_ne`: the translate row sums.
 * `Tower.sum_abs_rowSum`: for `k ≥ 1` their absolute values add up to `3 · 2^k - 4`.
