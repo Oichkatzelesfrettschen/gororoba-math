@@ -4,6 +4,7 @@
 -docroot GororobaQuantum
 -arg -w
 -arg all,+default
+A5KernelCompression.v
 A5NullSlice.v
 A5NullSliceLattice.v
 A5QuarticFrames.v
