@@ -20,8 +20,9 @@ multiplication by its value at the unit and that value lies in the right nucleus
 (`Tower.mul_assoc_of_le_two`), so the right nucleus is the whole algebra and the commutant is the
 image of `x ↦ mulRight R k x`. That map is injective, since `mulRight R k x 1 = x`, so the
 commutant has the rank of the algebra, `2 ^ k`, over every nontrivial commutative ring. From
-level 3 on the right nucleus is the scalars once `2` is cancellable, and the commutant has rank 1
-(`Tower.commute_leftTable_iff_of_isLeftRegular`).
+level 3 on the right nucleus is the scalars once `2` is cancellable, so the commutant is the scalar
+matrices (`Tower.commute_leftTable_iff_of_isLeftRegular`) and, over a nontrivial ring, has rank 1
+(`Tower.finrank_leftTable_centralizer_of_isLeftRegular`).
 
 ## Main results
 
@@ -32,6 +33,8 @@ level 3 on the right nucleus is the scalars once `2` is cancellable, and the com
 * `Tower.finrank_leftCommutant_of_le_two`: at `k ≤ 2` the commutant has rank `2 ^ k`.
 * `Tower.finrank_leftTable_centralizer_of_le_two`: the matrix form, the centralizer of the left
   tables has rank `2 ^ k` at `k ≤ 2`.
+* `Tower.finrank_leftTable_centralizer_of_isLeftRegular`: from level 3 on, over every nontrivial
+  commutative ring in which `2` is left-regular, the centralizer of the left tables has rank 1.
 * `Tower.finrank_leftTable_centralizer_rat_one` and `Tower.finrank_leftTable_centralizer_rat_two`:
   over `ℚ` the commutant of the left tables has dimension 2 at level 1 and 4 at level 2.
 -/
@@ -140,6 +143,32 @@ theorem finrank_leftTable_centralizer_of_le_two [Nontrivial K] {k : ℕ} (hk : k
       rwa [show g = f from (LinearMap.toMatrixAlgEquiv (basis K k)).injective hgf] at hg
   rw [← Subalgebra.finrank_toSubmodule, hsub, LinearEquiv.finrank_map_eq,
     Subalgebra.finrank_toSubmodule, finrank_leftCommutant_of_le_two hk]
+
+/-- From level 3 on, over every nontrivial commutative ring in which `2` is left-regular, the
+centralizer of the left tables has rank 1: it is the scalar matrices
+(`Tower.commute_leftTable_iff_of_isLeftRegular`), the injective image of `K`. -/
+theorem finrank_leftTable_centralizer_of_isLeftRegular [Nontrivial K] (h2 : IsLeftRegular (2 : K))
+    {k : ℕ} (hk : 3 ≤ k) :
+    Module.finrank K (Subalgebra.centralizer K (Set.range (leftTable K k))) = 1 := by
+  have hscalar (c : K) : Algebra.linearMap K (Matrix (BitVec k) (BitVec k) K) c =
+      Matrix.scalar (BitVec k) c := by
+    ext i j
+    rw [Algebra.linearMap_apply, Matrix.algebraMap_matrix_apply, Matrix.scalar_apply,
+      Matrix.diagonal_apply, Algebra.algebraMap_self, RingHom.id_apply]
+  have hinj : Function.Injective (Algebra.linearMap K (Matrix (BitVec k) (BitVec k) K)) := by
+    intro c d h
+    have h00 := congrArg (fun M : Matrix (BitVec k) (BitVec k) K => M (0#k) (0#k)) h
+    simpa only [hscalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] using h00
+  have hsub : Subalgebra.toSubmodule (Subalgebra.centralizer K (Set.range (leftTable K k))) =
+      LinearMap.range (Algebra.linearMap K (Matrix (BitVec k) (BitVec k) K)) := by
+    ext C
+    rw [Subalgebra.mem_toSubmodule, Subalgebra.mem_centralizer_iff, LinearMap.mem_range]
+    have hC := commute_leftTable_iff_of_isLeftRegular h2 hk C
+    simp only [Set.mem_range, forall_exists_index, forall_apply_eq_imp_iff, hscalar] at hC ⊢
+    rw [← hC]
+    exact forall_congr' fun a => eq_comm
+  rw [← Subalgebra.finrank_toSubmodule, hsub, ← (LinearEquiv.ofInjective _ hinj).finrank_eq,
+    Module.finrank_self]
 
 /-- Over `ℚ` the commutant of the left tables of the complex level has dimension 2. -/
 theorem finrank_leftTable_centralizer_rat_one :
