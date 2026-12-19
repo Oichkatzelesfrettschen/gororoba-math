@@ -1,6 +1,6 @@
 # Review record: Lean operator identity of the newest-unit lift on pure halves
 
-Pull request 370, branch `cayleydickson/newest-lift-operator`. Tier T3 (a proof under `lean/`).
+Pull request 370, branch `cayleydickson/newest-lift-operator`. Tier T3 by the workspace guide (a proof under `lean/`); `workspace/review_tier.py` was not run on this diff.
 
 The readers follow the owner's ruling of 2026-12-18: codex is out of usage until 2026-12-21, so this round has no codex reader and no hosted `@Codex review` round. `agy` on gemini-4-neon-low and the free `opencode/subq-savant-1.4-free` reader read one brief (`brief.md` beside this file), and the Advisor reviews last. Both readers started on 8daf10a90. The docstring fix 7220a09f4 landed in the worktree while Savant still read, so Savant's line numbers mix the two heads. Neither reader could run Lean. Savant could not read gororoba-quantum and compared the identity with the brief's quotation of the source README.
 
@@ -21,8 +21,9 @@ The readers follow the owner's ruling of 2026-12-18: codex is out of usage until
 On the compute workstation, Lean 4.35 with the Mathlib of the shared build tree, under a 2 GB memory scope:
 
 - `lake env lean -DwarningAsError=true GororobaMath/CayleyDickson/NewestLiftOperator.lean` exits 0 on the final source (sha256 19062c348b4a662b…), 6 s with warm imports and 67 s cold.
-- `#print axioms` of `newest_lift_operator`, `newest_mul_mk` and `dot_star_right_of_re_eq_zero`: `propext`, `Classical.choice`, `Quot.sound`.
-- The full `lake build --wfail` and the scoped `#audit_axioms` run in the hosted `build` job.
+- `#print axioms` of `newest_lift_operator`, `newest_mul_mk` and `dot_star_right_of_re_eq_zero`, appended to a copy of the final source: `propext`, `Classical.choice`, `Quot.sound`.
+- The hosted `build` job runs `ci/check.sh --build`: it compiles the changed modules and those that import them, the root included, and audits the axioms. The kernel replay belongs to the workstation `lean-full-gate`, not run for this change.
+- The body of 8daf10a90 counts four declarations: the draft then carried its own polarization lemma, removed before the readers started. The final file holds three.
 
 ## Scope
 
