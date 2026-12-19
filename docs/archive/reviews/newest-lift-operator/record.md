@@ -9,12 +9,12 @@ The readers follow the owner's ruling of 2026-12-18: codex is out of usage until
 | 1. `newest_lift_operator` states the README operator identity under exactly x ⟂ 1 and x ⟂ i | holds; sign, transpose and argument order match | holds; checked by hand and on three quaternion samples with non-pure y | holds |
 | 2. Stating it on `mk c e` loses no generality | holds (structure eta) | holds (`OrderThree.exists_mk` by rfl) | holds |
 | 3. No associativity or alternativity enters; the field statement elsewhere | refuted in part: `AnnihilatorBound` states the product over a field, not an ordered field | same | fixed in 7220a09f4 |
-| 4. Naming, placement and docstrings follow the guides | holds | holds; the `Kaplansky` import is unused | import removed in the commit after 7220a09f4 |
+| 4. Naming, placement and docstrings follow the guides | holds | holds; the `Kaplansky` import is unused | import removed in 7a2245a40 |
 
 ## Findings and dispositions
 
 1. agy claim 3 and Savant other defect 1, "ordered field": fixed in 7220a09f4. The docstring names `Tower.iota_mul_mk_of_star_eq_neg`, stated over `[Field K] [StarRing K]` with star hypotheses.
-2. Savant other defect 2, the unused public import of `GororobaMath.CayleyDickson.Kaplansky`: fixed by removing it. A draft carried its own copy of the polarization, which `PureDoublingTransport` already holds under the same name; the draft switched to that lemma before the readers started, and the import outlived it.
+2. Savant other defect 2, the unused public import of `GororobaMath.CayleyDickson.Kaplansky`: fixed in 7a2245a40. A draft carried its own copy of the polarization, which `PureDoublingTransport` already holds under the same name; the draft switched to that lemma before the readers started, and the import outlived it.
 
 ## Measured
 
