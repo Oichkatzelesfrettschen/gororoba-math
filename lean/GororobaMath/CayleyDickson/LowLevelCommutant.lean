@@ -5,7 +5,7 @@ public import GororobaMath.CayleyDickson.DivisionLevels
 public import GororobaMath.CayleyDickson.ScalarCommutant
 
 /-!
-# The commutant of the left tables at levels 1 and 2
+# The rank of the commutant of the left tables: `2 ^ k` at levels 1 and 2, 1 from level 3
 
 Convention: `Tower R k` is the `k`-fold Cayley-Dickson double of `GororobaMath.CayleyDickson.Tower`
 over a commutative ring `R` whose star is the identity (`TrivialStar R`), with the basis
