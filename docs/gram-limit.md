@@ -963,6 +963,21 @@ remaining sphere correction is the product of 1/(1+2j/d) over
 0 ≤ j < k. Each factor tends to one at fixed k. The argument
 establishes existence without computing the limiting value.
 
+[GramLimitValue](../lean/GororobaMath/CayleyDickson/GramLimitValue.lean)
+evaluates each limit. A row whose child equals the current state
+multiplies the current value by its sign. Moving those rows to the left
+leaves the denominator 2^(k+1) − c, where c sums their signs. The zero
+row keeps every form with sign one, so c exceeds −2^(k+1), and c equals
+2^(k+1) only when every row keeps the state with sign one. Every other
+child is a strict subset, so recursion on the number of surviving forms
+terminates. [GramMomentRecurrence](../lean/GororobaMath/CayleyDickson/GramMomentRecurrence.lean)
+sums this value over the insertion codes. `Pairing.moments_eq` gives
+moments k = momentValue k with momentValue k rational, for every k.
+Kernel evaluation recovers 1, 1 and 2 at orders zero through two, and
+`#eval` gives 5 at order three. The recursion recomputes shared
+children; `#eval` at order four did not finish in 25 minutes (one run,
+Lean 4.35.0).
+
 The Rocq module [PairInsertion](../rocq/quantum/GramOrders.v) enumerates
 partner slots with labels in descending order. It proves the doubled
 word invariant and the double factorial count. The fresh label determines
