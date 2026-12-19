@@ -154,8 +154,10 @@ check-schur-geometry: all $(ADMISSION_CHECK)
 	rocq compile -q -w all,+default -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint checkpoints/schur-geometry/CDTowerOperatorCorrespondence.v
 	rocq compile -q -w all,+default -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint checkpoints/schur-geometry/SchurAccelerationObstruction.v
 	rocq compile -q -w all,+default -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v
+	rocq compile -q -w all,+default -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint checkpoints/schur-geometry/RationalMatrixEquationChecker.v
+	rocq compile -q -w all,+default -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint checkpoints/schur-geometry/NullityTwelveSelectedChart.v
 	rocq compile -q -w all,+default -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint -Q tests OpenGororobaTests tests/SchurAccelerationBoundaries.v
-	rocq check -silent -o -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint -Q tests OpenGororobaTests OpenGororobaCheckpoint.CDTowerOperatorCorrespondence OpenGororobaCheckpoint.SchurAccelerationObstruction OpenGororobaCheckpoint.CDUnconditionalDoublingNullity OpenGororobaTests.SchurAccelerationBoundaries
+	rocq check -silent -o -Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint -Q tests OpenGororobaTests OpenGororobaCheckpoint.CDTowerOperatorCorrespondence OpenGororobaCheckpoint.SchurAccelerationObstruction OpenGororobaCheckpoint.CDUnconditionalDoublingNullity OpenGororobaCheckpoint.RationalMatrixEquationChecker OpenGororobaCheckpoint.NullityTwelveSelectedChart OpenGororobaTests.SchurAccelerationBoundaries
 	@mkdir -p "$(ADMISSION_CHECK_DIR)"
 	$(RUSTC) --edition=2024 -D warnings tests/schur_acceleration_mutations.rs -o "$(ADMISSION_CHECK_DIR)/schur-acceleration-mutations"
 	"$(ADMISSION_CHECK_DIR)/schur-acceleration-mutations" "$(CURDIR)" "$(ADMISSION_CHECK_DIR)/schur-acceleration-mutations-output"
