@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+public import GororobaMath.CayleyDickson.DivisionLevels
 public import GororobaMath.CayleyDickson.ScalarCommutant
 
 /-!
