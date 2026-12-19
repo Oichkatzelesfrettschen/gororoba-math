@@ -21,7 +21,7 @@ progressions* (December 14, 2026), `build/main.tex` lines 461-506 (Concept
 squaring display), and Concept `def:ring` at lines 880-888; the jet product
 `x_1x_2=z_1z_2+\xi z_1y_2+\xi y_1z_2+\xi^2 y_1y_2` at line 5505.
 
-The results are ring identities and one divisibility over `ℤ`. They do not
+The results are ring identities and one divisibility in `R`. They do not
 formalize `A_inf`, `θ`, or the injectivity of multiplication by `ξ` on
 `ℂ_p`, which the source uses to cancel `ξ` (lines 472-474).
 -/
@@ -80,14 +80,14 @@ theorem square_first_order {ξ : R} (h : ξ ^ 2 = 0) {η p c b u : R} {r : ℕ}
   rw [sub_pow_of_sq_eq_zero h] at hlift
   linear_combination (b ^ 2 - (r : R) * p ^ (r - 1) * u) * h - hlift + hη
 
-/-- The separator over `ℤ`. Let `p ∤ c` and `r ≥ 1`. The first-order
+/-- The separator, in every commutative ring. Let `p ∤ c` and `r ≥ 1`. The first-order
 coefficient `r p ^ (r - 1) c + p ^ r u` is divisible by `p` exactly when
 `r ≠ 1`: a factor of multiplicity one leaves a coefficient prime to `p`, a
 square or higher power keeps a factor `p` (source line 488: "At
 multiplicity two, even the first-order term retains a factor of `p`"). The
 source takes `p > 3` prime; the divisibility needs neither hypothesis. -/
-theorem dvd_first_order_iff {p c u : ℤ} (hc : ¬ p ∣ c) {r : ℕ} (hr : 0 < r) :
-    p ∣ (r : ℤ) * p ^ (r - 1) * c + p ^ r * u ↔ r ≠ 1 := by
+theorem dvd_first_order_iff {p c u : R} (hc : ¬ p ∣ c) {r : ℕ} (hr : 0 < r) :
+    p ∣ (r : R) * p ^ (r - 1) * c + p ^ r * u ↔ r ≠ 1 := by
   obtain ⟨k, rfl⟩ : ∃ k, r = k + 1 := ⟨r - 1, by omega⟩
   rcases k with _ | k
   · simp only [zero_add, Nat.cast_one, one_mul, Nat.sub_self, pow_zero, pow_one,

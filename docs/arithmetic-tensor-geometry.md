@@ -188,7 +188,8 @@ proves the ring identities over any commutative ring with `xi^2 = 0`:
 * `square_first_order`: the squaring display (496-500), up to the factor
   `xi`. The manuscript cancels `xi` by injectivity on `C_p` (472-474); that
   step is not formalized.
-* `dvd_first_order_iff`: for `p` not dividing `c` and `r >= 1`, `p` divides
+* `dvd_first_order_iff`: in every commutative ring, for `p` not dividing `c`
+  and `r >= 1`, `p` divides
   `r p^(r-1) c + p^r u` exactly when `r != 1`. The manuscript takes `p > 3`
   prime; the divisibility needs neither.
 
@@ -212,8 +213,9 @@ of its reference `Geometry`, Theorem B.1.
   `log(1 + e^(-z))` is `1/(e^z + 1)`. Unlimited occupation (powers) and
   occupation at most one (exterior powers) give the two statistics.
 * `bose_tsum`, `fermi_tsum`: both tails as geometric sums.
-* `projection_tail_integral`: the antiderivative behind `P(TU > y) = e^(-y)/2`
-  for the vector of Definition `def:bose` (5796-5803).
+* `projection_tail_integral`, `projection_tail_limit`: the antiderivative
+  behind `P(TU > y) = e^(-y)/2` for the vector of Definition `def:bose`
+  (5796-5803), and the limit of the integral on `[y, Y]` as `Y` grows.
 
 Not formalized: the sector theorem `thm:F6` (5808-5815), the uniqueness
 lemma `lem:Fangular`, and the measure. A Monte Carlo check (4,000,000 seeded
@@ -251,4 +253,4 @@ lake env leanchecker GororobaMath.Analysis.BoseFermiTail
 ```
 
 On Lean 4.35.0 both pass, and `#print axioms` reports at most propext,
-Classical.choice and Quot.sound for the eleven named theorems.
+Classical.choice and Quot.sound for the fourteen theorems of the two modules.

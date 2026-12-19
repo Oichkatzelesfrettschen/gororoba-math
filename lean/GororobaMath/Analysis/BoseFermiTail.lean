@@ -32,7 +32,7 @@ made here about the sector theorem `thm:F6` or about the measure itself.
 
 @[expose] public section
 
-open Real
+open Real Filter Topology
 
 namespace BoseFermiTail
 
@@ -145,6 +145,21 @@ theorem projection_tail_integral {y Y : ℝ} (hy : 0 < y) (hyY : y ≤ Y) :
       exact pow_ne_zero 2 (hpos v hv).ne'
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable)]
   field_simp
+  ring
+
+/-- The improper integral: as `Y → ∞` the integral on `[y, Y]` tends to
+`e^{-y}`, the tail `2 P(T U > y)` of each summand of the Bose measure. -/
+theorem projection_tail_limit {y : ℝ} (hy : 0 < y) :
+    Tendsto (fun Y => ∫ v in y..Y, y * ((1 + v) * exp (-v) / v ^ 2)) atTop
+      (𝓝 (exp (-y))) := by
+  have h3 : Tendsto (fun Y : ℝ => exp (-Y) * Y⁻¹) atTop (𝓝 0) := by
+    simpa using tendsto_exp_neg_atTop_nhds_zero.mul tendsto_inv_atTop_zero
+  have h4 := (tendsto_const_nhds : Tendsto (fun _ : ℝ => exp (-y)) atTop (𝓝 (exp (-y)))).sub
+    (h3.const_mul y)
+  rw [mul_zero, sub_zero] at h4
+  refine h4.congr' ?_
+  filter_upwards [eventually_ge_atTop y] with Y hY
+  rw [projection_tail_integral hy hY]
   ring
 
 end BoseFermiTail
