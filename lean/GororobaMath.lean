@@ -237,6 +237,7 @@ public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramSeventh
 public import GororobaMath.CayleyDickson.GramCarry
 public import GororobaMath.CayleyDickson.GramFactorial
+public import GororobaMath.CayleyDickson.GramMomentRecurrence
 public import GororobaMath.CayleyDickson.GramCanonical
 public import GororobaMath.CayleyDickson.GramSeventhReduction
 public import GororobaMath.CayleyDickson.GramSeventhPartition
