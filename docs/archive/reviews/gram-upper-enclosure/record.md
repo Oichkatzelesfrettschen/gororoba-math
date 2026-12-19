@@ -19,9 +19,9 @@ The readers follow the owner's ruling of 2026-12-18: codex is out of usage until
 1. agy, commit 5a25a8833 has no evidence sentence in its body. Boundary: the commit is pushed and history is not rewritten; 9adde3c08 and this record carry the build and audit.
 2. Savant, the bound is not applied to the limiting law. Fixed in 9adde3c08: `AllOrders.limiting_upper_exact` in `GramUpperExact.lean`, a module above `GramAllOrders` (an application inside `GramTail` would close an import cycle through `GramSupport`). It sharpens `limiting_upper` from 2886/100000 to 5637793722697/195379853383612 with no moment above order six, so the work row's certificate-tree route is not needed.
 3. Savant nit, the docstring phrase "the square of the cubic Q over Q 4 ^ 2": kept; the formula is unambiguous in context.
+4. Savant nit, `gramTail` concludes in `ENNReal` and `gramUpper` in `Measure.real`: kept; `limiting_upper`, the statement this one sharpens, uses `Measure.real`.
 5. Savant delta, no axiom report for `limiting_upper_exact`: the hosted `build` log of head 8c360d6bf reads "axiom audit: GororobaMath: 19397 declarations, 0 outside the allow list", and the root imports `GramUpperExact`.
 6. Savant delta, the direct imports of `GramSecond` through `GramSixthMean` are partly redundant: kept; they name the modules whose limits the proof cites.
-4. Savant nit, `gramTail` concludes in `ENNReal` and `gramUpper` in `Measure.real`: kept; `limiting_upper`, the statement this one sharpens, uses `Measure.real`.
 
 ## Measured
 
