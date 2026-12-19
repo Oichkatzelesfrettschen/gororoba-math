@@ -1079,6 +1079,16 @@ on that open interval. Neither claim requires a seventh moment,
 uniqueness of the weak limit or regularity at four. This is an upper
 bound. It leaves the decimal value of the limiting probability open.
 
+A cubic fitted to the same six moments sharpens the bound. For
+Q(x) = 8589885241455x³ − 25645328554860x² + 13991143394370x − 12118769228,
+Q(4) = 195379853383612 and Q(4 + y) − Q(4) has positive coefficients, so
+Q²/Q(4)² majorizes the same indicator, and its integral against the limit
+moments is 5637793722697/195379853383612 < 0.0288556.
+[GramTail](../lean/GororobaMath/CayleyDickson/GramTail.lean) proves
+`GramLimit.gramUpper` for every law with these moments, and
+[GramUpperExact](../lean/GororobaMath/CayleyDickson/GramUpperExact.lean)
+applies it to `limitingLaw` as `AllOrders.limiting_upper_exact`.
+
 ## The dimension-32 trace convention and prior work
 
 [Biss, Christensen, Dugger and Isaksen](https://arxiv.org/abs/0905.2987v1)
