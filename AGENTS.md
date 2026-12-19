@@ -96,14 +96,15 @@ gororoba repository shares; this file governs where the two differ.
   gororoba-open ingests for a theorem receipt, and
   `ci/check_kernel_replay_evidence.sh` calibrates it; `ci/check_rocq.sh` runs
   that calibration from its export of `HEAD`.
-- `ci/quantum-sources/` holds the generators of twelve `rocq/quantum` sources
+- `ci/quantum-sources/` holds the generators of thirteen `rocq/quantum` sources
   (`CdSignPythonSemantics.v`, `CdSignSourceCertificate.v`, `TargetFlipN21.v`,
   `CdTowerCanonicalKernels.v`, `CdTowerG2Derivations.v`,
   `A5W8ArcMatrixRanks.v`, `CdTowerG2DerivationSpan.v`,
   `StiefelWitnessInvertible.v`, `E8ConjugationMap.v` from
   `conjugation_map_certificate.py`, `E8ConjugationIdeal.v` from
-  `e8_conjugation_ideal.py`, and `IsoLiftData.v` and `IsoLiftColumn1.v`
-  from `iso_qi_column.py`), the JSON records three of them render
+  `e8_conjugation_ideal.py`, `A5KernelCompression.v` from
+  `kernel_compression_certificate.py`, and `IsoLiftData.v` and
+  `IsoLiftColumn1.v` from `iso_qi_column.py`), the JSON records three of them render
   (`certificates.json`, `left-inverses.json`, `span.json`), the helpers of
   the span certificate, and `hilbert_cell_certificate.py`, which renders
   `HilbertCellA5_108.v` and `HilbertCellA5_111.v` from the pinned cell
