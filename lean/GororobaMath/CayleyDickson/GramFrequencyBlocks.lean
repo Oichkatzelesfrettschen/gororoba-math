@@ -409,11 +409,11 @@ def dilLin (k h : ℕ) : Tower ℝ (k + h) →ₗ[ℝ]
   map_add' a b := by
     simp only [dilationLin, ← map_add]
     congr 1
-    ext (i | i) (j | j) <;> simp [dilationMatrix, retainedMatrix, leftMatrix_add]
+    ext (i | i) (j | j) <;> simp [dilationMatrix, dil, retainedMatrix, leftMatrix_add]
   map_smul' c a := by
     simp only [dilationLin, RingHom.id_apply, ← map_smul]
     congr 1
-    ext (i | i) (j | j) <;> simp [dilationMatrix, retainedMatrix, leftMatrix_smul]
+    ext (i | i) (j | j) <;> simp [dilationMatrix, dil, retainedMatrix, leftMatrix_smul]
 
 /-- The dilation of the Gaussian operand read from transformed coordinates. -/
 def gaussDil (k h : ℕ) : Draw k h →ₗ[ℝ]
@@ -556,7 +556,7 @@ theorem dilation_frobenius {k h : ℕ} (a : Tower ℝ (k + h)) :
     ∑ j, ‖dilationLin a (EuclideanSpace.basisFun (DilationIdx k h) ℝ j)‖ ^ 2 =
       2 * ∑ p, ∑ q, retainedMatrix a p q ^ 2 := by
   rw [dilationLin, frobenius_basis]
-  simp only [Fintype.sum_sum_type, dilationMatrix, Matrix.fromBlocks_apply₁₁,
+  simp only [Fintype.sum_sum_type, dilationMatrix, dil, Matrix.fromBlocks_apply₁₁,
     Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
     Matrix.zero_apply, Matrix.transpose_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, sum_const_zero, zero_add, add_zero]

@@ -199,7 +199,7 @@ def retainedCoGram (a : Tower ℝ (k + h)) :
 /-- Real symmetric dilation `[[0, A], [Aᵀ, 0]]` on two copies of `RetainedIdx k h`. -/
 def dilationMatrix (a : Tower ℝ (k + h)) :
     Matrix (DilationIdx k h) (DilationIdx k h) ℝ :=
-  Matrix.fromBlocks 0 (retainedMatrix a) (retainedMatrix a).transpose 0
+  dil (retainedMatrix a)
 
 /-- Real linear operator on `EuclideanSpace ℝ (DilationIdx k h)` induced by `dilationMatrix a`. -/
 def dilationLin (a : Tower ℝ (k + h)) :
@@ -242,7 +242,7 @@ theorem dilation_codimension (k h : ℕ) :
 
 theorem dilationMatrix_transpose (a : Tower ℝ (k + h)) :
     (dilationMatrix a).transpose = dilationMatrix a := by
-  simp [dilationMatrix, Matrix.fromBlocks_transpose]
+  simp [dilationMatrix, dil, Matrix.fromBlocks_transpose]
 
 theorem dilationMatrix_isSymm (a : Tower ℝ (k + h)) :
     (dilationMatrix a).IsSymm :=
@@ -265,7 +265,7 @@ theorem dilationMatrix_mulVec (a : Tower ℝ (k + h)) (u v : RetainedIdx k h →
 theorem dilationMatrix_sq (a : Tower ℝ (k + h)) :
     dilationMatrix a * dilationMatrix a =
       Matrix.fromBlocks (retainedCoGram a) 0 0 (retainedGram a) := by
-  simp [dilationMatrix, retainedCoGram, retainedGram, Matrix.fromBlocks_multiply]
+  simp [dilationMatrix, dil, retainedCoGram, retainedGram, Matrix.fromBlocks_multiply]
 
 theorem retainedMatrix_mulVec_complex (a : Tower ℝ (k + h)) (g : BitVec k → Bits h → ℂ)
     (c : BitVec k) (hc : c ≠ 0#k) (x : Bits h) :
@@ -301,7 +301,7 @@ theorem dilationMatrix_mulVec_complex_inl (a : Tower ℝ (k + h)) (g : BitVec k 
       Matrix.fromBlocks 0 ((retainedMatrix a).map Complex.ofReal)
         ((retainedMatrix a).transpose.map Complex.ofReal) 0 := by
     ext i j
-    cases i <;> cases j <;> simp [dilationMatrix]
+    cases i <;> cases j <;> simp [dilationMatrix, dil]
   rw [hmap, Matrix.fromBlocks_mulVec]
   simp only [Sum.elim_inl, Sum.elim_comp_inl, Sum.elim_comp_inr, Matrix.zero_mulVec, zero_add]
   exact retainedMatrix_mulVec_complex a g c hc x
