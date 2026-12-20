@@ -94,3 +94,6 @@ exported `Tower.sum_bitVec_succ` with another statement. The integer sign is now
 clash (`GramTransition`'s `parity` lives in `Tower.Projection`). On the workstation, `lake build --wfail` of
 SignBent passes (9058 jobs), and a file importing SignBent, SignCode, TwoTermGramMoment and GramTransition elaborates.
 
+## Evidence at the final head
+
+At 3fd8e7a95, on the workstation: `#audit_axioms GororobaMath.CayleyDickson.SignBent` reads 62 declarations, 0 outside the allow list; the kernel replay prints `PASS`; the module text equals that at e1403509c after mapping `intSign` and `sum_bitVec_cons_split` back and deleting whitespace (equal md5).
