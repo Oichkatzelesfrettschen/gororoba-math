@@ -231,7 +231,7 @@ theorem signWalsh_values : ∀ k : ℕ,
 
 /-- The dual of the bent sign table through one doubling, off the axis `x = 0`: the character
 sum vanishes, and the transform is twice the order-`k` transform at `(x, y)` when the top bit
-`A` is set, or `±2` times it at the exchanged `(y, x)` otherwise. -/
+`A` is set, or `2 · bsign B` times it at the exchanged `(y, x)` otherwise. -/
 theorem signWalsh_cons_of_ne (k : ℕ) (A B : Bool) (x y : BitVec k) (hx : x ≠ 0#k) :
     signWalsh (k + 1) (BitVec.cons A x) (BitVec.cons B y) =
       if A then 2 * signWalsh k x y else 2 * bsign B * signWalsh k y x := by
