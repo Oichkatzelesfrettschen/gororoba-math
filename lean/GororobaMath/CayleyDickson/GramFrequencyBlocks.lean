@@ -151,12 +151,6 @@ theorem retained_kernel (a : Tower ℝ (k + h)) (t : Bits h)
   rw [hcx] at key
   exact_mod_cast key
 
-private theorem sum_elim_ofLp' (w : EuclideanSpace ℝ (DilationIdx k h)) :
-    Sum.elim (fun p => WithLp.ofLp w (Sum.inl p)) (fun p => WithLp.ofLp w (Sum.inr p)) =
-      WithLp.ofLp w := by
-  funext x
-  cases x <;> rfl
-
 /-- The pair coordinates of both halves of a dilation vector. -/
 def readDilation (t : Bits h) :
     EuclideanSpace ℝ (DilationIdx k h) →ₗ[ℝ] (PairIndex k → ℝ) × (PairIndex k → ℝ) :=
@@ -181,7 +175,7 @@ theorem dilation_rank (a : Tower ℝ (k + h)) (ha : re (k + h) a = 0) (t : Bits 
   have kr := retained_kernel a t zero support _ hr
   apply congrArg (WithLp.toLp 2)
   change dilationMatrix a *ᵥ WithLp.ofLp w = 0
-  rw [← sum_elim_ofLp' w, dilationMatrix_mulVec, retainedMatrix_transpose a ha,
+  rw [← sum_elim_ofLp w, dilationMatrix_mulVec, retainedMatrix_transpose a ha,
     Matrix.neg_mulVec, kl, kr, neg_zero]
   funext x
   cases x <;> rfl

@@ -10,8 +10,8 @@ public import GororobaMath.CayleyDickson.GramPolar
 /-! # Counting bridge from the sphere operand to the retained dilation
 
 An eigenvalue count transfers along an injective map of eigenvalues whose
-eigenspaces do not shrink. A Gram eigenvector at `σ ^ 2` lifts to dilation
-eigenvectors at `σ` and `-σ` when `σ ≠ 0`, so twice a Gram count is at most the dilation
+eigenspaces do not shrink. A Gram eigenvector at `σ ^ 2` lifts to dilation eigenvectors at `σ`
+and `-σ` when `σ ≠ 0` (`eigenspaceDilEquiv`), so twice a Gram count is at most the dilation
 count over the two sign intervals. Restricting the full dilation to the
 retained coordinates moves an interval count by at most the number of
 deleted coordinates.
@@ -71,16 +71,8 @@ theorem count_le_of_eigenspace {T : E →ₗ[ℝ] E} {T' : E' →ₗ[ℝ] E'} (h
 
 end Count
 
-section Lift
+section Symmetric
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The symmetric dilation of a square real matrix. -/
-def dil (M : Matrix ι ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks 0 M Mᵀ 0
-
-theorem dil_isSymmetric (M : Matrix ι ι ℝ) : (Matrix.toEuclideanLin (dil M)).IsSymmetric := by
-  apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
-  rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
-  simp [dil, Matrix.fromBlocks_transpose]
 
 theorem gramM_isSymmetric (M : Matrix ι ι ℝ) :
     (Matrix.toEuclideanLin (Mᵀ * M)).IsSymmetric := by
@@ -88,50 +80,7 @@ theorem gramM_isSymmetric (M : Matrix ι ι ℝ) :
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact Matrix.isHermitian_conjTranspose_mul_self _
 
-/-- The lift of a Gram vector to the dilation at scale `σ`. -/
-def liftLin (M : Matrix ι ι ℝ) (σ : ℝ) :
-    EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ (ι ⊕ ι) where
-  toFun v := WithLp.toLp 2 (Sum.elim (σ⁻¹ • (M *ᵥ WithLp.ofLp v)) (WithLp.ofLp v))
-  map_add' v w := by
-    apply congrArg (WithLp.toLp 2)
-    funext i
-    cases i <;> simp [Matrix.mulVec_add]
-  map_smul' c v := by
-    apply congrArg (WithLp.toLp 2)
-    funext i
-    cases i <;> simp [Matrix.mulVec_smul, mul_left_comm]
-
-theorem liftLin_mem (M : Matrix ι ι ℝ) {σ : ℝ} (hσ : σ ≠ 0) (v : EuclideanSpace ℝ ι)
-    (hv : v ∈ Module.End.eigenspace (Matrix.toEuclideanLin (Mᵀ * M)) (σ ^ 2)) :
-    liftLin M σ v ∈ Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) σ := by
-  rw [Module.End.mem_eigenspace_iff] at hv ⊢
-  have hv' : (Mᵀ * M) *ᵥ WithLp.ofLp v = σ ^ 2 • WithLp.ofLp v := congrArg WithLp.ofLp hv
-  apply congrArg (WithLp.toLp 2)
-  change dil M *ᵥ Sum.elim (σ⁻¹ • (M *ᵥ WithLp.ofLp v)) (WithLp.ofLp v) =
-    σ • Sum.elim (σ⁻¹ • (M *ᵥ WithLp.ofLp v)) (WithLp.ofLp v)
-  have hb : Mᵀ *ᵥ (σ⁻¹ • (M *ᵥ WithLp.ofLp v)) = σ • WithLp.ofLp v := by
-    rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, hv', smul_smul, sq, inv_mul_cancel_left₀ hσ]
-  rw [dil, Matrix.fromBlocks_mulVec]
-  funext i
-  cases i with
-  | inl p => simp [mul_inv_cancel_left₀ hσ]
-  | inr p => simpa using congrFun hb p
-
-/-- A Gram eigenspace at `σ ^ 2` embeds in the dilation eigenspace at `σ`. -/
-theorem finrank_gram_le_dil (M : Matrix ι ι ℝ) {σ : ℝ} (hσ : σ ≠ 0) :
-    finrank ℝ (Module.End.eigenspace (Matrix.toEuclideanLin (Mᵀ * M)) (σ ^ 2)) ≤
-      finrank ℝ (Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) σ) := by
-  let f := ((liftLin M σ).comp
-      (Module.End.eigenspace (Matrix.toEuclideanLin (Mᵀ * M)) (σ ^ 2)).subtype).codRestrict
-    (Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) σ) (fun v => liftLin_mem M hσ v v.2)
-  refine LinearMap.finrank_le_finrank_of_injective (f := f) fun v w e => ?_
-  have h2 : WithLp.ofLp (v : EuclideanSpace ℝ ι) = WithLp.ofLp (w : EuclideanSpace ℝ ι) := by
-    funext p
-    exact congrArg (fun x : Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) σ =>
-      WithLp.ofLp (x : EuclideanSpace ℝ (ι ⊕ ι)) (Sum.inr p)) e
-  exact Subtype.ext (congrArg (WithLp.toLp 2) h2)
-
-end Lift
+end Symmetric
 
 section Compress
 variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
@@ -346,7 +295,7 @@ theorem level_count (u₀ : Surface (Ambient (k + (h + 1))))
     have e2 : μ = (R⁻¹) ^ 2 * σ ^ 2 := by
       rw [hσ, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ hR.ne', one_pow, one_mul]
     rw [gram_smul, e2, eigenspace_smul _ (pow_ne_zero 2 (inv_ne_zero hR.ne'))]
-    exact finrank_gram_le_dil L hσ0
+    exact (finrank_eigenspace_dil L hσ0).ge
   have inj : W.InjOn fun x => R * Real.sqrt x := by
     intro x hx y hy e
     have e' : Real.sqrt x = Real.sqrt y := mul_left_cancel₀ hR.ne' e

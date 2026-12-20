@@ -11,12 +11,155 @@ The same embedding restricts both axes before the Walsh transform.
 For σ ≠ 0 each of the two signed eigenspaces is linearly equivalent
 to the σ² eigenspace of AᵀA. The second component determines the first.
 At zero the equations are Av = 0 and Aᵀu = 0.
+The correspondence holds for every square real matrix, as `GramLimit.eigenspaceDilEquiv`, and the
+retained matrix specializes it.
 -/
 
 @[expose] public section
 noncomputable section
 open scoped Matrix
 open CayleyDickson CayleyDickson.Tower Finset
+
+namespace GramLimit
+
+section Dilation
+variable {ι : Type*}
+
+/-- The symmetric dilation `[[0, M], [Mᵀ, 0]]` of a square real matrix. -/
+def dil (M : Matrix ι ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks 0 M Mᵀ 0
+
+theorem sum_elim_ofLp (w : EuclideanSpace ℝ (ι ⊕ ι)) :
+    Sum.elim (fun p => WithLp.ofLp w (Sum.inl p)) (fun p => WithLp.ofLp w (Sum.inr p)) =
+      WithLp.ofLp w := by
+  funext x
+  cases x <;> rfl
+
+variable [Fintype ι]
+
+theorem dil_mulVec (M : Matrix ι ι ℝ) (u v : ι → ℝ) :
+    dil M *ᵥ Sum.elim u v = Sum.elim (M *ᵥ v) (Mᵀ *ᵥ u) := by
+  simp [dil, Matrix.fromBlocks_mulVec]
+
+theorem dil_eigenvector_of_gram (M : Matrix ι ι ℝ) {σ : ℝ} (hσ : σ ≠ 0) {v : ι → ℝ}
+    (hv : (Mᵀ * M) *ᵥ v = (σ ^ 2) • v) :
+    dil M *ᵥ Sum.elim (σ⁻¹ • (M *ᵥ v)) v = σ • Sum.elim (σ⁻¹ • (M *ᵥ v)) v := by
+  rw [dil_mulVec]
+  funext x
+  cases x with
+  | inl p =>
+    simp [mul_inv_cancel_left₀ hσ]
+  | inr p =>
+    have hbot : Mᵀ *ᵥ (σ⁻¹ • (M *ᵥ v)) = σ • v := by
+      rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, hv, smul_smul, sq, inv_mul_cancel_left₀ hσ]
+    exact congrFun hbot p
+
+theorem gram_eigenvector_of_dil (M : Matrix ι ι ℝ) {μ : ℝ} {u v : ι → ℝ}
+    (hμ : dil M *ᵥ Sum.elim u v = μ • Sum.elim u v) :
+    (Mᵀ * M) *ᵥ v = (μ ^ 2) • v := by
+  have htop : M *ᵥ v = μ • u := by
+    funext p
+    have hp := congrFun hμ (Sum.inl p)
+    simpa [dil_mulVec] using hp
+  have hbot : Mᵀ *ᵥ u = μ • v := by
+    funext p
+    have hp := congrFun hμ (Sum.inr p)
+    simpa [dil_mulVec] using hp
+  rw [← Matrix.mulVec_mulVec, htop, Matrix.mulVec_smul, hbot, smul_smul, sq]
+
+section Eigenspace
+variable [DecidableEq ι]
+
+theorem dil_isSymmetric (M : Matrix ι ι ℝ) : (Matrix.toEuclideanLin (dil M)).IsSymmetric := by
+  apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
+  rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+  simp [dil, Matrix.fromBlocks_transpose]
+
+theorem mem_eigenspace_toEuclideanLin_iff (A : Matrix ι ι ℝ) (μ : ℝ) (v : EuclideanSpace ℝ ι) :
+    v ∈ Module.End.eigenspace (Matrix.toEuclideanLin A) μ ↔
+      A *ᵥ WithLp.ofLp v = μ • WithLp.ofLp v := by
+  rw [Module.End.mem_eigenspace_iff]
+  exact ⟨fun h => congrArg WithLp.ofLp h, fun h => congrArg (WithLp.toLp 2) h⟩
+
+theorem mem_eigenspace_dil_iff (M : Matrix ι ι ℝ) (μ : ℝ) (w : EuclideanSpace ℝ (ι ⊕ ι)) :
+    w ∈ Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) μ ↔
+      M *ᵥ (fun p => WithLp.ofLp w (Sum.inr p)) = μ • (fun p => WithLp.ofLp w (Sum.inl p)) ∧
+      Mᵀ *ᵥ (fun p => WithLp.ofLp w (Sum.inl p)) = μ • (fun p => WithLp.ofLp w (Sum.inr p)) := by
+  rw [mem_eigenspace_toEuclideanLin_iff]
+  constructor
+  · intro hw
+    rw [← sum_elim_ofLp w, dil_mulVec] at hw
+    exact ⟨funext fun p => congrFun hw (Sum.inl p), funext fun p => congrFun hw (Sum.inr p)⟩
+  · rintro ⟨htop, hbot⟩
+    rw [← sum_elim_ofLp w, dil_mulVec]
+    funext x
+    cases x with
+    | inl p => exact congrFun htop p
+    | inr p => exact congrFun hbot p
+
+/-- Explicit real linear equivalence between the `σ ^ 2` eigenspace of `Mᵀ * M` and the `σ`
+eigenspace of `dil M` for `σ ≠ 0`. The second block of a dilation eigenvector is the Gram
+eigenvector, and the first block is `σ⁻¹ • (M *ᵥ ·)` of it. -/
+def eigenspaceDilEquiv (M : Matrix ι ι ℝ) {σ : ℝ} (hσ : σ ≠ 0) :
+    Module.End.eigenspace (Matrix.toEuclideanLin (Mᵀ * M)) (σ ^ 2) ≃ₗ[ℝ]
+      Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) σ where
+  toFun v :=
+    ⟨WithLp.toLp 2 (Sum.elim (σ⁻¹ • (M *ᵥ WithLp.ofLp v.1)) (WithLp.ofLp v.1)),
+      (mem_eigenspace_toEuclideanLin_iff (dil M) σ _).mpr <|
+        dil_eigenvector_of_gram M hσ
+          ((mem_eigenspace_toEuclideanLin_iff (Mᵀ * M) (σ ^ 2) v.1).mp v.2)⟩
+  map_add' v₁ v₂ := by
+    apply Subtype.ext
+    apply congrArg (WithLp.toLp 2)
+    funext x
+    cases x with
+    | inl p =>
+      change (σ⁻¹ • (M *ᵥ (WithLp.ofLp v₁.1 + WithLp.ofLp v₂.1))) p =
+        (σ⁻¹ • (M *ᵥ WithLp.ofLp v₁.1)) p + (σ⁻¹ • (M *ᵥ WithLp.ofLp v₂.1)) p
+      rw [Matrix.mulVec_add, smul_add]
+      rfl
+    | inr p => rfl
+  map_smul' c v := by
+    apply Subtype.ext
+    apply congrArg (WithLp.toLp 2)
+    funext x
+    cases x with
+    | inl p =>
+      change (σ⁻¹ • (M *ᵥ (c • WithLp.ofLp v.1))) p = (c • (σ⁻¹ • (M *ᵥ WithLp.ofLp v.1))) p
+      rw [Matrix.mulVec_smul, smul_comm]
+    | inr p => rfl
+  invFun w :=
+    ⟨WithLp.toLp 2 (fun p => WithLp.ofLp w.1 (Sum.inr p)), by
+      rw [mem_eigenspace_toEuclideanLin_iff]
+      have hw : dil M *ᵥ WithLp.ofLp w.1 = σ • WithLp.ofLp w.1 :=
+        (mem_eigenspace_toEuclideanLin_iff (dil M) σ w.1).mp w.2
+      rw [← sum_elim_ofLp w.1] at hw
+      exact gram_eigenvector_of_dil M hw⟩
+  left_inv v := by
+    apply Subtype.ext
+    apply congrArg (WithLp.toLp 2)
+    rfl
+  right_inv w := by
+    have htop := ((mem_eigenspace_dil_iff M σ w.1).mp w.2).1
+    apply Subtype.ext
+    apply congrArg (WithLp.toLp 2)
+    funext x
+    cases x with
+    | inl p =>
+      change (σ⁻¹ • (M *ᵥ fun q => WithLp.ofLp w.1 (Sum.inr q))) p = WithLp.ofLp w.1 (Sum.inl p)
+      rw [htop, smul_smul, inv_mul_cancel₀ hσ, one_smul]
+    | inr p => rfl
+
+theorem finrank_eigenspace_dil (M : Matrix ι ι ℝ) {σ : ℝ} (hσ : σ ≠ 0) :
+    Module.finrank ℝ (Module.End.eigenspace (Matrix.toEuclideanLin (dil M)) σ) =
+      Module.finrank ℝ (Module.End.eigenspace (Matrix.toEuclideanLin (Mᵀ * M)) (σ ^ 2)) :=
+  (eigenspaceDilEquiv M hσ).symm.finrank_eq
+
+end Eigenspace
+
+end Dilation
+
+end GramLimit
+
 namespace GramLimit.High
 
 variable {k h : ℕ}
@@ -112,12 +255,12 @@ theorem dilationMatrix_isHermitian (a : Tower ℝ (k + h)) :
 
 theorem dilationLin_isSymmetric (a : Tower ℝ (k + h)) :
     (dilationLin a).IsSymmetric :=
-  Matrix.isSymmetric_toEuclideanLin_iff.mpr (dilationMatrix_isHermitian a)
+  dil_isSymmetric (retainedMatrix a)
 
 theorem dilationMatrix_mulVec (a : Tower ℝ (k + h)) (u v : RetainedIdx k h → ℝ) :
     dilationMatrix a *ᵥ Sum.elim u v =
-      Sum.elim (retainedMatrix a *ᵥ v) ((retainedMatrix a).transpose *ᵥ u) := by
-  simp [dilationMatrix, Matrix.fromBlocks_mulVec]
+      Sum.elim (retainedMatrix a *ᵥ v) ((retainedMatrix a).transpose *ᵥ u) :=
+  dil_mulVec (retainedMatrix a) u v
 
 theorem dilationMatrix_sq (a : Tower ℝ (k + h)) :
     dilationMatrix a * dilationMatrix a =
@@ -178,46 +321,20 @@ theorem dilationMatrix_mulVec_complex_inl_eq_slice_add_zero_low
 theorem dilationMatrix_eigenvector_of_gram (a : Tower ℝ (k + h)) {σ : ℝ} (hσ : σ ≠ 0)
     {v : RetainedIdx k h → ℝ} (hv : retainedGram a *ᵥ v = (σ ^ 2) • v) :
     dilationMatrix a *ᵥ Sum.elim (σ⁻¹ • (retainedMatrix a *ᵥ v)) v =
-      σ • Sum.elim (σ⁻¹ • (retainedMatrix a *ᵥ v)) v := by
-  rw [dilationMatrix_mulVec]
-  funext x
-  cases x with
-  | inl p =>
-    simp [mul_inv_cancel_left₀ hσ]
-  | inr p =>
-    have hbot : (retainedMatrix a).transpose *ᵥ (σ⁻¹ • (retainedMatrix a *ᵥ v)) = σ • v := by
-      rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec]
-      change σ⁻¹ • (retainedGram a *ᵥ v) = σ • v
-      rw [hv, smul_smul, sq, inv_mul_cancel_left₀ hσ]
-    exact congrFun hbot p
+      σ • Sum.elim (σ⁻¹ • (retainedMatrix a *ᵥ v)) v :=
+  dil_eigenvector_of_gram (retainedMatrix a) hσ hv
 
 theorem gram_eigenvector_of_dilationMatrix (a : Tower ℝ (k + h)) {μ : ℝ}
     {u v : RetainedIdx k h → ℝ}
     (hμ : dilationMatrix a *ᵥ Sum.elim u v = μ • Sum.elim u v) :
-    retainedGram a *ᵥ v = (μ ^ 2) • v := by
-  have htop : retainedMatrix a *ᵥ v = μ • u := by
-    funext p
-    have hp := congrFun hμ (Sum.inl p)
-    simpa [dilationMatrix_mulVec] using hp
-  have hbot : (retainedMatrix a).transpose *ᵥ u = μ • v := by
-    funext p
-    have hp := congrFun hμ (Sum.inr p)
-    simpa [dilationMatrix_mulVec] using hp
-  unfold retainedGram
-  rw [← Matrix.mulVec_mulVec, htop, Matrix.mulVec_smul, hbot, smul_smul, sq]
-
-private theorem sum_elim_ofLp (w : EuclideanSpace ℝ (DilationIdx k h)) :
-    Sum.elim (fun p => WithLp.ofLp w (Sum.inl p)) (fun p => WithLp.ofLp w (Sum.inr p)) =
-      WithLp.ofLp w := by
-  funext x
-  cases x <;> rfl
+    retainedGram a *ᵥ v = (μ ^ 2) • v :=
+  gram_eigenvector_of_dil (retainedMatrix a) hμ
 
 theorem mem_eigenspace_retainedGram_iff (a : Tower ℝ (k + h)) (μ : ℝ)
     (v : EuclideanSpace ℝ (RetainedIdx k h)) :
     v ∈ Module.End.eigenspace (retainedGram a).toEuclideanLin μ ↔
-      retainedGram a *ᵥ WithLp.ofLp v = μ • WithLp.ofLp v := by
-  rw [Module.End.mem_eigenspace_iff]
-  exact ⟨fun h => congrArg WithLp.ofLp h, fun h => congrArg (WithLp.toLp 2) h⟩
+      retainedGram a *ᵥ WithLp.ofLp v = μ • WithLp.ofLp v :=
+  mem_eigenspace_toEuclideanLin_iff (retainedGram a) μ v
 
 theorem mem_eigenspace_dilationLin_iff (a : Tower ℝ (k + h)) (μ : ℝ)
     (w : EuclideanSpace ℝ (DilationIdx k h)) :
@@ -225,21 +342,8 @@ theorem mem_eigenspace_dilationLin_iff (a : Tower ℝ (k + h)) (μ : ℝ)
       retainedMatrix a *ᵥ (fun p => WithLp.ofLp w (Sum.inr p)) =
         μ • (fun p => WithLp.ofLp w (Sum.inl p)) ∧
       (retainedMatrix a).transpose *ᵥ (fun p => WithLp.ofLp w (Sum.inl p)) =
-        μ • (fun p => WithLp.ofLp w (Sum.inr p)) := by
-  rw [Module.End.mem_eigenspace_iff]
-  constructor
-  · intro h
-    have hw : dilationMatrix a *ᵥ WithLp.ofLp w = μ • WithLp.ofLp w := congrArg WithLp.ofLp h
-    rw [← sum_elim_ofLp w, dilationMatrix_mulVec] at hw
-    exact ⟨funext fun p => congrFun hw (Sum.inl p), funext fun p => congrFun hw (Sum.inr p)⟩
-  · rintro ⟨htop, hbot⟩
-    apply congrArg (WithLp.toLp 2)
-    change dilationMatrix a *ᵥ WithLp.ofLp w = μ • WithLp.ofLp w
-    rw [← sum_elim_ofLp w, dilationMatrix_mulVec]
-    funext x
-    cases x with
-    | inl p => exact congrFun htop p
-    | inr p => exact congrFun hbot p
+        μ • (fun p => WithLp.ofLp w (Sum.inr p)) :=
+  mem_eigenspace_dil_iff (retainedMatrix a) μ w
 
 theorem mem_eigenspace_dilationLin_zero_iff (a : Tower ℝ (k + h))
     (w : EuclideanSpace ℝ (DilationIdx k h)) :
@@ -253,62 +357,13 @@ theorem mem_eigenspace_dilationLin_zero_iff (a : Tower ℝ (k + h))
 `σ`-eigenspace of `dilationLin a` for `σ ≠ 0`. -/
 def eigenspaceDilationEquiv (a : Tower ℝ (k + h)) {σ : ℝ} (hσ : σ ≠ 0) :
     Module.End.eigenspace (retainedGram a).toEuclideanLin (σ ^ 2) ≃ₗ[ℝ]
-      Module.End.eigenspace (dilationLin a) σ where
-  toFun v :=
-    ⟨WithLp.toLp 2 (Sum.elim (σ⁻¹ • (retainedMatrix a *ᵥ WithLp.ofLp v.1)) (WithLp.ofLp v.1)),
-      Module.End.mem_eigenspace_iff.mpr <|
-        congrArg (WithLp.toLp 2) <|
-          dilationMatrix_eigenvector_of_gram a hσ
-            ((mem_eigenspace_retainedGram_iff a (σ ^ 2) v.1).mp v.2)⟩
-  map_add' v₁ v₂ := by
-    apply Subtype.ext
-    apply congrArg (WithLp.toLp 2)
-    funext x
-    cases x with
-    | inl p =>
-      change (σ⁻¹ • (retainedMatrix a *ᵥ (WithLp.ofLp v₁.1 + WithLp.ofLp v₂.1))) p =
-        (σ⁻¹ • (retainedMatrix a *ᵥ WithLp.ofLp v₁.1)) p +
-          (σ⁻¹ • (retainedMatrix a *ᵥ WithLp.ofLp v₂.1)) p
-      rw [Matrix.mulVec_add, smul_add]
-      rfl
-    | inr p => rfl
-  map_smul' c v := by
-    apply Subtype.ext
-    apply congrArg (WithLp.toLp 2)
-    funext x
-    cases x with
-    | inl p =>
-      change (σ⁻¹ • (retainedMatrix a *ᵥ (c • WithLp.ofLp v.1))) p =
-        (c • (σ⁻¹ • (retainedMatrix a *ᵥ WithLp.ofLp v.1))) p
-      rw [Matrix.mulVec_smul, smul_comm]
-    | inr p => rfl
-  invFun w :=
-    ⟨WithLp.toLp 2 (fun p => WithLp.ofLp w.1 (Sum.inr p)), by
-      rw [mem_eigenspace_retainedGram_iff]
-      have hw : dilationMatrix a *ᵥ WithLp.ofLp w.1 = σ • WithLp.ofLp w.1 :=
-        congrArg WithLp.ofLp (Module.End.mem_eigenspace_iff.mp w.2)
-      rw [← sum_elim_ofLp w.1] at hw
-      exact gram_eigenvector_of_dilationMatrix a hw⟩
-  left_inv v := by
-    apply Subtype.ext
-    apply congrArg (WithLp.toLp 2)
-    rfl
-  right_inv w := by
-    have htop := ((mem_eigenspace_dilationLin_iff a σ w.1).mp w.2).1
-    apply Subtype.ext
-    apply congrArg (WithLp.toLp 2)
-    funext x
-    cases x with
-    | inl p =>
-      change (σ⁻¹ • (retainedMatrix a *ᵥ fun q => WithLp.ofLp w.1 (Sum.inr q))) p =
-        WithLp.ofLp w.1 (Sum.inl p)
-      rw [htop, smul_smul, inv_mul_cancel₀ hσ, one_smul]
-    | inr p => rfl
+      Module.End.eigenspace (dilationLin a) σ :=
+  eigenspaceDilEquiv (retainedMatrix a) hσ
 
 theorem finrank_eigenspace_dilationLin (a : Tower ℝ (k + h)) {σ : ℝ} (hσ : σ ≠ 0) :
     Module.finrank ℝ (Module.End.eigenspace (dilationLin a) σ) =
       Module.finrank ℝ (Module.End.eigenspace (retainedGram a).toEuclideanLin (σ ^ 2)) :=
-  (eigenspaceDilationEquiv a hσ).symm.finrank_eq
+  finrank_eigenspace_dil (retainedMatrix a) hσ
 
 end GramLimit.High
 end
