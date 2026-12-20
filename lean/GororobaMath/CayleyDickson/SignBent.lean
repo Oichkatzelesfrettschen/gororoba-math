@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+public import GororobaMath.CayleyDickson.AssociatorCensus
 public import GororobaMath.CayleyDickson.TwoTermRecursion
 
 /-!
@@ -37,6 +38,8 @@ cancel, and the two terms `p = 0` and `p = r`, products with the unit `1`, each 
   transform of the sign table at `(a ^^^ b, a)`, so it is bent too.
 * `Tower.rowSum_zero`, `Tower.rowSum_of_ne`: the translate row sums.
 * `Tower.sum_abs_rowSum`: for `k ≥ 1` their absolute values add up to `3 · 2^k - 4`.
+* `Tower.sum_bsign_assocPhase`: the basis associator signs at order `k + 1` add up to
+  `28 · 2^(k+1) - 48`, a corollary of `Tower.card_assocPhase_true`.
 -/
 
 @[expose] public section
@@ -365,6 +368,24 @@ theorem sum_abs_rowSum (k : ℕ) (hk : 1 ≤ k) : ∑ r : BitVec k, |rowSum k r|
   simp only [sum_const, card_univ, card_bitVec, Int.nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat,
       sum_ite_eq', mem_univ, ↓reduceIte]
   ring
+
+/-- The mean basis associator sign. Over the `n^3` ordered basis triples at order `k + 1`, with
+`n = 2^(k+1)`, the signs `(-1)^(assocPhase)` add up to `28 n - 48`, so their mean is
+`(28 n - 48) / n^3`, which is `(7 · 2^(m-2) - 3) / 2^(3m-4)` with `m = k + 1` doublings. -/
+theorem sum_bsign_assocPhase (k : ℕ) :
+    ∑ t : BitVec (k + 1) × BitVec (k + 1) × BitVec (k + 1),
+      bsign (assocPhase t.1 t.2.1 t.2.2) = 28 * 2 ^ (k + 1) - 48 := by
+  have hb : ∀ b : Bool, bsign b = 1 - 2 * (if b = true then 1 else 0) := by
+    intro b
+    cases b <;> rfl
+  have hcard : (Fintype.card (BitVec (k + 1) × BitVec (k + 1) × BitVec (k + 1)) : ℤ) =
+      (2 ^ (k + 1)) ^ 3 := by
+    rw [Fintype.card_prod, Fintype.card_prod, card_bitVec]
+    push_cast
+    ring
+  simp only [hb, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_boole]
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, hcard]
+  linear_combination (-1 : ℤ) * card_assocPhase_true k
 
 end Tower
 
