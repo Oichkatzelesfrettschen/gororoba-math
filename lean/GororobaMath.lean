@@ -189,6 +189,7 @@ public import GororobaMath.CayleyDickson.GramContraction
 public import GororobaMath.CayleyDickson.GramSecond
 public import GororobaMath.CayleyDickson.GramEdge
 public import GororobaMath.CayleyDickson.GramCertificate
+public import GororobaMath.CayleyDickson.GramLimitValue
 public import GororobaMath.CayleyDickson.GramTriangle
 public import GororobaMath.CayleyDickson.GramRowMean
 public import GororobaMath.CayleyDickson.GramMask
@@ -237,6 +238,7 @@ public import GororobaMath.CayleyDickson.GramSixthMean
 public import GororobaMath.CayleyDickson.GramSeventh
 public import GororobaMath.CayleyDickson.GramCarry
 public import GororobaMath.CayleyDickson.GramFactorial
+public import GororobaMath.CayleyDickson.GramMomentRecurrence
 public import GororobaMath.CayleyDickson.GramCanonical
 public import GororobaMath.CayleyDickson.GramSeventhReduction
 public import GororobaMath.CayleyDickson.GramSeventhPartition

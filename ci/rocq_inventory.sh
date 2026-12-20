@@ -7,7 +7,7 @@
 
 # Sources outside the four project-listed directories. A make target of
 # rocq/open compiles each source of the first list (check-schur-geometry the
-# four Schur sources, extract ExtractQuaternion.v, check-plugins the two
+# six Schur sources, extract ExtractQuaternion.v, check-plugins the two
 # plugin fixtures), except the nullity certificate: check-schur-geometry
 # scans it for admissions only, so the gate compiles it under that
 # recipe's flags. Nothing the gate runs compiles a source of the second
@@ -17,6 +17,8 @@
 target_compiled='rocq/open/checkpoints/schur-geometry/CDTowerOperatorCorrespondence.v
 rocq/open/checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v
 rocq/open/checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v
+rocq/open/checkpoints/schur-geometry/NullityTwelveSelectedChart.v
+rocq/open/checkpoints/schur-geometry/RationalMatrixEquationChecker.v
 rocq/open/checkpoints/schur-geometry/SchurAccelerationObstruction.v
 rocq/open/extraction/ExtractQuaternion.v
 rocq/open/tests/MathCompMatrixCompatibility.v

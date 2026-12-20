@@ -283,10 +283,10 @@ tracked source of `rocq/open/theories`, `rocq/open/verified`,
 compiles (373, 41 and 4 sources), `rocq/open` passes `make all check-schur-geometry check-admissions
 check-plugins extract-check`, the build log of `rocq/quantum` holds no
 warning, and none of the four directories holds `Admitted` or `admit`. Of
-the eleven sources elsewhere under `rocq/open`, those make targets compile
-seven and the script compiles `NullityTwelveCoefficientCertificate.v`;
+the thirteen sources elsewhere under `rocq/open`, those make targets compile
+nine and the script compiles `NullityTwelveCoefficientCertificate.v`;
 `ExtractFP24Admit.v`, `ExtractR2VBDP4.v` and `RustExtractSpike.v` stay
-uncompiled, and the script names all eleven and fails on a twelfth. Before any
+uncompiled, and the script names all thirteen and fails on a fourteenth. Before any
 build it runs the calibration of the kernel replay evidence producer (below).
 
 The script then re-checks every project-listed module with Rocq's kernel

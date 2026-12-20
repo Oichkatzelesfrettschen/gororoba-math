@@ -910,10 +910,10 @@ compile_outside() {
 schur_flags='-Q theories OpenGororoba -Q checkpoints/schur-geometry OpenGororobaCheckpoint'
 outside_run=
 if [ "$compile_trees" -eq 1 ]; then
-  if group_due '^rocq/open/(checkpoints|tests)/' rocq/open/checkpoints/schur-geometry/CDTowerOperatorCorrespondence.v rocq/open/checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v rocq/open/checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v rocq/open/checkpoints/schur-geometry/SchurAccelerationObstruction.v rocq/open/tests/SchurAccelerationBoundaries.v; then
+  if group_due '^rocq/open/(checkpoints|tests)/' rocq/open/checkpoints/schur-geometry/CDTowerOperatorCorrespondence.v rocq/open/checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v rocq/open/checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v rocq/open/checkpoints/schur-geometry/NullityTwelveSelectedChart.v rocq/open/checkpoints/schur-geometry/RationalMatrixEquationChecker.v rocq/open/checkpoints/schur-geometry/SchurAccelerationObstruction.v rocq/open/tests/SchurAccelerationBoundaries.v; then
     # shellcheck disable=SC2086 # the flag list is words by design
     compile_outside open-outside-nullity.log $schur_flags checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v
-    for checkpoint in CDTowerOperatorCorrespondence SchurAccelerationObstruction CDUnconditionalDoublingNullity; do
+    for checkpoint in CDTowerOperatorCorrespondence SchurAccelerationObstruction CDUnconditionalDoublingNullity RationalMatrixEquationChecker NullityTwelveSelectedChart; do
       # shellcheck disable=SC2086
       compile_outside "open-outside-$checkpoint.log" $schur_flags "checkpoints/schur-geometry/$checkpoint.v"
     done

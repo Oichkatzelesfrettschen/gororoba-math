@@ -7,6 +7,8 @@ open	checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v	deprecated-tran
 open	checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v	disj-pattern-notation
 open	checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v	disj-pattern-notation
+open	checkpoints/schur-geometry/NullityTwelveSelectedChart.v	deprecated-transitive-library-file-since-Stdlib-9.0
+open	checkpoints/schur-geometry/NullityTwelveSelectedChart.v	disj-pattern-notation
 open	checkpoints/schur-geometry/SchurAccelerationObstruction.v	bad-template-constraint
 open	checkpoints/schur-geometry/SchurAccelerationObstruction.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	checkpoints/schur-geometry/SchurAccelerationObstruction.v	disj-pattern-notation
