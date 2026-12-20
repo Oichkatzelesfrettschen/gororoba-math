@@ -3,7 +3,8 @@
 The review covers rocq/analysis (GramAtom.v, its axiom ledger and
 inventory), ci/check_rocq_analysis.sh, the ci/rocq_inventory.sh entry, one
 AGENTS.md layout bullet and docs/plans/gram-rocq-measure.md at 236ed132d
-against main 65c739b69, the pool row PROOF-196 (Rocq half). Readers: agy
+against main 65c739b69: the Rocq half of the limiting Gram law route,
+its first measure-level lemma and a plan of the rest. Readers: agy
 gemini-4-neon-low and opencode subq-savant-1.4-free on one brief, each
 read-only and without the library, at tier T3 (review_tier.py); the
 owner's reviewer ruling of 2026-12-19 for the session (agy Neon low,
@@ -16,7 +17,15 @@ with rocq-mathcomp-analysis 1.20.0: `sh ci/check_rocq_analysis.sh`
 exits 0 at 236ed132d and at fcc11a5a9 (one module compiles with no
 warning under -w all,+default, passes rocq check, axioms equal the
 96-line ledger). At fcc11a5a9 a build directory inside the checkout and
-one with a missing parent each exit 2 with nothing created.
+one with a missing parent each exit 2 with nothing created. Planted
+defects at 6a1b35341, each in a scratch worktree: an added Axiom exits 1
+at the admit scan; the import attribute removed exits 1 because the
+default warnings are errors; the attribute without its two non-default
+classes exits 1 at the warning scan.
+
+Owner rulings through the question tool, 2026-12-20: the import attribute
+stays the route for the library's warnings, and the AGENTS.md layout
+bullet stays.
 
 ## Findings and disposition
 
