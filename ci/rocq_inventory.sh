@@ -13,7 +13,9 @@
 # recipe's flags. Nothing the gate runs compiles a source of the second
 # list: ExtractFP24Admit.v and ExtractR2VBDP4.v belong to the CertiRocq
 # recipes extract-c and extract-r2vb-c, which need a rocq-certirocq switch,
-# and no recipe names RustExtractSpike.v.
+# no recipe names RustExtractSpike.v, and the sources of rocq/analysis import
+# rocq-mathcomp-analysis, which the switch of ci/install_rocq.sh lacks;
+# ci/check_rocq_analysis.sh compiles and kernel-checks them on demand.
 target_compiled='rocq/open/checkpoints/schur-geometry/CDTowerOperatorCorrespondence.v
 rocq/open/checkpoints/schur-geometry/CDUnconditionalDoublingNullity.v
 rocq/open/checkpoints/schur-geometry/NullityTwelveCoefficientCertificate.v
@@ -26,7 +28,8 @@ rocq/open/tests/PluginCompatibility.v
 rocq/open/tests/SchurAccelerationBoundaries.v'
 held_uncompiled='rocq/open/extraction/ExtractFP24Admit.v
 rocq/open/extraction/ExtractR2VBDP4.v
-rocq/open/extraction/RustExtractSpike.v'
+rocq/open/extraction/RustExtractSpike.v
+rocq/analysis/GramAtom.v'
 
 # Fails unless the sources of the list $1 that lie outside the four
 # project-listed directories and the two order-listed directories are exactly
