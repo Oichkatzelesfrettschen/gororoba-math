@@ -40,7 +40,7 @@ cancel, and the two terms `p = 0` and `p = r`, products with the unit `1`, each 
   transform of the sign table at `(a ^^^ b, a)`, so it is bent too.
 * `Tower.rowSum_zero`, `Tower.rowSum_of_ne`: the translate row sums.
 * `Tower.sum_abs_rowSum`: for `k ≥ 1` their absolute values add up to `3 · 2^k - 4`.
-* `Tower.sum_bsign_assocPhase`: the basis associator signs at order `k + 1` add up to
+* `Tower.sum_intSign_assocPhase`: the basis associator signs at order `k + 1` add up to
   `28 · 2^(k+1) - 48`, a corollary of `Tower.card_assocPhase_true`.
 -/
 
@@ -70,24 +70,24 @@ theorem parity_zero_right : ∀ (k : ℕ) (a : BitVec k), parity k a 0#k = false
     simp
 
 /-- `(-1) ^ b` as an integer. -/
-def bsign (b : Bool) : ℤ := if b then -1 else 1
+def intSign (b : Bool) : ℤ := if b then -1 else 1
 
-@[simp] theorem bsign_false : bsign false = 1 := rfl
+@[simp] theorem intSign_false : intSign false = 1 := rfl
 
-@[simp] theorem bsign_true : bsign true = -1 := rfl
+@[simp] theorem intSign_true : intSign true = -1 := rfl
 
-theorem bsign_xor (x y : Bool) : bsign (x ^^ y) = bsign x * bsign y := by
-  cases x <;> cases y <;> simp [bsign]
+theorem intSign_xor (x y : Bool) : intSign (x ^^ y) = intSign x * intSign y := by
+  cases x <;> cases y <;> simp [intSign]
 
-theorem sign_eq_bsign (k : ℕ) (p q : BitVec k) : sign k p q = bsign (negSign k p q) := rfl
+theorem sign_eq_intSign (k : ℕ) (p q : BitVec k) : sign k p q = intSign (negSign k p q) := rfl
 
 /-- The two-dimensional Walsh transform of the sign table at the frequency `(a, b)`. -/
 def signWalsh (k : ℕ) (a b : BitVec k) : ℤ :=
   ∑ p : BitVec k, ∑ q : BitVec k,
-    bsign (negSign k p q) * bsign (parity k a p) * bsign (parity k b q)
+    intSign (negSign k p q) * intSign (parity k a p) * intSign (parity k b q)
 
 /-- The character sum `∑ p, (-1)^(a·p)`. -/
-def parSum (k : ℕ) (a : BitVec k) : ℤ := ∑ p : BitVec k, bsign (parity k a p)
+def parSum (k : ℕ) (a : BitVec k) : ℤ := ∑ p : BitVec k, intSign (parity k a p)
 
 theorem sum_bitVec_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (f : BitVec (k + 1) → M) :
     ∑ x, f x = ∑ x, f (BitVec.cons false x) + ∑ x, f (BitVec.cons true x) := by
@@ -98,9 +98,9 @@ theorem parSum_cons (k : ℕ) (A : Bool) (a : BitVec k) :
     parSum (k + 1) (BitVec.cons A a) = (if A then 0 else 2) * parSum k a := by
   unfold parSum
   rw [sum_bitVec_succ]
-  simp only [parity_cons, bsign_xor, ← mul_sum]
-  cases A <;> simp only [Bool.and_self, bsign_false, one_mul, Bool.and_true, Bool.false_eq_true,
-      ↓reduceIte, Bool.and_false, bsign_true, Int.reduceNeg, neg_mul, add_neg_cancel, zero_mul]
+  simp only [parity_cons, intSign_xor, ← mul_sum]
+  cases A <;> simp only [Bool.and_self, intSign_false, one_mul, Bool.and_true, Bool.false_eq_true,
+      ↓reduceIte, Bool.and_false, intSign_true, Int.reduceNeg, neg_mul, add_neg_cancel, zero_mul]
   ring
 
 theorem zero_eq_cons (k : ℕ) : (0#(k + 1)) = BitVec.cons false 0#k := by
@@ -123,46 +123,46 @@ theorem parSum_eq : ∀ (k : ℕ) (a : BitVec k), parSum k a = if a = 0#k then 2
 /-- One doubling of the transform. -/
 theorem signWalsh_cons (k : ℕ) (A B : Bool) (a b : BitVec k) :
     signWalsh (k + 1) (BitVec.cons A a) (BitVec.cons B b) =
-      signWalsh k a b + bsign A * (2 * parSum k a - signWalsh k a b) +
-        bsign B * signWalsh k b a - bsign A * bsign B * (2 * parSum k a - signWalsh k b a) := by
+      signWalsh k a b + intSign A * (2 * parSum k a - signWalsh k a b) +
+        intSign B * signWalsh k b a - intSign A * intSign B * (2 * parSum k a - signWalsh k b a) := by
   have hW : signWalsh k b a = ∑ p : BitVec k, ∑ q : BitVec k,
-      bsign (negSign k q p) * bsign (parity k a p) * bsign (parity k b q) := by
+      intSign (negSign k q p) * intSign (parity k a p) * intSign (parity k b q) := by
     rw [signWalsh, Finset.sum_comm]
     refine sum_congr rfl fun p _ => sum_congr rfl fun q _ => by ring
   have hP : parSum k a = ∑ p : BitVec k, ∑ q : BitVec k,
-      (if q = 0#k then bsign (parity k a p) else 0) := by
+      (if q = 0#k then intSign (parity k a p) else 0) := by
     simp [parSum]
   have hpt : ∀ p q : BitVec k,
-      bsign (negSign (k + 1) (BitVec.cons false p) (BitVec.cons false q)) *
-            bsign (parity (k + 1) (BitVec.cons A a) (BitVec.cons false p)) *
-            bsign (parity (k + 1) (BitVec.cons B b) (BitVec.cons false q)) +
-          bsign (negSign (k + 1) (BitVec.cons false p) (BitVec.cons true q)) *
-            bsign (parity (k + 1) (BitVec.cons A a) (BitVec.cons false p)) *
-            bsign (parity (k + 1) (BitVec.cons B b) (BitVec.cons true q)) +
-          (bsign (negSign (k + 1) (BitVec.cons true p) (BitVec.cons false q)) *
-            bsign (parity (k + 1) (BitVec.cons A a) (BitVec.cons true p)) *
-            bsign (parity (k + 1) (BitVec.cons B b) (BitVec.cons false q)) +
-          bsign (negSign (k + 1) (BitVec.cons true p) (BitVec.cons true q)) *
-            bsign (parity (k + 1) (BitVec.cons A a) (BitVec.cons true p)) *
-            bsign (parity (k + 1) (BitVec.cons B b) (BitVec.cons true q))) =
-        bsign (negSign k p q) * bsign (parity k a p) * bsign (parity k b q) +
-          bsign A * (2 * (if q = 0#k then bsign (parity k a p) else 0) -
-            bsign (negSign k p q) * bsign (parity k a p) * bsign (parity k b q)) +
-          bsign B * (bsign (negSign k q p) * bsign (parity k a p) * bsign (parity k b q)) -
-          bsign A * bsign B * (2 * (if q = 0#k then bsign (parity k a p) else 0) -
-            bsign (negSign k q p) * bsign (parity k a p) * bsign (parity k b q)) := by
+      intSign (negSign (k + 1) (BitVec.cons false p) (BitVec.cons false q)) *
+            intSign (parity (k + 1) (BitVec.cons A a) (BitVec.cons false p)) *
+            intSign (parity (k + 1) (BitVec.cons B b) (BitVec.cons false q)) +
+          intSign (negSign (k + 1) (BitVec.cons false p) (BitVec.cons true q)) *
+            intSign (parity (k + 1) (BitVec.cons A a) (BitVec.cons false p)) *
+            intSign (parity (k + 1) (BitVec.cons B b) (BitVec.cons true q)) +
+          (intSign (negSign (k + 1) (BitVec.cons true p) (BitVec.cons false q)) *
+            intSign (parity (k + 1) (BitVec.cons A a) (BitVec.cons true p)) *
+            intSign (parity (k + 1) (BitVec.cons B b) (BitVec.cons false q)) +
+          intSign (negSign (k + 1) (BitVec.cons true p) (BitVec.cons true q)) *
+            intSign (parity (k + 1) (BitVec.cons A a) (BitVec.cons true p)) *
+            intSign (parity (k + 1) (BitVec.cons B b) (BitVec.cons true q))) =
+        intSign (negSign k p q) * intSign (parity k a p) * intSign (parity k b q) +
+          intSign A * (2 * (if q = 0#k then intSign (parity k a p) else 0) -
+            intSign (negSign k p q) * intSign (parity k a p) * intSign (parity k b q)) +
+          intSign B * (intSign (negSign k q p) * intSign (parity k a p) * intSign (parity k b q)) -
+          intSign A * intSign B * (2 * (if q = 0#k then intSign (parity k a p) else 0) -
+            intSign (negSign k q p) * intSign (parity k a p) * intSign (parity k b q)) := by
     intro p q
-    simp only [negSign_cons, parity_cons, bsign_xor, negSign_swap_xor k p q]
+    simp only [negSign_cons, parity_cons, intSign_xor, negSign_swap_xor k p q]
     by_cases hq : q = 0#k
     · subst hq
-      simp only [negSign_zero_right, bsign_false, ne_eq, not_true_eq_false, decide_false,
+      simp only [negSign_zero_right, intSign_false, ne_eq, not_true_eq_false, decide_false,
           bne_self_eq_false, Bool.and_self, mul_one, false_and, and_false, Bool.and_false, one_mul,
-          parity_zero_right, Bool.bne_true, Bool.not_false, Bool.and_true, bsign_true,
+          parity_zero_right, Bool.bne_true, Bool.not_false, Bool.and_true, intSign_true,
           Int.reduceNeg, mul_neg, neg_mul, ↓reduceIte]
       ring
     · simp only [ne_eq, hq, not_false_eq_true, decide_true, Bool.bne_false, Bool.and_true,
-        bsign_false, mul_one, true_and, Bool.decide_and, decide_not, Bool.false_and, Bool.and_false,
-        one_mul, bne_self_eq_false, Bool.and_self, Bool.true_and, bsign_true, Int.reduceNeg,
+        intSign_false, mul_one, true_and, Bool.decide_and, decide_not, Bool.false_and, Bool.and_false,
+        one_mul, bne_self_eq_false, Bool.and_self, Bool.true_and, intSign_true, Int.reduceNeg,
         mul_neg, neg_mul, ↓reduceIte, mul_zero, zero_sub, sub_neg_eq_add]
       ring
   rw [hW, hP]
@@ -196,12 +196,12 @@ theorem signWalsh_values : ∀ k : ℕ,
     · obtain ⟨B, b, rfl⟩ := split b'
       rw [zero_eq_cons, signWalsh_cons, parSum_eq, h0l, h0r, pow_succ]
       simp only [↓reduceIte]
-      cases B <;> simp only [bsign_false, one_mul, add_sub_cancel, mul_one, add_sub_sub_cancel,
-          bsign_true, Int.reduceNeg, neg_mul, mul_neg, neg_sub] <;> ring
+      cases B <;> simp only [intSign_false, one_mul, add_sub_cancel, mul_one, add_sub_sub_cancel,
+          intSign_true, Int.reduceNeg, neg_mul, mul_neg, neg_sub] <;> ring
     · obtain ⟨A, a, rfl⟩ := split a'
       rw [zero_eq_cons, signWalsh_cons, h0l, h0r, pow_succ]
-      cases A <;> simp only [bsign_false, one_mul, add_sub_cancel, mul_one, add_sub_sub_cancel,
-          bsign_true, Int.reduceNeg, neg_mul, neg_sub] <;> ring
+      cases A <;> simp only [intSign_false, one_mul, add_sub_cancel, mul_one, add_sub_sub_cancel,
+          intSign_true, Int.reduceNeg, neg_mul, neg_sub] <;> ring
     · obtain ⟨A, a, rfl⟩ := split a'
       obtain ⟨B, b, rfl⟩ := split b'
       rw [signWalsh_cons, parSum_eq]
@@ -209,16 +209,16 @@ theorem signWalsh_values : ∀ k : ℕ,
       · subst ha
         rw [h0l, h0r, pow_succ]
         simp only [↓reduceIte]
-        cases A <;> cases B <;> simp only [bsign_false, one_mul, add_sub_cancel, mul_one,
-            add_sub_sub_cancel, bsign_true, Int.reduceNeg, neg_mul, mul_neg, neg_sub,
+        cases A <;> cases B <;> simp only [intSign_false, one_mul, add_sub_cancel, mul_one,
+            add_sub_sub_cancel, intSign_true, Int.reduceNeg, neg_mul, mul_neg, neg_sub,
             add_neg_cancel_comm, neg_neg]
         · left; ring
         · left; ring
         · left; ring
         · right; ring
       · simp only [ha, ↓reduceIte]
-        cases A <;> cases B <;> simp only [bsign_false, mul_zero, zero_sub, mul_neg, one_mul,
-            add_neg_cancel, zero_add, mul_one, sub_neg_eq_add, bsign_true, Int.reduceNeg, neg_mul,
+        cases A <;> cases B <;> simp only [intSign_false, mul_zero, zero_sub, mul_neg, one_mul,
+            add_neg_cancel, zero_add, mul_one, sub_neg_eq_add, intSign_true, Int.reduceNeg, neg_mul,
             neg_neg, add_sub_cancel_right, neg_add_cancel_right]
         · have := (two_mul_pm (hpm b a)).1
           convert this using 2 <;> ring
@@ -231,22 +231,22 @@ theorem signWalsh_values : ∀ k : ℕ,
 
 /-- The dual of the bent sign table through one doubling, off the axis `x = 0`: the character
 sum vanishes, and the transform is twice the order-`k` transform at `(x, y)` when the top bit
-`A` is set, or `2 · bsign B` times it at the exchanged `(y, x)` otherwise. -/
+`A` is set, or `2 · intSign B` times it at the exchanged `(y, x)` otherwise. -/
 theorem signWalsh_cons_of_ne (k : ℕ) (A B : Bool) (x y : BitVec k) (hx : x ≠ 0#k) :
     signWalsh (k + 1) (BitVec.cons A x) (BitVec.cons B y) =
-      if A then 2 * signWalsh k x y else 2 * bsign B * signWalsh k y x := by
+      if A then 2 * signWalsh k x y else 2 * intSign B * signWalsh k y x := by
   rw [signWalsh_cons, parSum_eq]
   cases A <;> cases B <;>
-    simp only [hx, ↓reduceIte, bsign_false, bsign_true, Bool.false_eq_true] <;> ring
+    simp only [hx, ↓reduceIte, intSign_false, intSign_true, Bool.false_eq_true] <;> ring
 
 /-- On the axis `x = 0` the transform through one doubling is `2^(k+1)` with the sign of
 `A && B`. -/
 theorem signWalsh_cons_zero (k : ℕ) (A B : Bool) (y : BitVec k) :
-    signWalsh (k + 1) (BitVec.cons A 0#k) (BitVec.cons B y) = 2 ^ (k + 1) * bsign (A && B) := by
+    signWalsh (k + 1) (BitVec.cons A 0#k) (BitVec.cons B y) = 2 ^ (k + 1) * intSign (A && B) := by
   obtain ⟨h0l, h0r, -⟩ := signWalsh_values k
   rw [signWalsh_cons, parSum_eq, h0l, h0r]
   cases A <;> cases B <;>
-    simp only [↓reduceIte, bsign_false, bsign_true, Bool.and_self, Bool.and_false,
+    simp only [↓reduceIte, intSign_false, intSign_true, Bool.and_self, Bool.and_false,
       Bool.and_true] <;> ring
 
 /-- Bentness: every coefficient of the transform has square `4^k`. -/
@@ -286,14 +286,14 @@ theorem parity_xor_right : ∀ (k : ℕ) (a p q : BitVec k),
     generalize parity k a' q' = y
     cases A <;> cases P <;> cases Q <;> cases x <;> cases y <;> rfl
 
-theorem bsign_mul_self (x : Bool) : bsign x * bsign x = 1 := by
+theorem intSign_mul_self (x : Bool) : intSign x * intSign x = 1 := by
   cases x <;> rfl
 
 /-- The Walsh transform of the translate table `S k r p = sign k p (r ^^^ p)`, row `r` and
 column `p`, at the frequency `(a, b)`. -/
 def shiftWalsh (k : ℕ) (a b : BitVec k) : ℤ :=
   ∑ r : BitVec k, ∑ p : BitVec k,
-    bsign (negSign k p (r ^^^ p)) * bsign (parity k a r) * bsign (parity k b p)
+    intSign (negSign k p (r ^^^ p)) * intSign (parity k a r) * intSign (parity k b p)
 
 /-- The substitution `q = r ^^^ p` carries the translate table's transform to the sign table's,
 taken at the frequency `(a ^^^ b, a)`. -/
@@ -305,9 +305,9 @@ theorem shiftWalsh_eq (k : ℕ) (a b : BitVec k) : shiftWalsh k a b = signWalsh 
     change p ^^^ (p ^^^ q) = q
     rw [← BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor]
   refine Fintype.sum_bijective (fun r => p ^^^ r) hinv.bijective _ _ fun r => ?_
-  rw [BitVec.xor_comm r p, parity_xor_left, parity_xor_right, bsign_xor, bsign_xor]
-  linear_combination (-(bsign (negSign k p (p ^^^ r)) * bsign (parity k a r) *
-    bsign (parity k b p))) * bsign_mul_self (parity k a p)
+  rw [BitVec.xor_comm r p, parity_xor_left, parity_xor_right, intSign_xor, intSign_xor]
+  linear_combination (-(intSign (negSign k p (p ^^^ r)) * intSign (parity k a r) *
+    intSign (parity k b p))) * intSign_mul_self (parity k a p)
 
 /-- The translate table is bent: its transform squares to `4^k` at every frequency. -/
 theorem shiftWalsh_sq (k : ℕ) (a b : BitVec k) : shiftWalsh k a b ^ 2 = 4 ^ k := by
@@ -323,7 +323,7 @@ theorem rowSum_zero (k : ℕ) : rowSum k 0#k = 2 - 2 ^ k := by
     simp [card_bitVec]
   have hpt : ∀ p : BitVec k, sign k p (0#k ^^^ p) = 2 * (if p = 0#k then 1 else 0) - 1 := by
     intro p
-    rw [BitVec.zero_xor, sign_eq_bsign, negSign_self_eq]
+    rw [BitVec.zero_xor, sign_eq_intSign, negSign_self_eq]
     by_cases h : p = 0#k <;> simp [h]
   simp only [rowSum, hpt, sum_sub_distrib, ← mul_sum, hcard]
   simp
@@ -343,7 +343,7 @@ theorem rowSum_of_ne (k : ℕ) (r : BitVec k) (hr : r ≠ 0#k) : rowSum k r = 2 
   have hf : ∑ p, f p = 0 := by
     refine sum_involution (fun p _ => r ^^^ p) (fun p _ => ?_) (fun p _ _ => ?_)
       (fun p _ => mem_univ _) (fun p _ => hinv p)
-    · simp only [f, hinv, sign_eq_bsign]
+    · simp only [f, hinv, sign_eq_intSign]
       by_cases h0 : p = 0#k
       · subst h0
         simp [hr, Ne.symm hr, negSign_zero_left, negSign_zero_right, BitVec.xor_zero]
@@ -394,10 +394,10 @@ theorem sum_abs_rowSum (k : ℕ) (hk : 1 ≤ k) : ∑ r : BitVec k, |rowSum k r|
 /-- The mean basis associator sign. Over the `n^3` ordered basis triples at order `k + 1`, with
 `n = 2^(k+1)`, the signs `(-1)^(assocPhase)` add up to `28 n - 48`, so their mean is
 `(28 n - 48) / n^3`, which is `(7 · 2^(m-2) - 3) / 2^(3m-4)` with `m = k + 1` doublings. -/
-theorem sum_bsign_assocPhase (k : ℕ) :
+theorem sum_intSign_assocPhase (k : ℕ) :
     ∑ t : BitVec (k + 1) × BitVec (k + 1) × BitVec (k + 1),
-      bsign (assocPhase t.1 t.2.1 t.2.2) = 28 * 2 ^ (k + 1) - 48 := by
-  have hb : ∀ b : Bool, bsign b = 1 - 2 * (if b = true then 1 else 0) := by
+      intSign (assocPhase t.1 t.2.1 t.2.2) = 28 * 2 ^ (k + 1) - 48 := by
+  have hb : ∀ b : Bool, intSign b = 1 - 2 * (if b = true then 1 else 0) := by
     intro b
     cases b <;> rfl
   have hcard : (Fintype.card (BitVec (k + 1) × BitVec (k + 1) × BitVec (k + 1)) : ℤ) =
