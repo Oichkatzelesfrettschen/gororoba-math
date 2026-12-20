@@ -6,8 +6,8 @@ columns and carries the build evidence); opencode-go/subq-savant-1.4-free read t
 shell refused; the Advisor reads last. The hosted Codex round is omitted (owner, 2026-12-18; Codex usage spent until
 2026-12-21).
 
-Build evidence: `lake build --wfail GororobaMath.CayleyDickson.SignBent` and the scoped `#audit_axioms`
-(58 declarations, none outside the allow list) on Lean 4.35.0 at 02d6075af.
+Build evidence: `lake build --wfail GororobaMath.CayleyDickson.SignBent`, the scoped `#audit_axioms` (62 declarations,
+none outside the allow list) and the kernel replay (`ci/replay_modules.lean`, PASS) on Lean 4.35.0 at e1403509c.
 
 ## agy (gemini-4-neon-low)
 
@@ -40,4 +40,34 @@ the reader ran; the state file shows that edit alone.
 | Claims 1 to 5 | hold (proved by the reader) |
 
 Kernel replay: `lake env lean --run ../ci/replay_modules.lean GororobaMath.CayleyDickson.SignBent` prints `PASS`.
+
+## Further readers (owner, 2026-12-19: vibe, grok, a free Nemotron, free Muse and free DeepSeek, as available)
+
+One brief (local/reviews/sign-table-bent/final/brief.md, ignored) at head 1b458d103. vibe ran
+`zai-glm-5-3-flash-vibe-free` interactively in tmux in the review sandbox; grok ran through `workspace/grok-review.sh`;
+opencode ran `opencode/nemotron-3.5-lightning-free` after `opencode/nemotron-3.5-super-vl-free` refused. Muse
+(`opencode/muse-ember-1.1-free`) and DeepSeek (`opencode/deepseek-v4.1-flash-free`) did not run: the OpenCode Zen free
+limit refused both at 00:56 and again at 01:10 UTC on 2026-12-20.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| vibe | Claims 1 to 4 and 6 hold | holds |
+| vibe | The associator mean needs the ±1 normalization, which the tree does not state | refuted for the law (gororoba-quantum `gororoba_quantum/cd_scaling.py` defines it as the mean basis associator sign); the statement now stands in Lean as `sum_bsign_assocPhase` (48ee1c1d1) |
+| vibe | `simp_rw [sum_bitVec_succ]` | boundary, as above |
+| vibe | The record cites evidence at 02d6075af while the head is 1b458d103 | refuted: 1b458d103 changes this record alone; the evidence line now names the final head |
+| vibe | Conjecture: the signs of the transform follow a cons recursion | survives: a direct computation of H S H agrees at every coefficient for k = 1 to 7, and `signWalsh_cons_of_ne` and `signWalsh_cons_zero` (3926dea9f) prove it |
+| vibe | The sign is multiplicative in one frequency only through k = 2 | consistent with a sampled check: the dual equals the sign table under a relabeling drawn from {a, b, a XOR b} with three quadratic corrections only for k ≤ 2 (k = 1 to 6 tested) |
+| grok | Claims 1 to 4 and 6 hold | holds |
+| grok | The law's n is the doubling count in (7 * 2^(n-2) - 3) / 2^(3n-4) and the dimension in (n - 2)(n - 4)(n + 6) | survives in the PR body: the body and `sum_bsign_assocPhase` name the dimension n = 2^m and the doublings m apart |
+| grok | Conjecture: the same sign recursion | survives: proved, as above |
+| Nemotron | Claims 1 to 6 hold | holds |
+| Nemotron | Conjecture: a sign relation between W(a, b) and W(b, a) | refuted as a restatement of `signWalsh_cons`; superseded by the proved recursion |
+
+## agy repair pass (gemini-4-neon-low, diff 1b458d103..3926dea9f)
+
+| Finding | Disposition |
+|---|---|
+| Claims 1 to 5 (associator corollary and its symbols, dual recursion, import graph, hygiene, commit bodies) | hold (proved by the reader) |
+| `signWalsh_cons_of_ne`'s docstring does not name `B` as the sign bit | survives: e1403509c names it |
+| The mean's exponents are negative at m = 1 | holds as stated: the identity holds over the rationals for m ≥ 1 |
 
