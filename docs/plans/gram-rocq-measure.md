@@ -80,7 +80,8 @@ measured before the library, plus the library: 23 minutes at 8 jobs for
 tree moves into the hosted set when a claim or headline result cites one of
 its theorems: the export gains `rocq-mathcomp-analysis` as a root, the tree
 gains a `_RocqProject` with the warning options and a ledger comparison in
-`ci/check_rocq.sh`, and the warnings below gain their `causes.tsv` rows.
+`ci/check_rocq.sh`, and the warnings below keep the import attribute or
+gain `causes.tsv` rows, as the owner decides.
 
 Each import of mathcomp-analysis prints warnings of the library's own
 notations, coercion paths and internal files: `notation-overridden`,
