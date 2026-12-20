@@ -4,8 +4,9 @@ The Rocq half of the limiting-law work derives four facts about the limiting
 Gram law from the tower and the sampling law: existence, uniqueness, the
 window bound (mass at most 16 delta^(2/3) within delta of singular value two,
 for 0 < delta <= 1/2) and zero mass at four. Lean holds all four on `main`:
-`GramLimit.unique_law`, `limitingLaw` and `empirical_limit`
-(`GramAllOrders.lean`), and `GramLimit.gauss_window_law` and
+`AllOrders.unique_law`, `AllOrders.limitingLaw` and
+`AllOrders.empirical_limit` (`GramAllOrders.lean`, namespace
+`CayleyDickson.Tower.Projection`), and `GramLimit.gauss_window_law` and
 `GramLimit.gauss_tail` (`GramSphereCoupling.lean`). The Rocq trees state
 scalar and finite facts only (`StrictTail.atom`, `DyadicWindow.window`,
 `GramPassage`, `GramIntegrated`, `GramSine`, `GramTaper`), over Stdlib
@@ -25,12 +26,14 @@ A grep of the installed sources of rocq-mathcomp-analysis 1.20.0 and MathComp
   convergence, Fubini (`product_measure1`); probability measures, random
   variables, `variance`, `chebyshev` and `cantelli` (the one-sided
   Chebyshev bound); `normal_prob` (the one-dimensional normal law);
-  `urysohn_ext_itv`; `powR`; `cvg_geometric`; and the Hermitian spectral
+  `urysohn_ext_itv`; `powR`; `cvg_geometric`; the first Borel-Cantelli
+  lemma as `lim_sup_set_cvg0` (summable `mu (F n)` gives
+  `mu (lim_sup_set F) = 0`); and the Hermitian spectral
   theorem of MathComp `algebra/spectral.v` over a `numClosedFieldType`.
 - absent: weak convergence of measures and the Portmanteau theorem (no match
   for `portmanteau`, `weak_conv` or `vague`); Prokhorov and tightness;
   characteristic functions and the Fourier transform of a measure; the
-  uniform law on a sphere; the Borel-Cantelli lemma.
+  uniform law on a sphere.
 - not installed: rocq-mathcomp-reals-stdlib 1.20.0, which makes Stdlib `R`
   a `realType`. The opam index lists it; the `rocq-9.3` switch lacks it.
 
@@ -44,15 +47,15 @@ modules it mirrors).
 |---|---|---|---|---|---|
 | M1 zero mass at four | `GramAtom.window_no_atom : window mu -> mu [set 4] = 0` and `atom_four` from bounds on the shrinking intervals, for any measure on a `realType` | `Window.noAtom` (`GramApproximation.lean`), `atomFour` (`GramStrict.lean`) | `le_measure`, `measurable_set1`, `measurable_itv`, `cvg_geometric`, `cvgr_lt`, `powRrM`, `powR_mulrn` | S, proved | - |
 | M2 scalar bridge | `DyadicWindow.window` and `StrictTail` available over a `realType` | `dyadicScale` (`GramWindow.lean`), `compressionEstimate` | rocq-mathcomp-reals-stdlib (a switch change) or a restatement of about 80 lines | S | switch decision |
-| M3 open-set bound | weak convergence of probability measures on the reals, and `liminf mu_n G >= mu G` for open `G` | `open_bound` (`GramMeanWindow.lean`), which applies Mathlib `ProbabilityMeasure.le_liminf_measure_open_of_tendsto` | bounded continuous cutoffs from below (`urysohn_ext_itv` or piecewise-linear maps), monotone convergence | L | - |
+| M3 open-set bound | weak convergence of probability measures on the reals, and `liminf mu_n G >= mu G` for open `G` | `AllOrders.open_bound` (`GramMeanWindow.lean`), which applies Mathlib `ProbabilityMeasure.le_liminf_measure_open_of_tendsto` | bounded continuous cutoffs from below (`urysohn_ext_itv` or piecewise-linear maps), monotone convergence | L | - |
 | M4 window passage | the window bound of a weak limit from open-interval bounds on the approximating laws | `windowOfCompression` (`GramWindow.lean`) | M3, M2 | M | M2, M3 |
 | M5 strict tail passage | weak convergence and mass zero at four give convergence of the mass above four | `Window.strictTailLimit` (`GramWindow.lean`) | M3 and its closed-set form by complement | M | M1, M3 |
 | M6 moment representation | `Represents m mu` (every moment integrable, the k-th equal to `m k`) and the factorial law | `Represents` (`GramPassage.lean`), `FactorialLaw` (`GramDeterminacy.lean`) | integrals of `x ^+ k`, `integrable` | M | - |
 | M7 uniqueness | two laws with the same factorially bounded moments agree | `FactorialLaw.determinate`, `Represents.unique` | a characteristic function and its analytic extension to a strip (`FactorialLaw.series`, `FactorialLaw.strip`); the library has neither | XL | M6 |
-| M8 existence | a probability law with moments `moments k` | `unique_law` (existence through the product coupling and `empirical_limit`) | tightness and a selection theorem, or a solution of the moment problem; the library has neither | XL | M3, M6, M9 |
-| M9 tower and sampling law | the empirical eigenvalue law of the unit-operand Gram operator, the uniform sphere law and the trace-moment limits | `gramLimit`, `TraceLimits`, `limitMoments` (`GramPassage.lean`), `walk_limit`, `target_limit` (`GramAllOrders.lean`), `gaussDir_law` | eigenvalues through `algebra/spectral.v` over the complex closure; the sphere law as the normalized Gaussian vector, a product of `normal_prob` | XL | M6 |
+| M8 existence | a probability law with moments `moments k` | `AllOrders.unique_law` (existence through the product coupling and `AllOrders.empirical_limit`) | tightness and a selection theorem, or a solution of the moment problem; the library has neither | XL | M3, M6, M9 |
+| M9 tower and sampling law | the empirical eigenvalue law of the unit-operand Gram operator, the uniform sphere law and the trace-moment limits | `gramLimit`, `TraceLimits`, `limitMoments` (`GramPassage.lean`), `AllOrders.walk_limit`, `AllOrders.target_limit` (`GramAllOrders.lean`), `gaussDir_law` | eigenvalues through `algebra/spectral.v` over the complex closure; the sphere law as the normalized Gaussian vector, a product of `normal_prob` | XL | M6 |
 | M10 limiting window | `window limitingLaw` | `gauss_window_law` through `gauss_coupled` and the dilation, frequency-block, count-bridge, interlacing and mean-window modules | M4 and finite-dimensional compression estimates | XL | M4, M8, M9 |
-| M11 assembly | the limiting law exists, is unique, satisfies the window bound and has mass zero at four | `unique_law`, `gauss_window_law`, `gauss_tail` | M1 applied to M10 | S | M1, M7, M8, M10 |
+| M11 assembly | the limiting law exists, is unique, satisfies the window bound and has mass zero at four | `AllOrders.unique_law`, `gauss_window_law`, `gauss_tail` | M1 applied to M10 | S | M1, M7, M8, M10 |
 
 M1 needs monotonicity alone: the window around four holds the point four for
 every radius, so no continuity from above enters, and the measure may be
