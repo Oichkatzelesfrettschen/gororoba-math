@@ -33,6 +33,8 @@ cancel, and the two terms `p = 0` and `p = r`, products with the unit `1`, each 
 
 * `Tower.signWalsh_cons`: the transform through one doubling.
 * `Tower.signWalsh_values`: the transform is `±2^k` everywhere and `2^k` on both axes.
+* `Tower.signWalsh_cons_of_ne`, `Tower.signWalsh_cons_zero`: the signs of the transform, the dual
+  bent function, through one doubling.
 * `Tower.signWalsh_sq`: `signWalsh k a b ^ 2 = 4 ^ k` for every `a b`.
 * `Tower.shiftWalsh_eq`, `Tower.shiftWalsh_sq`: the translate table `sign k p (r ^^^ p)` has the
   transform of the sign table at `(a ^^^ b, a)`, so it is bent too.
@@ -226,6 +228,26 @@ theorem signWalsh_values : ∀ k : ℕ,
           convert this using 2 <;> ring
         · have := (two_mul_pm (hpm a b)).1
           convert this using 2 <;> ring
+
+/-- The dual of the bent sign table through one doubling, off the axis `x = 0`: the character
+sum vanishes, and the transform is twice the order-`k` transform at `(x, y)` when the top bit
+`A` is set, or `±2` times it at the exchanged `(y, x)` otherwise. -/
+theorem signWalsh_cons_of_ne (k : ℕ) (A B : Bool) (x y : BitVec k) (hx : x ≠ 0#k) :
+    signWalsh (k + 1) (BitVec.cons A x) (BitVec.cons B y) =
+      if A then 2 * signWalsh k x y else 2 * bsign B * signWalsh k y x := by
+  rw [signWalsh_cons, parSum_eq]
+  cases A <;> cases B <;>
+    simp only [hx, ↓reduceIte, bsign_false, bsign_true, Bool.false_eq_true] <;> ring
+
+/-- On the axis `x = 0` the transform through one doubling is `2^(k+1)` with the sign of
+`A && B`. -/
+theorem signWalsh_cons_zero (k : ℕ) (A B : Bool) (y : BitVec k) :
+    signWalsh (k + 1) (BitVec.cons A 0#k) (BitVec.cons B y) = 2 ^ (k + 1) * bsign (A && B) := by
+  obtain ⟨h0l, h0r, -⟩ := signWalsh_values k
+  rw [signWalsh_cons, parSum_eq, h0l, h0r]
+  cases A <;> cases B <;>
+    simp only [↓reduceIte, bsign_false, bsign_true, Bool.and_self, Bool.and_false,
+      Bool.and_true] <;> ring
 
 /-- Bentness: every coefficient of the transform has square `4^k`. -/
 theorem signWalsh_sq (k : ℕ) (a b : BitVec k) : signWalsh k a b ^ 2 = 4 ^ k := by
