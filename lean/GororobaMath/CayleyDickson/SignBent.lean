@@ -124,7 +124,8 @@ theorem parSum_eq : ∀ (k : ℕ) (a : BitVec k), parSum k a = if a = 0#k then 2
 theorem signWalsh_cons (k : ℕ) (A B : Bool) (a b : BitVec k) :
     signWalsh (k + 1) (BitVec.cons A a) (BitVec.cons B b) =
       signWalsh k a b + intSign A * (2 * parSum k a - signWalsh k a b) +
-        intSign B * signWalsh k b a - intSign A * intSign B * (2 * parSum k a - signWalsh k b a) := by
+        intSign B * signWalsh k b a -
+          intSign A * intSign B * (2 * parSum k a - signWalsh k b a) := by
   have hW : signWalsh k b a = ∑ p : BitVec k, ∑ q : BitVec k,
       intSign (negSign k q p) * intSign (parity k a p) * intSign (parity k b q) := by
     rw [signWalsh, Finset.sum_comm]
@@ -161,9 +162,9 @@ theorem signWalsh_cons (k : ℕ) (A B : Bool) (a b : BitVec k) :
           Int.reduceNeg, mul_neg, neg_mul, ↓reduceIte]
       ring
     · simp only [ne_eq, hq, not_false_eq_true, decide_true, Bool.bne_false, Bool.and_true,
-        intSign_false, mul_one, true_and, Bool.decide_and, decide_not, Bool.false_and, Bool.and_false,
-        one_mul, bne_self_eq_false, Bool.and_self, Bool.true_and, intSign_true, Int.reduceNeg,
-        mul_neg, neg_mul, ↓reduceIte, mul_zero, zero_sub, sub_neg_eq_add]
+        intSign_false, mul_one, true_and, Bool.decide_and, decide_not, Bool.false_and,
+        Bool.and_false, one_mul, bne_self_eq_false, Bool.and_self, Bool.true_and, intSign_true,
+        Int.reduceNeg, mul_neg, neg_mul, ↓reduceIte, mul_zero, zero_sub, sub_neg_eq_add]
       ring
   rw [hW, hP]
   simp only [signWalsh]
