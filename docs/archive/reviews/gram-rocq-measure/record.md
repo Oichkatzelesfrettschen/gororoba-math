@@ -22,13 +22,13 @@ one with a missing parent each exit 2 with nothing created.
 
 - agy: no findings; all seven claims hold on the source.
 - The build directory was created before its containment check
-  (savant Q3). Fixed in fcc11a5a9: the check reads the parent first.
+  (savant Q3). Fixed in 54d1e6e84: the check reads the parent first.
 - A grep read error read as no match in the warning and admit scans
-  (savant Q2). Fixed in fcc11a5a9: status 2 fails the run; the error path
+  (savant Q2). Fixed in 54d1e6e84: status 2 fails the run; the error path
   is checked by reading the source, since no run can make its own log
   unreadable.
 - The plan both promised causes.tsv rows and left the choice to the owner
-  (savant W1). Fixed in the plan commit after fcc11a5a9: the tree keeps
+  (savant W1). Fixed in fcc11a5a9: the tree keeps
   the import attribute or gains causes.tsv rows when it joins the hosted
   set, as the owner decides. The attribute is scoped to the import
   command; the warning ratchet reads only compiled trees, and this tree
