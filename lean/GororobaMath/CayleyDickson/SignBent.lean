@@ -89,7 +89,7 @@ def signWalsh (k : ℕ) (a b : BitVec k) : ℤ :=
 /-- The character sum `∑ p, (-1)^(a·p)`. -/
 def parSum (k : ℕ) (a : BitVec k) : ℤ := ∑ p : BitVec k, intSign (parity k a p)
 
-theorem sum_bitVec_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (f : BitVec (k + 1) → M) :
+theorem sum_bitVec_cons_split {M : Type*} [AddCommMonoid M] (k : ℕ) (f : BitVec (k + 1) → M) :
     ∑ x, f x = ∑ x, f (BitVec.cons false x) + ∑ x, f (BitVec.cons true x) := by
   rw [← (consEquiv k).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool, add_comm]
   rfl
@@ -97,7 +97,7 @@ theorem sum_bitVec_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (f : BitVec (k +
 theorem parSum_cons (k : ℕ) (A : Bool) (a : BitVec k) :
     parSum (k + 1) (BitVec.cons A a) = (if A then 0 else 2) * parSum k a := by
   unfold parSum
-  rw [sum_bitVec_succ]
+  rw [sum_bitVec_cons_split]
   simp only [parity_cons, intSign_xor, ← mul_sum]
   cases A <;> simp only [Bool.and_self, intSign_false, one_mul, Bool.and_true, Bool.false_eq_true,
       ↓reduceIte, Bool.and_false, intSign_true, Int.reduceNeg, neg_mul, add_neg_cancel, zero_mul]
@@ -167,7 +167,7 @@ theorem signWalsh_cons (k : ℕ) (A B : Bool) (a b : BitVec k) :
       ring
   rw [hW, hP]
   simp only [signWalsh]
-  simp_rw [sum_bitVec_succ]
+  simp_rw [sum_bitVec_cons_split]
   simp only [← sum_add_distrib]
   refine (sum_congr rfl fun p _ => sum_congr rfl fun q _ => hpt p q).trans ?_
   simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum]
