@@ -40,14 +40,18 @@ version=$(opam list --switch="$switch" --installed --columns=version --short roc
   echo "check_rocq_analysis: $ROCQ_ANALYSIS_BUILD_DIR exists" >&2
   exit 2
 }
-mkdir -p "$ROCQ_ANALYSIS_BUILD_DIR"
-work=$(CDPATH='' cd -- "$ROCQ_ANALYSIS_BUILD_DIR" && pwd)
+parent=$(CDPATH='' cd -- "$(dirname -- "$ROCQ_ANALYSIS_BUILD_DIR")" && pwd) || {
+  echo "check_rocq_analysis: the parent of $ROCQ_ANALYSIS_BUILD_DIR does not exist" >&2
+  exit 2
+}
+work=$parent/$(basename -- "$ROCQ_ANALYSIS_BUILD_DIR")
 case $work/ in
 "$root"/*)
   echo "check_rocq_analysis: $work lies inside the checkout" >&2
   exit 2
   ;;
 esac
+mkdir "$work"
 
 fail() {
   echo "check_rocq_analysis: $*" >&2
@@ -56,8 +60,13 @@ fail() {
 
 # Prints each line of the sources $@ that admits a goal, declares an
 # assumption or switches a kernel check off; fails when none does.
+# grep exits 2 on an unreadable file; that status ends the run here, so
+# a caller's if reads only a match (0) or no match (1).
 unchecked_lines() {
-  grep -n -E '(^|[^A-Za-z0-9_])(Admitted|admit|Axioms?|Parameters?|Conjectures?|bypass_check)([^A-Za-z0-9_]|$)|Unset (Guard|Positivity|Universe) Checking' "$@"
+  rc=0
+  grep -n -E '(^|[^A-Za-z0-9_])(Admitted|admit|Axioms?|Parameters?|Conjectures?|bypass_check)([^A-Za-z0-9_]|$)|Unset (Guard|Positivity|Universe) Checking' "$@" || rc=$?
+  [ "$rc" -le 1 ] || fail "cannot read $*"
+  return "$rc"
 }
 
 # Fails unless the rocq check log $1 reports a predicative Set, no rewrite
@@ -110,9 +119,13 @@ for module in $modules; do
     cat "$log" >&2
     fail "$module.v does not compile"
   }
-  if grep -n '[Ww]arning' "$log" >&2; then
-    fail "$module.v prints a warning (lines above)"
-  fi
+  rc=0
+  grep -n '[Ww]arning' "$log" >&2 || rc=$?
+  case $rc in
+  0) fail "$module.v prints a warning (lines above)" ;;
+  1) ;;
+  *) fail "cannot read $log" ;;
+  esac
 done
 
 set --
