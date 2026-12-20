@@ -1,7 +1,7 @@
 # Eigenspace correspondence of the Gram dilation: review record
 
 The review covers GramDilation, GramCountBridge and GramFrequencyBlocks at
-699e3069e against main 65c739b69, the pool row PROOF-274: one eigenspace
+699e3069e against main 65c739b69: one eigenspace
 correspondence replaces dil, liftLin and finrank_gram_le_dil of the count
 modules, and the private sum_elim_ofLp of GramDilation replaces its copy.
 Readers: agy gemini-4-neon-low and opencode subq-savant-1.4-free on one
@@ -27,3 +27,14 @@ author's build, audit and replay.
   sum_elim_ofLp') appears in ci/claims/ledger.tsv or GramSphereCoupling;
   dil and dil_isSymmetric keep their names (both readers); a grep of
   docs/ and ci/ outside docs/archive finds none of the removed names.
+
+## Gate and merge
+
+`sh ci/check.sh` on head 879c11bb6, run on a GCP e2-highmem-8 machine
+from 02:14Z to 04:51Z on 2026-12-20, exits 0: kernel replay accepts 453
+tracked modules and rejects the fixture, and the axiom audit reports
+19459 declarations with none outside the allow list; peak memory
+53252 MB. The lean-full-gate status is posted on 879c11bb6. The merge
+e1677604a differs from the gated tree by the three files of pull
+request 375 (SignBent.lean, its root import and its review record),
+which imports neither changed module and shares no name with them.

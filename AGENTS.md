@@ -60,6 +60,14 @@ gororoba repository shares; this file governs where the two differ.
   `iso-lift-columns` workflow), and the admission gate holds its inventory
   and compiles none of it. `rocq/quantum` holds the data module and
   column 1.
+- `rocq/analysis/` holds sources that import rocq-mathcomp-analysis
+  1.20.0 (measure and integration over a `realType`), under the logical
+  root `GororobaAnalysis`, with `modules.order` as its inventory and
+  `kernel-assumptions.txt` as its axiom ledger. The switch that
+  `ci/install_rocq.sh` builds lacks the library, so each source is a line
+  of the uncompiled list of `ci/rocq_inventory.sh` and no workflow compiles
+  it; `ci/check_rocq_analysis.sh` compiles and kernel-checks the tree on
+  demand. `docs/plans/gram-rocq-measure.md` orders its work.
 - `agda/` is an Agda library (Agda 2.8.0.2, agda-stdlib v2.4, `--safe --without-K`)
   that checks the Lean packaging of the unit-norm octonions as a Moufang loop
   against agda-stdlib's `IsMoufangLoop`. No gate reads it; `ci/check_agda.sh`
