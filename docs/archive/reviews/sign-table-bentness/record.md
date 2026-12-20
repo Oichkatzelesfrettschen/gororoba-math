@@ -52,13 +52,13 @@ limit refused both at 00:56 and again at 01:10 UTC on 2026-12-20.
 | Reader | Finding | Disposition |
 |---|---|---|
 | vibe | Claims 1 to 4 and 6 hold | holds |
-| vibe | The associator mean needs the ±1 normalization, which the tree does not state | refuted for the law (gororoba-quantum `gororoba_quantum/cd_scaling.py` defines it as the mean basis associator sign); the statement now stands in Lean as `sum_bsign_assocPhase` (48ee1c1d1) |
+| vibe | The associator mean needs the ±1 normalization, which the tree does not state | refuted for the law (gororoba-quantum `gororoba_quantum/cd_scaling.py` defines it as the mean basis associator sign); the statement now stands in Lean as `sum_intSign_assocPhase` (48ee1c1d1) |
 | vibe | `simp_rw [sum_bitVec_succ]` | boundary, as above |
 | vibe | The record cites evidence at 02d6075af while the head is 1b458d103 | refuted: 1b458d103 changes this record alone; the evidence line now names the final head |
 | vibe | Conjecture: the signs of the transform follow a cons recursion | survives: a direct computation of H S H agrees at every coefficient for k = 1 to 7, and `signWalsh_cons_of_ne` and `signWalsh_cons_zero` (3926dea9f) prove it |
 | vibe | The sign is multiplicative in one frequency only through k = 2 | consistent with a sampled check: the dual equals the sign table under a relabeling drawn from {a, b, a XOR b} with three quadratic corrections only for k ≤ 2 (k = 1 to 6 tested) |
 | grok | Claims 1 to 4 and 6 hold | holds |
-| grok | The law's n is the doubling count in (7 * 2^(n-2) - 3) / 2^(3n-4) and the dimension in (n - 2)(n - 4)(n + 6) | survives in the PR body: the body and `sum_bsign_assocPhase` name the dimension n = 2^m and the doublings m apart |
+| grok | The law's n is the doubling count in (7 * 2^(n-2) - 3) / 2^(3n-4) and the dimension in (n - 2)(n - 4)(n + 6) | survives in the PR body: the body and `sum_intSign_assocPhase` name the dimension n = 2^m and the doublings m apart |
 | grok | Conjecture: the same sign recursion | survives: proved, as above |
 | Nemotron | Claims 1 to 6 hold | holds |
 | Nemotron | Conjecture: a sign relation between W(a, b) and W(b, a) | refuted as a restatement of `signWalsh_cons`; superseded by the proved recursion |
@@ -78,9 +78,19 @@ limit refused both at 00:56 and again at 01:10 UTC on 2026-12-20.
 | 1 | The PR body's sign table of the translated transform disagrees with the module | survives: `shiftWalsh` and `shiftWalsh_eq` (02d6075af) state the translate's transform as the original's at (a XOR b, a) |
 | 1 | The validation names no kernel replay | survives: `replay_modules.lean` reads PASS at e1403509c, with `lake build --wfail` and `#audit_axioms` (62 declarations, none outside the allow list) |
 | 1 | A T3 change takes an offer of further readers | done: the owner named vibe, grok, a free Nemotron, Muse and DeepSeek (2026-12-20 00:54 UTC) |
-| 1 | The associator-mean law stands only in the quantum tree | survives: `sum_bsign_assocPhase` (48ee1c1d1) |
+| 1 | The associator-mean law stands only in the quantum tree | survives: `sum_intSign_assocPhase` (48ee1c1d1) |
 | 1 | PROOF-284 has no closure decision | owner, 2026-12-20: close it with a successor row |
 | 2 | The record has no Advisor section | survives: this table |
 | 2 | The claims ledger may owe SignBent rows | boundary: the three laws are stated in gororoba-quantum `gororoba_quantum/cd_scaling.py` and a review record, outside the sources `ci/claims/README.md` admits (claim registry, theorem index, evidence READMEs, topic notes, findings ledger), so no row is owed |
 | 2 | Closing PROOF-284 by commit and digest needs a fully gated main commit | carried to the closure: the row cites the merge commit once its full Lean gate and Rocq push run are green |
 | 2 | The mismatch count D(D-1)/2 of PROOF-284 law 1 (two values) is unproved here | carried to the successor row with the multiplication count (D^2 - D + 4)/2 and the 10-doubling horizon |
+
+## Root-import clashes
+
+The hosted `build` at 7fd8a05df failed on the root module `GororobaMath`, which imports every module: main's
+`TwoTermGramMoment` (merged after the branch point) defines a ring-valued `Tower.bsign`, and `SignCode` already
+exported `Tower.sum_bitVec_succ` with another statement. The integer sign is now `Tower.intSign` and the split sum
+`Tower.sum_bitVec_cons_split`. A name audit of all 31 SignBent declarations against main finds no other full-name
+clash (`GramTransition`'s `parity` lives in `Tower.Projection`). On the workstation, `lake build --wfail` of
+SignBent passes (9058 jobs), and a file importing SignBent, SignCode, TwoTermGramMoment and GramTransition elaborates.
+
