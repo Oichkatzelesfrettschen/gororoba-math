@@ -32,3 +32,10 @@ Dispositions:
    the device's types.
 8. opencode, conjecture: the largest combine intermediate is (p - 1)^2. Refuted: the largest product is h · W14
    with W14 ≤ 16384 (item 5). Its radix formula r^2 · 2^16 / 128 is refuted by item 6 at r = 128.
+
+Further readers: the owner chose none (2026-12-21), on head 0ef575e8b.
+
+Acceptance on a clean checkout at 30ba74501 (GCP c2d-standard-16 spot VM, Lean 4.35.0): `lake build --wfail
+GororobaMath` exit 0; the axiom audit of the module, 169 declarations, 0 outside the allow list;
+`leanchecker --fresh GororobaMath.Algebra.ThreePlaneDigits` exit 0 in 1607 s; `ci/compare_three_plane.sh` against
+gororoba-quantum 91cf42d42 exit 0 (65,266 residues agree, the mutant differs on 255).
