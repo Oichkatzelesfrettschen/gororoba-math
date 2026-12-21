@@ -89,6 +89,7 @@ FrameComponents.v
 FrameKernel.v
 GaussianIntegerHom.v
 GramDiagonal.v
+GramGap.v
 GramOrbitCount.v
 GramOrbitSums.v
 GramOrders.v
