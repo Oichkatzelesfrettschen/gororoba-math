@@ -455,3 +455,4 @@ public import GororobaMath.Algebra.ConditionalArithmetic
 public import GororobaMath.Algebra.ConditionalArithmeticUniversal
 public import GororobaMath.Algebra.ObservationRecovery
 public import GororobaMath.Algebra.LowRankObservation
+public import GororobaMath.CayleyDickson.ChainVolumeElement
