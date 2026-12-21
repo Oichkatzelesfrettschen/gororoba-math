@@ -210,6 +210,22 @@ Proof.
   assert (all : forallb local_check (seq 0 128) = true) by (vm_compute; reflexivity).
   rewrite forallb_forall in all. intros o ho. apply all. apply in_seq. lia.
 Qed.
+(** Mask 68 reverses lines 167 and 356. Each channel is doubled. *)
+Definition reps t := filter (fun i => i <? Nat.lxor i t) (seq 1 15).
+
+Definition zero_sum t :=
+  forallb (fun i => forallb (fun j => Z.eqb (fst (pair (dbl 68) t i j)) 0)
+    (reps t)) (reps t).
+
+Definition trace_cube t :=
+  let b := fun i j => snd (pair (dbl 68) t i j) in
+  let sum := fun f => fold_right Z.add 0%Z (map f (reps t)) in
+  sum (fun i => sum (fun j => sum (fun k => (b i j * b j k * b k i)%Z))).
+
+Theorem collision :
+  zero_sum 1 = true /\ zero_sum 8 = true /\
+  trace_cube 1 = (-48)%Z /\ trace_cube 8 = 1680%Z.
+Proof. vm_compute. repeat split. Qed.
 End Orientation.
 
 (** A spectral mode uses an actual nonzero eigenvector of a diagonal

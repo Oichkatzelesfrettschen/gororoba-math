@@ -353,3 +353,27 @@ theorem allMasks (o : Nat) (h : o < 128) : localCheck o = true :=
 
 end CayleyDickson.GramGap.Local
 
+namespace CayleyDickson.GramGap.Local
+
+/-! Mask 68 reverses lines 167 and 356. Both parent sums vanish.
+The companion channels differ even up to signed permutation, as witnessed
+by the cubic trace. Entries below carry the factor of two from channels. -/
+
+def reps (t : Nat) : List Nat :=
+  (List.range 16).filter (fun i => 0 < i && i < (i ^^^ t))
+
+def zeroSum (t : Nat) : Bool :=
+  (reps t).all fun i => (reps t).all fun j => (channels (dbl 68) t i j).1 == 0
+
+def cubeTrace (t : Nat) : Int :=
+  let b := fun i j => (channels (dbl 68) t i j).2
+  let r := reps t
+  (r.map fun i => (r.map fun j => (r.map fun k => b i j * b j k * b k i).sum).sum).sum
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+theorem collision : zeroSum 1 = true ∧ zeroSum 8 = true ∧
+    cubeTrace 1 = -48 ∧ cubeTrace 8 = 1680 := by
+  decide +kernel
+
+end CayleyDickson.GramGap.Local
