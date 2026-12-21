@@ -53,3 +53,16 @@ Advisor (last reader, head 3189021b9): the model and proofs hold; four record it
   request's residual risk.
 - The brief stays in the ignored `local/` directory with its absolute paths; this record carries its seven claims'
   outcomes.
+
+## Hosted Codex round
+
+One round on e6af1076f (requested after a rerun of the quick-workflow build, whose first attempt hit the
+75-minute job limit at 1 h 15 min and whose rerun passed in 66 minutes). One finding:
+
+1. P2, `ci/compare_three_plane_device.sh`: the Lean side summed plain products into `mmEntry`, so
+   `ThreePlane.combine` never ran and a wrong Lean recombination could not change the output. Survives.
+   Fixed in 4d5f38368: each chunk also accumulates HH, LL and SS over the `split` digits and recombines them through
+   `combine`; the comparison requires that path to equal the device and requires a x * 129 Lean recombination to
+   differ. `docs/statements-and-proofs.md` no longer says `mmEntry` reaches `combine`. Measured on the workstation
+   RTX 4090 Laptop at 4d5f38368: exit 0 against gororoba-quantum 91cf42d42 (162 s) and main 6a1c8ebbf, 1440 entries
+   agree on both paths, the kernel mutant differs on 1016 entries and the Lean mutant on 1016.
