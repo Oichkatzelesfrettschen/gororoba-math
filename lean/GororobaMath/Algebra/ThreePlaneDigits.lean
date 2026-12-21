@@ -10,8 +10,9 @@ The CUDA product `DeviceArithmetic3.mm` of gororoba-quantum maps each residue of
 balanced value v, splits v into digits h, l and s = h + l with v = 128 h + l, multiplies the three
 digit planes with INT8 tensor-core products into INT32 accumulators, and recombines the three
 accumulators modulo p. The definitions below mirror the device code of
-SRCREF; C `/` and `%` on `int` truncate toward zero and are
-modeled by `Int.tdiv` and `Int.tmod`.
+gororoba-quantum commit 91cf42d42, `gororoba_quantum/modular_echelon_gpu.py` (sha256
+5fc2a14f889cfe631fd28ab7ed482c3b70a1433848f4a4acf1a813a2108c4b6e); C `/` and `%` on `int`
+truncate toward zero and are modeled by `Int.tdiv` and `Int.tmod`.
 
 The statements cover the digit split (`split_spec`, `split_bound`), the exact modulus
 range of the INT8 digits (`int8_iff`: p ≤ 32513), the three-product identity over any ring
@@ -25,15 +26,15 @@ is the residue of the integer product.
 
 namespace ThreePlane
 
-/-- `modp3` of `_KERNELS3` (SRCREF):
+/-- `modp3` of `_KERNELS3` (that file):
 `x %= P; return x < 0 ? x + P : x;` -/
 def modp (p x : ℤ) : ℤ := if x.tmod p < 0 then x.tmod p + p else x.tmod p
 
-/-- The balancing step `if (v > P / 2) v -= P;` of `split3_k` (SRCREF). -/
+/-- The balancing step `if (v > P / 2) v -= P;` of `split3_k` (that file). -/
 def balance (p v : ℤ) : ℤ := if v > p.tdiv 2 then v - p else v
 
 /-- The digits (h, l, s) that `split3_k` writes for the balanced value v
-(SRCREF); `three_plane_digits` of the same file is its Python mirror. -/
+(that file); `three_plane_digits` of the same file is its Python mirror. -/
 def split (v : ℤ) : ℤ × ℤ × ℤ :=
   let q₀ := if 0 ≤ v then v.tdiv 128 else -((127 - v).tdiv 128)
   let r₀ := v - 128 * q₀
@@ -45,17 +46,17 @@ def InInt8 (z : ℤ) : Prop := -128 ≤ z ∧ z ≤ 127
 /-- The range of a 32-bit `int`. -/
 def InInt32 (z : ℤ) : Prop := -2 ^ 31 ≤ z ∧ z < 2 ^ 31
 
-/-- The value `v` of `combine3_k` before the mode update (SRCREF);
+/-- The value `v` of `combine3_k` before the mode update (that file);
 `W14` is `(16384).tmod p`. -/
 def combine (p hh ll ss : ℤ) : ℤ :=
   let h := modp p hh; let l := modp p ll; let s := modp p ss
   let x := modp p (s - h - l)
   ((h * (16384 : ℤ).tmod p).tmod p + x * 128 + l).tmod p
 
-/-- Mode 1 of `combine3_k` (SRCREF): `d = dst[o] - v; dst[o] = d < 0 ? d + P : d`. -/
+/-- Mode 1 of `combine3_k` (that file): `d = dst[o] - v; dst[o] = d < 0 ? d + P : d`. -/
 def subUpdate (p d v : ℤ) : ℤ := if d - v < 0 then d - v + p else d - v
 
-/-- Mode 2 of `combine3_k` (SRCREF): `d = dst[o] + v; dst[o] = d >= P ? d - P : d`. -/
+/-- Mode 2 of `combine3_k` (that file): `d = dst[o] + v; dst[o] = d >= P ? d - P : d`. -/
 def addUpdate (p d v : ℤ) : ℤ := if d + v ≥ p then d + v - p else d + v
 
 /-! ## Division and remainder -/
