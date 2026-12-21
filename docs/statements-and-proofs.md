@@ -107,9 +107,11 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   outside the tolerance; `ci/compare_three_plane.sh` compares `ThreePlane.split (ThreePlane.balance p v)` of
   `Algebra/ThreePlaneDigits.lean` with `three_plane_digits` of gororoba-quantum's `modular_echelon_gpu.py` on every
   residue of p = 2, 3, 251, 32497 and 32513, and rejects a split threshold of 126; `ci/compare_three_plane_device.sh`
-  compares `ThreePlane.mmEntry` (and through it `combine`, `subUpdate`, `addUpdate`, `chunkStep` and `laterMode`) with
+  compares `ThreePlane.mmEntry` (and through it `subUpdate`, `addUpdate`, `chunkStep` and `laterMode`) with
   `DeviceArithmetic3.mm` of that file on a CUDA device, on every entry of 240 cases over modes 0, 1, 2 and 5 and inner
-  dimensions up to 131073, and rejects a kernel whose weight x * 128 becomes x * 129. Each runs on demand and rejects a
+  dimensions up to 131073, once on the integer product of each chunk and once on `combine` of its HH, LL and SS
+  accumulators over the `split` digits, and rejects both a kernel and a Lean recombination whose weight x * 128 becomes
+  x * 129. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,

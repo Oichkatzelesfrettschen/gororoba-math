@@ -74,6 +74,32 @@ def chunkSums (pat p k i j : Nat) : List Int := Id.run do
     k0 := k1
   return out.toList
 
+def digits (p x : Nat) : Int × Int × Int := ThreePlane.split (ThreePlane.balance p x)
+
+def combineMutant (p hh ll ss : Int) : Int :=
+  let h := ThreePlane.modp p hh; let l := ThreePlane.modp p ll; let s := ThreePlane.modp p ss
+  let x := ThreePlane.modp p (s - h - l)
+  ((h * (16384 : Int).tmod p).tmod p + x * 129 + l).tmod p
+
+-- Each chunk's HH, LL and SS accumulators over the digits of split3_k, recombined by comb.
+def chunkPlanes (comb : Int → Int → Int → Int → Int) (pat p k i j : Nat) : List Int := Id.run do
+  let mut out : Array Int := #[]
+  let mut k0 := 0
+  while k0 < k do
+    let k1 := min k (k0 + 65536)
+    let mut hh : Int := 0
+    let mut ll : Int := 0
+    let mut ss : Int := 0
+    for t in [k0:k1] do
+      let (hx, lx, sx) := digits p (entryX pat p i t)
+      let (hy, ly, sy) := digits p (entryY pat p t j)
+      hh := hh + hx * hy
+      ll := ll + lx * ly
+      ss := ss + sx * sy
+    out := out.push (comb p hh ll ss)
+    k0 := k1
+  return out.toList
+
 def main (args : List String) : IO Unit := do
   for line in (← IO.FS.lines ⟨args.head!⟩) do
     match (line.splitOn " ").map String.toNat! with
@@ -81,7 +107,10 @@ def main (args : List String) : IO Unit := do
       for i in [0:m] do
         for j in [0:n] do
           let d0 : Int := ((31 * i + 17 * j + 5) % p : Nat)
-          IO.println s!"{c} {i} {j} {ThreePlane.mmEntry p mode d0 (chunkSums pat p k i j)}"
+          let prod := ThreePlane.mmEntry p mode d0 (chunkSums pat p k i j)
+          let planes := ThreePlane.mmEntry p mode d0 (chunkPlanes ThreePlane.combine pat p k i j)
+          let mutant := ThreePlane.mmEntry p mode d0 (chunkPlanes combineMutant pat p k i j)
+          IO.println s!"{c} {i} {j} {prod} {planes} {mutant}"
     | _ => throw (IO.userError s!"bad case line {line}")
 EOF
 cd "$root/lean"

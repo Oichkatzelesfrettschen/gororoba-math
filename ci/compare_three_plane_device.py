@@ -92,9 +92,13 @@ def main() -> int:
         return 2
     source = Path(sys.argv[2])
     lean = {}
+    planes = {}
+    lean_mutant = {}
     for line in Path(sys.argv[3]).read_text(encoding="utf-8").splitlines():
-        c, i, j, v = (int(a) for a in line.split())
+        c, i, j, v, w, u = (int(a) for a in line.split())
         lean[(c, i, j)] = v
+        planes[(c, i, j)] = w
+        lean_mutant[(c, i, j)] = u
     cases = [tuple(int(a) for a in line.split()) for line in Path(sys.argv[4]).read_text(encoding="utf-8").splitlines()]
     reference = device_values(load(source, mutate=False), cases)
     if set(lean) != set(reference):
@@ -112,6 +116,19 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    plane_differences = sorted(key for key in planes if planes[key] != reference[key])
+    if plane_differences:
+        key = plane_differences[0]
+        print(
+            f"compare_three_plane_device: {len(plane_differences)} entries of the Lean recombination differ; first "
+            f"case {key}: Lean combine {planes[key]}, device {reference[key]}",
+            file=sys.stderr,
+        )
+        return 1
+    lean_caught = sum(1 for key in lean_mutant if lean_mutant[key] != reference[key])
+    if lean_caught == 0:
+        print("compare_three_plane_device: the mutated Lean recombination agrees with the device", file=sys.stderr)
+        return 1
     mutant = device_values(load(source, mutate=True), cases)
     caught = sum(1 for key in lean if lean[key] != mutant[key])
     if caught == 0:
@@ -119,7 +136,9 @@ def main() -> int:
         return 1
     print(
         f"compare_three_plane_device: {len(lean)} entries of {len(cases)} cases agree (modes {list(MODES)}, "
-        f"p in {list(PRIMES)}, k up to {max(LARGE_K)}); the x * 129 mutant differs on {caught}"
+        f"p in {list(PRIMES)}, k up to {max(LARGE_K)}), through the integer product and through the Lean "
+        f"recombination of the three digit planes; the x * 129 kernel mutant differs on {caught} and the x * 129 "
+        f"Lean recombination on {lean_caught}"
     )
     return 0
 
