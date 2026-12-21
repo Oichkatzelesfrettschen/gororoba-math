@@ -8,6 +8,12 @@ public import GororobaMath.CayleyDickson.OctonionMoufangLoop
 /-!
 # Nullity of left multiplication: the dimension bound and the split null cone
 
+Convention: the product of `Tower K k` is the Cayley-Dickson product
+`(a, b) (c, d) = (a c - star d b, d a + b star c)` of `GororobaMath.CayleyDickson.Basic`, with
+the identity as the star of `K` and the basis `Tower.basis` indexed by `BitVec k`; `dot k` is
+the trace form `Tower.dot`, the sum of coordinate products in that basis
+(`Tower.dot_eq_sum_repr`), and `dot k a a` is the norm of `a`.
+
 Over a field `K` with the identity as star, left multiplication by a nonzero element of
 `Tower K k` has a kernel of dimension below `2 ^ k`, since it sends `1` to that element
 (`Tower.finrank_ker_mulLeft_lt`). At levels up to 3 the trace form `dot k a a` is the norm, and
