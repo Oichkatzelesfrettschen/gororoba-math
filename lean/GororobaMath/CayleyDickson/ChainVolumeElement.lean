@@ -53,7 +53,7 @@ theorem chainAct_twice :
   decide +kernel
 
 /-- Each chain unit commutes with the chain action on every signed index of positive sign:
-1408 goals of 13 sign steps each. -/
+1408 goals of 24 sign steps each. -/
 theorem leftAct_chainAct : ∀ p ∈ chainIndex, ∀ x : BitVec 7,
     leftAct 7 p (chainAct x) = chainIndex.foldr (leftAct 7) (leftAct 7 p (false, x)) := by
   decide +kernel
