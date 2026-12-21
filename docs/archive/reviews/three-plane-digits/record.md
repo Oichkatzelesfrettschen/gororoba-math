@@ -39,3 +39,17 @@ Acceptance on a clean checkout at 30ba74501 (GCP c2d-standard-16 spot VM, Lean 4
 GororobaMath` exit 0; the axiom audit of the module, 169 declarations, 0 outside the allow list;
 `leanchecker --fresh GororobaMath.Algebra.ThreePlaneDigits` exit 0 in 1607 s; `ci/compare_three_plane.sh` against
 gororoba-quantum 91cf42d42 exit 0 (65,266 residues agree, the mutant differs on 255).
+
+Advisor (last reader, head 3189021b9): the model and proofs hold; four record items.
+- The repository rule asks a comparison for each definition that mirrors another repository's code, and only the
+  digit split had one. Fixed: `ci/compare_three_plane_device.sh` compares `mmEntry` (and through it `combine`,
+  `subUpdate`, `addUpdate`, `chunkStep` and `laterMode`) with `DeviceArithmetic3.mm` on a CUDA device. On the
+  compute workstation (RTX 4090 Laptop) at 0f8133d48 it agreed on 1,440 entries of 240 cases against gororoba-quantum
+  91cf42d42 and against its main at 6a1c8ebbf (exit 0 both, 40 s), the x * 129 mutant differed on 1,016 entries, and a
+  Python without the packages exited 2.
+- The acceptance ran at 30ba74501; `git diff --quiet 30ba74501 HEAD -- lean` exits 0 at the final head, so the
+  accepted Lean bytes are those of the final head.
+- `mmEntry_eq` and `update_int32` assume an initial entry in [0, p), which `mm` does not check; named in the pull
+  request's residual risk.
+- The brief stays in the ignored `local/` directory with its absolute paths; this record carries its seven claims'
+  outcomes.
