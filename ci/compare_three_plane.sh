@@ -21,7 +21,15 @@ for tool in git lake sha256sum "$PYTHON"; do
     exit 2
   }
 done
-quantum=${GOROROBA_QUANTUM:?compare_three_plane: set GOROROBA_QUANTUM to a gororoba-quantum checkout}
+"$PYTHON" -c 'import numpy' 2>/dev/null || {
+  echo "compare_three_plane: numpy is not importable under $PYTHON" >&2
+  exit 2
+}
+[ -n "${GOROROBA_QUANTUM:-}" ] || {
+  echo "compare_three_plane: set GOROROBA_QUANTUM to a gororoba-quantum checkout" >&2
+  exit 2
+}
+quantum=$GOROROBA_QUANTUM
 source_file=gororoba_quantum/modular_echelon_gpu.py
 [ -f "$quantum/$source_file" ] || {
   echo "compare_three_plane: $quantum/$source_file does not exist" >&2
