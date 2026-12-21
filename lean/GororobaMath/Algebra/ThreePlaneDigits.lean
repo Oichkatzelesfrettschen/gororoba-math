@@ -213,14 +213,16 @@ theorem combine_eq {p : ℤ} (hp : 1 ≤ p) (hh ll ss : ℤ) :
   exact e3
 
 /-- Every intermediate value of `combine3_k` before the mode update, in evaluation order:
-the three truncated remainders and the three `modp3` values of the accumulators, the cross
-difference s - h - l, its truncated remainder and its `modp3` value x, `W14`, the product
-h · W14, its truncated remainder, the two partial sums and the result. -/
+the three truncated remainders and the three `modp3` values of the accumulators, the partial
+difference s - h, the cross difference s - h - l, its truncated remainder and its `modp3` value
+x, `W14`, the product h · W14, its truncated remainder, the product x · 128, the two partial
+sums and the result. -/
 def combineSteps (p hh ll ss : ℤ) : List ℤ :=
   let h := modp p hh; let l := modp p ll; let s := modp p ss
   let x := modp p (s - h - l); let w := (16384 : ℤ).tmod p
-  [hh.tmod p, ll.tmod p, ss.tmod p, h, l, s, s - h - l, (s - h - l).tmod p, x, w, h * w,
-    (h * w).tmod p, (h * w).tmod p + x * 128, (h * w).tmod p + x * 128 + l, combine p hh ll ss]
+  [hh.tmod p, ll.tmod p, ss.tmod p, h, l, s, s - h, s - h - l, (s - h - l).tmod p, x, w, h * w,
+    (h * w).tmod p, x * 128, (h * w).tmod p + x * 128, (h * w).tmod p + x * 128 + l,
+    combine p hh ll ss]
 
 /-- For 2 ≤ p ≤ 32513 and INT32 accumulators, every intermediate of the recombination is an
 INT32. -/
@@ -256,7 +258,8 @@ theorem combine_int32 {p hh ll ss : ℤ} (hp : 2 ≤ p) (hp' : p ≤ 32513)
   have hpow : (2 : ℤ) ^ 31 = 2147483648 := by norm_num
   intro z hz
   simp only [combineSteps, List.mem_cons, List.not_mem_nil, or_false] at hz
-  obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :=
+  obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl :=
     hz <;> (unfold InInt32; rw [hpow]; constructor <;> omega)
 
 /-- Modes 1 and 2 of `combine3_k` are subtraction and addition modulo p on residues. -/
@@ -276,13 +279,16 @@ theorem update_eq {p d v : ℤ} (hd : 0 ≤ d) (hdp : d < p) (hv : 0 ≤ v) (hvp
       exact h1.symm
     · exact (Int.emod_eq_of_lt (by omega) (by omega)).symm
 
-/-- The mode updates of residues of p ≤ 32513 stay in the INT32 range. -/
+/-- For residues of p ≤ 32513, the difference and the sum that the mode updates branch on, and
+both updates, stay in the INT32 range. -/
 theorem update_int32 {p d v : ℤ} (hp' : p ≤ 32513) (hd : 0 ≤ d) (hdp : d < p) (hv : 0 ≤ v)
-    (hvp : v < p) : InInt32 (subUpdate p d v) ∧ InInt32 (addUpdate p d v) := by
+    (hvp : v < p) :
+    InInt32 (d - v) ∧ InInt32 (d + v) ∧ InInt32 (subUpdate p d v) ∧
+      InInt32 (addUpdate p d v) := by
   have hpow : (2 : ℤ) ^ 31 = 2147483648 := by norm_num
   unfold subUpdate addUpdate InInt32
   rw [hpow]
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> split_ifs <;> omega
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> (try split_ifs) <;> omega
 
 /-- A residue of p ≤ 32513 fits in 15 bits, so its uint16 and int16 transfers are exact. -/
 theorem residue_int16 {p r : ℤ} (hp' : p ≤ 32513) (_hr : 0 ≤ r) (hrp : r < p) : r < 2 ^ 15 := by
@@ -395,5 +401,97 @@ theorem chunk_fold {p : ℤ} (hp : 0 < p) (c₀ : ℤ) (cs : List ℤ) :
       rw [(update_eq (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp)
         (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp)).2, ← Int.add_emod]
     rw [hu, ih, add_assoc]
+
+/-- Mode 2 from any residue d₀: the fold adds the residue of the sum. -/
+theorem fold_add {p : ℤ} (hp : 0 < p) (cs : List ℤ) (d₀ : ℤ) (hd : 0 ≤ d₀) (hdp : d₀ < p) :
+    cs.foldl (fun d c => addUpdate p d (c % p)) d₀ = (d₀ + cs.sum) % p := by
+  induction cs generalizing d₀ with
+  | nil =>
+    rw [List.foldl_nil, List.sum_nil, add_zero]
+    exact (Int.emod_eq_of_lt hd hdp).symm
+  | cons c cs ih =>
+    rw [List.foldl_cons, List.sum_cons]
+    have hu : addUpdate p d₀ (c % p) = (d₀ + c) % p := by
+      rw [(update_eq hd hdp (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp)).2]
+      exact (Int.ModEq.refl d₀).add (Int.mod_modEq c p)
+    rw [hu, ih _ (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp), ← add_assoc]
+    exact (Int.mod_modEq (d₀ + c) p).add_right cs.sum
+
+/-- Mode 1 from any residue d₀: the fold subtracts the residue of the sum. -/
+theorem fold_sub {p : ℤ} (hp : 0 < p) (cs : List ℤ) (d₀ : ℤ) (hd : 0 ≤ d₀) (hdp : d₀ < p) :
+    cs.foldl (fun d c => subUpdate p d (c % p)) d₀ = (d₀ - cs.sum) % p := by
+  induction cs generalizing d₀ with
+  | nil =>
+    rw [List.foldl_nil, List.sum_nil, sub_zero]
+    exact (Int.emod_eq_of_lt hd hdp).symm
+  | cons c cs ih =>
+    rw [List.foldl_cons, List.sum_cons]
+    have hu : subUpdate p d₀ (c % p) = (d₀ - c) % p := by
+      rw [(update_eq hd hdp (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp)).1]
+      exact (Int.ModEq.refl d₀).sub (Int.mod_modEq c p)
+    rw [hu, ih _ (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp), ← sub_sub]
+    exact (Int.mod_modEq (d₀ - c) p).sub_right cs.sum
+
+/-! ## The modes of `mm` -/
+
+/-- One chunk step of `mm` on one output entry, given the integer product c of the chunk:
+`combine3_k` turns it into its residue (`kernel_product`), which mode 0 stores, mode 1
+subtracts and every other mode adds. -/
+def chunkStep (p : ℤ) (mode : ℕ) (d c : ℤ) : ℤ :=
+  if mode = 0 then c % p else if mode = 1 then subUpdate p d (c % p) else addUpdate p d (c % p)
+
+/-- The mode `mm` passes for every chunk after the first: `mode if (mode != 0 or k0 == 0) else
+2`, so mode 0 becomes mode 2 and every other mode stays. -/
+def laterMode (mode : ℕ) : ℕ := if mode = 0 then 2 else mode
+
+/-- `mm` on one output entry with initial value d₀ and the integer products cs of its chunks of
+at most `KMAX3` inner indices: an empty inner dimension stores 0 in mode 0 and leaves the entry
+otherwise. -/
+def mmEntry (p : ℤ) (mode : ℕ) (d₀ : ℤ) : List ℤ → ℤ
+  | [] => if mode = 0 then 0 else d₀
+  | c :: cs => cs.foldl (chunkStep p (laterMode mode)) (chunkStep p mode d₀ c)
+
+theorem chunkStep_sub (p : ℤ) : chunkStep p 1 = fun d c => subUpdate p d (c % p) := by
+  funext d c
+  simp [chunkStep]
+
+theorem chunkStep_add {p : ℤ} {mode : ℕ} (h0 : mode ≠ 0) (h1 : mode ≠ 1) :
+    chunkStep p mode = fun d c => addUpdate p d (c % p) := by
+  funext d c
+  simp [chunkStep, h0, h1]
+
+/-- Every mode of `mm` on one output entry, from any residue d₀: mode 0 stores the residue of
+the sum of the chunk products, mode 1 subtracts it and every other mode adds it. -/
+theorem mmEntry_eq {p : ℤ} (hp : 0 < p) (mode : ℕ) (cs : List ℤ) (d₀ : ℤ) (hd : 0 ≤ d₀)
+    (hdp : d₀ < p) :
+    mmEntry p mode d₀ cs =
+      if mode = 0 then cs.sum % p
+      else if mode = 1 then (d₀ - cs.sum) % p else (d₀ + cs.sum) % p := by
+  by_cases h0 : mode = 0
+  · subst h0
+    cases cs with
+    | nil => simp [mmEntry]
+    | cons c cs =>
+      have hc : chunkStep p 0 d₀ c = c % p := by simp [chunkStep]
+      have hl : chunkStep p (laterMode 0) = fun d c => addUpdate p d (c % p) :=
+        chunkStep_add (by simp [laterMode]) (by simp [laterMode])
+      have key : mmEntry p 0 d₀ (c :: cs) = (c + cs.sum) % p := by
+        change cs.foldl (chunkStep p (laterMode 0)) (chunkStep p 0 d₀ c) = _
+        rw [hl, hc, fold_add hp cs _ (Int.emod_nonneg _ hp.ne') (Int.emod_lt_of_pos _ hp)]
+        exact (Int.mod_modEq c p).add_right cs.sum
+      rw [key]
+      simp
+  · have hl : laterMode mode = mode := by simp [laterMode, h0]
+    have hfold : mmEntry p mode d₀ cs = cs.foldl (chunkStep p mode) d₀ := by
+      cases cs with
+      | nil => simp [mmEntry, h0]
+      | cons c cs => simp [mmEntry, hl]
+    rw [hfold]
+    by_cases h1 : mode = 1
+    · subst h1
+      rw [chunkStep_sub, fold_sub hp cs d₀ hd hdp]
+      simp
+    · rw [chunkStep_add h0 h1, fold_add hp cs d₀ hd hdp]
+      simp [h0, h1]
 
 end ThreePlane
