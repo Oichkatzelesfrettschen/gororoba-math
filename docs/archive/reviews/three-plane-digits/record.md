@@ -1,0 +1,34 @@
+# Review record: three-plane INT8 digit arithmetic
+
+Change: `lean/GororobaMath/Algebra/ThreePlaneDigits.lean` (the arithmetic of `DeviceArithmetic3.mm` of
+gororoba-quantum `gororoba_quantum/modular_echelon_gpu.py` at 91cf42d42), `ci/compare_three_plane.{sh,py}` and its
+listing in `docs/statements-and-proofs.md`. Tier T3 (a proof).
+
+Readers on one brief (seven claims), head 4dc8af8ec:
+- agy gemini-4-neon-low: claims 1, 2, 3, 6 and 7 held; 4 and 5 partially falsified; three findings.
+- opencode nemotron-3.5-lightning-free (auto-free): every claim held; no defect.
+
+Dispositions:
+1. agy: `chunk_fold` models only mode 0 of `mm` (first chunk stores, later chunks add); modes 1 and 2 and an
+   empty inner dimension were unstated, and the GPU batched echelon calls mode 1. Survives: `chunkStep`,
+   `laterMode` and `mmEntry` model the loop of `mm` on one output entry (including k = 0 and the mode 0 to
+   mode 2 switch), and `mmEntry_eq` proves that every mode stores, subtracts or adds the residue of the sum of the
+   chunk products from any residue, through `fold_add` and `fold_sub`. The zero padding of `_mm_chunk` to
+   multiples of 32, 16 and 16 stays unformalized and is named in the pull request's residual risk.
+2. agy: `combineSteps` omitted the C intermediates `ss - hh` and `x * 128`, and `update_int32` covered only
+   the outputs of the mode updates. Survives: both intermediates are in the list (17 entries) and
+   `update_int32` also states the difference and the sum that each update branches on.
+3. agy: a missing numpy exited 1 and an unset `GOROROBA_QUANTUM` exited 1 under bash, against the documented 2.
+   Survives: the script checks both and exits 2; tested on the VM with an interpreter without site-packages and
+   with the variable unset (both exit 2).
+4. agy, conjecture: the accumulator bound leaves room to k = 66572 (127^2 · 66572 = 1,073,739,788 < 2^30 <
+   127^2 · 66573). Boundary: true by arithmetic; the device's chunk size `KMAX3` stays 65536.
+5. agy, conjecture: the largest combine intermediate is h · W14 ≤ 32512 · 16384, below the 32512^2 the proof
+   uses. Boundary: true, since W14 = 16384 mod p ≤ 16384; the looser bound still proves INT32.
+6. agy, conjecture: for radix B and digit bound B - 1, every residue fits exactly when p ≤ 2B(B - 1) + 1 (32513
+   at B = 128). Open as a hypothesis; a radix-generic `int8_iff` would prove it.
+7. agy: the INT32 hypotheses of `combine_int32` and `0 ≤ r` of `residue_int16` are unused. Boundary: the
+   recombination reduces every accumulator first, so the statement holds without them; the hypotheses record
+   the device's types.
+8. opencode, conjecture: the largest combine intermediate is (p - 1)^2. Refuted: the largest product is h · W14
+   with W14 ≤ 16384 (item 5). Its radix formula r^2 · 2^16 / 128 is refuted by item 6 at r = 128.
