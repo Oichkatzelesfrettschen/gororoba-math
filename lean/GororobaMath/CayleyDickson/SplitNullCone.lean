@@ -52,15 +52,22 @@ variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R] {k : ℕ}
 theorem star_mul_mul_add_of_le_three (hk : k ≤ 3) (a b y : Tower R k) :
     star a * (b * y) + star b * (a * y) = (2 * dot k a b) • y := by
   have h := star_mul_mul_of_le_three hk (a + b) y
-  simp only [star_add, add_mul, mul_add, dot_add_left, dot_add_right, add_smul] at h
-  rw [star_mul_mul_of_le_three hk a y, star_mul_mul_of_le_three hk b y, dot_comm k b a] at h
-  rw [two_mul, add_smul]
+  have hdot : dot k (a + b) (a + b) = dot k a a + 2 * dot k a b + dot k b b := by
+    rw [dot_add_left, dot_add_right, dot_add_right, dot_comm k b a]
+    ring
+  have hexp : star (a + b) * ((a + b) * y) =
+      star a * (a * y) + star b * (b * y) + (star a * (b * y) + star b * (a * y)) := by
+    rw [star_add, add_mul a b y, add_mul, mul_add, mul_add]
+    abel
+  rw [hexp, hdot, star_mul_mul_of_le_three hk a y, star_mul_mul_of_le_three hk b y] at h
   calc star a * (b * y) + star b * (a * y)
-      = (dot k a a • y + star a * (b * y) + (star b * (a * y) + dot k b b • y)) -
-          dot k a a • y - dot k b b • y := by abel
-    _ = (dot k a a • y + dot k a b • y + (dot k a b • y + dot k b b • y)) -
-          dot k a a • y - dot k b b • y := by rw [h]
-    _ = dot k a b • y + dot k a b • y := by abel
+      = (dot k a a • y + dot k b b • y + (star a * (b * y) + star b * (a * y))) -
+          (dot k a a • y + dot k b b • y) := by abel
+    _ = (dot k a a + 2 * dot k a b + dot k b b) • y - (dot k a a • y + dot k b b • y) := by
+          rw [h]
+    _ = (2 * dot k a b) • y := by
+          rw [add_smul, add_smul]
+          abel
 
 end Ring
 
@@ -83,9 +90,9 @@ theorem ker_mulLeft_eq_range_star_of_dot_self_eq_zero (hk : k ≤ 3) (h2 : (2 : 
     LinearMap.ker (mulLeft K k a) = LinearMap.range (mulLeft K k (star a)) := by
   apply le_antisymm
   · obtain ⟨i, hi⟩ : ∃ i, (basis K k).repr a i ≠ 0 := by
-      by_contra hall
-      push_neg at hall
-      exact ha ((basis K k).ext_elem fun i => by simpa using hall i)
+      have hr : (basis K k).repr a ≠ 0 := fun h => ha ((basis K k).repr.map_eq_zero_iff.1 h)
+      obtain ⟨i, hi⟩ := Finsupp.ne_iff.1 hr
+      exact ⟨i, by simpa using hi⟩
     have hc : 2 * dot k a (e K k i) ≠ 0 := mul_ne_zero h2 (by rwa [dot_e_right])
     intro y hy
     rw [LinearMap.mem_ker, mulLeft_apply] at hy
