@@ -21,4 +21,5 @@ rows. The rules of `workspace/review_tier.py` read tier T3. Both readers read co
 
 - `rocq compile` and `rocq check` on `CdSplitKernelBlocks.v`: exit 0, closed under the global context.
 - `lake env lean` on `TwistedTwoTermNullity.lean`: exit 0; axioms propext, Classical.choice, Quot.sound.
-- `sh ci/check.sh --quick`: exit 0. The build gate and the full gates: not run at this head.
+- `sh ci/check.sh --build` on the compute workstation at 48669e9d7: exit 0, 20,145 declarations, 0 outside the axiom allow list;
+  `leanchecker` on `TwistedTwoTermNullity`: exit 0. The full Lean gate: not run.
