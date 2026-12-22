@@ -397,6 +397,7 @@ public import GororobaMath.CayleyDickson.LevelOneMulCommute
 public import GororobaMath.CayleyDickson.LevelTwoMatrixUnit
 public import GororobaMath.CayleyDickson.MulAlgebraTop
 public import GororobaMath.LinearAlgebra.PfaffianAdjugate
+public import GororobaMath.LinearAlgebra.RankOneSpace
 public import GororobaMath.QuantumEnergy.TwoQubitTeleportation
 public import GororobaMath.Analysis.SphereMoments
 public import GororobaMath.CayleyDickson.EuclideanTower
