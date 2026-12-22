@@ -825,14 +825,28 @@ grep '^rocq/analysis/' "$work/tracked-sources.txt" >"$work/analysis-sources.txt"
 } | LC_ALL=C sort -u >"$work/scan-list.txt"
 # No kernel check backs the line-based scan in rocq/analysis, so the words
 # themselves are rejected there, comments included, with every run of white
-# space read as one space. ci/check_rocq_analysis.sh rejects most of the same
-# words before its kernel check.
+# space read as one space, in the text as it stands and again with each comment
+# read as a space, since a comment may separate two words of a command.
+# ci/check_rocq_analysis.sh rejects most of the same words before its kernel
+# check.
 # assumption_words ROOT LIST: prints "source: words" for each source of LIST,
 # relative to ROOT, that holds one. Status 0 with a hit, 1 with none.
 assumption_words() {
   words_found=1
   while IFS= read -r words_source; do
+    awk '{
+      kept = ""
+      for (at = 1; at <= length($0); at++) {
+        pair = substr($0, at, 2)
+        if (pair == "(*") { depth++; at++; kept = kept " "; continue }
+        if (pair == "*)" && depth > 0) { depth--; at++; continue }
+        if (depth == 0) kept = kept substr($0, at, 1)
+      }
+      print kept
+    }' "$1/$words_source" >"$work/words-bare.txt" || fail "cannot read $words_source"
     tr -s '[:space:]' ' ' <"$1/$words_source" >"$work/words.txt" || fail "cannot read $words_source"
+    echo >>"$work/words.txt"
+    tr -s '[:space:]' ' ' <"$work/words-bare.txt" >>"$work/words.txt" || fail "cannot read $words_source"
     words_status=0
     grep -o -E '(^|[^A-Za-z0-9_])(Admitted|Admit|admit|Axioms?|Parameters?|Conjectures?|bypass_check|Declare Module)([^A-Za-z0-9_]|$)|Unset (Guard|Positivity|Universe) Checking' "$work/words.txt" >"$work/words-hits.txt" || words_status=$?
     [ "$words_status" -le 1 ] || fail "grep failed on $words_source"
@@ -844,7 +858,8 @@ assumption_words() {
   return "$words_found"
 }
 echo planted-words.v >"$work/planted-words.txt"
-for planted in 'Axiom\n  p : False.' '#[local\n] Parameter p : False.' 'Proof. exact I. Qed. Axiom p : False.' 'Admit Obligations.' 'Declare\n  Module M : T.' 'Unset Guard\nChecking.'; do
+for planted in 'Axiom\n  p : False.' '#[local\n] Parameter p : False.' 'Proof. exact I. Qed. Axiom p : False.' 'Admit Obligations.' 'Declare\n  Module M : T.' 'Unset Guard\nChecking.' \
+  'Declare (* a. (* b *) *) Module M : T.' 'Unset Guard (* a\n*) Checking.'; do
   printf "$planted\n" >"$work/planted-words.v"
   assumption_words "$work" "$work/planted-words.txt" >/dev/null || fail "calibration: the word scan accepted: $planted"
 done

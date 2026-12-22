@@ -13,6 +13,7 @@ pull request 385 found the gap. Tier T3 (`ci/`).
 | 2 | `zai-glm-5-3-flash-vibe-free` through vibe, the owner's choice | cc53054f | report |
 | counsel | the Advisor | cc53054f | findings 11 to 14 |
 | last | the Advisor | ce922a0a | finding 19; no defect in the word scan or the assumption scan |
+| hosted | `@Codex review` | d152237b | finding 20 |
 
 Each brief stated its claims with a falsifier: that the scans reject each form of assumption and admission on every path
 past the skip, that moving the path-to-ledger mapping into `ledger_of` changes no other tree's verdict, that each
@@ -41,6 +42,7 @@ calibration can fail, that the unaltered tree passes, and that the guides state 
 | 17 | The calibrations test the functions and not the calls to them | GLM | Boundary: the planted runs below exercise the calls |
 | 18 | `docs/layout.md` omits the kernel-check switch-offs | GLM | Fixed in 8d373971 |
 | 19 | `grep -o` is outside POSIX and the script header omits it | Advisor | Fixed: the header names it |
+| 20 | A comment between `Declare` and `Module`, or inside an `Unset ... Checking`, hides the command from the word scan | hosted Codex | Fixed: the scan reads the text again with each comment as a space, and both forms join its calibration |
 
 A declaration by `Variable`, `Hypothesis` or `Context` that follows another sentence on its line stays unseen;
 `ci/rocq-declared-axioms.awk` states that limit.
