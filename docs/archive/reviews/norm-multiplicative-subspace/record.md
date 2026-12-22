@@ -2,7 +2,7 @@
 
 Pull request 384, branch `lean/norm-multiplicative-subspace`. Tier T3 by the workspace guide (proofs under `lean/`).
 
-Two readers read one brief (`brief.md` beside this file) at 38e9b3c34: `agy` on gemini-4-neon-low, and the free `opencode/nemotron-3.5-lightning-free` reader. Neither ran Lean. The fixes are in c2c5f63f1.
+Two readers read one brief (`brief.md` beside this file) at 38e9b3c34: `agy` on gemini-4-neon-low, and the free `opencode/nemotron-3.5-lightning-free` reader. Neither ran Lean. The fixes are in c2c5f63f1. The owner chose no further reader. The Advisor read 3aed24f4e last and found no fault in the statements or proofs. The hosted Codex round on 3aed24f4e found no major issue. The later commits complete this record and merge `main`; neither changes a Lean file of this pull request.
 
 | Claim | agy | Nemotron | Disposition |
 |---|---|---|---|
