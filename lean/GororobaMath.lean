@@ -476,6 +476,10 @@ public import GororobaMath.Algebra.ThreePlaneDigits
 public import GororobaMath.Algebra.ObservationRecovery
 public import GororobaMath.Algebra.LowRankObservation
 public import GororobaMath.CayleyDickson.ChainVolumeElement
+public import GororobaMath.CayleyDickson.ParameterTower
+public import GororobaMath.CayleyDickson.ParameterTowerLaws
+public import GororobaMath.CayleyDickson.ParameterTowerCounts
+public import GororobaMath.CayleyDickson.ParameterTowerCharTwo
 public import GororobaMath.AlbertAlgebra.Basic
 public import GororobaMath.AlbertAlgebra.Compact
 public import GororobaMath.AlbertAlgebra.Compact.Determinant
