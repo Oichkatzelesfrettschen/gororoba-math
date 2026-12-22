@@ -17,16 +17,17 @@ merges on the quick tier and the full gates catch the rest).
   on every pull request and every push to `main`, in four jobs.
   - `quick` runs `sh ci/check.sh --quick`: the lints, the headline
     registry and the claims ledger, no build (11 s measured).
-  - `build` restores the newest Lean build tree that a green run on
-    `main` saved and runs `sh ci/check.sh --build`: the changed modules
+  - `build` restores the Lean build tree that a green run on `main`
+    saved last and runs `sh ci/check.sh --build`: the changed modules
     and the modules that import them compile with warnings as errors and
     the axiom audit runs. On a push to `main` the job then saves its own
     tree, as a green `lean` dispatch on `main` also does, so a pull
-    request compiles what changed since the last built push. A change that
+    request compiles what changed since that push (the cached tree of
+    2026-12-17 holds 312 MiB of the 10 GB store). A change that
     rebuilds the `GramSixthRows` modules (a toolchain bump, a change to a
     module they import, an evicted tree) makes this job long: it took 66 to
     72 minutes on 2026-12-21 with each of the nine modules at 526 to 759 s,
-    and one run reached the former limit of 75 minutes; the limit is 100.
+    and one run was stopped at the former limit of 75; the limit is 100.
   - `rocq-changed` runs `sh ci/check_rocq.sh --changed` on a pull request
     that changes a path the tier reads (`rocq/`, `ci/install_rocq.sh`, the
     Rocq gate scripts and warning lists, the evidence producer, the

@@ -4,7 +4,7 @@ name: quick
 # main. The job quick runs the checks of ci/check.sh that need no build: the
 # lints of shell scripts, Python files and workflows, the signal-trap check,
 # the headline registry and the claims ledger. The job build restores the
-# newest Lean build tree that a green run on main saved and runs
+# Lean build tree that a green run on main saved last and runs
 # ci/check.sh --build, which compiles the changed modules and those that
 # import them, audits the axioms and stops before the kernel replay; on a push
 # to main it then saves its own tree for the runs that follow. The job
@@ -97,11 +97,12 @@ jobs:
       - name: Build the changed modules and audit the axioms
         run: sh ci/check.sh --build
       # Lake compares content hashes, so a stale tree costs time and never a
-      # wrong object. A tree from a pull request is not saved: its cache scope
-      # is closed to other branches.
+      # wrong object. Only a push to main saves, since no other branch can read
+      # the cache of a pull request.
       - name: Save the library build tree of main
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
+        timeout-minutes: 10
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: lean/.lake/build
