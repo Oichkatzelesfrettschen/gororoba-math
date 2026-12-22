@@ -14,7 +14,11 @@ checks run nightly, on `main` or by hand; owner, 2026-11-25: a pull request
 merges on the quick tier and the full gates catch the rest).
 
 - A pull request merges with the `quick` workflow green. The workflow runs
-  on every pull request and every push to `main`, in four jobs.
+  on every pull request and every push to `main`, in five jobs.
+  - `spelling` runs `ci/check_us_spelling.py` on the lines a pull request
+    adds and fails on a British variant in prose or source;
+    `ci/us_spelling_allow.txt` lists the quoted titles, names and upstream
+    identifiers that pass.
   - `quick` runs `sh ci/check.sh --quick`: the lints, the headline
     registry and the claims ledger, no build (11 s measured).
   - `build` restores the Lean build tree that the last green `lean` run
