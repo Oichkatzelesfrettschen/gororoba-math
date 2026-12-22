@@ -205,12 +205,15 @@ Definition local_check o :=
   same (pair (dbl o) 8 1 2) (0%Z,2%Z) &&
   forallb (fun z => forallb (row o z) [true;false]) [true;false].
 
+(** No checked entry reads the sign of line 167, so masks that differ in
+    bit 2 agree and the 128 masks give 64 distinct tables. *)
 Theorem orientation_cases : forall o, o < 128 -> local_check o = true.
 Proof.
   assert (all : forallb local_check (seq 0 128) = true) by (vm_compute; reflexivity).
   rewrite forallb_forall in all. intros o ho. apply all. apply in_seq. lia.
 Qed.
-(** Mask 68 reverses lines 167 and 356. Each channel is doubled. *)
+(** Mask 68 reverses lines 167 and 356. Each channel is doubled.
+    Mask 64 gives the same values, so line 356 carries the collision. *)
 Definition reps t := filter (fun i => i <? Nat.lxor i t) (seq 1 15).
 
 Definition zero_sum t :=

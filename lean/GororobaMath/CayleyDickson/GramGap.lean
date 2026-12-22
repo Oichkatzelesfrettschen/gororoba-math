@@ -243,7 +243,7 @@ theorem universal {m : R} {s : (I → R) → R} {a b : Op I R}
     (l ≤ -1 ∨ 1 ≤ l) ∧ -(2*m-1) ≤ l ∧ l ≤ 2*m-1 :=
   shifted (allLevels h).2.2.1 v hn l eq
 
-/-- One real eigenmode of the full block sum at ambient dimension d.
+/-- One eigenmode over R of the full block sum at ambient dimension d.
 A diagonal block has size d−1, a mixed block has size d/2−1. -/
 inductive Mode (d l : R) : Prop where
   | diagonal {J : Type} {s : (J → R) → R} (hs : Mass (d-1) s)
@@ -293,7 +293,9 @@ namespace CayleyDickson.GramGap.Local
 
 /-! The three old independent labels have codes 1,2,4. On each of the seven
 lines, orient the increasing triple by an independent sign. Entries store
-twice each channel, avoiding division. -/
+twice each channel, avoiding division. The tables model the doubled signs
+over three independent labels; no theorem here ties them to the tower signs
+or to the operators of the block induction. -/
 
 def line (a b : Nat) : Nat :=
   if a = 1 then b / 2 - 1 else 3 + 2 * (a-2) + (b-4)
@@ -343,8 +345,11 @@ def localCheck (o : Nat) : Bool :=
   channels (dbl o) 8 1 2 == (0,2) &&
   [false,true].all fun z => [false,true].all fun r => row o z r
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
+/-- All 128 masks pass. Each channel term multiplies two signs s(i,w) and
+s(i xor u,w) with u = 1 and both first labels different from u, so the sign
+of line 167, s(u, i xor j), enters no checked entry: masks that differ in bit 2 agree, and the
+128 masks give 64 distinct tables. The kernel check takes about 4 thousand
+heartbeats at the default limit (Lean 4.35.0). -/
 theorem orientationCases : (List.range 128).all localCheck = true := by
   decide +kernel
 
@@ -370,8 +375,10 @@ def cubeTrace (t : Nat) : Int :=
   let r := reps t
   (r.map fun i => (r.map fun j => (r.map fun k => b i j * b j k * b k i).sum).sum).sum
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
+/-- Mask 64, which keeps line 167 positive, gives the same four values, so the
+reversal of line 356 carries the collision. The kernel check of the table on
+16 labels at t = 1 and t = 8 takes about 17 thousand heartbeats at the
+default limit (Lean 4.35.0). -/
 theorem collision : zeroSum 1 = true ∧ zeroSum 8 = true ∧
     cubeTrace 1 = -48 ∧ cubeTrace 8 = 1680 := by
   decide +kernel
