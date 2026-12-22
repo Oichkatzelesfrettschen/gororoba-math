@@ -92,6 +92,7 @@ public import GororobaMath.CayleyDickson.SignedXorGram
 public import GororobaMath.CayleyDickson.GramScalarExtension
 public import GororobaMath.CayleyDickson.GramCancellation
 public import GororobaMath.CayleyDickson.GramGap
+public import GororobaMath.CayleyDickson.GramExtremes
 public import GororobaMath.CayleyDickson.BaseChange
 public import GororobaMath.CayleyDickson.ResidueProduct
 public import GororobaMath.CayleyDickson.ValuatedTower
@@ -398,6 +399,7 @@ public import GororobaMath.CayleyDickson.LevelOneMulCommute
 public import GororobaMath.CayleyDickson.LevelTwoMatrixUnit
 public import GororobaMath.CayleyDickson.MulAlgebraTop
 public import GororobaMath.LinearAlgebra.PfaffianAdjugate
+public import GororobaMath.LinearAlgebra.RankOneSpace
 public import GororobaMath.QuantumEnergy.TwoQubitTeleportation
 public import GororobaMath.Analysis.SphereMoments
 public import GororobaMath.CayleyDickson.EuclideanTower
