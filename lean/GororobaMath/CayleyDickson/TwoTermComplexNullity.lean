@@ -11,14 +11,20 @@ Over a nontrivial commutative ring `R` with the identity as star, in which `2` i
 non-zero-divisor and `I * I = -1`, the kernels of left multiplication by `e i + e j` and by
 `e i + I • e j` on `Tower R k`, `i ≠ j`, have ranks that add to half the dimension.
 
+Convention: the product is `(p, q) (c, d) = (p c - star d q, d p + q star c)` of
+`GororobaMath.CayleyDickson.Tower`, the basis is `Tower.basis` (the elements `e p`, indexed by
+`BitVec k` with the top bit outermost), and the signs are `Tower.negSign`, the convention of
+`gororoba_quantum/cd_core.py` (`cd_sign`).
+
 The coordinate of `(e i + I • e j) * y` at `i ^^^ x` involves the coordinates of `y` at `x` and at
 its partner `x' = partner i j x` alone, and gives `y x = ± I * y x'` with the sign of
 `Tower.pairSign`. Scaling the coordinate at the larger index of each pair by `I` turns these
 relations into those of `pairedSubmodule` with the sign reversed at the larger index
 (`twistSign`). A pair whose two relations agree for `e i + e j` therefore disagrees for
 `e i + I • e j` and conversely, so each of the `2 ^ (k - 1)` pairs gives one free coordinate to
-exactly one of the two kernels. The argument reads the values of the sign table and none of its
-laws.
+exactly one of the two kernels. The proof of the sum and of the second rank reads the values of the
+sign table and none of its laws; the operand `1 + I • e j` also uses that the index `0` has no
+aligned pair (`Tower.alignedPairCount_zero_left`).
 
 ## Main results
 
