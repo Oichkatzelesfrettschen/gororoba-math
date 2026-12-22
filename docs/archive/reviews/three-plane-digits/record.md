@@ -66,3 +66,25 @@ One round on e6af1076f (requested after a rerun of the quick-workflow build, who
    differ. `docs/statements-and-proofs.md` no longer says `mmEntry` reaches `combine`. Measured on the workstation
    RTX 4090 Laptop at 4d5f38368: exit 0 against gororoba-quantum 91cf42d42 (162 s) and main 6a1c8ebbf, 1440 entries
    agree on both paths, the kernel mutant differs on 1016 entries and the Lean mutant on 1016.
+
+## Changes after the hosted round
+
+- `ci/claims/ledger.tsv` places the exactness claim of the gororoba-quantum
+  evidence README (line 10, read at 7f4667d69) as `partial`: the product is
+  proved, and the zero padding of a chunk and the elimination against FLINT
+  stay measured.
+- The `build` job of `quick.yml` stops at 100 minutes. Successful runs of
+  2026-12-21 took 66 to 72 minutes, and the first run of this pull request
+  stopped at 75 with five of 9506 jobs left.
+- One agy pass (gemini-4-neon-low) read `e6af1076f..e98d93718` and reported
+  four of five claims as holding and two findings, both fixed:
+  - `mmEntry` reduces each chunk again, so a `combine` without its last
+    reduction passed the device comparison. Each recombined value is now
+    required to lie in [0, p), and a recombination without that reduction must
+    leave the range on at least one entry.
+  - The header of the script named one mutant of the two; it names all three
+    controls now.
+- The comparison with these controls ran on the workstation GPU against
+  gororoba-quantum 91cf42d42 and 6a1c8ebbf, exit 0 on both: 1440 entries of
+  240 cases agree on both Lean paths, each x * 129 mutant differs on 1016, and
+  the unreduced recombination leaves [0, p) on 1012.
