@@ -161,8 +161,8 @@ hypothesis.
 
 ## The December 14 family: first-order lifts and the Bose law
 
-[OpenAI math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676)
-at that revision adds family 385, four manuscripts that the upstream Lean
+[OpenAI math](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2)
+holds family 385, added at d8a83e95 on December 14 with four manuscripts that the upstream Lean
 guide `lean/docs/385.md` scopes. Its Lean proof of Beal's conjecture differs
 from the manuscript proof, and it does not formalize the main results of the
 other three manuscripts. The machinery below is therefore unchecked upstream.

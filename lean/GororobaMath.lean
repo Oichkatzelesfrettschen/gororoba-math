@@ -347,6 +347,7 @@ public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
 public import GororobaMath.LinearAlgebra.CodeCut
 public import GororobaMath.LinearAlgebra.RobustCut
+public import GororobaMath.LinearAlgebra.LeechMinimum
 public import GororobaMath.RingTheory.FirstOrderLift
 public import GororobaMath.Analysis.BoseFermiTail
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
