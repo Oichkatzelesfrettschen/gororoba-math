@@ -210,8 +210,10 @@ theorem mixedExtremes {m : R} {s : (I → R) → R} {a b : Op I R} (hm : 3 ≤ m
   have := (channelExtremes h).2.2 hm 2 (l+1) v (by grind) hn (by intro i; have := eq i; grind)
   grind
 
-/-- The block of the label t = D/2+D/4, one step above a central label with
-n representatives, attains the upper end 2(2n+1)-7 = D-9 on the vector (1,1,0). -/
+/-- The block of the label t = D/2+D/4, one step above a central label of mass n,
+attains the upper end 2(2n+1)-7 = D-9 on the vector (1,1,0). The index type is
+nonempty and D = 4n+4 is at least 16; at D = 8 both ends equal -1, which
+`lowerAttained 0` attains. -/
 theorem upperAttained [Nonempty I] {n : R} {s : (I → R) → R} (hn : 3 ≤ n) (hs : Mass n s) :
     ∃ (a b : Op (Next I) R) (v : Next I → R),
       DeepBlocks (Next I) (2*n+1) (total s) a b ∧ (∃ x, v x ≠ 0) ∧
