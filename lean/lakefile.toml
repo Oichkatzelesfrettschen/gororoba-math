@@ -9,11 +9,23 @@ autoImplicit = false
 # is off.
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
+# The unused-Fintype linter asks for `Finite` where a statement holds
+# `Fintype`; statements that other repositories cite keep their hypotheses.
+weak.linter.unusedFintypeInType = false
+# The numeric-projection linter asks to rewrite `.1` and `.2`; modules whose
+# digest other files cite keep their bytes.
+weak.linter.style.numericProjections = false
+# The next three linters ask to split declarations or to change the binders
+# of statements. Cited modules keep their bytes and statements keep their
+# hypotheses.
+weak.linter.longDeclaration = false
+weak.linter.concreteInstances = false
+weak.linter.unusedDecidableInType = false
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.38.0-rc2"
 
 [[lean_lib]]
 name = "GororobaMath"
