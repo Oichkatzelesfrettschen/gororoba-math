@@ -345,11 +345,11 @@ def localCheck (o : Nat) : Bool :=
   channels (dbl o) 8 1 2 == (0,2) &&
   [false,true].all fun z => [false,true].all fun r => row o z r
 
-/-- All 128 masks pass. Each channel term multiplies two signs s(i,w) and
-s(i xor u,w) with u = 1 and both first labels different from u, so the sign
-of line 167, s(u, i xor j), enters no checked entry: masks that differ in bit 2 agree, and the
-128 masks give 64 distinct tables. The kernel check takes about 4 thousand
-heartbeats at the default limit (Lean 4.35.0). -/
+/-- All 128 masks pass. The signs the checked entries read come from the
+lines 123, 145, 246, 257, 347 and 356 and never from line 167 (bit 2), so
+masks that differ in bit 2 agree, and the 128 masks give 64 distinct
+tables. The kernel check takes about 4 thousand heartbeats at the default
+limit (Lean 4.35.0). -/
 theorem orientationCases : (List.range 128).all localCheck = true := by
   decide +kernel
 
@@ -375,10 +375,11 @@ def cubeTrace (t : Nat) : Int :=
   let r := reps t
   (r.map fun i => (r.map fun j => (r.map fun k => b i j * b j k * b k i).sum).sum).sum
 
-/-- Mask 64, which keeps line 167 positive, gives the same four values, so the
-reversal of line 356 carries the collision. The kernel check of the table on
-16 labels at t = 1 and t = 8 takes about 17 thousand heartbeats at the
-default limit (Lean 4.35.0). -/
+/-- Mask 64, which reverses line 356 alone, gives the same four values, while
+masks 0 and 4, which keep line 356 positive, give zeroSum 1 = false and
+cubeTrace 1 = 144, so the reversal of line 356 carries the collision. The
+kernel check of the table on 16 labels at t = 1 and t = 8 takes about 17
+thousand heartbeats at the default limit (Lean 4.35.0). -/
 theorem collision : zeroSum 1 = true ∧ zeroSum 8 = true ∧
     cubeTrace 1 = -48 ∧ cubeTrace 8 = 1680 := by
   decide +kernel

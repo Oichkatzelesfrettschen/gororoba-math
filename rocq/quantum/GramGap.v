@@ -213,7 +213,9 @@ Proof.
   rewrite forallb_forall in all. intros o ho. apply all. apply in_seq. lia.
 Qed.
 (** Mask 68 reverses lines 167 and 356. Each channel is doubled.
-    Mask 64 gives the same values, so line 356 carries the collision. *)
+    Mask 64, which reverses line 356 alone, gives the same values, while masks
+    0 and 4 give zero_sum 1 = false and trace_cube 1 = 144, so line 356
+    carries the collision. *)
 Definition reps t := filter (fun i => i <? Nat.lxor i t) (seq 1 15).
 
 Definition zero_sum t :=
