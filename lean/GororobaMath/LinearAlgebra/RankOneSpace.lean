@@ -14,8 +14,8 @@ the outer product with column `w` and row `φ`.
 
 A linear space of maps of rank at most one has a common column `w` or a common row `φ`. The proof
 uses the sum of two members and no other combination, so it holds over every field, the field of two
-elements included. The key step is `LinearMap.ker_le_ker_of_rank_add_le_one`: if `f`, `g` and
-`f + g` have rank at most one, `f ≠ 0` and the range of `g` is not inside the range of `f`, then
+elements included. The key step is `LinearMap.ker_le_ker_of_rank_add_le_one`: if `g` and `f + g`
+have rank at most one, `f ≠ 0` and the range of `g` is not inside the range of `f`, then
 `ker f ≤ ker g`.
 
 The statement is classical; the module `CayleyDickson/NormMultiplicativeSubspace` holds the case of
@@ -72,8 +72,8 @@ theorem rank_le_one_iff_exists_smulRight {f : V →ₗ[K] W} :
     rintro _ ⟨v, rfl⟩
     exact mem_span_singleton.2 ⟨φ v, rfl⟩
 
-/-- **Key step.** If `f`, `g` and `f + g` have rank at most one, `f ≠ 0`, and the range of `g` is
-not inside the range of `f`, then `f` vanishes only where `g` does. -/
+/-- **Key step.** If `g` and `f + g` have rank at most one, `f ≠ 0`, and the range of `g` is not
+inside the range of `f`, then `g` vanishes wherever `f` does. -/
 theorem ker_le_ker_of_rank_add_le_one {f g : V →ₗ[K] W} (hg : g.rank ≤ 1) (hfg : (f + g).rank ≤ 1)
     (hf0 : f ≠ 0) (hr : ¬ range g ≤ range f) : ker f ≤ ker g := by
   intro v hv
@@ -98,7 +98,8 @@ theorem ker_le_ker_of_rank_add_le_one {f g : V →ₗ[K] W} (hg : g.rank ≤ 1) 
   rw [map_smul, ← hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
 
 /-- A linear space of maps of rank at most one has a common line that holds every range or a common
-functional whose kernel lies in every kernel. -/
+functional whose kernel lies in every kernel. Of the closure properties of `M` the proof uses closure
+under addition alone. -/
 theorem common_range_or_common_ker (M : Submodule K (V →ₗ[K] W)) (h : ∀ f ∈ M, f.rank ≤ 1) :
     (∃ w : W, ∀ f ∈ M, range f ≤ K ∙ w) ∨ ∃ φ : V →ₗ[K] K, ∀ f ∈ M, ker φ ≤ ker f := by
   by_cases hzero : ∀ f ∈ M, f = 0
@@ -213,7 +214,7 @@ theorem mulVecLin_eq_smulRight_iff [DecidableEq n] {A : Matrix m n K} {φ : (n �
 
 /-- **The rank-one lemma for matrices.** Every member of a linear space of `m × n` matrices has
 rank at most one exactly when the members share a column `u` or a row `v`. -/
-theorem forall_rank_le_one_iff [Finite m] (M : Submodule K (Matrix m n K)) :
+theorem forall_rank_le_one_iff (M : Submodule K (Matrix m n K)) :
     (∀ A ∈ M, A.rank ≤ 1) ↔
       (∃ u : m → K, ∀ A ∈ M, ∃ v : n → K, A = vecMulVec u v) ∨
         ∃ v : n → K, ∀ A ∈ M, ∃ u : m → K, A = vecMulVec u v := by
