@@ -13,6 +13,12 @@ product of coordinate vectors `BitVec n → R` with `e i * e j = s i j • e (i 
 No associativity and no invertibility of `2` is assumed. The product is `SignTable.mul`; the
 pointwise product `*` of `BitVec n → R` is a different operation.
 
+Prior source. The three hypotheses make `x ↦ 2 x₀ - x` a scalar involution, and Flaut and Baias
+(arXiv 2403.18645v2, eq. (1.)) derive the quadratic law for every algebra with one. Their
+Remark 3(iv) gives the index 2 of a nilpotent for the Cayley-Dickson algebras over `ℤ_p` with every
+parameter `-1`; the argument uses the law and the multiplicativity of `N` on the powers of `x`, and
+it carries over to every table.
+
 ## Main results
 
 * `SignTable.mul_self`: `x x = (2 x₀) x - N(x) 1` with `N x = ∑ i, x i ^ 2`.
