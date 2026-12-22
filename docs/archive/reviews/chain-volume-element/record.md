@@ -27,4 +27,6 @@ On the compute workstation, Lean 4.35.0, at 0efcf1ba2:
 | 9 | A table-free proof: eleven pairwise anticommuting operators of square `-1` give both identities on every vector | agy | survives as new work: it needs the pairwise anticommutation of the left multiplications on the whole tower, which no theorem of the library states |
 | 10 | No table-free proof exists, since the tower is not associative | Savant | refuted: composition of linear maps is associative, so finding 9 needs no associativity of the tower |
 
+Hosted Codex, one round on a5878f2fa: clean comment at 2026-12-22T01:14:21Z. The merge with main eef190f10 resolves one conflict in `docs/statements-and-proofs.md`, where both sides extend the same two lists.
+
 Findings: 10. Fixed 7, boundary 1, new work 1, refuted 1.

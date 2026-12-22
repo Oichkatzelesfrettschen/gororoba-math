@@ -1351,6 +1351,7 @@ gororoba-quantum:docs/evidence/a5-exceptional-fibers/ledger.tsv:96#A5-096	8c127f
 gororoba-quantum:docs/evidence/a5-exceptional-fibers/ledger.tsv:97#A5-097	8c127f04647a46b2e422ced8e1b95277c3c465ea	7c106ec1c7ed0e3f97223d49bc309097a531b92058d0af7bfe5e3812acda072e
 gororoba-quantum:docs/evidence/a5-exceptional-fibers/ledger.tsv:98#A5-098	8c127f04647a46b2e422ced8e1b95277c3c465ea	60d95ec9925eed34318c5c9564a0bf9b83c4728a73f5abcc269370e5e3273918
 gororoba-quantum:docs/evidence/a5-exceptional-fibers/ledger.tsv:99#A5-099	8c127f04647a46b2e422ced8e1b95277c3c465ea	d6d77d0e629da2813517a9b280bd3a3d081aed5d2b67393dbec415acfde9682b
+gororoba-quantum:docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md:10#P1 exactness	7f4667d694424315f0e0094c36f6f3c8e4e56ec6	9665d5d9b3c5d34d52539d3723e49ccbed81ba0bd6bf1c66961e36f894ece2b5
 gororoba-quantum:docs/evidence/a5-exceptional-fibers/scratch-runs/ANALYSIS.md:32#E8-bar N- local ring dimension 5 multiplicity 3	5f6107278075d8c967ec375df5591cd0b9b9a061	5c51089ac5beded15c96d865f724cff58814c945593c00f8c44b22986f37c473
 gororoba-quantum:docs/evidence/a5-exceptional-fibers/scratch-runs/ANALYSIS.md:33#E8-bar VB local ring dimension 4 multiplicity 2	5f6107278075d8c967ec375df5591cd0b9b9a061	13a73f3373328fcbb7675a69bebe950fdd046c387316fa8b3e63be7906558ed2
 gororoba-quantum:docs/evidence/a5-exceptional-fibers/scratch-runs/ANALYSIS.md:35#VB and X quotient lengths equal	5f6107278075d8c967ec375df5591cd0b9b9a061	91aea9cd68c849aa2c428cedff218467374186428cf5fddd1f6feb19df3883cc

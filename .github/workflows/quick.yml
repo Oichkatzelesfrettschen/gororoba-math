@@ -64,7 +64,9 @@ jobs:
     name: build
     runs-on: ubuntu-26.04
     # The first 1450-state sixth-moment table takes 328 s on one local core.
-    timeout-minutes: 75
+    # Successful runs of 2026-12-21 took 66 to 72 minutes, and one stopped at
+    # the former limit of 75 with five of 9506 build jobs left.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1

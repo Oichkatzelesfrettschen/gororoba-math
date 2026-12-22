@@ -106,7 +106,16 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `QuantumEnergy.hamiltonian` and `QuantumEnergy.bobHamiltonian` against `protocol` and both matrices of
   `hamiltonians` of gororoba-quantum's `qet_two_qubit_reference.py` in a generated Lean file at thirteen
   rational couplings with both signs, and rejects a shifted reference value by a compiled proof that it lies
-  outside the tolerance. Each runs on demand and rejects a mutated reference; the table
+  outside the tolerance; `ci/compare_three_plane.sh` compares `ThreePlane.split (ThreePlane.balance p v)` of
+  `Algebra/ThreePlaneDigits.lean` with `three_plane_digits` of gororoba-quantum's `modular_echelon_gpu.py` on every
+  residue of p = 2, 3, 251, 32497 and 32513, and rejects a split threshold of 126; `ci/compare_three_plane_device.sh`
+  compares `ThreePlane.mmEntry` (and through it `subUpdate`, `addUpdate`, `chunkStep` and `laterMode`) with
+  `DeviceArithmetic3.mm` of that file on a CUDA device, on every entry of 240 cases over modes 0, 1, 2 and 5 and inner
+  dimensions up to 131073, once on the integer product of each chunk and once on `combine` of its HH, LL and SS
+  accumulators over the `split` digits, and rejects both a kernel and a Lean recombination whose weight x * 128 becomes
+  x * 129; each value of `combine` must lie in [0, p), and a recombination without its last reduction must leave that
+  range. Each runs on demand and rejects a
+  mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,
   the hypothesis of `KernelMap.nullity_eq_alignedPairCount_of_binContract`,
@@ -128,13 +137,14 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
   | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
-  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13 |
+  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `chain_volume`, `cz_matrix`, `e8_conjugation`,
-  `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs` and `walsh`; `GOROROBA_OPEN` by `split_tower`
+  `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs`,
+  `three_plane`, `three_plane_device` and `walsh`; `GOROROBA_OPEN` by `split_tower`
   and `surreal_coefficients`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
