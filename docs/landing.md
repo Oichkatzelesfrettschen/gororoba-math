@@ -37,8 +37,8 @@ merges on the quick tier and the full gates catch the rest).
     built every module (367 to 464 at their commits), finished the last one
     66 to 92 minutes into the gate step and reached the end of the build
     stage after 71 to 97, and the audit that follows a build took 7 more in
-    run 51008915208, so the slowest leaves 15 minutes. The build step has 120 minutes, the save 10 and the job
-    135.
+    run 51008915208, so the slowest leaves 15 minutes. The build step has
+    120 minutes, the save 10 and the job 135.
   - `rocq-changed` runs `sh ci/check_rocq.sh --changed` on a pull request
     that changes a path the tier reads (`rocq/`, `ci/install_rocq.sh`, the
     Rocq gate scripts and warning lists, the evidence producer, the
