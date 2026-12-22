@@ -33,7 +33,9 @@ merges on the quick tier and the full gates catch the rest).
     `.gitattributes` file). Every run checks the export of `HEAD` against
     its tree, scans the three trees and `rocq/analysis` for `Admitted` and
     `admit`, checks that a changed project source (every project source on
-    a full compile) and every source of `rocq/analysis` declares no `Axiom`, `Parameter`, `Conjecture`, plural or
+    a full compile) and every source of `rocq/analysis` (where the words
+    themselves are rejected, since no hosted kernel check backs the scan)
+    declares no `Axiom`, `Parameter`, `Conjecture`, plural or
     attribute-prefixed form of them, or top-level `Hypothesis` or `Variable`
     that its tree's `kernel-assumptions.txt` omits, and that no changed
     source switches a kernel check off (`bypass_check`, `Unset Guard

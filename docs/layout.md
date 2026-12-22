@@ -61,8 +61,8 @@ relative to the repository root.
   `ci/install_rocq.sh` builds lacks the library, so each source is a line
   of the uncompiled list of `ci/rocq_inventory.sh` and no workflow compiles
   it; `ci/check_rocq_analysis.sh` compiles and kernel-checks the tree on
-  demand. `ci/check_rocq.sh --changed` scans its text for admissions and for
-  assumptions the ledger omits. `docs/plans/gram-rocq-measure.md` orders its
+  demand. `ci/check_rocq.sh --changed` compares the inventory and rejects
+  admissions and declared assumptions in its text. `docs/plans/gram-rocq-measure.md` orders its
   work.
 - `agda/` is an Agda library (Agda 2.8.0.2, agda-stdlib v2.4, `--safe --without-K`)
   that checks the Lean packaging of the unit-norm octonions as a Moufang loop

@@ -39,8 +39,9 @@ These rules bind every edit, read or not; where the wording differs, the file's 
   `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
   leaves their proofs unchecked. The last two have nightly workflows. In
   `rocq/analysis/` the pull-request scan, a textual one, rejects an
-  `Admitted`, an assumption the tree's ledger omits and a kernel check
-  switched off; a proof that fails to compile or a wrong ledger line passes
+  `Admitted`, a declared assumption, a kernel check switched off and a
+  source `modules.order` omits. A proof that fails to compile or that the
+  kernel rejects, an axiom an import brings and a wrong ledger line pass
   it, and only `ci/check_rocq_analysis.sh`, run by hand, catches those.
 
 ## Statements and proofs

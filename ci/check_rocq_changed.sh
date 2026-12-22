@@ -9,9 +9,10 @@
 # the three trees and of rocq/analysis, a textual check that a changed project
 # source, and every source of rocq/analysis, declares no assumption that the
 # tree's kernel-assumptions.txt omits and no switch-off of a kernel check that
-# ci/rocq-unchecked-allow.tsv omits (ci/rocq-declared-axioms.awk), a search of rocq/, ci/ and .github/ for the flags of
-# ci/rocq-unchecked-patterns.txt against the same allow-list, the inventory checks that need no compile
-# (ci/rocq_inventory.sh), the compile of the sources outside the project files
+# ci/rocq-unchecked-allow.tsv omits (ci/rocq-declared-axioms.awk), a rejection
+# of the words of those declarations in rocq/analysis, a search of rocq/, ci/
+# and .github/ for the flags of ci/rocq-unchecked-patterns.txt against the same
+# allow-list, the inventory checks that need no compile (ci/rocq_inventory.sh), the compile of the sources outside the project files
 # that import a recompiled module, and its own calibration.
 # It runs no kernel check (rocq check): the full rocq workflow (every push to
 # main, nightly, manual dispatch) keeps that, the axiom ledgers, the evidence
@@ -639,7 +640,7 @@ outside_sources_match "$work/tracked-sources.txt" >"$work/outside.diff" || {
   cat "$work/outside.diff" >&2
   exit 1
 }
-for listed in rocq/k2-instances:K2Split.order rocq/iso-lift-columns:IsoLiftColumns.order; do
+for listed in rocq/k2-instances:K2Split.order rocq/iso-lift-columns:IsoLiftColumns.order rocq/analysis:modules.order; do
   directory=${listed%%:*}
   order_file=${listed#*:}
   order_sources_match "$work/tracked-sources.txt" "$directory" "$work/$directory/$order_file" >"$work/order-sources.diff" || {
@@ -778,9 +779,10 @@ else
 fi
 
 # The assumption and switch-off scan of the changed sources (every source on a
-# full compile) and of every source of rocq/analysis: a project source's assumptions must be named by its tree's
-# kernel-assumptions.txt, and a switch-off of a kernel check in any source must
-# be named by path and token in ci/rocq-unchecked-allow.tsv.
+# full compile) and of every source of rocq/analysis: each source's assumptions
+# must be named by its tree's kernel-assumptions.txt, and a switch-off of a
+# kernel check in any source must be named by path and token in
+# ci/rocq-unchecked-allow.tsv.
 check_declared_axioms() {
   scan_status=0
   while IFS= read -r source; do
@@ -815,6 +817,24 @@ grep '^rocq/analysis/' "$work/tracked-sources.txt" >"$work/analysis-sources.txt"
   cat "$work/changed-v.txt" "$work/analysis-sources.txt"
   printf '%s\n' $target_compiled
 } | LC_ALL=C sort -u >"$work/scan-list.txt"
+# No kernel check backs the line-based scan in rocq/analysis, so the words
+# themselves are rejected there, comments included, as
+# ci/check_rocq_analysis.sh rejects them. Status 0 with the lines, 1 with none.
+assumption_words() {
+  words_status=0
+  grep -n -E '(^|[^A-Za-z0-9_])(Admitted|admit|Axioms?|Parameters?|Conjectures?|bypass_check)([^A-Za-z0-9_]|$)|Unset (Guard|Positivity|Universe) Checking' "$@" || words_status=$?
+  [ "$words_status" -le 1 ] || fail "cannot read $*"
+  return "$words_status"
+}
+for planted in 'Axiom' '#[local] Axiom p : False.' 'Proof. exact I. Qed. Axiom p : False.' '] Parameter p : False.' 'Unset Guard Checking.'; do
+  printf '%s\n' "$planted" >"$work/planted-words.v"
+  assumption_words "$work/planted-words.v" >/dev/null || fail "calibration: the word scan accepted: $planted"
+done
+while IFS= read -r source; do
+  if assumption_words "$work/$source" >&2; then
+    fail "$source holds a word that admits a goal, declares an assumption or switches a kernel check off (lines above)"
+  fi
+done <"$work/analysis-sources.txt"
 check_declared_axioms "$work/scan-list.txt" || fail "an assumption or a kernel-check switch-off is not named in the ledgers or the allow-list (a textual check; rocq check stays the authority)"
 
 if [ "$incremental" -eq 1 ] && [ "$compile_trees" -eq 1 ]; then
