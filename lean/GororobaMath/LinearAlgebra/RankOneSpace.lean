@@ -19,7 +19,7 @@ have rank at most one, `f ≠ 0` and the range of `g` is not inside the range of
 `ker f ≤ ker g`.
 
 The statement is classical; the module `CayleyDickson/NormMultiplicativeSubspace` holds the case of
-matrices with two rows as `Tower.common_column_or_row`.
+matrices with two rows as `CayleyDickson.Tower.common_column_or_row`.
 
 ## Main results
 
