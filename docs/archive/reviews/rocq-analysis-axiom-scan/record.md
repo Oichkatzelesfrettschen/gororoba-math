@@ -14,6 +14,7 @@ pull request 385 found the gap. Tier T3 (`ci/`).
 | counsel | the Advisor | cc53054f | findings 11 to 14 |
 | last | the Advisor | ce922a0a | finding 19; no defect in the word scan or the assumption scan |
 | hosted | `@Codex review` | d152237b | finding 20 |
+| delta | `agy` on `gemini-4-neon-low` | f450fea2 | finding 21 |
 
 Each brief stated its claims with a falsifier: that the scans reject each form of assumption and admission on every path
 past the skip, that moving the path-to-ledger mapping into `ledger_of` changes no other tree's verdict, that each
@@ -42,12 +43,13 @@ calibration can fail, that the unaltered tree passes, and that the guides state 
 | 17 | The calibrations test the functions and not the calls to them | GLM | Boundary: the planted runs below exercise the calls |
 | 18 | `docs/layout.md` omits the kernel-check switch-offs | GLM | Fixed in 8d373971 |
 | 19 | `grep -o` is outside POSIX and the script header omits it | Advisor | Fixed: the header names it |
-| 20 | A comment between `Declare` and `Module`, or inside an `Unset ... Checking`, hides the command from the word scan | hosted Codex | Fixed: the scan reads the text again with each comment as a space, and both forms join its calibration |
+| 20 | A comment between `Declare` and `Module`, or inside an `Unset ... Checking`, hides the command from the word scan | hosted Codex | Fixed in f450fea2 by reading the text without comments; finding 21 replaces that fix |
+| 21 | A string that holds `*)` or `(*` defeats the removal of comments, and both commands pass again | agy, delta read | Fixed: each pattern is one word (`Declare`, `Checking`), which neither a comment nor a string can split; `Declare Instance`, unseen until then, falls under it |
 
 A declaration by `Variable`, `Hypothesis` or `Context` that follows another sentence on its line stays unseen;
 `ci/rocq-declared-axioms.awk` states that limit.
 
-## Measured on 8d373971
+## Measured on the final script
 
 Each result is predicted before its run (Rocq 9.3, `ROCQ_JOBS=2 sh ci/check_rocq.sh --changed --base origin/main`). The
 assumption scan prints the same lines as the script of `main` on all 634 tracked Rocq sources.
@@ -62,6 +64,10 @@ assumption scan prints the same lines as the script of `main` on all 634 tracked
 | `Admit Obligations.` | 1 | the word scan |
 | `Declare Module M : T.` | 1 | the word scan |
 | `Unset Guard` with `Checking.` on the next line | 1 | the word scan |
+| `Declare Instance i : T.` | 1 | the word scan |
+| `Declare (* "*)" *) Module M : T.` | 1 | the word scan |
+| `Unset Guard`, a comment holding `"*)"` over two lines, `Checking.` | 1 | the word scan |
+| `Declare Scope planted_scope.` | 0 | the scan accepts it (script cut after the scan) |
 | `Variable planted_variable : nat.` after the section | 1 | the ledger scan, as `GororobaAnalysis.GramAtom.planted_variable` |
 | `Context (h : False).` after the section | 1 | the ledger scan |
 | `Variable` with its name on the next line | 1 | the ledger scan |

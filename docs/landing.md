@@ -34,8 +34,9 @@ merges on the quick tier and the full gates catch the rest).
     its tree, scans the three trees and `rocq/analysis` for `Admitted` and
     `admit`, checks that a changed project source (every project source on
     a full compile) and every source of `rocq/analysis` (where the words
-    themselves are rejected, `Admit` and `Declare Module` with them, since
-    no hosted kernel check backs the scan) declares no `Axiom`, `Parameter`,
+    themselves are rejected, `Admit`, `Checking` and `Declare` with them
+    except before a scope, a custom entry or a reduction, since no hosted
+    kernel check backs the scan) declares no `Axiom`, `Parameter`,
     `Conjecture`, plural or attribute-prefixed form of them, or top-level
     `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits, and that no changed
     source switches a kernel check off (`bypass_check`, `Unset Guard
