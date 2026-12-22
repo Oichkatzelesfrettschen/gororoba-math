@@ -48,7 +48,7 @@ María Inés de Frutos-Fernández), a Women in Numbers 7 collaboration.
 It has been modified: the statements and proofs were rewritten for Lean 4.33 /
 Mathlib without upstream's module system, and the development is extended beyond
 what upstream proves.  Upstream declaration names are kept so that the two
-developments can be compared side by side.  See the repository NOTICE file.
+developments can be compared side by side.  See docs/upstream-ports.md.
 -/
 
 @[expose] public section

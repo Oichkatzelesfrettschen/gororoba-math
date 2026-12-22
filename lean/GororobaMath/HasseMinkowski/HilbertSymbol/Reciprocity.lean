@@ -191,17 +191,15 @@ theorem prod_eq_one_of_isSquare {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0)
       * hilbertSym (a : ℝ) (b : ℝ) = 1 :=
   h.elim (prod_eq_one_of_isSquare_left ha · hb) (prod_eq_one_of_isSquare_right ha hb ·)
 
-/-! ### The general statement (not proved here)
+/-! ### The general statement
 
-Hilbert reciprocity — the product of `(a,b)_v` over *all* places `v` of `ℚ` equals `1` —
-is the deep quadratic-reciprocity input.  Its proof requires the full explicit formulas at
-every place (including `p = 2`, where only the unit case is available locally) and the
-quadratic reciprocity law assembled over all primes; that is beyond what this file
-formalizes.  We record the statement as a `Prop` for downstream reference. -/
+Hilbert reciprocity: the product of `(a,b)_v` over *all* places `v` of `ℚ` equals `1`. Its proof
+uses the explicit formulas at every place, `p = 2` included, and the quadratic reciprocity law; the
+theorem `hilbertReciprocity` at the end of this file proves the `Prop` stated here. -/
 
 /-- Hilbert reciprocity for `ℚ`: for nonzero rationals `a, b`, the product of the local
 Hilbert symbols over all places (the finite places `ℚ_[p]` and the archimedean place `ℝ`)
-is `1`.  Stated for reference; not proved in this file. -/
+is `1`.  Proved below as `hilbertReciprocity`. -/
 def HilbertReciprocity : Prop :=
   ∀ a b : ℚ, a ≠ 0 → b ≠ 0 →
     (∏ᶠ p : Nat.Primes, hilbertSym (a : ℚ_[p]) (b : ℚ_[p]))

@@ -3,7 +3,8 @@
 Modules of this library that are ports of a whole upstream development under Apache-2.0. Each file keeps the upstream
 copyright header and names its source file and commit in a notice of modification. The ports compile on the toolchain of
 `lean/lean-toolchain`; their sources use later ones. Statements and definitions are those of the source. The changes are the
-import paths, American spelling in comments, and the proof steps that name a lemma of a later Mathlib.
+import paths, American spelling and corrected cross-references in comments, and the proof steps that name a lemma of a later
+Mathlib.
 
 A port of a part of one file states its source in its own module docstring instead
 (`LinearAlgebra/LeechMinimum`, `LinearAlgebra/BlockRank`).
@@ -85,9 +86,11 @@ module is a whole file.
 
 | Module | Declaration | Statement |
 |---|---|---|
-| AlbertAlgebra/Basic | `TauCeti.AlbertAlgebra.finrank_eq_twentySeven` | The split Albert algebra is a free module of rank 27 over its coefficient ring. |
-| AlbertAlgebra/Jordan | `TauCeti.AlbertAlgebra.instIsCommJordan` | Its product satisfies the Jordan identity. |
-| AlbertAlgebra/Compact/Jordan | instance for `TauCeti.CompactAlbertAlgebra` | The same for the compact form, whose off-diagonal entries lie in the double of the Hamilton quaternions. |
+| AlbertAlgebra/Basic | `TauCeti.AlbertAlgebra.finrank_eq_twentySeven` | For a semiring `R` with the strong rank condition, which every nontrivial commutative ring has, the split Albert algebra has rank 27 as a module. |
+| AlbertAlgebra/Jordan | `TauCeti.AlbertAlgebra.instIsCommJordan` | For a commutative ring `R` in which 2 is invertible, its product satisfies the Jordan identity. |
+| AlbertAlgebra/Compact/Jordan | instance for `TauCeti.CompactAlbertAlgebra` | The same, under the same hypothesis, for the compact form, whose off-diagonal entries lie in the double of the Hamilton quaternions. |
 
-`TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's own one-step doubling; no theorem here relates it
-to `CayleyDickson.Tower`.
+The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, and the Mathlib namespaces the source extends), so
+a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's
+own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; no theorem here relates either to the `CayleyDickson`
+namespace of this library or to its `CayleyDickson.Tower`.
