@@ -79,7 +79,7 @@ omit [TrivialStar K] in
 /-- The coordinates of `x + a y`. -/
 theorem repr_add_smul (x y : Tower K k) (a : K) (i : BitVec k) :
     (basis K k).repr (x + a • y) i = (basis K k).repr x i + a * (basis K k).repr y i := by
-  rw [_root_.map_add, _root_.map_smul, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  rw [_root_.map_add, _root_.map_smul, add_apply, smul_apply, smul_eq_mul]
 
 omit [TrivialStar K] in
 /-- The rank of the matrix of an endomorphism of `Tower K k`, reindexed by `borderEquiv`, and its

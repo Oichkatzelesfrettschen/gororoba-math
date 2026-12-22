@@ -317,7 +317,7 @@ theorem repr_mul (n : ℕ) (x y : Tower R n) :
   funext w
   conv_lhs => rw [← (Tower.basis R n).sum_repr x]
   simp only [Finset.sum_mul, Tower.smul_mul_assoc', Tower.basis_apply, map_sum, map_smul,
-    Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+    FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
     Tower.repr_e_mul, mul]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold Tower.sign

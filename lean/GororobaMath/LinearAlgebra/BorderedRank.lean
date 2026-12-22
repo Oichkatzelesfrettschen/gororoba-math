@@ -62,7 +62,8 @@ theorem rank_bordered_add_finrank_ker (M : Matrix n n K) (p : n → K) :
     (bordered M p).rank + Module.finrank K (LinearMap.ker (bordered M p).mulVecLin) =
       Fintype.card n + 1 := by
   have h := LinearMap.finrank_range_add_finrank_ker (bordered M p).mulVecLin
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_unit, add_comm 1] at h
+  rw [finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card, Fintype.card_sum,
+    Fintype.card_unit, add_comm 1] at h
   exact h
 
 /-- A border outside the image of a skew matrix raises the rank by `2`, over every field. -/
@@ -73,9 +74,8 @@ theorem rank_bordered_of_notMem_range {M : Matrix n n K} (hM : Mᵀ = -M) {p : n
   have h1 := finrank_ker_bordered_add_one M p z hM hz hpz
   have h2 := rank_bordered_add_finrank_ker M p
   have h3 := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-  rw [Module.finrank_fintype_fun_eq_card] at h3
+  rw [finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card] at h3
   rw [Matrix.toLin'_apply', Matrix.toLin'_apply'] at h1
-  change M.rank + _ = _ at h3
   omega
 
 /-- A skew matrix is contained in its bordered matrix, so a border never lowers the rank. -/
@@ -84,7 +84,7 @@ theorem rank_le_rank_bordered (M : Matrix n n K) (p : n → K) : M.rank ≤ (bor
     ext i j
     rfl
   calc M.rank = ((bordered M p).submatrix Sum.inr Sum.inr).rank := by rw [h]
-    _ ≤ (bordered M p).rank := rank_submatrix_le _ _ _
+    _ ≤ (bordered M p).rank := rank_submatrix_le_of_finite_width _ _ _
 
 /-- A border `M w` of a skew matrix with `w ⬝ᵥ M w = 0` keeps the rank, over every field. -/
 theorem rank_bordered_mulVec {M : Matrix n n K} (hM : Mᵀ = -M) {w : n → K}
