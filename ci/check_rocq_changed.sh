@@ -6,10 +6,10 @@
 # gate saved, and the sources that import them, with the options of each tree's
 # _RocqProject (-w all,+default), and compares the warnings of the recompiled
 # sources with ci/rocq-warnings/allowed.tsv. It also runs the admission scan of
-# the three trees, a textual check that a changed project source declares no
-# assumption that the tree's kernel-assumptions.txt omits and no switch-off of a
-# kernel check that ci/rocq-unchecked-allow.tsv omits
-# (ci/rocq-declared-axioms.awk), a search of rocq/, ci/ and .github/ for the flags of
+# the three trees and of rocq/analysis, a textual check that a changed project
+# source, and every source of rocq/analysis, declares no assumption that the
+# tree's kernel-assumptions.txt omits and no switch-off of a kernel check that
+# ci/rocq-unchecked-allow.tsv omits (ci/rocq-declared-axioms.awk), a search of rocq/, ci/ and .github/ for the flags of
 # ci/rocq-unchecked-patterns.txt against the same allow-list, the inventory checks that need no compile
 # (ci/rocq_inventory.sh), the compile of the sources outside the project files
 # that import a recompiled module, and its own calibration.
@@ -380,6 +380,72 @@ EXPECTED
 awk -f "$root/ci/rocq-declared-axioms.awk" "$cal/Assume.v" >"$cal/assume-found.txt" || fail "the assumption scan failed"
 cmp -s "$cal/assume-expected.txt" "$cal/assume-found.txt" || fail "calibration: the assumption scan names $(tr '\n' ' ' <"$cal/assume-found.txt")"
 
+# ledger_of SOURCE: sets ledger to the axiom ledger of the tree that holds the
+# source and module to the source's logical name, as rocq check prints it; both
+# are empty for a source outside the trees that keep a ledger.
+ledger_of() {
+  ledger=
+  module=
+  case $1 in
+    rocq/open/theories/*)
+      ledger=rocq/open/kernel-assumptions.txt
+      module=OpenGororoba.${1#rocq/open/theories/}
+      ;;
+    rocq/open/verified/*)
+      ledger=rocq/open/kernel-assumptions.txt
+      module=OpenGororobaVerified.${1#rocq/open/verified/}
+      ;;
+    rocq/quantum/*)
+      ledger=rocq/quantum/kernel-assumptions.txt
+      module=${1#rocq/quantum/}
+      ;;
+    rocq/delegation/*)
+      ledger=rocq/delegation/kernel-assumptions.txt
+      module=GororobaDelegation.${1#rocq/delegation/}
+      ;;
+    rocq/analysis/*)
+      ledger=rocq/analysis/kernel-assumptions.txt
+      module=GororobaAnalysis.${1#rocq/analysis/}
+      ;;
+    rocq/k2-instances/*)
+      ledger=rocq/k2-instances/kernel-assumptions.txt
+      module=${1#rocq/k2-instances/}
+      ;;
+    rocq/iso-lift-columns/*)
+      ledger=rocq/iso-lift-columns/kernel-assumptions.txt
+      module=${1#rocq/iso-lift-columns/}
+      ;;
+  esac
+  if [ -n "$module" ]; then
+    module=${module%.v}
+    module=$(printf '%s' "$module" | tr / .)
+  fi
+}
+
+# Calibration: one source per logical root, with its ledger and module name,
+# and every tracked kernel-assumptions.txt is the ledger of a row, so a new
+# tree with a ledger fails here until ledger_of names it.
+cat >"$cal/ledger-cases.txt" <<'LEDGERS'
+rocq/open/theories/A/B.v rocq/open/kernel-assumptions.txt OpenGororoba.A.B
+rocq/open/verified/A.v rocq/open/kernel-assumptions.txt OpenGororobaVerified.A
+rocq/quantum/A.v rocq/quantum/kernel-assumptions.txt A
+rocq/delegation/A.v rocq/delegation/kernel-assumptions.txt GororobaDelegation.A
+rocq/analysis/A.v rocq/analysis/kernel-assumptions.txt GororobaAnalysis.A
+rocq/k2-instances/A.v rocq/k2-instances/kernel-assumptions.txt A
+rocq/iso-lift-columns/A.v rocq/iso-lift-columns/kernel-assumptions.txt A
+LEDGERS
+while read -r case_source case_ledger case_module; do
+  ledger_of "$case_source"
+  [ "$ledger $module" = "$case_ledger $case_module" ] ||
+    fail "calibration: $case_source resolves to the ledger '$ledger' and the module '$module', expected $case_ledger and $case_module"
+done <"$cal/ledger-cases.txt"
+git -C "$root" ls-tree -r --name-only HEAD -- rocq >"$cal/rocq-paths.txt" || fail "git ls-tree failed"
+grep '/kernel-assumptions\.txt$' "$cal/rocq-paths.txt" >"$cal/ledgers.txt" || fail "HEAD tracks no axiom ledger"
+while IFS= read -r tracked_ledger; do
+  grep -q -F " $tracked_ledger " "$cal/ledger-cases.txt" ||
+    fail "the assumption scan has no arm for the tree of $tracked_ledger; add one to ledger_of and its calibration"
+done <"$cal/ledgers.txt"
+
 # The flag scan on a scratch repository: each pattern of
 # ci/rocq-unchecked-patterns.txt in a project file, a Makefile, a script and a
 # Python file is rejected, an allow-list row clears exactly its path and token,
@@ -607,9 +673,10 @@ for tree in open quantum delegation; do
 done
 check_delegation_stated "$work/rocq/delegation" || fail "the delegation inventory check failed"
 
-# The admission scan of the three trees and of every source compiled outside the
-# project files (the scope of check-schur-geometry and the sources the tier
-# compiles beside it), calibrated on fixtures that hold Admitted.
+# The admission scan of the three trees, of rocq/analysis (which no workflow
+# compiles) and of every source compiled outside the project files (the scope of
+# check-schur-geometry and the sources the tier compiles beside it), calibrated
+# on fixtures that hold Admitted.
 (cd "$work/rocq/open" && run_logged "$work/admission-build.log" opam exec --switch="$switch" -- make check-admissions)
 scanner="$work/rocq/.cache/proof-admission-check/admission-check"
 # scan_outside BASE LOG: the scanner over BASE/checkpoints/schur-geometry/ and
@@ -643,11 +710,12 @@ if scan_outside "$work/admitted-outside" "$work/admitted-outside.log"; then
 fi
 run_logged "$work/quantum-admissions.log" "$scanner" "$work/rocq/quantum/"
 run_logged "$work/delegation-admissions.log" "$scanner" "$work/rocq/delegation/"
+run_logged "$work/analysis-admissions.log" "$scanner" "$work/rocq/analysis/"
 scan_outside "$work/rocq/open" "$work/outside-admissions.log" || {
   cat "$work/outside-admissions.log" >&2
   fail "the admission scan rejects a source compiled outside the project files"
 }
-echo "check_rocq --changed: admission scan passed on rocq/open, rocq/quantum, rocq/delegation and the sources compiled outside the project files"
+echo "check_rocq --changed: admission scan passed on rocq/open, rocq/quantum, rocq/delegation, rocq/analysis and the sources compiled outside the project files"
 
 # The baseline decision.
 manifest_of_head "$work/current.tsv"
@@ -710,45 +778,14 @@ else
 fi
 
 # The assumption and switch-off scan of the changed sources (every source on a
-# full compile): a project source's assumptions must be named by its tree's
+# full compile) and of every source of rocq/analysis: a project source's assumptions must be named by its tree's
 # kernel-assumptions.txt, and a switch-off of a kernel check in any source must
 # be named by path and token in ci/rocq-unchecked-allow.tsv.
 check_declared_axioms() {
   scan_status=0
   while IFS= read -r source; do
     [ -n "$source" ] || continue
-    ledger=
-    module=
-    case $source in
-      rocq/open/theories/*)
-        ledger=rocq/open/kernel-assumptions.txt
-        module=OpenGororoba.${source#rocq/open/theories/}
-        ;;
-      rocq/open/verified/*)
-        ledger=rocq/open/kernel-assumptions.txt
-        module=OpenGororobaVerified.${source#rocq/open/verified/}
-        ;;
-      rocq/quantum/*)
-        ledger=rocq/quantum/kernel-assumptions.txt
-        module=${source#rocq/quantum/}
-        ;;
-      rocq/delegation/*)
-        ledger=rocq/delegation/kernel-assumptions.txt
-        module=GororobaDelegation.${source#rocq/delegation/}
-        ;;
-      rocq/k2-instances/*)
-        ledger=rocq/k2-instances/kernel-assumptions.txt
-        module=${source#rocq/k2-instances/}
-        ;;
-      rocq/iso-lift-columns/*)
-        ledger=rocq/iso-lift-columns/kernel-assumptions.txt
-        module=${source#rocq/iso-lift-columns/}
-        ;;
-    esac
-    if [ -n "$module" ]; then
-      module=${module%.v}
-      module=$(printf '%s' "$module" | tr / .)
-    fi
+    ledger_of "$source"
     awk -f "$root/ci/rocq-declared-axioms.awk" "$work/$source" >"$work/declared.txt" || fail "the assumption scan failed on $source"
     while IFS= read -r name; do
       [ -n "$name" ] || continue
@@ -772,8 +809,10 @@ check_declared_axioms() {
   done <"$1"
   [ "$scan_status" -eq 0 ]
 }
+# No workflow compiles or kernel-checks rocq/analysis, so every run scans it.
+grep '^rocq/analysis/' "$work/tracked-sources.txt" >"$work/analysis-sources.txt" || fail "HEAD tracks no source of rocq/analysis"
 {
-  cat "$work/changed-v.txt"
+  cat "$work/changed-v.txt" "$work/analysis-sources.txt"
   printf '%s\n' $target_compiled
 } | LC_ALL=C sort -u >"$work/scan-list.txt"
 check_declared_axioms "$work/scan-list.txt" || fail "an assumption or a kernel-check switch-off is not named in the ledgers or the allow-list (a textual check; rocq check stays the authority)"
