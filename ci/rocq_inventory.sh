@@ -29,7 +29,8 @@ rocq/open/tests/SchurAccelerationBoundaries.v'
 held_uncompiled='rocq/open/extraction/ExtractFP24Admit.v
 rocq/open/extraction/ExtractR2VBDP4.v
 rocq/open/extraction/RustExtractSpike.v
-rocq/analysis/GramAtom.v'
+rocq/analysis/GramAtom.v
+rocq/analysis/GramWindow.v'
 
 # Fails unless the sources of the list $1 that lie outside the four
 # project-listed directories and the two order-listed directories are exactly

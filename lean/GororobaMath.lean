@@ -327,6 +327,7 @@ public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
 public import GororobaMath.CayleyDickson.SplitNullCone
+public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
 public import GororobaMath.CayleyDickson.CzMatrix
@@ -347,6 +348,7 @@ public import GororobaMath.CayleyDickson.CzComplexKernel
 public import GororobaMath.LinearAlgebra.BlockRank
 public import GororobaMath.LinearAlgebra.CodeCut
 public import GororobaMath.LinearAlgebra.RobustCut
+public import GororobaMath.LinearAlgebra.LeechMinimum
 public import GororobaMath.RingTheory.FirstOrderLift
 public import GororobaMath.Analysis.BoseFermiTail
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
