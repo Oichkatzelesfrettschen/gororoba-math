@@ -20,8 +20,11 @@ The branch gives the checkpoints, tests and extraction sources of `rocq/open` th
 | 5 | Savant (low) | the planted calibration would pass on an empty ledger | Fixed: an empty copy fails the calibration |
 | 6 | Savant (low) | "every tracked source" leaves out the two `.v` files under `ci/` | Fixed: the comment says every tracked source under `rocq/` |
 
+The last reviewer read the findings against the source on 8e01eaf42 and asked for the renamed roots on real sources; with that check below it upheld the six dispositions.
+
 ## Validation
 
 - `ROCQ_JOBS=1 sh ci/check_rocq.sh --changed` at the fixed head: exit 0 in 17 s, calibration rows included.
+- `ci/rocq-declared-axioms.awk` over the 13 tracked sources of `rocq/open/extraction`, `checkpoints` and `tests`: no declaration, so no source meets the renamed roots; `ci/rocq-unchecked-allow.tsv` keys on the path, never the module name.
 - `shellcheck -S error ci/check_rocq_changed.sh`: exit 0.
 - Not run: the full `ci/check_rocq.sh`, whose `rocq check` of the project-listed modules is the comparison these sources stay outside.
