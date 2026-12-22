@@ -370,7 +370,7 @@ theorem m1_eq_zero_of_involution {σ : Tower ℝ 3 →ₗ[ℝ] Tower ℝ 3}
     have hnle : ¬E ≤ ℝ ∙ (1 : Tower ℝ 3) := fun h => by
       have h2 := (Submodule.finrank_mono h).trans_eq (finrank_span_singleton octonion_one_ne_zero)
       omega
-    obtain ⟨a, haE, ha1⟩ := SetLike.not_le_iff_exists.1 hnle
+    obtain ⟨a, haE, ha1⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
     obtain ⟨l, hl⟩ := hscalar u huW
     have haw : a * u ∈ W := (hW _).2 (by rw [hσmul, (hE _).1 haE, (hW _).1 huW, mul_neg])
     obtain ⟨c, hc⟩ := hscalar _ haw
