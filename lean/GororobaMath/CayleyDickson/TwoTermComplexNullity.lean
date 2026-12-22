@@ -32,6 +32,7 @@ aligned pair (`Tower.alignedPairCount_zero_left`).
 * `CayleyDickson.card_isPairRep_add_twistSign`: the representatives of the agreeing pairs of `δ`
   and of `twistSign σ δ key` together count every pair once.
 * `Tower.mem_ker_mulLeft_e_add_smul_e`: the kernel of `e i + I • e j` in scaled coordinates.
+* `Tower.free_ker_mulLeft_e_add_smul_e`: for `i ≠ j` that kernel is a free module.
 * `Tower.two_mul_finrank_ker_add_finrank_ker_smul`: for `i ≠ j` twice the sum of the two ranks is
   `2 ^ k`.
 * `Tower.finrank_ker_mulLeft_e_add_smul_e`: for `i ≠ j` the rank for `e i + I • e j` is
@@ -161,6 +162,28 @@ theorem mem_ker_mulLeft_e_add_smul_e {I : R} (hI : I * I = -1) {k : ℕ} {i j : 
         | linear_combination -I * h' - a * hI
         | linear_combination -I * h' + a * hI
 
+/-- For `i ≠ j` the scaled coordinate map carries the kernel of left multiplication by
+`e i + I • e j` onto the paired submodule that describes it. -/
+noncomputable def kerEquivTwisted {I : R} (hI : I * I = -1) {k : ℕ} {i j : BitVec k}
+    (hij : i ≠ j) :
+    LinearMap.ker (mulLeft R k (e R k i + I • e R k j)) ≃ₗ[R]
+      pairedSubmodule (R := R) (partner i j)
+        (twistSign (partner i j) (pairSign i j) BitVec.toNat) :=
+  (((basis R k).equivFun.trans (twistScale hI i j)).submoduleMap _).trans
+    (LinearEquiv.ofEq _ _ (by
+      ext z
+      rw [Submodule.mem_map_equiv, mem_ker_mulLeft_e_add_smul_e hI hij,
+        LinearEquiv.apply_symm_apply]))
+
+/-- For `i ≠ j` the kernel of left multiplication by `e i + I • e j` is a free module. -/
+theorem free_ker_mulLeft_e_add_smul_e (h2 : IsLeftRegular (2 : R)) {I : R} (hI : I * I = -1)
+    {k : ℕ} {i j : BitVec k} (hij : i ≠ j) :
+    Module.Free R (LinearMap.ker (mulLeft R k (e R k i + I • e R k j))) :=
+  Module.Free.of_equiv ((kerEquivTwisted hI hij).trans
+    (pairedEquiv (partner_partner i j)
+      (fun x hx => absurd ((partner_eq_self_iff i j x).1 hx) hij)
+      (fun _ _ h => BitVec.eq_of_toNat_eq h) (add_self_eq_zero_of_isLeftRegular h2))).symm
+
 /-- The complex two-term law: for `i ≠ j` the ranks of the kernels of left multiplication by
 `e i + e j` and by `e i + I • e j`, `I * I = -1`, add to half of `2 ^ k`, the dimension of level
 `k`. -/
@@ -171,15 +194,8 @@ theorem two_mul_finrank_ker_add_finrank_ker_smul [Nontrivial R] (h2 : IsLeftRegu
   have hσ : ∀ x, partner i j (partner i j x) = x := partner_partner i j
   have hne : ∀ x, partner i j x ≠ x := fun x h => hij ((partner_eq_self_iff i j x).1 h)
   have hkey : Function.Injective (BitVec.toNat (w := k)) := fun _ _ h => BitVec.eq_of_toNat_eq h
-  have htwist : finrank R (LinearMap.ker (mulLeft R k (e R k i + I • e R k j))) =
-      finrank R (pairedSubmodule (R := R) (partner i j)
-        (twistSign (partner i j) (pairSign i j) BitVec.toNat)) := by
-    rw [← ((basis R k).equivFun.trans (twistScale hI i j)).finrank_map_eq]
-    congr 2 <;>
-    · ext z
-      rw [Submodule.mem_map_equiv, mem_ker_mulLeft_e_add_smul_e hI hij,
-        LinearEquiv.apply_symm_apply]
-  rw [htwist, finrank_ker_eq_paired _ _ _ (mem_ker_mulLeft_e_add_e i j),
+  rw [(kerEquivTwisted hI hij).finrank_eq,
+    finrank_ker_eq_paired _ _ _ (mem_ker_mulLeft_e_add_e i j),
     finrank_pairedSubmodule (key := BitVec.toNat) hσ (fun x hx => absurd hx (hne x)) hkey
       (add_self_eq_zero_of_isLeftRegular h2),
     finrank_pairedSubmodule (key := BitVec.toNat) hσ (fun x hx => absurd hx (hne x)) hkey
