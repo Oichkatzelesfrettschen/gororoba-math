@@ -45,7 +45,9 @@ merges on the quick tier and the full gates catch the rest).
     except before a scope, a custom entry or a reduction, since no hosted
     kernel check backs the scan) declares no `Axiom`, `Parameter`,
     `Conjecture`, plural or attribute-prefixed form of them, or top-level
-    `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits, and that no changed
+    `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits (the checkpoints, tests
+    and extraction sources of `rocq/open` answer to its ledger, which holds
+    lines for project-listed modules alone, so they declare none), and that no changed
     source switches a kernel check off (`bypass_check`, `Unset Guard
     Checking`, `Unset Positivity Checking`, `Unset Universe Checking`) or
     carries a flag of `ci/rocq-unchecked-patterns.txt` unless
