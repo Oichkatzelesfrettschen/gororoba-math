@@ -186,7 +186,13 @@ theorem exists_ne_zero_mul_eq_zero_of_criterion (hsq : ∀ x : F, 0 ≤ x * x) {
     omega
 
 /-- Proposition 12.1 of Biss, Dugger and Isaksen: `mk a b` is a nonzero left zero divisor of the
-sedenions exactly when `a` and `b` are imaginary, orthogonal, and of equal nonzero squared norm. -/
+sedenions exactly when `a` and `b` are imaginary, orthogonal, and of equal nonzero squared norm.
+The hypothesis `hsq` is needed: over a field with `2 ≠ 0` and `I * I = -1` the operand
+`1 + I e_j`, `j ≠ 0`, is a zero divisor with real part `1`
+(`Tower.finrank_ker_mulLeft_one_add_smul_e` of `GororobaMath.CayleyDickson.TwoTermComplexNullity`),
+and `(p, I p)` with `p` pure and nonzero is one whose halves have the norms `dot p p` and
+`-dot p p` (`Tower.finrank_ker_mulLeft_mk_smul_self` of
+`GororobaMath.CayleyDickson.SedenionNullityBound`). -/
 theorem mk_isLeftZeroDivisor_iff (hsq : ∀ x : F, 0 ≤ x * x) (a b : Tower F 3) :
     ((mk a b : Tower F 4) ≠ 0 ∧ ∃ x : Tower F 4, x ≠ 0 ∧ mk a b * x = 0) ↔
       re 3 a = 0 ∧ re 3 b = 0 ∧ dot 3 a b = 0 ∧ dot 3 a a = dot 3 b b ∧ dot 3 a a ≠ 0 := by
