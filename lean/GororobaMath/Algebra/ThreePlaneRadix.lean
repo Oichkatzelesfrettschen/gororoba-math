@@ -87,7 +87,7 @@ theorem splitRadix_witness {B : ℤ} (hB : 2 ≤ B) :
       zero_add]
   have hr : (B * (B - 1) + 1) % B = 1 := by
     rw [add_comm, Int.add_mul_emod_self_left, Int.emod_eq_of_lt (by omega) (by omega)]
-  rw [splitRadix_eq hB0, hq, hr, if_pos (by omega)]
+  rw [splitRadix_eq hB0, hq, hr, ite_eq_left (by omega)]
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> dsimp only <;> omega
 
 /-- Balancing a residue of a modulus 2 ≤ p ≤ 2 B (B-1) + 1 lands in [-B (B-1), B (B-1)]. -/
@@ -118,7 +118,7 @@ theorem digits_iff {B p c : ℤ} (hB : 2 ≤ B) (hp : 2 ≤ p) (hc : B - 1 ≤ c
     have hb : balance p (B * (B - 1) + 1) = B * (B - 1) + 1 := by
       have h2 : p.tdiv 2 = p / 2 := Int.tdiv_eq_ediv_of_nonneg (by omega)
       unfold balance
-      rw [h2, if_neg (by omega)]
+      rw [h2, ite_eq_right (by omega)]
     have h := (hall (B * (B - 1) + 1) (by omega) (by omega)).1.2
     rw [hb, splitRadix_witness hB] at h
     dsimp only at h
