@@ -1,7 +1,8 @@
 # Layout
 
-What each directory holds, its logical root, its inventory, its gate and its generator. Read before adding, moving or
-regenerating a source, running an on-demand check, or editing any file under `ci/`. `AGENTS.md` ("Layout") points here.
+What each directory holds, its logical root, its inventory, its gate and its generator. This text is the binding expansion
+of the `AGENTS.md` heading of the same name, moved here verbatim; `AGENTS.md` lists the tasks that need it. Paths are
+relative to the repository root.
 
 - `lean/GororobaMath/` is the library; `lean/GororobaMath.lean` imports every
   module of it, and a new module is added there in the commit that creates

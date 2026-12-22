@@ -10,19 +10,36 @@ gororoba repository shares; this file governs where the two differ.
 
 ## Layout
 
-Read [`docs/layout.md`](docs/layout.md#layout) before adding, moving or regenerating a source, running an on-demand check, or editing any file under `ci/`: it gives each directory's contents, logical root, inventory, gate and generator. That file governs; these rules hold for every edit:
+[`docs/layout.md`](docs/layout.md#layout) gives each directory's contents, logical root, inventory, gate and generator, and a citation of this heading resolves there. Read it before any of these:
+
+- adding, moving or regenerating a source, or editing a source whose header
+  names a generator;
+- running an on-demand check, or replaying a retained bundle;
+- adding or editing a file under `ci/`, `agda/`, `cuda/`, `rocq/analysis/`,
+  `rocq/delegation/`, `rocq/k2-instances/` or `rocq/iso-lift-columns/`;
+- editing a `kernel-assumptions.txt`, a file of `lean/audit/`,
+  `lean/AxiomAudit.lean`, or either fixture below;
+- writing a `trap` in a shell script anywhere.
+
+These rules bind every edit, read or not; where the wording differs, the file's decides:
 
 - Put a new Lean module in the directory of its subject, declare its results
   in that subject's namespace, and add it to `lean/GororobaMath.lean` in the
   same commit.
 - Import neither `lean/ReplayFixture.lean` nor `lean/AuditFixture.lean` from a
-  library module: both are known-bad inputs of the gate.
+  library module, and repair neither. The first is a declaration of type
+  `False` under `debug.skipKernelTC` that the build and the axiom audit
+  accept and the kernel replay rejects; the second holds the unproved
+  statements the axiom audit rejects.
 - Change a rendered source through its generator, in the same commit:
-  `rocq/k2-instances/`, `rocq/iso-lift-columns/`, the rendered sources of
-  `rocq/delegation/`, and those `ci/quantum-sources/` renders into
-  `rocq/quantum/`.
+  the modules of `rocq/k2-instances/` and `rocq/iso-lift-columns/`, the
+  rendered sources of `rocq/delegation/`, and those of `rocq/quantum/` that
+  `ci/quantum-sources/` renders.
 - The admission gate compiles none of `agda/`, `cuda/`, `rocq/analysis/`,
-  `rocq/k2-instances/` and `rocq/iso-lift-columns/`.
+  `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
+  leaves their proofs unchecked. The last two have nightly workflows. No
+  workflow and no scan reads `rocq/analysis/` or its axiom ledger:
+  `ci/check_rocq_analysis.sh`, run by hand, is its only check.
 
 ## Statements and proofs
 
@@ -107,7 +124,9 @@ Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-
   `rocq/quantum/kernel-assumptions.txt` and
   `rocq/delegation/kernel-assumptions.txt` (empty).
   A change that adds or removes an
-  axiom a tree rests on changes that tree's ledger in the same commit.
+  axiom a tree rests on changes that tree's ledger in the same commit. The
+  ledgers of `rocq/k2-instances`, `rocq/iso-lift-columns` and `rocq/analysis`
+  are compared by those trees' own checks ("Layout").
 - Kernel replay evidence for a gororoba-open receipt comes from
   `ci/kernel_replay_evidence.py`, which compiles, kernel-checks and writes the
   evidence file and the retained logs and object into a directory outside
@@ -201,16 +220,35 @@ there.
 
 ## Landing
 
-Edit in a session worktree under `~/worktrees/gororoba-math/<branch>`, commit, and land by pull request, merged by merge commit, with the review chain of the workspace guide ("Reviews and merges"). Read [`docs/landing.md`](docs/landing.md#landing) before landing or merging, editing a workflow or a gate script (`ci/main_gate.sh`, `ci/check*.sh`), running or dispatching a gate, posting a gate status, handling a red `main`, or citing a proof by commit. That file governs; in brief:
+Edit in a session worktree under `~/worktrees/gororoba-math/<branch>`,
+commit, run `sh ci/check.sh`, and `sh ci/check_rocq.sh` when the change
+touches `rocq/` or the Rocq scripts, and land by pull request, merged by
+merge commit so that an imported history stays, with the review chain of
+the workspace guide ("Reviews and merges").
+
+[`docs/landing.md`](docs/landing.md#landing) holds the tiers of the gate, what each tier leaves to a later run and for how long, and the dispatch and status commands, and a citation of this heading resolves there. Read it before any of these:
+
+- landing or merging a pull request, or working on one from a fork;
+- adding a `vm_compute` certificate, or changing `ci/`, a workflow, a
+  toolchain file or a `_RocqProject`;
+- running or dispatching a gate, posting a gate status, or handling a red
+  `main`;
+- citing a proof by commit, or stating that a commit is fully gated.
+
+These rules bind every landing, read or not; where the wording differs, the file's decides:
 
 - A pull request merges with the `quick` workflow green. Before
   `gh pr merge`, run `REPOSITORY=OWNER/REPO HEAD_SHA=SHA sh ci/main_gate.sh`
   from the build host, and wait for the repair when it exits 1.
-- The full gates are `sh ci/check.sh` (Lean, on the compute workstation, on
-  demand) and `sh ci/check_rocq.sh` (Rocq, on every push to `main` and
-  nightly).
-- A record cites a proof only at a commit whose newest Lean verdict and
-  `rocq` run are green.
+- A green `quick` is not a full gate. The full Lean gate, `sh ci/check.sh`,
+  runs on the compute workstation on demand or by manual dispatch of the
+  `lean` workflow, and no scheduled run produces its verdict. The full Rocq
+  gate, `sh ci/check_rocq.sh`, runs nightly on `main`, on every push to
+  `main` and on manual dispatch; only the nightly run, or a dispatch with
+  `-f kernel=pure`, re-checks with the checker's own reduction.
+- A commit of `main` is fully gated when its newest Lean verdict (a
+  `lean-full-gate` status or a `lean` run) and its `rocq` run are green;
+  a record that cites a proof by commit and digest names such a commit.
 
 ## Text
 
