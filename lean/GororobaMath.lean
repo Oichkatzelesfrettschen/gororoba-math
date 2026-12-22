@@ -328,6 +328,9 @@ public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
 public import GororobaMath.CayleyDickson.SplitNullCone
+public import GororobaMath.CayleyDickson.LeftMulPolarization
+public import GororobaMath.CayleyDickson.LowIndexSpan
+public import GororobaMath.CayleyDickson.MutationSplitForm
 public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
