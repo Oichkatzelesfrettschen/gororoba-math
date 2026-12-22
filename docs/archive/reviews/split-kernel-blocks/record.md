@@ -1,7 +1,7 @@
 # Split kernel blocks and the nullity bound at level 4: review record
 
 PR 396 adds `SplitKernelBlocks.lean` and `SedenionNullityBound.lean`, removes two theorems that two modules declared under
-one name, and adds a scan for repeated names to `ci/check.sh`. `workspace/review_tier.py` rules read tier T3 (Lean sources
+one name, and adds a scan for repeated names to `ci/check.sh`. `TwoTermNullityCensus.lean` joined after the first pass. `workspace/review_tier.py` rules read tier T3 (Lean sources
 and `ci/`, over 300 changed lines). Both readers of the pair read 9c053c94c on one brief that named each claim and what
 refutes it; the brief stays in the ignored `local/`.
 
@@ -16,7 +16,10 @@ refutes it; the brief stays in the ignored `local/`.
   header. The code read is `subsumesInfo` in `src/lean/Lean/Environment.lean` of the toolchain.
 - The scan reports three repeated names on 9a8b4f0ff and one after this change.
 
-## Readers
+- The census of `TwoTermNullityCensus.lean`: ranks over `F_7` of all ordered pairs at levels 3, 4 and 5 give 126 and 84 at
+  level 4, and 342, 168, 168 and 252 at level 5; the census rule holds for every nonzero value from level 3 to 4 and 4 to 5.
+
+## Readers, first pass (9c053c94c)
 
 | Reader | Route | Outcome |
 |---|---|---|
@@ -24,7 +27,7 @@ refutes it; the brief stays in the ignored `local/`.
 | opencode `opencode/hy4-flash-free#high` | `workspace/opencode-redteam.sh --visibility public` | refused: the shared Zen free limit was reached |
 | opencode `opencode-go/subq-savant-1.4-free#high` | the same | report, 3 findings and 2 notes; its shell was denied, so it checked by reading and by hand |
 
-## Dispositions
+## Dispositions, first pass
 
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
@@ -37,3 +40,17 @@ refutes it; the brief stays in the ignored `local/`.
 
 The clash of a new lemma name with `AnnihilatorBound.lean` appeared in the first build of the root module, before the
 review, and led to the scan.
+
+## Readers, second pass (9c053c94c..c33666c1e)
+
+| Reader | Route | Outcome |
+|---|---|---|
+| agy `gemini-4-neon-low` | `workspace/agy-review.sh` | report, no finding; its own exact ranks over `F_5` confirm the census rule for `k = 0` to `4` and the level-5 values |
+| opencode `opencode-go/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh --visibility public` | report, 1 finding and 1 note; its shell was denied, so it checked by reading and by hand |
+
+## Dispositions, second pass
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| 7 | Savant | the scan decides from one of the two modules, so an authored lemma with the name form of a generated one can be left out | Fixed in 36b987699: the ranges are read per module, and either module decides. Four scratch modules confirm it: an authored `Foo.eq_1` in two modules and a shared theorem are both reported |
+| 8 | Savant | `mul_add_mul_of_re_eq_zero_re` of `ScalarMutation.lean` is a form of `mul_add_mul_of_re_eq_zero` | Boundary: it precedes this change, its docstring names the original, and retained records cite the file by sha256 |
