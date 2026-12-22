@@ -20,7 +20,7 @@ therefore holds pairs `[p, 0]` alone, in the columns from `k` on and in the righ
 `[p, 0] * [u, 0]⁻¹ = [p, 0] * [0, u] = bot`. Bottom absorbs the difference and the product, and
 each component reads every later one, so one bottom at the end reaches all of them. When `k` is
 the last index, no row lies below it, and the last component is `[v, 1] * [1, 0] = [v, 0]` with
-`v` the reduced right side, which vanishes exactly when the system has a solution.
+`v` the reduced right side. The field element `v` is zero exactly when the system has a solution.
 
 ## Main results
 

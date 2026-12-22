@@ -132,8 +132,8 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   x * 129; each value of `combine` must lie in [0, p), and a recombination without its last reduction must leave that
   range; `ci/compare_wheel_elimination.sh` compares `WheelElimination.solve` of `LinearAlgebra/WheelElimination.lean`
   over the wheel and over the common meadow of the rationals with `solve` and `meadow_solve` of gororoba-quantum's
-  `wheel_algebra.py` on 19076 systems of sizes 1 to 4, and rejects a wheel whose reciprocal of zero is bottom and a
-  meadow with `0^-1 = 0`. Each runs on demand and rejects a
+  `wheel_algebra.py` on 19076 systems of sizes 1 to 4, and rejects a wheel whose reciprocal of zero is bottom, a
+  meadow with `0^-1 = 0` and a loop whose elimination passes start one row late. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,

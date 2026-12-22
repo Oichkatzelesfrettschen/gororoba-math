@@ -4,8 +4,9 @@
 sides, and the Lean program that evaluates `WheelElimination.solve` on them over the wheel and over the common meadow
 of the rationals. `reference QUANTUM CASES OUT` evaluates `solve` and `meadow_solve` of
 gororoba_quantum/wheel_algebra.py in the gororoba-quantum checkout QUANTUM on the same systems. `mutant-inverse` does
-so with the reciprocal of zero set to bottom, and `mutant-meadow` with 0^-1 = 0 in the meadow. `compare OUT LEAN_TXT`
-requires equal lines and exits 1 on a difference.
+so with the reciprocal of zero set to bottom, `mutant-meadow` with 0^-1 = 0 in the meadow, and `mutant-loop` with
+every elimination pass starting one row late. `compare OUT LEAN_TXT` requires equal lines and exits 3 on a
+difference, a status that no failure of the interpreter shares.
 """
 
 from __future__ import annotations
@@ -15,10 +16,13 @@ import sys
 from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
+from types import ModuleType
 
 VALUES = (-1, 0, 1)
 STRIDE = 29
 System = tuple[list[list[Fraction]], list[Fraction]]
+DIFFERENCE = 3
+ROWS = "for i in range(c + 1, n):"
 
 
 def fixed_systems() -> Iterator[System]:
@@ -98,10 +102,25 @@ def write_cases(path: Path) -> None:
             out.write(" ".join([str(len(rhs)), *map(str, values)]) + "\n")
 
 
+def late_rows(source: Path) -> ModuleType:
+    """The module at source with every elimination pass starting at row c + 2."""
+    text = source.read_text()
+    for name in ("solve", "meadow_solve"):
+        body = text.split(f"\ndef {name}(", 1)[1].split("\ndef ", 1)[0]
+        if body.count(ROWS) != 1:
+            raise SystemExit(f"compare_wheel_elimination: {name} holds {body.count(ROWS)} elimination row loops, not 1")
+    module = ModuleType("wheel_algebra_late_rows")
+    sys.modules[module.__name__] = module
+    exec(compile(text.replace(ROWS, ROWS.replace("1", "2")), str(source), "exec"), module.__dict__)  # noqa: S102 - the reference checkout's own source
+    return module
+
+
 def reference(quantum: Path, cases: Path, out: Path, mutation: str) -> None:
     sys.path.insert(0, str(quantum / "gororoba_quantum"))
     import wheel_algebra as wheel
 
+    if mutation == "mutant-loop":
+        wheel = late_rows(quantum / "gororoba_quantum" / "wheel_algebra.py")
     if mutation == "mutant-inverse":
         inverse = wheel.Wheel.inv
         wheel.Wheel.inv = lambda w: wheel.BOTTOM if w == wheel.ZERO else inverse(w)
@@ -123,7 +142,7 @@ def compare(reference_out: Path, lean_out: Path) -> int:
     if not expected or len(expected) != len(found) or differing:
         message = f"{differing} systems differ, {len(expected)} expected and {len(found)} found"
         print(f"compare_wheel_elimination: {message}", file=sys.stderr)
-        return 1
+        return DIFFERENCE
     kinds = [word for line in found for word in line.split()]
     counts = ", ".join(f"{kinds.count(kind)} {kind}" for kind in ("infinity", "bottom", "error"))
     print(f"compare_wheel_elimination: {len(found)} systems agree over the wheel and the common meadow ({counts})")
@@ -135,7 +154,7 @@ def main(argv: list[str]) -> int:
         write_cases(Path(argv[2]))
         Path(argv[3]).write_text(lean_program())
         return 0
-    if len(argv) == 5 and argv[1] in {"reference", "mutant-inverse", "mutant-meadow"}:
+    if len(argv) == 5 and argv[1] in {"reference", "mutant-inverse", "mutant-meadow", "mutant-loop"}:
         reference(Path(argv[2]), Path(argv[3]), Path(argv[4]), argv[1])
         return 0
     if len(argv) == 4 and argv[1] == "compare":

@@ -8,8 +8,9 @@
 # component as its value or the error. The systems are every 2 x 2 matrix over
 # {-1, 0, 1} and every 29th 3 x 3 one, each with every right side over
 # {-1, 0, 1}, and fixed systems with other rational entries at sizes 1 to 4.
-# The comparator must also reject two mutated references: a reciprocal of zero
-# that is bottom in place of infinity, and a meadow with 0^-1 = 0. Prints one
+# The comparator must also reject three mutated references: a reciprocal of zero
+# that is bottom in place of infinity, a meadow with 0^-1 = 0, and a loop whose
+# elimination passes start one row late. Prints one
 # summary line, then the gororoba-quantum commit and the sha256 of
 # wheel_algebra.py. Runs on demand, outside ci/check.sh, because it reads
 # another repository.
@@ -41,17 +42,17 @@ trap 'exit 143' TERM
 work=$(mktemp -d)
 
 "$PYTHON" -B "$here/compare_wheel_elimination.py" cases "$work/cases.txt" "$work/WheelCases.lean"
-for kind in reference mutant-inverse mutant-meadow; do
+for kind in reference mutant-inverse mutant-meadow mutant-loop; do
   "$PYTHON" -B "$here/compare_wheel_elimination.py" "$kind" "$quantum" "$work/cases.txt" "$work/$kind.txt"
 done
 cd "$root/lean"
 lake env lean --run "$work/WheelCases.lean" "$work/cases.txt" >"$work/lean.txt"
-"$PYTHON" -B "$here/compare_wheel_elimination.py" compare "$work/reference.txt" "$work/lean.txt"
-for kind in mutant-inverse mutant-meadow; do
+"$PYTHON" -B "$here/compare_wheel_elimination.py" compare "$work/reference.txt" "$work/lean.txt" || exit 1
+for kind in mutant-inverse mutant-meadow mutant-loop; do
   status=0
   "$PYTHON" -B "$here/compare_wheel_elimination.py" compare "$work/$kind.txt" "$work/lean.txt" >/dev/null 2>&1 || status=$?
-  [ "$status" -eq 1 ] || {
-    echo "compare_wheel_elimination: the comparison with $kind ended with status $status, not 1" >&2
+  [ "$status" -eq 3 ] || {
+    echo "compare_wheel_elimination: the comparison with $kind ended with status $status, not 3" >&2
     exit 1
   }
 done
