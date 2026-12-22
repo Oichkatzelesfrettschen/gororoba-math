@@ -6,6 +6,7 @@ public import GororobaMath.CayleyDickson.TowerModule
 public import GororobaMath.CayleyDickson.TwoTerm
 public import GororobaMath.CayleyDickson.TwoTermNullity
 public import GororobaMath.CayleyDickson.TwoTermComplexNullity
+public import GororobaMath.CayleyDickson.TwoTermNullityCensus
 public import GororobaMath.CayleyDickson.TwoTermRecursion
 public import GororobaMath.CayleyDickson.AlignedPairSpectrum
 public import GororobaMath.CayleyDickson.AnnihilatorSpectrum
@@ -331,6 +332,8 @@ public import GororobaMath.CayleyDickson.SplitNullCone
 public import GororobaMath.CayleyDickson.LeftMulPolarization
 public import GororobaMath.CayleyDickson.LowIndexSpan
 public import GororobaMath.CayleyDickson.MutationSplitForm
+public import GororobaMath.CayleyDickson.SplitKernelBlocks
+public import GororobaMath.CayleyDickson.SedenionNullityBound
 public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
