@@ -11,7 +11,10 @@ Convention: `Tower R 7` is the 128-dimensional algebra of `GororobaMath.CayleyDi
 `e_1, ..., e_7, e_8, e_16, e_32, e_64`. Left multiplication by a basis element sends a basis
 element to a signed basis element (`Tower.e_mul_e`), so the composite
 `ω = L(e_1) ∘ L(e_2) ∘ ... ∘ L(e_64)` acts on signed basis indices, and `leftAct` records that
-action with `true` for the negative sign. The exclusive or of the eleven chain indices is `120`.
+action with `true` for the negative sign. The exclusive or of the eleven chain indices is `120`,
+and the mask `chainSign` tabulates the sign of `ω (e x)`. Eleven pairwise anticommuting operators
+of square `-1` satisfy the last two results by the Clifford sign rule; this module evaluates the
+signs of the tower instead. Kernel times are three runs of Lean 4.35.0 on an x86-64 workstation.
 
 ## Main results
 
@@ -38,25 +41,61 @@ def leftAct (k : ℕ) (p : BitVec k) (s : Bool × BitVec k) : Bool × BitVec k :
 /-- The signed basis index of `ω (e x)`: the chain units act from the left, `e_64` first. -/
 def chainAct (x : BitVec 7) : Bool × BitVec 7 := chainIndex.foldr (leftAct 7) (false, x)
 
-/-- The 128 indices take the exclusive or with `120`: 128 goals of eleven sign steps each. -/
-theorem chainAct_index : ∀ x : BitVec 7, (chainAct x).2 = x ^^^ 120#7 := by
+/-- Bit `x` is set when `ω (e x)` carries the negative sign; `chainAct_eq` binds the mask to
+`chainAct`. -/
+def chainSign : BitVec 128 := 0xfeff0000ffff00000000ffff0000fffe#128
+
+/-- The chain action takes the exclusive or of the index with `120` and reads its sign from
+`chainSign`: 128 goals of eleven sign steps each, 1.3 to 1.5 s of kernel checking. -/
+theorem chainAct_eq :
+    ∀ x : BitVec 7, chainAct x = (chainSign.getLsbD x.toNat, x ^^^ 120#7) := by
   decide +kernel
 
-/-- No index is fixed: 128 goals of eleven sign steps each. -/
-theorem chainAct_index_ne : ∀ x : BitVec 7, (chainAct x).2 ≠ x := by
+theorem chainAct_index (x : BitVec 7) : (chainAct x).2 = x ^^^ 120#7 := by rw [chainAct_eq]
+
+/-- No index is fixed, since `120` is not zero. -/
+theorem chainAct_index_ne (x : BitVec 7) : (chainAct x).2 ≠ x := by
+  rw [chainAct_index]
+  intro h
+  have h' : x ^^^ (x ^^^ 120#7) = x ^^^ x := congrArg (x ^^^ ·) h
+  rw [← BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor] at h'
+  exact absurd h' (by decide)
+
+/-- The sign of the starting index factors out of every composite of left multiplications. -/
+theorem foldr_leftAct (k : ℕ) (l : List (BitVec k)) (b : Bool) (x : BitVec k) :
+    l.foldr (leftAct k) (b, x) =
+      (xor b (l.foldr (leftAct k) (false, x)).1, (l.foldr (leftAct k) (false, x)).2) := by
+  induction l with
+  | nil => simp
+  | cons p l ih => simp only [List.foldr_cons, ih, leftAct, Bool.xor_assoc]
+
+/-- The sign mask is invariant under the exclusive or with `120`: 128 goals of two bit reads
+each, 25 to 36 ms of kernel checking. -/
+theorem chainSign_xor : ∀ x : BitVec 7,
+    chainSign.getLsbD (x ^^^ 120#7).toNat = chainSign.getLsbD x.toNat := by
   decide +kernel
 
-/-- Applying the chain action twice returns every index with a positive sign: 128 goals of 22
-sign steps each. -/
-theorem chainAct_twice :
-    ∀ x : BitVec 7, chainIndex.foldr (leftAct 7) (chainAct x) = (false, x) := by
+/-- Applying the chain action twice returns every index with a positive sign. -/
+theorem chainAct_twice (x : BitVec 7) :
+    chainIndex.foldr (leftAct 7) (chainAct x) = (false, x) := by
+  rw [chainAct_eq, foldr_leftAct]
+  change (xor _ (chainAct (x ^^^ 120#7)).1, (chainAct (x ^^^ 120#7)).2) = _
+  rw [chainAct_eq, chainSign_xor, Bool.xor_self, BitVec.xor_assoc, BitVec.xor_self,
+    BitVec.xor_zero]
+
+/-- The signs of `L(e_p) ∘ ω` and `ω ∘ L(e_p)` agree for each chain unit: 1408 goals of two sign
+steps and two bit reads each, 1.4 to 2.1 s of kernel checking. -/
+theorem negSign_chainSign : ∀ p ∈ chainIndex, ∀ x : BitVec 7,
+    xor (chainSign.getLsbD x.toNat) (negSign 7 p (x ^^^ 120#7)) =
+      xor (negSign 7 p x) (chainSign.getLsbD (p ^^^ x).toNat) := by
   decide +kernel
 
-/-- Each chain unit commutes with the chain action on every signed index of positive sign:
-1408 goals of 24 sign steps each. -/
-theorem leftAct_chainAct : ∀ p ∈ chainIndex, ∀ x : BitVec 7,
+/-- Each chain unit commutes with the chain action on every signed index of positive sign. -/
+theorem leftAct_chainAct (p : BitVec 7) (hp : p ∈ chainIndex) (x : BitVec 7) :
     leftAct 7 p (chainAct x) = chainIndex.foldr (leftAct 7) (leftAct 7 p (false, x)) := by
-  decide +kernel
+  rw [leftAct, leftAct, foldr_leftAct]
+  change _ = (xor _ (chainAct (p ^^^ x)).1, (chainAct (p ^^^ x)).2)
+  rw [chainAct_eq, chainAct_eq, Bool.false_xor, ← negSign_chainSign p hp, BitVec.xor_assoc]
 
 variable (R : Type*) [NonAssocRing R] [StarRing R]
 
