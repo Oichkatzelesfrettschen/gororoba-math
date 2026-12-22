@@ -488,12 +488,21 @@ echo "check: the modules that passed the replay equal the $(wc -l <"$work/module
 # digest recorded here, and where the toolchain's LeanChecker.lean holds
 # replayFromImports again, the two bodies are equal byte for byte.
 replay_pin=5d5cfd284ad19b7c291012aa9fb3e19ad4bf3fb29711c8acba7a67763c6881ea
+# Prints the function through the last line before the next declaration, since a
+# do block runs on past a blank line; blank lines are held back until a line of
+# the body follows.
 replay_body() {
-  awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { exit } on' "$1"
+  awk '
+    /^unsafe def replayFromImports/ { on = 1; print; next }
+    on && /^$/ { blank = blank "\n"; next }
+    on && /^[^ ]/ { exit }
+    on { printf "%s%s\n", blank, $0; blank = "" }' "$1"
 }
-# Succeeds when the body in $1 has the recorded digest.
+# Succeeds when the function in the file $1 has the recorded digest and the file
+# holds no attribute, which could replace the compiled function.
 replay_pinned() {
-  [ "$(sha256sum <"$1" | cut -d' ' -f1)" = "$replay_pin" ]
+  [ "$(replay_body "$1" | sha256sum | cut -d' ' -f1)" = "$replay_pin" ] &&
+    ! grep -Eq '@\[|^ *(local |scoped )?attribute|^ *(local |scoped )?(macro|elab|syntax|notation)' "$1"
 }
 sysroot=$(lake env lean --print-prefix)
 upstream="$sysroot/src/lean/LeanChecker.lean"
@@ -503,8 +512,8 @@ upstream="$sysroot/src/lean/LeanChecker.lean"
 }
 replay_body "$upstream" >"$work/replay-upstream.txt"
 replay_body "$root/ci/replay_modules.lean" >"$work/replay-driver.txt"
-replay_pinned "$work/replay-driver.txt" || {
-  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean v4.35.0" >&2
+replay_pinned "$root/ci/replay_modules.lean" || {
+  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean v4.35.0, or the file holds an attribute or a syntax extension" >&2
   exit 1
 }
 if [ -s "$work/replay-upstream.txt" ] && ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
@@ -512,13 +521,19 @@ if [ -s "$work/replay-upstream.txt" ] && ! cmp -s "$work/replay-upstream.txt" "$
   echo "check: replayFromImports of ci/replay_modules.lean differs from $upstream" >&2
   exit 1
 fi
-# Known-bad input: the driver's body with one character changed is rejected.
-sed '3s/mFile/nFile/' "$work/replay-driver.txt" >"$work/replay-driver.mutant"
-if replay_pinned "$work/replay-driver.mutant"; then
-  echo "check: the replayFromImports digest accepted a copy with one character changed" >&2
-  exit 1
-fi
-echo "check: replayFromImports of ci/replay_modules.lean has its recorded digest, and a copy with one character changed is rejected"
+# Known-bad inputs: one character changed, a statement after a blank line of the
+# function, and an attribute on it are each rejected.
+driver="$root/ci/replay_modules.lean"
+sed 's/^  let mFile /  let nFile /' "$driver" >"$work/replay-mutant-1.lean"
+awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { print "\n  return"; on = 0 } 1' "$driver" >"$work/replay-mutant-2.lean"
+sed 's/^unsafe def replayFromImports/@[implemented_by other]\n&/' "$driver" >"$work/replay-mutant-3.lean"
+for i in 1 2 3; do
+  if cmp -s "$driver" "$work/replay-mutant-$i.lean" || replay_pinned "$work/replay-mutant-$i.lean"; then
+    echo "check: the replayFromImports check accepted changed copy $i" >&2
+    exit 1
+  fi
+done
+echo "check: replayFromImports of ci/replay_modules.lean has its recorded digest, and three changed copies are rejected"
 lake build --wfail ReplayFixture >"$work/replay-fixture-build.log" 2>&1 || {
   cat "$work/replay-fixture-build.log" >&2
   echo "check: the replay fixture failed to build" >&2
