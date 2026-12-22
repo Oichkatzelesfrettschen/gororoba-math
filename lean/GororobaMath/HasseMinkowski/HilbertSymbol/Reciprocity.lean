@@ -197,7 +197,7 @@ Hilbert reciprocity — the product of `(a,b)_v` over *all* places `v` of `ℚ` 
 is the deep quadratic-reciprocity input.  Its proof requires the full explicit formulas at
 every place (including `p = 2`, where only the unit case is available locally) and the
 quadratic reciprocity law assembled over all primes; that is beyond what this file
-formalises.  We record the statement as a `Prop` for downstream reference. -/
+formalizes.  We record the statement as a `Prop` for downstream reference. -/
 
 /-- Hilbert reciprocity for `ℚ`: for nonzero rationals `a, b`, the product of the local
 Hilbert symbols over all places (the finite places `ℚ_[p]` and the archimedean place `ℝ`)
