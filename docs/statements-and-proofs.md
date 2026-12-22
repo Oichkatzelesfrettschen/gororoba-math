@@ -111,7 +111,8 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `DeviceArithmetic3.mm` of that file on a CUDA device, on every entry of 240 cases over modes 0, 1, 2 and 5 and inner
   dimensions up to 131073, once on the integer product of each chunk and once on `combine` of its HH, LL and SS
   accumulators over the `split` digits, and rejects both a kernel and a Lean recombination whose weight x * 128 becomes
-  x * 129. Each runs on demand and rejects a
+  x * 129; each value of `combine` must lie in [0, p), and a recombination without its last reduction must leave that
+  range. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,

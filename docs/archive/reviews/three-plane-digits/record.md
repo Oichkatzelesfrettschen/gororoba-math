@@ -88,3 +88,7 @@ One round on e6af1076f (requested after a rerun of the quick-workflow build, who
   gororoba-quantum 91cf42d42 and 6a1c8ebbf, exit 0 on both: 1440 entries of
   240 cases agree on both Lean paths, each x * 129 mutant differs on 1016, and
   the unreduced recombination leaves [0, p) on 1012.
+- The Advisor read the range check last and found that it closes the masking
+  finding, that the 1012 rejections show the control can fail, and that
+  `docs/statements-and-proofs.md` lacked the third control; the sentence now
+  states it.
