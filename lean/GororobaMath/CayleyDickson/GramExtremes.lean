@@ -9,7 +9,9 @@ public import GororobaMath.CayleyDickson.GramGap
 At ambient dimension D = 2m+2 with m at least 3, every eigenvalue of the
 sum channel lies in [-(m-3)/2, m-3] and every eigenvalue of the difference
 channel in [-(m-1)/2, m-1]. The mixed block 2A-1 then has its spectrum in
-[-(D/2-3), D-9]. Bounds are stated on 2l, so no division enters.
+[-(D/2-3), D-9]. Bounds are stated on 2l, so no division enters. The label
+of a block is the nonzero index whose XOR pairs form its coordinates; it
+names blocks in these docstrings and enters no statement.
 -/
 @[expose] public section
 namespace CayleyDickson.GramGap
@@ -156,8 +158,11 @@ theorem borderWithin {m : R} {f : Op I R} {s : (I → R) → R}
       have := rootInterval l q m (by grind) hq hm
       grind
 
-/-- The recursive blocks whose central labels have at least three
-representatives, which every central label at D ≥ 8 has. -/
+/-- The blocks of `Blocks` whose central labels have at least three
+representatives. At D = 2^n a central label has D/2-1 of them: one at D = 4,
+which is `first`, and at least three from D = 8 on. The value two occurs at no
+power of two, and the intervals fail there: the step above complete s with
+two representatives gives the sum channel the eigenvalue -2 at m = 5. -/
 inductive DeepBlocks : (I : Type) → R → ((I → R) → R) → Op I R → Op I R → Prop where
   | first : DeepBlocks Unit 1 (fun v => v ()) (fun _ _ => 0) (fun _ _ => 0)
   | central {J : Type} {m : R} {s : (J → R) → R} (hm : 3 ≤ m) (hs : Mass m s) :
@@ -205,15 +210,21 @@ theorem mixedExtremes {m : R} {s : (I → R) → R} {a b : Op I R} (hm : 3 ≤ m
   have := (channelExtremes h).2.2 hm 2 (l+1) v (by grind) hn (by intro i; have := eq i; grind)
   grind
 
-omit [LE R] [LT R] [IsLinearOrder R] [LawfulOrderLT R] [OrderedRing R] in
-/-- The label t = D/2+D/4 attains the upper end on the vector (1,1,0). -/
-theorem upperAttained {m : R} {s : (I → R) → R} (hs : Mass m s) (x : Next I) :
-    copy (complete s) 1 (fun y => if y = none then 0 else 1) x =
-      (2*m+1-3) * (if x = none then 0 else 1) := by
+/-- The block of the label t = D/2+D/4, one step above a central label with
+n representatives, attains the upper end 2(2n+1)-7 = D-9 on the vector (1,1,0). -/
+theorem upperAttained [Nonempty I] {n : R} {s : (I → R) → R} (hn : 3 ≤ n) (hs : Mass n s) :
+    ∃ (a b : Op (Next I) R) (v : Next I → R),
+      DeepBlocks (Next I) (2*n+1) (total s) a b ∧ (∃ x, v x ≠ 0) ∧
+      ∀ x, 2*a v x - v x = (2*(2*n+1)-7)*v x := by
+  obtain ⟨i⟩ := ‹Nonempty I›
+  refine ⟨_, _, fun y => if y = none then 0 else 1, .step (.central hn hs) true,
+    ⟨some (false,i), by simp only [reduceCtorEq, ite_false]; grind⟩, ?_⟩
+  intro x
   have := hs (fun _ => 1+1*1) 1 2 (by intro; grind)
   match x with
   | none => simp only [copy, ite_true]; grind
-  | some (b,i) => cases b <;> simp [copy, complete] <;> grind
+  | some (b,i) =>
+    cases b <;> simp only [copy, complete, reduceCtorEq, Bool.false_eq_true, ite_false, ite_true] <;> grind
 
 end Bounds
 
@@ -222,7 +233,7 @@ section Attained
 variable {R : Type} [CommRing R] [LE R] [LT R] [IsLinearOrder R]
   [LawfulOrderLT R] [OrderedRing R]
 
-/-- An antisymmetric pair with zero center. -/
+/-- The pair (v, e v) with zero center. -/
 def pairVector {I : Type} (e : R) (v : I → R) : Next I → R
   | none => 0
   | some (b,i) => if b then e*v i else v i
@@ -277,7 +288,7 @@ theorem differenceLower (k : Nat) :
         simp only [border, Bool.false_eq_true, ite_false, e]
         cases z <;> simp only [pairVector, Bool.not_false, Bool.not_true, Bool.false_eq_true, ite_false, ite_true] <;> grind
 
-/-- At every D = 2m+2 = 2^(k+3) some label attains the lower end of the sum channel. -/
+/-- At every D = 2m+2 = 2^(k+3) some mixed block 2a-1 attains the lower end -(m-2) = -(D/2-3). -/
 theorem lowerAttained (k : Nat) :
     ∃ (I : Type) (m : R) (s : (I → R) → R) (a b : Op I R) (v : I → R),
       DeepBlocks I m s a b ∧ m + 1 = 2^(k+2) ∧ (∃ i, v i ≠ 0) ∧
