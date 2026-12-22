@@ -40,3 +40,11 @@ Readers: `agy` on gemini-4-neon-low and the free `opencode/subq-savant-1.4-free`
 | 6 | "312 MiB of the 10 GB store" gives a limit as a size. | Fixed: "under a repository limit of 10 GB". |
 | 7 | A second save of one commit fails its step. | Boundary, as agy 3. |
 
+## Advisor, head 7c6918259
+
+| # | Point | Disposition |
+|---|---|---|
+| 1 | `continue-on-error` was assumed to absorb a step timeout. | Settled from the runner source (actions/runner 55f52e579, `src/Runner.Worker/StepsRunner.cs`, lines 328 and 353): a step timeout sets the result `Failed`, and `ApplyContinueOnError` runs after it. No timed-out save was observed. |
+| 2 | The Lake probes carry over only when `lean/lakefile.toml` keeps its `weak.` options in the same table. | Confirmed: both sit under `[leanOptions]`, the table of the probes. |
+| 3 | The old limit of 100 minutes may stand elsewhere. | Confirmed absent: `git grep` finds it in `quick.yml` alone outside the archive. |
+| 4 | The cache listing holds no opam entry before this change. | Recorded: the 2026-12-22T05:07Z listing has one `lean-build-` and six `lake-` entries, so an absent opam entry predates the first save. |
