@@ -11,7 +11,9 @@ public import Mathlib.NumberTheory.Padics.RingHoms
 
 Convention: the product of `Tower K k` is the Cayley-Dickson product
 `(a, b) (c, d) = (a c - star d b, d a + b star c)` with the identity as the star of `K`, and
-`dot k x x` is the norm of `x`, the sum of the squares of its `2 ^ k` coordinates.
+`dot k x x` is the norm form of `x`, the sum of the squares of its `2 ^ k` coordinates.
+Mathlib gives `ℚ_[p]` no star, so the theorems take `StarRing ℚ_[p]`, and `TrivialStar ℚ_[p]` where
+the product enters, as hypotheses; `starRingOfComm` satisfies both.
 
 The norm of level `k` over `ℚ_[p]` is a sum of `2 ^ k` squares. It has a nontrivial zero at level 1
 exactly for `p % 4 = 1`, at level 2 exactly for odd `p`, and at every level from 3 on for every
@@ -160,6 +162,8 @@ private theorem dot_pair {K : Type*} [Field K] (f : Fin 2 → K) :
   rw [Fin.sum_univ_two]
   ring
 
+/-- The square of a unit is 1 modulo 8 and every square is 0, 1 or 4; the `decide` below reads the
+512 triples `(a, b, c)`. -/
 private theorem sum_four_sq_ne_zero (h : Fin 4 → ZMod (2 ^ 3)) (m : Fin 4) (hm : h m = 1) :
     ∑ i, h i ^ 2 ≠ 0 := by
   have key : ∀ a b c : ZMod (2 ^ 3), 1 + a ^ 2 + b ^ 2 + c ^ 2 ≠ 0 := by decide
