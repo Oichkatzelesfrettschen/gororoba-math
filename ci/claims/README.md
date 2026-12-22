@@ -156,7 +156,7 @@ list again from the ledger sources, which is how a new row or a moved commit
 enters it.
 
 The registry of gororoba-open holds 1607 claims at the listed commit and the
-ledger holds the 505 that concern the Cayley-Dickson algebras, chosen by the
+ledger holds the 508 that concern the Cayley-Dickson algebras, chosen by the
 reading of the registry; the list fixes that choice and does not derive it.
 For the findings ledger of gororoba-quantum the list is the whole file.
 
@@ -194,10 +194,12 @@ For the findings ledger of gororoba-quantum the list is the whole file.
 
 The operator and idempotent corrections share one registry revision.
 `TOWER_CLAIMS` selects C-203, C-221, C-224, C-337, C-416 and C-1800
-at `TOWER_COMMIT`. Other registry entries and document lines retain
-`OPEN_COMMIT`. The source check changes the commit alone on a copy of
-C-337 and moves C-576 in the opposite direction on a second copy.
-Both changes require rejection even with the correct statement digests.
+at `TOWER_COMMIT`, and `NULL_CONE_CLAIMS` selects C-1805 at
+`NULL_CONE_COMMIT`, the merge that registers it. Other registry entries
+and document lines retain `OPEN_COMMIT`. The source check changes the
+commit alone on a copy of C-337, moves C-576 in the opposite direction
+on a second copy and moves C-1805 to `OPEN_COMMIT` on a third. Each
+change requires rejection even with the correct statement digests.
 
 C-337 uses the three commutators that span the real octonion derivations.
 C-1800 preserves the original operator and its 21 independent failures
