@@ -97,6 +97,7 @@ public import GororobaMath.CayleyDickson.NormMultiplicative
 public import GororobaMath.CayleyDickson.MomentSpectrumBound
 public import GororobaMath.CayleyDickson.MulNormBound
 public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
+public import GororobaMath.CayleyDickson.NormMultiplicativeForm
 public import GororobaMath.CayleyDickson.TwoTermSingularity
 public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramConcentration
