@@ -20,6 +20,9 @@ The branch adds the row of C-1805 (gororoba-open at 2db85464d) to `ci/claims/led
 
 Neither reader found a clause of the claim that the three theorems leave out.
 
+Rows 1 and 2 were settled in 9f9418873. The owner was offered further readers on that head and chose none (2026-12-22). The Advisor read it
+with these dispositions, upheld both and confirmed that the three theorems state the claim.
+
 ## Validation
 
 - `ci/claims/expected_sources.py` with both checkouts: 1,544 sources match; `ci/check_claims_ledger.py`: exit 0.
