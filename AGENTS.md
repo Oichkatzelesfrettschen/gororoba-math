@@ -10,10 +10,11 @@ gororoba repository shares; this file governs where the two differ.
 
 ## Layout
 
-Read [`docs/layout.md`](docs/layout.md#layout) before adding, moving or regenerating a source, running an on-demand check, or editing a script under `ci/`: it gives each directory's contents, logical root, inventory, gate and generator. That file governs; these rules hold for every edit:
+Read [`docs/layout.md`](docs/layout.md#layout) before adding, moving or regenerating a source, running an on-demand check, or editing any file under `ci/`: it gives each directory's contents, logical root, inventory, gate and generator. That file governs; these rules hold for every edit:
 
-- Add a new Lean module to `lean/GororobaMath.lean` in the commit that creates
-  it, and declare its results in the namespace of its subject's directory.
+- Put a new Lean module in the directory of its subject, declare its results
+  in that subject's namespace, and add it to `lean/GororobaMath.lean` in the
+  same commit.
 - Import neither `lean/ReplayFixture.lean` nor `lean/AuditFixture.lean` from a
   library module: both are known-bad inputs of the gate.
 - Change a rendered source through its generator, in the same commit:
@@ -200,7 +201,7 @@ there.
 
 ## Landing
 
-Edit in a session worktree under `~/worktrees/gororoba-math/<branch>`, commit, and land by pull request, merged by merge commit, with the review chain of the workspace guide ("Reviews and merges"). Read [`docs/landing.md`](docs/landing.md#landing) before landing or merging, running or dispatching a gate, posting a gate status, handling a red `main`, or citing a proof by commit. That file governs; in brief:
+Edit in a session worktree under `~/worktrees/gororoba-math/<branch>`, commit, and land by pull request, merged by merge commit, with the review chain of the workspace guide ("Reviews and merges"). Read [`docs/landing.md`](docs/landing.md#landing) before landing or merging, editing a workflow or a gate script (`ci/main_gate.sh`, `ci/check*.sh`), running or dispatching a gate, posting a gate status, handling a red `main`, or citing a proof by commit. That file governs; in brief:
 
 - A pull request merges with the `quick` workflow green. Before
   `gh pr merge`, run `REPOSITORY=OWNER/REPO HEAD_SHA=SHA sh ci/main_gate.sh`

@@ -1,8 +1,8 @@
 # Landing
 
 The admission gate, its two tiers, the checks each tier leaves to a later run, and the route to `main`. Read before
-landing or merging a pull request, running or dispatching a gate, posting a gate status, handling a red `main`, or
-citing a proof by commit. `AGENTS.md` ("Landing") points here.
+landing or merging a pull request, editing a workflow or a gate script, running or dispatching a gate, posting a gate
+status, handling a red `main`, or citing a proof by commit. `AGENTS.md` ("Landing") points here.
 
 Edit in a session worktree under `~/worktrees/gororoba-math/<branch>`,
 commit, run `sh ci/check.sh`, and `sh ci/check_rocq.sh` when the change
