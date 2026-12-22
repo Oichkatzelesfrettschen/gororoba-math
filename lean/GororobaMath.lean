@@ -344,7 +344,10 @@ public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
 public import GororobaMath.CayleyDickson.CzMatrix
+public import GororobaMath.CayleyDickson.SignParity
 public import GororobaMath.CayleyDickson.BorderedLeftMul
+public import GororobaMath.LinearAlgebra.BorderedRank
+public import GororobaMath.CayleyDickson.SplitRankRule
 public import GororobaMath.CayleyDickson.E8ConjugationIdeal
 public import GororobaMath.CayleyDickson.E8ConjugationIdealEval
 public import GororobaMath.EisenbudGoto.MinimalMultiplicity
