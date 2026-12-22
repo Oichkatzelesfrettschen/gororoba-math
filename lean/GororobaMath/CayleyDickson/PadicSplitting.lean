@@ -14,10 +14,9 @@ Convention: the product of `Tower K k` is the Cayley-Dickson product
 `dot k x x` is the norm of `x`, the sum of the squares of its `2 ^ k` coordinates.
 
 The norm of level `k` over `ℚ_[p]` is a sum of `2 ^ k` squares. It has a nontrivial zero at level 1
-exactly when `-1` is a square, which holds for `p % 4 = 1`; at level 2 exactly for odd `p`; and
-at every level from 3 on for every `p`. At levels up to 3 the nonzero elements of norm 0 are the
-zero divisors, so `Tower ℚ_[p] 3` has zero divisors for every `p`, and `Tower ℚ_[p] 2` has them for
-every `p` except 2.
+exactly for `p % 4 = 1`, at level 2 exactly for odd `p`, and at every level from 3 on for every
+`p`. A nonzero `x` of norm 0 satisfies `x * star x = 0`, and at levels up to 3 every zero divisor
+has norm 0, so the same list of levels decides where the tower over `ℚ_[p]` has zero divisors.
 
 Zeros come from Hensel's lemma for `X ^ 2 - c`: a zero modulo `p` of `a ^ 2 + b ^ 2 + 1` lifts for
 odd `p`, and `x ^ 2 = -7` has a root over `ℤ_[2]` near 1, which gives
@@ -28,9 +27,9 @@ makes one coordinate 1 and the others integral, and `1 + a ^ 2 + b ^ 2 + c ^ 2` 
 ## Main results
 
 * `Tower.exists_dot_self_eq_zero_padic_iff`: the levels with a nonzero element of norm 0.
-* `Tower.exists_mul_eq_zero_iff_exists_dot_self_eq_zero`: at levels up to 3 over a field, zero
-  divisors exist exactly when such an element exists.
-* `Tower.exists_mul_eq_zero_padic_iff`: the levels up to 3 with zero divisors over `ℚ_[p]`.
+* `Tower.exists_mul_eq_zero_iff_dot_self_eq_zero`: at levels up to 3 over a field, a nonzero `x` is
+  a left zero divisor exactly when its norm is 0.
+* `Tower.exists_mul_eq_zero_padic_iff`: the levels with zero divisors over `ℚ_[p]`.
 -/
 
 @[expose] public section
@@ -44,18 +43,18 @@ section Hensel
 variable {p : ℕ} [Fact p.Prime]
 
 /-- Hensel's lemma for `X ^ 2 - c`. -/
-theorem exists_sq_eq_of_norm_lt {a c : ℤ_[p]} (h : ‖a ^ 2 - c‖ < ‖2 * a‖ ^ 2) :
+private theorem exists_sq_eq_of_norm_lt {a c : ℤ_[p]} (h : ‖a ^ 2 - c‖ < ‖2 * a‖ ^ 2) :
     ∃ z : ℤ_[p], z ^ 2 = c := by
   obtain ⟨z, hz, -⟩ := hensels_lemma
     (F := (Polynomial.X ^ 2 - Polynomial.C c : Polynomial ℤ_[p])) (a := a)
     (by simpa [one_add_one_eq_two] using h)
   exact ⟨z, sub_eq_zero.1 (by simpa using hz)⟩
 
-theorem norm_lt_one_iff_toZMod_eq_zero (x : ℤ_[p]) : ‖x‖ < 1 ↔ toZMod x = 0 := by
+private theorem norm_lt_one_iff_toZMod_eq_zero (x : ℤ_[p]) : ‖x‖ < 1 ↔ toZMod x = 0 := by
   rw [← RingHom.mem_ker, ker_toZMod, IsLocalRing.mem_maximalIdeal, PadicInt.mem_nonunits]
 
 /-- For odd `p`, a `p`-adic integer whose residue is a nonzero square is a square. -/
-theorem exists_sq_eq_of_toZMod (hp : p ≠ 2) {c : ℤ_[p]} {r : ZMod p} (hr : r ≠ 0)
+private theorem exists_sq_eq_of_toZMod (hp : p ≠ 2) {c : ℤ_[p]} {r : ZMod p} (hr : r ≠ 0)
     (h : r ^ 2 = toZMod c) : ∃ z : ℤ_[p], z ^ 2 = c := by
   have hr' : toZMod (r.val : ℤ_[p]) = r := by rw [map_natCast, ZMod.natCast_zmod_val]
   have h2 : (2 : ZMod p) ≠ 0 := by
@@ -71,7 +70,7 @@ theorem exists_sq_eq_of_toZMod (hp : p ≠ 2) {c : ℤ_[p]} {r : ZMod p} (hr : r
   rw [hu, one_pow, norm_lt_one_iff_toZMod_eq_zero, map_sub, map_pow, hr', h, sub_self]
 
 /-- `-7` is a square in the 2-adic integers. -/
-theorem exists_sq_eq_neg_seven : ∃ z : ℤ_[2], z ^ 2 = -7 := by
+private theorem exists_sq_eq_neg_seven : ∃ z : ℤ_[2], z ^ 2 = -7 := by
   apply exists_sq_eq_of_norm_lt (a := 1)
   have h8 : ((1 : ℤ_[2]) ^ 2 - -7) = ((2 : ℕ) : ℤ_[2]) ^ 3 := by norm_num
   have h2 : (2 : ℤ_[2]) * 1 = ((2 : ℕ) : ℤ_[2]) ^ 1 := by norm_num
@@ -80,7 +79,7 @@ theorem exists_sq_eq_neg_seven : ∃ z : ℤ_[2], z ^ 2 = -7 := by
 
 /-- A nontrivial zero of a sum of squares over `ℚ_[p]` scales to an integral one with a coordinate
 equal to 1. -/
-theorem exists_integral_of_sum_sq_eq_zero {n : ℕ} {f : Fin n → ℚ_[p]} (hf : f ≠ 0)
+private theorem exists_integral_of_sum_sq_eq_zero {n : ℕ} {f : Fin n → ℚ_[p]} (hf : f ≠ 0)
     (h : ∑ i, f i ^ 2 = 0) : ∃ g : Fin n → ℤ_[p], (∃ m, g m = 1) ∧ ∑ i, g i ^ 2 = 0 := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hf
   have : Nonempty (Fin n) := ⟨j⟩
@@ -113,16 +112,19 @@ theorem exists_dot_self_eq_zero_mono {k l : ℕ} (hkl : k ≤ l)
     refine ⟨mk x 0, fun h => hx (mk_inj.1 (h.trans (zero_eq_mk l))).1, ?_⟩
     rw [dot_mk, h0, dot_zero_left, add_zero]
 
-/-- At levels up to 3 over a field, zero divisors exist exactly when a nonzero element of norm 0
-exists. -/
-theorem exists_mul_eq_zero_iff_exists_dot_self_eq_zero [TrivialStar K] {k : ℕ} (hk : k ≤ 3) :
-    (∃ x y : Tower K k, x ≠ 0 ∧ y ≠ 0 ∧ x * y = 0) ↔ ∃ x : Tower K k, x ≠ 0 ∧ dot k x x = 0 := by
-  constructor
-  · rintro ⟨x, y, hx, hy, h⟩
-    refine ⟨x, hx, by_contra fun h0 => hy (eq_zero_of_smul_eq_zero h0 ?_)⟩
-    rw [← star_mul_mul_of_le_three hk x y, h, mul_zero]
-  · rintro ⟨x, hx, h⟩
-    exact ⟨x, star x, hx, star_ne_zero.2 hx, by rw [(mul_star_eq_dot k x).1, h, zero_smul]⟩
+/-- A nonzero element of norm 0 is a left zero divisor, at every level. -/
+theorem exists_mul_eq_zero_of_dot_self_eq_zero [TrivialStar K] {k : ℕ} {x : Tower K k}
+    (hx : x ≠ 0) (h : dot k x x = 0) : ∃ y : Tower K k, y ≠ 0 ∧ x * y = 0 :=
+  ⟨star x, star_ne_zero.2 hx, by rw [(mul_star_eq_dot k x).1, h, zero_smul]⟩
+
+/-- At levels up to 3 over a field, a nonzero element is a left zero divisor exactly when its norm
+is 0. -/
+theorem exists_mul_eq_zero_iff_dot_self_eq_zero [TrivialStar K] {k : ℕ} (hk : k ≤ 3)
+    {x : Tower K k} (hx : x ≠ 0) : (∃ y : Tower K k, y ≠ 0 ∧ x * y = 0) ↔ dot k x x = 0 := by
+  refine ⟨?_, exists_mul_eq_zero_of_dot_self_eq_zero hx⟩
+  rintro ⟨y, hy, h⟩
+  refine by_contra fun h0 => hy (eq_zero_of_smul_eq_zero h0 ?_)
+  rw [← star_mul_mul_of_le_three hk x y, h, mul_zero]
 
 end Field
 
@@ -177,7 +179,7 @@ private theorem isSquare_neg_one_of_sum_sq (h : Fin 2 → ZMod p) (m : Fin 2) (h
   | 1, hm => exact ⟨h 0, by linear_combination (h 1 + 1) * hm - h0⟩
 
 /-- The quaternion level over `ℚ_[2]` has no nonzero element of norm 0. -/
-theorem dot_self_ne_zero_two_adic [StarRing ℚ_[2]] {x : Tower ℚ_[2] 2} (hx : x ≠ 0) :
+theorem dot_self_ne_zero_level_two_two_adic [StarRing ℚ_[2]] {x : Tower ℚ_[2] 2} (hx : x ≠ 0) :
     dot 2 x x ≠ 0 := by
   intro h0
   obtain ⟨f, rfl⟩ := exists_quad x
@@ -189,7 +191,7 @@ theorem dot_self_ne_zero_two_adic [StarRing ℚ_[2]] {x : Tower ℚ_[2] 2} (hx :
   rwa [map_sum, map_zero, Finset.sum_congr rfl fun i _ => map_pow _ _ _] at h8
 
 /-- For odd `p` the quaternion level over `ℚ_[p]` has a nonzero element of norm 0. -/
-theorem exists_dot_self_eq_zero_of_ne_two [StarRing ℚ_[p]] (hp : p ≠ 2) :
+theorem exists_dot_self_eq_zero_level_two_of_ne_two [StarRing ℚ_[p]] (hp : p ≠ 2) :
     ∃ x : Tower ℚ_[p] 2, x ≠ 0 ∧ dot 2 x x = 0 := by
   obtain ⟨r, s, hrs⟩ := ZMod.sq_add_sq p (-1)
   wlog hr : r ≠ 0 generalizing r s
@@ -210,7 +212,7 @@ theorem exists_dot_self_eq_zero_of_ne_two [StarRing ℚ_[p]] (hp : p ≠ 2) :
     ring
 
 /-- The octonion level over `ℚ_[2]` has a nonzero element of norm 0, from `x ^ 2 = -7`. -/
-theorem exists_dot_self_eq_zero_two_adic [StarRing ℚ_[2]] :
+theorem exists_dot_self_eq_zero_level_three_two_adic [StarRing ℚ_[2]] :
     ∃ x : Tower ℚ_[2] 3, x ≠ 0 ∧ dot 3 x x = 0 := by
   obtain ⟨z, hz⟩ := exists_sq_eq_neg_seven
   have hz' : (z : ℚ_[2]) ^ 2 = -7 := by exact_mod_cast congrArg Subtype.val hz
@@ -229,7 +231,7 @@ theorem exists_dot_self_eq_zero_level_one_iff [StarRing ℚ_[p]] :
     have hp2 : p ≠ 2 := by
       rintro rfl
       obtain ⟨x, hx, h0⟩ := exists_dot_self_eq_zero_mono one_le_two h
-      exact dot_self_ne_zero_two_adic hx h0
+      exact dot_self_ne_zero_level_two_two_adic hx h0
     obtain ⟨x, hx, h0⟩ := h
     obtain ⟨f, rfl⟩ := exists_pair x
     rw [dot_pair] at h0
@@ -269,24 +271,31 @@ theorem exists_dot_self_eq_zero_padic_iff [StarRing ℚ_[p]] {k : ℕ} :
     · exact h1 rfl (exists_dot_self_eq_zero_level_one_iff.1 h)
     · obtain rfl := h2 rfl
       obtain ⟨x, hx, h0⟩ := h
-      exact dot_self_ne_zero_two_adic hx h0
+      exact dot_self_ne_zero_level_two_two_adic hx h0
   · rintro (h | ⟨rfl, h⟩ | ⟨rfl, h⟩)
     · refine exists_dot_self_eq_zero_mono h ?_
       by_cases hp : p = 2
       · subst hp
-        exact exists_dot_self_eq_zero_two_adic
-      · exact exists_dot_self_eq_zero_mono (Nat.le_succ 2) (exists_dot_self_eq_zero_of_ne_two hp)
-    · exact exists_dot_self_eq_zero_of_ne_two h
+        exact exists_dot_self_eq_zero_level_three_two_adic
+      · exact exists_dot_self_eq_zero_mono (Nat.le_succ 2)
+          (exists_dot_self_eq_zero_level_two_of_ne_two hp)
+    · exact exists_dot_self_eq_zero_level_two_of_ne_two h
     · exact exists_dot_self_eq_zero_level_one_iff.2 h
 
-/-- At levels up to 3, the tower over `ℚ_[p]` has zero divisors exactly at level 3, at level 2 for
-odd `p`, and at level 1 for `p % 4 = 1`. -/
-theorem exists_mul_eq_zero_padic_iff [StarRing ℚ_[p]] [TrivialStar ℚ_[p]] {k : ℕ} (hk : k ≤ 3) :
+/-- The levels at which the tower over `ℚ_[p]` has zero divisors. -/
+theorem exists_mul_eq_zero_padic_iff [StarRing ℚ_[p]] [TrivialStar ℚ_[p]] {k : ℕ} :
     (∃ x y : Tower ℚ_[p] k, x ≠ 0 ∧ y ≠ 0 ∧ x * y = 0) ↔
-      k = 3 ∨ (k = 2 ∧ p ≠ 2) ∨ (k = 1 ∧ p % 4 = 1) := by
-  rw [exists_mul_eq_zero_iff_exists_dot_self_eq_zero hk, exists_dot_self_eq_zero_padic_iff]
-  have : 3 ≤ k ↔ k = 3 := ⟨fun h => le_antisymm hk h, fun h => h.ge⟩
-  rw [this]
+      3 ≤ k ∨ (k = 2 ∧ p ≠ 2) ∨ (k = 1 ∧ p % 4 = 1) := by
+  constructor
+  · rintro ⟨x, y, hx, hy, h⟩
+    rcases le_total 3 k with hk | hk
+    · exact Or.inl hk
+    · exact exists_dot_self_eq_zero_padic_iff.1
+        ⟨x, hx, (exists_mul_eq_zero_iff_dot_self_eq_zero hk hx).1 ⟨y, hy, h⟩⟩
+  · intro h
+    obtain ⟨x, hx, h0⟩ := exists_dot_self_eq_zero_padic_iff.2 h
+    obtain ⟨y, hy, hxy⟩ := exists_mul_eq_zero_of_dot_self_eq_zero hx h0
+    exact ⟨x, y, hx, hy, hxy⟩
 
 end Padic
 
