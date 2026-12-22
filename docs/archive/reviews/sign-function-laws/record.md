@@ -27,5 +27,4 @@ Findings: 11. Fixed 8, boundary 3. The Advisor, last among the local readers, fo
 ## Checks
 
 Under Lean 4.35.0 and Mathlib v4.35.0 all six modules build with `--wfail`, their axioms lie inside the allow list, and
-`leanchecker` replays each. The theorem of finding 9 joined `SignTableCounts` after that run: the hosted `build` check
-compiles and audits it, and its replay belongs to the full gate.
+`leanchecker` replays each, the theorem of finding 9 included.

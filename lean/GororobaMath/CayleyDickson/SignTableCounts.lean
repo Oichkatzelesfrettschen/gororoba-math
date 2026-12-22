@@ -112,9 +112,11 @@ theorem iterate_mul_self_eq_zero_iff (hs : IsSignTable s) {m : ℕ} (hm : 1 ≤ 
       fun z => mul s z z := fun z => by
     simp only [Module.Basis.equivFun_apply]
     exact repr_mul_self hs z
-  rw [← (hc.iterate_right m) y, ← hc y, (Tower.basis F n).equivFun.map_eq_zero_iff,
+  have hy : (Tower.basis F n).equivFun (y * y) =
+      mul s ((Tower.basis F n).equivFun y) ((Tower.basis F n).equivFun y) := hc y
+  rw [← (hc.iterate_right m) y, ← hy, (Tower.basis F n).equivFun.map_eq_zero_iff,
     (Tower.basis F n).equivFun.map_eq_zero_iff]
-  exact Tower.iterate_mul_self_eq_zero_iff hm
+  exact Tower.iterate_mul_self_eq_zero_iff hm y
 
 variable [Finite F]
 
