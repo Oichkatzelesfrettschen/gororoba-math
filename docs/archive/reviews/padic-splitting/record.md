@@ -23,9 +23,19 @@ Two readers read one brief (`brief.md` beside this file) at 97e6dbc5a: `agy` on 
 7. agy's conjecture, that the list holds at every level: proved. `Tower.exists_mul_eq_zero_padic_iff` has no bound on `k`.
 8. Savant's conjecture, that the least split level `k` is the least with `2 ^ k > s(F)` for the level `s(F)` of a field: not stated in Lean. Savant names the padding argument that proves it; it is a candidate for a later change.
 
+## Later reader
+
+The free Muse row the owner chose refused on its usage limit, so `opencode-go/subq-savant-1.4-free` read the resolved version a97431f21 with the dispositions above. All five claims hold; claim 4 was open for Mathlib.
+
+9. Monotonicity in the level re-proves `Tower.dot_lift`, `Tower.lift_injective` and `Tower.lift_zero`: fixed, the proof uses them.
+10. The module paragraph said "every zero divisor" where the theorem treats left zero divisors, and a bullet left out the trivial star: fixed.
+11. Level 0 was absent from the list: fixed.
+12. The four private p-adic lemmas against Mathlib v4.35.0: read in its `Padics` directory. `PadicInt.norm_lt_one_iff_dvd` states the same fact through divisibility, and no lemma states it through `toZMod` or gives the square case of `hensels_lemma`: kept.
+13. `exists_pair` and `dot_pair` beside `exists_ofPair` and `dot_ofPair`: kept, since the scaling lemma needs the coordinates as a function on `Fin 2`.
+
 ## Measured
 
-On the compute workstation, Lean 4.35.0 over the built library of 59b098c8, on the committed file (sha256 7b474c848a3b7ca91649f56cb735aca0e9df5073a45c3788f12202f1b02f7f4b):
+On the compute workstation, Lean 4.35.0 over the built library of 59b098c8, on the committed file (sha256 57f3ea45c69573fe9a781b4e3cba1416bff633106de8a292744c53f1e555f2c0):
 
 - `lean -DwarningAsError=true` with the options of `lean/lakefile.toml`: exit 0.
 - `#print axioms` of the two headline theorems, in a file that imports `GororobaMath` and the module: `propext`, `Classical.choice`, `Quot.sound`.

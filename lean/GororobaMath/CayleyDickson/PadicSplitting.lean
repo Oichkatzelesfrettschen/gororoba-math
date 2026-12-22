@@ -15,10 +15,11 @@ Convention: the product of `Tower K k` is the Cayley-Dickson product
 Mathlib gives `ℚ_[p]` no star, so the theorems take `StarRing ℚ_[p]`, and `TrivialStar ℚ_[p]` where
 the product enters, as hypotheses; `starRingOfComm` satisfies both.
 
-The norm of level `k` over `ℚ_[p]` is a sum of `2 ^ k` squares. It has a nontrivial zero at level 1
-exactly for `p % 4 = 1`, at level 2 exactly for odd `p`, and at every level from 3 on for every
-`p`. A nonzero `x` of norm 0 satisfies `x * star x = 0`, and at levels up to 3 every zero divisor
-has norm 0, so the same list of levels decides where the tower over `ℚ_[p]` has zero divisors.
+The norm of level `k` over `ℚ_[p]` is a sum of `2 ^ k` squares. It has no nontrivial zero at level
+0, one at level 1 exactly for `p % 4 = 1`, at level 2 exactly for odd `p`, and at every level from 3
+on for every `p`. A nonzero `x` of norm 0 satisfies `x * star x = 0`, and at levels up to 3 every
+left zero divisor has norm 0, so the same list of levels decides where the tower over `ℚ_[p]` has
+zero divisors.
 
 Zeros come from Hensel's lemma for `X ^ 2 - c`: a zero modulo `p` of `a ^ 2 + b ^ 2 + 1` lifts for
 odd `p`, and `x ^ 2 = -7` has a root over `ℤ_[2]` near 1, which gives
@@ -29,8 +30,8 @@ makes one coordinate 1 and the others integral, and `1 + a ^ 2 + b ^ 2 + c ^ 2` 
 ## Main results
 
 * `Tower.exists_dot_self_eq_zero_padic_iff`: the levels with a nonzero element of norm 0.
-* `Tower.exists_mul_eq_zero_iff_dot_self_eq_zero`: at levels up to 3 over a field, a nonzero `x` is
-  a left zero divisor exactly when its norm is 0.
+* `Tower.exists_mul_eq_zero_iff_dot_self_eq_zero`: at levels up to 3 over a field with
+  trivial star, a nonzero `x` is a left zero divisor exactly when its norm is 0.
 * `Tower.exists_mul_eq_zero_padic_iff`: the levels with zero divisors over `ℚ_[p]`.
 -/
 
@@ -107,12 +108,10 @@ variable {K : Type*} [Field K] [StarRing K]
 /-- A nonzero element of norm 0 gives one at every higher level. -/
 theorem exists_dot_self_eq_zero_mono {k l : ℕ} (hkl : k ≤ l)
     (h : ∃ x : Tower K k, x ≠ 0 ∧ dot k x x = 0) : ∃ x : Tower K l, x ≠ 0 ∧ dot l x x = 0 := by
-  induction l, hkl using Nat.le_induction with
-  | base => exact h
-  | succ l _ ih =>
-    obtain ⟨x, hx, h0⟩ := ih
-    refine ⟨mk x 0, fun h => hx (mk_inj.1 (h.trans (zero_eq_mk l))).1, ?_⟩
-    rw [dot_mk, h0, dot_zero_left, add_zero]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hkl
+  obtain ⟨x, hx, h0⟩ := h
+  exact ⟨lift k m x, fun h => hx (lift_injective k m (h.trans (lift_zero k m).symm)),
+    (dot_lift k m x x).trans h0⟩
 
 /-- A nonzero element of norm 0 is a left zero divisor, at every level. -/
 theorem exists_mul_eq_zero_of_dot_self_eq_zero [TrivialStar K] {k : ℕ} {x : Tower K k}
