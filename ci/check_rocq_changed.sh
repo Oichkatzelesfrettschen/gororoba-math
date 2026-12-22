@@ -58,7 +58,7 @@
 # and leave Other.v, a Base.v change that breaks Dependent.v must fail, and a
 # broken proof must fail; the admission scan must reject an Admitted fixture.
 # Utilities beyond POSIX that it requires, checked at start: GNU tar (-T),
-# md5sum and rustc. Needs git, opam with the rocq-9.3 switch
+# md5sum and rustc; unchecked: grep -o, which the word scan's calibration covers. Needs git, opam with the rocq-9.3 switch
 # (ci/install_rocq.sh), make, getconf and python3 (or PYTHON); --plan needs git.
 # Environment: ROCQ_OBJECTS, ROCQ_JOBS (default the online processor count),
 # ROCQ_BUILD_DIR (parent of the scratch directory, default $TMPDIR or /tmp).
