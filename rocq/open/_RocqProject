@@ -383,6 +383,7 @@ verified/C1463_MatrixColumnIdeal.v
 verified/C1463_CliffordMatrixBasis.v
 verified/C1636_ScheduleProductCount.v
 verified/C1636_ScheduleProgramCount.v
+verified/C1802_TwistedDyadicSchedules.v
 verified/BoxKiteSignCensus.v
 verified/BoxKiteTwoBladeCensus.v
 verified/C1467_OctonionFanoTriples.v
