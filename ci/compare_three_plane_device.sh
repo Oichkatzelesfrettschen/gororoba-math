@@ -7,8 +7,11 @@
 # chunk loop of the kernels against the Lean model, on every output entry of
 # the cases of ci/compare_three_plane_device.py (modes 0, 1, 2 and 5; p = 3,
 # 251, 32009 and 32507; inner dimensions 0, 1, 17 and 300, and 65536, 65537
-# and 131073 on two primes), which also requires a kernel with the
-# recombination weight x * 128 mutated to x * 129 to differ. Prints one
+# and 131073 on two primes). The Lean side runs each case twice, on the
+# integer product of each chunk and on ThreePlane.combine of its three
+# digit-plane accumulators, whose value must lie in [0, p). A kernel and a
+# Lean recombination with the weight x * 128 mutated to x * 129 must differ,
+# and a recombination without its last reduction must leave [0, p). Prints one
 # summary line, then the gororoba-quantum commit and the sha256 of
 # modular_echelon_gpu.py.
 # Runs on demand, outside ci/check.sh, because it reads another repository and
@@ -81,6 +84,14 @@ def combineMutant (p hh ll ss : Int) : Int :=
   let x := ThreePlane.modp p (s - h - l)
   ((h * (16384 : Int).tmod p).tmod p + x * 129 + l).tmod p
 
+def combineUnreduced (p hh ll ss : Int) : Int :=
+  let h := ThreePlane.modp p hh; let l := ThreePlane.modp p ll; let s := ThreePlane.modp p ss
+  let x := ThreePlane.modp p (s - h - l)
+  (h * (16384 : Int).tmod p).tmod p + x * 128 + l
+
+-- mmEntry reduces each chunk again, so the range of the recombination needs its own check.
+def inRange (p : Nat) (vs : List Int) : Nat := if vs.all (fun v => 0 ≤ v && v < p) then 1 else 0
+
 -- Each chunk's HH, LL and SS accumulators over the digits of split3_k, recombined by comb.
 def chunkPlanes (comb : Int → Int → Int → Int → Int) (pat p k i j : Nat) : List Int := Id.run do
   let mut out : Array Int := #[]
@@ -108,9 +119,11 @@ def main (args : List String) : IO Unit := do
         for j in [0:n] do
           let d0 : Int := ((31 * i + 17 * j + 5) % p : Nat)
           let prod := ThreePlane.mmEntry p mode d0 (chunkSums pat p k i j)
-          let planes := ThreePlane.mmEntry p mode d0 (chunkPlanes ThreePlane.combine pat p k i j)
+          let residues := chunkPlanes ThreePlane.combine pat p k i j
+          let planes := ThreePlane.mmEntry p mode d0 residues
+          let unreduced := chunkPlanes combineUnreduced pat p k i j
           let mutant := ThreePlane.mmEntry p mode d0 (chunkPlanes combineMutant pat p k i j)
-          IO.println s!"{c} {i} {j} {prod} {planes} {mutant}"
+          IO.println s!"{c} {i} {j} {prod} {planes} {mutant} {inRange p residues} {inRange p unreduced}"
     | _ => throw (IO.userError s!"bad case line {line}")
 EOF
 cd "$root/lean"

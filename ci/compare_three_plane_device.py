@@ -1,8 +1,10 @@
 """Device comparison of the three-plane product: Lean ThreePlane.mmEntry against DeviceArithmetic3.mm.
 
 cases OUT writes the case list; compare SOURCE LEAN_OUTPUT CASES runs gororoba-quantum's DeviceArithmetic3.mm
-from SOURCE on each case, compares every output entry with the Lean values, and requires a kernel whose
-recombination weight x * 128 is mutated to x * 129 to differ on at least one entry. The entry formulas match
+from SOURCE on each case and compares every output entry with the Lean values, computed from the integer product of
+each chunk and from the Lean recombination of its digit planes, whose value must lie in [0, p). A kernel and a Lean
+recombination whose weight x * 128 is mutated to x * 129 must differ on at least one entry, and a Lean recombination
+without its last reduction must leave [0, p) on at least one. The entry formulas match
 those of the Lean dump in compare_three_plane_device.sh, so a difference in them fails the comparison.
 """
 
@@ -94,11 +96,14 @@ def main() -> int:
     lean = {}
     planes = {}
     lean_mutant = {}
+    out_of_range = unreduced_caught = 0
     for line in Path(sys.argv[3]).read_text(encoding="utf-8").splitlines():
-        c, i, j, v, w, u = (int(a) for a in line.split())
+        c, i, j, v, w, u, in_range, unreduced_in_range = (int(a) for a in line.split())
         lean[(c, i, j)] = v
         planes[(c, i, j)] = w
         lean_mutant[(c, i, j)] = u
+        out_of_range += 1 - in_range
+        unreduced_caught += 1 - unreduced_in_range
     cases = [tuple(int(a) for a in line.split()) for line in Path(sys.argv[4]).read_text(encoding="utf-8").splitlines()]
     reference = device_values(load(source, mutate=False), cases)
     if set(lean) != set(reference):
@@ -125,6 +130,15 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    if out_of_range:
+        print(
+            f"compare_three_plane_device: {out_of_range} entries hold a Lean recombination outside [0, p)",
+            file=sys.stderr,
+        )
+        return 1
+    if unreduced_caught == 0:
+        print("compare_three_plane_device: the unreduced Lean recombination stays inside [0, p)", file=sys.stderr)
+        return 1
     lean_caught = sum(1 for key in lean_mutant if lean_mutant[key] != reference[key])
     if lean_caught == 0:
         print("compare_three_plane_device: the mutated Lean recombination agrees with the device", file=sys.stderr)
@@ -138,7 +152,7 @@ def main() -> int:
         f"compare_three_plane_device: {len(lean)} entries of {len(cases)} cases agree (modes {list(MODES)}, "
         f"p in {list(PRIMES)}, k up to {max(LARGE_K)}), through the integer product and through the Lean "
         f"recombination of the three digit planes; the x * 129 kernel mutant differs on {caught} and the x * 129 "
-        f"Lean recombination on {lean_caught}"
+        f"Lean recombination on {lean_caught}; the unreduced Lean recombination leaves [0, p) on {unreduced_caught}"
     )
     return 0
 
