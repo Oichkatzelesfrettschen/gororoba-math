@@ -405,6 +405,8 @@ public import GororobaMath.CayleyDickson.LevelOneMulCommute
 public import GororobaMath.CayleyDickson.LevelTwoMatrixUnit
 public import GororobaMath.CayleyDickson.MulAlgebraTop
 public import GororobaMath.LinearAlgebra.PfaffianAdjugate
+public import GororobaMath.LinearAlgebra.WheelElimination
+public import GororobaMath.LinearAlgebra.WheelZeroPivot
 public import GororobaMath.LinearAlgebra.RankOneSpace
 public import GororobaMath.QuantumEnergy.TwoQubitTeleportation
 public import GororobaMath.Analysis.SphereMoments
