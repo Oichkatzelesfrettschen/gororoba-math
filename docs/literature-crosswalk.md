@@ -216,7 +216,7 @@ the polynomial and sign obligations.
 
 ## Matrix operations and transfer
 
-The [OpenAI math snapshot](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676)
+The [OpenAI math snapshot](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2)
 uses Lean 4.34.1. These upstream statements have a separate toolchain.
 The local proof imports the Gororoba sphere construction.
 
@@ -233,7 +233,7 @@ The local proof imports the Gororoba sphere construction.
   input 1 and modulus 2 refutes reversal without a recovery hypothesis.
   The proof concerns ideals. Beal's number-field predicates stay upstream.
 * For the November 24 exponent result, `lean/docs/107.md` and
-  [ExactExponent](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean) use
+  [ExactExponent](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean) use
   division-free arithmetic programs and formal polynomial equality.
   First replace each weight by its nonnegative part and sort x ≥ y ≥ z.
   For z = 0 the exponent is x + y. For z > 0 the correction to x + y is
@@ -248,3 +248,27 @@ The local proof imports the Gororoba sphere construction.
   counts word operations. The [proof of Theorem 22](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/ThreeSumApsp/Statements/EndStatement.lean#L49-L50)
   gives an upper bound. The signed inverses used above rely on ring
   addition, so the transfer proof does not apply to this operation.
+
+## Prior formal work outside this workspace
+
+Read on 2026-12-21. Each link opens the declaration at the commit read;
+each source is Lean 4 under Apache-2.0, on a toolchain other than the one
+pinned here. "Ported" names a module of this library; the other rows are
+citations, and their proofs were not replayed here.
+
+| Subject | Upstream declaration | Relation to this library |
+|---|---|---|
+| Leech lattice | [formal-math](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/proof/QL/P01/Claims/Lattices/Leech.lean) `normSq_leechInt`, `ndMin_lam_leech` | Ported in part: LinearAlgebra/LeechMinimum proves the minimum 2 and the distance 1 of every unit vector. Covolume 1 stays upstream. |
+| Leech lattice, theta series | [TauCeti minimum_leechLattice](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/LinearAlgebra/IntegralLattice/Rank24/Leech/Minimum.lean#L215), [theta series](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/NumberTheory/ModularForms/ThetaSeries/Leech.lean#L80) | An independent proof of the minimum; the theta series as a modular form has no counterpart here. |
+| Quadratic forms over ℚ | [LeanPool hasseMinkowski](https://github.com/LeanPool/lean-pool/blob/eb14c088408ccc816028d03f09ef67172fa51b8a/LeanPool/HasseMinkowski/Main.lean#L197), [meyer](https://github.com/LeanPool/lean-pool/blob/eb14c088408ccc816028d03f09ef67172fa51b8a/LeanPool/HasseMinkowski/Main.lean#L202), [TauCeti local-global](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/NumberTheory/QuadraticForm/Global/Rat.lean#L77) | No counterpart here. |
+| Quadratic forms over local fields | [TauCeti rank five](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/NumberTheory/LocalField/QuadraticForm/Isotropy.lean#L213), [LeanPool Hilbert symbol over ℚ₂](https://github.com/LeanPool/lean-pool/blob/eb14c088408ccc816028d03f09ef67172fa51b8a/LeanPool/HasseMinkowski/HilbertSymbol/Two.lean#L1306) | Isotropy of a sum of five or more squares over ℚ_p is the case of unit coefficients 1. |
+| Composition algebras | [LeanPool ranks over rings](https://github.com/LeanPool/lean-pool/blob/eb14c088408ccc816028d03f09ef67172fa51b8a/LeanPool/CompositionAlgebrasOverRings/Composition/RankOneTwoFourEight.lean#L319), [real classification](https://github.com/LeanPool/lean-pool/blob/eb14c088408ccc816028d03f09ef67172fa51b8a/LeanPool/CompositionAlgebras/Composition/Classification.lean#L341) | CayleyDickson/Hurwitz and Clifford/CompositionDimension treat real dimensions; the classification up to isomorphism is upstream. |
+| Octonions, Albert algebra | [TauCeti finrank_g₂](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/Algebra/Octonion/G2.lean#L121), [finrank_eq_twentySeven](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/Algebra/AlbertAlgebra/Basic.lean#L227), [Jordan identity](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/Algebra/AlbertAlgebra/Jordan.lean#L72) | No counterpart here for the Albert algebra. |
+| Structurable algebras | [formal-papers isStructurable_tensorProduct_of_isCompositionAlgebra](https://github.com/google-deepmind/formal-papers/blob/1ca1e239307f2d2978b05c00ad3006539ebf7748/PaperLib/Algebra/NonAssociative/Structurable/CompositionTensor.lean#L1063) | The tensor product of two composition algebras is structurable over every commutative ring with 2 invertible. gororoba-open checks the same identity on basis elements and builds the graded Lie algebra, which has no Lean proof in the sources read. |
+| Clifford periodicity | [TauCeti realCliffordBottEquiv](https://github.com/TauCetiProject/TauCeti/blob/98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0/TauCeti/LinearAlgebra/CliffordAlgebra/BottPeriodicity.lean#L337) | Cliff(p+1, q+1) ≅ Cliff(p, q) ⊗ M₂(ℝ) for every signature. |
+| Moonshine module | [Lean_VOA moonshine](https://github.com/Fedor-Popov/Lean_VOA/blob/b38cd3d8adb991088a070cd1621d0fb2a6f0eee3/VOA/Moonshine/TopPairs.lean#L51), [graded dimension](https://github.com/Fedor-Popov/Lean_VOA/blob/b38cd3d8adb991088a070cd1621d0fb2a6f0eee3/VOA/Moonshine/VnatCarrier.lean#L183) | No counterpart here. Neither source states the congruences of the coefficients of j. |
+| Conformal nets | [OpenAI math family 280](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/280.md) | The Lean part builds an irreducible conformal net from a simple unitary strongly rational vertex operator algebra; its scope note excludes complete rationality and the braided equivalence. |
+
+The search covered the Mathlib tree and open pull requests, the repositories
+above, the Archive of Formal Proofs and GitHub code search. The Lean
+Reservoir index was not searched.
