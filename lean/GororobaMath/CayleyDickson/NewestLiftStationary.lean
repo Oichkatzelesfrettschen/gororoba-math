@@ -1144,7 +1144,7 @@ theorem Perp.stationary_double {x : Tower ℝ (k + 1)} (hx : Perp x) (h0 : dot _
   have hm : moment (mk x 0) = 2 * moment x := by
     have h := hx.ratio_double h0
     rw [ratio, ratio, hU, ← mul_div_assoc] at h
-    exact (div_left_inj' (pow_ne_zero 2 h0)).mp h
+    exact (div_left_inj₀ (pow_ne_zero 2 h0)).mp h
   rw [stationary_iff (by rwa [hU])]
   intro v
   obtain ⟨w, r, s, hw, rfl⟩ := exists_perp_add_cs v

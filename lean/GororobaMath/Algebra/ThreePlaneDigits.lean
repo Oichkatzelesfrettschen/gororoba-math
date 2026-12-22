@@ -101,14 +101,14 @@ theorem split_eq (v : ℤ) : split v =
 theorem split_spec (v : ℤ) :
     v = 128 * (split v).1 + (split v).2.1 ∧ (split v).2.2 = (split v).1 + (split v).2.1 := by
   rw [split_eq]
-  split_ifs <;> (try dsimp only) <;> constructor <;> omega
+  split_ifs <;> dsimp only <;> constructor <;> omega
 
 /-- On [-16256, 16256] every digit has magnitude at most 127. -/
 theorem split_bound {v : ℤ} (hv : |v| ≤ 16256) :
     |(split v).1| ≤ 127 ∧ |(split v).2.1| ≤ 127 ∧ |(split v).2.2| ≤ 127 := by
   rw [abs_le] at hv
   rw [split_eq]
-  split_ifs <;> (try dsimp only) <;> simp only [abs_le] <;>
+  split_ifs <;> dsimp only <;> simp only [abs_le] <;>
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> omega
 
 /-- Balancing a residue of a modulus 2 ≤ p ≤ 32513 lands in [-16256, 16256] and keeps its class. -/
@@ -138,7 +138,7 @@ theorem int8_iff {p : ℤ} (hp : 2 ≤ p) :
     have h := (hall 16257 (by norm_num) (by omega)).1
     rw [hb, split_eq] at h
     unfold InInt8 at h
-    split_ifs at h <;> (try dsimp only at h) <;> omega
+    split_ifs at h <;> dsimp only at h <;> omega
   · intro hp' v hv hvp
     obtain ⟨h1, h2, h3⟩ := split_bound (balance_spec hp hp' hv hvp).1
     rw [abs_le] at h1 h2 h3
