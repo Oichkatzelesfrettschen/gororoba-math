@@ -74,9 +74,10 @@ Qed.
 
 Variable mu : {measure set R -> \bar R}.
 
-(** An interval bound of mass at most one, for every block size and every
-    radius below a larger one, gives the window bound. Above t = 1/4 the
-    total mass suffices; below it the radius r = t^3 takes d = 17 r / 16. *)
+(** For a measure of total mass at most one, the interval bounds, for every
+    block size and every radius below a larger one, give the window bound.
+    From t = 1/4 on the total mass suffices; below it the radius r = t^3
+    takes d = 17 r / 16. *)
 Theorem window_of_intervals :
   (forall n (r d : R), 0 < r -> r < d -> d <= 2^-1 ->
     (mu (edge r) <= (8 * d * Num.sqrt (2 ^+ n.+1)
