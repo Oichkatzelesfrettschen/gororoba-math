@@ -13,12 +13,12 @@ identity as the star of `R`, and `mutMul t x y = (1 + t) • (x * y) + (1 - t) �
 scalar mutation of the product with parameter `t`.
 
 Over an ordered domain the mutation with `t ≠ 0` has exactly the zero products of the tower
-(`Tower.mutMul_eq_zero_iff`), because there `x * y = 0` forces `y * x = 0`. Over a ring with
-`I * I = -1` that fails from level 2 on. With `p = (1, I)` and `d = (1, -I)` at level 1,
-`d * p = 0` and `d * star p = d * d = (2, -2 I)`, so `x = (p, 0)` and `y = (0, d)` satisfy
-`x * y = 0` and `y * x = (0, d * d) ≠ 0`, and the mutated product is `(1 - t) • (y * x)`.
-It vanishes only for `t = 1`, where `mutMul 1 x y` is twice the product. At levels 0 and 1 the
-product is commutative and the mutation is twice the product for every `t`.
+(`Tower.mutMul_eq_zero_iff`), because there `x * y = 0` forces `y * x = 0`. Over a ring without
+zero divisors with `2 ≠ 0` and `I * I = -1` that fails from level 2 on. With `p = (1, I)` and
+`d = (1, -I)` at level 1, `d * p = 0` and `d * star p = d * d = (2, -2 I)`, so `x = (p, 0)` and
+`y = (0, d)` satisfy `x * y = 0` and `y * x = (0, d * d) ≠ 0`, and the mutated product is
+`(1 - t) • (y * x)`. It vanishes only for `t = 1`, where `mutMul 1 x y` is twice the product. At
+levels 0 and 1 the product is commutative and the mutation is twice the product for every `t`.
 
 ## Main results
 

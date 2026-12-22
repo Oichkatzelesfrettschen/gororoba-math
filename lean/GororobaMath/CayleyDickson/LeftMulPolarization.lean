@@ -12,8 +12,8 @@ commutative ring whose star is the identity, and `mulLeft R k a` is `y ↦ a * y
 At levels up to 3 the left alternative law reads `L_a L_a = L_(a a)`
 (`Tower.mulLeft_sq_of_le_three`). Its polarization is `L_a L_b + L_b L_a = L_(a b + b a)`: the
 anticommutator of two left multiplications is a left multiplication. For pure `a` and `b` the
-element `a b + b a` is `-2 dot a b`, so the left multiplications by orthogonal pure elements
-anticommute.
+element `a b + b a` is `(-2 * dot a b) • 1` (`Tower.mul_add_mul_of_star_eq_neg`), so the left
+multiplications by orthogonal pure elements anticommute.
 
 ## Main results
 
