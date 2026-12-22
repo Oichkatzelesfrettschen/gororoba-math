@@ -9,7 +9,8 @@ public import GororobaMath.CayleyDickson.TwoTermRecursion
 
 Over a nontrivial commutative ring `R` with the identity as star, in which `2` is a
 non-zero-divisor and `I * I = -1`, the kernels of left multiplication by `e i + e j` and by
-`e i + I • e j` on `Tower R k`, `i ≠ j`, have ranks that add to half the dimension.
+`e i + I • e j` on `Tower R k`, `i ≠ j`, are free modules whose ranks add to `2 ^ (k - 1)`, half the
+dimension `2 ^ k` of the tower. Over a field the rank is the dimension of the kernel.
 
 Convention: the product is `(p, q) (c, d) = (p c - star d q, d p + q star c)` of
 `GororobaMath.CayleyDickson.Tower`, the basis is `Tower.basis` (the elements `e p`, indexed by
@@ -31,8 +32,9 @@ aligned pair (`Tower.alignedPairCount_zero_left`).
 * `CayleyDickson.card_isPairRep_add_twistSign`: the representatives of the agreeing pairs of `δ`
   and of `twistSign σ δ key` together count every pair once.
 * `Tower.mem_ker_mulLeft_e_add_smul_e`: the kernel of `e i + I • e j` in scaled coordinates.
-* `Tower.two_mul_finrank_ker_add_finrank_ker_smul`: twice the sum of the two ranks is `2 ^ k`.
-* `Tower.finrank_ker_mulLeft_e_add_smul_e`: the rank for `e i + I • e j` is `2 ^ (k - 1)` minus
+* `Tower.two_mul_finrank_ker_add_finrank_ker_smul`: for `i ≠ j` twice the sum of the two ranks is
+  `2 ^ k`.
+* `Tower.finrank_ker_mulLeft_e_add_smul_e`: for `i ≠ j` the rank for `e i + I • e j` is `2 ^ (k - 1)` minus
   the rank for `e i + e j`.
 * `Tower.finrank_ker_mulLeft_one_add_smul_e`: the operand `1 + I • e j`, `j ≠ 0`, whose real part
   is `1`, has a kernel of rank `2 ^ (k - 1)`.
@@ -48,7 +50,8 @@ section Twist
 
 variable {ι : Type*} (σ : ι → ι) (δ : ι → Bool) (key : ι → ℕ)
 
-/-- The sign `δ`, reversed at the element of larger key of each pair `{x, σ x}`. -/
+/-- The sign `δ`, reversed at the element of larger key of each pair `{x, σ x}` of two elements, and
+at every fixed point of `σ`. -/
 def twistSign (x : ι) : Bool := if key x < key (σ x) then δ x else !δ x
 
 variable {σ δ key}
@@ -92,8 +95,9 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
-/-- The scaling of the coordinate functions by `I` at the larger index of each pair
-`{x, partner i j x}`, for `I * I = -1`. -/
+/-- The scaling of the coordinate functions by `I`, `I * I = -1`, at the larger index of each pair
+`{x, partner i j x}` of two elements; for `i = j`, where every index is its own partner, it scales
+every coordinate. -/
 noncomputable def twistScale {I : R} (hI : I * I = -1) {k : ℕ} (i j : BitVec k) :
     (BitVec k → R) ≃ₗ[R] (BitVec k → R) :=
   LinearEquiv.piCongrRight fun x =>
@@ -122,7 +126,7 @@ theorem repr_e_add_smul_e_mul (I : R) {k : ℕ} (i j x : BitVec k) (y : Tower R 
   rw [add_mul, map_add, Finsupp.add_apply, smul_mul_assoc', map_smul, Finsupp.smul_apply,
     smul_eq_mul, repr_e_mul, repr_e_mul, xor_xor_cancel_left, xor_xor_eq_partner]
 
-/-- The kernel of left multiplication by `e i + I • e j` in scaled coordinates. -/
+/-- The kernel of left multiplication by `e i + I • e j`, `i ≠ j`, in scaled coordinates. -/
 theorem mem_ker_mulLeft_e_add_smul_e {I : R} (hI : I * I = -1) {k : ℕ} {i j : BitVec k}
     (hij : i ≠ j) (y : Tower R k) :
     y ∈ LinearMap.ker (mulLeft R k (e R k i + I • e R k j)) ↔
@@ -158,7 +162,7 @@ theorem mem_ker_mulLeft_e_add_smul_e {I : R} (hI : I * I = -1) {k : ℕ} {i j : 
         | linear_combination -I * h' + a * hI
 
 /-- The complex two-term law: for `i ≠ j` the ranks of the kernels of left multiplication by
-`e i + e j` and by `e i + I • e j`, `I * I = -1`, add to half the dimension `2 ^ k`. -/
+`e i + e j` and by `e i + I • e j`, `I * I = -1`, add to half of `2 ^ k`, the dimension of level `k`. -/
 theorem two_mul_finrank_ker_add_finrank_ker_smul [Nontrivial R] (h2 : IsLeftRegular (2 : R))
     {I : R} (hI : I * I = -1) {k : ℕ} {i j : BitVec k} (hij : i ≠ j) :
     2 * (finrank R (LinearMap.ker (mulLeft R k (e R k i + e R k j))) +
@@ -182,8 +186,8 @@ theorem two_mul_finrank_ker_add_finrank_ker_smul [Nontrivial R] (h2 : IsLeftRegu
     card_isPairRep_add_twistSign hσ hne hkey, Fintype.card_congr BitVec.equivFin.toEquiv,
     Fintype.card_fin]
 
-/-- The rank of the kernel of left multiplication by `e i + I • e j` is half the dimension minus
-that for `e i + e j`. The index `0` is allowed: `e 0 = 1`. -/
+/-- For `i ≠ j` the rank of the kernel of left multiplication by `e i + I • e j` is half the
+dimension minus that for `e i + e j`. The index `0` is allowed: `e 0 = 1`. -/
 theorem finrank_ker_mulLeft_e_add_smul_e [Nontrivial R] (h2 : IsLeftRegular (2 : R))
     {I : R} (hI : I * I = -1) {k : ℕ} {i j : BitVec k} (hij : i ≠ j) :
     finrank R (LinearMap.ker (mulLeft R k (e R k i + I • e R k j))) =

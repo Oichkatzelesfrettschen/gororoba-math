@@ -2,27 +2,47 @@
 
 Pull request 392 adds `GororobaMath.CayleyDickson.TwoTermComplexNullity`.
 Tier T3, since it changes `lean/`. Both readers of the first pass read
-6f0f5e025.
+6f0f5e025, and the three further readers read 7d76686c6.
 
 ## Readers
 
 | Reader | Outcome |
 |---|---|
-| `agy`, gemini-4-neon-low | the three statements, their hypotheses and the proof confirmed; the law checked by elimination over F_5 on all 1,302 ordered pairs of levels 1 to 5; two findings |
-| `opencode-go/subq-savant-1.4-free` | the law rederived from the determinant of each 2 x 2 block; its sandbox refused the shell; the same two findings |
+| `agy`, gemini-4-neon-low | the three statements, their hypotheses and the proof confirmed; the law checked by elimination over F_5 on all 1,302 ordered pairs of levels 1 to 5; findings 1 to 3 |
+| `opencode-go/subq-savant-1.4-free`, first pass | the law rederived from the determinant of each 2 x 2 block; its sandbox refused the shell; findings 1 and 2 |
+| Further readers | owner, question tool: one free opencode reader, grok high and vibe on the free zai model through tmux |
+| `grok`, grok-4.7 high | no defect; ranks over F_13 at level 6 on seven operands, and zero kernels at t = 2 |
+| `vibe`, zai-glm-5-3-flash-vibe-free | the five claims confirmed; ranks over F_13 at level 6 on seven operands; findings 4 and 5 |
+| `opencode-go/subq-savant-1.4-free`, later pass | takes the opencode seat, since the three Zen free rows refused with their free limit; findings 5 to 9 |
 
 ## Findings
 
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
-| 1 | both | the module docstring omits the product, index and sign convention that `docs/statements-and-proofs.md` asks for | Fixed in the commit that adds this record |
-| 2 | both | "none of its laws" is too wide: the operand `1 + I • e j` uses `alignedPairCount_zero_left` | Fixed in the same commit: the sentence names the two theorems it covers |
-| 3 | agy | for `t` with `1 - t^2` and `1 + t^2` regular the kernel of `e i + t • e j` is zero over any such ring, without the order hypotheses of `TwoTermScalar` | Boundary: a separate statement, derived by the reader and not proved here |
+| 1 | agy, Savant | the module docstring omits the product, index and sign convention that `docs/statements-and-proofs.md` asks for | Fixed in 7d76686c6 |
+| 2 | agy, Savant | "none of its laws" is too wide: the operand `1 + I • e j` uses `alignedPairCount_zero_left` | Fixed in 7d76686c6: the sentence names the two theorems it covers |
+| 3 | agy | for `t` with `1 - t^2` and `1 + t^2` regular the kernel of `e i + t • e j` is zero over any such ring, without the order hypotheses of `TwoTermScalar` | Boundary: a separate statement, derived by three readers and not proved here |
+| 4 | vibe | the module docstring does not say that over a field the rank is the dimension | Fixed in the commit that adds this row |
+| 5 | vibe, Savant | the docstrings of `twistSign` and `twistScale` leave out their value at a fixed point | Fixed in the same commit |
+| 6 | Savant | the docstrings of the second rank and of the kernel in scaled coordinates omit `i ≠ j`, without which the law is false | Fixed in the same commit; the statements carry the hypothesis |
+| 7 | Savant | "add to half the dimension `2 ^ k`" can be read as a sum of `2 ^ k` | Fixed in the same commit |
+| 8 | Savant | the validation names no head, command or digest, and the audit count 17 differs from the 10 named declarations | Fixed below: the count includes seven auxiliary declarations that Lean generates |
+| 9 | Savant | the third theorem holds without the hypothesis on `2`, by a law of the sign table | Boundary: the statement has the generality of its proof |
 
-## Validation of the resolved head
+## Validation
 
-On Lean 4.35.0 the module builds with `--wfail`, `#audit_axioms` reads 17
-declarations with none outside the allow list, and `leanchecker` exits 0.
-Over `ZMod 5` with `I = 2` the rank is 4 for `e_1 + 2 e_10` at level 4
-and for `e_1 + 2 e_18` at level 5; the same file with 8 in place of 4
-fails. The full gate `sh ci/check.sh` is `not run`.
+The bytes checked have sha256
+0498265f23c467561b1a906b6f59951aa8590097d22fce5784bf7bd932214a85.
+On Lean 4.35.0, from `lean/`:
+
+- `lake build --wfail AxiomAudit GororobaMath.CayleyDickson.TwoTermComplexNullity`
+  exits 0.
+- `#audit_axioms GororobaMath.CayleyDickson.TwoTermComplexNullity` reads 17
+  declarations, 0 outside the allow list.
+- `lake env leanchecker GororobaMath.CayleyDickson.TwoTermComplexNullity`
+  exits 0.
+- Over `ZMod 5` with `I = 2` the theorem gives a kernel of dimension 4 for
+  `e_1 + 2 e_10` at level 4 and for `e_1 + 2 e_18` at level 5. A copy that
+  states dimension 8 for the first operand fails to compile.
+
+The full gate `sh ci/check.sh` is `not run`.
