@@ -34,8 +34,8 @@ aligned pair (`Tower.alignedPairCount_zero_left`).
 * `Tower.mem_ker_mulLeft_e_add_smul_e`: the kernel of `e i + I • e j` in scaled coordinates.
 * `Tower.two_mul_finrank_ker_add_finrank_ker_smul`: for `i ≠ j` twice the sum of the two ranks is
   `2 ^ k`.
-* `Tower.finrank_ker_mulLeft_e_add_smul_e`: for `i ≠ j` the rank for `e i + I • e j` is `2 ^ (k - 1)` minus
-  the rank for `e i + e j`.
+* `Tower.finrank_ker_mulLeft_e_add_smul_e`: for `i ≠ j` the rank for `e i + I • e j` is
+  `2 ^ (k - 1)` minus the rank for `e i + e j`.
 * `Tower.finrank_ker_mulLeft_one_add_smul_e`: the operand `1 + I • e j`, `j ≠ 0`, whose real part
   is `1`, has a kernel of rank `2 ^ (k - 1)`.
 -/
@@ -162,7 +162,8 @@ theorem mem_ker_mulLeft_e_add_smul_e {I : R} (hI : I * I = -1) {k : ℕ} {i j : 
         | linear_combination -I * h' + a * hI
 
 /-- The complex two-term law: for `i ≠ j` the ranks of the kernels of left multiplication by
-`e i + e j` and by `e i + I • e j`, `I * I = -1`, add to half of `2 ^ k`, the dimension of level `k`. -/
+`e i + e j` and by `e i + I • e j`, `I * I = -1`, add to half of `2 ^ k`, the dimension of level
+`k`. -/
 theorem two_mul_finrank_ker_add_finrank_ker_smul [Nontrivial R] (h2 : IsLeftRegular (2 : R))
     {I : R} (hI : I * I = -1) {k : ℕ} {i j : BitVec k} (hij : i ≠ j) :
     2 * (finrank R (LinearMap.ker (mulLeft R k (e R k i + e R k j))) +

@@ -32,7 +32,7 @@ Tier T3, since it changes `lean/`. Both readers of the first pass read
 ## Validation
 
 The bytes checked have sha256
-0498265f23c467561b1a906b6f59951aa8590097d22fce5784bf7bd932214a85.
+0813f1cf45e52d59d8c8ba44ec6f2fb819dc58e6118ea4817e1bd54c44f9bcd0.
 On Lean 4.35.0, from `lean/`:
 
 - `lake build --wfail AxiomAudit GororobaMath.CayleyDickson.TwoTermComplexNullity`
