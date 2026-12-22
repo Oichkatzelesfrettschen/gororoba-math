@@ -328,7 +328,7 @@ lake env lean audit/RepeatedNames.lean >"$work/repeated.out" 2>&1 || {
 }
 repeated='repeated CayleyDickson.Tower.card_bitVec: GororobaMath.CayleyDickson.TwoTermRecursion GororobaMath.CayleyDickson.ScalarMutation'
 [ "$(grep '^repeated ' "$work/repeated.out" || true)" = "$repeated" ] &&
-  grep -q -E "^scanned [1-9][0-9]* constants of $(($(wc -l <"$work/modules.txt") + 1)) modules$" "$work/repeated.out" || {
+  grep -q -E "^scanned [1-9][0-9]* constants of $(($(wc -l <"$work/modules.txt") + 1)) modules with [1-9][0-9]* declaration ranges$" "$work/repeated.out" || {
   cat "$work/repeated.out" >&2
   echo "check: the names declared in two library modules differ from the accepted: $repeated" >&2
   exit 1

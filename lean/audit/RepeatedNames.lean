@@ -4,7 +4,7 @@ import GororobaMath
 
 /-!
 Prints `repeated NAME: MODULE MODULE` for each constant that two modules of the library both hold,
-then `scanned N constants of M modules`. Lean 4.35 joins two modules that state the same theorem
+then `scanned N constants of M modules with K declaration ranges`. Lean 4.35 joins two modules that state the same theorem
 under the same name without a message, so the build alone does not show the repetition
 (`docs/statements-and-proofs.md`). A lemma that Lean generates on demand, such as `f.eq_1` or
 `f.congr_simp`, may occur in several modules; it is left out when its last component has the form
@@ -25,6 +25,7 @@ def isGeneratedComponent : Name → Bool
   let mut seen : Std.HashMap Name (Name × Bool) := {}
   let mut count : Nat := 0
   let mut modules : Nat := 0
+  let mut ranges : Nat := 0
   for (module, data) in env.header.moduleNames.zip env.header.moduleData do
     unless module.getRoot == `GororobaMath do continue
     let some index := env.getModuleIdx? module | throwError "no index for {module}"
@@ -32,6 +33,7 @@ def isGeneratedComponent : Name → Bool
       (declRangeExt.toPersistentEnvExtension.getModuleEntries env index).foldl
         (fun names entry => names.insert entry.1) {}
     modules := modules + 1
+    ranges := ranges + ranged.size
     for name in data.constNames do
       count := count + 1
       let authored := ranged.contains name || !isGeneratedComponent name
@@ -40,4 +42,4 @@ def isGeneratedComponent : Name → Bool
           IO.println s!"repeated {name}: {first} {module}"
       else
         seen := seen.insert name (module, authored)
-  IO.println s!"scanned {count} constants of {modules} modules"
+  IO.println s!"scanned {count} constants of {modules} modules with {ranges} declaration ranges"
