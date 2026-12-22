@@ -1,5 +1,9 @@
 """Check exact stationary points of the normalized Gram moment in dimension 32.
 
+Claim. Each of 32, 40, 296/7, 488/11, 136/3, 48, 56, 304/5, 64 and 88 is a
+stationary value of R, at the points listed in POINTS. The script says nothing
+about other values.
+
 Definitions. R(x) = tr((L_x^T L_x)^2) / |x|^4 for left multiplication L_x of the
 real Cayley-Dickson algebra of dimension 32 with (a, b)(c, d) = (ac - d* b,
 da + b c*), the product of Tower.mk_mul_mk in lean/GororobaMath. With F the
@@ -14,6 +18,12 @@ Two products. The table route builds L_x from a bitwise sign rule and reads F an
 grad F from the matrices. The doubling route multiplies by recursive halving and
 uses that conjugation gives the adjoint. The routes share the coordinate
 arithmetic alone; their 1024 products of basis units are compared.
+
+Origin of the three fractional points with denominators 7, 11 and 3. For pure p
+and q, R((p, q)) is unchanged when (p, q) is rotated, and the automorphisms G2 of
+the octonions act on the four octonion parts at once. Binary64 stationary points
+were moved along these symmetries to few nonzero coordinates, and the squares of
+the coordinates were read as fractions. That search is not part of the check.
 
     python3 -I -B -W error ci/gram_stationary_dim32.py --check
     python3 -I -B -W error ci/gram_stationary_dim32.py --self-test
@@ -177,9 +187,19 @@ def point(support):
 
 
 # value, {index: (coefficient, radicand)}
-INTEGER_POINTS = (
+POINTS = (
     (Fraction(32), {1: (1,)}),
     (Fraction(40), {1: (1,), 26: (1,)}),
+    (Fraction(296, 7), {1: (-1, 3), 2: (1, 3), 9: (1, 3), 25: (2,), 26: (1,)}),
+    (
+        Fraction(488, 11),
+        {1: (3,), 2: (2, 2), 9: (-1,), 15: (-2,), 17: (-1,), 23: (2,), 25: (-3,), 28: (2, 2)},
+    ),
+    (
+        Fraction(488, 11),
+        {1: (4,), 9: (3,), 10: (-3,), 12: (3,), 15: (1,), 17: (-3,), 18: (3,), 20: (1,), 23: (3,), 26: (-4,)},
+    ),
+    (Fraction(136, 3), {2: (1,), 3: (-2,), 9: (-1,), 17: (-1,), 26: (-1,), 27: (-2,)}),
     (Fraction(48), {1: (1,), 10: (1,)}),
     (Fraction(56), {1: (1,), 18: (1,)}),
     (Fraction(304, 5), {8: (-2,), 18: (-1,), 19: (-1,), 23: (1,), 27: (-1,), 29: (-1,), 31: (-1,)}),
@@ -198,8 +218,11 @@ def check_tables(product=multiply):
 def check():
     check_tables()
     print("1024 products of basis units agree between the two routes")
-    for value, support in INTEGER_POINTS:
+    values = {value for value, _ in POINTS}
+    require(len(values) == 10, "ten distinct values")
+    for value, support in POINTS:
         x = point(support)
+        require(not x[0] and not x[DIM // 2], f"R = {value}: orthogonal to e_0 and e_16")
         for name, route in (("table", table_route), ("doubling", doubling_route)):
             require(is_stationary(x, value, route), f"R = {value}: {name} route")
         text = ", ".join(f"{i}: {x[i]}" for i in sorted(support))
@@ -226,16 +249,18 @@ def rejects(function):
 
 
 def self_test():
-    """Each route accepts the point of 304/5 and rejects one changed coefficient and a changed value."""
-    value, support = INTEGER_POINTS[4]
-    changed = {**support, 8: (-1,)}
-    for name, route in (("table", table_route), ("doubling", doubling_route)):
-        require(is_stationary(point(support), value, route), f"{name}: known point")
-        require(not is_stationary(point(support), value + 1, route), f"{name}: changed value")
-        moment, _ = route(point(changed))
-        norm = dot(point(changed), point(changed))
-        own = moment.terms[1] / norm.terms[1] ** 2
-        require(not is_stationary(point(changed), own, route), f"{name}: nonstationary point at its own value")
+    """Each route accepts the points of fractional value and rejects a changed value and a tripled coordinate."""
+    for value, support in (entry for entry in POINTS if entry[0].denominator > 1):
+        first = min(support)
+        coefficient, *radicand = support[first]
+        changed = point({**support, first: (3 * coefficient, *radicand)})
+        norm = dot(changed, changed)
+        for name, route in (("table", table_route), ("doubling", doubling_route)):
+            require(is_stationary(point(support), value, route), f"{name}: point of {value}")
+            require(not is_stationary(point(support), value + 1, route), f"{name}: changed value of {value}")
+            moment, gradient = route(changed)
+            residual = [s - t for s, t in zip(scale(norm, gradient), scale(surd(4) * moment, changed), strict=True)]
+            require(any(residual), f"{name}: changed point of {value} has a nonzero residual")
     require(rejects(lambda: check_tables(wrong_multiply)), "changed product sign")
     require(surd(1, 6) * surd(1, 10) == surd(2, 15), "surd product")
     require(rejects(lambda: surd(1, 12)), "radicand with a square factor")
