@@ -54,3 +54,10 @@ review, and led to the scan.
 |---|---|---|---|
 | 7 | Savant | the scan decides from one of the two modules, so an authored lemma with the name form of a generated one can be left out | Fixed in 36b987699: the ranges are read per module, and either module decides. Four scratch modules confirm it: an authored `Foo.eq_1` in two modules and a shared theorem are both reported |
 | 8 | Savant | `mul_add_mul_of_re_eq_zero_re` of `ScalarMutation.lean` is a form of `mul_add_mul_of_re_eq_zero` | Boundary: it precedes this change, its docstring names the original, and retained records cite the file by sha256 |
+
+## Further readers and the Advisor
+
+The owner was offered further readers on b09d577f3 and chose none (2026-12-22). That commit follows both passes: the scan now prints
+how many declaration ranges it read, and `ci/check.sh` requires the number to be positive, since a scan that reads no range would
+leave out an authored lemma with the name form of a generated one. No reader of the pair saw it; the build gate ran on it. The Advisor
+read that head with the dispositions of both records and overturned none.

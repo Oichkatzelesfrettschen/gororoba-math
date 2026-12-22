@@ -20,3 +20,5 @@ modules unchanged.
 | 2 | agy, Savant | the claims row and the header of `MutationSplitForm.lean` omit "without zero divisors" and `2 ≠ 0`; over `ℤ/10` with `I = 3` the mutation at `t = 6` vanishes | Fixed in 893029fbc |
 | 3 | Savant | the header of `LeftMulPolarization.lean` gives a scalar where an element stands | Fixed in 893029fbc, with the library theorem named |
 | 4 | Savant | `mul_mem_lowSpan` specializes `mul_mem_span_of_basis` of `Artin.lean` and repeats its induction | Fixed in 893029fbc: it applies that lemma |
+
+The owner chose no further readers (2026-12-22), and the Advisor read b09d577f3 with these dispositions and overturned none.
