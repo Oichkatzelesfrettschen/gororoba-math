@@ -27,6 +27,7 @@ row `r` of the translate table, whose entry at column `p` is the sign of `e p * 
   mismatch count of a row twist is `(D^2 - 3 D + 4) / 2`, attained by negating row `0` alone. The
   count is a minimum over row twists; it states nothing about the number of multiplications a
   product schedule needs.
+* `Tower.sq_sum_assocPhase_lt_pow_three`: `S^2 < D^3` strictly for `n ≥ 10`.
 * `Tower.pow_three_lt_sq_sum_assocPhase_iff`: with `n = k + 1` doublings, `D = 2^n` and `S` the
   sum of the `D^3` basis associator signs, `D^3 < S^2` holds exactly when `n ≤ 9`. Dividing by
   `D^6`, the squared mean sign `(S / D^3)^2` exceeds the uniform weight `1 / D^3` up to nine
@@ -164,6 +165,18 @@ theorem pow_three_lt_sq_sum_assocPhase_iff (k : ℕ) :
   · intro hk
     have hk8 : k ≤ 8 := by omega
     interval_cases k <;> norm_num
+
+/-- From the tenth doubling on, the squared mean basis associator sign is strictly below
+`1 / D^3`. -/
+theorem sq_sum_assocPhase_lt_pow_three (k : ℕ) (hk : 9 ≤ k) :
+    (∑ t : BitVec (k + 1) × BitVec (k + 1) × BitVec (k + 1),
+        intSign (assocPhase t.1 t.2.1 t.2.2)) ^ 2 < ((2 : ℤ) ^ (k + 1)) ^ 3 := by
+  rw [sum_intSign_assocPhase]
+  have hD : (1024 : ℤ) ≤ 2 ^ (k + 1) := by
+    calc (1024 : ℤ) = 2 ^ 10 := by norm_num
+      _ ≤ 2 ^ (k + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
+  generalize (2 : ℤ) ^ (k + 1) = D at hD ⊢
+  nlinarith [mul_nonneg (sq_nonneg D) (by linarith : (0 : ℤ) ≤ D - 784)]
 
 end Tower
 
