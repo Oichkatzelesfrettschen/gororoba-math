@@ -92,6 +92,7 @@ public import GororobaMath.CayleyDickson.SignedXorGram
 public import GororobaMath.CayleyDickson.GramScalarExtension
 public import GororobaMath.CayleyDickson.GramCancellation
 public import GororobaMath.CayleyDickson.GramGap
+public import GororobaMath.CayleyDickson.GramExtremes
 public import GororobaMath.CayleyDickson.BaseChange
 public import GororobaMath.CayleyDickson.ResidueProduct
 public import GororobaMath.CayleyDickson.ValuatedTower
