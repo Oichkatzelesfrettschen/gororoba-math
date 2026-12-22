@@ -26,8 +26,8 @@ matrices with two rows as `CayleyDickson.Tower.common_column_or_row`.
 * `LinearMap.rank_le_one_iff_exists_smulRight`: rank at most one means `f = φ.smulRight w`.
 * `LinearMap.forall_rank_le_one_iff`: every member of a linear space of maps has rank at most one
   exactly when the space has a common column or a common row.
-* `Matrix.forall_rank_le_one_iff`: the same for a linear space of matrices of any finite size, with
-  `Matrix.vecMulVec`.
+* `Matrix.forall_rank_le_one_iff`: the same for a linear space of matrices with finitely many
+  columns and any index type of rows, with `Matrix.vecMulVec`.
 -/
 
 @[expose] public section
