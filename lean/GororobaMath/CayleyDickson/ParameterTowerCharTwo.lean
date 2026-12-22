@@ -25,7 +25,9 @@ independent of the parameters.
 ## Main results
 
 * `ParamTower.card_mul_self_eq_zero_of_isSquare`: `|F| ^ (2 ^ k - 1)` square-zero elements over a
-  reduced ring of characteristic two in which every element is a square.
+  finite reduced ring of characteristic two in which every element is a square. For an infinite ring
+  and `k ≥ 1` both sides are `0` by the convention of `Nat.card`; there
+  `ParamTower.mul_self_eq_zero_iff_sum_eq_zero` carries the content.
 * `ParamTower.card_mul_self_eq_zero_of_charTwo`: the same over a finite field of characteristic two,
   for every parameter vector.
 -/
@@ -62,7 +64,8 @@ theorem mul_self_eq_zero_iff_sum_eq_zero {s : BitVec k → F} (hs : ∀ p, weigh
     rw [hsq, hN, h, zero_pow two_ne_zero, neg_zero, zero_smul]
 
 /-- Over a reduced ring of characteristic two in which every element is a square, the square-zero
-elements of `ParamTower γ k` number `|F| ^ (2 ^ k - 1)`, at every parameter vector. -/
+elements of `ParamTower γ k` number `|F| ^ (2 ^ k - 1)`, at every parameter vector. The count has
+content for a finite ring alone, since `Nat.card` of an infinite type is `0`. -/
 theorem card_mul_self_eq_zero_of_isSquare (hF : ∀ a : F, IsSquare a) (γ : ℕ → F) (k : ℕ) :
     Nat.card {x : ParamTower γ k // x * x = 0} = Nat.card F ^ (2 ^ k - 1) := by
   let s : BitVec k → F := fun p => if p = 0#k then 1 else (hF (weight γ k p)).choose
