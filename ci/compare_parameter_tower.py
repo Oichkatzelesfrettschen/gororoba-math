@@ -40,6 +40,8 @@ def cases() -> list[Case]:
                 x = [rng.randint(-9, 9) for _ in range(2**n)]
                 y = [rng.randint(-9, 9) for _ in range(2**n)]
                 rows.append((n, gammas, x, y))
+    if not any(0 in gammas for _, gammas, _, _ in rows):
+        raise SystemExit("the seeded parameter vectors hold no zero")
     return rows
 
 
