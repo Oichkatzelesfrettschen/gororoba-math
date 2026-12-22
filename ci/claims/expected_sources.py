@@ -72,7 +72,7 @@ QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
 # QUANTUM_LATER, the findings ledger (744 rows to A5-770) at QUANTUM_FINDINGS, and the analysis
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
-QUANTUM_FINDINGS = "4567155059131ef242ae8ed4f5a6a002b4a67d56"
+QUANTUM_FINDINGS = "84155ade44fb133528cb581623927e2f0e9151f5"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
 # The Casimir-like wormhole reconciliation note, read at the commit that cites the general-omega
 # Lean successor by digest.
