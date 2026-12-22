@@ -25,10 +25,16 @@ This module proves row A5-757 of the findings ledger of gororoba-quantum
 * `Perp.stationary_lift`: the lift of such a stationary point is stationary;
 * `lift_stationary`, `lift_saddle`: the lift curves downward along `1`, and a direction of positive
   curvature at `x` lifts, so a stationary point with both curvature signs keeps both;
-* `exists_stationary`: such stationary points exist in every dimension from 16 on.
+* `exists_stationary`: a stationary point with `R` above the dimension exists in every dimension
+  from 16 on;
+* `Perp.stationary_double`, `Perp.curvature_double`, `exists_saddle`: over a stationary `x` the
+  point `(x, 0)` is stationary with ratio `2 R x` and has second derivative `16 R x - 64` along
+  `(0, J x)`, so a stationary point with both curvature signs exists in every dimension from 32 on.
 
 Range. A nonzero `x` orthogonal to `1` and `J` exists from dimension 4 on. Dimensions 2, 4 and 8 are
-alternative, so `R` is the dimension there and no point satisfies `R x > 2 ^ (k + 1)`.
+alternative, so `R` is the dimension there and no point satisfies `R x > 2 ^ (k + 1)`. In dimension
+16 the polynomial form of `R` has the stationary values 16 and 24 alone, its least and its greatest
+(`Sedenion.stationary_values`).
 
 Mechanism. A pure pair has moment
 `2 ∑ |(G p + G q) e| ^ 2 + 2 ∑ |(p, e, q)| ^ 2` over the basis (`moment_pair`). At `(x, J x)` the
@@ -1042,5 +1048,146 @@ theorem exists_stationary (n : ℕ) :
       nlinarith [one_le_pow₀ (one_le_two : (1 : ℝ) ≤ 2) (n := n)]
     rw [hr]
     nlinarith
+
+/-! ### Saddles from the first half -/
+
+theorem perp_mk_zero {p : Tower ℝ k} (hp : re k p = 0) : Perp (mk p 0) :=
+  ⟨by rw [one_eq_mk, dot_mk, dot_one_right, hp, dot_zero_right, add_zero],
+    by rw [dot_mk, dot_zero_right, dot_zero_left, add_zero]⟩
+
+theorem moment_mk_smul {p q : Tower ℝ k} (hp : star p = -p) (hq : star q = -q)
+    (hg : gramEnd q = gramEnd p) (t : ℝ) :
+    moment (mk p (t • q)) = 2 * ((1 + t ^ 2) ^ 2 * moment p +
+      t ^ 2 * ∑ i, dot k (associator p (e ℝ k i) q) (associator p (e ℝ k i) q)) := by
+  have ht : star (t • q) = -(t • q) := by rw [star_smul', hq, smul_neg]
+  have h (y : Tower ℝ k) : gramEnd (t • q) y = t ^ 2 • gramEnd p y := by
+    rw [← hg]
+    simp only [gramEnd_apply, star_smul', smul_mul_assoc', mul_smul_comm', smul_smul, sq]
+  have h' (y : Tower ℝ k) : associator p y (t • q) = t • associator p y q := by
+    simp only [associator, mul_smul_comm', smul_sub]
+  rw [moment_pair hp ht, moment_eq, Finset.mul_sum, Finset.mul_sum]
+  refine congrArg (2 * ·) (congrArg₂ (· + ·) ?_ ?_) <;>
+    refine Finset.sum_congr rfl fun i _ => ?_
+  · rw [h]
+    simp only [dot_add_left, dot_add_right, dot_smul_left, dot_smul_right]
+    ring
+  · rw [h', dot_smul_left, dot_smul_right]
+    ring
+
+/-- The squared associators of `(x, e, J x)` sum to `4 trace ((gramEnd x) ^ 2) - 16 |x| ^ 4`. -/
+theorem Perp.sum_associator_lift {x : Tower ℝ (k + 1)} (hx : Perp x) :
+    ∑ i, dot _ (associator x (e ℝ (k + 1) i) (J k * x)) (associator x (e ℝ (k + 1) i) (J k * x)) =
+      4 * moment x - 16 * dot _ x x ^ 2 := by
+  have h := moment_mk_smul hx.star_eq hx.lift.star_eq hx.gramEnd_lift 1
+  rw [one_smul, hx.moment_lift] at h
+  linarith
+
+/-- Along `(0, J x)` the ratio at `(x, 0)` is a function of the squared parameter. -/
+theorem Perp.ratio_double_line {x : Tower ℝ (k + 1)} (hx : Perp x) (h0 : dot _ x x ≠ 0) (t : ℝ) :
+    ratio (mk x 0 + t • mk 0 (J k * x)) =
+      2 * ratio x + (8 * ratio x - 32) * (t ^ 2 / (1 + t ^ 2) ^ 2) := by
+  have ht : (1 + t ^ 2 : ℝ) ≠ 0 := by positivity
+  have hd : dot _ x x * (1 + t ^ 2) ≠ 0 := mul_ne_zero h0 ht
+  rw [smul_mk, add_mk, smul_zero, add_zero, zero_add, ratio, ratio,
+    moment_mk_smul hx.star_eq hx.lift.star_eq hx.gramEnd_lift, hx.sum_associator_lift, dot_mk,
+    dot_smul_left, dot_smul_right, jdot,
+    show dot _ x x + t * (t * dot _ x x) = dot _ x x * (1 + t ^ 2) by ring]
+  field_simp
+  ring
+
+/-- The ratio doubles from `x` to `(x, 0)`. -/
+theorem Perp.ratio_double {x : Tower ℝ (k + 1)} (hx : Perp x) (h0 : dot _ x x ≠ 0) :
+    ratio (mk x 0) = 2 * ratio x := by
+  have h := hx.ratio_double_line h0 0
+  rwa [zero_smul, add_zero, zero_pow two_ne_zero, zero_div, mul_zero, add_zero] at h
+
+/-- The curvature at `(x, 0)` along `(0, J x)`. -/
+theorem Perp.curvature_double {x : Tower ℝ (k + 1)} (hx : Perp x) (h0 : dot _ x x ≠ 0) :
+    curvature (mk x 0) (mk 0 (J k * x)) = 16 * ratio x - 64 := by
+  set c := 8 * ratio x - 32 with hc
+  have hd (t : ℝ) : HasDerivAt (fun t : ℝ => 1 + t ^ 2) (2 * t) t := by
+    simpa using ((hasDerivAt_id' t).pow 2).const_add 1
+  have h1 : deriv (fun t : ℝ => ratio (mk x 0 + t • mk 0 (J k * x))) =
+      fun t => c * (2 * t - 2 * t ^ 3) / (1 + t ^ 2) ^ 3 := by
+    funext t
+    have hne : (1 + t ^ 2 : ℝ) ≠ 0 := by positivity
+    have h := ((((hasDerivAt_id' t).pow 2).div ((hd t).pow 2) (pow_ne_zero 2 hne)).const_mul
+      c).const_add (2 * ratio x)
+    simp only [hx.ratio_double_line h0]
+    refine (h.congr_deriv ?_).deriv
+    simp only [Pi.pow_apply]
+    field_simp
+    push_cast
+    ring
+  have h2 : HasDerivAt (fun t : ℝ => c * (2 * t - 2 * t ^ 3) / (1 + t ^ 2) ^ 3) (2 * c) 0 := by
+    have hne : (1 + (0 : ℝ) ^ 2) ≠ 0 := by positivity
+    have h := ((((hasDerivAt_id' (0 : ℝ)).const_mul 2).sub
+      (((hasDerivAt_id' (0 : ℝ)).pow 3).const_mul 2)).const_mul c).div ((hd 0).pow 3)
+      (pow_ne_zero 3 hne)
+    refine h.congr_deriv ?_
+    simp only [Pi.pow_apply]
+    norm_num
+    ring
+  rw [curvature, iteratedDeriv_eq_iterate]
+  simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq, h1]
+  rw [h2.deriv, hc]
+  ring
+
+/-- The point `(x, 0)` over a stationary `x` is stationary. -/
+theorem Perp.stationary_double {x : Tower ℝ (k + 1)} (hx : Perp x) (h0 : dot _ x x ≠ 0)
+    (hs : Stationary x) : Stationary (mk x 0) := by
+  have hp := perp_mk_zero (p := x) (by rw [← dot_one_right]; exact hx.one)
+  have hz : star (0 : Tower ℝ (k + 1)) = -0 := by rw [star_zero, neg_zero]
+  have hg (y : Tower ℝ (k + 1)) : gramEnd (0 : Tower ℝ (k + 1)) y = 0 := by
+    rw [gramEnd_apply, zero_mul, mul_zero]
+  have hU : dot _ (mk x 0) (mk x 0) = dot _ x x := by rw [dot_mk, dot_zero_left, add_zero]
+  have hm : moment (mk x 0) = 2 * moment x := by
+    have h := hx.ratio_double h0
+    rw [ratio, ratio, hU, ← mul_div_assoc] at h
+    exact (div_left_inj' (pow_ne_zero 2 h0)).mp h
+  rw [stationary_iff (by rwa [hU])]
+  intro v
+  obtain ⟨w, r, s, hw, rfl⟩ := exists_perp_add_cs v
+  obtain ⟨a, b, rfl, ha, hb⟩ := hw.halves
+  have hv : variation (mk x 0) (mk a b) = 2 * variation x a := by
+    rw [variation_pair hx.star_eq hz (star_eq_neg_of_re_eq_zero ha)
+      (star_eq_neg_of_re_eq_zero hb), variation]
+    simp only [hg, gramPolar, associator, star_zero, zero_mul, mul_zero, add_zero, sub_zero,
+      dot_zero_left, Finset.sum_const_zero]
+    ring
+  rw [variation_add, hp.variation_cs, add_zero, hv, hU, hm, dot_add_right, hp.dot_cs, add_zero,
+    dot_mk, dot_zero_left, add_zero]
+  linear_combination 2 * (stationary_iff h0).mp hs a
+
+/-- The hypotheses of `lift_saddle` hold from dimension 32 on: over a stationary `x` with ratio
+above the dimension, `(x, 0)` has ratio `2 R x` and curves downward along `1` and upward along
+`(0, J x)`. -/
+theorem exists_saddle (n : ℕ) :
+    ∃ x : Tower ℝ (n + 5), x ≠ 0 ∧ Stationary x ∧ (∃ v, curvature x v < 0) ∧
+      ∃ v, 0 < curvature x v := by
+  obtain ⟨x, hs, hd⟩ := exists_stationary n
+  have hx : Perp x := hs.perp hd
+  have hu : dot _ x x ≠ 0 := by
+    intro h
+    rw [ratio, h, zero_pow two_ne_zero, div_zero] at hd
+    exact absurd hd (not_lt.mpr (by positivity))
+  have hU : dot _ (mk x 0) (mk x 0) = dot _ x x := by rw [dot_mk, dot_zero_left, add_zero]
+  have hpos : 0 < dot _ x x := lt_of_le_of_ne (normSq_nonneg x) hu.symm
+  have hp := perp_mk_zero (p := x) (by rw [← dot_one_right]; exact hx.one)
+  have h16 : (16 : ℝ) ≤ 2 ^ (n + 4) := by
+    rw [pow_add]
+    nlinarith [one_le_pow₀ (one_le_two : (1 : ℝ) ≤ 2) (n := n)]
+  refine ⟨mk x 0, fun h => hu (by rw [← hU, h, dot_zero_left]), hx.stationary_double hu hs,
+    ⟨1, ?_⟩, ⟨mk 0 (J (n + 3) * x), ?_⟩⟩
+  · have hr := hx.ratio_double hu
+    rw [ratio, hU, div_eq_iff (pow_ne_zero 2 hu)] at hr
+    rw [hp.curvature_one (by rwa [hU]), hU, hr]
+    apply div_neg_of_neg_of_pos _ (by positivity)
+    have hq : 0 < (ratio x - 2 ^ (n + 4)) * dot _ x x ^ 2 :=
+      mul_pos (sub_pos.mpr hd) (by positivity)
+    rw [pow_succ (2 : ℝ) (n + 4)]
+    linarith
+  · rw [hx.curvature_double hu]
+    linarith
 
 end CayleyDickson.Tower.NewestLift
