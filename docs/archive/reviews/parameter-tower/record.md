@@ -16,6 +16,6 @@ Findings: 5. Fixed 1, boundary 4.
 
 ## Checks
 
-The seeded cases are 90 products on 30 parameter vectors, ? of them with a zero entry. Under Lean 4.35.0 and Mathlib v4.35.0
+The seeded cases are 90 products on 29 distinct parameter vectors, 18 of them with a zero entry. Under Lean 4.35.0 and Mathlib v4.35.0
 the four modules and the library root build with `--wfail`, their axioms lie inside the allow list, and `leanchecker`
 replays each module. The comparison with the Rocq split tower agrees on 1,116 coordinates and rejects reversed parameters.
