@@ -127,7 +127,10 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   dimensions up to 131073, once on the integer product of each chunk and once on `combine` of its HH, LL and SS
   accumulators over the `split` digits, and rejects both a kernel and a Lean recombination whose weight x * 128 becomes
   x * 129; each value of `combine` must lie in [0, p), and a recombination without its last reduction must leave that
-  range. Each runs on demand and rejects a
+  range; `ci/compare_wheel_elimination.sh` compares `WheelElimination.solve` of `LinearAlgebra/WheelElimination.lean`
+  over the wheel and over the common meadow of the rationals with `solve` and `meadow_solve` of gororoba-quantum's
+  `wheel_algebra.py` on 19076 systems of sizes 1 to 4, and rejects a wheel whose reciprocal of zero is bottom and a
+  meadow with `0^-1 = 0`. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,
@@ -150,14 +153,14 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
   | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
-  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
+  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `chain_volume`, `cz_matrix`, `e8_conjugation`,
   `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs`,
-  `three_plane`, `three_plane_device` and `walsh`; `GOROROBA_OPEN` by `split_tower`
+  `three_plane`, `three_plane_device`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`
   and `surreal_coefficients`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
