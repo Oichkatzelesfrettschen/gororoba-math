@@ -11,11 +11,18 @@ public import Mathlib.Data.ZMod.Basic
 
 Notice of modification (Apache-2.0 section 4(b)): the Golay code, the integer model `leechInt`, the
 weight count and the basis are adapted from `lattices/proof/QL/P01/Claims/Lattices/Leech.lean` and
-`lattices/proof/QLStatement/P01/Side/Eleven.lean` of https://github.com/anthropics/formal-math
-(Copyright 2026 Anthropic, PBC, Apache-2.0; notice in `lattices/NOTICE`) at commit 6bb031d7.
-This file modifies them for Lean 4.35.0 and Mathlib v4.35.0: it keeps the finite part, makes the
-integer statements public and derives the minimum without that project's covolume library.
-Date of the change: 2026-12-21.
+`lattices/proof/QLStatement/P01/Side/Eleven.lean` of https://github.com/anthropics/formal-math at
+commit 6bb031d7. This file modifies them for Lean 4.35.0 and Mathlib v4.35.0: it keeps the finite
+part, makes the integer statements public and derives the minimum without that project's covolume
+library. Date of the change: 2026-12-21. The header of the source and the lines of its `NOTICE` that
+concern it read:
+
+    Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+    Released under Apache 2.0 license as described in the file LICENSE.
+
+    lattices: a Lean 4 formalization of four papers on lattice problems and lattice-based
+    cryptography
+    Copyright 2026 Anthropic, PBC
 
 A vector of `leechInt` is `x = (m, …, m) + 2 y` with `y mod 2` in the extended binary Golay code and
 `∑ x_i ≡ 4 m` modulo `8`. The Leech lattice `leech` holds the `x / √8`.
@@ -26,13 +33,14 @@ A vector of `leechInt` is `x = (m, …, m) + 2 y` with `y mod 2` in the extended
 * `Leech.normSq_leechInt`: on `leechInt` the sum of squares is a multiple of `16`, and at least `32`
   for a nonzero vector.
 * `Leech.leechBasis_mem`, `Leech.det_leechBasis`: 24 vectors of `leechInt` with determinant `2^36`.
+* `Leech.even_leech`, `Leech.inner_leech`: the lattice is even and integral.
 * `Leech.isLeast_norm`: the least norm of a nonzero vector of `leech` is `2`.
 * `Leech.infDist_leech_eq_one`: every unit vector lies at distance exactly `1` from `leech`, so a
   decoder that normalizes its input to the unit sphere never meets a deep hole, whose distance is
   `√2`.
 
-The file does not prove that `leech` is unimodular or unique, and it cites the covering radius `√2`
-without a proof.
+The file does not prove that the 24 vectors span `leechInt`, that `leech` is unimodular or that it
+is unique, and it cites the covering radius `√2` without a proof.
 -/
 
 public section
@@ -65,6 +73,8 @@ private def word (w : ℕ) : Fin 24 → ZMod 2 := fun j => if w.testBit j then 1
 /-- The number that spells `golayRow i`; `3189 = 1 + 2² + 2⁴ + 2⁵ + 2⁶ + 2¹⁰ + 2¹¹`. -/
 private def rowNum (i : ℕ) : ℕ := 3189 * 2 ^ i + 2 ^ 23
 
+/-- The two forms of the 12 rows agree at 288 entries (under 0.1 s); the kernel rejects the table
+with the exponent 11 changed to 12. -/
 private theorem word_rowNum (i : Fin 12) : word (rowNum i) = golayRow i := by
   revert i
   decide +kernel
@@ -128,7 +138,7 @@ private theorem good_of_allGood {l : List ℕ} {w : ℕ} (h : allGood l w) {c : 
     · simpa only [one_smul, word_xor, add_assoc] using ih h.2 hc
 
 /-- The weights of the Golay code are multiples of `4` other than `4`. The kernel visits the `2^12`
-words, each a sum of 24 digits. -/
+words, each a sum of 24 digits (3.3 s). -/
 theorem golay_weight {c : Fin 24 → ZMod 2} (hc : c ∈ golay) :
     (∑ j, (c j).val) % 4 = 0 ∧ ∑ j, (c j).val ≠ 4 := by
   have rows : (Set.range fun i : Fin 12 => golayRow i) ⊆
@@ -141,6 +151,7 @@ theorem golay_weight {c : Fin 24 → ZMod 2} (hc : c ∈ golay) :
 private theorem word_rowNum_mem (i : Fin 12) : word (rowNum i) ∈ golay :=
   Submodule.subset_span ⟨i, (word_rowNum i).symm⟩
 
+/-- The all-one word is a sum of seven rows, compared at 24 entries (under 0.1 s). -/
 private theorem one_mem_golay : (fun _ => 1) ∈ golay := by
   rw [show (fun _ => 1) = ∑ i ∈ ({0, 1, 5, 6, 7, 9, 11} : Finset (Fin 12)), word (rowNum i) by
     decide +kernel]
@@ -208,12 +219,14 @@ theorem normSq_leechInt {x : Fin 24 → ℤ} (hx : x ∈ leechInt) :
     simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul] at this
     omega
 
-/-- A triangular basis of `√8 Λ`, as the rows of a matrix. -/
+/-- 24 vectors of `leechInt`, as the rows of an upper triangular matrix. -/
 def leechBasis : Matrix (Fin 24) (Fin 24) ℤ := .of fun i j =>
   if i = 0 then (if j = 23 then -3 else 1)
   else if i.1 < 12 then (if (rowNum i).testBit j then 2 else 0)
   else (if j = i then 4 else 0) + if j = 23 then 4 else 0
 
+/-- Each row satisfies the congruence modulo `8`, checked on two families of 24 rows (0.2 s each at
+most). -/
 theorem leechBasis_mem (i : Fin 24) : leechBasis i ∈ leechInt := by
   by_cases h0 : i = 0
   · subst h0
@@ -236,7 +249,7 @@ theorem leechBasis_mem (i : Fin 24) : leechBasis i ∈ leechInt := by
       exact mul_eq_zero_of_left rfl _
 
 /-- The basis has determinant `2^36 = √8^24`, so the rows divided by `√8` span a sublattice of
-covolume `1`. -/
+covolume `1`. The kernel checks 576 entries and a product of 24 (0.25 s at most). -/
 theorem det_leechBasis : leechBasis.det = 2 ^ 36 := by
   have : ∀ i j : Fin 24, j.1 < i.1 → leechBasis i j = 0 := fun i j h =>
     ((by decide +kernel : ∀ p : Fin 24 × Fin 24, p.1.1 ≤ p.2.1 ∨ leechBasis p.1 p.2 = 0)
@@ -262,6 +275,17 @@ theorem even_leech {x : EuclideanSpace ℝ (Fin 24)} (hx : x ∈ leech) : ∃ z 
   obtain ⟨a, ha⟩ := (normSq_leechInt hy).1
   exact ⟨a, by rw [norm_sq_scale8, ha]; push_cast; ring⟩
 
+/-- The Leech lattice is integral, by polarization of `even_leech`. -/
+theorem inner_leech {x y : EuclideanSpace ℝ (Fin 24)} (hx : x ∈ leech) (hy : y ∈ leech) :
+    ∃ z : ℤ, inner ℝ x y = (z : ℝ) := by
+  obtain ⟨a, ha⟩ := even_leech hx
+  obtain ⟨b, hb⟩ := even_leech hy
+  obtain ⟨c, hc⟩ := even_leech (add_mem hx hy)
+  refine ⟨c - a - b, ?_⟩
+  rw [norm_add_sq_real, ha, hb] at hc
+  push_cast
+  linarith
+
 /-- A nonzero vector of the Leech lattice has norm at least `2`. -/
 theorem two_le_norm {x : EuclideanSpace ℝ (Fin 24)} (hx : x ∈ leech) (h0 : x ≠ 0) : 2 ≤ ‖x‖ := by
   obtain ⟨y, hy, rfl⟩ := hx
@@ -271,7 +295,8 @@ theorem two_le_norm {x : EuclideanSpace ℝ (Fin 24)} (hx : x ∈ leech) (h0 : x
   rw [norm_sq_scale8]
   linarith
 
-/-- The least norm of a nonzero vector of the Leech lattice is `2`. -/
+/-- The least norm of a nonzero vector of the Leech lattice is `2`; a row of `leechBasis` attains it
+(a sum of 24 squares, under 0.1 s). -/
 theorem isLeast_norm : IsLeast (norm '' {x | x ∈ leech ∧ x ≠ 0}) 2 := by
   have attained : ‖scale8 (leechBasis 12)‖ = 2 := by
     rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_two, norm_sq_scale8,
