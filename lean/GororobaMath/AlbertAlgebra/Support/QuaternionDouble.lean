@@ -9,7 +9,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/CayleyDickson/Quaternion.lean.
 Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib.
+and the proofs that name lemmas of a later Mathlib,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -137,7 +138,12 @@ def normSq : CayleyDickson ℍ[R] →*₀ R where
   map_zero' := by simp
   map_one' := by simp
   map_mul' x y := by
-    simp [Quaternion.normSq_def']
+    simp only [mul_fst, Quaternion.normSq_def', QuaternionAlgebra.re_sub, Quaternion.re_mul,
+        Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+        QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub,
+        Quaternion.imI_mul, QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul,
+        QuaternionAlgebra.imK_sub, Quaternion.imK_mul, mul_snd, QuaternionAlgebra.re_add, mul_neg,
+        QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add]
     ring
 
 theorem normSq_def : normSq x = Quaternion.normSq x.fst + Quaternion.normSq x.snd := (rfl)
@@ -178,13 +184,21 @@ theorem trace_surjective [Invertible (2 : R)] :
 
 /-- **The trace is symmetric in a product**: `T (x * y) = T (y * x)`. -/
 theorem trace_mul_comm : trace (x * y) = trace (y * x) := by
-  simp
+  simp only [trace_apply, mul_fst, QuaternionAlgebra.re_sub, Quaternion.re_mul,
+      Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star]
   ring
 
 /-- **The trace is associative in a triple product**: `T ((x * y) * z) = T (x * (y * z))`, so the
 trace of a product of three octonions does not depend on how it is bracketed. -/
 theorem trace_mul_assoc : trace (x * y * z) = trace (x * (y * z)) := by
-  simp
+  simp only [trace_apply, mul_fst, mul_snd, QuaternionAlgebra.re_sub, Quaternion.re_mul,
+      Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub,
+      Quaternion.imI_mul, QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul,
+      QuaternionAlgebra.imK_sub, Quaternion.imK_mul, QuaternionAlgebra.re_add, mul_neg,
+      QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add, star_add,
+      star_mul, star_star, neg_neg]
   ring
 
 /-- **The trace is invariant under cyclic permutation of a triple product.** -/
@@ -200,7 +214,17 @@ theorem star_smul (r : R) : star (r • x) = r • star x := by
 
 /-- An element times its conjugate is its norm. -/
 theorem self_mul_star : x * star x = normSq x • 1 := by
-  ext <;> simp [normSq_def, Quaternion.normSq_def'] <;> ring
+  ext <;> simp only [mul_fst, star_fst, star_snd, star_neg, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.re_add, Quaternion.re_mul, Quaternion.re_star, QuaternionAlgebra.imI_star,
+      mul_neg, QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, normSq_def,
+      Quaternion.normSq_def', smul_fst, one_fst, QuaternionAlgebra.re_smul,
+      QuaternionAlgebra.re_one, smul_eq_mul, mul_one, QuaternionAlgebra.imI_add,
+      Quaternion.imI_mul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imI_one, mul_zero,
+      QuaternionAlgebra.imJ_add, Quaternion.imJ_mul, QuaternionAlgebra.imJ_smul,
+      QuaternionAlgebra.imJ_one, QuaternionAlgebra.imK_add, Quaternion.imK_mul,
+      QuaternionAlgebra.imK_smul, QuaternionAlgebra.imK_one, mul_snd, star_star, neg_add_cancel,
+      QuaternionAlgebra.re_zero, smul_snd, one_snd, smul_zero, QuaternionAlgebra.imI_zero,
+      QuaternionAlgebra.imJ_zero, QuaternionAlgebra.imK_zero] <;> ring
 
 /-- **The trace pairing `T (x * star y)` is symmetric**, since conjugation reverses products and
 preserves the trace. -/
@@ -213,11 +237,29 @@ theorem trace_mul_star_self : trace (x * star x) = 2 * normSq x := by
 
 /-- The conjugate of an element times the element is its norm. -/
 theorem star_mul_self : star x * x = normSq x • 1 := by
-  ext <;> simp [normSq_def, Quaternion.normSq_def'] <;> ring
+  ext <;> simp only [mul_fst, star_fst, star_snd, mul_neg, sub_neg_eq_add,
+      QuaternionAlgebra.re_add, Quaternion.re_mul, Quaternion.re_star, QuaternionAlgebra.imI_star,
+      neg_mul, QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, normSq_def,
+      Quaternion.normSq_def', smul_fst, one_fst, QuaternionAlgebra.re_smul,
+      QuaternionAlgebra.re_one, smul_eq_mul, mul_one, QuaternionAlgebra.imI_add,
+      Quaternion.imI_mul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imI_one, mul_zero,
+      QuaternionAlgebra.imJ_add, Quaternion.imJ_mul, QuaternionAlgebra.imJ_smul,
+      QuaternionAlgebra.imJ_one, QuaternionAlgebra.imK_add, Quaternion.imK_mul,
+      QuaternionAlgebra.imK_smul, QuaternionAlgebra.imK_one, mul_snd, add_neg_cancel,
+      QuaternionAlgebra.re_zero, smul_snd, one_snd, smul_zero, QuaternionAlgebra.imI_zero,
+      QuaternionAlgebra.imJ_zero, QuaternionAlgebra.imK_zero] <;> ring
 
 /-- An element plus its conjugate is its trace. -/
 theorem self_add_star : x + star x = trace x • 1 := by
-  ext <;> simp
+  ext <;> simp only [add_fst, star_fst, QuaternionAlgebra.re_add, Quaternion.re_star,
+      trace_apply, smul_fst, one_fst, QuaternionAlgebra.re_smul, QuaternionAlgebra.re_one,
+      smul_eq_mul, mul_one, QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_star, add_neg_cancel,
+      QuaternionAlgebra.imI_smul, QuaternionAlgebra.imI_one, mul_zero, QuaternionAlgebra.imJ_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imJ_one,
+      QuaternionAlgebra.imK_add, QuaternionAlgebra.imK_star, QuaternionAlgebra.imK_smul,
+      QuaternionAlgebra.imK_one, add_snd, star_snd, QuaternionAlgebra.re_zero, smul_snd, one_snd,
+      smul_zero, QuaternionAlgebra.imI_zero, QuaternionAlgebra.imJ_zero,
+      QuaternionAlgebra.imK_zero]
   ring
 
 /-- The conjugate of an element plus the element is its trace. -/
@@ -231,14 +273,34 @@ theorem star_eq_trace_smul_one_sub : star x = trace x • 1 - x := by
 /-- **The rank-two equation** `x * x = T x • x - N x • 1`: every element of the double is a root
 of the quadratic polynomial `X ^ 2 - T x * X + N x`. -/
 theorem mul_self : x * x = trace x • x - normSq x • 1 := by
-  ext <;> simp [normSq_def, Quaternion.normSq_def'] <;> ring
+  ext <;> simp only [mul_fst, QuaternionAlgebra.re_sub, Quaternion.re_mul, Quaternion.re_star,
+      QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add, QuaternionAlgebra.imJ_star,
+      QuaternionAlgebra.imK_star, trace_apply, normSq_def, Quaternion.normSq_def', sub_fst,
+      smul_fst, one_fst, QuaternionAlgebra.re_smul, smul_eq_mul, QuaternionAlgebra.re_one,
+      mul_one, QuaternionAlgebra.imI_sub, Quaternion.imI_mul, QuaternionAlgebra.imI_smul,
+      QuaternionAlgebra.imI_one, mul_zero, sub_zero, QuaternionAlgebra.imJ_sub,
+      Quaternion.imJ_mul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imJ_one,
+      QuaternionAlgebra.imK_sub, Quaternion.imK_mul, QuaternionAlgebra.imK_smul,
+      QuaternionAlgebra.imK_one, mul_snd, QuaternionAlgebra.re_add, mul_neg, sub_add_add_cancel,
+      sub_snd, smul_snd, one_snd, smul_zero, QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add,
+      QuaternionAlgebra.imK_add] <;> ring
 
 /-- The polarization of the rank-two equation `a * a = T a • a - N a • 1` at `x` and `y`: the
 symmetrized product `x * y + y * x` lies in the span of `1`, `x` and `y`. -/
 theorem mul_add_mul_comm :
     x * y + y * x = trace y • x + trace x • y +
       (normSq x + normSq y - normSq (x + y)) • (1 : CayleyDickson ℍ[R]) := by
-  ext <;> simp [normSq_def, Quaternion.normSq_def'] <;> ring
+  ext <;> simp only [add_fst, mul_fst, QuaternionAlgebra.re_add, QuaternionAlgebra.re_sub,
+      Quaternion.re_mul, Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, trace_apply, normSq_def,
+      Quaternion.normSq_def', QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add,
+      QuaternionAlgebra.imK_add, add_snd, smul_fst, one_fst, QuaternionAlgebra.re_smul,
+      smul_eq_mul, QuaternionAlgebra.re_one, mul_one, QuaternionAlgebra.imI_sub,
+      Quaternion.imI_mul, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imI_one, mul_zero,
+      add_zero, QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul, QuaternionAlgebra.imJ_smul,
+      QuaternionAlgebra.imJ_one, QuaternionAlgebra.imK_sub, Quaternion.imK_mul,
+      QuaternionAlgebra.imK_smul, QuaternionAlgebra.imK_one, mul_snd, mul_neg, smul_snd, one_snd,
+      smul_zero] <;> ring
 
 /-- A submodule of the double of the quaternions that contains `1` is closed under conjugation, as
 `star a = T a • 1 - a`. -/
@@ -253,7 +315,17 @@ theorem star_mem_of_one_mem {S : Type*} [SetLike S (CayleyDickson ℍ[R])]
 /-- Multiplying on the left by an element and then by its conjugate is multiplication by its
 norm. -/
 theorem star_mul_mul_left : star x * (x * y) = normSq x • y := by
-  ext <;> simp [normSq_def, Quaternion.normSq_def'] <;> ring
+  ext <;> simp only [mul_fst, star_fst, mul_snd, star_add, star_mul, star_star, star_snd,
+      mul_neg, sub_neg_eq_add, QuaternionAlgebra.re_add, Quaternion.re_mul, Quaternion.re_star,
+      QuaternionAlgebra.re_sub, QuaternionAlgebra.imI_star, neg_mul, QuaternionAlgebra.imJ_star,
+      QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub, Quaternion.imI_mul,
+      QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul, QuaternionAlgebra.imK_sub,
+      Quaternion.imK_mul, neg_neg, QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add,
+      QuaternionAlgebra.imK_add, normSq_def, Quaternion.normSq_def', smul_fst,
+      QuaternionAlgebra.re_smul, smul_eq_mul, QuaternionAlgebra.imI_smul,
+      QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul, star_sub, QuaternionAlgebra.re_neg,
+      neg_sub, smul_snd, QuaternionAlgebra.imI_neg, QuaternionAlgebra.imJ_neg, neg_add_rev,
+      QuaternionAlgebra.imK_neg] <;> ring
 
 /-- Multiplying on the left by the conjugate of an element and then by the element is
 multiplication by its norm. -/
@@ -263,7 +335,16 @@ theorem mul_star_mul_left : x * (star x * y) = normSq x • y := by
 /-- Multiplying on the right by an element and then by its conjugate is multiplication by its
 norm. -/
 theorem mul_mul_star_right : x * y * star y = normSq y • x := by
-  ext <;> simp [normSq_def, Quaternion.normSq_def'] <;> ring
+  ext <;> simp only [mul_fst, star_fst, star_snd, star_neg, mul_snd, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.re_add, Quaternion.re_mul, QuaternionAlgebra.re_sub, Quaternion.re_star,
+      QuaternionAlgebra.imI_star, QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star,
+      QuaternionAlgebra.imI_sub, Quaternion.imI_mul, mul_neg, QuaternionAlgebra.imJ_sub,
+      Quaternion.imJ_mul, QuaternionAlgebra.imK_sub, Quaternion.imK_mul,
+      QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add, normSq_def,
+      Quaternion.normSq_def', smul_fst, QuaternionAlgebra.re_smul, smul_eq_mul,
+      QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul,
+      star_star, QuaternionAlgebra.re_neg, neg_sub, smul_snd, QuaternionAlgebra.imI_neg,
+      QuaternionAlgebra.imJ_neg, neg_add_rev, QuaternionAlgebra.imK_neg] <;> ring
 
 /-- Multiplying on the right by the conjugate of an element and then by the element is
 multiplication by its norm. -/
@@ -274,31 +355,61 @@ theorem mul_star_mul_right : x * star y * y = normSq y • x := by
 
 /-- **The left alternative law** of the octonions. -/
 theorem left_alternative : x * x * y = x * (x * y) := by
-  ext <;> simp <;> ring
+  ext <;> simp only [mul_fst, mul_snd, QuaternionAlgebra.re_sub, Quaternion.re_mul,
+      Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub,
+      Quaternion.imI_mul, QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul,
+      QuaternionAlgebra.imK_sub, Quaternion.imK_mul, QuaternionAlgebra.re_add, mul_neg,
+      sub_add_add_cancel, QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add,
+      QuaternionAlgebra.imK_add, star_add, star_mul, star_star, neg_neg, star_sub] <;> ring
 
 /-- **The right alternative law** of the octonions. -/
 theorem right_alternative : x * y * y = x * (y * y) := by
-  ext <;> simp <;> ring
+  ext <;> simp only [mul_fst, mul_snd, QuaternionAlgebra.re_sub, Quaternion.re_mul,
+      Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub,
+      Quaternion.imI_mul, QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul,
+      QuaternionAlgebra.imK_sub, Quaternion.imK_mul, QuaternionAlgebra.re_add, mul_neg,
+      QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add, star_add,
+      star_mul, star_star, neg_neg, sub_add_add_cancel, star_sub] <;> ring
 
 /-- **The flexible law** of the octonions. -/
 theorem flexible : x * y * x = x * (y * x) := by
-  ext <;> simp <;> ring
+  ext <;> simp only [mul_fst, mul_snd, QuaternionAlgebra.re_sub, Quaternion.re_mul,
+      Quaternion.re_star, QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add,
+      QuaternionAlgebra.imJ_star, QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub,
+      Quaternion.imI_mul, QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul,
+      QuaternionAlgebra.imK_sub, Quaternion.imK_mul, QuaternionAlgebra.re_add, mul_neg,
+      QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add, star_add,
+      star_mul, star_star, neg_neg, star_sub] <;> ring
 
 /-! ### Real parts of products -/
 
 /-- The real part of a product does not depend on the order of the factors. -/
 theorem re_mul_comm : (x * y).fst.re = (y * x).fst.re := by
-  simp
+  simp only [mul_fst, QuaternionAlgebra.re_sub, Quaternion.re_mul, Quaternion.re_star,
+      QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add, QuaternionAlgebra.imJ_star,
+      QuaternionAlgebra.imK_star]
   ring
 
 /-- The real part of a triple product does not depend on how it is bracketed. -/
 theorem re_mul_mul : (x * y * z).fst.re = (x * (y * z)).fst.re := by
-  simp
+  simp only [mul_fst, mul_snd, QuaternionAlgebra.re_sub, Quaternion.re_mul, Quaternion.re_star,
+      QuaternionAlgebra.imI_star, neg_mul, sub_neg_eq_add, QuaternionAlgebra.imJ_star,
+      QuaternionAlgebra.imK_star, QuaternionAlgebra.imI_sub, Quaternion.imI_mul,
+      QuaternionAlgebra.imJ_sub, Quaternion.imJ_mul, QuaternionAlgebra.imK_sub,
+      Quaternion.imK_mul, QuaternionAlgebra.re_add, mul_neg, QuaternionAlgebra.imI_add,
+      QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add, star_add, star_mul, star_star,
+      neg_neg]
   ring
 
 /-- The norm of a sum is the sum of the norms plus twice the real part of `x * star y`. -/
 theorem normSq_add : normSq (x + y) = normSq x + normSq y + 2 * (x * star y).fst.re := by
-  simp [normSq_def, Quaternion.normSq_def']
+  simp only [normSq_def, add_fst, Quaternion.normSq_def', QuaternionAlgebra.re_add,
+      QuaternionAlgebra.imI_add, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imK_add, add_snd,
+      mul_fst, star_fst, star_snd, star_neg, neg_mul, sub_neg_eq_add, Quaternion.re_mul,
+      Quaternion.re_star, QuaternionAlgebra.imI_star, mul_neg, QuaternionAlgebra.imJ_star,
+      QuaternionAlgebra.imK_star]
   ring
 
 /-- **The polarization of the norm through the trace**: `N (x + y) = N x + N y + T (x * star y)`,

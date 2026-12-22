@@ -9,7 +9,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/AlbertAlgebra/Compact.lean.
 Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib.
+and the proofs that name lemmas of a later Mathlib,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -296,15 +297,27 @@ instance : NonAssocCommRing (CompactAlbertAlgebra R) where
   __ := (inferInstance : AddCommGroupWithOne (CompactAlbertAlgebra R))
   left_distrib A B C := by
     refine CompactAlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
-    · simp [mul_add, star_add]
+    · simp only [mul_diag, add_diag, Pi.add_apply, mul_add, Fin.isValue, add_offDiag, star_add,
+          CayleyDickson.trace_apply, CayleyDickson.add_fst, CayleyDickson.mul_fst,
+          CayleyDickson.star_fst, CayleyDickson.star_snd, star_neg, neg_mul, sub_neg_eq_add,
+          QuaternionAlgebra.re_add, Quaternion.re_mul, Quaternion.re_star,
+          QuaternionAlgebra.imI_star, mul_neg, QuaternionAlgebra.imJ_star,
+          QuaternionAlgebra.imK_star, invOf_mul_cancel_left']
       ring
-    · simp [mul_add, add_mul, smul_add, star_add]
+    · simp only [mul_offDiag, Fin.isValue, add_offDiag, Pi.add_apply, smul_add, add_diag,
+          mul_add, add_mul, star_add, star_mul]
       module
   right_distrib A B C := by
     refine CompactAlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
-    · simp [add_mul]
+    · simp only [mul_diag, add_diag, Pi.add_apply, add_mul, Fin.isValue, add_offDiag,
+          CayleyDickson.trace_apply, CayleyDickson.add_fst, CayleyDickson.mul_fst,
+          CayleyDickson.star_fst, CayleyDickson.star_snd, star_neg, neg_mul, sub_neg_eq_add,
+          QuaternionAlgebra.re_add, Quaternion.re_mul, Quaternion.re_star,
+          QuaternionAlgebra.imI_star, mul_neg, QuaternionAlgebra.imJ_star,
+          QuaternionAlgebra.imK_star]
       ring
-    · simp [mul_add, add_mul, smul_add, star_add]
+    · simp only [mul_offDiag, Fin.isValue, add_diag, Pi.add_apply, add_offDiag, smul_add,
+          add_mul, mul_add, star_add, star_mul]
       module
   zero_mul A := by
     refine CompactAlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_) <;> simp
@@ -330,14 +343,16 @@ instance : SMulCommClass R (CompactAlbertAlgebra R) (CompactAlbertAlgebra R) whe
   smul_comm r A B := by
     refine CompactAlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
     · simp [CayleyDickson.star_smul, mul_smul_comm, mul_add, mul_left_comm]
-    · simp [CayleyDickson.star_smul, mul_smul_comm, smul_mul_assoc, smul_add]
+    · simp only [smul_eq_mul, smul_offDiag, Pi.smul_apply, mul_offDiag, Fin.isValue, star_add,
+          star_mul, smul_add, smul_diag, mul_smul_comm, smul_mul_assoc, CayleyDickson.star_smul]
       module
 
 instance : IsScalarTower R (CompactAlbertAlgebra R) (CompactAlbertAlgebra R) where
   smul_assoc r A B := by
     refine CompactAlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
     · simp [smul_mul_assoc, mul_add, mul_assoc, mul_left_comm]
-    · simp [CayleyDickson.star_smul, mul_smul_comm, smul_mul_assoc, smul_add]
+    · simp only [smul_eq_mul, mul_offDiag, Fin.isValue, smul_diag, Pi.smul_apply, smul_offDiag,
+          smul_mul_assoc, mul_smul_comm, star_add, CayleyDickson.star_smul, star_mul, smul_add]
       module
 
 end Product
@@ -525,7 +540,9 @@ otherwise. -/
 /-- The diagonal idempotents add up to the identity matrix. -/
 @[simp] theorem sum_diagIdempotent : ∑ i, diagIdempotent R i = 1 := by
   apply (addEquivProd R).injective
-  simp [map_sum, ← prod_mk_sum, Finset.univ_sum_single]
+  simp only [map_sum, addEquivProd_apply, diagIdempotent_diag, diagIdempotent_offDiag, ←
+      prod_mk_sum, Finset.univ_sum_single, Finset.sum_const_zero, one_diag, one_offDiag,
+      Prod.mk.injEq, and_true]
   rfl
 
 /-- Each diagonal idempotent has trace `1`. -/

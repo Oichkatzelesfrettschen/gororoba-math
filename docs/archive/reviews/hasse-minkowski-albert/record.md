@@ -59,6 +59,15 @@ each fixed row and claims 1 to 3 again.
 The Advisor found that the notices of modification of eight files named import paths alone where comments had changed too. Fixed:
 each notice follows a comparison with the source file, import lines aside.
 
+## Hosted round
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| 17 | Codex, on 0212fe3c | Ported proofs hold simp calls that are not the last tactic of their goal, which the guide asks to pin. | Fixed: a script marked each simp call that leaves a goal open, by compiling every call with a trace on that branch, and wrote the 58 marked calls in 8 files as the `simp only` call that `simp?` prints. The 363 calls that close their goal stay as in the source. |
+
+The checks below ran again on the pinned files: root build exit 0 with 9,560 jobs, 0 declarations outside the three
+axioms on the 38 modules, 38 replays PASS, and the quick gate.
+
 ## Checks on dae89528
 
 - `lake build --wfail GororobaMath AxiomAudit`: exit 0, 9,560 jobs.

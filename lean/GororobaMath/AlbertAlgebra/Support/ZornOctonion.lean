@@ -8,7 +8,8 @@ Authors: The Tau Ceti contributors
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/Octonion/Basic.lean.
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths.
+Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -428,9 +429,11 @@ attribute [local simp] LinearMap.map_add₂ LinearMap.map_sub₂ LinearMap.map_s
 instance : NonAssocRing (Octonion R) where
   __ := (inferInstance : AddCommGroupWithOne (Octonion R))
   left_distrib x y z := by
-    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp [add_smul] <;> ring
+    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [mul_a, add_a, add_w, dotProduct_add, mul_b,
+        add_b, add_v, mul_v, smul_add, add_smul, map_add, mul_w] <;> ring
   right_distrib x y z := by
-    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp [add_smul] <;> ring
+    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [mul_a, add_a, add_v, add_dotProduct, mul_b,
+        add_b, add_w, mul_v, add_smul, smul_add, map_add, LinearMap.add_apply, mul_w] <;> ring
   zero_mul x := by refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp
   mul_zero x := by refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp
   one_mul x := by refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp
@@ -438,7 +441,8 @@ instance : NonAssocRing (Octonion R) where
 
 instance : SMulCommClass R (Octonion R) (Octonion R) where
   smul_comm r x y := by
-    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp
+    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [smul_eq_mul, smul_a, mul_a, smul_w,
+        dotProduct_smul, smul_b, mul_b, smul_v, mul_v, map_smul, mul_w, smul_add, add_left_inj]
     · ring
     · ring
     · module
@@ -446,7 +450,9 @@ instance : SMulCommClass R (Octonion R) (Octonion R) where
 
 instance : IsScalarTower R (Octonion R) (Octonion R) where
   smul_assoc r x y := by
-    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp
+    refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [smul_eq_mul, mul_a, smul_a, smul_v,
+        smul_dotProduct, mul_b, smul_b, smul_w, mul_v, map_smul, LinearMap.smul_apply, mul_w,
+        smul_add, add_left_inj]
     · ring
     · ring
     · module
@@ -480,14 +486,15 @@ theorem conj_mul (x y : Octonion R) : conj (x * y) = conj y * conj x := by
   -- rather than in its `simp` orientation, which would leave the two sides with opposite argument
   -- orders.
   refine Octonion.ext ?_ ?_ ?_ ?_ <;>
-    simp [-cross_anticomm, ← cross_anticomm y.v x.v, ← cross_anticomm y.w x.w, dotProduct_comm,
-      mul_comm] <;> module
+    simp only [conj_a, mul_b, dotProduct_comm, mul_a, mul_comm, conj_v, conj_w, dotProduct_neg,
+        neg_neg, conj_b, mul_v, ← cross_anticomm y.w x.w, sub_neg_eq_add, neg_add_rev, smul_neg,
+        map_neg, LinearMap.neg_apply, mul_w, ← cross_anticomm y.v x.v] <;> module
 
 /-- **The trace** `⟨a, b, v, w⟩ ↦ a + b` of a vector matrix, the coefficient of the rank-two
 equation `TauCeti.Octonion.mul_self`. -/
 def trace : Octonion R →ₗ[R] R where
   toFun x := x.a + x.b
-  map_add' _ _ := by simp; ring
+  map_add' _ _ := by simp only [add_a, add_b]; ring
   map_smul' _ _ := by simp [smul_eq_mul, mul_add]
 
 @[simp] theorem trace_apply (x : Octonion R) : trace x = x.a + x.b := (rfl)
@@ -573,7 +580,7 @@ theorem trace_conj (x : Octonion R) : trace (conj x) = trace x := by
 products of a Zorn product are exchanged when the factors are. Not a `simp` lemma, for the same
 reason as `TauCeti.Octonion.trace_one`. -/
 theorem trace_mul_comm (x y : Octonion R) : trace (x * y) = trace (y * x) := by
-  simp [dotProduct_comm, mul_comm]
+  simp only [trace_apply, mul_a, mul_b, dotProduct_comm, mul_comm]
   ring
 
 /-- The trace of a triple octonion product is independent of its bracketing. -/
@@ -601,7 +608,8 @@ theorem norm_def (x : Octonion R) : norm x = x.a * x.b - x.v ⬝ᵥ x.w := (rfl)
 @[simp, grind =] theorem norm_zero : norm (0 : Octonion R) = 0 := by simp [norm_def]
 
 @[simp, grind =] theorem norm_conj (x : Octonion R) : norm (conj x) = norm x := by
-  simp [norm_def]; ring
+  simp only [norm_def, conj_a, conj_b, conj_v, conj_w, dotProduct_neg, neg_dotProduct, neg_neg,
+      sub_left_inj]; ring
 
 /-- The norm is even: negating an octonion negates both its scalar and both its vector entries, so
 each of the two products making up the norm is unchanged. -/
@@ -612,13 +620,17 @@ each of the two products making up the norm is unchanged. -/
 `r ^ 2`. -/
 @[simp, grind =]
 theorem norm_smul (r : R) (x : Octonion R) : norm (r • x) = r ^ 2 * norm x := by
-  simp [norm_def]; ring
+  simp only [norm_def, smul_a, smul_eq_mul, smul_b, smul_v, smul_w, dotProduct_smul,
+      smul_dotProduct]; ring
 
 /-- `x * conj x = N x • 1`: conjugation inverts an octonion up to its norm. -/
 @[simp, grind =]
 theorem self_mul_conj (x : Octonion R) : x * conj x = norm x • 1 := by
   -- The two vector entries vanish by `Matrix.cross_self`.
-  refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp [norm_def, dotProduct_comm] <;> ring
+  refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [mul_a, conj_a, conj_w, dotProduct_neg, norm_def,
+      smul_a, one_a, smul_eq_mul, mul_one, mul_b, conj_b, conj_v, dotProduct_comm, smul_b, one_b,
+      mul_v, smul_neg, neg_add_cancel, map_neg, cross_self, neg_zero, sub_self, smul_v, one_v,
+      smul_zero, mul_w, add_neg_cancel, add_zero, smul_w, one_w] <;> ring
 
 /-- `conj x * x = N x • 1`, the mirror of `TauCeti.Octonion.self_mul_conj`. -/
 @[simp, grind =]
@@ -628,7 +640,10 @@ theorem conj_mul_self (x : Octonion R) : conj x * x = norm x • 1 := by
 /-- **The rank-two equation.** Every split octonion satisfies `x² - trace x · x + N x · 1 = 0`, so
 it generates a subalgebra of dimension at most `2`. -/
 theorem mul_self (x : Octonion R) : x * x = trace x • x - norm x • 1 := by
-  refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp [norm_def, dotProduct_comm, add_smul]
+  refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [mul_a, trace_apply, add_smul, norm_def, sub_a,
+      add_a, smul_a, smul_eq_mul, one_a, mul_one, mul_b, dotProduct_comm, sub_b, add_b, smul_b,
+      one_b, add_sub_sub_cancel, mul_v, cross_self, sub_zero, sub_v, add_v, smul_v, one_v,
+      smul_zero, mul_w, add_zero, sub_w, add_w, smul_w, one_w]
   ring
 
 /-- A trace-zero octonion has square zero if and only if its norm vanishes. -/
@@ -650,7 +665,9 @@ theorem norm_mul (x y : Octonion R) : norm (x * y) = norm x * norm y := by
   -- The scalar quadruple product identity `Matrix.cross_dot_cross`, a Binet--Cauchy identity, does
   -- the work: the cross-product corrections to the vector entries of a product are exactly what the
   -- two dot products of the norm need.
-  simp [norm_def, dotProduct_comm]
+  simp only [norm_def, mul_a, mul_b, dotProduct_comm, mul_v, mul_w, dotProduct_sub,
+      dotProduct_add, dotProduct_smul, smul_eq_mul, add_dotProduct, smul_dotProduct,
+      dot_cross_self, mul_zero, dot_self_cross, add_zero, cross_dot_cross, zero_add]
   ring
 
 /-! ### The norm as a quadratic form -/
@@ -663,11 +680,14 @@ the Hermitian matrix algebras over `𝕆` are built from. -/
 def normQuadraticForm (R : Type*) [CommRing R] : QuadraticForm R (Octonion R) :=
   -- `QuadraticMap.ofPolar` asks only for the two left-argument laws and derives the right-argument
   -- ones from `QuadraticMap.polar_comm`.
-  QuadraticMap.ofPolar norm (fun _ _ => by simp [smul_eq_mul]; ring)
+  QuadraticMap.ofPolar norm (fun _ _ => by simp only [norm_smul, smul_eq_mul]; ring)
     (fun _ _ _ => by
-      simp [QuadraticMap.polar, norm_def, add_dotProduct, dotProduct_add]; ring)
+      simp only [QuadraticMap.polar, norm_def, add_a, add_b, add_v, add_w, dotProduct_add,
+          add_dotProduct]; ring)
     (fun _ _ _ => by
-      simp [QuadraticMap.polar, norm_def, smul_dotProduct, dotProduct_smul, smul_eq_mul]; ring)
+      simp only [QuadraticMap.polar, norm_def, add_a, smul_a, smul_eq_mul, add_b, smul_b, add_v,
+          smul_v, add_w, smul_w, dotProduct_add, dotProduct_smul, add_dotProduct,
+          smul_dotProduct]; ring)
 
 @[simp] theorem normQuadraticForm_apply (x : Octonion R) : normQuadraticForm R x = norm x := (rfl)
 
@@ -686,7 +706,8 @@ their backs. -/
 theorem polar_normQuadraticForm (x y : Octonion R) :
     QuadraticMap.polar (normQuadraticForm R) x y =
       x.a * y.b + y.a * x.b - x.v ⬝ᵥ y.w - y.v ⬝ᵥ x.w := by
-  simp [QuadraticMap.polar, norm_def, add_dotProduct, dotProduct_add]
+  simp only [QuadraticMap.polar, normQuadraticForm_apply, norm_def, add_a, add_b, add_v, add_w,
+      dotProduct_add, add_dotProduct]
   ring
 
 /-- The polar form of the norm is unchanged by conjugating both arguments: conjugation is additive
@@ -694,14 +715,16 @@ and preserves the norm. -/
 theorem polar_normQuadraticForm_conj (x y : Octonion R) :
     QuadraticMap.polar (normQuadraticForm R) (conj x) (conj y) =
       QuadraticMap.polar (normQuadraticForm R) x y := by
-  simp [polar_normQuadraticForm]
+  simp only [polar_normQuadraticForm, conj_a, conj_b, conj_v, conj_w, dotProduct_neg,
+      neg_dotProduct, neg_neg, sub_left_inj]
   ring
 
 /-- **The polar form of the norm is the trace form** `(x, y) ↦ trace (x * conj y)`: the two
 descriptions of the symmetric bilinear form of a composition algebra agree. -/
 theorem trace_mul_conj (x y : Octonion R) :
     trace (x * conj y) = QuadraticMap.polar (normQuadraticForm R) x y := by
-  simp [polar_normQuadraticForm, dotProduct_comm]
+  simp only [trace_apply, mul_a, conj_a, conj_w, dotProduct_neg, mul_b, conj_b, conj_v,
+      dotProduct_comm, polar_normQuadraticForm]
   ring
 
 /-- The polar form of the norm against a conjugate in the first slot is a trace:
@@ -782,7 +805,10 @@ theorem left_alternative (x y : Octonion R) : x * x * y = x * (x * y) := by
   -- The iterated cross products of the vector entries are expanded by
   -- `Matrix.cross_cross_eq_smul_sub_smul'`, which is exactly what the repeated dot products of the
   -- scalar entries produce.
-  refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp [dotProduct_comm, mul_comm]
+  refine Octonion.ext ?_ ?_ ?_ ?_ <;> simp only [mul_a, mul_comm, mul_v, cross_self, sub_zero,
+      dotProduct_comm, dotProduct_add, dotProduct_smul, smul_eq_mul, mul_w, dot_self_cross,
+      add_zero, mul_b, dotProduct_sub, smul_add, map_add, _root_.map_smul, LinearMap.add_apply,
+      LinearMap.smul_apply, smul_zero, zero_add, cross_cross_eq_smul_sub_smul', map_sub]
   · ring
   · ring
   · module
@@ -874,7 +900,12 @@ attribute [local simp] vec3_dotProduct cross_apply Matrix.vecHead Matrix.vecTail
 
 /-- **The left Moufang identity**: `(z * x * z) * y = z * (x * (z * y))`. -/
 theorem moufang_left (x y z : Octonion R) : z * x * z * y = z * (x * (z * y)) := by
-  refine ext_coords ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> simp <;> ring
+  refine ext_coords ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> simp only [mul_a, vec3_dotProduct, Fin.isValue,
+      mul_v, cross_apply, Nat.succ_eq_add_one, Nat.reduceAdd, sub_cons, vecHead, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
+      Fin.succ_one_eq_two, empty_sub_empty, cons_dotProduct, dotProduct_of_isEmpty, add_zero,
+      smul_cons, smul_empty, add_cons, empty_add_empty, mul_w, cons_val_one, cons_val_zero,
+      cons_val, dotProduct_cons, mul_b, cons_add, Pi.sub_apply] <;> ring
 
 /-- **The flexible law**: `x * y * x = x * (y * x)`, so the two bracketings of `x * y * x` agree. -/
 @[grind =]
@@ -895,7 +926,12 @@ theorem moufang_right (x y z : Octonion R) : x * (z * y * z) = x * z * y * z := 
 
 /-- **The middle Moufang identity**: `(z * x) * (y * z) = (z * (x * y)) * z`. -/
 theorem moufang_middle (x y z : Octonion R) : z * x * (y * z) = z * (x * y) * z := by
-  refine ext_coords ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> simp <;> ring
+  refine ext_coords ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> simp only [mul_a, vec3_dotProduct, Fin.isValue,
+      mul_v, cross_apply, Nat.succ_eq_add_one, Nat.reduceAdd, sub_cons, vecHead, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
+      Fin.succ_one_eq_two, empty_sub_empty, mul_w, add_cons, empty_add_empty, dotProduct_cons,
+      cons_val_zero, cons_val_one, cons_val, dotProduct_of_isEmpty, add_zero, smul_cons,
+      smul_empty, mul_b, cons_add, cons_dotProduct, Pi.sub_apply] <;> ring
 
 end Coordinates
 

@@ -9,7 +9,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/Padics/Squares.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
 Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths and
-the wording of comments.
+the wording of comments,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -143,7 +144,7 @@ lemma isSquare_of_dist_one_lt_one {p : ℕ} [Fact (Nat.Prime p)] (hp : p ≠ 2) 
     exact (z + 1).isSquare_of_zmod hp (by simp [dvd_add_right hx, ← PadicInt.norm_lt_one_iff_dvd])
       (by simp [hz0])
   obtain ⟨r, hr⟩ := hz1
-  exact ⟨r, by simp [← PadicInt.coe_mul, ← hr]; aesop⟩
+  exact ⟨r, by simp only [← PadicInt.coe_mul, ← hr, PadicInt.coe_add, PadicInt.coe_one]; aesop⟩
 
 -- Theorem: any `2`-adic number within distance `2⁻²` of `1` is a square.
 lemma isSquare_of_dist_one_lt_pow {x : ℚ_[2]} (hx : dist x 1 < 2 ^ (-(2 : ℤ))) : IsSquare x := by
@@ -162,7 +163,7 @@ lemma isSquare_of_dist_one_lt_pow {x : ℚ_[2]} (hx : dist x 1 < 2 ^ (-(2 : ℤ)
       ← PadicInt.norm_lt_one_iff_dvd]
     simp
   obtain ⟨r, hr⟩ := hz1
-  exact ⟨r, by simp [← PadicInt.coe_mul, ← hr]; aesop⟩
+  exact ⟨r, by simp only [← PadicInt.coe_mul, ← hr, PadicInt.coe_add, PadicInt.coe_one]; aesop⟩
 
 -- Theorem: there is a uniform `p`-adic neighborhood of `1` consisting of squares.
 lemma exists_pow_isSquare_of_dist_one_lt (p : ℕ) [Fact (Nat.Prime p)] :

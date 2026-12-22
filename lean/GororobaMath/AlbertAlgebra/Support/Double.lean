@@ -8,7 +8,8 @@ Authors: The Tau Ceti contributors
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/CayleyDickson/Basic.lean.
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths.
+Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -219,8 +220,10 @@ instance : Mul (CayleyDickson A) :=
 
 instance : NonAssocRing (CayleyDickson A) where
   __ := (inferInstance : AddCommGroupWithOne (CayleyDickson A))
-  left_distrib x y z := by ext <;> simp [mul_add, add_mul] <;> abel
-  right_distrib x y z := by ext <;> simp [mul_add, add_mul] <;> abel
+  left_distrib x y z := by ext <;> simp only [mul_fst, add_fst, mul_add, add_snd, star_add,
+      add_mul, mul_snd] <;> abel
+  right_distrib x y z := by ext <;> simp only [mul_fst, add_fst, add_mul, add_snd, mul_add,
+      mul_snd] <;> abel
   zero_mul x := by ext <;> simp
   mul_zero x := by ext <;> simp
   one_mul x := by ext <;> simp

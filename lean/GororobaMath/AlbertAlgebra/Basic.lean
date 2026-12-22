@@ -8,7 +8,8 @@ Authors: The Tau Ceti contributors
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/AlbertAlgebra/Basic.lean.
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths.
+Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -300,15 +301,18 @@ instance : NonAssocCommRing (AlbertAlgebra R) where
   __ := (inferInstance : AddCommGroupWithOne (AlbertAlgebra R))
   left_distrib A B C := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
-    · simp [mul_add]
+    · simp only [mul_diag, add_diag, Pi.add_apply, mul_add, Fin.isValue, add_offDiag, map_add]
       abel
-    · simp [mul_add, add_mul, smul_add]
+    · simp only [mul_offDiag, Fin.isValue, add_offDiag, Pi.add_apply, smul_add, add_diag,
+          mul_add, add_mul, map_add, map_smul, Octonion.conj_mul]
       module
   right_distrib A B C := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
-    · simp [add_mul]
+    · simp only [mul_diag, add_diag, Pi.add_apply, add_mul, Fin.isValue, add_offDiag, map_add,
+          LinearMap.add_apply]
       abel
-    · simp [mul_add, add_mul, smul_add]
+    · simp only [mul_offDiag, Fin.isValue, add_diag, Pi.add_apply, add_offDiag, smul_add,
+          add_mul, mul_add, map_add, map_smul, Octonion.conj_mul]
       module
   zero_mul A := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_) <;> simp
@@ -317,7 +321,7 @@ instance : NonAssocCommRing (AlbertAlgebra R) where
   mul_comm A B := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
     · simp [QuadraticMap.associated_isSymm R (Octonion.normQuadraticForm R) (B.offDiag _), mul_comm]
-    · simp
+    · simp only [mul_offDiag, Fin.isValue, smul_add, map_add, map_smul, Octonion.conj_mul]
       module
   one_mul A := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
@@ -332,14 +336,16 @@ instance : SMulCommClass R (AlbertAlgebra R) (AlbertAlgebra R) where
   smul_comm r A B := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
     · simp [mul_add, mul_left_comm]
-    · simp [mul_smul_comm, smul_mul_assoc]
+    · simp only [smul_eq_mul, smul_offDiag, Pi.smul_apply, mul_offDiag, Fin.isValue, smul_add,
+          map_add, map_smul, Octonion.conj_mul, smul_diag, mul_smul_comm, smul_mul_assoc]
       module
 
 instance : IsScalarTower R (AlbertAlgebra R) (AlbertAlgebra R) where
   smul_assoc r A B := by
     refine AlbertAlgebra.ext (funext fun i => ?_) (funext fun i => ?_)
     · simp [mul_add, mul_assoc]
-    · simp [mul_smul_comm, smul_mul_assoc]
+    · simp only [smul_eq_mul, mul_offDiag, Fin.isValue, smul_diag, Pi.smul_apply, smul_offDiag,
+          smul_add, smul_mul_assoc, mul_smul_comm, map_add, map_smul, Octonion.conj_mul]
       module
 
 end Product
@@ -481,7 +487,9 @@ otherwise. -/
 /-- The diagonal idempotents add up to the identity matrix. -/
 @[simp] theorem sum_diagIdempotent [AddCommMonoid R] [One R] : ∑ i, diagIdempotent R i = 1 := by
   apply (addEquivProd R).injective
-  simp [map_sum, ← prod_mk_sum, Finset.univ_sum_single]
+  simp only [map_sum, addEquivProd_apply, diagIdempotent_diag, diagIdempotent_offDiag, ←
+      prod_mk_sum, Finset.univ_sum_single, Finset.sum_const_zero, one_diag, one_offDiag,
+      Prod.mk.injEq, and_true]
   rfl
 
 /-- Each diagonal idempotent has trace `1`, so the frame accounts for the whole trace of the

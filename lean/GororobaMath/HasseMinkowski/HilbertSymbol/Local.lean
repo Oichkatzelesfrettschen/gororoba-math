@@ -9,7 +9,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/HilbertSymbol/Local.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
 Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib.
+and the proofs that name lemmas of a later Mathlib,
+and each mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -727,7 +728,8 @@ private lemma represents_three_of_not_isSquare {k : Type*} [Field k] [HasBilinHi
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
           Matrix.cons_val_two, Matrix.tail_cons]
         rw [hv1] at hvval
-        simp at hvval
+        simp only [Fin.isValue, neg_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+            mul_zero, add_zero] at hvval
         linear_combination huval - hvval
       have hne : (![u 0, u 1, v 0] : Fin 3 → k) ≠ 0 := by
         intro h0
