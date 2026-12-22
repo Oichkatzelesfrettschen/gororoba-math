@@ -83,7 +83,9 @@ CdSplitKernelBlocks.v
 E8ConjugationIdeal.v
 E8ConjugationIdealBridge.v
 E8ConjugationMap.v
+Determinant.v
 E8ReesPfaffian.v
+E8ReesSchur.v
 E8RootExchange.v
 FoldAverageDescent.v
 FrameComponents.v
