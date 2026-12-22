@@ -11,10 +11,11 @@ Convention: `Tower.NormMul a` says that left multiplication by `a` scales the tr
 `Tower R k` is `(a, b) (c, d) = (a c - star d b, d a + b star c)`.
 
 At level `n + 1`, `n ≥ 3`, the pure norm-multiplicative elements are the `(r u, t u + s 1)` with `u`
-pure and norm-multiplicative at level `n`: Theorem 3.3 of Moreno, *Alternative elements in the
-Cayley-Dickson algebras* (arXiv:math/0404395), with the `1` coordinate of the second half. One
-direction is `Tower.NormMul.exists_eq`. The other holds at every level and uses the flexible law
-`(u x) u = u (x u)` alone beside `u (u x) = -dot u u x`.
+pure and norm-multiplicative at level `n`. Theorem 3.3 of Moreno, *Alternative elements in the
+Cayley-Dickson algebras* (arXiv:math/0404395), treats the elements with two pure halves: such a
+pair is alternative exactly when both halves are alternative and linearly dependent. The coordinate
+`s` extends it to every pure element. One direction is `Tower.NormMul.exists_eq`. The other holds at
+every level and uses the flexible law `(u x) u = u (x u)` alone beside `u (u x) = -dot u u • x`.
 
 ## Main results
 
@@ -49,7 +50,7 @@ theorem NormMul.mk_smul_add {k : ℕ} {u : Tower ℝ k} (hu : re k u = 0) (h : N
   constructor <;> module
 
 /-- At level `n + 1`, `n ≥ 3`, a pure element is norm-multiplicative exactly when it is
-`(r u, t u + s 1)` with `u` pure and norm-multiplicative (Moreno, Theorem 3.3). -/
+`(r u, t u + s 1)` with `u` pure and norm-multiplicative (Moreno, Theorem 3.3, for `s = 0`). -/
 theorem normMul_mk_iff {n : ℕ} (hn : 3 ≤ n) {p q : Tower ℝ n} (hp : re n p = 0) :
     NormMul (mk p q) ↔ ∃ u : Tower ℝ n, ∃ r t s : ℝ,
       re n u = 0 ∧ NormMul u ∧ p = r • u ∧ q = t • u + s • (1 : Tower ℝ n) := by
