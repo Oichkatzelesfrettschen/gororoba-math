@@ -67,10 +67,11 @@ jobs:
     # The first 1450-state sixth-moment table takes 328 s on one local core.
     # Successful runs of 2026-12-21 and 22 that rebuilt the nine
     # GramSixthRows modules took 58 to 89 minutes in the build step, and the
-    # setup under 3 minutes. A toolchain bump compiles every module: full
-    # builds in the lean workflow ended after 66 to 92 minutes, and the audit
-    # took a further 7 in a quick run. The build step has 120 and the save
-    # 10, so a build that passes late still leaves the save its time.
+    # setup under 3 minutes. An evicted tree or a toolchain bump compiles
+    # every module: full builds in the lean workflow ended after 66 to 92
+    # minutes, and the audit took a further 7 in a quick run. The build step
+    # has 120 and the save 10, so a build that passes late still leaves the
+    # save its time.
     timeout-minutes: 135
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
