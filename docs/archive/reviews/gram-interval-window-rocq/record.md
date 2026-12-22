@@ -6,7 +6,8 @@ The change adds `rocq/analysis/GramWindow.v` and a real Taylor route for the uni
 ## Checks
 
 - `ci/check_rocq_analysis.sh` at 870b1e04f: exit 0, 2 modules, no warning, `rocq check` passes, the 96-line axiom ledger
-  unchanged. Later commits change one comment, the plan and this record.
+  unchanged. Later commits change one comment, the plan and this record,
+  so the check was not repeated. The implementing agent ran it on the compute workstation.
 - Known-bad: the constant 5 raised to 50 in the hypotheses fails at the closing `lra` of `scale_bound`.
 - `sh ci/check.sh --quick`: exit 0.
 
@@ -29,3 +30,7 @@ The change adds `rocq/analysis/GramWindow.v` and a real Taylor route for the uni
 | 6 | Savant | The checkout holds no log of a two-module kernel check | Boundary: the check compares its output with `kernel-assumptions.txt` and fails on a difference; the run above is the evidence |
 
 Both readers tried to break steps 2 and 3 of the Taylor route and report each step sound for |h| < 1.
+
+## Further readers and the Advisor
+
+The owner chose no further reader (2026-12-22 UTC). The Advisor confirmed findings 1 to 6 and their dispositions.
