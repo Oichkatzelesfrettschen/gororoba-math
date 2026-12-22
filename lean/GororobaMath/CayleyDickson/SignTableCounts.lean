@@ -22,6 +22,8 @@ distinct elements differ from table to table.
   `N(x) = 0`.
 * `SignTable.mul_self_eq_self_iff`: over a field, `x x = x` exactly when `x` is `0` or `1`, or
   `2 x₀ = 1` and `N(x) = 0`.
+* `SignTable.iterate_mul_self_eq_zero_iff`: over a field an iterated square of `x` vanishes only
+  when `x x = 0`.
 * `SignTable.card_square_zero_odd`, `SignTable.card_nontrivial_idempotents_odd`: the two counts of
   `OddFieldCounts` hold for every sign table with `n ≥ 2` over every finite field with `2 ≠ 0`.
 * `SignTable.card_flipped_quadratic_ne`, `SignTable.card_flipped_assoc_ne`: the control table of
@@ -97,6 +99,22 @@ theorem mul_self_eq_self_iff (hs : IsSignTable s) (x : BitVec n → F) :
   simp only [Module.Basis.equivFun_apply]
   rw [← repr_mul_self hs, normSq_repr, ← Tower.re_eq_repr_zero, ← Tower.mul_self_eq_self_iff]
   exact (Tower.basis F n).equivFun.injective.eq_iff
+
+/-- Over a field the iterated square of `x` vanishes only when `x x = 0`, for every sign table; with
+`m = 2` this is `(x x) (x x) = 0`. The coordinates carry the squaring map of the tower to that of
+the table, and with it every iterate. -/
+theorem iterate_mul_self_eq_zero_iff (hs : IsSignTable s) {m : ℕ} (hm : 1 ≤ m) (x : BitVec n → F) :
+    (fun y => mul s y y)^[m] x = 0 ↔ mul s x x = 0 := by
+  let : StarRing F := starRingOfComm
+  have : TrivialStar F := ⟨fun _ => rfl⟩
+  obtain ⟨y, rfl⟩ := (Tower.basis F n).equivFun.surjective x
+  have hc : Function.Semiconj (Tower.basis F n).equivFun (fun z : Tower F n => z * z)
+      fun z => mul s z z := fun z => by
+    simp only [Module.Basis.equivFun_apply]
+    exact repr_mul_self hs z
+  rw [← (hc.iterate_right m) y, ← hc y, (Tower.basis F n).equivFun.map_eq_zero_iff,
+    (Tower.basis F n).equivFun.map_eq_zero_iff]
+  exact Tower.iterate_mul_self_eq_zero_iff hm
 
 variable [Finite F]
 
