@@ -286,6 +286,9 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
     advanced = [list(row) for row in expected]
     advanced[index_of(advanced, re.compile(r"^gororoba-open:C-576$"))][1] = TOWER_COMMIT
     cases["an unchanged claim moved to the tower commit"] = (advanced, ledger)
+    unpinned = [list(row) for row in expected]
+    unpinned[index_of(unpinned, re.compile(r"^gororoba-open:C-1805$"))][1] = OPEN_COMMIT
+    cases["the null cone rule at the historical commit"] = (unpinned, ledger)
     heading = [list(row) for row in expected]
     line = index_of(heading, re.compile(r"^gororoba-quantum:docs/[^#]+\.md:[0-9]+#"))
     heading[line][0] = re.sub(r":[0-9]+#", ":1#", heading[line][0], count=1)
