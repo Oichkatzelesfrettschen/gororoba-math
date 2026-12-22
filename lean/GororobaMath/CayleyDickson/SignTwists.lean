@@ -87,8 +87,8 @@ theorem two_mul_card_linearTwist_ne_eq_or (k : ℕ) (σ : Bool) (a b c : BitVec 
   rcases (signWalsh_values k).2.2 (a ^^^ c) (b ^^^ c) with h | h <;> rw [h] <;> cases σ <;>
     simp only [intSign_false, intSign_true] <;>
     first
-      | exact Or.inl (by ring)
-      | exact Or.inr (by ring)
+      | exact Or.inl (by linarith)
+      | exact Or.inr (by linarith)
 
 /-- The zero twist differs from the sign table on `D (D - 1) / 2` index pairs: the number of
 negative signs. -/
