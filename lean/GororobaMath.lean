@@ -101,6 +101,7 @@ public import GororobaMath.CayleyDickson.MulNormBound
 public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
 public import GororobaMath.CayleyDickson.NormMultiplicativeForm
 public import GororobaMath.CayleyDickson.TwoTermSingularity
+public import GororobaMath.CayleyDickson.OctonionAinfinity
 public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramConcentration
 public import GororobaMath.CayleyDickson.GramPairing
