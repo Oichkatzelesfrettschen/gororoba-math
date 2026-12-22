@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Sebastian Ullrich
 
 `replayFromImports` is copied verbatim from `src/lean/LeanChecker.lean` of Lean v4.35.0 (commit
-eb6cafb7290e8bd5f2937522d8d804f58f02bafc); the driver below it is this repository's.
+eb6cafb7290e8bd5f2937522d8d804f58f02bafc); the driver below it is this repository's. At Lean 4.38
+`leanchecker` reads an export file alone, so `ci/check.sh` holds the function to its digest.
 -/
 import Lean.CoreM
 import Lean.Replay
@@ -15,10 +16,10 @@ open Lean
 # Kernel replay of named modules
 
 Each argument names one module. The driver replays the module from its imports with the kernel, as
-`leanchecker` does, without the walk over every object file of the search path that `leanchecker`
-runs per target to resolve a module-name prefix: a named module replays exactly itself, and a name
+`leanchecker` did at Lean 4.35, without the walk over every object file of the search path that
+`leanchecker` ran per target to resolve a module-name prefix: a named module replays exactly itself, and a name
 that is a prefix of other modules (the root module) replays only its own object. It prints
-`PASS M` or `FAIL M: error` per module, with the kernel's error as `leanchecker` reports it,
+`PASS M` or `FAIL M: error` per module, with the kernel's error as `leanchecker` reported it,
 and the exit code is 1 when any module fails.
 
 Run it as `lake env lean --run ../ci/replay_modules.lean M...` from `lean/`: `lake env` supplies

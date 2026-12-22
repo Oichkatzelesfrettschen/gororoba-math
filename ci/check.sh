@@ -34,8 +34,8 @@
 #      object of another library of this package, so the replay of step 7
 #      assumes only the package's dependencies (Mathlib and what it
 #      requires); each rule rejects a known-bad input;
-#   7. ci/replay_modules.lean, which runs the replay function of
-#      leanchecker: it reads the compiled objects in another process
+#   7. ci/replay_modules.lean, which runs the module replay that
+#      leanchecker held at Lean v4.35.0: it reads the compiled objects in another process
 #      and type-checks their theorems and definitions in the kernel again
 #      (it skips unsafe and partial declarations; the kernel rejects a
 #      theorem that uses one, measured under Lean 4.35.0), accepts each
@@ -401,8 +401,8 @@ done <"$work/sources.txt"
 echo "check: $(wc -l <"$work/sources.txt") library source(s) import only the library and its dependencies"
 
 # ci/replay_modules.lean replays each module it is given from its imports with
-# the kernel, by the function `replayFromImports` that leanchecker runs (copied
-# verbatim from Lean v4.35.0), and assumes their imports, so every library
+# the kernel, by the function `replayFromImports` of leanchecker at Lean v4.35.0
+# (copied verbatim; a later leanchecker reads export files alone), and assumes their imports, so every library
 # module is named; Mathlib's objects are assumed, as its prebuilt cache already
 # is. leanchecker resolves each argument as a module-name prefix by listing
 # every object file of the search path, and its call per module paid that walk
@@ -483,39 +483,42 @@ if [ "$(wc -l <"$work/passed.mutant")" -ne "$(wc -l <"$work/modules.sorted")" ] 
   exit 1
 fi
 echo "check: the modules that passed the replay equal the $(wc -l <"$work/modules.sorted") tracked modules by name, and a list with a dropped and a duplicated module is rejected"
-# replayFromImports of the driver equals that of the installed toolchain's
-# leanchecker source, byte for byte: a toolchain bump that changes the
-# function fails here until the driver copies it. The source is part of the
-# release archive elan installs, hosted runners included; a missing file
-# fails the gate.
+# leanchecker replayed modules up to Lean 4.35; at 4.38 it reads an export file
+# alone, so the driver keeps the function of Lean v4.35.0. Its body equals the
+# digest recorded here, and where the toolchain's LeanChecker.lean holds
+# replayFromImports again, the two bodies are equal byte for byte.
+replay_pin=5d5cfd284ad19b7c291012aa9fb3e19ad4bf3fb29711c8acba7a67763c6881ea
 replay_body() {
   awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { exit } on' "$1"
+}
+# Succeeds when the body in $1 has the recorded digest.
+replay_pinned() {
+  [ "$(sha256sum <"$1" | cut -d' ' -f1)" = "$replay_pin" ]
 }
 sysroot=$(lake env lean --print-prefix)
 upstream="$sysroot/src/lean/LeanChecker.lean"
 [ -f "$upstream" ] || {
-  echo "check: $upstream is absent: the toolchain $(cat lean-toolchain) lacks the source of leanchecker the driver is compared with" >&2
+  echo "check: $upstream is absent: the toolchain $(cat lean-toolchain) lacks the source of leanchecker" >&2
   exit 1
 }
 replay_body "$upstream" >"$work/replay-upstream.txt"
 replay_body "$root/ci/replay_modules.lean" >"$work/replay-driver.txt"
-[ -s "$work/replay-upstream.txt" ] && [ -s "$work/replay-driver.txt" ] || {
-  echo "check: replayFromImports was not found in $upstream or in ci/replay_modules.lean" >&2
+replay_pinned "$work/replay-driver.txt" || {
+  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean v4.35.0" >&2
   exit 1
 }
-if ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
+if [ -s "$work/replay-upstream.txt" ] && ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
   diff "$work/replay-upstream.txt" "$work/replay-driver.txt" >&2 || :
   echo "check: replayFromImports of ci/replay_modules.lean differs from $upstream" >&2
   exit 1
 fi
-# Known-bad input: the driver's body with one character changed must differ.
+# Known-bad input: the driver's body with one character changed is rejected.
 sed '3s/mFile/nFile/' "$work/replay-driver.txt" >"$work/replay-driver.mutant"
-if cmp -s "$work/replay-upstream.txt" "$work/replay-driver.mutant" ||
-  cmp -s "$work/replay-driver.txt" "$work/replay-driver.mutant"; then
-  echo "check: the replayFromImports comparison accepted a copy with one character changed" >&2
+if replay_pinned "$work/replay-driver.mutant"; then
+  echo "check: the replayFromImports digest accepted a copy with one character changed" >&2
   exit 1
 fi
-echo "check: replayFromImports of ci/replay_modules.lean equals $upstream, and a copy with one character changed is rejected"
+echo "check: replayFromImports of ci/replay_modules.lean has its recorded digest, and a copy with one character changed is rejected"
 lake build --wfail ReplayFixture >"$work/replay-fixture-build.log" 2>&1 || {
   cat "$work/replay-fixture-build.log" >&2
   echo "check: the replay fixture failed to build" >&2

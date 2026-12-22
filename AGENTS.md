@@ -70,8 +70,8 @@ Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-
   there (`PfaffianSixteenSchur.pfaffian_A16_poly`).
 - Check an identity by exact computation first and keep the prediction: the
   bordered sign convention held at 10 of 10 points, its swap at 0 of 9.
-- Replay one module per `leanchecker` call by hand, as the gate does through
-  `ci/replay_modules.lean` ("Statements and proofs"), and
+- Replay named modules by hand with `lake env lean --run ../ci/replay_modules.lean MODULE...`
+  from `lean/`, the driver of the gate ("Statements and proofs"), and
   confirm the axiom report of a headline theorem with
   `ci/check_external_kernels.sh` before `README.md` cites it.
 - Give the body of a commit that changes a proof one sentence of evidence:
