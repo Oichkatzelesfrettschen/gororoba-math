@@ -14,8 +14,14 @@ rows. The rules of `workspace/review_tier.py` read tier T3. Both readers read co
 
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
-| 1 | agy (medium), Savant (minor) | the header of `CdSplitKernelBlocks.v` cites `SplitKernelBlocks.lean`, which this tree does not hold | Merge order: PR 396 adds that file. This branch takes `main` after PR 396 merges and before it leaves draft, and the citation is checked then |
+| 1 | agy (medium), Savant (minor) | the header of `CdSplitKernelBlocks.v` cites `SplitKernelBlocks.lean`, which this tree does not hold | Settled by the merge order: PR 396 merged as 5c1fc3469, this branch holds that merge, and the cited file and `Tower.finrank_ker_mulLeft_mk_eq_add` stand in the tree |
 | 2 | Savant (note) | the sentence says "over a field" beside a theorem over any ring of the functor | Kept: it describes the Lean theorem, which is stated over a field |
+
+## Further readers and the Advisor
+
+The owner was offered further readers on 419d98680 and chose none (2026-12-22). The Advisor read that head with the dispositions above
+and overturned none. It asked for a fresh build gate after the merge of `main`, since the repeated-name scan of PR 396 then covers
+`TwistedTwoTermNullity.lean`.
 
 ## Validation
 

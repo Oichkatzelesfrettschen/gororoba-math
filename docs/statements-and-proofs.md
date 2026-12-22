@@ -24,6 +24,19 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   imports, so a library module imports only the library and the package's
   dependencies (Mathlib and what it requires), and
   `lean/lakefile.toml` sets no `srcDir`; the gate checks both.
+- One name has one declaration in the library. Lean 4.35 does not enforce
+  this for theorems: an environment that imports two modules joins two
+  theorems of one name without a message when their statements, universe
+  parameters and mutual blocks agree, whatever their proofs and binder names
+  or kinds, and a theorem joins an axiom of the same statement likewise. Two
+  definitions or instances of one name stop the import even when they are
+  identical, and so do two theorems with different statements (measured on
+  scratch modules, with and without the `module` header; `subsumesInfo` in
+  `Lean/Environment.lean` holds the rule). A clash therefore appears only
+  when a module imports both files, at the latest in the root. `ci/check.sh`
+  scans the compiled modules with `lean/audit/RepeatedNames.lean` and accepts
+  `Tower.card_bitVec` alone, which stays in `TwoTermRecursion.lean` and
+  `ScalarMutation.lean` because retained records cite both files by sha256.
 - A definition that mirrors code in another gororoba repository names that
   function in its docstring and has a comparison under `ci/` that runs both
   on the same inputs and rejects a mutated reference: `ci/compare_signs.sh`

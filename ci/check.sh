@@ -24,7 +24,8 @@
 #      whatever lean/GororobaMath.lean imports;
 #   4. lean/GororobaMath.lean imports each of those modules, read from
 #      Lean's own listing of the file's imports (lean --deps), and the same
-#      check reports a module whose import sits inside a block comment;
+#      check reports a module whose import sits inside a block comment; no
+#      two modules declare one name, apart from the repetition named there;
 #   5. the axiom audit rejects its known-bad inputs: lean/AuditFixture.lean,
 #      naming sorryAx, the declared axiom, the native_decide axiom and
 #      the unused private theorem closed by sorry, and a root that matches
@@ -314,6 +315,25 @@ fi
   exit 1
 }
 echo "check: root file imports all tracked modules; a commented import is reported"
+
+# Lean joins two modules that hold the same theorem under one name without a
+# message, so the scan names each repetition. The accepted one stays because
+# retained records cite both files by sha256; it is also the positive control,
+# since a scan that reports nothing differs from the expected line. The scan
+# covers the tracked modules and the root.
+lake env lean audit/RepeatedNames.lean >"$work/repeated.out" 2>&1 || {
+  cat "$work/repeated.out" >&2
+  echo "check: the scan for repeated names did not run" >&2
+  exit 1
+}
+repeated='repeated CayleyDickson.Tower.card_bitVec: GororobaMath.CayleyDickson.TwoTermRecursion GororobaMath.CayleyDickson.ScalarMutation'
+[ "$(grep '^repeated ' "$work/repeated.out" || true)" = "$repeated" ] &&
+  grep -q -E "^scanned [1-9][0-9]* constants of $(($(wc -l <"$work/modules.txt") + 1)) modules with [1-9][0-9]* declaration ranges$" "$work/repeated.out" || {
+  cat "$work/repeated.out" >&2
+  echo "check: the names declared in two library modules differ from the accepted: $repeated" >&2
+  exit 1
+}
+echo "check: two library modules share the accepted name card_bitVec and no other"
 
 lake build AuditFixture >"$work/fixture-build.log" 2>&1 || {
   cat "$work/fixture-build.log" >&2
