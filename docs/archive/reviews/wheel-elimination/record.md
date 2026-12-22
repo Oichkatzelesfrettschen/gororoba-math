@@ -12,7 +12,8 @@ are in 3df5fe2b0.
 | 4 | `compare_wheel_elimination.py` exits 1 both for a difference and for a crash | Savant | Fixed: a difference exits 3, and the shell wrapper accepts that status alone from a mutated reference |
 | 5 | The comparison holds no system of size 0 | Savant | Boundary: the theorems hold for every n, and at n = 0 both programs return the empty vector |
 
-Findings: 5. Fixed 3, boundary 2. The first reader confirms all six claims, the second claims 1 to 5.
+Findings: 5. Fixed 3, boundary 2. The first reader confirms all six claims. The second confirms claims 1 to 5 and finds
+the one defect of claim 6, finding 3. The Advisor, last among the local readers, found nothing that changes a result.
 
 ## Checks on the reviewed files
 
