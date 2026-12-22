@@ -25,7 +25,8 @@ it carries over to every table.
 * `SignTable.lpow_eq_rpow`: the left powers and the right powers of `x` agree, and both lie in the
   span of `1` and `x` (`SignTable.exists_pow_eq`).
 * `SignTable.mul_self_eq_zero_of_lpow_eq_zero`, `SignTable.mul_self_eq_zero_of_rpow_eq_zero`: over a
-  field of any characteristic a vanishing power of `x` forces `x x = 0`.
+  field of any characteristic a vanishing left or right power of `x` forces `x x = 0`. Other
+  bracketings of a power are not stated.
 * `SignTable.flipped_mul_self_ne`: the quaternion table with the entry at `(1, 2)` negated keeps
   every hypothesis but anticommutation and breaks the quadratic law.
 * `SignTable.isSignTable_towerSign`, `SignTable.repr_mul`: the sign of `CayleyDickson.Tower` is a

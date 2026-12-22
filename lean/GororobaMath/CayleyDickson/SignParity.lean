@@ -8,7 +8,9 @@ public import GororobaMath.CayleyDickson.SignCode
 # The parity law of the signs over a pair of parallel flats
 
 Convention: `Tower.negSign n a b` is the Boolean sign of `e a * e b = ± e (a ^^^ b)`, `true` meaning
-`-1`, for indices `a b : BitVec n` of `GororobaMath.CayleyDickson.Tower`; it is `cd_core.cd_sign`.
+`-1`, for indices `a b : BitVec n` of `GororobaMath.CayleyDickson.Tower`; `Tower.sign`
+reads it as `±1`, and `PythonSign.cdSign_eq_sign` identifies that with the value of
+`cd_core.cd_sign`.
 `Tower.boolInd` reads a sign as an element of `ZMod 2`. A set `H` of indices is xor-closed when
 `u ^^^ v ∈ H` for `u, v ∈ H`; a nonempty one contains `0` and has a power of two as its size, so
 `2 < H.card` says that `H` has at least four elements. The flat of `H` through `o` is the set of the

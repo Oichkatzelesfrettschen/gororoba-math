@@ -12,9 +12,9 @@ public import GororobaMath.LinearAlgebra.BorderedRank
 Convention: `Tower K k` is the Cayley-Dickson tower over a field `K` whose star is the identity,
 with `2 ≠ 0` and, for the pair rule, `I * I = -1` in `K`. An element is pure when `star x = -x`,
 equivalently when its coordinate at index `0` vanishes. For a pure `z` the matrix
-`C_z = Tower.czMatrix z` is left multiplication by `z` on the nonzero indices, `Tower.pureCoord z`
-is the vector of the coordinates of `z` there, and `Tower.borderDefect z' z` is `0` when `z` lies in
-the image of `C_z'` and `2` otherwise.
+`C_z = Tower.czMatrix z` is the block of left multiplication by `z` at the nonzero rows and columns,
+without the coordinate at index `0`, `Tower.pureCoord z` is the vector of the coordinates of `z`
+there, and `Tower.borderDefect z' z` is `0` when `z` lies in the image of `C_z'` and `2` otherwise.
 
 For pure `p` and `q` put `z = p + I q` and `z' = p - I q`. The kernel of left multiplication by
 `(p, q)` is the product of the kernels of two blocks (`Tower.finrank_ker_mulLeft_mk_eq_add`). The
