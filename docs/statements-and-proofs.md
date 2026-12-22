@@ -11,7 +11,7 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   (a challenge module, below, holds `sorry` by design),
   and no `debug.skipKernelTC` outside `lean/ReplayFixture.lean`. The
   gate replays every tracked library module under `lean/GororobaMath/` through `ci/replay_modules.lean`, which
-  calls `replayFromImports` of `leanchecker` at Lean v4.35.0 (copied verbatim and held
+  calls `replayFromImports` of `leanchecker` at Lean commit 4e48c961a (copied verbatim and held
   to its digest, since `leanchecker` reads export files alone at Lean 4.38) on each named module, several processes at once,
   and keeps `lean/GororobaMath.lean` to `module` and its imports
   of the library, since the `leanchecker` of Lean 4.35 read its argument as a module-name

@@ -35,7 +35,7 @@
 #      assumes only the package's dependencies (Mathlib and what it
 #      requires); each rule rejects a known-bad input;
 #   7. ci/replay_modules.lean, which runs the module replay that
-#      leanchecker held at Lean v4.35.0: it reads the compiled objects in another process
+#      leanchecker held until 2026-11-23: it reads the compiled objects in another process
 #      and type-checks their theorems and definitions in the kernel again
 #      (it skips unsafe and partial declarations; the kernel rejects a
 #      theorem that uses one, measured under Lean 4.35.0), accepts each
@@ -401,7 +401,7 @@ done <"$work/sources.txt"
 echo "check: $(wc -l <"$work/sources.txt") library source(s) import only the library and its dependencies"
 
 # ci/replay_modules.lean replays each module it is given from its imports with
-# the kernel, by the function `replayFromImports` of leanchecker at Lean v4.35.0
+# the kernel, by the function `replayFromImports` of leanchecker at Lean commit 4e48c961a
 # (copied verbatim; a later leanchecker reads export files alone), and assumes their imports, so every library
 # module is named; Mathlib's objects are assumed, as its prebuilt cache already
 # is. leanchecker resolves each argument as a module-name prefix by listing
@@ -483,11 +483,12 @@ if [ "$(wc -l <"$work/passed.mutant")" -ne "$(wc -l <"$work/modules.sorted")" ] 
   exit 1
 fi
 echo "check: the modules that passed the replay equal the $(wc -l <"$work/modules.sorted") tracked modules by name, and a list with a dropped and a duplicated module is rejected"
-# leanchecker replayed modules up to Lean 4.35; at 4.38 it reads an export file
-# alone, so the driver keeps the function of Lean v4.35.0. Its body equals the
-# digest recorded here, and where the toolchain's LeanChecker.lean holds
-# replayFromImports again, the two bodies are equal byte for byte.
-replay_pin=5d5cfd284ad19b7c291012aa9fb3e19ad4bf3fb29711c8acba7a67763c6881ea
+# leanchecker replayed modules until 2026-11-23; at Lean 4.38 it reads an export
+# file alone, so the driver keeps the last upstream version of the function, Lean
+# commit 4e48c961a. Its body equals the digest recorded here, and where the
+# toolchain's LeanChecker.lean holds replayFromImports again, the two bodies are
+# equal byte for byte.
+replay_pin=c923155d4bb7b33f90d9e2b9a352c711022ccccf79c187bb98740cf54700f624
 # Prints the function through the last line before the next declaration, since a
 # do block runs on past a blank line; blank lines are held back until a line of
 # the body follows.
@@ -513,7 +514,7 @@ upstream="$sysroot/src/lean/LeanChecker.lean"
 replay_body "$upstream" >"$work/replay-upstream.txt"
 replay_body "$root/ci/replay_modules.lean" >"$work/replay-driver.txt"
 replay_pinned "$root/ci/replay_modules.lean" || {
-  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean v4.35.0, or the file holds an attribute or a syntax extension" >&2
+  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean commit 4e48c961a, or the file holds an attribute or a syntax extension" >&2
   exit 1
 }
 if [ -s "$work/replay-upstream.txt" ] && ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
