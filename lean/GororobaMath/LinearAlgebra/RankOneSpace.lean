@@ -98,8 +98,8 @@ theorem ker_le_ker_of_rank_add_le_one {f g : V →ₗ[K] W} (hg : g.rank ≤ 1) 
   rw [map_smul, ← hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
 
 /-- A linear space of maps of rank at most one has a common line that holds every range or a common
-functional whose kernel lies in every kernel. Of the closure properties of `M` the proof uses closure
-under addition alone. -/
+functional whose kernel lies in every kernel. Of the closure properties of `M` the proof uses
+closure under addition alone. -/
 theorem common_range_or_common_ker (M : Submodule K (V →ₗ[K] W)) (h : ∀ f ∈ M, f.rank ≤ 1) :
     (∃ w : W, ∀ f ∈ M, range f ≤ K ∙ w) ∨ ∃ φ : V →ₗ[K] K, ∀ f ∈ M, ker φ ≤ ker f := by
   by_cases hzero : ∀ f ∈ M, f = 0
