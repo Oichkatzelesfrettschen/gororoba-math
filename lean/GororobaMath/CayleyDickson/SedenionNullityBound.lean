@@ -1,11 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
-public import GororobaMath.CayleyDickson.BaseChange
 public import GororobaMath.CayleyDickson.Kaplansky
+public import GororobaMath.CayleyDickson.PureDoublingTransport
 public import GororobaMath.CayleyDickson.SingularKernel
 public import GororobaMath.CayleyDickson.SplitKernelBlocks
 public import GororobaMath.CayleyDickson.SplitNullCone
+public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 
@@ -42,6 +43,8 @@ of the coordinates of a kernel element then determines the other, so its nullity
 * `Tower.finrank_ker_mulLeft_mk_smul_self_of_null`,
   `Tower.finrank_ker_mulLeft_mk_smul_self_of_ne`: the nullity of `(p, I p)` is `10` for `p` null
   and `8` otherwise, for `p` pure and nonzero.
+* `Tower.finrank_ker_mulLeft_mk_smul_self_ne_two_mul`: the one-block formula of the reals fails at
+  `(p, I p)`; `Tower.exists_finrank_ker_mulLeft_eq_ten`: the value `10` occurs.
 * `Tower.finrank_ker_mulLeft_le_ten_of_mul_self`, `Tower.finrank_ker_mulLeft_eq_ten_iff`: the bound
   and its equality case over a field with `I * I = -1`.
 * `Tower.finrank_ker_mulLeft_le_finrank_ker_map`: the nullity does not decrease under a field
@@ -62,13 +65,6 @@ universe u v
 section Coordinates
 
 variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R] {k : ℕ}
-
-/-- For pure `q` the products `x * q` and `q * x` add to a combination of `1` and `q`. -/
-theorem mul_add_mul_eq_smul_add_smul {q : Tower R k} (hq : star q = -q) (x : Tower R k) :
-    x * q + q * x = (2 * re k (x * q)) • (1 : Tower R k) + (2 * re k x) • q := by
-  have h := star_add_self k (x * q)
-  rw [star_mul, hq, star_eq_smul_one_sub x, neg_mul, mul_sub, mul_smul_comm', mul_one] at h
-  linear_combination (norm := module) h
 
 /-- The element `x - re x` is pure. -/
 theorem star_sub_re_smul_one (x : Tower R k) :
@@ -121,7 +117,7 @@ theorem exists_dot_e_ne_zero {a : Tower K k} (ha : a ≠ 0) : ∃ i, dot k (e K 
 
 /-! ### The pure elements that left multiplication by a pure element sends to scalars -/
 
-/-- The pure `x` with `a * x ∈ K 1`. -/
+/-- The `x` of real part `0` with `a * x ∈ K 1`. -/
 def scalarKer (a : Tower K k) : Submodule K (Tower K k) :=
   (Submodule.span K {(1 : Tower K k)}).comap (mulLeft K k a) ⊓
     LinearMap.ker (dotLin k (1 : Tower K k))
@@ -232,23 +228,21 @@ theorem ker_kerBlock_smul_eq (h2 : (2 : K) ≠ 0) {I : K} (hI : I * I = -1) {q :
       LinearMap.ker (dotLin k (1 : Tower K k)) ⊓ LinearMap.ker (dotLin k q) := by
   have hI0 : I ≠ 0 := fun h => by simp [h] at hI
   ext x
-  have hdot : dot k x q = -re k (x * q) := by
-    rw [← re_mul_star, hq, mul_neg, ← dot_one_right, dot_neg_left, dot_one_right]
+  have hq0 := re_eq_zero_of_star_eq_neg h2 hq
   have hiff : x ∈ LinearMap.ker (kerBlock I (I • q) q) ↔
-      (2 * re k (x * q)) • (1 : Tower K k) + (2 * re k x) • q = 0 := by
+      (2 * re k x) • q - (2 * dot k x q) • (1 : Tower K k) = 0 := by
     rw [LinearMap.mem_ker, kerBlock_apply, smul_mul_assoc', ← smul_add, smul_eq_zero,
-      or_iff_right hI0, add_comm, mul_add_mul_eq_smul_add_smul hq]
-  rw [hiff, Submodule.mem_inf, mem_ker_dotLin_one, LinearMap.mem_ker, dotLin_apply, hdot,
-    neg_eq_zero]
+      or_iff_right hI0, mul_add_mul_of_re_eq_zero hq0, dot_comm]
+  rw [hiff, Submodule.mem_inf, mem_ker_dotLin_one, LinearMap.mem_ker, dotLin_apply]
   constructor
   · intro h
     have hr := congrArg (re k) h
-    rw [re_add, re_smul, re_smul, re_one, re_eq_zero_of_star_eq_neg h2 hq, mul_zero, add_zero,
-      mul_one, re_zero] at hr
-    rw [hr, zero_smul, zero_add, smul_eq_zero, or_iff_left h0] at h
+    rw [re_sub, re_smul, re_smul, re_one, hq0, mul_zero, zero_sub, mul_one, re_zero,
+      neg_eq_zero] at hr
+    rw [hr, zero_smul, sub_zero, smul_eq_zero, or_iff_left h0] at h
     exact ⟨(mul_eq_zero.1 h).resolve_left h2, (mul_eq_zero.1 hr).resolve_left h2⟩
   · rintro ⟨h, h'⟩
-    rw [h, h', mul_zero, zero_smul, zero_smul, add_zero]
+    rw [h, h', mul_zero, zero_smul, zero_smul, sub_zero]
 
 /-- At every level a block with `p = I q`, `q` pure and nonzero, has nullity `2 ^ k - 2`. -/
 theorem finrank_ker_kerBlock_add_two (h2 : (2 : K) ≠ 0) {I : K} (hI : I * I = -1) {q : Tower K k}
@@ -361,6 +355,42 @@ theorem finrank_ker_mulLeft_mk_smul_self_of_ne (h2 : (2 : K) ≠ 0) {I : K} (hI 
   have h0 : p ≠ 0 := fun h => hN (by rw [h, dot_zero_left])
   rw [finrank_ker_mulLeft_mk_smul_self h2 hI hp h0,
     finrank_ker_kerBlock_smul_self_of_ne le_rfl h2 hI hp hN]
+
+/-- The one-block formula of the reals, nullity `2 * finrank ker (L p + I R q)`, fails over a field
+with `I * I = -1`: at `(p, I p)` with `p` pure, nonzero and null the nullity is `10` and the blocks
+have nullities `4` and `6`. -/
+theorem finrank_ker_mulLeft_mk_smul_self_ne_two_mul (h2 : (2 : K) ≠ 0) {I : K} (hI : I * I = -1)
+    {p : Tower K 3} (hp : star p = -p) (h0 : p ≠ 0) (hN : dot 3 p p = 0) :
+    finrank K (LinearMap.ker (mulLeft K 4 (mk p (I • p)))) ≠
+        2 * finrank K (LinearMap.ker (kerBlock I p (I • p))) ∧
+      finrank K (LinearMap.ker (mulLeft K 4 (mk p (I • p)))) ≠
+        2 * finrank K (LinearMap.ker (kerBlock (-I) p (I • p))) := by
+  have h1 := two_mul_finrank_ker_kerBlock_smul_self le_rfl h2 hI hp h0 hN
+  have h3 := finrank_ker_mulLeft_mk_smul_self_of_null h2 hI hp h0 hN
+  have h4 := finrank_ker_mulLeft_mk_eq_add h2 hI hp (star_smul_eq_neg I hp)
+  rw [h3] at h4 ⊢
+  constructor <;> omega
+
+/-- Over every field with `2 ≠ 0` and `I * I = -1` the nullity `10` occurs, at `(p, I p)` with
+`p = e 1 + I e 2`. -/
+theorem exists_finrank_ker_mulLeft_eq_ten (h2 : (2 : K) ≠ 0) {I : K} (hI : I * I = -1) :
+    ∃ z : Tower K 4, finrank K (LinearMap.ker (mulLeft K 4 z)) = 10 := by
+  have hs : ∀ j : BitVec 3, j ≠ 0#3 → star (e K 3 j) = -e K 3 j := fun j hj => by
+    rw [star_e, ite_eq_right hj]
+  have h11 : dot 3 (e K 3 1#3) (e K 3 1#3) = 1 := by rw [dot_e_e, ite_eq_left rfl]
+  have h22 : dot 3 (e K 3 2#3) (e K 3 2#3) = 1 := by rw [dot_e_e, ite_eq_left rfl]
+  have h12 : dot 3 (e K 3 1#3) (e K 3 2#3) = 0 := by rw [dot_e_e, ite_eq_right (by decide)]
+  have h21 : dot 3 (e K 3 2#3) (e K 3 1#3) = 0 := by rw [dot_e_e, ite_eq_right (by decide)]
+  refine ⟨_, finrank_ker_mulLeft_mk_smul_self_of_null h2 hI (p := e K 3 1#3 + I • e K 3 2#3)
+    ?_ ?_ ?_⟩
+  · rw [star_add, star_smul', hs _ (by decide), hs _ (by decide)]
+    module
+  · intro h
+    have h' := congrArg (fun x => dot 3 x (e K 3 1#3)) h
+    simp only [dot_add_left, dot_smul_left, h11, h21, dot_zero_left, mul_zero, add_zero] at h'
+    exact one_ne_zero h'
+  · simp only [dot_add_left, dot_add_right, dot_smul_left, dot_smul_right, h11, h12, h21, h22]
+    linear_combination hI
 
 /-! ### The bound -/
 
@@ -482,14 +512,6 @@ end Field
 
 section Extension
 
-theorem map_dot {R : Type u} {S : Type v} [CommRing R] [StarRing R] [CommRing S] [StarRing S]
-    (φ : R →+* S) : ∀ (k : ℕ) (x y : Tower R k), dot k (map φ k x) (map φ k y) = φ (dot k x y)
-  | 0, x, y => (_root_.map_mul φ (show R from x) (show R from y)).symm
-  | k + 1, ⟨a, b⟩, ⟨c, d⟩ => by
-    change dot k (map φ k a) (map φ k c) + dot k (map φ k b) (map φ k d) =
-      φ (dot k a c + dot k b d)
-    rw [map_dot φ k, map_dot φ k, _root_.map_add]
-
 variable {K : Type u} {L : Type v} [Field K] [StarRing K] [TrivialStar K] [Field L] [StarRing L]
   [TrivialStar L] [Algebra K L] {k : ℕ}
 
@@ -497,8 +519,7 @@ omit [TrivialStar K] [TrivialStar L] in
 theorem equivFun_map (x : Tower K k) :
     (basis L k).equivFun (map (algebraMap K L) k x) = algebraMap K L ∘ (basis K k).equivFun x := by
   funext i
-  rw [Function.comp_apply, Basis.equivFun_apply, Basis.equivFun_apply, ← dot_e_right,
-    ← dot_e_right, ← map_e (algebraMap K L), map_dot]
+  rw [Function.comp_apply, Basis.equivFun_apply, Basis.equivFun_apply, repr_map]
 
 omit [TrivialStar K] [TrivialStar L] in
 theorem map_algebraMap_ne_zero {x : Tower K k} (hx : x ≠ 0) : map (algebraMap K L) k x ≠ 0 := by

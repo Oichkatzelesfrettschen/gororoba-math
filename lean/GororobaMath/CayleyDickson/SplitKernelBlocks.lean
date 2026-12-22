@@ -34,7 +34,7 @@ operands at level 4 whose blocks have nullities `6` and `4`.
 * `Tower.kerMulLeftEquiv`, `Tower.finrank_ker_mulLeft_mk_eq_add`: the kernel is the product of the
   kernels of the two blocks, and over a field the nullities add.
 * `Tower.kerBlock_one`, `Tower.kerBlock_apply_of_star_eq_neg`: the block sends `1` to `p + I q` and
-  a pure `x` to `(p - I q) x` minus a multiple of `1`, the bordered form of left multiplication by
+  a pure `x` to `(p - I q) x` plus a multiple of `1`, the bordered form of left multiplication by
   `p - I q` on the pure elements.
 -/
 
@@ -62,16 +62,13 @@ def kerBlock (I : R) (p q : Tower R k) : Tower R k →ₗ[R] Tower R k :=
 theorem kerBlock_one (I : R) (p q : Tower R k) : kerBlock I p q 1 = p + I • q := by
   rw [kerBlock_apply, mul_one, one_mul]
 
-/-- For pure `x` and `q` the products `x * q` and `q * x` add to twice the scalar `re (q * x)`. -/
-theorem mul_add_mul_eq_re_smul_one {q x : Tower R k} (hq : star q = -q) (hx : star x = -x) :
-    x * q + q * x = (2 * re k (q * x)) • (1 : Tower R k) := by
-  rw [← star_add_self k (q * x), star_mul, hq, hx, neg_mul_neg]
-
 /-- On a pure element the block is left multiplication by `p - I q` up to a multiple of `1`. -/
 theorem kerBlock_apply_of_star_eq_neg (I : R) {p q x : Tower R k} (hq : star q = -q)
     (hx : star x = -x) :
     kerBlock I p q x = (p - I • q) * x + (I * (2 * re k (q * x))) • (1 : Tower R k) := by
-  rw [kerBlock_apply, sub_mul, smul_mul_assoc', mul_smul, ← mul_add_mul_eq_re_smul_one hq hx]
+  have h := star_add_self k (q * x)
+  rw [star_mul, hq, hx, neg_mul_neg] at h
+  rw [kerBlock_apply, sub_mul, smul_mul_assoc', mul_smul, ← h]
   module
 
 /-- The coordinates `(c + I star d, c - I star d)` of the pair `(c, d)`. -/
