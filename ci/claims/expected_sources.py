@@ -88,7 +88,11 @@ QUANTUM_CATALDO = "22275ca13a75529642fb9de70cd0e4970e83f36f"
 # The limiting Gram law and its strict tail, read at the last commit that changes each README.
 QUANTUM_GRAM_LIMIT = "93374158dc73749be24b4df0057b90f9d45b2f1e"
 QUANTUM_GRAM_TAIL = "4d1251ce5c5e780e1dd97eb6533c72c83dbcb7bb"
+# The three-plane INT8 product of the GPU modular GEMM, read at the last commit that changes its README, whose exactness
+# claim the Lean digit arithmetic proves for the product and leaves measured for the elimination.
+QUANTUM_THREE_PLANE = "7f4667d694424315f0e0094c36f6f3c8e4e56ec6"
 PINS = {
+    "docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md": QUANTUM_THREE_PLANE,
     "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md": QUANTUM_CATALDO,
     "docs/evidence/cataldo-stability-continuation/impedance.md": QUANTUM_CATALDO,
     "docs/evidence/cd-gram-wick-transfer/README.md": QUANTUM_WICK,

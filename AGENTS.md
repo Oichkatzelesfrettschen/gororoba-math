@@ -454,7 +454,10 @@ merges on the quick tier and the full gates catch the rest).
 
 ## Text
 
-Checked-in text is emoji-free American English. Lean sources use the
-Unicode notation of Mathlib; Markdown and shell stay ASCII where a symbol
-has an ASCII spelling. The Rocq trees keep the ASCII convention of
-gororoba-open.
+Checked-in text is emoji-free UTF-8 American English. Lean sources use the
+Unicode notation of Mathlib, and Markdown, shell and Rocq text may use Greek
+letters, mathematical symbols, arrows, box drawing and accented names. Bytes
+a tool decodes as ASCII stay ASCII: `ci/quantum-sources/make_span_mutants.py`
+reads its Rocq source with `encoding="ascii"`, and
+`ci/quantum-sources/cd_sign_rocq_ast.py` and `ci/kernel_replay_evidence.py`
+reject non-ASCII identifiers.
