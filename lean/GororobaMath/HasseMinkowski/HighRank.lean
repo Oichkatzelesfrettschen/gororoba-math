@@ -8,8 +8,8 @@ Authors: jayyswan
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/HighRank.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-the wording of comments, and the proofs that name lemmas of a later Mathlib.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and the
+wording of comments.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -457,7 +457,7 @@ theorem norm_eq_one_of_notMem_smallPrimes {ι : Type*} [Fintype ι] {w : ι → 
   have hv : Padic.valuation (((w i : ℚ)) : ℚ_[p]) = 0 := by
     rw [Padic.valuation_ratCast, padicValRat_def]
     rw [padicValInt,
-      padicValNat.eq_zero_of_not_dvd hnum, padicValNat.eq_zero_of_not_dvd hden]
+      multiplicity_eq_zero_of_not_dvd hnum, multiplicity_eq_zero_of_not_dvd hden]
     norm_num
   rw [Padic.norm_eq_zpow_neg_valuation hq, hv, neg_zero, zpow_zero]
 
@@ -792,7 +792,7 @@ theorem diagonal_hm_ge_four (h4 : RankFourDiagonalHM) :
       (weightedSumSquares ℚ w).Isotropic := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro hk w hw hfin hreal
     rcases eq_or_lt_of_le hk with hk4 | hk5
     · subst hk4

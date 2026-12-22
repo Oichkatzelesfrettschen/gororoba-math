@@ -8,7 +8,7 @@ Authors: jayyswan
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/RankTwo.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
