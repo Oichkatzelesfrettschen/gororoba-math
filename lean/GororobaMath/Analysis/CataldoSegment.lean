@@ -222,7 +222,7 @@ theorem segment_family (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (p : ℂ × ℂ) :
       (((u.pow 2).sub u).div_const.smul analyticAt_const)).add (v.smul analyticAt_const)
   · intro q t
     change V q t = ((b - a : ℝ) : ℂ) ^ 2 * segmentV q.1 q.2 (x t)
-    simp only [V,S,ContinuousMap.add_apply,ContinuousMap.smul_apply,smul_eq_mul,
+    simp only [V,S,_root_.add_apply,_root_.smul_apply,smul_eq_mul,
       ContinuousMap.coe_mk]
     generalize x t = X
     unfold segmentV exteriorNumerator
