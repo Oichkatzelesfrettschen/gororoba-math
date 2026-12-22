@@ -3,8 +3,10 @@ module
 
 public import Mathlib.Analysis.Calculus.DerivativeTest
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
 public import GororobaMath.CayleyDickson.GramExtremum
 public import GororobaMath.CayleyDickson.NewestLiftOperator
+public import GororobaMath.CayleyDickson.TwistInvariantForm
 
 /-!
 # The stationary lift of the normalized Gram moment
@@ -16,23 +18,27 @@ and `gramEnd x = (L_x)ᵀ L_x`. The ratio is `R x = trace ((gramEnd x) ^ 2) / |x
 orthogonal to `1` and `J`.
 
 This module proves row A5-757 of the findings ledger of gororoba-quantum
-(`docs/evidence/cd-lift-frames/README.md`) at every level:
+(`docs/evidence/cd-lift-frames/README.md`) for every `k`:
 
 * `Perp.ratio_lift`: `R (x, J x) = 4 R x - 8` for nonzero `x` orthogonal to `1` and `J`;
 * `Stationary.perp`: a stationary point with `R x > 2 ^ (k + 1)` is orthogonal to `1` and `J`;
 * `Perp.stationary_lift`: the lift of such a stationary point is stationary;
 * `lift_stationary`, `lift_saddle`: the lift curves downward along `1`, and a direction of positive
-  curvature at `x` lifts, so a stationary point with both curvature signs keeps both.
+  curvature at `x` lifts, so a stationary point with both curvature signs keeps both;
+* `exists_stationary`: such stationary points exist in every dimension from 16 on.
+
+Range. A nonzero `x` orthogonal to `1` and `J` exists from dimension 4 on. Dimensions 2, 4 and 8 are
+alternative, so `R` is the dimension there and no point satisfies `R x > 2 ^ (k + 1)`.
 
 Mechanism. A pure pair has moment
 `2 ∑ |(G p + G q) e| ^ 2 + 2 ∑ |(p, e, q)| ^ 2` over the basis (`moment_pair`). At `(x, J x)` the
 two Gram operators agree, and the associator is
 `(x, e, J x) = 2 J (x (x e) + |x|² P e)` with `P` the projection on `span (1, J, x, J x)`
-(`Perp.assoc_lift`), which gives the value. The associator vanishes on that span and takes its
-values in the complement. Along `(v, -J v)` its first variation is a sum of terms `⟨e, h⟩ y` with
-`h` in the span and terms with values in the span (`Perp.assoc_transverse`), so its pairing with
-the associator sums to zero over the basis. Along `J` in either half the pairing vanishes for
-each `e`.
+(`Perp.assoc_lift`), which gives the value. The associator vanishes on that span
+(`Perp.associator_span`) and takes its values in the complement. Along `(v, -J v)` its first
+variation is a sum of terms `⟨e, h⟩ y` with `h` in the span and terms with values in the span
+(`Perp.assoc_transverse`), so its pairing with the associator sums to zero over the basis. Along
+`J` in either half the pairing vanishes for each `e`.
 `GramExtremum.lowerLift` is the inequality `≥` of the value identity for unit `x`.
 
 `Stationary` asks that the derivative along every line through `x` vanish, and `curvature x v` is
@@ -40,10 +46,11 @@ the second derivative along the line in the direction `v`.
 
 Prior work: Corollary 6.5 of Biss, Christensen, Dugger and Isaksen (arXiv 0905.2987v1) gives the
 spectrum of the normalized Gram operator at `(α a, β a)` for `α` and `β` orthogonal of equal norm
-in `span (1, J)`: the eigenvalue `1` eight times from the quaternion subalgebra of `a` and `J`,
-and for each eigenvector of eigenvalue `λ` off that subalgebra the pair `0` and `2 λ`. The sum of
-squares is `8 + 4 (R a - 4)`, so the value identity follows from that corollary; the proof here
-goes through the associator. The corollary leaves the derivatives of `R` aside.
+in `span (1, J)`. The quaternion subalgebra of `a` and `J` carries the eigenvalue `1` four times
+for `a` and eight times for the pair, and each eigenvector of `a` off it, of eigenvalue `λ`, gives
+the pair the eigenvalues `0` and `2 λ`. The sum of squares is `8 + 4 (R a - 4)`, so the value
+identity follows from that corollary; the proof here goes through the associator. The corollary
+leaves the derivatives of `R` aside.
 -/
 
 @[expose] public section
@@ -53,9 +60,6 @@ namespace CayleyDickson.Tower.NewestLift
 open GramExtremum
 
 variable {k : ℕ}
-
-/-- The associator `(p e) q - p (e q)`. -/
-def assoc (p e q : Tower ℝ k) : Tower ℝ k := p * e * q - p * (e * q)
 
 /-- Orthogonality to `1` and to the newest unit `J`. -/
 structure Perp (x : Tower ℝ (k + 1)) : Prop where
@@ -153,14 +157,14 @@ theorem Perp.mul_lift {x : Tower ℝ (k + 1)} (hx : Perp x) (y : Tower ℝ (k + 
 /-- The associator `(x, e, J x)` in terms of `J (x (x e))` and the four directions
 `1, J, x, J x`. -/
 theorem Perp.assoc_lift {x : Tower ℝ (k + 1)} (hx : Perp x) (e : Tower ℝ (k + 1)) :
-    assoc x e (J k * x) = (2 : ℝ) • (J k * (x * (x * e)) + (dot _ x x * dot _ e 1) • J k -
+    associator x e (J k * x) = (2 : ℝ) • (J k * (x * (x * e)) + (dot _ x x * dot _ e 1) • J k -
       (dot _ x x * dot _ e (J k)) • (1 : Tower ℝ (k + 1)) - dot _ e (J k * x) • x +
       dot _ e x • (J k * x)) := by
   have h1 : dot _ (x * e) (J k) = dot _ e (J k * x) := by
     rw [hx.dot_left, hx.mul_J, dot_neg_right, neg_neg]
   have h2 : dot _ (x * e) x = dot _ x x * dot _ e 1 := by
     rw [hx.dot_left, hx.mul_self, dot_neg_right, dot_smul_right, neg_neg]
-  rw [assoc, hx.mul_lift (x * e), hx.mul_lift e, h1, h2]
+  rw [associator, hx.mul_lift (x * e), hx.mul_lift e, h1, h2]
   simp only [mul_add, mul_sub, mul_smul_comm', hx.anti, hx.mul_J, hx.mul_self]
   module
 
@@ -189,31 +193,31 @@ theorem dot_self_lift : dot _ x (J k * x) = 0 := by
   rw [dot_comm] at h
   linarith
 
-theorem Perp.assoc_lift_one : dot _ (assoc x y (J k * x)) 1 = 0 := by
+theorem Perp.assoc_lift_one : dot _ (associator x y (J k * x)) 1 = 0 := by
   rw [hx.assoc_lift]
   simp only [dot_add_left, dot_sub_left, dot_smul_left, dot_J_mul_left, mul_one, hx.sq_J,
     dot_comm _ (J k) 1, dot_one_J, dot_one_one, hx.one, hx.unit]
   ring
 
-theorem Perp.assoc_lift_J : dot _ (assoc x y (J k * x)) (J k) = 0 := by
+theorem Perp.assoc_lift_J : dot _ (associator x y (J k * x)) (J k) = 0 := by
   rw [hx.assoc_lift]
   simp only [dot_add_left, dot_sub_left, dot_smul_left, dot_J_mul_left, J_mul_J, dot_neg_right,
     hx.sq_one, dot_J_J, dot_one_J, hx.one, hx.unit]
   ring
 
-theorem Perp.assoc_lift_self : dot _ (assoc x y (J k * x)) x = 0 := by
+theorem Perp.assoc_lift_self : dot _ (associator x y (J k * x)) x = 0 := by
   rw [hx.assoc_lift]
   simp only [dot_add_left, dot_sub_left, dot_smul_left, dot_J_mul_left, hx.sq_lift,
     dot_comm _ (J k) x, dot_comm _ 1 x, hx.one, hx.unit, dot_self_lift]
   ring
 
-theorem Perp.assoc_lift_lift : dot _ (assoc x y (J k * x)) (J k * x) = 0 := by
+theorem Perp.assoc_lift_lift : dot _ (associator x y (J k * x)) (J k * x) = 0 := by
   rw [hx.assoc_lift]
   simp only [dot_add_left, dot_sub_left, dot_smul_left, jdot, hx.sq_self,
     dot_comm _ (J k) (J k * x), dot_comm _ 1 (J k * x), hx.lift.one, hx.lift.unit, dot_self_lift]
   ring
 
-theorem Perp.assoc_lift_mul : dot _ (assoc x y (J k * x)) (x * y) = 0 := by
+theorem Perp.assoc_lift_mul : dot _ (associator x y (J k * x)) (x * y) = 0 := by
   have h : dot _ (J k * (x * (x * y))) (x * y) = 0 := by
     have h := hx.dot_left (x * y) (J k * (x * y))
     rw [hx.anti, dot_neg_right, neg_neg, dot_comm _ (x * y) (J k * _)] at h
@@ -231,7 +235,7 @@ theorem Perp.assoc_lift_mul : dot _ (assoc x y (J k * x)) (x * y) = 0 := by
   simp only [dot_add_left, dot_sub_left, dot_smul_left, h, h1, h2, h3, h4]
   ring
 
-theorem Perp.assoc_lift_J_mul : dot _ (assoc x y (J k * x)) (J k * (x * y)) = 0 := by
+theorem Perp.assoc_lift_J_mul : dot _ (associator x y (J k * x)) (J k * (x * y)) = 0 := by
   have h : dot _ (x * (x * y)) (x * y) = 0 := by
     have h := hx.dot_left (x * y) (x * y)
     rw [dot_comm _ (x * y) (x * _)] at h
@@ -252,15 +256,15 @@ theorem Perp.assoc_lift_J_mul : dot _ (assoc x y (J k * x)) (J k * (x * y)) = 0 
 
 /-- The squared length of `(x, y, J x)`. -/
 theorem Perp.assoc_lift_normSq :
-    dot _ (assoc x y (J k * x)) (assoc x y (J k * x)) =
+    dot _ (associator x y (J k * x)) (associator x y (J k * x)) =
       4 * (dot _ (gramEnd x y) (gramEnd x y) - dot _ x x ^ 2 * dot _ y 1 ^ 2 -
         dot _ x x ^ 2 * dot _ y (J k) ^ 2 - dot _ x x * dot _ y x ^ 2 -
         dot _ x x * dot _ y (J k * x) ^ 2) := by
   have hg : dot _ (gramEnd x y) (gramEnd x y) = dot _ (x * (x * y)) (x * (x * y)) := by
     rw [gramEnd_apply, hx.star_eq, neg_mul, dot_neg_left, dot_neg_right, neg_neg]
-  have key : dot _ (assoc x y (J k * x)) (assoc x y (J k * x)) =
-      2 * dot _ (assoc x y (J k * x)) (J k * (x * (x * y))) := by
-    refine (congrArg (dot _ (assoc x y (J k * x))) (hx.assoc_lift y)).trans ?_
+  have key : dot _ (associator x y (J k * x)) (associator x y (J k * x)) =
+      2 * dot _ (associator x y (J k * x)) (J k * (x * (x * y))) := by
+    refine (congrArg (dot _ (associator x y (J k * x))) (hx.assoc_lift y)).trans ?_
     rw [dot_smul_right]
     simp only [dot_add_right, dot_sub_right, dot_smul_right, hx.assoc_lift_one, hx.assoc_lift_J,
       hx.assoc_lift_self, hx.assoc_lift_lift]
@@ -283,19 +287,20 @@ end Products
 
 /-- The Gram operator of a pure pair on the lower half. -/
 theorem gramEnd_mk_low {p q : Tower ℝ k} (hp : star p = -p) (hq : star q = -q) (y : Tower ℝ k) :
-    gramEnd (mk p q) (mk y 0) = mk (gramEnd p y + gramEnd q y) (-assoc q (star y) p) := by
+    gramEnd (mk p q) (mk y 0) = mk (gramEnd p y + gramEnd q y) (-associator q (star y) p) := by
   have h := mul_mul_eq_mul_mul_of_star_eq_neg hq y
   rw [gramEnd_apply, star_mk_of_pure hp, gramEnd_apply, gramEnd_apply, hp, hq, neg_mul, neg_mul,
-    neg_mul, h, mk_mul_mk, mk_mul_mk, neg_mk, mk_inj, assoc]
+    neg_mul, h, mk_mul_mk, mk_mul_mk, neg_mk, mk_inj, associator]
   simp only [star_mul, star_star, hp, hq, star_zero, zero_mul, sub_zero, zero_add, mul_neg,
     neg_mul]
   constructor <;> abel
 
 theorem assoc_normSq_star {p q : Tower ℝ k} (hp : star p = -p) (hq : star q = -q)
     (y : Tower ℝ k) :
-    dot k (assoc q (star y) p) (assoc q (star y) p) = dot k (assoc p y q) (assoc p y q) := by
-  have h : star (assoc q (star y) p) = -assoc p y q := by
-    simp only [assoc, star_sub, star_mul, star_star, hp, hq, mul_neg, neg_mul, neg_neg]
+    dot k (associator q (star y) p) (associator q (star y) p) =
+      dot k (associator p y q) (associator p y q) := by
+  have h : star (associator q (star y) p) = -associator p y q := by
+    simp only [associator, star_sub, star_mul, star_star, hp, hq, mul_neg, neg_mul, neg_neg]
     abel
   rw [← dot_star_star, h, dot_neg_left, dot_neg_right, neg_neg]
 
@@ -303,7 +308,7 @@ theorem assoc_normSq_star {p q : Tower ℝ k} (hp : star p = -p) (hq : star q = 
 theorem moment_pair {p q : Tower ℝ k} (hp : star p = -p) (hq : star q = -q) :
     moment (mk p q) = 2 * (∑ i, dot k (gramEnd p (e ℝ k i) + gramEnd q (e ℝ k i))
         (gramEnd p (e ℝ k i) + gramEnd q (e ℝ k i)) +
-      ∑ i, dot k (assoc p (e ℝ k i) q) (assoc p (e ℝ k i) q)) := by
+      ∑ i, dot k (associator p (e ℝ k i) q) (associator p (e ℝ k i) q)) := by
   rw [moment_low, ← Finset.sum_add_distrib]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -322,7 +327,7 @@ theorem Perp.moment_lift {x : Tower ℝ (k + 1)} (hx : Perp x) :
   have h (i : BitVec (k + 1)) :
       dot _ (gramEnd x (e ℝ (k + 1) i) + gramEnd (J k * x) (e ℝ (k + 1) i))
           (gramEnd x (e ℝ (k + 1) i) + gramEnd (J k * x) (e ℝ (k + 1) i)) +
-        dot _ (assoc x (e ℝ (k + 1) i) (J k * x)) (assoc x (e ℝ (k + 1) i) (J k * x)) =
+        dot _ (associator x (e ℝ (k + 1) i) (J k * x)) (associator x (e ℝ (k + 1) i) (J k * x)) =
       8 * dot _ (gramEnd x (e ℝ (k + 1) i)) (gramEnd x (e ℝ (k + 1) i)) -
         4 * (dot _ x x ^ 2 * dot _ (e ℝ (k + 1) i) 1 ^ 2 +
           dot _ x x ^ 2 * dot _ (e ℝ (k + 1) i) (J k) ^ 2 +
@@ -404,13 +409,15 @@ theorem variation_pair {p q a b : Tower ℝ k} (hp : star p = -p) (hq : star q =
     variation (mk p q) (mk a b) =
       4 * (∑ i, dot k (gramEnd p (e ℝ k i) + gramEnd q (e ℝ k i))
           (gramPolar p a (e ℝ k i) + gramPolar q b (e ℝ k i)) +
-        ∑ i, dot k (assoc p (e ℝ k i) q) (assoc a (e ℝ k i) q + assoc p (e ℝ k i) b)) := by
+        ∑ i, dot k (associator p (e ℝ k i) q)
+          (associator a (e ℝ k i) q + associator p (e ℝ k i) b)) := by
   apply variation_eq_of_line
   obtain ⟨c, d, f, h⟩ := sum_normSq_line (fun i => gramEnd p (e ℝ k i) + gramEnd q (e ℝ k i))
     (fun i => gramPolar p a (e ℝ k i) + gramPolar q b (e ℝ k i))
     (fun i => gramEnd a (e ℝ k i) + gramEnd b (e ℝ k i))
-  obtain ⟨c', d', f', h'⟩ := sum_normSq_line (fun i => assoc p (e ℝ k i) q)
-    (fun i => assoc a (e ℝ k i) q + assoc p (e ℝ k i) b) (fun i => assoc a (e ℝ k i) b)
+  obtain ⟨c', d', f', h'⟩ := sum_normSq_line (fun i => associator p (e ℝ k i) q)
+    (fun i => associator a (e ℝ k i) q + associator p (e ℝ k i) b)
+    (fun i => associator a (e ℝ k i) b)
   refine ⟨2 * (c + c'), 2 * (d + d'), 2 * (f + f'), fun t => ?_⟩
   have hs {u v : Tower ℝ k} (hu : star u = -u) (hv : star v = -v) :
       star (u + t • v) = -(u + t • v) := by
@@ -421,10 +428,10 @@ theorem variation_pair {p q a b : Tower ℝ k} (hp : star p = -p) (hq : star q =
         t ^ 2 • (gramEnd a (e ℝ k i) + gramEnd b (e ℝ k i)) := by
     rw [gramEnd_line, gramEnd_line]
     module
-  have g' (i : BitVec k) : assoc (p + t • a) (e ℝ k i) (q + t • b) =
-      assoc p (e ℝ k i) q + t • (assoc a (e ℝ k i) q + assoc p (e ℝ k i) b) +
-        t ^ 2 • assoc a (e ℝ k i) b := by
-    simp only [assoc, add_mul, mul_add, smul_mul_assoc', mul_smul_comm']
+  have g' (i : BitVec k) : associator (p + t • a) (e ℝ k i) (q + t • b) =
+      associator p (e ℝ k i) q + t • (associator a (e ℝ k i) q + associator p (e ℝ k i) b) +
+        t ^ 2 • associator a (e ℝ k i) b := by
+    simp only [associator, add_mul, mul_add, smul_mul_assoc', mul_smul_comm']
     module
   rw [smul_mk, add_mk, moment_pair (hs hp ha) (hs hq hb), moment_pair hp hq]
   simp only [g, g']
@@ -433,28 +440,21 @@ theorem variation_pair {p q a b : Tower ℝ k} (hp : star p = -p) (hq : star q =
 
 /-- Expansion of a vector in the orthonormal basis, paired through the associator. -/
 theorem sum_dot_mul_dot_assoc (p q z y : Tower ℝ k) :
-    ∑ i, dot k (e ℝ k i) z * dot k (assoc p (e ℝ k i) q) y = dot k (assoc p z q) y := by
+    ∑ i, dot k (e ℝ k i) z * dot k (associator p (e ℝ k i) q) y = dot k (associator p z q) y := by
   let T : Tower ℝ k →ₗ[ℝ] Tower ℝ k :=
-    { toFun := fun u => assoc p u q
-      map_add' := fun u v => by simp only [assoc, add_mul, mul_add]; abel
+    { toFun := fun u => associator p u q
+      map_add' := fun u v => by simp only [associator, add_mul, mul_add]; abel
       map_smul' := fun r u => by
-        simp only [assoc, smul_mul_assoc', mul_smul_comm', RingHom.id_apply, smul_sub] }
-  have hz : ∑ i, dot k (e ℝ k i) z • e ℝ k i = z := by
-    conv_rhs => rw [← (basis ℝ k).sum_repr z]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [dot_comm, dot_e_right, basis_apply]
+        simp only [associator, smul_mul_assoc', mul_smul_comm', RingHom.id_apply, smul_sub] }
   have hs (s : Finset (BitVec k)) (g : BitVec k → Tower ℝ k) :
       dot k (∑ i ∈ s, g i) y = ∑ i ∈ s, dot k (g i) y := by
     classical
     induction s using Finset.induction_on with
     | empty => rw [Finset.sum_empty, Finset.sum_empty, dot_zero_left]
     | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, dot_add_left, ih]
-  have h : T z = ∑ i, dot k (e ℝ k i) z • T (e ℝ k i) := by
-    conv_lhs => rw [← hz]
-    simp only [map_sum, LinearMap.map_smul]
   change _ = dot k (T z) y
-  rw [h, hs]
-  exact Finset.sum_congr rfl fun i _ => (dot_smul_left k _ _ _).symm
+  rw [map_eq_sum_dot_e_smul T z, hs]
+  exact Finset.sum_congr rfl fun i _ => by rw [dot_smul_left, dot_comm k z]; rfl
 
 /-! ### The transverse directions -/
 
@@ -481,35 +481,53 @@ theorem gramPolar_neg (w v y : Tower ℝ k) : gramPolar w (-v) y = -gramPolar w 
   abel
 
 theorem Perp.assoc_J_lift {x : Tower ℝ (k + 1)} (hx : Perp x) (y : Tower ℝ (k + 1)) :
-    assoc (J k) y (J k * x) = (2 : ℝ) • (x * y - dot _ y 1 • x + dot _ y (J k) • (J k * x) +
+    associator (J k) y (J k * x) = (2 : ℝ) • (x * y - dot _ y 1 • x + dot _ y (J k) • (J k * x) +
       dot _ y x • (1 : Tower ℝ (k + 1)) - dot _ y (J k * x) • J k) := by
   have h1 : dot _ (J k * y) (J k) = dot _ y 1 := by
     rw [dot_J_mul_left, J_mul_J, dot_neg_right, neg_neg]
-  rw [assoc, hx.mul_lift (J k * y), hx.mul_lift y, h1, dot_J_mul_left y x, hx.anti]
+  rw [associator, hx.mul_lift (J k * y), hx.mul_lift y, h1, dot_J_mul_left y x, hx.anti]
   simp only [mul_add, mul_sub, mul_smul_comm', J_mul_J, J_mul_J_mul, mul_neg]
   module
 
 theorem Perp.assoc_mid_J {x : Tower ℝ (k + 1)} (hx : Perp x) (y : Tower ℝ (k + 1)) :
-    assoc x y (J k) = (2 : ℝ) • (-(J k * (x * y)) + dot _ (x * y) 1 • J k -
+    associator x y (J k) = (2 : ℝ) • (-(J k * (x * y)) + dot _ (x * y) 1 • J k -
       dot _ (x * y) (J k) • (1 : Tower ℝ (k + 1)) + dot _ y 1 • (J k * x) +
       dot _ y (J k) • x) := by
-  rw [assoc, mul_right_eq re_J (x * y), mul_right_eq re_J y]
+  rw [associator, mul_right_eq re_J (x * y), mul_right_eq re_J y]
   simp only [mul_add, mul_sub, mul_smul_comm', mul_neg, hx.anti, hx.mul_J, mul_one]
   module
 
 /-- The first variation of the associator along `(v, -J v)` has finite rank. -/
 theorem Perp.assoc_transverse {x v : Tower ℝ (k + 1)} (hx : Perp x) (hv : Perp v)
     (y : Tower ℝ (k + 1)) :
-    assoc v y (J k * x) + assoc x y (-(J k * v)) =
+    associator v y (J k * x) + associator x y (-(J k * v)) =
       (2 : ℝ) • (dot _ (x * y) (J k) • v - dot _ (v * y) (J k) • x +
         (dot _ (v * y) x - dot _ (x * y) v) • J k + dot _ y (J k) • (v * x - x * v) +
         dot _ y x • (J k * v) - dot _ y v • (J k * x)) := by
-  have h : assoc x y (-(J k * v)) = -assoc x y (J k * v) := by
-    simp only [assoc, mul_neg]
+  have h : associator x y (-(J k * v)) = -associator x y (J k * v) := by
+    simp only [associator, mul_neg]
     abel
-  rw [h, assoc, assoc, hx.mul_lift (v * y), hx.mul_lift y, hv.mul_lift (x * y), hv.mul_lift y]
+  rw [h, associator, associator, hx.mul_lift (v * y), hx.mul_lift y, hv.mul_lift (x * y),
+    hv.mul_lift y]
   simp only [mul_add, mul_sub, mul_smul_comm', hx.anti, hv.anti, hx.mul_J, hv.mul_J]
   module
+
+/-- The associator `(x, e, J x)` vanishes for `e` in `span (1, J, x, J x)`. -/
+theorem Perp.associator_span {x : Tower ℝ (k + 1)} (hx : Perp x) :
+    associator x 1 (J k * x) = 0 ∧ associator x (J k) (J k * x) = 0 ∧
+      associator x x (J k * x) = 0 ∧ associator x (J k * x) (J k * x) = 0 := by
+  refine ⟨associator_one_mid _ _, ?_, ?_, ?_⟩
+  · rw [hx.assoc_lift, hx.mul_J, dot_comm _ (J k) 1, dot_one_J, dot_J_J, dot_comm _ (J k) x,
+      hx.unit, dot_comm _ (J k) (J k * x), hx.lift.unit]
+    simp only [mul_neg, hx.anti, hx.mul_self, mul_smul_comm', mul_one, J_mul_J, smul_neg, neg_neg]
+    module
+  · rw [hx.assoc_lift, hx.mul_self, hx.one, hx.unit, dot_self_lift]
+    simp only [mul_neg, mul_smul_comm', mul_one]
+    module
+  · rw [hx.assoc_lift, hx.anti x, hx.mul_self]
+    simp only [mul_neg, mul_smul_comm', mul_one, hx.lift.one, hx.lift.unit, jdot,
+      dot_comm _ (J k * x) x, dot_self_lift, hx.mul_J, J_mul_J_mul]
+    module
 
 /-- The variation of the moment at the lift vanishes along `(v, -J v)`. -/
 theorem Perp.variation_transverse {x v : Tower ℝ (k + 1)} (hx : Perp x) (hv : Perp v) :
@@ -519,33 +537,20 @@ theorem Perp.variation_transverse {x v : Tower ℝ (k + 1)} (hx : Perp x) (hv : 
       gramPolar (J k * x) (-(J k * v)) (e ℝ (k + 1) i) = 0 := by
     rw [gramPolar_neg, hx.gramPolar_lift hv, add_neg_cancel]
   have h2 (i : BitVec (k + 1)) :
-      dot _ (assoc x (e ℝ (k + 1) i) (J k * x)) (assoc v (e ℝ (k + 1) i) (J k * x) +
-        assoc x (e ℝ (k + 1) i) (-(J k * v))) =
+      dot _ (associator x (e ℝ (k + 1) i) (J k * x)) (associator v (e ℝ (k + 1) i) (J k * x) +
+        associator x (e ℝ (k + 1) i) (-(J k * v))) =
       2 * (dot _ (e ℝ (k + 1) i) (J k * x) *
-          dot _ (assoc x (e ℝ (k + 1) i) (J k * x)) v +
+          dot _ (associator x (e ℝ (k + 1) i) (J k * x)) v +
         dot _ (e ℝ (k + 1) i) (J k) *
-          dot _ (assoc x (e ℝ (k + 1) i) (J k * x)) (v * x - x * v) +
-        dot _ (e ℝ (k + 1) i) x * dot _ (assoc x (e ℝ (k + 1) i) (J k * x)) (J k * v)) := by
+          dot _ (associator x (e ℝ (k + 1) i) (J k * x)) (v * x - x * v) +
+        dot _ (e ℝ (k + 1) i) x * dot _ (associator x (e ℝ (k + 1) i) (J k * x)) (J k * v)) := by
     have h3 : dot _ (x * e ℝ (k + 1) i) (J k) = dot _ (e ℝ (k + 1) i) (J k * x) := by
       rw [hx.dot_left, hx.mul_J, dot_neg_right, neg_neg]
     rw [hx.assoc_transverse hv, h3]
     simp only [dot_add_right, dot_sub_right, dot_smul_right, hx.assoc_lift_J,
       hx.assoc_lift_self, hx.assoc_lift_lift]
     ring
-  have z1 : assoc x (J k * x) (J k * x) = 0 := by
-    rw [hx.assoc_lift, hx.anti x, hx.mul_self]
-    simp only [mul_neg, mul_smul_comm', mul_one, hx.lift.one, hx.lift.unit, jdot,
-      dot_comm _ (J k * x) x, dot_self_lift, hx.mul_J, J_mul_J_mul]
-    module
-  have z2 : assoc x (J k) (J k * x) = 0 := by
-    rw [hx.assoc_lift, hx.mul_J, dot_comm _ (J k) 1, dot_one_J, dot_J_J, dot_comm _ (J k) x,
-      hx.unit, dot_comm _ (J k) (J k * x), hx.lift.unit]
-    simp only [mul_neg, hx.anti, hx.mul_self, mul_smul_comm', mul_one, J_mul_J, smul_neg, neg_neg]
-    module
-  have z3 : assoc x x (J k * x) = 0 := by
-    rw [hx.assoc_lift, hx.mul_self, hx.one, hx.unit, dot_self_lift]
-    simp only [mul_neg, mul_smul_comm', mul_one]
-    module
+  obtain ⟨-, z2, z3, z1⟩ := hx.associator_span
   simp only [h1, h2, dot_zero_right, Finset.sum_const_zero, zero_add]
   rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_add_distrib, sum_dot_mul_dot_assoc,
     sum_dot_mul_dot_assoc, sum_dot_mul_dot_assoc, z1, z2, z3]
@@ -557,13 +562,14 @@ theorem Perp.variation_J {x : Tower ℝ (k + 1)} (hx : Perp x) (r s : ℝ) :
   have hJ (r : ℝ) : star (r • J k) = -(r • J k) := by rw [star_smul', star_J, smul_neg]
   rw [variation_pair hx.star_eq hx.lift.star_eq (hJ r) (hJ s)]
   have h2 (i : BitVec (k + 1)) :
-      dot _ (assoc x (e ℝ (k + 1) i) (J k * x)) (assoc (r • J k) (e ℝ (k + 1) i) (J k * x) +
-        assoc x (e ℝ (k + 1) i) (s • J k)) = 0 := by
-    have h3 : assoc (r • J k) (e ℝ (k + 1) i) (J k * x) =
-        r • assoc (J k) (e ℝ (k + 1) i) (J k * x) := by
-      simp only [assoc, smul_mul_assoc', smul_sub]
-    have h4 : assoc x (e ℝ (k + 1) i) (s • J k) = s • assoc x (e ℝ (k + 1) i) (J k) := by
-      simp only [assoc, mul_smul_comm', smul_sub]
+      dot _ (associator x (e ℝ (k + 1) i) (J k * x))
+        (associator (r • J k) (e ℝ (k + 1) i) (J k * x) +
+        associator x (e ℝ (k + 1) i) (s • J k)) = 0 := by
+    have h3 : associator (r • J k) (e ℝ (k + 1) i) (J k * x) =
+        r • associator (J k) (e ℝ (k + 1) i) (J k * x) := by
+      simp only [associator, smul_mul_assoc', smul_sub]
+    have h4 : associator x (e ℝ (k + 1) i) (s • J k) = s • associator x (e ℝ (k + 1) i) (J k) := by
+      simp only [associator, mul_smul_comm', smul_sub]
     rw [h3, h4, hx.assoc_J_lift, hx.assoc_mid_J]
     simp only [dot_add_right, dot_sub_right, dot_smul_right, dot_neg_right, hx.assoc_lift_J,
       hx.assoc_lift_self, hx.assoc_lift_lift, hx.assoc_lift_one, hx.assoc_lift_mul,
@@ -1004,5 +1010,37 @@ theorem lift_saddle {x : Tower ℝ (k + 1)} (h0 : x ≠ 0) (hs : Stationary x)
   obtain ⟨v, hv⟩ := hn
   obtain ⟨-, -, h1, h2, h3⟩ := lift_stationary hs (lt_ratio_of_curvature_neg hu hv)
   exact ⟨h1, ⟨1, h2⟩, h3 hp⟩
+
+/-- The hypotheses of `lift_stationary` hold from dimension 16 on: a point of largest ratio is
+stationary, and its ratio `(d ^ 2 + 32) / 12` exceeds the dimension `d`. -/
+theorem exists_stationary (n : ℕ) :
+    ∃ x : Tower ℝ (n + 4), Stationary x ∧ (2 : ℝ) ^ (n + 4) < ratio x := by
+  obtain ⟨a, ha, -, -, he⟩ := exists_witness (n + 1)
+  have hr : ratio a = moment a := by rw [ratio, ha, one_pow, div_one]
+  have h4 {u : ℝ} (hu : 0 ≤ u) : (√u)⁻¹ ^ 4 = (u ^ 2)⁻¹ := by
+    rw [show 4 = 2 * 2 by rfl, pow_mul, inv_pow, Real.sq_sqrt hu, inv_pow]
+  have hle (y : Tower ℝ (n + 4)) : ratio y ≤ ratio a := by
+    rcases eq_or_ne (dot _ y y) 0 with h | h
+    · rw [ratio, h, zero_pow two_ne_zero, div_zero, hr]
+      nlinarith [sq_nonneg ((2 : ℝ) ^ (n + 4))]
+    · have hu : 0 < dot _ y y := lt_of_le_of_ne (normSq_nonneg y) h.symm
+      have hs : (√(dot _ y y))⁻¹ ^ 2 * dot _ y y = 1 := by
+        rw [inv_pow, Real.sq_sqrt hu.le, inv_mul_cancel₀ h]
+      have hq := (GramClip.quartic (n + 1) ((√(dot _ y y))⁻¹ • y) (by
+        rw [dot_smul_left, dot_smul_right, ← mul_assoc, ← sq, hs])).1
+      change 12 * moment _ ≤ _ at hq
+      rw [scale_moment, h4 hu.le] at hq
+      rw [ratio, hr, div_eq_inv_mul]
+      linarith
+  refine ⟨a, fun v => ?_, ?_⟩
+  · have hd := hasDerivAt_ratio (by rw [ha]; exact one_ne_zero) v
+    have hm : IsLocalMax (fun t : ℝ => ratio (a + t • v)) 0 :=
+      Filter.Eventually.of_forall fun t => by simpa only [zero_smul, add_zero] using hle _
+    rwa [hm.hasDerivAt_eq_zero hd] at hd
+  · have h16 : (16 : ℝ) ≤ 2 ^ (n + 4) := by
+      rw [pow_add]
+      nlinarith [one_le_pow₀ (one_le_two : (1 : ℝ) ≤ 2) (n := n)]
+    rw [hr]
+    nlinarith
 
 end CayleyDickson.Tower.NewestLift
