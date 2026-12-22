@@ -12,11 +12,11 @@ gororoba repository shares; this file governs where the two differ.
 
 [`docs/layout.md`](docs/layout.md#layout) gives each directory's contents, logical root, inventory, gate and generator, and a citation of this heading resolves there. Read it before any of these:
 
-- adding, moving or regenerating a source, or editing a source whose header
-  names a generator;
+- adding, moving or regenerating a source;
 - running an on-demand check, or replaying a retained bundle;
-- adding or editing a file under `ci/`, `agda/`, `cuda/`, `rocq/analysis/`,
-  `rocq/delegation/`, `rocq/k2-instances/` or `rocq/iso-lift-columns/`;
+- adding or editing a file under `ci/`, `agda/`, `cuda/`, `rocq/quantum/`,
+  `rocq/analysis/`, `rocq/delegation/`, `rocq/k2-instances/` or
+  `rocq/iso-lift-columns/`;
 - editing a `kernel-assumptions.txt`, a file of `lean/audit/`,
   `lean/AxiomAudit.lean`, or either fixture below;
 - writing a `trap` in a shell script anywhere.
@@ -37,9 +37,10 @@ These rules bind every edit, read or not; where the wording differs, the file's 
   `ci/quantum-sources/` renders.
 - The admission gate compiles none of `agda/`, `cuda/`, `rocq/analysis/`,
   `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
-  leaves their proofs unchecked. The last two have nightly workflows. No
-  workflow and no scan reads `rocq/analysis/` or its axiom ledger:
-  `ci/check_rocq_analysis.sh`, run by hand, is its only check.
+  leaves their proofs unchecked. The last two have nightly workflows. In
+  `rocq/analysis/` the pull-request scan reports only a kernel check switched
+  off: an added axiom, an `Admitted` or a wrong axiom ledger passes it, and
+  only `ci/check_rocq_analysis.sh`, run by hand, catches those.
 
 ## Statements and proofs
 
