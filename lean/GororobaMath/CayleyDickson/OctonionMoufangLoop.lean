@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
-public import GororobaMath.CayleyDickson.Alternative
+public import GororobaMath.CayleyDickson.AlternativeIdentities
 public import GororobaMath.CayleyDickson.NormMultiplicative
 public import GororobaMath.CayleyDickson.Kaplansky
 public import GororobaMath.CayleyDickson.NonAssociative
@@ -28,9 +28,11 @@ through `ci/check_agda.sh`.
 
 ## Main results
 
-* `Tower.mul_star_mul_of_le_three`, `Tower.star_mul_mul_of_le_three`,
-  `Tower.mul_star_mul_right_of_le_three`, `Tower.mul_mul_star_of_le_three`: at levels up to 3,
-  `x (star x y) = star x (x y) = dot x x • y` and `(y star x) x = (y x) star x = dot x x • y`.
+* `Tower.mul_star_mul_of_le_three`, `Tower.mul_star_mul_right_of_le_three`: at levels up to 3,
+  `x (star x y) = dot x x • y` and `(y star x) x = dot x x • y`. The companions
+  `star x (x y) = dot x x • y` and `(y x) star x = dot x x • y` are
+  `Tower.star_mul_mul_of_le_three` and `Tower.mul_mul_star_of_le_three` of
+  `GororobaMath.CayleyDickson.AlternativeIdentities`.
 * `Tower.OctonionUnit`: the unit-norm elements of `Tower R 3`, closed under the product, the left
   division `star x * y` and the right division `y * star x`.
 * `Tower.octonionUnit_isMoufangLoop`: the unit-norm octonions satisfy `IsMoufangLoop`.
@@ -70,27 +72,11 @@ theorem mul_star_mul_of_le_three (hk : k ≤ 3) (x y : Tower R k) :
   simp only [sub_mul, mul_sub, smul_mul_assoc', mul_smul_comm', one_mul,
     left_alternative_of_le_three hk, mul_self_eq_smul_sub, sub_sub_cancel]
 
-/-- Left alternativity gives `star x (x y) = dot x x • y` at levels up to 3. -/
-theorem star_mul_mul_of_le_three (hk : k ≤ 3) (x y : Tower R k) :
-    star x * (x * y) = dot k x x • y := by
-  have h := star_eq_smul_one_sub x
-  have hx : star x * (x * y) = (2 * re k x) • (x * y) - x * (x * y) := by
-    rw [h, sub_mul, smul_mul_assoc', one_mul]
-  rw [hx, left_alternative_of_le_three hk]
-  simp only [mul_self_eq_smul_sub, sub_mul, smul_mul_assoc', one_mul, sub_sub_cancel]
-
 /-- Right alternativity gives `(y star x) x = dot x x • y` at levels up to 3. -/
 theorem mul_star_mul_right_of_le_three (hk : k ≤ 3) (x y : Tower R k) :
     (y * star x) * x = dot k x x • y := by
   rw [star_eq_smul_one_sub]
   simp only [sub_mul, mul_sub, smul_mul_assoc', mul_smul_comm', mul_one,
-    right_alternative_of_le_three hk, mul_self_eq_smul_sub, sub_sub_cancel]
-
-/-- Right alternativity gives `(y x) star x = dot x x • y` at levels up to 3. -/
-theorem mul_mul_star_of_le_three (hk : k ≤ 3) (x y : Tower R k) :
-    (y * x) * star x = dot k x x • y := by
-  rw [star_eq_smul_one_sub]
-  simp only [mul_sub, mul_smul_comm', mul_one,
     right_alternative_of_le_three hk, mul_self_eq_smul_sub, sub_sub_cancel]
 
 /-- The trace form of the star equals that of the element. -/
