@@ -89,6 +89,9 @@ public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
 public import GororobaMath.CayleyDickson.SignBent
 public import GororobaMath.CayleyDickson.SignedXorGram
+public import GororobaMath.CayleyDickson.SignTableQuadratic
+public import GororobaMath.CayleyDickson.SignTableCounts
+public import GororobaMath.CayleyDickson.PythonSign
 public import GororobaMath.CayleyDickson.GramScalarExtension
 public import GororobaMath.CayleyDickson.GramCancellation
 public import GororobaMath.CayleyDickson.GramGap
@@ -341,7 +344,10 @@ public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
 public import GororobaMath.CayleyDickson.CzMatrix
+public import GororobaMath.CayleyDickson.SignParity
 public import GororobaMath.CayleyDickson.BorderedLeftMul
+public import GororobaMath.LinearAlgebra.BorderedRank
+public import GororobaMath.CayleyDickson.SplitRankRule
 public import GororobaMath.CayleyDickson.E8ConjugationIdeal
 public import GororobaMath.CayleyDickson.E8ConjugationIdealEval
 public import GororobaMath.EisenbudGoto.MinimalMultiplicity
