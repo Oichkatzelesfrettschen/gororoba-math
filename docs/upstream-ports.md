@@ -9,6 +9,10 @@ Mathlib.
 A port of a part of one file states its source in its own module docstring instead
 (`LinearAlgebra/LeechMinimum`, `LinearAlgebra/BlockRank`).
 
+Docstrings of the ports cite declarations and files of their source that are not ported: `Plan-v3.md` in
+`HasseMinkowski`, and in `AlbertAlgebra/Support/ZornOctonion` the derivation Lie algebra with its rank, its irreducible
+action and its equivalence with the split `g₂`.
+
 ## HasseMinkowski
 
 Source: https://github.com/LeanPool/lean-pool at commit eb14c088408ccc816028d03f09ef67172fa51b8a (Lean 4.36.0), directory

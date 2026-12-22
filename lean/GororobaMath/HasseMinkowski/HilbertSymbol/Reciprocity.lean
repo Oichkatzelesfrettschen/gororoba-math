@@ -9,7 +9,7 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/HilbertSymbol/Reciprocity.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
 Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib.
+the wording of comments, and the proofs that name lemmas of a later Mathlib.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
