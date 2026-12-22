@@ -96,6 +96,8 @@ public import GororobaMath.CayleyDickson.SparseSupport
 public import GororobaMath.CayleyDickson.NormMultiplicative
 public import GororobaMath.CayleyDickson.MomentSpectrumBound
 public import GororobaMath.CayleyDickson.MulNormBound
+public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
+public import GororobaMath.CayleyDickson.TwoTermSingularity
 public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramConcentration
 public import GororobaMath.CayleyDickson.GramPairing
@@ -457,3 +459,4 @@ public import GororobaMath.Algebra.ConditionalArithmeticUniversal
 public import GororobaMath.Algebra.ThreePlaneDigits
 public import GororobaMath.Algebra.ObservationRecovery
 public import GororobaMath.Algebra.LowRankObservation
+public import GororobaMath.CayleyDickson.ChainVolumeElement
