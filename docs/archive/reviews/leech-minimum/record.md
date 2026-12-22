@@ -1,6 +1,6 @@
 # Review record: the minimum of the Leech lattice and a table of prior formal work
 
-Pull request 388, branch `lean/leech-minimum`, tier T3 (proofs under `lean/`). `agy` on gemini-4-neon-low read 24beb3864; the free `opencode-go/subq-savant-1.4-free` reader and `grok`, high effort, read febf24c49. None ran Lean. agy and grok enumerated the 4096 Golay words outside the repository: weights 0, 8, 12, 16, 24 with counts 1, 759, 2576, 759, 1.
+Pull request 388, branch `lean/leech-minimum`, tier T3 (proofs under `lean/`). `agy` on gemini-4-neon-low read 24beb3864; the free `opencode-go/subq-savant-1.4-free` reader and `grok`, high effort, read febf24c49. None ran Lean. The owner chose grok high and the best free reader for the T3 pull requests of the same day; that answer covers this one. agy and grok enumerated the 4096 Golay words outside the repository: weights 0, 8, 12, 16, 24 with counts 1, 759, 2576, 759, 1.
 
 | Claim | agy | Savant | grok | Disposition |
 |---|---|---|---|---|
