@@ -89,6 +89,7 @@ public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
 public import GororobaMath.CayleyDickson.SignBent
 public import GororobaMath.CayleyDickson.SignedXorGram
+public import GororobaMath.CayleyDickson.SignTableQuadratic
 public import GororobaMath.CayleyDickson.GramScalarExtension
 public import GororobaMath.CayleyDickson.GramCancellation
 public import GororobaMath.CayleyDickson.GramGap
