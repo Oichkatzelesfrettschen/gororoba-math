@@ -39,11 +39,11 @@ each `e`.
 the second derivative along the line in the direction `v`.
 
 Prior work: Corollary 6.5 of Biss, Christensen, Dugger and Isaksen (arXiv 0905.2987v1) gives the
-spectrum of the normalized Gram operator at `(α a, β a)` for `α` and `β` orthogonal of equal norm in
-`span (1, J)`: the eigenvalue `1` eight times from the quaternion subalgebra of `a` and `J`, and for
-each eigenvector of eigenvalue `λ` off that subalgebra the pair `0` and `2 λ`. The sum of squares is
-`8 + 4 (R a - 4)`, so the value identity follows from that corollary; the proof here goes through the
-associator. The corollary leaves the derivatives of `R` aside.
+spectrum of the normalized Gram operator at `(α a, β a)` for `α` and `β` orthogonal of equal norm
+in `span (1, J)`: the eigenvalue `1` eight times from the quaternion subalgebra of `a` and `J`,
+and for each eigenvector of eigenvalue `λ` off that subalgebra the pair `0` and `2 λ`. The sum of
+squares is `8 + 4 (R a - 4)`, so the value identity follows from that corollary; the proof here
+goes through the associator. The corollary leaves the derivatives of `R` aside.
 -/
 
 @[expose] public section
