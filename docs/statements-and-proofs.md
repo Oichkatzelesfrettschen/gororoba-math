@@ -66,6 +66,9 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `ci/compare_split_tower.sh` compares `ZT.mul` of `rocq/quantum/SplitDoublingTower.v` with
   `cd_multiply_split` of gororoba-open over the 12 signatures of levels 2 and 3, rejects a negated
   signature, and needs `GOROROBA_OPEN`, cargo and `rocq-9.3`.
+  `ci/compare_parameter_tower.sh` compares the product of `ParamTower` over the integers with `ZT.mul` of the same
+  source on 90 seeded cases at levels 1 to 5, zero parameters included, rejects a reference that reads the
+  parameters in reverse order, and needs `rocq-9.3`.
   `ci/compare_anf.sh` compares `Tower.anfCoeff`, `Tower.anfEval` and `Tower.anfDegree` with
   `anf_coef` and `anf_eval` of `rocq/quantum/CdSignRowAnf.v`, `anf_degree` of
   `rocq/quantum/CdAssociatorCensus.v` and with `boolean_anf.anf_coefficients`,
@@ -152,7 +155,7 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
 
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
-  | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
+  | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
   | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
