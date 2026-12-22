@@ -408,7 +408,9 @@ ledger_of() {
       ;;
     rocq/open/checkpoints/*)
       ledger=rocq/open/kernel-assumptions.txt
-      module=OpenGororobaCheckpoint.${1#rocq/open/checkpoints/schur-geometry/}
+      # Each directory of checkpoints is one logical root, so the directory name leaves the module.
+      module=${1#rocq/open/checkpoints/}
+      module=OpenGororobaCheckpoint.${module#*/}
       ;;
     rocq/open/tests/*)
       ledger=rocq/open/kernel-assumptions.txt
@@ -416,7 +418,9 @@ ledger_of() {
       ;;
     rocq/open/extraction/*)
       ledger=rocq/open/kernel-assumptions.txt
-      module=${1#rocq/open/extraction/}
+      # No project file maps this directory; the reserved root keeps a path below it from spelling a module
+      # of the ledger (Stdlib/Logic/Classical_Prop.v would otherwise read as the library module).
+      module=OpenGororobaExtraction.${1#rocq/open/extraction/}
       ;;
     rocq/quantum/*)
       ledger=rocq/quantum/kernel-assumptions.txt
@@ -448,13 +452,15 @@ ledger_of() {
 # Calibration: one source per logical root, with its ledger and module name;
 # every tracked kernel-assumptions.txt is the ledger of a row, so a new tree
 # with a ledger fails here until ledger_of names it; and every tracked source
-# resolves to a ledger, so no source's assumptions pass uncompared.
+# under rocq/ resolves to a ledger, so no such source's assumptions pass uncompared.
 cat >"$cal/ledger-cases.txt" <<'LEDGERS'
 rocq/open/theories/A/B.v rocq/open/kernel-assumptions.txt OpenGororoba.A.B
 rocq/open/verified/A.v rocq/open/kernel-assumptions.txt OpenGororobaVerified.A
 rocq/open/checkpoints/schur-geometry/A.v rocq/open/kernel-assumptions.txt OpenGororobaCheckpoint.A
 rocq/open/tests/A.v rocq/open/kernel-assumptions.txt OpenGororobaTests.A
-rocq/open/extraction/A.v rocq/open/kernel-assumptions.txt A
+rocq/open/checkpoints/other/A.v rocq/open/kernel-assumptions.txt OpenGororobaCheckpoint.A
+rocq/open/extraction/A.v rocq/open/kernel-assumptions.txt OpenGororobaExtraction.A
+rocq/open/extraction/Stdlib/A.v rocq/open/kernel-assumptions.txt OpenGororobaExtraction.Stdlib.A
 rocq/quantum/A.v rocq/quantum/kernel-assumptions.txt A
 rocq/delegation/A.v rocq/delegation/kernel-assumptions.txt GororobaDelegation.A
 rocq/analysis/A.v rocq/analysis/kernel-assumptions.txt GororobaAnalysis.A
@@ -849,6 +855,7 @@ check_declared_axioms() {
 planted_tree="$cal/planted-ledger"
 mkdir -p "$planted_tree/rocq/open/checkpoints/schur-geometry" "$planted_tree/rocq/open/tests" "$planted_tree/rocq/open/extraction"
 cp "$work/rocq/open/kernel-assumptions.txt" "$planted_tree/rocq/open/" || fail "cannot copy the ledger of rocq/open"
+[ -s "$planted_tree/rocq/open/kernel-assumptions.txt" ] || fail "calibration: the ledger of rocq/open is empty"
 for planted in checkpoints/schur-geometry tests extraction; do
   echo "rocq/open/$planted/Planted.v" >"$planted_tree/list.txt"
   printf 'Lemma proved : True.\nProof. exact I. Qed.\n' >"$planted_tree/rocq/open/$planted/Planted.v"
