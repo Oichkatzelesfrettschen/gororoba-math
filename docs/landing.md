@@ -31,11 +31,14 @@ merges on the quick tier and the full gates catch the rest).
     Rocq gate scripts and warning lists, the evidence producer, the
     generators of `ci/quantum-sources/` and `ci/delegation-sources/`, a
     `.gitattributes` file). Every run checks the export of `HEAD` against
-    its tree, scans the three trees for `Admitted` and `admit`, checks
-    that a changed project source (every project source on a full compile)
-    declares no `Axiom`, `Parameter`, `Conjecture`, plural or
-    attribute-prefixed form of them, or top-level `Hypothesis` or `Variable`
-    that its tree's `kernel-assumptions.txt` omits, and that no changed
+    its tree, scans the three trees and `rocq/analysis` for `Admitted` and
+    `admit`, checks that a changed project source (every project source on
+    a full compile) and every source of `rocq/analysis` (where the words
+    themselves are rejected, `Admit`, `Checking` and `Declare` with them
+    except before a scope, a custom entry or a reduction, since no hosted
+    kernel check backs the scan) declares no `Axiom`, `Parameter`,
+    `Conjecture`, plural or attribute-prefixed form of them, or top-level
+    `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits, and that no changed
     source switches a kernel check off (`bypass_check`, `Unset Guard
     Checking`, `Unset Positivity Checking`, `Unset Universe Checking`) or
     carries a flag of `ci/rocq-unchecked-patterns.txt` unless
@@ -109,6 +112,7 @@ merges on the quick tier and the full gates catch the rest).
   | Kernel replay evidence calibration (`ci/check_kernel_replay_evidence.sh`) | `rocq` push run | 102 min |
   | Mutation harnesses and kernel check of `check-schur-geometry` | `rocq` push run | 102 min |
   | Sources held uncompiled (CertiRocq targets) | no run compiles them | indefinitely |
+  | Compile, kernel check and axiom ledger comparison of `rocq/analysis` | no scheduled run; `ci/check_rocq_analysis.sh` on demand | indefinitely |
   | Generated-source drift (`ci/check_quantum_sources.sh`, `ci/check_delegation_sources.sh`, `hilbert_cell_certificate.py --check`) | no scheduled run; run them on demand | indefinitely |
   | A stale row of `ci/rocq-warnings/allowed.tsv` after a source change | `rocq` push run | 102 min |
   | An unchanged Lean module outside the import closure of a changed one | cannot change; no run is needed | none |

@@ -38,9 +38,11 @@ These rules bind every edit, read or not; where the wording differs, the file's 
 - The admission gate compiles none of `agda/`, `cuda/`, `rocq/analysis/`,
   `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
   leaves their proofs unchecked. The last two have nightly workflows. In
-  `rocq/analysis/` the pull-request scan reports only a kernel check switched
-  off: an added axiom, an `Admitted` or a wrong axiom ledger passes it, and
-  only `ci/check_rocq_analysis.sh`, run by hand, catches those.
+  `rocq/analysis/` the pull-request scan, a textual one, rejects an
+  `Admitted`, a declared assumption, a kernel check switched off and a
+  source `modules.order` omits. A proof that fails to compile or that the
+  kernel rejects, an axiom an import brings and a wrong ledger line pass
+  it, and only `ci/check_rocq_analysis.sh`, run by hand, catches those.
 
 ## Statements and proofs
 
