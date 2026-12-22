@@ -28,10 +28,11 @@ Mechanism. A pure pair has moment
 `2 ∑ |(G p + G q) e| ^ 2 + 2 ∑ |(p, e, q)| ^ 2` over the basis (`moment_pair`). At `(x, J x)` the
 two Gram operators agree, and the associator is
 `(x, e, J x) = 2 J (x (x e) + |x|² P e)` with `P` the projection on `span (1, J, x, J x)`
-(`Perp.assoc_lift`), which gives the value. The associator vanishes on that span and takes its values
-in the complement. Along `(v, -J v)` its first variation is a sum of terms `⟨e, h⟩ y` with `h` in the
-span and terms with values in the span (`Perp.assoc_transverse`), so its pairing with the associator
-sums to zero over the basis. Along `J` in either half the pairing vanishes for each `e`.
+(`Perp.assoc_lift`), which gives the value. The associator vanishes on that span and takes its
+values in the complement. Along `(v, -J v)` its first variation is a sum of terms `⟨e, h⟩ y` with
+`h` in the span and terms with values in the span (`Perp.assoc_transverse`), so its pairing with
+the associator sums to zero over the basis. Along `J` in either half the pairing vanishes for
+each `e`.
 `GramExtremum.lowerLift` is the inequality `≥` of the value identity for unit `x`.
 
 `Stationary` asks that the derivative along every line through `x` vanish, and `curvature x v` is the
