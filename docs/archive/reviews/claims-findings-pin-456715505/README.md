@@ -10,9 +10,9 @@ older rows change; four of them change what their ledger row says.
 |---|---|---|---|
 | A5-763 | lean | partial | the counts hold at the parameter vector (-1, ..., -1) by the two theorems of OddFieldCounts.lean; the other vectors, the isotropic lines and n = 1 are open |
 | A5-764 | lean | partial | the kernel dimension, its independence of ring and sign, and the counts at D = 16 and 32 are proved; the Gram spectrum and the rank over F_2 are open |
-| A5-765 | lean | partial | the identity is proved for one sign table, that of the tower; the arbitrary table is open |
+| A5-765 | lean | partial | the identity, and the nilpotent statement for iterated squares, are proved for one sign table, that of the tower; the arbitrary table is open |
 | A5-766 | lean | proved | the three theorems of SplitNullCone.lean state both halves of the exact rule and the bound at every level |
-| A5-767 | lean | partial | the split into two blocks is proved; the rank rule of a bordered skew matrix is open |
+| A5-767 | lean | partial | the split into two blocks and the rank of a skew matrix with a border off its kernel complement are proved; the matrix of a block and a border inside the image are open |
 | A5-768 | rocq | owed | a finite list of integer matrix identities at A_4 and A_5 |
 | A5-769 | lean | owed | a law at every level; its base value at A_4 is the certificate that A5-664 owes |
 | A5-770 | lean | partial | the case H = (Z/2)^n is proved in both provers; the law at every subgroup of rank k >= 2 is open, and the nine classes at A_5 are the certificate of A5-178 |
@@ -30,9 +30,9 @@ older rows change; four of them change what their ledger row says.
 
 ## Checks
 
-- `ci/claims/expected_sources.py --write`, then the check: 1551 listed sources match the commits of gororoba-open and
-  gororoba-quantum.
-- `ci/check_claims_ledger.py`: 1551 rows match the library and the Rocq trees.
+- `ci/claims/expected_sources.py --write`, then the check: 1552 listed sources match the commits of gororoba-open and
+  gororoba-quantum, C-1805 of the merged main included.
+- `ci/check_claims_ledger.py`: 1552 rows match the library and the Rocq trees.
 - The rows under the clause "the source does not assert the claim" number 210.
 - Neither script compares the status of a findings row with its ledger row; the second table is a reading of the diff by row
   identifier.
@@ -50,5 +50,14 @@ Both readers read 14232654e on one brief ([brief.md](brief.md)).
 1. A5-770 read owed, while `sign_row_even` of `SchreierSignCode.v` proves the case H = (Z/2)^n (Savant). Fixed: partial, with that
    lemma and its Lean form `sum_negSign_even`.
 2. The note of A5-764 listed the correspondence of ordered pairs with signed elements as open, while the two rank theorems and
-   `alignedPairCount_comm` give it (Savant). Fixed: the note states it, and the row lists the symmetry.
+   `alignedPairCount_comm` give it (Savant). Fixed: the row lists the symmetry, and the note words the correspondence as A5-262
+   does.
 3. The statement cell of A5-766 holds 25 words (Savant). Refuted: a count of its whitespace-separated words gives 30.
+
+The owner chose no further reader (2026-12-22 UTC). The Advisor read the merged branch last, upheld the three dispositions and
+found two more notes of the class of finding 1, each naming as open what a library theorem proves in part:
+
+4. A5-765: `iterate_mul_self_eq_zero_iff` proves the nilpotent statement for iterated squares on the tower. Fixed: listed, and
+   the open item is narrowed to the powers.
+5. A5-767: `Matrix.finrank_ker_bordered_add_one` proves the case of a border that some kernel vector does not annihilate. Fixed:
+   listed, and the open items name what is left.
