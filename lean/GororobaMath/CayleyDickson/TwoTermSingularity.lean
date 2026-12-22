@@ -13,19 +13,24 @@ Convention: `e ℝ k i` is the standard unit of `Tower ℝ k` with index `i : Bi
 multiplication by it, and `alignedPairCount k i j` is the dimension of the kernel of left
 multiplication by `e i + e j` (`Tower.finrank_ker_mulLeft_e_add_e`).
 
-For distinct nonzero `i` and `j`, a combination `a e_i + b e_j` annihilates a nonzero element
-exactly when `a ^ 2 = b ^ 2 ≠ 0` and `L_i`, `L_j` do not anticommute. The first condition is an
-equation of norms: `a e_i x = -b e_j x` and `e_i`, `e_j` preserve the trace form. The second is
-`(L_i ± L_j) ^ 2 = -2 ± (L_i L_j + L_j L_i)`.
+For distinct nonzero `i` and `j` and real `a`, `b` not both zero, `a e_i + b e_j` annihilates a
+nonzero element exactly when `a ^ 2 = b ^ 2` and `L_i`, `L_j` do not anticommute. The first
+condition is an equation of norms: `a e_i x = -b e_j x` and `e_i`, `e_j` preserve the trace form.
+The second is `(L_i ± L_j) ^ 2 = -2 ± (L_i L_j + L_j L_i)`.
 
 A set of indices is free when no two of its members have an aligned pair. The unit `1` and the unit
 adjoined last are free with every index. Two indices in different halves with nonzero low parts are
 free only when the low parts agree. A free set with more than four members therefore lies in one
 half up to the unit of the other half, so the largest size grows by one at each doubling and the
-number of largest sets doubles. At level `n ≥ 3` the largest size is `n + 5`, the dimension of
-`Tower.isGreatest_finrank_normMul`, and there are `2 ^ (n - 3)` sets of that size. The count is of
-sets of maximum size: from level 4 on, `{1, e_(2^k), e_a, e_(2^k + a)}` is a free set of four
-members to which no index can be added.
+number of largest sets doubles. At level `n ≥ 3` the largest size is `n + 5`, and there are
+`2 ^ (n - 3)` sets of that size. The count is of sets of maximum size: from level `k + 1 = 4` on,
+`{1, e_(2^k), e_a, e_(2^k + a)}` with `0 < a < 2 ^ k` is a free set of four members to which no
+index can be added (`Tower.doubledPair_maximal`).
+
+The size `n + 5` is the dimension of `Tower.isGreatest_finrank_normMul` for a reason: the units of a
+maximum free set span a space of norm-multiplicative elements, and a set of units that spans such a
+space is free. The maximum free sets are therefore the maximum norm-multiplicative subspaces
+spanned by units.
 
 ## Main results
 
@@ -34,6 +39,8 @@ members to which no index can be added.
 * `Tower.exists_mul_eq_zero_iff`: the two-term criterion.
 * `Tower.isGreatest_card_pairFree`: the largest free set has `n + 5` members.
 * `Tower.card_maximumPairFree`: `2 ^ (n - 3)` free sets have `n + 5` members.
+* `Tower.mem_maximumPairFree_iff_normMul`: a set of `n + 5` indices is free exactly when its units
+  span a space of norm-multiplicative elements.
 -/
 
 @[expose] public section
@@ -344,6 +351,145 @@ theorem isGreatest_card_pairFree {n : ℕ} (hn : 3 ≤ n) :
     exact Nat.two_pow_pos _
   obtain ⟨s, hs⟩ := h
   exact ⟨s, mem_maximumPairFree.1 hs⟩
+
+/-- The units `1`, `e_(2^k)`, `e_a` and `e_(2^k + a)`. -/
+def doubledPair (a : BitVec k) : Finset (BitVec (k + 1)) :=
+  Finset.univ.filter fun x => x.setWidth k = 0#k ∨ x.setWidth k = a
+
+theorem cons_mem_doubledPair {a b : BitVec k} (I : Bool) :
+    BitVec.cons I b ∈ doubledPair a ↔ b = 0#k ∨ b = a := by
+  rw [doubledPair, Finset.mem_filter, and_iff_right (Finset.mem_univ _), BitVec.setWidth_cons]
+
+theorem card_doubledPair {a : BitVec k} (ha : a ≠ 0#k) : (doubledPair a).card = 4 := by
+  have h : ∀ I, lowPart I (doubledPair a) = {0#k, a} := fun I => by
+    ext b
+    rw [mem_lowPart, cons_mem_doubledPair, Finset.mem_insert, Finset.mem_singleton]
+  rw [card_eq_add false, h, h, Finset.card_pair ha.symm]
+
+/-- From level 4 on, a free set of four members to which no index can be added. -/
+theorem doubledPair_maximal (hk : 3 ≤ k) {a : BitVec k} (ha : a ≠ 0#k) :
+    PairFree (doubledPair a) ∧ ∀ x ∉ doubledPair a, ¬ PairFree (insert x (doubledPair a)) := by
+  constructor
+  · intro i hi j hj
+    rw [← BitVec.cons_msb_setWidth i, cons_mem_doubledPair] at hi
+    rw [← BitVec.cons_msb_setWidth j, cons_mem_doubledPair] at hj
+    rw [← BitVec.cons_msb_setWidth i, ← BitVec.cons_msb_setWidth j]
+    by_cases h : i.msb = j.msb
+    · rw [h, alignedPairCount_cons_same]
+      rcases hi with hi | hi <;> rcases hj with hj | hj <;>
+        simp only [hi, hj, alignedPairCount_self, alignedPairCount_zero_left,
+          alignedPairCount_zero_right, mul_zero]
+    · rw [alignedPairCount_cons_mixed_eq_zero_iff hk h]
+      rcases hi with hi | hi
+      · exact Or.inl hi
+      · rcases hj with hj | hj
+        · exact Or.inr (Or.inl hj)
+        · exact Or.inr (Or.inr (hi.trans hj.symm))
+  · intro x hx hfree
+    rw [← BitVec.cons_msb_setWidth x, cons_mem_doubledPair, not_or] at hx
+    have h := hfree x (Finset.mem_insert_self _ _) (BitVec.cons (!x.msb) a)
+      (Finset.mem_insert_of_mem ((cons_mem_doubledPair _).2 (Or.inr rfl)))
+    rw [← BitVec.cons_msb_setWidth x, BitVec.msb_cons,
+      alignedPairCount_cons_mixed_eq_zero_iff hk (by simp)] at h
+    rcases h with h | h | h
+    · exact hx.1 h
+    · exact ha h
+    · exact hx.2 h
+
+section Span
+
+/-- The span of the units with index in `s`. -/
+def unitSpan {n : ℕ} (s : Finset (BitVec n)) : Submodule ℝ (Tower ℝ n) :=
+  Submodule.span ℝ (e ℝ n '' s)
+
+theorem finrank_unitSpan {n : ℕ} (s : Finset (BitVec n)) : finrank ℝ (unitSpan s) = s.card := by
+  have h : LinearIndependent ℝ fun i : s => e ℝ n i := by
+    have := (basis ℝ n).linearIndependent.comp ((↑) : s → BitVec n) Subtype.val_injective
+    rwa [show basis ℝ n ∘ ((↑) : s → BitVec n) = fun i : s => e ℝ n i from
+      funext fun i => basis_apply ℝ n _] at this
+  rw [unitSpan, Set.image_eq_range]
+  exact (finrank_span_eq_card h).trans (Fintype.card_coe s)
+
+private theorem mem_unitSpan_adjoin {I : Bool} {C : Finset (BitVec k)} {w : Tower ℝ (k + 1)}
+    (hw : w ∈ unitSpan (adjoin I C)) :
+    ∃ u ∈ unitSpan C, ∃ r : ℝ, w = if I then mk (r • 1) u else mk u (r • 1) := by
+  have ef : ∀ a : BitVec k, e ℝ (k + 1) (BitVec.cons false a) = mk (e ℝ k a) 0 := fun a => by
+    rw [e_succ_of_not_msb (by simp), BitVec.setWidth_cons]
+  have et : ∀ a : BitVec k, e ℝ (k + 1) (BitVec.cons true a) = mk 0 (e ℝ k a) := fun a => by
+    rw [e_succ_of_msb (by simp), BitVec.setWidth_cons]
+  induction hw using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨i, hi, rfl⟩ := hx
+    rcases Finset.mem_insert.1 (Finset.mem_coe.1 hi) with rfl | hi
+    · refine ⟨0, Submodule.zero_mem _, 1, ?_⟩
+      cases I
+      · rw [Bool.not_false, et, e_zero, one_smul]
+        rfl
+      · rw [Bool.not_true, ef, e_zero, one_smul]
+        rfl
+    · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hi
+      refine ⟨e ℝ k a, Submodule.subset_span ⟨a, ha, rfl⟩, 0, ?_⟩
+      cases I
+      · rw [ef, zero_smul]
+        rfl
+      · rw [et, zero_smul]
+        rfl
+  | zero =>
+    refine ⟨0, Submodule.zero_mem _, 0, ?_⟩
+    cases I <;> rw [zero_smul] <;> rfl
+  | add x y _ _ hx hy =>
+    obtain ⟨u, hu, r, rfl⟩ := hx
+    obtain ⟨v, hv, s, rfl⟩ := hy
+    refine ⟨u + v, Submodule.add_mem _ hu hv, r + s, ?_⟩
+    cases I
+    · exact (add_mk _ _ _ _).trans (by rw [← add_smul]; rfl)
+    · exact (add_mk _ _ _ _).trans (by rw [← add_smul]; rfl)
+  | smul c x _ hx =>
+    obtain ⟨u, hu, r, rfl⟩ := hx
+    refine ⟨c • u, Submodule.smul_mem _ c hu, c * r, ?_⟩
+    cases I
+    · exact (smul_mk _ _ _).trans (by rw [smul_smul]; rfl)
+    · exact (smul_mk _ _ _).trans (by rw [smul_smul]; rfl)
+
+/-- The units of a maximum free set span norm-multiplicative elements. -/
+theorem normMul_of_mem_unitSpan {n : ℕ} (hn : 3 ≤ n) {s : Finset (BitVec n)}
+    (hs : s ∈ maximumPairFree n) {w : Tower ℝ n} (hw : w ∈ unitSpan s) : NormMul w := by
+  induction n, hn using Nat.le_induction with
+  | base => exact fun x => dot_mul_self_of_le_three le_rfl w x
+  | succ n hn ih =>
+    rw [maximumPairFree_succ hn, Finset.mem_union, Finset.mem_image, Finset.mem_image] at hs
+    rcases hs with ⟨C, hC, rfl⟩ | ⟨C, hC, rfl⟩
+    · obtain ⟨u, hu, r, rfl⟩ := mem_unitSpan_adjoin hw
+      exact (ih hC hu).mk_smul_one r
+    · obtain ⟨u, hu, r, rfl⟩ := mem_unitSpan_adjoin hw
+      exact (ih hC hu).smul_one_mk r
+
+/-- Units that span norm-multiplicative elements form a free set. -/
+theorem pairFree_of_normMul {n : ℕ} {s : Finset (BitVec n)}
+    (h : ∀ w ∈ unitSpan s, NormMul w) : PairFree s := by
+  intro i hi j hj
+  by_contra hne
+  have hij : i ≠ j := by
+    rintro rfl
+    exact hne (alignedPairCount_self n i)
+  have h2 : IsLeftRegular (2 : ℝ) := fun _ _ h => mul_left_cancel₀ two_ne_zero h
+  rw [← finrank_ker_mulLeft_e_add_e h2, ← ne_eq, finrank_pos_iff_exists] at hne
+  obtain ⟨x, hx, h0⟩ := hne
+  have hw := h (e ℝ n i + e ℝ n j) (Submodule.add_mem _
+    (Submodule.subset_span ⟨i, hi, rfl⟩) (Submodule.subset_span ⟨j, hj, rfl⟩)) x
+  rw [h0, dot_zero_left] at hw
+  have ha := (mul_eq_zero.1 hw.symm).resolve_right (dot_self_ne_zero mul_self_nonneg hx)
+  have h1 := congrArg (fun z => (basis ℝ n).repr z i)
+    (eq_zero_of_dot_self_eq_zero mul_self_nonneg ha)
+  simp [repr_e, hij.symm] at h1
+
+/-- A set of `n + 5` indices is free exactly when its units span norm-multiplicative elements. -/
+theorem mem_maximumPairFree_iff_normMul {n : ℕ} (hn : 3 ≤ n) {s : Finset (BitVec n)} :
+    s ∈ maximumPairFree n ↔ s.card = n + 5 ∧ ∀ w ∈ unitSpan s, NormMul w :=
+  ⟨fun hs => ⟨(mem_maximumPairFree.1 hs).1, fun _ hw => normMul_of_mem_unitSpan hn hs hw⟩,
+    fun h => mem_maximumPairFree.2 ⟨h.1, pairFree_of_normMul h.2⟩⟩
+
+end Span
 
 end Families
 

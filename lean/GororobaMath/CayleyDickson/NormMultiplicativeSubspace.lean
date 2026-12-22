@@ -20,12 +20,13 @@ alternative law `(a a) x = a (a x)` of the single element `a`.
 
 The bound follows Moreno, *Alternative elements in the Cayley-Dickson algebras*
 (arXiv:math/0404395). Two pure elements `p`, `q` of level at least 3 with `(p x) q = p (x q)` for
-every `x` are linearly dependent (his Theorem 2.3). His proof uses that no nonzero element
-annihilates the orthogonal complement of a quaternion subalgebra (Lemma 2.1); here the nullity
-bound `Tower.finrank_ker_mulLeft_add_le` of Biss, Dugger and Isaksen supplies that step. A pure
-norm-multiplicative `(p, q)` of level `n + 1` therefore has the form `(r u, t u + s 1)` with `u`
-pure and norm-multiplicative (Theorem 3.3). A linear space of pairs `(r u, t u)` has a common
-column `(r, t)` or a common row `u`, so each doubling adds at most one dimension.
+every `x` are linearly dependent. His Theorem 2.3 states this from level 4 on and uses that no
+nonzero element annihilates the orthogonal complement of a quaternion subalgebra (Lemma 2.1, also
+from level 4 on); here the nullity bound `Tower.finrank_ker_mulLeft_add_le` of Biss, Dugger and
+Isaksen supplies that step at every level from 3 on. A pure norm-multiplicative `(p, q)` of level
+`n + 1` therefore has the form `(r u, t u + s 1)` with `u` pure and norm-multiplicative
+(Theorem 3.3). A linear space of pairs `(r u, t u)` has a common column `(r, t)` or a common row
+`u`, so each doubling adds at most one dimension.
 
 ## Main results
 
@@ -34,8 +35,8 @@ column `(r, t)` or a common row `u`, so each doubling adds at most one dimension
 * `Tower.finrank_le_of_forall_normMul`: a linear space of norm-multiplicative elements of
   `Tower ℝ n`, `n ≥ 3`, has dimension at most `n + 5`.
 * `Tower.isGreatest_finrank_normMul`: the bound is attained at every `n ≥ 3`.
-* `Tower.hurwitzRadon_eq_add_five_iff`: `n + 5` equals the Hurwitz-Radon number of `2 ^ n` exactly
-  for `n ≤ 5`.
+* `Tower.hurwitzRadon_eq_add_five_iff`: for `n ≥ 3`, `n + 5` equals the Hurwitz-Radon number of
+  `2 ^ n` exactly at `n = 3, 4, 5`.
 -/
 
 @[expose] public section
@@ -74,7 +75,7 @@ theorem normMul_iff (a : Tower ℝ k) :
   · intro h x
     rw [(dot_mul_adjoint k a x _).1, h x, dot_smul_right]
 
-theorem star_eq_neg {a : Tower ℝ k} (ha : re k a = 0) : star a = -a :=
+private theorem star_eq_neg {a : Tower ℝ k} (ha : re k a = 0) : star a = -a :=
   star_eq_neg_of_re_eq_zero ha
 
 /-- For a pure element the law reads `a (a x) = -dot a a • x`. -/
@@ -83,9 +84,9 @@ theorem normMul_iff_of_pure {a : Tower ℝ k} (ha : re k a = 0) :
   rw [normMul_iff, star_eq_neg ha]
   exact forall_congr' fun x => by rw [neg_mul, neg_eq_iff_eq_neg]
 
-theorem mul_self_of_pure {a : Tower ℝ k} (ha : re k a = 0) :
+private theorem mul_self_of_pure {a : Tower ℝ k} (ha : re k a = 0) :
     a * a = -(dot k a a • (1 : Tower ℝ k)) := by
-  rw [mul_self_eq_smul_sub, ha, mul_zero, zero_smul, zero_sub]
+  rw [mul_self_of_star_eq_neg (star_eq_neg ha), neg_smul]
 
 /-- Orthogonal pure elements anticommute. -/
 theorem mul_eq_neg_mul {a b : Tower ℝ k} (ha : re k a = 0) (hb : re k b = 0)
@@ -100,14 +101,14 @@ theorem mul_eq_neg_mul {a b : Tower ℝ k} (ha : re k a = 0) (hb : re k b = 0)
     abel
   exact eq_neg_of_add_eq_zero_left h'
 
-theorem re_smul_one (s : ℝ) : re k (s • (1 : Tower ℝ k)) = s := by
-  rw [← dot_one_right, dot_smul_left, dot_one_right, re_one, mul_one]
+private theorem re_smul_one (s : ℝ) : re k (s • (1 : Tower ℝ k)) = s := by
+  rw [re_smul, re_one, mul_one]
 
-theorem dot_mul_left_pure {a : Tower ℝ k} (ha : re k a = 0) (x y : Tower ℝ k) :
+private theorem dot_mul_left_pure {a : Tower ℝ k} (ha : re k a = 0) (x y : Tower ℝ k) :
     dot k (a * x) y = -dot k x (a * y) :=
   dot_mul_left_of_star_eq_neg (star_eq_neg ha) x y
 
-theorem dot_mul_self_pure {a : Tower ℝ k} (ha : re k a = 0) (x : Tower ℝ k) :
+private theorem dot_mul_self_pure {a : Tower ℝ k} (ha : re k a = 0) (x : Tower ℝ k) :
     dot k (a * x) x = 0 := by
   have h := dot_mul_left_pure ha x x
   rw [dot_comm k x] at h
@@ -392,7 +393,7 @@ theorem exists_pureHalves_add {p : Tower ℝ (k + 1)} (hp : re (k + 1) p = 0) :
     rw [adj, smul_mk, add_mk, smul_zero, add_zero, sub_add_cancel]
 
 /-- Pure elements `p`, `q` of level at least 3 with `(p x) q = p (x q)` for every `x` are
-linearly dependent (Moreno, Theorem 2.3). -/
+linearly dependent (Moreno, Theorem 2.3, stated there from level 4 on). -/
 theorem dependent_of_commuting {n : ℕ} (hn : 3 ≤ n) {p q : Tower ℝ n} (hp : re n p = 0)
     (hq : re n q = 0) (h : ∀ x, p * x * q = p * (x * q)) :
     (∃ c : ℝ, q = c • p) ∨ ∃ c : ℝ, p = c • q := by
@@ -490,6 +491,26 @@ theorem NormMul.mk_smul_one {w : Tower ℝ k} (h : NormMul w) (s : ℝ) :
   rw [star_mk, mk_mul_mk, mk_mul_mk, dot_mk, smul_mk, mk_inj]
   simp only [star_add, star_sub, star_mul, star_smul', star_star, mul_sub, add_mul,
     smul_mul_assoc', mul_smul_comm', one_mul, mul_one, neg_mul, mul_neg, h c, hr d,
+    dot_smul_right, dot_one_right, re_smul_one]
+  constructor <;> module
+
+/-- The mirror statement: a real multiple of `1` in the first half keeps the norm law. -/
+theorem NormMul.smul_one_mk {w : Tower ℝ k} (h : NormMul w) (s : ℝ) :
+    NormMul (mk (s • (1 : Tower ℝ k)) w) := by
+  rw [normMul_iff] at h ⊢
+  have hw : star w = (2 * re k w) • (1 : Tower ℝ k) - w := star_eq_smul_one_sub w
+  have h' : ∀ x, w * (star w * x) = dot k w w • x := fun x => by
+    rw [← h x, hw, sub_mul, sub_mul, mul_sub, smul_mul_assoc', smul_mul_assoc', one_mul, one_mul,
+      mul_smul_comm']
+  have hr : ∀ d, d * star w * w = dot k w w • d := by
+    intro d
+    have := congrArg star (h (star d))
+    rwa [star_mul, star_mul, star_star, star_star, star_smul', star_star] at this
+  rintro ⟨c, d⟩
+  change star (mk (s • 1) w) * (mk (s • 1) w * mk c d) = _ • mk c d
+  rw [star_mk, mk_mul_mk, mk_mul_mk, dot_mk, smul_mk, mk_inj]
+  simp only [star_add, star_sub, star_mul, star_smul', star_star, star_one, mul_sub,
+    add_mul, smul_mul_assoc', mul_smul_comm', one_mul, mul_one, neg_mul, mul_neg, h' d, hr c,
     dot_smul_right, dot_one_right, re_smul_one]
   constructor <;> module
 
