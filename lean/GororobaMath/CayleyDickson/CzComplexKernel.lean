@@ -283,7 +283,11 @@ theorem rank_czMatrix_mk_eq {p q : Tower ℝ k} (hp0 : (basis ℝ k).repr p 0#k 
   omega
 
 /-- When a product of two nonzero elements vanishes, in either order, both factors are doubly pure:
-each half of each factor is imaginary. -/
+each half of each factor is imaginary. The proof uses the order of the reals. Over a field with
+`2 ≠ 0` and `I * I = -1` the operand `1 + I e_j`, `j ≠ 0`, has nullity `2 ^ (k - 1)` and real
+part `1` (`Tower.finrank_ker_mulLeft_one_add_smul_e` of
+`GororobaMath.CayleyDickson.TwoTermComplexNullity`), so a zero divisor there need not be doubly
+pure. -/
 theorem doublyPure_of_mk_mul_eq_zero {a b c d : Tower ℝ k}
     (h : mk a b * mk c d = 0 ∨ mk c d * mk a b = 0) (hu : mk a b ≠ 0) (hw : mk c d ≠ 0) :
     DoublyPure (mk a b) ∧ DoublyPure (mk c d) := by
