@@ -68,8 +68,9 @@ jobs:
     # Successful runs of 2026-12-21 and 22 that rebuilt the nine
     # GramSixthRows modules took 58 to 89 minutes in the build step, and the
     # setup under 3 minutes. An evicted tree or a toolchain bump compiles
-    # every module: full builds in the lean workflow ended after 66 to 92
-    # minutes, and the audit took a further 7 in a quick run. The build step
+    # every module: full builds in the lean workflow ended their build stage
+    # after 71 to 97 minutes, and the audit took a further 7 in a quick run,
+    # which leaves the slowest 15. The build step
     # has 120 and the save 10, so a build that passes late still leaves the
     # save its time.
     timeout-minutes: 135

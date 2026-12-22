@@ -33,10 +33,11 @@ merges on the quick tier and the full gates catch the rest).
     successful runs of 2026-12-21 and 22 that rebuilt all nine, the build
     step took 58 to 89 minutes, with each of the nine modules at 413 to
     1067 s. An evicted tree or a toolchain bump compiles every library
-    module as well: eight `lean` dispatches of 2026-12-16 to 22 that built
-    every module (386 to 465 modules at their commits) reached the end of
-    the build 66 to 92 minutes into the gate step, and the audit that follows a build took 7 more in
-    run 51008915208. The build step has 120 minutes, the save 10 and the job
+    module as well: the ten successful `lean` runs of 2026-12-16 to 22 each
+    built every module (367 to 464 at their commits), finished the last one
+    66 to 92 minutes into the gate step and reached the end of the build
+    stage after 71 to 97, and the audit that follows a build took 7 more in
+    run 51008915208, so the slowest leaves 15 minutes. The build step has 120 minutes, the save 10 and the job
     135.
   - `rocq-changed` runs `sh ci/check_rocq.sh --changed` on a pull request
     that changes a path the tier reads (`rocq/`, `ci/install_rocq.sh`, the
