@@ -32,7 +32,8 @@ Without an option the script checks, for every listed source:
 
 `--write` rebuilds the list from the ledger using the pinned commits and
 digests of their source texts. TOWER_CLAIMS selects the registry entries
-at TOWER_COMMIT. Other registry entries use OPEN_COMMIT.
+at TOWER_COMMIT and NULL_CONE_CLAIMS those at NULL_CONE_COMMIT. Other
+registry entries use OPEN_COMMIT.
 
 Calibration. Before a verdict counts the checks run on known-bad copies (a
 changed digest, a stale registry commit, a listed line moved to a heading, a findings-ledger row left
@@ -63,12 +64,15 @@ HEADER = ["source", "commit", "sha256"]
 OPEN_COMMIT = "3c04c2eb0cb0580cd0eaab26992e092e7d6fa283"
 TOWER_COMMIT = "4bdaf9c33c4ae9e3560c5211757b4f8af460956b"
 TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
+# The nullity rule of the null cone, read at the merge that registers it.
+NULL_CONE_COMMIT = "2db85464d2d1633db24b220f170917b09c174289"
+NULL_CONE_CLAIMS = {"C-1805"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
-# QUANTUM_LATER, the findings ledger (736 rows to A5-762) at QUANTUM_FINDINGS, and the analysis
+# QUANTUM_LATER, the findings ledger (744 rows to A5-770) at QUANTUM_FINDINGS, and the analysis
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
-QUANTUM_FINDINGS = "6236ed9e80b8c3464aebf7eea35d2826833fa52a"
+QUANTUM_FINDINGS = "4567155059131ef242ae8ed4f5a6a002b4a67d56"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
 # The Casimir-like wormhole reconciliation note, read at the commit that cites the general-omega
 # Lean successor by digest.
@@ -143,6 +147,8 @@ def show(repository: Path, commit: str, path: str) -> str:
 
 def registry_pin(claim_id: str) -> str:
     """Keep unrelated claims and document locators at the original revision."""
+    if claim_id in NULL_CONE_CLAIMS:
+        return NULL_CONE_COMMIT
     return TOWER_COMMIT if claim_id in TOWER_CLAIMS else OPEN_COMMIT
 
 
@@ -156,7 +162,7 @@ class Repositories:
     @cache  # noqa: B019 - one instance per run
     def claims(self) -> dict[str, dict[str, str]]:
         claims = {}
-        for commit in (OPEN_COMMIT, TOWER_COMMIT):
+        for commit in (OPEN_COMMIT, TOWER_COMMIT, NULL_CONE_COMMIT):
             table = tomllib.loads(show(self.open, commit, "registry/claims.toml"))
             for claim in table["claim"]:
                 if registry_pin(claim["id"]) == commit:
@@ -280,6 +286,9 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
     advanced = [list(row) for row in expected]
     advanced[index_of(advanced, re.compile(r"^gororoba-open:C-576$"))][1] = TOWER_COMMIT
     cases["an unchanged claim moved to the tower commit"] = (advanced, ledger)
+    unpinned = [list(row) for row in expected]
+    unpinned[index_of(unpinned, re.compile(r"^gororoba-open:C-1805$"))][1] = OPEN_COMMIT
+    cases["the null cone rule at the historical commit"] = (unpinned, ledger)
     heading = [list(row) for row in expected]
     line = index_of(heading, re.compile(r"^gororoba-quantum:docs/[^#]+\.md:[0-9]+#"))
     heading[line][0] = re.sub(r":[0-9]+#", ":1#", heading[line][0], count=1)

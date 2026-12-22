@@ -66,7 +66,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 736 rows of the findings ledger
+- The 744 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads
@@ -100,7 +100,7 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (209 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md). The move to 6236ed9e8 changes no placement; its [record](../../docs/archive/reviews/claims-findings-pin-6236ed9e8/README.md) says why.
+`Outside the clauses` rows are considered (210 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md). The move to 6236ed9e8 changes no placement; its [record](../../docs/archive/reviews/claims-findings-pin-6236ed9e8/README.md) says why. The move to 456715505 places A5-763 to A5-770 and rereads the older rows it changes ([record](../../docs/archive/reviews/claims-findings-pin-456715505/README.md)).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
@@ -156,7 +156,7 @@ list again from the ledger sources, which is how a new row or a moved commit
 enters it.
 
 The registry of gororoba-open holds 1607 claims at the listed commit and the
-ledger holds the 505 that concern the Cayley-Dickson algebras, chosen by the
+ledger holds the 508 that concern the Cayley-Dickson algebras, chosen by the
 reading of the registry; the list fixes that choice and does not derive it.
 For the findings ledger of gororoba-quantum the list is the whole file.
 
@@ -194,10 +194,12 @@ For the findings ledger of gororoba-quantum the list is the whole file.
 
 The operator and idempotent corrections share one registry revision.
 `TOWER_CLAIMS` selects C-203, C-221, C-224, C-337, C-416 and C-1800
-at `TOWER_COMMIT`. Other registry entries and document lines retain
-`OPEN_COMMIT`. The source check changes the commit alone on a copy of
-C-337 and moves C-576 in the opposite direction on a second copy.
-Both changes require rejection even with the correct statement digests.
+at `TOWER_COMMIT`, and `NULL_CONE_CLAIMS` selects C-1805 at
+`NULL_CONE_COMMIT`, the merge that registers it. Other registry entries
+and document lines retain `OPEN_COMMIT`. The source check changes the
+commit alone on a copy of C-337, moves C-576 in the opposite direction
+on a second copy and moves C-1805 to `OPEN_COMMIT` on a third. Each
+change requires rejection even with the correct statement digests.
 
 C-337 uses the three commutators that span the real octonion derivations.
 C-1800 preserves the original operator and its 21 independent failures
