@@ -12,14 +12,15 @@ Convention: `Tower R 7` is the 128-dimensional algebra of `GororobaMath.CayleyDi
 element to a signed basis element (`Tower.e_mul_e`), so the composite
 `ω = L(e_1) ∘ L(e_2) ∘ ... ∘ L(e_64)` acts on signed basis indices, and `leftAct` records that
 action with `true` for the negative sign. The exclusive or of the eleven chain indices is `120`,
-and the mask `chainSign` tabulates the sign of `ω (e x)`. Eleven pairwise anticommuting operators
-of square `-1` satisfy the last two results by the Clifford sign rule; this module evaluates the
-signs of the tower instead. Kernel times are three runs of Lean 4.35.0 on an x86-64 workstation.
+and the mask `chainSign` tabulates the sign of `ω (e x)`. The Clifford sign rule gives
+`chainOmega_chainOmega_e` and `e_mul_chainOmega_e` for any eleven pairwise anticommuting
+operators of square `-1`; this module evaluates the signs of the tower instead. Kernel times are
+three runs of Lean 4.35.0 on an x86-64 workstation.
 
 ## Main results
 
-* `Tower.chainOmega_e`: `ω (e x)` is the signed basis element `chainAct x`, of index
-  `x ^^^ 120`.
+* `Tower.chainOmega_e`: `ω (e x)` is the signed basis element `chainAct x`.
+* `Tower.chainAct_index`: its index is `x ^^^ 120`.
 * `Tower.chainOmega_chainOmega_e`: `ω (ω (e x)) = e x` for every basis element.
 * `Tower.chainAct_index_ne`: `ω` moves every basis index, so its matrix in the basis has a zero
   diagonal.
@@ -38,7 +39,9 @@ def chainIndex : List (BitVec 7) := [1#7, 2#7, 3#7, 4#7, 5#7, 6#7, 7#7, 8#7, 16#
 def leftAct (k : ℕ) (p : BitVec k) (s : Bool × BitVec k) : Bool × BitVec k :=
   (xor s.1 (negSign k p s.2), p ^^^ s.2)
 
-/-- The signed basis index of `ω (e x)`: the chain units act from the left, `e_64` first. -/
+/-- The signed basis index of `ω (e x)`: the chain units act from the left, `e_64` first. The matrix
+that `chain_volume_element` of gororoba-quantum's `scripts/gpt_ada_crosswalk_checks.py` composes
+has this sign and index in column `x` (`ci/compare_chain_volume.sh`). -/
 def chainAct (x : BitVec 7) : Bool × BitVec 7 := chainIndex.foldr (leftAct 7) (false, x)
 
 /-- Bit `x` is set when `ω (e x)` carries the negative sign; `chainAct_eq` binds the mask to
