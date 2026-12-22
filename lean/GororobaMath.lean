@@ -6,6 +6,7 @@ public import GororobaMath.CayleyDickson.TowerModule
 public import GororobaMath.CayleyDickson.TwoTerm
 public import GororobaMath.CayleyDickson.TwoTermNullity
 public import GororobaMath.CayleyDickson.TwoTermComplexNullity
+public import GororobaMath.CayleyDickson.TwoTermNullityCensus
 public import GororobaMath.CayleyDickson.TwoTermRecursion
 public import GororobaMath.CayleyDickson.AlignedPairSpectrum
 public import GororobaMath.CayleyDickson.AnnihilatorSpectrum
