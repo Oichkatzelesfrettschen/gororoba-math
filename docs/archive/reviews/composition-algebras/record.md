@@ -31,6 +31,18 @@ which reads files and can run neither git nor Lean. Their findings agree.
    the root, so no existing proof sees them. A consumer that imports the
    root does.
 
+## Third reader, on the resolved head
+
+The owner chose `opencode-go/deepseek-v4.1-flash` for 89fc85b0f. It read the
+five table rows word by word against their declarations and the three
+dispositions above, and reports one finding.
+
+4. DeepSeek, `variable {K V : Type*}` in
+   `Support/QuadraticFormRadical.lean` ties `V` to the universe of `K`:
+   refuted. Lean elaborates `Type*` once per name of the group:
+   `IsometryEquiv.prodRadicalLift_apply_radical` of that section carries
+   three universe parameters, for `K`, `V` and `P`.
+
 ## Measured
 
 A script compared the 73 files with their sources at the named commits: 60
