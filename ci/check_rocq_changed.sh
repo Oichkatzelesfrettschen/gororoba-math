@@ -388,8 +388,13 @@ awk -f "$root/ci/rocq-declared-axioms.awk" "$cal/Assume.v" >"$cal/assume-found.t
 cmp -s "$cal/assume-expected.txt" "$cal/assume-found.txt" || fail "calibration: the assumption scan names $(tr '\n' ' ' <"$cal/assume-found.txt")"
 
 # ledger_of SOURCE: sets ledger to the axiom ledger of the tree that holds the
-# source and module to the source's logical name, as rocq check prints it; both
-# are empty for a source outside the trees that keep a ledger.
+# source and module to the source's logical name, as rocq check prints it for a
+# project-listed source; both
+# are empty for a source outside the trees that keep a ledger. The sources of
+# rocq/open outside its project file (checkpoints, tests, extraction) share the
+# ledger of rocq/open. The full gate compares that ledger with rocq check of the
+# project-listed modules alone and rejects a line for any other module, so
+# these sources declare no assumption.
 ledger_of() {
   ledger=
   module=
@@ -401,6 +406,14 @@ ledger_of() {
     rocq/open/verified/*)
       ledger=rocq/open/kernel-assumptions.txt
       module=OpenGororobaVerified.${1#rocq/open/verified/}
+      ;;
+    rocq/open/checkpoints/* | rocq/open/tests/* | rocq/open/extraction/*)
+      ledger=rocq/open/kernel-assumptions.txt
+      # The name is a key for the ledger lookup, not the name a compile gives: the recipes map these
+      # directories differently per source. The reserved root keeps the whole path, so two directories
+      # never share a name and no path spells a module of the ledger (extraction/Stdlib/Logic/Classical_Prop.v
+      # would otherwise read as the library module). A ledger line under this root is rejected below.
+      module=OpenGororobaOutside.${1#rocq/open/}
       ;;
     rocq/quantum/*)
       ledger=rocq/quantum/kernel-assumptions.txt
@@ -429,12 +442,18 @@ ledger_of() {
   fi
 }
 
-# Calibration: one source per logical root, with its ledger and module name,
-# and every tracked kernel-assumptions.txt is the ledger of a row, so a new
-# tree with a ledger fails here until ledger_of names it.
+# Calibration: one source per logical root, with its ledger and module name;
+# every tracked kernel-assumptions.txt is the ledger of a row, so a new tree
+# with a ledger fails here until ledger_of names it; and every tracked source
+# under rocq/ resolves to a ledger, so no such source's assumptions pass uncompared.
 cat >"$cal/ledger-cases.txt" <<'LEDGERS'
 rocq/open/theories/A/B.v rocq/open/kernel-assumptions.txt OpenGororoba.A.B
 rocq/open/verified/A.v rocq/open/kernel-assumptions.txt OpenGororobaVerified.A
+rocq/open/checkpoints/schur-geometry/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.checkpoints.schur-geometry.A
+rocq/open/tests/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.tests.A
+rocq/open/checkpoints/other/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.checkpoints.other.A
+rocq/open/extraction/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.extraction.A
+rocq/open/extraction/Stdlib/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.extraction.Stdlib.A
 rocq/quantum/A.v rocq/quantum/kernel-assumptions.txt A
 rocq/delegation/A.v rocq/delegation/kernel-assumptions.txt GororobaDelegation.A
 rocq/analysis/A.v rocq/analysis/kernel-assumptions.txt GororobaAnalysis.A
@@ -452,6 +471,12 @@ while IFS= read -r tracked_ledger; do
   grep -q -F " $tracked_ledger " "$cal/ledger-cases.txt" ||
     fail "the assumption scan has no arm for the tree of $tracked_ledger; add one to ledger_of and its calibration"
 done <"$cal/ledgers.txt"
+grep '\.v$' "$cal/rocq-paths.txt" >"$cal/rocq-sources.txt" || fail "HEAD tracks no Rocq source"
+while IFS= read -r tracked_source; do
+  ledger_of "$tracked_source"
+  [ -n "$ledger" ] ||
+    fail "the assumption scan has no ledger for $tracked_source; add an arm to ledger_of and its calibration"
+done <"$cal/rocq-sources.txt"
 
 # The flag scan on a scratch repository: each pattern of
 # ci/rocq-unchecked-patterns.txt in a project file, a Makefile, a script and a
@@ -817,6 +842,32 @@ check_declared_axioms() {
   done <"$1"
   [ "$scan_status" -eq 0 ]
 }
+# Calibration: a planted Axiom in a source of each directory of rocq/open
+# outside the project file is rejected against the ledger of rocq/open, and the
+# same source without it passes.
+planted_tree="$cal/planted-ledger"
+mkdir -p "$planted_tree/rocq/open/checkpoints/schur-geometry" "$planted_tree/rocq/open/tests" "$planted_tree/rocq/open/extraction"
+cp "$work/rocq/open/kernel-assumptions.txt" "$planted_tree/rocq/open/" || fail "cannot copy the ledger of rocq/open"
+grep -q '[^[:space:]]' "$planted_tree/rocq/open/kernel-assumptions.txt" || fail "calibration: the ledger of rocq/open holds no line"
+# names_outside LEDGER: true when a line of the ledger names a source outside the project file.
+names_outside() { grep -q '^OpenGororobaOutside\.' "$1"; }
+printf 'Corelib.Floats.PrimFloat.abs\nOpenGororobaOutside.tests.Planted.planted_ax\n' >"$planted_tree/named.txt"
+names_outside "$planted_tree/named.txt" || fail "calibration: a ledger line for a source outside the project file passed"
+if names_outside "$planted_tree/rocq/open/kernel-assumptions.txt"; then
+  fail "rocq/open/kernel-assumptions.txt names a source outside the project file; those sources declare no assumption"
+fi
+for planted in checkpoints/schur-geometry tests extraction; do
+  echo "rocq/open/$planted/Planted.v" >"$planted_tree/list.txt"
+  printf 'Lemma proved : True.\nProof. exact I. Qed.\n' >"$planted_tree/rocq/open/$planted/Planted.v"
+  (work=$planted_tree && check_declared_axioms "$work/list.txt") ||
+    fail "calibration: the assumption scan rejected a source of rocq/open/$planted without an assumption"
+  printf 'Axiom planted_ax : False.\n' >>"$planted_tree/rocq/open/$planted/Planted.v"
+  if (work=$planted_tree && check_declared_axioms "$work/list.txt") 2>"$planted_tree/rejection.txt"; then
+    fail "calibration: the assumption scan accepted a planted Axiom in rocq/open/$planted"
+  fi
+  grep -q 'declares the assumption .*planted_ax that rocq/open/kernel-assumptions.txt does not list' "$planted_tree/rejection.txt" ||
+    fail "calibration: the planted Axiom in rocq/open/$planted was rejected for another reason: $(cat "$planted_tree/rejection.txt")"
+done
 # No workflow compiles or kernel-checks rocq/analysis, so every run scans it.
 grep '^rocq/analysis/' "$work/tracked-sources.txt" >"$work/analysis-sources.txt" || fail "HEAD tracks no source of rocq/analysis"
 {

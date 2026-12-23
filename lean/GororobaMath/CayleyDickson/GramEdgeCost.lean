@@ -19,7 +19,7 @@ theorem active_bounds :
   have l : (27182818284590452353/10^19 : ℝ) ≤ Real.exp 1 := by linarith
   have u : Real.exp 1 ≤ (27182818284590452355/10^19 : ℝ) := by linarith
   have id : Real.exp 16 = Real.exp 1 ^ 16 := by
-    simpa only [Nat.cast_ofNat, mul_one] using Real.exp_nat_mul 1 16
+    simpa only [Nat.cast_ofNat, mul_one] using Real.exp_natCast_mul 16 1
   have lo : (112535174719259114/10^24 : ℝ) < Real.exp (-16) := by
     rw [Real.exp_neg, id, lt_inv_comm₀ (by positivity) (by positivity)]
     exact (pow_le_pow_left₀ (Real.exp_pos _).le u 16).trans_lt (by norm_num)

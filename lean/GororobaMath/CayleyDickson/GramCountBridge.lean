@@ -140,7 +140,7 @@ theorem restrict_matrix_extend (e : α → β) (M : Matrix β β ℝ) (y : Eucli
     funext (extendLin_apply e y)
   ext a
   rw [restrictLin_apply, Matrix.ofLp_toLpLin, Matrix.ofLp_toLpLin, hext]
-  simp only [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.submatrix_apply, mul_sum,
+  simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, mul_sum,
     mul_ite, mul_zero]
   rw [sum_comm]
   simp
@@ -250,7 +250,7 @@ theorem unit_eq (u₀ : Surface (Ambient (k + (h + 1)))) (ξ : Fin (2 ^ (k + (h 
     coefficient (_ • gaussLin k (h + 1) (drawOf rfl ξ)) (idx b (h + 1) u)
   have hs : Real.sqrt (2 ^ (k + (h + 1))) ≠ 0 := by positivity
   have hy : ‖(WithLp.toLp 2 ξ : Ambient (k + (h + 1)))‖ ≠ 0 := norm_ne_zero_iff.mpr hξ
-  rw [unitOperand, operand_coeff, direction_val u₀ hξ, coefficient, map_smul, Finsupp.smul_apply,
+  rw [unitOperand, operand_coeff, direction_val u₀ hξ, coefficient, map_smul, _root_.smul_apply,
     smul_eq_mul, ← coefficient, gaussLin_coefficient]
   simp only [EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left, inner_smul_right,
     map_one, one_mul, drawOf]

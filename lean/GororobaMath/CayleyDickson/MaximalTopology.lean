@@ -120,9 +120,9 @@ theorem split_join (hj : 3 ≤ j) (p : Bool × TopLocus (j + 1)) :
 theorem side_cont (hj : 3 ≤ j) : Continuous (side (j := j)) := by
   have h : Continuous (reading (j := j)) :=
     dot_cont ((IsModuleTopology.continuous_of_linearMap (imHalf ℝ (j + 1))).comp
-      continuous_subtype_val)
+      continuous_subtypeVal)
       ((IsModuleTopology.continuous_of_linearMap (mulLeft ℝ (j + 1) (I j))).comp
-        ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j + 1))).comp continuous_subtype_val))
+        ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j + 1))).comp continuous_subtypeVal))
   rw [continuous_bool_rng true]
   have ht : side ⁻¹' {true} = {x : TopLocus (j + 2) | 0 < reading x} := by
     ext; simp [side]
@@ -148,12 +148,12 @@ def splitHomeo (hj : 3 ≤ j) : TopLocus (j + 2) ≃ₜ Bool × TopLocus (j + 1)
     apply (side_cont hj).prodMk
     exact ((continuous_const (y := root)).smul
       ((IsModuleTopology.continuous_of_linearMap (reHalf ℝ (j + 1))).comp
-        continuous_subtype_val)).subtype_mk _
+        continuous_subtypeVal)).subtype_mk _
   continuous_invFun := by
     rw [continuous_prod_of_discrete_left]
     intro s
     have h : Continuous (fun x : TopLocus (j + 1) => root⁻¹ • x.val) :=
-      (continuous_const (y := root⁻¹)).smul continuous_subtype_val
+      (continuous_const (y := root⁻¹)).smul continuous_subtypeVal
     have t := (IsModuleTopology.continuous_of_linearMap (mulLeft ℝ (j + 1) (I j))).comp h
     cases s
     · have tn : Continuous (fun x : TopLocus (j + 1) => -(I j * (root⁻¹ • x.val))) := by
@@ -301,12 +301,12 @@ def frameHomeo : TopLocus 4 ≃ₜ Frames where
     have h (f : Tower ℝ 4 →ₗ[ℝ] Tower ℝ 3) :
         Continuous (fun x : TopLocus 4 => tail7 (root • f x.val)) :=
       tail_cont.comp ((continuous_const (y := root)).smul
-        ((IsModuleTopology.continuous_of_linearMap f).comp continuous_subtype_val))
+        ((IsModuleTopology.continuous_of_linearMap f).comp continuous_subtypeVal))
     exact ((h (reHalf ℝ 3)).prodMk (h (imHalf ℝ 3))).subtype_mk _
   continuous_invFun := by
     have h := (continuous_const (y := root⁻¹)).smul embed_cont
-    exact (pair_cont (h.comp (continuous_fst.comp continuous_subtype_val))
-      (h.comp (continuous_snd.comp continuous_subtype_val))).subtype_mk _
+    exact (pair_cont (h.comp (continuous_fst.comp continuous_subtypeVal))
+      (h.comp (continuous_snd.comp continuous_subtypeVal))).subtype_mk _
 
 /-- BDI Theorem 15.7. The finite discrete factor indexes the disjoint copies. -/
 def maximalHomeo : (m : ℕ) → TopLocus (m + 4) ≃ₜ Fin (2 ^ m) × Frames

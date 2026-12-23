@@ -56,17 +56,19 @@ theorem rank_fromBlocks_diagonal {I J I' J' : Type*} [Fintype J] [Fintype J']
     intro x
     ext (i | i)
     · simp only [mulVecBilin_apply, fromBlocks_mulVec, zero_mulVec, add_zero, Sum.elim_inl,
-        LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, LinearMap.prodMap_apply,
+        LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+        LinearMap.prodMap_apply,
         LinearEquiv.sumArrowLequivProdArrow_symm_apply_inl, e, d]
       rfl
     · simp only [mulVecBilin_apply, fromBlocks_mulVec, zero_mulVec, zero_add, Sum.elim_inr,
-        LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, LinearMap.prodMap_apply,
+        LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+        LinearMap.prodMap_apply,
         LinearEquiv.sumArrowLequivProdArrow_symm_apply_inr, e, d]
       rfl
-  rw [Matrix.rank, h, LinearMap.range_comp, LinearMap.range_comp, LinearEquiv.range,
-    Submodule.map_top, LinearEquiv.finrank_map_eq, LinearMap.range_prodMap,
-    (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
-  rfl
+  rw [← Matrix.finrank_range_mulVecLin, h, LinearMap.range_comp, LinearMap.range_comp,
+    LinearEquiv.range, Submodule.map_top, LinearEquiv.finrank_map_eq, LinearMap.range_prodMap,
+    (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin]
 
 /-- The range of `piMap f` is the product of the ranges of the `f k`, which embeds into the target
 with the dimension of a finite product. -/
@@ -102,7 +104,7 @@ theorem rank_blockDiagonal' {κ : Type*} [Fintype κ] [DecidableEq κ] {m' n' : 
     intro x
     ext ⟨k, i⟩
     simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, Fintype.sum_sigma, Matrix.blockDiagonal'_apply]
+      LinearEquiv.coe_toLinearMap, Fintype.sum_sigma, Matrix.blockDiagonal'_apply]
     refine (Finset.sum_eq_single k ?_ ?_).trans ?_
     · intro b _ hb
       simp [Ne.symm hb]
@@ -110,9 +112,9 @@ theorem rank_blockDiagonal' {κ : Type*} [Fintype κ] [DecidableEq κ] {m' n' : 
       exact absurd (Finset.mem_univ k) hk
     · simp only [cast_eq]
       rfl
-  rw [Matrix.rank, h, LinearMap.range_comp, LinearMap.range_comp, LinearEquiv.range,
-    Submodule.map_top, LinearEquiv.finrank_map_eq, finrank_range_piMap]
-  rfl
+  rw [← Matrix.finrank_range_mulVecLin, h, LinearMap.range_comp, LinearMap.range_comp,
+    LinearEquiv.range, Submodule.map_top, LinearEquiv.finrank_map_eq, finrank_range_piMap]
+  exact Finset.sum_congr rfl fun k _ => Matrix.finrank_range_mulVecLin _
 
 /-- The Kronecker product acts as the tensor product of the two maps, whose range is flat-injected
 into the tensor product of the ranges. -/

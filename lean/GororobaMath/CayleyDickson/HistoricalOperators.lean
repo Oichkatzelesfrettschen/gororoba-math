@@ -70,7 +70,7 @@ private theorem reading (p q : Pair) :
       (basis ℝ 3).repr (old q (e ℝ 3 i)) (shift p ^^^ i)) = 0 ↔ q ≠ p := by
   have entry (i : I) : (basis ℝ 3).repr (old q (e ℝ 3 i)) (shift p ^^^ i) =
       if shift q = shift p then (coeff q i : ℝ) else 0 := by
-    rw [onBasis, map_zsmul, Finsupp.smul_apply, repr_e, zsmul_eq_mul]
+    rw [onBasis, map_zsmul, smul_apply, repr_e, zsmul_eq_mul]
     simp
   by_cases hs : shift q = shift p
   · simp only [entry, hs, ite_true]
@@ -87,7 +87,7 @@ theorem independent : LinearIndependent ℝ old := by
       ∑ q, c q * (basis ℝ 3).repr (old q (e ℝ 3 i)) (shift p ^^^ i) = 0 := by
     have h := congrArg (fun D : Module.End ℝ (Tower ℝ 3) =>
       (basis ℝ 3).repr (D (e ℝ 3 i)) (shift p ^^^ i)) hc
-    simpa [LinearMap.sum_apply, Finsupp.finsetSum_apply] using h
+    simpa [LinearMap.sum_apply, sum_apply] using h
   have h : ∑ q, c q * (∑ i : I, (weight p i : ℝ) *
       (basis ℝ 3).repr (old q (e ℝ 3 i)) (shift p ^^^ i)) = 0 := by
     simp_rw [Finset.mul_sum, mul_left_comm (c _) (↑(weight p _) : ℝ)]

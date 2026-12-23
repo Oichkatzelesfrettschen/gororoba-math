@@ -111,8 +111,8 @@ Run from `lean/` with the project toolchain.
 
 ```sh
 lake build --wfail GororobaMath.LinearAlgebra.CodeCut GororobaMath.LinearAlgebra.RobustCut
-lake env leanchecker GororobaMath.LinearAlgebra.CodeCut
-lake env leanchecker GororobaMath.LinearAlgebra.RobustCut
+lake env lean --run ../ci/replay_modules.lean GororobaMath.LinearAlgebra.CodeCut
+lake env lean --run ../ci/replay_modules.lean GororobaMath.LinearAlgebra.RobustCut
 ```
 
 Import both modules and run `#print axioms` on `CodeCut.rank_quotient`,
@@ -248,8 +248,8 @@ Claude (Anthropic), "A 2^o(n) time algorithm for 3-SAT", Hexagon
 ```sh
 cd lean
 lake build --wfail GororobaMath.RingTheory.FirstOrderLift GororobaMath.Analysis.BoseFermiTail
-lake env leanchecker GororobaMath.RingTheory.FirstOrderLift
-lake env leanchecker GororobaMath.Analysis.BoseFermiTail
+lake env lean --run ../ci/replay_modules.lean GororobaMath.RingTheory.FirstOrderLift
+lake env lean --run ../ci/replay_modules.lean GororobaMath.Analysis.BoseFermiTail
 ```
 
 On Lean 4.35.0 both pass, and `#print axioms` reports at most propext,
