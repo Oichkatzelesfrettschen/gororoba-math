@@ -100,7 +100,7 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (210 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md). The move to 6236ed9e8 changes no placement; its [record](../../docs/archive/reviews/claims-findings-pin-6236ed9e8/README.md) says why. The move to 456715505 places A5-763 to A5-770 and rereads the older rows it changes ([record](../../docs/archive/reviews/claims-findings-pin-456715505/README.md)). The move to 84155ade4 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-84155ade4/README.md)). The move to 462401067 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-462401067/README.md)).
+`Outside the clauses` rows are considered (212 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md). The move to 6236ed9e8 changes no placement; its [record](../../docs/archive/reviews/claims-findings-pin-6236ed9e8/README.md) says why. The move to 456715505 places A5-763 to A5-770 and rereads the older rows it changes ([record](../../docs/archive/reviews/claims-findings-pin-456715505/README.md)). The move to 84155ade4 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-84155ade4/README.md)). The move to 462401067 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-462401067/README.md)).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
@@ -156,7 +156,8 @@ list again from the ledger sources, which is how a new row or a moved commit
 enters it.
 
 The registry of gororoba-open holds 1607 claims at the listed commit and the
-ledger holds the 508 that concern the Cayley-Dickson algebras, chosen by the
+ledger holds 510 that concern the Cayley-Dickson algebras (506 of those 1607
+and C-1795, C-1796, C-1800 and C-1805, which later revisions add), chosen by the
 reading of the registry; the list fixes that choice and does not derive it.
 For the findings ledger of gororoba-quantum the list is the whole file.
 
@@ -195,10 +196,15 @@ For the findings ledger of gororoba-quantum the list is the whole file.
 The operator and idempotent corrections share one registry revision.
 `TOWER_CLAIMS` selects C-203, C-221, C-224, C-337, C-416 and C-1800
 at `TOWER_COMMIT`, and `NULL_CONE_CLAIMS` selects C-1805 at
-`NULL_CONE_COMMIT`, the merge that registers it. Other registry entries
+`NULL_CONE_COMMIT`, the merge that registers it. `SUPERSESSION_CLAIMS`
+selects C-168, C-1342, C-1795 and C-1796 at `SUPERSESSION_COMMIT`, the merge
+of gororoba-open that marks the first two Superseded and registers the other two;
+the statements of C-168 and C-1342 keep their digests there, and the
+status is what the later commit changes. Other registry entries
 and document lines retain `OPEN_COMMIT`. The source check changes the
 commit alone on a copy of C-337, moves C-576 in the opposite direction
-on a second copy and moves C-1805 to `OPEN_COMMIT` on a third. Each
+on a second copy, moves C-1805 to `OPEN_COMMIT` on a third and C-1342 to
+`OPEN_COMMIT`, where the registry still asserts it, on a fourth. Each
 change requires rejection even with the correct statement digests.
 
 C-337 uses the three commutators that span the real octonion derivations.
@@ -207,3 +213,10 @@ of Leibniz. C-203 and C-224 retain separate numerical survey clauses.
 C-221 specializes the ordered theorem to the real survey dimensions.
 C-416 quantifies over the standard doubling sign at every level.
 The split complex idempotent explains why that sign matters.
+C-1342 and C-168 read `no-proof-owed` because their source no longer
+asserts them. C-1796 reads `partial`: the Lean theorem states the zero
+coordinates at every level, and no declaration states its count of 253
+excluded index pairs at 128D. C-1795, the 128D pair count that succeeds
+C-168, reads `owed` as a Rocq certificate; its series C-156, which no
+superseded row points at, has no row. The source check also marks a
+Superseded claim `proved` on a copy of the ledger and requires rejection.
