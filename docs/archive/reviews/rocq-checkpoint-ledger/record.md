@@ -22,8 +22,7 @@ The branch gives the checkpoints, tests and extraction sources of `rocq/open` th
 
 The last reviewer read the findings against the source on 8e01eaf42 and asked for the renamed roots on real sources; with that check below it upheld the six dispositions.
 
-The commits after 8e01eaf42 change this record alone, so the last reviewer's ruling carries to the head
-652bcf9b7 (confirmed 2026-12-23).
+The last reviewer's ruling on rows 1 to 6 stood at 8e01eaf42; rows 7 to 12 below replace the roots of rows 1 and 2.
 
 Further reader (owner's standing choice for this queue, 2026-12-23): `opencode-go/deepseek-v4.1-flash` read the
 head 0781ab05c against five claims and reported six findings; its shell was denied, so it checked by reading.
@@ -37,7 +36,8 @@ head 0781ab05c against five claims and reported six findings; its shell was deni
 | 11 | the admission scan of `rocq/open` leaves out the three held extraction sources and a second checkpoint directory | No change here: the scan's scope predates the branch and is outside its mechanism; carried as residual risk in the pull request |
 | 12 | `docs/landing.md` said the tier compiles every outside source that names a recompiled module | Fixed: it names the ten sources of `target_compiled` |
 
-The hosted round follows.
+The last reviewer read rows 7 to 12 against the source on bc58f8054 and upheld them: the whole-path key, the
+reserved-root guard and the two mutations hold, and row 11 stays outside this change. The hosted round follows.
 
 ## Validation
 
