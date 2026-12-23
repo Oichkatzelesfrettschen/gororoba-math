@@ -77,3 +77,14 @@ passed, with 524 modules built without a warning, no declaration outside the
 axiom list and 524 modules replayed; `sh ci/check_external_kernels.sh` passed,
 with all 117 headline theorems accepted by con-leche and con-ron, and nanoda
 not run.
+
+## Hosted Codex round
+
+3. On fc08beb8, `ScalarMutation.lean` and other sources cited by sha256
+   change their bytes, against the pinned-bytes rule: the owner decided on
+   2026-12-23 that a toolchain move edits cited Lean sources in place, and
+   `AGENTS.md` states that exception. A scan of the digests in the three
+   repositories finds 19 changed files with 48 citations, not the 13 named
+   before: 40 citations name a commit within three lines, four elsewhere in
+   the same file, and four stand in review records of the change that made
+   the cited version. No declaration header of the 19 changes (Coverage).

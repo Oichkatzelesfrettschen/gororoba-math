@@ -174,7 +174,8 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   on two axes, checked in this order; a helper lemma goes where its result
   is.
   - Pinned bytes. A source that a retained record cites by sha256 keeps its
-    bytes and its tree ("Rocq sources").
+    bytes and its tree ("Rocq sources", which holds the one exception, a move
+    of the Lean toolchain).
   - Statement. A statement quantified over a class of rings, fields or
     modules, or over every level `k`, and a statement of real or complex
     analysis are proved in Lean on Mathlib. The Lean

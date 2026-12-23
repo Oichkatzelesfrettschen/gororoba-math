@@ -155,7 +155,10 @@ Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-
 - Retained records in gororoba-open and gororoba-quantum cite sources of
   these trees by sha256. Before editing a source, `git grep` its digest in
   both repositories; a cited source keeps its bytes, and a change lands in a
-  successor file.
+  successor file. One exception: a move of the Lean toolchain may edit the
+  proof steps of a cited Lean source in place, never a statement, and the
+  pull request lists the files (owner, 2026-12-23); the cited bytes stay at
+  the commit that the record names.
 - `ci/check_rocq.sh` builds in an export of `HEAD` outside the checkout, so
   commit before running it; `ROCQ_BUILD_DIR` names the parent directory of
   that export.
