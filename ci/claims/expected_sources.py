@@ -39,7 +39,8 @@ use OPEN_COMMIT.
 Calibration. Before a verdict counts the checks run on known-bad copies (a
 changed digest, a stale registry commit, a listed line moved to a heading, a findings-ledger row left
 out, a drifted ledger statement, a refuted claim marked proved, a superseded
-claim at the commit that still asserts it) and must report each.
+claim marked proved, a superseded claim at the commit that still asserts it)
+and must report each.
 
 Exit status: 0 the list matches the repositories (or was written); 1 a check
 failed; 2 a checkout, a commit or a tool is missing, or the calibration failed.
@@ -68,9 +69,9 @@ TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
 # The nullity rule of the null cone, read at the merge that registers it.
 NULL_CONE_COMMIT = "2db85464d2d1633db24b220f170917b09c174289"
 NULL_CONE_CLAIMS = {"C-1805"}
-# C-168 and C-1342 with the status Superseded and their successor C-1796, read at the merge that registers both.
+# The merge that marks C-168 and C-1342 Superseded and registers their successors C-1795 and C-1796.
 SUPERSESSION_COMMIT = "924cf1da98e3247e946abcc12c7ce48c55ff59d1"
-SUPERSESSION_CLAIMS = {"C-168", "C-1342", "C-1796"}
+SUPERSESSION_CLAIMS = {"C-168", "C-1342", "C-1795", "C-1796"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
@@ -343,6 +344,24 @@ def run(write: bool) -> int:
     marked[refuted][5] = "proved"
     if len(check(repositories, expected, marked)) <= len(baseline):
         print("expected_sources: calibration accepted a refuted claim marked proved", file=sys.stderr)
+        return 2
+    superseded = next(
+        (
+            index
+            for index, row in enumerate(ledger)
+            if (match := CLAIM.match(row[0]))
+            and claims[match.group(1)].get("status") == "Superseded"
+            and row[5] != "proved"
+        ),
+        None,
+    )
+    if superseded is None:
+        print("expected_sources: calibration needs a ledger claim that the registry marks Superseded", file=sys.stderr)
+        return 2
+    marked = [list(row) for row in ledger]
+    marked[superseded][5] = "proved"
+    if len(check(repositories, expected, marked)) <= len(baseline):
+        print("expected_sources: calibration accepted a superseded claim marked proved", file=sys.stderr)
         return 2
     for failure in baseline:
         print(failure, file=sys.stderr)

@@ -156,8 +156,8 @@ list again from the ledger sources, which is how a new row or a moved commit
 enters it.
 
 The registry of gororoba-open holds 1607 claims at the listed commit and the
-ledger holds 509 that concern the Cayley-Dickson algebras (508 of those 1607
-and C-1796, which a later revision adds), chosen by the
+ledger holds 510 that concern the Cayley-Dickson algebras (506 of those 1607
+and C-1795, C-1796, C-1800 and C-1805, which later revisions add), chosen by the
 reading of the registry; the list fixes that choice and does not derive it.
 For the findings ledger of gororoba-quantum the list is the whole file.
 
@@ -197,8 +197,8 @@ The operator and idempotent corrections share one registry revision.
 `TOWER_CLAIMS` selects C-203, C-221, C-224, C-337, C-416 and C-1800
 at `TOWER_COMMIT`, and `NULL_CONE_CLAIMS` selects C-1805 at
 `NULL_CONE_COMMIT`, the merge that registers it. `SUPERSESSION_CLAIMS`
-selects C-168, C-1342 and C-1796 at `SUPERSESSION_COMMIT`, the merge of
-gororoba-open that marks the first two Superseded and registers C-1796;
+selects C-168, C-1342, C-1795 and C-1796 at `SUPERSESSION_COMMIT`, the merge
+of gororoba-open that marks the first two Superseded and registers the other two;
 the statements of C-168 and C-1342 keep their digests there, and the
 status is what the later commit changes. Other registry entries
 and document lines retain `OPEN_COMMIT`. The source check changes the
@@ -217,4 +217,6 @@ C-1342 and C-168 read `no-proof-owed` because their source no longer
 asserts them. C-1796 reads `partial`: the Lean theorem states the zero
 coordinates at every level, and no declaration states its count of 253
 excluded index pairs at 128D. C-1795, the 128D pair count that succeeds
-C-168, has no row, as its series C-156 has none.
+C-168, reads `owed` as a Rocq certificate; its series C-156, which no
+superseded row points at, has no row. The source check also marks a
+Superseded claim `proved` on a copy of the ledger and requires rejection.
