@@ -94,7 +94,36 @@ module is a whole file.
 | AlbertAlgebra/Jordan | `TauCeti.AlbertAlgebra.instIsCommJordan` | For a commutative ring `R` in which 2 is invertible, its product satisfies the Jordan identity. |
 | AlbertAlgebra/Compact/Jordan | instance for `TauCeti.CompactAlbertAlgebra` | The same, under the same hypothesis, for the compact form, whose off-diagonal entries lie in the double of the Hamilton quaternions. |
 
-The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, and the Mathlib namespaces the source extends), so
+## CompositionAlgebra
+
+Source: https://github.com/LeanPool/lean-pool at commit eb14c088408ccc816028d03f09ef67172fa51b8a, directory
+`LeanPool/CompositionAlgebrasOverRings` (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4), and
+https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0 for the quadratic-form and linear-algebra
+modules it imports. Each file names its own source. The development follows Garibaldi, Petersson and Racine, *Albert Algebras over
+Commutative Rings*; GPR below is that book.
+
+| Module | Declaration | Statement |
+|---|---|---|
+| CompositionAlgebra/RankOneTwoFourEight | `ConicAlgebra.IsComposition.rankAtStalk_classification` | GPR 19.18: a composition algebra of constant rank over a nontrivial commutative ring has rank 1, 2, 4 or 8, with the structure in each rank. |
+| CompositionAlgebra/CayleyDicksonIff | `ConicAlgebra.isComposition_cay_iff` | GPR 19.14: for a conic algebra B whose module is finitely generated projective, Cay(B, μ) is a composition algebra exactly when B is a regular associative composition algebra and μ is a unit. |
+| CompositionAlgebra/Tower | `ConicAlgebra.IsComposition.rank_eq_two_or_exists_bijective_cayToAlgebra` | One step of GPR 19.17: over a nontrivial LG ring, a composition algebra of constant rank r > 1 has rank 2 or is, by a bijective isometry that keeps the unit and the product, the double Cay(B, -n(v)) of a subalgebra B of rank r/2 with regular norm, for a v of unit norm n(v). The tower down to rank 2 repeats the step and is not a separate theorem. |
+| CompositionAlgebra/Sedenion | `ConicAlgebra.not_isComposition_conicAlgebra_realSedenion` | No conic structure on the real sedenions is a composition algebra. |
+| CompositionAlgebra/Sedenion | `ConicAlgebra.hasTwoSidedInverses_realSedenion`, `ConicAlgebra.exists_mul_eq_zero_realSedenion` | Every nonzero real sedenion has a two-sided inverse, and the algebra has zero divisors; `ConicAlgebra.not_isDivision_realSedenion` follows. |
+
+Not ported: the classification of composition algebras by their norms, about 108 further files of which most support orthogonal groups,
+and the modules that rest on it. Docstrings cite some of those modules, such as `Composition/ComplexQuaternion.lean`.
+
+One lemma has another name here: `map_add_of_mem_ker_polarBilin` of `QuadraticForm/Regularity` is
+`map_add_of_left_mem_ker_polarBilin`, since `Support/QuadraticFormBasic` holds the first name for the other argument.
+
+Of the 73 files, 60 have the code of their source apart from the import paths and blank lines. The other 13 differ in proof steps, that one name,
+two universe declarations, one variable binder and one named argument; each notice says which. In 27 files the warning signs of the docstrings are
+written as words, and in 10 files their British spellings are American, as the text rules of this repository ask.
+
+The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ. No theorem here relates `ConicAlgebra.RealSedenion` to
+level 4 of `CayleyDickson.Tower`.
+
+The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `ConicAlgebra`, and the Mathlib namespaces the source extends), so
 a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's
 own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; no theorem here relates either to the `CayleyDickson`
 namespace of this library or to its `CayleyDickson.Tower`.
