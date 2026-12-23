@@ -72,7 +72,7 @@ theorem dotProduct_mulVec_skew {ι : Type*} [Fintype ι] (A : Matrix ι ι R)
     x ⬝ᵥ (A *ᵥ y) = -(y ⬝ᵥ (A *ᵥ x)) := by
   have hT : Aᵀ = -A := by
     ext i j
-    rw [transpose_apply, neg_apply, hAs j i]
+    rw [transpose_apply, Matrix.neg_apply, hAs j i]
   rw [dotProduct_mulVec, ← mulVec_transpose, hT, neg_mulVec, neg_dotProduct, dotProduct_comm]
 
 /-- The Gram form of an alternating matrix vanishes on the diagonal over every commutative ring:

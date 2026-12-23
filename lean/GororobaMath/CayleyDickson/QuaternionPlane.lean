@@ -166,7 +166,7 @@ theorem complementary (h : QuaternionPair a b) :
     have hq : q = 0 := by
       apply (basis R 2).repr.injective
       ext i
-      rw [← h.coordinate, mem_perp.mp hx i, map_zero, Finsupp.zero_apply]
+      rw [← h.coordinate, mem_perp.mp hx i, map_zero, zero_apply]
     rw [hq, map_zero]
   · apply codisjoint_iff.mpr
     apply top_unique

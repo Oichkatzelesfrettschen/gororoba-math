@@ -117,7 +117,7 @@ theorem transpose_nonsing_inv_of_skew {n : Type*} [Fintype n] [DecidableEq n] (B
     (hBs : ∀ i j, B i j = -B j i) (hB : IsUnit B.det) : B⁻¹ᵀ = -B⁻¹ := by
   have hBT : Bᵀ = -B := by
     ext i j
-    rw [transpose_apply, neg_apply, hBs j i]
+    rw [transpose_apply, Matrix.neg_apply, hBs j i]
   have hT : B⁻¹ᵀ * B = -1 := by
     have h : (Bᵀ * B⁻¹)ᵀ = B⁻¹ᵀ * B := by rw [transpose_mul, transpose_transpose]
     rw [← h, hBT, Matrix.neg_mul, mul_nonsing_inv _ hB, transpose_neg, transpose_one]
@@ -166,8 +166,8 @@ theorem schur_complement_skew {n κ : Type*} [Fintype n] [DecidableEq n] (B : Ma
     rw [transpose_mul, transpose_mul, transpose_transpose, transpose_nonsing_inv_of_skew B hBs hB,
       Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
   have h := congrFun (congrFun hT j) i
-  rw [transpose_apply, neg_apply] at h
-  rw [add_apply, add_apply, hDs i j, h, neg_add]
+  rw [transpose_apply, Matrix.neg_apply] at h
+  rw [Matrix.add_apply, Matrix.add_apply, hDs i j, h, neg_add]
 
 /-- For alternating `B` with `det B` a unit and alternating `D`, the Schur complement
 `D + Xᵀ * B⁻¹ * X` has zero diagonal over every commutative ring: its diagonal entry at `k` is
@@ -176,7 +176,7 @@ theorem schur_complement_diag {n κ : Type*} [Fintype n] [DecidableEq n] (B : Ma
     (X : Matrix n κ R) (D : Matrix κ κ R) (hBs : ∀ i j, B i j = -B j i) (hBd : ∀ i, B i i = 0)
     (hB : IsUnit B.det) (hDd : ∀ i, D i i = 0) (k : κ) :
     (D + Xᵀ * B⁻¹ * X) k k = 0 := by
-  rw [add_apply, hDd, zero_add, Matrix.mul_assoc]
+  rw [Matrix.add_apply, hDd, zero_add, Matrix.mul_assoc]
   exact dotProduct_nonsing_inv_mulVec_self B hBs hBd hB fun a => X a k
 
 /-- Congruence through the Schur complement for any `P'`: for skew `B` with `det B` a unit, the

@@ -116,7 +116,7 @@ theorem stiefel_zero_divisor (h2 : (2 : K) ≠ 0) (ι : K) (hι : ι * ι = -1) 
     rw [← hm]
     refine Finset.sum_congr rfl fun e _ => ?_
     rw [hΨ]
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, hrv]
+    simp only [map_smul, smul_apply, smul_eq_mul, hrv]
     simp only [PfaffianSixteenSchur.A16, Matrix.of_apply, z, w]
     congr 1
     field_simp
@@ -163,7 +163,7 @@ theorem stiefel_zero_divisor (h2 : (2 : K) ≠ 0) (ι : K) (hι : ι * ι = -1) 
     funext e
     have := hrv e
     rw [hr0] at this
-    simp only [map_zero, Finsupp.zero_apply] at this
+    simp only [map_zero, zero_apply] at this
     have h3 : v e / 2 = 0 := this.symm
     simpa [h2] using h3
   · rw [mk_mul_mk]
