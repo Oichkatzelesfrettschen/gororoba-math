@@ -1,43 +1,47 @@
-# Review record: characteristic polynomial of a compression to a kernel
+# Review record: Rocq certificate that kernel compression at w = e1 + i e2 forgets the e16 twist
 
-Pull request 419, tier T3: `lean/GororobaMath/CayleyDickson/KernelCompression.lean` and one row of
-`docs/literature-crosswalk.md`. Raw reports stay in ignored files.
+Pull request 369, branch `rocq/kernel-compression`. Tier T3 (`rocq/` and the claims ledger), read by `workspace/review_tier.py` of gororoba-infrastructure.
 
-| Pass | Reader | Model | Commit read | Outcome |
-|---|---|---|---|---|
-| pair, first | agy | gemini-4-neon-low | cf1be1299 | 2 findings |
-| pair, second | opencode | opencode-go/subq-savant-1.4-free#high | cf1be1299 | 6 findings, 3 structure leads |
-| later | NVIDIA | nvidia-api/auto | none | two attempts at acd889d00 and c5fade7e2, no report: the largest model dropped the connection and three others reached their output limit |
-| later | grok | grok-4.7 high | acd889d00 | 1 finding, 1 structure lead |
-| later | vibe | mistral-5-0-flash | c5fade7e2 | 2 structure findings, 1 nit |
-| delta | agy | gemini-4-neon-low | 0cd52cfaf | no finding |
-| last | Advisor | advisor tool | 4f74d1554 | 1 blocking check, 2 further items; see "Advisor" |
+The readers follow the owner's ruling of 2026-12-18: codex is out of usage until 2026-12-21, so this round has no codex reader and no hosted `@Codex review` round. `agy` on gemini-4-neon-low and the free `opencode/subq-savant-1.4-free` reader read one brief (`brief.md` beside this file), and the Advisor reviews last. Both readers started on 345b30d15. The worktree moved under both reads, to de9ef2ffb (a final newline) and to 1a4aaf17a (the proof list and the source count), so their line numbers mix those heads. Neither reader could run Rocq or the gororoba-quantum Python environment. Savant had no shell and could not read gororoba-quantum. agy ran `python3 ci/check_claims_ledger.py` on its host, outside the read-only brief's intent; the run wrote nothing.
+
+| Claim | agy | Savant | Disposition |
+|---|---|---|---|
+| 1. P is the orthogonal projector onto the kernel of left_mult x | holds by reading | holds; the implication is a paper argument | holds; the header states the argument (3cffb10da) |
+| 2. twisted_left and the four twists equal the Python reference | holds | holds; the left_operator check covers e1 and e2 only | holds; the docstring names the e1 and e2 range (3cffb10da) |
+| 3. SV, compressed_J and full_J undo the scaling | holds | holds; the full invariant is checked against record.json only | --check now compares full_J with `a5_twist_invariants.invariant` (3cffb10da) |
+| 4. The theorems state A5-758 and its proof list is right | the proof list omits the projector, Gram-inverse and e16 checks | the row could be read as universal | proof list completed (1a4aaf17a) |
+| 5. --check is not vacuous and the drift calibration covers the source | holds | holds | holds; `ci/check_quantum_sources.sh` rejects the perturbed copy |
 
 ## Findings and dispositions
 
-| # | Reader | Finding | Disposition |
-|---|---|---|---|
-| A1, S3 | agy, opencode | the matrix, product and square-root lemmas are stated over the reals, and y != 0 is assumed; the proofs need less | Fixed in acd889d00: a commutative ring, any exponent, a field with 2 != 0, and every y |
-| A2 | agy | the module names no convention | Fixed in acd889d00 |
-| S1 | opencode | no search backs the absence of these lemmas from Mathlib | Checked by name search at the pinned commit (charpoly with sq, pow, mul_self or expand; coefficient membership with sq or pow): no equivalent lemma. A name search can miss one |
-| S2 | opencode | at levels 2 and 3 a nonzero y has zero kernel, so the law is trivial there | Fixed in acd889d00: the module docstring says so |
-| S4, S5 | opencode | a circular docstring; the crosswalk row omits the coefficient clause | Fixed in acd889d00 |
-| S6 | opencode | statement 9 and row A5-773 of gororoba-quantum cannot be read from this checkout | Refuted: both stand on the main branch of gororoba-quantum; vibe fetched them there |
-| G1 | grok | the docstring of `four_dvd_finrank_eigenspace` omits its hypotheses and is false as a bare sentence | Fixed in c5fade7e2 |
-| structure lead, G2, V2 | opencode, grok, vibe | the proof shows that s has only real roots, at most -w_h^2, and no theorem says so | Fixed in 0cd52cfaf: `exists_charpoly_eq`, `exists_charpoly_of_stable` and `exists_charpoly_compression` state it |
-| V1, G2 | vibe, grok | the splitting T = D + c J, D the compression of w less its doubling-unit part, is a step of a proof and no theorem | Not adopted: the statement stays a step of `exists_charpoly_of_stable`. A citation of this module covers the law, the root bound and the coefficient clause, and not the splitting |
-| V2 | vibe | deg s = dim ker / 4 is unstated | Not added: it follows from the stated equation by `natDegree_expand` |
-| V3 | vibe | "coordinate inner product" and "trace form" name one function | Fixed in 0cd52cfaf |
+1. agy 1, the incomplete proof list: fixed in 1a4aaf17a. The list now names 40 declarations, the projector characterization, the rank witness, the three chart checks per sign, the blind compression, both compressed J values and the two full values.
+2. agy 2 and Savant 5, the generated-source count in `AGENTS.md`: fixed in 1a4aaf17a. The older count in `README.md` ("eight sources") predates this change and stays as found.
+3. agy 3, the cd_core input calibration omits the new generator. Boundary: that calibration links `gororoba_quantum` and `docs/` into its scratch checkout, and the new generator imports `scripts/` as well, as six other generators outside `input_pairs` do. The output-side perturbation covers the rendering.
+4. Savant 1, the full invariant against `a5_twist_invariants`: fixed in 3cffb10da.
+5. Savant 2, the row reads universal. Refuted: the statement copies source row A5-758 of gororoba-quantum, and "fails to separate definite scalar from non-scalar twists" is witnessed by the pair I and I + E16,16. The 2I value 9/8 separates two scalar twists from each other, which the row does not claim.
+6. Savant 3, the header ascribed the 4P checks to P without the rank argument: fixed in 3cffb10da.
+7. Savant 4, the header said the generator checks the pivots against the atlas: fixed in 3cffb10da. The generator takes the pivots from `transition_atlas.py` through `cd_lift_frames.pivots_for`.
+8. Savant 6, `rank_sixteen` proves rank at least 16: renamed `rank_at_least_sixteen` in 3cffb10da.
+9. Savant 7, the docstring index range: fixed in 3cffb10da.
+10. Savant 8, the compressed J of I is missing from the proof list: fixed in 1a4aaf17a.
+11. Savant 9, the certificate states no cost: fixed in 3cffb10da and 7e2513f4d (measured below).
+13. Hosted quick and build, a missing final newline (ruff W292) and a 171-column header line (E501): fixed in de9ef2ffb and 7e2513f4d.
+12. Savant 10, plus and minus give equal values: kept as an open observation. Both rows of `record.json` agree, and no theorem relates the two fixtures.
 
-## Advisor
+## Conjectures
 
-The Advisor confirmed the statements and the dispositions. Its blocking item: the head that merges `main` had passed the
-quick checks alone. The build, the audit and the replay then ran on that head (below). Its other items, the disposition
-of V1 and the labels of this record, are applied above.
+- agy: on the same fiber, compression separates I from I + E(k,k) wherever P e_k is nonzero. Measured as an exploratory run on the compute workstation after agy's report, with the generator's own functions on the plus projector: compression is blind exactly for k in {8, 16, 24} and separates every other k from 1 to 31. The blind set is the set of nonzero units with diagonal entry (4P)_kk = 0, so these are the units P sends to zero. A Rocq statement stays open.
+- Savant: at a W8 fiber whose kernel projector does not kill e16, compression separates I from I + E16,16 (hypothesis). Falsifier: equal compressed operators there. Cheapest test: one comparison on that fiber's projector.
 
-## Checks on 4f74d1554
+## Measured
 
-This commit holds the merge of `main` at 6e7b0a506; later commits of the branch change this record alone. Lean 4.38.0-rc2:
-`lake build --wfail GororobaMath`; `#audit_axioms` over the 33 declarations of the module (`propext`,
-`Classical.choice`, `Quot.sound`), with the known-bad fixture rejected; kernel replay of the module;
-`sh ci/check.sh --quick`. Each passes. The full Lean gate is not run.
+On the compute workstation, with Rocq 9.3 and gororoba-quantum cc45aa6a1, on the final source (sha256 fb4299296a1c24db…, head 7e2513f4d):
+
+- `kernel_compression_certificate.py --write` and `--check` both exit 0.
+- Pinned ruff 0.14.11 `check` and `format --check` pass.
+- `make A5KernelCompression.vo` exits 0 in 2.8 s, with the two allowed Require-line warnings.
+- `rocq check -silent -o -bytecode-compiler yes` exits 0 in 17.8 s and reports no axioms.
+- The lazy `rocq check -silent -o` exits 0 in 142 s. It ran on an earlier render whose proof text is the same; that render differs only in the header comment.
+- No axioms, type-in-type, unsafe fixpoint or assumed positivity appear in either check.
+- On head 9879b4202, `sh ci/check_quantum_sources.sh` exits 0, rejecting 13 perturbed copies, and `python3 ci/check_claims_ledger.py` reads 1542 rows.
+- None of the edited tracked files is pinned by digest in gororoba-quantum or gororoba-open.
