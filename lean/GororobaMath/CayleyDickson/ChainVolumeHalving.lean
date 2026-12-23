@@ -27,7 +27,8 @@ adding kernel-evaluated tables.
   `chainOmegaLin ℝ`.
 * `CayleyDickson.Tower.exists_sixtyFour_dim_clifford_eleven_submodule`: there exists a
   64-dimensional real submodule of `Tower ℝ 7` stabilized by `mulLeft ℝ 7 (e ℝ 7 p)` for every
-  `p ∈ chainIndex`, carrying eleven pairwise anticommuting operators of square `-1`.
+  `p ∈ chainIndex` (whose pairwise anticommutation and square `-1` on `Tower ℝ 7` are proved in
+  `ChainVolumeElement`).
 -/
 
 @[expose] public section

@@ -157,5 +157,5 @@ The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `Co
 a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's
 own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; `AlbertAlgebra/TowerBridge.lean`
 (`TauCeti.Octonion.paramTowerToZorn` and `TauCeti.Octonion.paramTowerEquivZorn`) maps the split octonion
-`CayleyDickson.ParamTower (-1, -1, 1) 3` into `TauCeti.Octonion R` preserving conjugation and norm over every
+`CayleyDickson.ParamTower (splitOctonionGamma R) 3` (parameters `-1, -1, 1`) into `TauCeti.Octonion R` preserving conjugation and norm over every
 commutative ring with trivial star, upgrading to a ring equivalence whenever `2` is invertible.

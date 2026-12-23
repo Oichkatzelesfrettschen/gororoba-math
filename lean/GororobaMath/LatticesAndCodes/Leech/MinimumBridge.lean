@@ -31,8 +31,11 @@ product `x ⬝ᵥ y` (hence also the bilinear form `(x ⬝ᵥ y) / 8` and the Eu
 * `Leech.mem_carrier_comp_iff`: `x ∘ golayPerm ∈ Leech.carrier ↔ x ∈ Leech.leechInt`.
 * `Leech.leechIntEquivCarrier`: `ℤ`-linear equivalence `Leech.leechInt ≃ₗ[ℤ] Leech.carrier`
   preserving `dotProduct` (`Leech.leechIntEquivCarrier_dotProduct`).
-* `Leech.leechInt_dot_div_eight_isUnimodular`: transports `Leech.lattice_isUnimodular` directly to
-  `Leech.leechInt` equipped with `(x ⬝ᵥ y) / 8`.
+* `Leech.leechIntLatticeIsometry`: isometric lattice equivalence
+  `Leech.leechIntLattice ≃ₗᵢ Leech.lattice`, transporting `Leech.lattice_isUnimodular`,
+  `Leech.lattice_isEven`, `Leech.lattice_isPosDef`, and `Leech.lattice_no_roots` to
+  `Leech.leechIntLattice_isUnimodular`, `Leech.leechIntLattice_isEven`,
+  `Leech.leechIntLattice_isPosDef`, and `Leech.leechIntLattice_no_roots`.
 -/
 
 @[expose] public section

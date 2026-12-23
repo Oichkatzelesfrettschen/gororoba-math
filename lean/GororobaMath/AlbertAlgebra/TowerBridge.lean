@@ -23,9 +23,9 @@ Over any commutative ring `R` with trivial star, the map
 is an `R`-linear unital ring homomorphism transporting `star` to `TauCeti.Octonion.conj` and
 `ParamTower.normSq` to `TauCeti.Octonion.norm`. When `2` is invertible in `R`
 (`[Invertible (2 : R)]`), `paramTowerEquivZorn` upgrades it to a ring equivalence. The
-invertibility of `2` is sharp: over `ℤ`, the primitive idempotent
-`⟨1, 0, 0, 0⟩ : TauCeti.Octonion ℤ` has odd trace `1`, whereas every element of `ParamTower _ 3`
-over `ℤ` satisfies `star x + x = (2 * re x) • 1` and thus has even trace.
+invertibility of `2` is sharp for `paramTowerToZorn`: over `ℤ`, every image element has diagonal
+sum `a + b = (x₀ + x₄) + (x₀ - x₄) = 2 * x₀`, which is even, whereas the primitive idempotent
+`⟨1, 0, 0, 0⟩ : TauCeti.Octonion ℤ` has `a + b = 1` and therefore lies outside the image.
 
 ## Main results
 
@@ -216,8 +216,8 @@ theorem ptToZornFun_mul (x y : ParamTower (splitOctonionGamma R) 3) :
     dsimp only
     rw [vec3_cross2, vec3_2, vec3_2, vec3_2]; ring
 
-/-- Unital ring homomorphism from the split octonion `ParamTower (-1, -1, 1) 3` into Zorn vector
-matrices `TauCeti.Octonion R`. -/
+/-- Unital ring homomorphism from the split octonion tower `ParamTower (splitOctonionGamma R) 3`
+into Zorn vector matrices `TauCeti.Octonion R`. -/
 def paramTowerToZorn : ParamTower (splitOctonionGamma R) 3 →+* Octonion R where
   toFun := ptToZornFun
   map_one' := ptToZornFun_one
@@ -279,8 +279,8 @@ section Equiv
 
 variable {R : Type*} [CommRing R] [StarRing R] [TrivialStar R] [Invertible (2 : R)]
 
-/-- Inverse map from Zorn vector matrices `TauCeti.Octonion R` to `ParamTower (-1, -1, 1) 3`,
-using `⅟2`. -/
+/-- Inverse map from Zorn vector matrices `TauCeti.Octonion R` to
+`ParamTower (splitOctonionGamma R) 3`, using `⅟2`. -/
 def zornToPtFun (z : Octonion R) : ParamTower (splitOctonionGamma R) 3 :=
   let h : R := ⅟(2 : R)
   pt3
@@ -330,8 +330,8 @@ theorem zornToPtFun_right_inv (z : Octonion R) :
   · change ⅟(2 : R) * (z.w 2 + z.v 2) + ⅟(2 : R) * (z.w 2 - z.v 2) = z.w 2
     linear_combination z.w 2 * h2
 
-/-- Ring equivalence `ParamTower (-1, -1, 1) 3 ≃+* TauCeti.Octonion R` whenever `2` is invertible
-in `R` (including `ℝ`, `ℚ`, `ℂ`, and `ZMod p` for odd primes `p`). -/
+/-- Ring equivalence `ParamTower (splitOctonionGamma R) 3 ≃+* TauCeti.Octonion R` whenever `2`
+is invertible in `R` (including `ℝ`, `ℚ`, `ℂ`, and `ZMod p` for odd primes `p`). -/
 def paramTowerEquivZorn : ParamTower (splitOctonionGamma R) 3 ≃+* Octonion R where
   toFun := paramTowerToZorn
   invFun := zornToPtFun

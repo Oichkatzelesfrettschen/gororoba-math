@@ -26,7 +26,8 @@ and, at `γ = -1`, with `CayleyDickson.Tower ℝ 4`.
   parameter `μ = γ n`.
 * `ConicAlgebra.realSedenionRingEquivTower`: ring equivalence
   `ConicAlgebra.RealSedenion ≃+* CayleyDickson.Tower ℝ 4`, preserving `ℝ`-scalar multiplication,
-  conjugation (`realSedenion.conj` to `star`), and the norm (`realSedenion.norm` to `Tower.dot`).
+  conjugation (`realSedenion.conj` to `star`), and the norm (`realSedenion.norm` to
+  `ParamTower.normSq` via `realSedenionParamBridge`).
 -/
 
 @[expose] public section
