@@ -258,7 +258,7 @@ theorem eq_zero_of_dot_self_eq_zero (hsq : ∀ x : R, 0 ≤ x * x) :
     exact hx
   | k + 1, ⟨a, b⟩, h => by
     have h' : dot k a a + dot k b b = 0 := h
-    rw [add_eq_zero_iff_of_nonneg (dot_self_nonneg hsq k a) (dot_self_nonneg hsq k b)] at h'
+    rw [add_eq_zero_iff_of_nonneg_left (dot_self_nonneg hsq k a) (dot_self_nonneg hsq k b)] at h'
     change mk a b = mk 0 0
     rw [eq_zero_of_dot_self_eq_zero hsq h'.1, eq_zero_of_dot_self_eq_zero hsq h'.2]
 

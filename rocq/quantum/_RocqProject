@@ -79,6 +79,7 @@ CdTowerTwoTermNullity.v
 CdTowerTwoTermRecursion.v
 CdTwistedProduct.v
 CdTwistedProductBridge.v
+CdSplitKernelBlocks.v
 E8ConjugationIdeal.v
 E8ConjugationIdealBridge.v
 E8ConjugationMap.v
@@ -89,6 +90,7 @@ FrameComponents.v
 FrameKernel.v
 GaussianIntegerHom.v
 GramDiagonal.v
+GramGap.v
 GramOrbitCount.v
 GramOrbitSums.v
 GramOrders.v

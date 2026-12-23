@@ -94,7 +94,7 @@ theorem whittaker_scale (μ κ : ℂ) {y : ℝ} (hy : 0 < y) :
       (2 * (y : ℂ)) ^ (1 / 2 - μ) * (2 * (y : ℂ)) ^ (2 * μ) := by
     rw [← cpow_add _ _ hn]
     ring_nf
-  have ht := mul_cpow_ofReal_nonneg (by norm_num : (0 : ℝ) ≤ 2) hy.le (1 / 2 - μ)
+  have ht := ofReal_mul_cpow (by norm_num : (0 : ℝ) ≤ 2) (y : ℂ) (1 / 2 - μ)
   push_cast at ht
   unfold reducedWhittaker coulombW
   rw [hc, ht, show (2 : ℂ) * y / 2 = y by ring]
@@ -108,6 +108,8 @@ def whittakerCoeff (μ κ : ℂ) :=
 
 def whittakerRatio (μ κ : ℂ) := whittakerCoeff μ κ / whittakerCoeff (-μ) κ
 
+-- The statement keeps `0 ≤ y`, which the proof no longer reads.
+set_option linter.unusedVariables false in
 theorem whittaker_connection (μ κ : ℂ) (y : ℝ) (hy : 0 ≤ y) :
     reducedWhittaker μ κ y = whittakerCoeff (-μ) κ * coulombUnit (-μ) κ y +
       whittakerCoeff μ κ * (y : ℂ) ^ (2 * μ) * coulombUnit μ κ y := by
@@ -119,7 +121,7 @@ theorem whittaker_connection (μ κ : ℂ) (y : ℝ) (hy : 0 ≤ y) :
   have hc : (2 : ℂ) ^ (1 / 2 + μ) = 2 ^ (1 / 2 - μ) * 2 ^ (2 * μ) := by
     rw [← cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0)]
     ring_nf
-  have ht := mul_cpow_ofReal_nonneg (by norm_num : (0 : ℝ) ≤ 2) hy (2 * μ)
+  have ht := ofReal_mul_cpow (by norm_num : (0 : ℝ) ≤ 2) (y : ℂ) (2 * μ)
   push_cast at ht
   unfold reducedWhittaker scaledTricomi whittakerCoeff coulombUnit
   rw [ht, hc, neg_neg, show -2 * -μ = 2 * μ by ring, show 1 / 2 + -μ = 1 / 2 - μ by ring,

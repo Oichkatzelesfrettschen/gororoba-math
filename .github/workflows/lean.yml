@@ -40,6 +40,9 @@ jobs:
           auto-config: "false"
           build: "false"
           use-mathlib-cache: "true"
+          # The action would save the downloaded packages (2.2 GB) for every
+          # commit, and the 10 GB of the repository then drop lean-build-*.
+          use-github-cache: "false"
       - name: Install shellcheck, ruff and actionlint
         run: |
           command -v shellcheck || { sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck; }

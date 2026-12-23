@@ -47,8 +47,8 @@ theorem mulLeft_mul_self_sub_mulLeft (a : Tower R k) :
     mulLeft R k a * mulLeft R k a - mulLeft R k (a * a) =
       dot k a a • (1 : Module.End R (Tower R k)) - mulLeft R k (star a) * mulLeft R k a := by
   ext y
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, mulLeft_apply, LinearMap.smul_apply,
-    Module.End.one_apply]
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, mulLeft_apply, LinearMap.smul_apply,
+    one_apply_eq_self]
   rw [← neg_sub (a * a * y), ← star_mul_mul_sub_eq a y, neg_sub]
 
 /-- The matrix of the left alternativity defect in the basis is `dot a a • 1 - (L_a)ᵀ L_a`. -/
