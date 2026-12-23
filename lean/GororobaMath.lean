@@ -88,6 +88,7 @@ public import GororobaMath.CayleyDickson.Kaplansky
 public import GororobaMath.CayleyDickson.InverseReversal
 public import GororobaMath.CayleyDickson.SignLaws
 public import GororobaMath.CayleyDickson.SignBent
+public import GororobaMath.CayleyDickson.SignTwists
 public import GororobaMath.CayleyDickson.SignedXorGram
 public import GororobaMath.CayleyDickson.SignTableQuadratic
 public import GororobaMath.CayleyDickson.SignTableCounts
@@ -108,6 +109,7 @@ public import GororobaMath.CayleyDickson.MulNormBound
 public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
 public import GororobaMath.CayleyDickson.NormMultiplicativeForm
 public import GororobaMath.CayleyDickson.TwoTermSingularity
+public import GororobaMath.CayleyDickson.OctonionAinfinity
 public import GororobaMath.CayleyDickson.GramSpectrumBound
 public import GororobaMath.CayleyDickson.GramConcentration
 public import GororobaMath.CayleyDickson.GramPairing
