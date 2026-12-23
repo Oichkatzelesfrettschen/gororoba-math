@@ -134,14 +134,15 @@ Source: https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8adb991088a070c
 | LatticesAndCodes/Leech/RepCount, RepCountHigher | `Leech.repCount_four`, `Leech.repCount_six`, `Leech.repCount_eight` | It has 196560 vectors of squared length 4, 16773120 of squared length 6 and 398034000 of squared length 8 (`normSq`, called norm in the source). |
 | LatticesAndCodes/Theta/ModularForm | `IntegralLattice.theta_isModularForm`, `IntegralLattice.eight_dvd_rank` | The theta series of an even unimodular positive definite lattice is a modular form of level one and weight half the rank, and 8 divides the rank. |
 | LatticesAndCodes/Lattice/Euclidean | `IntegralLattice.covolume_toEuclidean` | The covolume of a positive definite integral lattice is the square root of its determinant. |
-| LatticesAndCodes/Codes/MacWilliams, GolayEnumerator | `Code.macWilliams`, `Code.golay_hammingEnumerator` | The MacWilliams identity, and the weight enumerator of the binary Golay code. |
+| LatticesAndCodes/Codes/MacWilliams, GolayEnumerator | `Code.macWilliams`, `Code.golay_hammingEnumerator` | The MacWilliams identity for a linear code over ℤ/q with q nonzero, and the weight enumerator of the binary Golay code. |
 
-Statements are those of the source with three changes: `MvPolynomial.aeval` stands for `bind₁`, which this Mathlib deprecates, in
-`Code.macWilliams`, its binary case and one lemma; `parallelepiped` takes its scalar field; and lemmas of `ForMathlib` omit the instance
-arguments they do not use. Each notice lists the changes of its file.
+Statements are those of the source with two changes: `MvPolynomial.aeval` stands for `bind₁`, which this Mathlib deprecates, in
+`Code.macWilliams`, its binary case and one lemma; and lemmas of `ForMathlib` omit the instance arguments they do not use. Each
+notice lists the changes of its file. The notations `⊞` and
+`≃ₗᵢ` are scoped to `IntegralLattice`, since Mathlib has a global `⊞` for biproducts.
 
 `Leech.lattice` uses the bilinear form of the source on a submodule of ℤ²⁴, and `Leech.leech` of `LinearAlgebra/LeechMinimum` is a set
-of vectors of Euclidean space from another copy of the Golay code. No theorem here relates the two, so the unimodularity holds for the
+of vectors of Euclidean space from another copy of the Golay code. No theorem here relates the two, so the unimodularity is proved for the
 first alone. Docstrings cite `BLUEPRINT.md`, `ModularForms/Eisenstein.lean` and `ModularForms/ValenceFormula.lean` of the source, which are not
 part of this directory.
 

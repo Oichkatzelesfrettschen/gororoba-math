@@ -8,7 +8,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Lattice/Defs.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
-paths, show written as change where it changes the goal and American spelling in comments.
+paths, the two notations scoped to IntegralLattice, show written as change where it changes the
+goal and American spelling in comments.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -356,7 +357,7 @@ structure Isom (Γ Λ : IntegralLattice) extends Γ ≃ₗ[ℤ] Λ where
   /-- The underlying linear equivalence preserves the bilinear forms. -/
   map_bilin' : ∀ x y : Γ, Λ.bilin (toLinearEquiv x) (toLinearEquiv y) = Γ.bilin x y
 
-@[inherit_doc] infixl:25 " ≃ₗᵢ " => Isom
+@[inherit_doc] scoped infixl:25 " ≃ₗᵢ " => Isom
 
 namespace Isom
 
@@ -445,7 +446,7 @@ def orthSum : IntegralLattice where
       LinearMap.snd_apply]
     rw [Γ.bilin_symm x.1 y.1, Λ.bilin_symm x.2 y.2]
 
-@[inherit_doc] infixl:65 " ⊞ " => orthSum
+@[inherit_doc] scoped infixl:65 " ⊞ " => orthSum
 
 @[simp] theorem orthSum_bilin (x y : Γ × Λ) :
     (Γ ⊞ Λ).bilin x y = Γ.bilin x.1 y.1 + Λ.bilin x.2 y.2 := rfl

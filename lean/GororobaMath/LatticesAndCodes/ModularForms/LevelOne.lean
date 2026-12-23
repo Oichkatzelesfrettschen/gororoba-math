@@ -8,7 +8,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/ModularForms/LevelOne.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
-paths, names that this Mathlib deprecates or drops, line breaks and American spelling in comments.
+paths, names that this Mathlib deprecates or drops, one docstring table row split in two and
+American spelling in comments.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
