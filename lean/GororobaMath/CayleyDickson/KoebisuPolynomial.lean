@@ -75,7 +75,7 @@ theorem moment_eval (a : Tower ℝ 5) (n : ℕ) :
 theorem elementary_eval (a : Tower ℝ 5) (n : ℕ) :
     eval ((basis ℝ 5).equivFun a) (elementary n) = newton (q a) n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     rw [elementary, newton]
     split
     · exact map_one _
@@ -130,7 +130,7 @@ private theorem scale_degree {n : ℕ} (r : ℝ) {p : Poly} (h : p.IsHomogeneous
 
 theorem elementary_degree (n : ℕ) : (elementary n).IsHomogeneous (2 * n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     rw [elementary]
     split
     · subst n

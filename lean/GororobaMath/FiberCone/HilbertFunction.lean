@@ -133,6 +133,8 @@ theorem coeff_reesMap_monomial (d : Fin s →₀ ℕ) (c : R) (m : ℕ) :
     ((reesMap f hf (MvPolynomial.monomial d c)).1).coeff m =
       if d.degree = m then c * d.prod (fun i e => f i ^ e) else 0 := by
   rw [reesMap_monomial_val, Polynomial.coeff_monomial]
+  simp only [Finsupp.prod_pow, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 variable (I) in
 /-- The coefficient of `t ^ m` of a Rees element, in `I ^ m`. -/
@@ -310,7 +312,9 @@ theorem phiHom_eq_zero_iff (x : ↥(MvPolynomial.homogeneousSubmodule (Fin s)
 
 theorem ker_fiberHom_eq_comap : LinearMap.ker (fiberHom f hf n) =
     Submodule.comap (MvPolynomial.homogeneousSubmodule (Fin s) (R ⧸ maximalIdeal R) n).subtype
-      ((RingHom.ker (fiberMap f hf)).restrictScalars (R ⧸ maximalIdeal R)) := by
+      ((RingHom.ker (fiberMap f hf :
+      MvPolynomial (Fin s) (R ⧸ maximalIdeal R) →+* fiberCone I)).restrictScalars
+          (R ⧸ maximalIdeal R)) := by
   ext ⟨q, hq⟩
   exact Iff.rfl
 
@@ -348,12 +352,14 @@ and `K` is homogeneous by `homogeneousComponent_mem_ker`. -/
 theorem fiberHilbert_eq_finrank_quotient (hI : Ideal.span (Set.range f) = I) :
     fiberHilbert I n = Module.finrank (R ⧸ maximalIdeal R)
       ↥(Submodule.map
-        (Ideal.Quotient.mkₐ (R ⧸ maximalIdeal R) (RingHom.ker (fiberMap f hf))).toLinearMap
+        (Ideal.Quotient.mkₐ (R ⧸ maximalIdeal R) (RingHom.ker (fiberMap f hf :
+      MvPolynomial (Fin s) (R ⧸ maximalIdeal R) →+* fiberCone I))).toLinearMap
         (MvPolynomial.homogeneousSubmodule (Fin s) (R ⧸ maximalIdeal R) n)) := by
   rw [fiberHilbert_eq_finrank_map f hf n hI]
   have hcomp : (fiberMap f hf).toLinearMap =
       (Ideal.kerLiftAlg (fiberMap f hf)).toLinearMap ∘ₗ
-        (Ideal.Quotient.mkₐ (R ⧸ maximalIdeal R) (RingHom.ker (fiberMap f hf))).toLinearMap := by
+        (Ideal.Quotient.mkₐ (R ⧸ maximalIdeal R) (RingHom.ker (fiberMap f hf :
+      MvPolynomial (Fin s) (R ⧸ maximalIdeal R) →+* fiberCone I))).toLinearMap := by
     exact LinearMap.ext fun x => (Ideal.kerLiftAlg_mk (fiberMap f hf) x).symm
   rw [hcomp, Submodule.map_comp]
   exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective
@@ -362,7 +368,8 @@ theorem fiberHilbert_eq_finrank_quotient (hI : Ideal.span (Set.range f) = I) :
 
 /-- When `fiberMap` is onto, it identifies `F(I)` with the quotient of `k[y]` by its kernel. -/
 noncomputable def fiberMapQuotEquiv (hI : Ideal.span (Set.range f) = I) :
-    (MvPolynomial (Fin s) (R ⧸ maximalIdeal R) ⧸ RingHom.ker (fiberMap f hf))
+    (MvPolynomial (Fin s) (R ⧸ maximalIdeal R) ⧸ RingHom.ker (fiberMap f hf :
+      MvPolynomial (Fin s) (R ⧸ maximalIdeal R) →+* fiberCone I))
       ≃ₐ[R ⧸ maximalIdeal R] fiberCone I :=
   Ideal.quotientKerAlgEquivOfSurjective (fiberMap_surjective f hf hI)
 

@@ -911,7 +911,7 @@ for name in Wigner Exterior Bidisk Potential Symmetry Translation Parameters Gap
 do
     module=GororobaMath.Analysis.Cataldo$name
     lake build --wfail "$module"
-    lake env leanchecker "$module"
+    lake env lean --run ../ci/replay_modules.lean "$module"
 done
 ```
 

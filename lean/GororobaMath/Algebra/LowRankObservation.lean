@@ -60,6 +60,7 @@ theorem rank_sub_le (A B : Matrix n n ℚ) :
         LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin) ⟨x, rfl⟩
     · exact (le_sup_right : LinearMap.range B.mulVecLin ≤
         LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin) ⟨x, rfl⟩
+  simp only [← Matrix.finrank_range_mulVecLin]
   exact (Submodule.finrank_mono hle).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 

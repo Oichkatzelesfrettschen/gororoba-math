@@ -141,7 +141,7 @@ private theorem replace_density {C κ : ℂ} {a : ℝ} {T : RayOp} {d : TailData
   intro t ht
   rw [uIcc_of_le x.property.1] at ht
   have h : t ∈ Icc (0 : ℝ) 1 := ⟨ht.1, ht.2.trans x.property.2⟩
-  simp only [physicalKernel, coulombKernel, IccExtend_of_mem _ _ h, ContinuousMap.mul_apply, hd]
+  simp only [physicalKernel, coulombKernel, IccExtend_of_mem _ _ h, mul_apply, hd]
   split
   · ring
   · let u : Icc (0 : ℝ) 1 := ⟨t, h⟩
@@ -215,7 +215,7 @@ private theorem row_data (C h : ℂ) {a : ℝ} (ha : 0 < a) {T : ℂ → RayOp}
   filter_upwards [act, physical_kernel C h _ (half_pos ha),
     residual_cont C h (half_pos ha)] with κ ht hk hc
   obtain ⟨hg, hlim, he⟩ := row_ray C h κ (half_pos ha) (f κ) (1 + T κ (f κ)) hk.1
-    (fun x => by rw [ContinuousMap.add_apply, ContinuousMap.one_apply, ht])
+    (fun x => by rw [add_apply, one_apply, ht])
   refine ⟨hlim, fun y hy => ?_⟩
   have d := row_flux C h κ (rayValue a (f κ)) (rayValue a (1 + T κ (f κ)))
     (half_pos ha) hg hc he y ((half_lt_self ha).trans_le hy)
@@ -270,8 +270,8 @@ private theorem radial_variation {C h : ℂ} {a y : ℝ} (ha : 0 < a) (hy : a �
   have hi : fluxIntegrand C h a g κ =
       fun t => fluxIntegrand C h a f κ t + κ * fluxIntegrand C h a q κ t := by
     funext t
-    simp only [fluxIntegrand, eq, rayValue, IccExtend, Function.comp_apply, ContinuousMap.add_apply,
-      ContinuousMap.smul_apply, smul_eq_mul]
+    simp only [fluxIntegrand, eq, rayValue, IccExtend, Function.comp_apply, add_apply,
+      smul_apply, smul_eq_mul]
     ring
   change radialOutput a T g y κ = radialOutput a T f y κ + κ * radialOutput a T q y κ
   unfold radialOutput
