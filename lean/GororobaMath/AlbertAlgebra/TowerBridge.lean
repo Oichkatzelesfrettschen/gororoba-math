@@ -44,15 +44,7 @@ open CayleyDickson Matrix
 
 section Hom
 
-variable (R : Type*) [CommRing R]
-
-/-- Doubling parameters `(γ 0, γ 1, γ 2) = (-1, -1, 1)` for the split octonion algebra
-`Cay(ℍ, +1)` in `CayleyDickson.ParamTower`. -/
-def splitOctonionGamma : ℕ → R := fun i => if i = 2 then 1 else -1
-
-variable {R}
-
-private theorem ext_coords {x y : Octonion R} (ha : x.a = y.a) (hb : x.b = y.b)
+private theorem ext_coords {R : Type*} {x y : Octonion R} (ha : x.a = y.a) (hb : x.b = y.b)
     (hv0 : x.v 0 = y.v 0) (hv1 : x.v 1 = y.v 1) (hv2 : x.v 2 = y.v 2)
     (hw0 : x.w 0 = y.w 0) (hw1 : x.w 1 = y.w 1) (hw2 : x.w 2 = y.w 2) : x = y := by
   refine Octonion.ext ha hb (funext fun i => ?_) (funext fun i => ?_)
@@ -61,9 +53,17 @@ private theorem ext_coords {x y : Octonion R} (ha : x.a = y.a) (hb : x.b = y.b)
   · fin_cases i
     exacts [hw0, hw1, hw2]
 
-private theorem vec3_0 (a b c : R) : (![a, b, c] : Fin 3 → R) 0 = a := rfl
-private theorem vec3_1 (a b c : R) : (![a, b, c] : Fin 3 → R) 1 = b := rfl
-private theorem vec3_2 (a b c : R) : (![a, b, c] : Fin 3 → R) 2 = c := rfl
+private theorem vec3_0 {R : Type*} (a b c : R) : (![a, b, c] : Fin 3 → R) 0 = a := rfl
+private theorem vec3_1 {R : Type*} (a b c : R) : (![a, b, c] : Fin 3 → R) 1 = b := rfl
+private theorem vec3_2 {R : Type*} (a b c : R) : (![a, b, c] : Fin 3 → R) 2 = c := rfl
+
+variable (R : Type*) [CommRing R]
+
+/-- Doubling parameters `(γ 0, γ 1, γ 2) = (-1, -1, 1)` for the split octonion algebra
+`Cay(ℍ, +1)` in `CayleyDickson.ParamTower`. -/
+def splitOctonionGamma : ℕ → R := fun i => if i = 2 then 1 else -1
+
+variable {R}
 
 private theorem vec3_dot (a0 a1 a2 b0 b1 b2 : R) :
     (![a0, a1, a2] : Fin 3 → R) ⬝ᵥ ![b0, b1, b2] = a0 * b0 + a1 * b1 + a2 * b2 := by
@@ -71,15 +71,15 @@ private theorem vec3_dot (a0 a1 a2 b0 b1 b2 : R) :
 
 private theorem vec3_cross0 (a0 a1 a2 b0 b1 b2 : R) :
     ((![a0, a1, a2] : Fin 3 → R) ⨯₃ ![b0, b1, b2]) 0 = a1 * b2 - a2 * b1 := by
-  rw [Matrix.cross_apply]; rfl
+  rw [cross_apply]; rfl
 
 private theorem vec3_cross1 (a0 a1 a2 b0 b1 b2 : R) :
     ((![a0, a1, a2] : Fin 3 → R) ⨯₃ ![b0, b1, b2]) 1 = a2 * b0 - a0 * b2 := by
-  rw [Matrix.cross_apply]; rfl
+  rw [cross_apply]; rfl
 
 private theorem vec3_cross2 (a0 a1 a2 b0 b1 b2 : R) :
     ((![a0, a1, a2] : Fin 3 → R) ⨯₃ ![b0, b1, b2]) 2 = a0 * b1 - a1 * b0 := by
-  rw [Matrix.cross_apply]; rfl
+  rw [cross_apply]; rfl
 
 private theorem splitGamma0 : splitOctonionGamma R 0 = -1 := rfl
 private theorem splitGamma1 : splitOctonionGamma R 1 = -1 := rfl
@@ -101,6 +101,7 @@ def pt3 (x0 x1 x2 x3 x4 x5 x6 x7 : R) : ParamTower (splitOctonionGamma R) 3 :=
     (ParamTower.mk (ParamTower.mk (pt0 x0) (pt0 x1)) (ParamTower.mk (pt0 x2) (pt0 x3)))
     (ParamTower.mk (ParamTower.mk (pt0 x4) (pt0 x5)) (ParamTower.mk (pt0 x6) (pt0 x7)))
 
+omit [StarRing R] in
 theorem exists_pt3 (x : ParamTower (splitOctonionGamma R) 3) :
     ∃ x0 x1 x2 x3 x4 x5 x6 x7 : R, x = pt3 x0 x1 x2 x3 x4 x5 x6 x7 := by
   obtain ⟨a, b, rfl⟩ := ParamTower.exists_mk x
@@ -127,6 +128,7 @@ def ptToZornFun (x : ParamTower (splitOctonionGamma R) 3) : Octonion R :=
     let a7 : R := x7
     ⟨a0 + a4, a0 - a4, ![a5 - a1, a6 - a2, a7 - a3], ![a5 + a1, a6 + a2, a7 + a3]⟩
 
+omit [StarRing R] in
 theorem ptToZornFun_pt3 (x0 x1 x2 x3 x4 x5 x6 x7 : R) :
     ptToZornFun (pt3 x0 x1 x2 x3 x4 x5 x6 x7) =
       ⟨x0 + x4, x0 - x4, ![x5 - x1, x6 - x2, x7 - x3], ![x5 + x1, x6 + x2, x7 + x3]⟩ := rfl
@@ -193,20 +195,26 @@ theorem ptToZornFun_mul (x y : ParamTower (splitOctonionGamma R) 3) :
       exact congrArg pt0 (by ring)
   rw [hmul, ptToZornFun_pt3, ptToZornFun_pt3, ptToZornFun_pt3]
   refine ext_coords ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · rw [mul_a, vec3_dot]; ring
-  · rw [mul_b, vec3_dot]; ring
-  · rw [mul_v, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      vec3_cross0, vec3_0, vec3_0, vec3_0]; ring
-  · rw [mul_v, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      vec3_cross1, vec3_1, vec3_1, vec3_1]; ring
-  · rw [mul_v, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      vec3_cross2, vec3_2, vec3_2, vec3_2]; ring
-  · rw [mul_w, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      vec3_cross0, vec3_0, vec3_0, vec3_0]; ring
-  · rw [mul_w, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      vec3_cross1, vec3_1, vec3_1, vec3_1]; ring
-  · rw [mul_w, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      vec3_cross2, vec3_2, vec3_2, vec3_2]; ring
+  · rw [mul_a, vec3_dot]; dsimp only; ring
+  · rw [mul_b, vec3_dot]; dsimp only; ring
+  · rw [mul_v, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    dsimp only
+    rw [vec3_cross0, vec3_0, vec3_0, vec3_0]; ring
+  · rw [mul_v, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    dsimp only
+    rw [vec3_cross1, vec3_1, vec3_1, vec3_1]; ring
+  · rw [mul_v, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    dsimp only
+    rw [vec3_cross2, vec3_2, vec3_2, vec3_2]; ring
+  · rw [mul_w, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    dsimp only
+    rw [vec3_cross0, vec3_0, vec3_0, vec3_0]; ring
+  · rw [mul_w, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    dsimp only
+    rw [vec3_cross1, vec3_1, vec3_1, vec3_1]; ring
+  · rw [mul_w, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    dsimp only
+    rw [vec3_cross2, vec3_2, vec3_2, vec3_2]; ring
 
 /-- Unital ring homomorphism from the split octonion `ParamTower (-1, -1, 1) 3` into Zorn vector
 matrices `TauCeti.Octonion R`. -/
@@ -242,14 +250,14 @@ theorem paramTowerToZorn_star (x : ParamTower (splitOctonionGamma R) 3) :
     conj (ptToZornFun (pt3 x0 x1 x2 x3 x4 x5 x6 x7))
   rw [hstar, ptToZornFun_pt3, ptToZornFun_pt3]
   refine ext_coords ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · change x0 + -x4 = x0 - x4; ring
-  · change x0 - -x4 = x0 + x4; ring
-  · change -x5 - -x1 = -(x5 - x1); ring
-  · change -x6 - -x2 = -(x6 - x2); ring
-  · change -x7 - -x3 = -(x7 - x3); ring
-  · change -x5 + -x1 = -(x5 + x1); ring
-  · change -x6 + -x2 = -(x6 + x2); ring
-  · change -x7 + -x3 = -(x7 + x3); ring
+  · rw [conj_a]; dsimp only; ring
+  · rw [conj_b]; dsimp only; ring
+  · rw [conj_v, Pi.neg_apply]; dsimp only; rw [vec3_0, vec3_0]; ring
+  · rw [conj_v, Pi.neg_apply]; dsimp only; rw [vec3_1, vec3_1]; ring
+  · rw [conj_v, Pi.neg_apply]; dsimp only; rw [vec3_2, vec3_2]; ring
+  · rw [conj_w, Pi.neg_apply]; dsimp only; rw [vec3_0, vec3_0]; ring
+  · rw [conj_w, Pi.neg_apply]; dsimp only; rw [vec3_1, vec3_1]; ring
+  · rw [conj_w, Pi.neg_apply]; dsimp only; rw [vec3_2, vec3_2]; ring
 
 /-- `paramTowerToZorn` preserves the quadratic norm. -/
 theorem norm_paramTowerToZorn (x : ParamTower (splitOctonionGamma R) 3) :

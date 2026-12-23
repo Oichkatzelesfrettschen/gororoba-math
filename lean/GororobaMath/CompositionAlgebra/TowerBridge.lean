@@ -127,6 +127,8 @@ end CayParamBridge
 /-- Constant doubling parameter `-1` for the classical real Cayley-Dickson tower. -/
 def negOneGamma : ℕ → ℝ := fun _ => -1
 
+theorem negOneGamma_eq (i : ℕ) (_ : i < 4) : negOneGamma i = -1 := rfl
+
 /-- Bridge for the real octonions `ConicAlgebra.RealOctonion ≃+* ParamTower (-1) 3`. -/
 noncomputable def realOctonionParamBridge :
     CayParamBridge realOctonion negOneGamma 3 :=
@@ -140,23 +142,23 @@ noncomputable def realSedenionParamBridge :
 /-- Ring equivalence identifying `ConicAlgebra.RealSedenion` with `CayleyDickson.Tower ℝ 4`. -/
 noncomputable def realSedenionRingEquivTower : RealSedenion ≃+* Tower ℝ 4 :=
   realSedenionParamBridge.toRingEquiv.trans
-    (ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)).toRingEquiv
+    (ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) negOneGamma_eq).toRingEquiv
 
 /-- `realSedenionRingEquivTower` is `ℝ`-linear. -/
 theorem realSedenionRingEquivTower_smul (r : ℝ) (x : RealSedenion) :
     realSedenionRingEquivTower (r • x) = r • realSedenionRingEquivTower x := by
-  change ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+  change ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) negOneGamma_eq
       (realSedenionParamBridge.toRingEquiv (r • x)) =
-    r • ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+    r • ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) negOneGamma_eq
       (realSedenionParamBridge.toRingEquiv x)
   rw [realSedenionParamBridge.map_smul', ParamTower.equivTower_smul]
 
 /-- `realSedenionRingEquivTower` carries `realSedenion.conj` to `Tower`'s `star`. -/
 theorem realSedenionRingEquivTower_conj (x : RealSedenion) :
     realSedenionRingEquivTower (realSedenion.conj x) = star (realSedenionRingEquivTower x) := by
-  change ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+  change ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) negOneGamma_eq
       (realSedenionParamBridge.toRingEquiv (realSedenion.conj x)) =
-    star (ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+    star (ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) negOneGamma_eq
       (realSedenionParamBridge.toRingEquiv x))
   rw [realSedenionParamBridge.map_conj', map_star]
 

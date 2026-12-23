@@ -157,6 +157,7 @@ theorem mem_carrier_comp_iff (x : Fin 24 → ℤ) :
       refine ⟨0, fun j => a (golayPerm.symm j), fun j => ?_, ?_, ?_⟩
       · have hje := congrFun haeq (golayPerm.symm j)
         simp only [Pi.smul_apply, smul_eq_mul, Equiv.apply_symm_apply] at hje
+        dsimp only
         omega
       · rw [← mem_codeGolay_comp_iff]
         have heq : (fun j => ((a (golayPerm.symm (golayPerm j)) : ℤ) : ZMod 2)) =
@@ -184,9 +185,10 @@ theorem mem_carrier_comp_iff (x : Fin 24 → ℤ) :
       · rw [← mem_codeGolay_comp_iff]
         have heq : (fun j => ((y0 (golayPerm.symm (golayPerm j)) : ℤ) : ZMod 2)) =
             reduceMod 2 24 a := by
+          have h2z : (2 : ZMod 2) = 0 := by decide
           funext j
           simp only [Equiv.symm_apply_apply, y0, reduceMod_apply, Int.cast_add]
-          split_ifs <;> simp
+          split_ifs <;> simp [h2z]
         rw [heq]
         exact ha.1
       · obtain ⟨k, hk⟩ := ha.2
@@ -220,7 +222,8 @@ theorem mem_carrier_comp_iff (x : Fin 24 → ℤ) :
           have := hxy (golayPerm j)
           omega
         rw [htot, hq] at hsum
-        change (2 * ∑ j, (q + y (golayPerm j))) % 8 = (4 * (q + q)) % 8 at hsum
+        rw [Int.ModEq] at hsum
+        dsimp only
         omega
       · funext j
         have := hxy (golayPerm j)
@@ -232,10 +235,11 @@ theorem mem_carrier_comp_iff (x : Fin 24 → ℤ) :
         have hred : reduceMod 2 24 a =
             ((q : ℤ) : ZMod 2) • (fun _ => (1 : ZMod 2)) +
               (fun j => ((y (golayPerm j) : ℤ) : ZMod 2)) := by
+          have h2z : (2 : ZMod 2) = 0 := by decide
           funext j
           simp only [a, reduceMod_apply, Int.cast_sub, Int.cast_add, Pi.add_apply, Pi.smul_apply,
             smul_eq_mul, mul_one]
-          split_ifs <;> simp
+          split_ifs <;> simp [h2z]
         rw [hred]
         exact Code.golay.add_mem (Code.golay.smul_mem _ one_mem_codeGolay) hyC
       · have htot : ∑ j, x j = 28 + 2 * ∑ j, a j := by
@@ -295,8 +299,10 @@ def leechIntLatticeIsometry :
     IntegralLattice.Isom leechIntLattice Leech.lattice where
   toLinearEquiv := leechIntEquivCarrier
   map_bilin' x y := by
-    change ((leechIntEquivCarrier x : Fin 24 → ℤ) ⬝ᵥ (leechIntEquivCarrier y : Fin 24 → ℤ)) / 8 =
-      ((x : Fin 24 → ℤ) ⬝ᵥ (y : Fin 24 → ℤ)) / 8
+    let x' : Leech.leechInt := x
+    let y' : Leech.leechInt := y
+    change ((leechIntEquivCarrier x' : Fin 24 → ℤ) ⬝ᵥ (leechIntEquivCarrier y' : Fin 24 → ℤ)) / 8 =
+      ((x' : Fin 24 → ℤ) ⬝ᵥ (y' : Fin 24 → ℤ)) / 8
     rw [leechIntEquivCarrier_dotProduct]
 
 /-- `leechIntLattice` is unimodular, transported along `leechIntLatticeIsometry`. -/

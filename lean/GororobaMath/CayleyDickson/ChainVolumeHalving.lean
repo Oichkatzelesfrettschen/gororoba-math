@@ -257,7 +257,10 @@ theorem exists_sixtyFour_dim_clifford_eleven_submodule :
     halve_of_halfReflect 6 1#7 (by decide) (by decide) (chainOmegaLin ℝ)
       (chainOmegaLin_sq ℝ) anti_halfReflect_chainOmegaLin
       (commute_mulLeft_chainOmegaLin ℝ (by decide))
-  refine ⟨U, by omega, fun p hp => hstab _ (commute_mulLeft_chainOmegaLin ℝ hp)⟩
+  have hdim64 : Module.finrank ℝ U = 64 := by
+    change 2 * Module.finrank ℝ U = 128 at hdim
+    omega
+  refine ⟨U, hdim64, fun p hp => hstab _ (commute_mulLeft_chainOmegaLin ℝ hp)⟩
 
 end ChainOmegaLin
 
