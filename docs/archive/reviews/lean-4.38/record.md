@@ -44,3 +44,14 @@ The replay function moved from its v4.35.0 text to its last upstream version,
 commit 4e48c961a of lean4, which also rejects a module whose constant names
 disagree with its constants. Four modules that main gained during the review
 were brought to the new Mathlib.
+`ci/check_external_kernels.sh` required `nanoda_bin`, which 4.38.0-rc2 no
+longer bundles (upstream PR 16903, until nanoda follows the kernel changes of
+PR 14977). On this one toolchain the script runs con-leche and con-ron and
+says that nanoda did not run; on any other a missing checker is an error.
+Neither reader saw this change.
+
+The full gate on c755c25e stopped at the scan for repeated names. Lean 4.38
+generates `match_N.congr_eq_N` (180 repetitions) and
+`_sparseCasesOn_N.else_eq` (2) in each module that needs them. The scan now
+counts these two forms as generated under a parent of that kind and without a
+declaration range; five guards fix what it accepts and rejects.
