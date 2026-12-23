@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/Nonassociative/Associator.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 six simp calls that leave a goal open, written as simp only.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -23,9 +24,9 @@ public import Mathlib.Algebra.Ring.Associator
 Basic API for the associator `⁅x, y, z⁆ = (x * y) * z - x * (y * z)` on a non-unital,
 non-associative ring: additivity in each argument, behaviour under negation and zero.
 
-⚠ **`associator` is mathlib's, not ours.** Mathlib already defines the ring-theoretic associator;
-we import it and only add the multilinearity API. Do not redefine it. (If a future mathlib bump
-moves or renames it, fix the import — do not introduce a local copy. See overview §0.)
+Warning: **`associator` is mathlib's, not ours.** Mathlib already defines the ring-theoretic
+associator; we import it and only add the multilinearity API. Do not redefine it. (If a future
+mathlib bump moves or renames it, fix the import — do not introduce a local copy. See overview §0.)
 
 ## Main results
 

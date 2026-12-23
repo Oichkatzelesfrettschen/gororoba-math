@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/Basic.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -57,7 +58,7 @@ need not be unique; two conic structures on the same algebra have different conj
 is a field-free definition taking `C` as an argument, and no `StarRing` instance is (or can be)
 declared.
 
-⚠ **Alternativity alone does not make conjugation an anti-homomorphism over a ring.** The
+Warning: **Alternativity alone does not make conjugation an anti-homomorphism over a ring.** The
 obstruction `traceDefect x y = t(x)t(y) - n(x, y) - t(xy)` vanishes identically over a field, but
 not over an arbitrary commutative ring, even for **associative** `A`. This is not new: `GPR 16.10`
 gives the exact criterion (conjugation is an involution iff the obstruction lies in `Ann(A)`), the
@@ -114,7 +115,7 @@ theorem norm_sub (x y : A) :
 /-- The **trace** of a conic algebra: `t(x) = n(1, x)`, the un-halved polar form of the norm,
 evaluated at the unit (`GPR 16.2`).
 
-⚠ `t(1) = 2`, not `1`: this is `QuadraticMap.polar`, not `QuadraticMap.associated`. -/
+Warning: `t(1) = 2`, not `1`: this is `QuadraticMap.polar`, not `QuadraticMap.associated`. -/
 def trace : A →ₗ[k] k := C.norm.polarBilin 1
 
 omit [SMulCommClass k A A] [IsScalarTower k A A] in
@@ -227,8 +228,8 @@ negative of the obstruction `t(x, y) - n(x, conj y)` appearing in `GPR 16.5(11)`
 (where `t(x, y)` denotes the *bilinear* trace `t(xy)`, and `n(x, conj y) = t(x)t(y) - n(x, y)` by
 `GPR 16.5(10)`). Equivalently it is the difference of the two sides of the identity
 `t(xy) = t(x)t(y) - n(x, y)`, which holds in every composition algebra but not in every conic
-algebra. See the ⚠ in the module docstring for an associative conic algebra over `ℤ/4` with nonzero
-trace defect. -/
+algebra. See the warning in the module docstring for an associative conic algebra over `ℤ/4` with
+nonzero trace defect. -/
 def traceDefect (x y : A) : k :=
   C.trace x * C.trace y - QuadraticMap.polar C.norm x y - C.trace (x * y)
 
@@ -342,7 +343,7 @@ scalar multiple of `1`.
 
 Over a field this forces `traceDefect x y = 0` (`traceDefect_eq_zero`): if the scalar were nonzero,
 `x` would lie in `k · 1`, where the defect vanishes anyway. Over a general commutative ring it does
-not — see the ⚠ in the module docstring. -/
+not — see the warning in the module docstring. -/
 theorem traceDefect_smul_eq_smul_one (x y : A) :
     C.traceDefect x y • x
       = (C.trace y * C.norm x - QuadraticMap.polar C.norm x (x * y)) • (1 : A) := by
@@ -365,8 +366,8 @@ variable {K : Type u} {A : Type v} [Field K] [NonAssocRing A] [Module K A]
 /-- Over a **field**, the trace defect of an alternative conic algebra vanishes:
 `t(xy) = t(x)t(y) - n(x, y)`.
 
-⚠ The field hypothesis is doing real work; see the ⚠ in the module docstring for an associative
-conic algebra over `ℤ/4` whose trace defect is nonzero. -/
+Warning: The field hypothesis is doing real work; see the warning in the module docstring for an
+associative conic algebra over `ℤ/4` whose trace defect is nonzero. -/
 theorem traceDefect_eq_zero (x y : A) : C.traceDefect x y = 0 := by
   by_cases hx : ∃ a : K, x = a • (1 : A)
   · obtain ⟨a, rfl⟩ := hx

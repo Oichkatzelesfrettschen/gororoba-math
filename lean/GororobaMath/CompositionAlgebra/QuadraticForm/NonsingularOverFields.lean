@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/QuadraticForm/NonsingularOverFields.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 one named argument in finrank_ker_polarBilin_le_one_of_isAlgClosed.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -47,9 +48,9 @@ this development defines no competing radical or non-degeneracy predicate.
   condition (1) and mathlib's predicate agree; that is
   `QuadraticForm.isEKMNondegenerate_iff_nondegenerate` below.
 
-⚠ Do not read mathlib's `QuadraticMap.Nondegenerate` as GPR's "non-degenerate": it is strictly
-stronger, and over a field it is GPR's **non-singular** rung. GPR's "non-degenerate" is the bare
-`radical Q = ⊥`, i.e. `QuadraticForm.IsGPRNondegenerate`.
+Warning: Do not read mathlib's `QuadraticMap.Nondegenerate` as GPR's "non-degenerate": it is
+strictly stronger, and over a field it is GPR's **non-singular** rung. GPR's "non-degenerate" is the
+bare `radical Q = ⊥`, i.e. `QuadraticForm.IsGPRNondegenerate`.
 
 ## Main results
 

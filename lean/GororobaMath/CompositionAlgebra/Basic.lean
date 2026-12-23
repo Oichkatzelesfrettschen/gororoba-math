@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/Basic.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -32,7 +33,7 @@ The mathematical content is entirely in `Conic/Kirmse.lean`, where the Kirmse de
 that happens here is the passage from the composition-algebra hypothesis,
 `QuadraticForm.IsGPRNonsingular`, to `QuadraticForm.IsGPRNondegenerate`.
 
-⚠ **That passage is not free over a ring.** Non-singularity does not imply that the radical
+Warning: **That passage is not free over a ring.** Non-singularity does not imply that the radical
 vanishes: `QuadraticForm.rankOne 1` over `𝔽₂[t]/(t²)` is non-singular but has `t` in its radical.
 Over a field, non-singularity implies a vanishing radical, because it includes the trivial base
 change (`QuadraticForm.radical_eq_bot_of_radical_baseChangeOfProjective_eq_bot`) — only that

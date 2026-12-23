@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/CayleyDicksonIff.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -60,10 +61,10 @@ are read off from the regularity of the double, which is the only step that pass
    (`ConicAlgebra.isMultiplicative_of_isMultiplicative_cay`), and it is non-singular because it is
    regular (`GN (C.8.1)`).
 
-⚠ The Lean statement `(C.cay μ).IsComposition` needs the module `B × B` to be finitely generated
-projective, and that instance is found from `B`. So `B` is assumed finitely generated projective
-throughout, where `GPR` derives this from the corresponding property of `Cay(B, μ)`, of which `B`
-is a direct summand. The two hypotheses are equivalent.
+Warning: The Lean statement `(C.cay μ).IsComposition` needs the module `B × B` to be finitely
+generated projective, and that instance is found from `B`. So `B` is assumed finitely generated
+projective throughout, where `GPR` derives this from the corresponding property of `Cay(B, μ)`, of
+which `B` is a direct summand. The two hypotheses are equivalent.
 
 The facts about quadratic forms used in steps 3 and 4 — `QuadraticForm.isGPRRegular_prod_iff`,
 `QuadraticForm.IsGPRRegular.smul_of_isUnit` and `QuadraticForm.isUnit_of_isGPRRegular_smul` — are

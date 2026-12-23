@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/Composition/Tower.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 one lemma name that this Mathlib deprecates (LinearEquiv.coe_coe).
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -62,14 +63,14 @@ This is what the file supplies, and it is what "`C` is exhausted" turns into:
   the full-support hypothesis that `GPR 19.16(a)` consumes, via
   `Module.finrank_baseChange_of_rankAtStalk_eq`.
 
-⚠ `[Nontrivial k]` is a genuine hypothesis of the induction, not decoration: over the zero ring
-`Spec k` is empty, every rank statement is vacuous, and the bound `2s ≤ r` that makes the tower
+Warning: `[Nontrivial k]` is a genuine hypothesis of the induction, not decoration: over the zero
+ring `Spec k` is empty, every rank statement is vacuous, and the bound `2s ≤ r` that makes the tower
 terminate cannot be read off from any prime. (The conclusion still holds there, since every module
 is trivial, but by a different argument.)
 
-⚠ The subalgebra produced at each step is the **image** of `ConicAlgebra.cayToAlgebra`, packaged
-existentially by `ConicAlgebra.exists_subalgebra_equiv_cay` rather than as a definition: its
-closure under multiplication needs the orthogonality and invertibility hypotheses, and
+Warning: The subalgebra produced at each step is the **image** of `ConicAlgebra.cayToAlgebra`,
+packaged existentially by `ConicAlgebra.exists_subalgebra_equiv_cay` rather than as a definition:
+its closure under multiplication needs the orthogonality and invertibility hypotheses, and
 overview §2 keeps hypotheses off definitions.
 
 ## Main results

@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/Conic/Defs.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 two simp calls that leave a goal open, written as simp only.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -50,9 +51,9 @@ conjugation) is a function of `C`.
 characteristic-2 purely inseparable example (`GPR 19.4`) must be conic with an identically zero
 polar form. Anything stronger belongs on theorems, not here.
 
-⚠ **Un-halved polar.** The degree-two identity uses `QuadraticMap.polar` — `n(x + y) - n x - n y`
-— and never `QuadraticMap.associated`, which is half of it and requires `Invertible 2`. In
-particular `n(1, 1) = 2`, not `1`. See overview §6(a).
+Warning: **Un-halved polar.** The degree-two identity uses `QuadraticMap.polar` —
+`n(x + y) - n x - n y` — and never `QuadraticMap.associated`, which is half of it and requires
+`Invertible 2`. In particular `n(1, 1) = 2`, not `1`. See overview §6(a).
 
 **Typeclass shape.** A unital non-associative `k`-algebra is spelled
 `[NonAssocRing A] [Module k A] [SMulCommClass k A A] [IsScalarTower k A A]`, mathlib's idiom for a
@@ -118,7 +119,7 @@ omit [SMulCommClass k A A] [IsScalarTower k A A] in
 /-- **A conic algebra is determined by its norm.** The remaining two fields are propositions, so
 two conic structures on the same algebra with the same norm are equal.
 
-⚠ This says nothing about *uniqueness* of the norm, which is false in general and holds for
+Warning: This says nothing about *uniqueness* of the norm, which is false in general and holds for
 finitely generated projective algebras only — see `ConicAlgebra.norm_eq_of_projective`. -/
 @[ext] theorem ext {C D : ConicAlgebra k A} (h : C.norm = D.norm) : C = D := by
   rcases C with ⟨n, hn₁, hn₂⟩

@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/Examples.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -34,11 +35,11 @@ two-sided inverse of `x`.
 
 Note that the inverse is obtained here **without** alternativity or associativity: the identity
 `x (conj x) = (conj x) x = n(x)·1` holds in every conic algebra, so the inverse is immediate once
-`n(x)` is a unit (`ConicAlgebra.hasTwoSidedInverses_of_anisotropic`). ⚠ That is **not** yet division
-in the sense of `GPR 8.6` (bijective left and right multiplication by nonzero elements): the real
-sedenions are anisotropic, so have such inverses, but have zero divisors (`GPR Exc. 19.29(e)`,
-`ConicAlgebra.not_isDivision_realSedenion`). Alternativity is what upgrades the inverse to division
-— `(conj x)(xy) = n(x) y` — and the four algebras here are alternative
+`n(x)` is a unit (`ConicAlgebra.hasTwoSidedInverses_of_anisotropic`). Warning: That is **not** yet
+division in the sense of `GPR 8.6` (bijective left and right multiplication by nonzero elements):
+the real sedenions are anisotropic, so have such inverses, but have zero divisors
+(`GPR Exc. 19.29(e)`, `ConicAlgebra.not_isDivision_realSedenion`). Alternativity is what upgrades
+the inverse to division — `(conj x)(xy) = n(x) y` — and the four algebras here are alternative
 (`ConicAlgebra.isDivision_of_anisotropic`, applied in `ConicAlgebra.isDivision_realOctonion`).
 
 ## Main results
@@ -131,8 +132,8 @@ end OrderedField
 
 /-! ### The real octonions
 
-⚠ `RealComplex` and `RealQuaternion` are the Cayley–Dickson doubles, not mathlib's `Complex` and
-`Quaternion ℝ`. The identifying `AlgEquiv`s are `ConicAlgebra.realComplexAlgEquiv` and
+Warning: `RealComplex` and `RealQuaternion` are the Cayley–Dickson doubles, not mathlib's `Complex`
+and `Quaternion ℝ`. The identifying `AlgEquiv`s are `ConicAlgebra.realComplexAlgEquiv` and
 `ConicAlgebra.realQuaternionAlgEquiv`, in `Composition/ComplexQuaternion.lean`. -/
 
 /-- `ℂ` as a Cayley–Dickson double, `Cay(ℝ, -1)`. -/

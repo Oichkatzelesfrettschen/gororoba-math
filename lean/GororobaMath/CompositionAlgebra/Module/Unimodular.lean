@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/Module/Unimodular.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 two consecutive simp calls of equivProdKerOfApplyEqOne joined into one.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -54,7 +55,7 @@ This is not a norm-theoretic notion — no quadratic form is in sight here — b
 ## Implementation notes
 
 GPR also states unimodularity geometrically: `m` is unimodular iff `m ⊗ 1_{κ(𝔭)} ≠ 0` for every
-`𝔭 ∈ Spec R` (i.e. `m` survives in every residue field). ⚠ That criterion needs `M` finitely
+`𝔭 ∈ Spec R` (i.e. `m` survives in every residue field). Warning: That criterion needs `M` finitely
 generated projective (`GPR 9.17`): in the `ℤ`-module `ℤ ⊕ ℤ/2` the element `(2, 1)` survives in
 every residue field, but no linear functional takes it to `1`. Only the two algebraic formulations
 above are formalized here; the geometric one is not. Note that residue fields cannot detect

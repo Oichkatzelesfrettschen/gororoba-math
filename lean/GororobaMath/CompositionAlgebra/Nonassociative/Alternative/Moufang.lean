@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Nonassociative/Alternative/Moufang.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -27,8 +28,8 @@ In any alternative ring the three **Moufang identities** hold:
 
 Modulo the flexible law (`IsAlternative.flexible`) these agree with the forms in `GPR 13.3`.
 
-⚠ **Load-bearing for Layer 6.** `GPR 18.1` derives the Cayley–Dickson identities from the *middle*
-Moufang identity together with the linearized left alternative law
+Warning: **Load-bearing for Layer 6.** `GPR 18.1` derives the Cayley–Dickson identities from the
+*middle* Moufang identity together with the linearized left alternative law
 (`IsAlternative.left_alt_linearized`). Both must remain available in exactly these shapes; if you
 restate them, check `Conic/CayleyDickson.lean` still elaborates.
 

@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/CayleyDicksonAssociative.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -66,7 +67,7 @@ discharge, and a global instance would be unsound. Use them with `letI` at the p
 rung of the tower is built. `Cay.algebra` is `Algebra.ofModule`, which needs exactly the
 `SMulCommClass`/`IsScalarTower` pair the double already carries.
 
-⚠ The involutivity hypothesis does *not* follow from commutativity and associativity over an
+Warning: The involutivity hypothesis does *not* follow from commutativity and associativity over an
 arbitrary base — see the trace-defect counterexample over `ℤ/4` — but it does as soon as `B` is
 finitely generated projective, or the base is a field.
 

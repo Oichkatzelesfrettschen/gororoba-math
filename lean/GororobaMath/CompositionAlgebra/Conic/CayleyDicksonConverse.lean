@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/CayleyDicksonConverse.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -138,8 +139,8 @@ composition then so does the norm of `B`, for every `μ`.
 
 Same embedding: `n_{Cay}(u, 0) = n_B(u) - μ·n_B(0) = n_B(u)`, and `(u, 0)(v, 0) = (uv, 0)`.
 
-⚠ This is the converse *implication*, not the sharp criterion. `GPR Exc. 18.18` says that for `B`
-multiplicative, `Cay(B, μ)` is multiplicative **if and only if** `μ[B, B, B] ⊆ Rad(Dn_B)`; that
+Warning: This is the converse *implication*, not the sharp criterion. `GPR Exc. 18.18` says that for
+`B` multiplicative, `Cay(B, μ)` is multiplicative **if and only if** `μ[B, B, B] ⊆ Rad(Dn_B)`; that
 characterization needs the associator formulas of `GPR 18.13` and is not proved here. The forward
 implication proved elsewhere (`ConicAlgebra.isMultiplicative_cay`) is the case `[B, B, B] = 0`. -/
 theorem isMultiplicative_of_isMultiplicative_cay (h : (C.cay μ).IsMultiplicative) :

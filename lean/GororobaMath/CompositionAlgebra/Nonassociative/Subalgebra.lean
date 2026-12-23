@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Nonassociative/Subalgebra.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -30,8 +31,8 @@ adds the missing one-field wrapper.
 
 ## Implementation notes
 
-⚠ This is deliberately not named `Subalgebra`: mathlib owns that name for associative algebras.
-The underlying multiplication and scalar-action API is inherited from
+Warning: This is deliberately not named `Subalgebra`: mathlib owns that name for associative
+algebras. The underlying multiplication and scalar-action API is inherited from
 `NonUnitalSubalgebra`; only the unit is new. With it a `NonAssocSubalgebra` is a `SubringClass`,
 from which mathlib supplies the unit, the casts and the `NonAssocRing` structure on each
 subalgebra (`SubringClass.toNonAssocRing`).

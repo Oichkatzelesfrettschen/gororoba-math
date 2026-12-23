@@ -13,6 +13,7 @@ Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import pa
 one lemma name that this Mathlib deprecates (LinearEquiv.coe_coe);
 map_add_of_mem_ker_polarBilin is map_add_of_left_mem_ker_polarBilin here,
 since Support/QuadraticFormBasic holds that name for the other argument.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -57,9 +58,9 @@ named after the source whose convention it follows.
 change, `GN C.8(e)`), and **regular** (the polar form is an isomorphism onto the dual, not just
 injective).
 
-⚠ **Over a general ring these do not form a linear ladder.** Since `radical Q` lies in the kernel
-of the polar form, regular ⇒ weakly regular ⇒ non-degenerate; and regular ⇒ non-singular for `M`
-finitely generated projective (`GN (C.8.1)`). Nothing else holds in general. `x²` over `𝔽₂` is
+Warning: **Over a general ring these do not form a linear ladder.** Since `radical Q` lies in the
+kernel of the polar form, regular ⇒ weakly regular ⇒ non-degenerate; and regular ⇒ non-singular for
+`M` finitely generated projective (`GN (C.8.1)`). Nothing else holds in general. `x²` over `𝔽₂` is
 non-degenerate (indeed non-singular) but not weakly regular, its polar form being zero; `x²` over
 `𝔽₂[ε]/(ε²)` is non-singular but has `ε` in its radical; and `2x²` over `ℤ` is weakly regular but
 not non-singular, since it vanishes modulo `2`. Over any field non-singular ⇒ non-degenerate (the
@@ -220,11 +221,11 @@ silently inheriting it. For a quadratic form `ϕ` over a field `F` with polar fo
 write `rad ϕ := {v ∈ rad b_ϕ : ϕ(v) = 0}` — precisely mathlib's `QuadraticMap.radical` — and call
 `ϕ` **regular** if `rad ϕ = 0`.
 
-⚠ **This is a third name for our `IsGPRNondegenerate`, not for `IsGPRRegular`.** `EKM`'s "regular"
-means `rad ϕ = 0`, matching `QuadraticForm.IsGPRNondegenerate`, *not* the bijective-polar-form
-`QuadraticForm.IsGPRRegular` above — a second, independent collision on top of the
-"non-degenerate" one already noted, both worth getting right before formalizing `EKM`'s statements
-here.
+Warning: **This is a third name for our `IsGPRNondegenerate`, not for `IsGPRRegular`.** `EKM`'s
+"regular" means `rad ϕ = 0`, matching `QuadraticForm.IsGPRNondegenerate`, *not* the
+bijective-polar-form `QuadraticForm.IsGPRRegular` above — a second, independent collision on top of
+the "non-degenerate" one already noted, both worth getting right before formalizing `EKM`'s
+statements here.
 
 `EKM Lemma 7.16` shows TFAE: (1) `ϕ_K` is `EKM`-regular for every field extension `K/F`;
 (2) `ϕ_K` is `EKM`-regular for some algebraically closed `K ⊇ F`; (3) `ϕ` is `EKM`-regular and

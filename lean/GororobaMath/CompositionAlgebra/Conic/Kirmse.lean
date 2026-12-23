@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/Kirmse.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -52,10 +53,10 @@ annihilated by `2` and by every `n(x, y)`; those parts are `Conic/Recognition.le
 Nothing here needs the polar form to be injective, so nothing here is
 troubled by characteristic 2, where the polar form of a non-singular form of odd rank has a kernel.
 
-⚠ **Non-degeneracy is not implied by non-singularity over a ring**, so this is not yet `GPR 19.3`
-for composition algebras over an arbitrary base: `QuadraticForm.rankOne 1` over `𝔽₂[t]/(t²)` is
-non-singular (`QuadraticForm.isGPRNonsingular_rankOne`) but has `t` in its radical. Over a *field*
-non-singularity does imply a vanishing radical
+Warning: **Non-degeneracy is not implied by non-singularity over a ring**, so this is not yet
+`GPR 19.3` for composition algebras over an arbitrary base: `QuadraticForm.rankOne 1` over
+`𝔽₂[t]/(t²)` is non-singular (`QuadraticForm.isGPRNonsingular_rankOne`) but has `t` in its radical.
+Over a *field* non-singularity does imply a vanishing radical
 (`QuadraticForm.radical_eq_bot_of_radical_baseChangeOfProjective_eq_bot`), which is what
 `Composition/Basic.lean` uses. Over a ring, alternativity of composition algebras is proved by a
 different route in `Composition/Alternative.lean`
@@ -85,14 +86,15 @@ the base-changed algebra is again a multiplicative conic algebra with vanishing 
 (`ConicAlgebra.IsComposition.baseChangeOfProjective`, `Composition/BaseChange.lean`), so the theorem
 below applies there.
 
-⚠ The second ingredient — residue-field detection — is **false**. Over `R = 𝔽₂[t]/(t²)`, the map
-`R → R`, `x ↦ t x`, is nonzero, yet `R` has the single maximal ideal `(t)` and the map vanishes
+Warning: The second ingredient — residue-field detection — is **false**. Over `R = 𝔽₂[t]/(t²)`, the
+map `R → R`, `x ↦ t x`, is nonzero, yet `R` has the single maximal ideal `(t)` and the map vanishes
 after base change to `R ⧸ (t) = 𝔽₂`. Base changing to every *field* over `R`, rather than every
 residue field, does not help: `t` is nilpotent, so it dies in every field over `R`. Nothing about
 finite generation or projectivity repairs this — residue fields simply cannot see a nilpotent, and
-this is the same phenomenon as the ⚠ above, where `t` sits in the radical of a non-singular form
-over exactly that ring. The proof in `Composition/Alternative.lean` therefore works over the base:
-regularity where the rank exceeds one, and commutativity and associativity outright in rank one.
+this is the same phenomenon as the warning above, where `t` sits in the radical of a non-singular
+form over exactly that ring. The proof in `Composition/Alternative.lean` therefore works over the
+base: regularity where the rank exceeds one, and commutativity and associativity outright in rank
+one.
 
 ## References
 

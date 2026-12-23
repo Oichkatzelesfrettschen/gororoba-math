@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/Multiplicative.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -37,8 +38,8 @@ projectivity, and nothing on `2`. Only additivity of the norm's polar form is us
 
 * `ConicAlgebra.IsMultiplicative` : `n(xy) = n(x) n(y)`.
 * `ConicAlgebra.HasTwoSidedInverses` : every nonzero element has a two-sided multiplicative
-  inverse. ⚠ This is **weaker** than being a division algebra in the sense of `GPR 8.6`; see its
-  docstring.
+  inverse. Warning: This is **weaker** than being a division algebra in the sense of `GPR 8.6`; see
+  its docstring.
 
 ## Main results
 
@@ -139,7 +140,7 @@ def IsMultiplicative : Prop := ∀ x y : A, C.norm (x * y) = C.norm x * C.norm y
 /-- **Every nonzero element has a two-sided inverse**: for each `x ≠ 0` there is `y` with
 `x * y = 1` and `y * x = 1`.
 
-⚠ **This property is weaker than being a division algebra as defined in `GPR 8.6`, and is
+Warning: **This property is weaker than being a division algebra as defined in `GPR 8.6`, and is
 deliberately not called `IsDivision`.** `GPR 8.6` calls `A` a division algebra when `A ≠ 0` and, for
 every `u ≠ 0`, the left and right multiplications `L_u` and `R_u` are bijective. Without
 associativity a two-sided inverse does not give that: the real sedenions have an anisotropic norm,

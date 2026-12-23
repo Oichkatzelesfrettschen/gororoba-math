@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/RankOneTwoFourEight.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -28,8 +29,8 @@ noncommutative in rank `4`; or alternative and nonassociative in rank `8`. In pa
 is `1`, `2`, `4`, or `8`. The positive identities descend from localizations, while the negative
 ones are detected over a residue field.
 
-⚠ **No LG hypothesis.** The tower that proves the field case runs over a field, and every field is
-an LG ring, so nothing here assumes `IsLGRing k`.
+Warning: **No LG hypothesis.** The tower that proves the field case runs over a field, and every
+field is an LG ring, so nothing here assumes `IsLGRing k`.
 
 ## The two halves
 

@@ -57,4 +57,14 @@ The Advisor asked for the fixture change of pull request 415 on this branch
 before its gate, and for the fixing commits in this record: both done. On
 3e0f8107 `sh ci/check.sh` in full passed on the compute workstation: 597
 modules built without a warning, no declaration outside the axiom list, and
-597 modules replayed through the kernel. After it only documents change.
+597 modules replayed through the kernel. After it only documents and docstrings change.
+
+## Hosted Codex round
+
+It read c72f503d and reports one finding.
+
+5. Codex, 44 warning signs in the ported docstrings against the emoji rule
+   of `AGENTS.md`: fixed. Each is written as a word in 27 files, and the
+   notice of modification of each file says so. A script that strips the
+   comments finds the code of the 27 files unchanged, and the prose equal
+   up to the signs and the line breaks.

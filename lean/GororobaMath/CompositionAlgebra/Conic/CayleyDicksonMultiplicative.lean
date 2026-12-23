@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/CayleyDicksonMultiplicative.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -44,10 +45,10 @@ common form by the two halves of norm-associativity
 (`ConicAlgebra.IsMultiplicative.polar_mul_left` and `.polar_mul_right`), and what stands between
 them is `v₂(u₁u₂) = (v₂u₁)u₂`.
 
-⚠ No hypothesis is needed on the conjugation of `B` — unlike `ConicAlgebra.isAlternative_cay`,
-which needs it to be an involution. Only `conj (conj z) = z` is used, and that holds in every
-conic algebra (`ConicAlgebra.conj_conj`). Nor is anything needed on `μ`, on `2`, or on the module
-underlying `B`.
+Warning: No hypothesis is needed on the conjugation of `B` — unlike
+`ConicAlgebra.isAlternative_cay`, which needs it to be an involution. Only `conj (conj z) = z` is
+used, and that holds in every conic algebra (`ConicAlgebra.conj_conj`). Nor is anything needed on
+`μ`, on `2`, or on the module underlying `B`.
 
 ## Main results
 

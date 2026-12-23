@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/Defs.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -51,9 +52,9 @@ separate: the algebra structure is in `A`'s instances, the module regularity is 
 `[Module.Finite k A] [Module.Projective k A]` instance arguments, and only the two genuinely
 norm-theoretic clauses are fields of `IsComposition`.
 
-⚠ **Finite generation is assumed here, where `GPR` derives it.** This is a genuine, if slight,
-divergence from `GPR 19.5`, and it goes in the direction of *less* generality. `GPR` assumes only
-that the underlying module is projective of locally constant rank — allowing that rank to be
+Warning: **Finite generation is assumed here, where `GPR` derives it.** This is a genuine, if
+slight, divergence from `GPR 19.5`, and it goes in the direction of *less* generality. `GPR` assumes
+only that the underlying module is projective of locally constant rank — allowing that rank to be
 infinite a priori — and then *proves* the rank is finite, indeed one of `1, 2, 4, 8` (`GPR 19.18`).
 We assume `[Module.Finite k A]` outright. The two definitions therefore pick out the same objects,
 but only a posteriori: ours builds in a conclusion of the theory rather than deriving it. So a
@@ -99,14 +100,14 @@ universe w'
 finitely generated projective (an instance argument, not a field) and whose norm is non-singular
 in `GPR`'s sense and multiplicative.
 
-⚠ **Finite generation is a hypothesis here and a theorem in `GPR`**, which assumes only projective
-of locally constant rank and derives finiteness of the rank from `GPR 19.18`. This definition is
-correspondingly, and very slightly, less general; see the module docstring.
+Warning: **Finite generation is a hypothesis here and a theorem in `GPR`**, which assumes only
+projective of locally constant rank and derives finiteness of the rank from `GPR 19.18`. This
+definition is correspondingly, and very slightly, less general; see the module docstring.
 
-⚠ **Non-singular, not regular and not non-degenerate.** `QuadraticForm.IsGPRNonsingular` is the
-base-change-stable vanishing of the radical (`GN C.8(e)`), which is what makes composition algebras
-stable under base change. It is strictly weaker than `QuadraticForm.IsGPRRegular` unless `2 ∈ kˣ`
-(`QuadraticForm.isGPRRegular_iff_isGPRNonsingular`), and it is not mathlib's
+Warning: **Non-singular, not regular and not non-degenerate.** `QuadraticForm.IsGPRNonsingular` is
+the base-change-stable vanishing of the radical (`GN C.8(e)`), which is what makes composition
+algebras stable under base change. It is strictly weaker than `QuadraticForm.IsGPRRegular` unless
+`2 ∈ kˣ` (`QuadraticForm.isGPRRegular_iff_isGPRNonsingular`), and it is not mathlib's
 `LinearMap.BilinForm.Nondegenerate`; see overview §6(b). -/
 structure IsComposition (C : ConicAlgebra k A) : Prop where
   /-- The norm is non-singular in `GPR`'s sense (`GN C.8(e)`): its radical vanishes after base
@@ -142,8 +143,8 @@ omit [SMulCommClass k A A] [IsScalarTower k A A] in
 /-- When `2 ∈ kˣ`, the norm of a composition algebra is **regular** (`GN (C.8.2)`), i.e. its polar
 form is an isomorphism onto the dual and not merely injective.
 
-⚠ The hypothesis on `2` is not removable: `ConicAlgebra.baseRing k` is a composition algebra whose
-norm is `QuadraticForm.rankOne 1`, and over `ℤ` that form is non-singular but not regular
+Warning: The hypothesis on `2` is not removable: `ConicAlgebra.baseRing k` is a composition algebra
+whose norm is `QuadraticForm.rankOne 1`, and over `ℤ` that form is non-singular but not regular
 (`QuadraticForm.not_isGPRRegular_rankOne_one_int`). -/
 theorem isGPRRegular [Invertible (2 : k)] (h : C.IsComposition.{u, v, u}) :
     C.norm.IsGPRRegular :=

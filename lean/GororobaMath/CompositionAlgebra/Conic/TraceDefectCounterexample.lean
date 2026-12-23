@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/TraceDefectCounterexample.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -86,7 +87,7 @@ escape into the rest of the development.
 
 ## References
 
-* The ⚠ paragraph in `CompositionAlgebras/Conic/Basic.lean`, which this file substantiates.
+* The warning paragraph in `CompositionAlgebras/Conic/Basic.lean`, which this file substantiates.
 * [GPR] Garibaldi, Petersson, Racine, *Albert Algebras over Commutative Rings*, 16.10, 16.14, 17.4,
   17.6, and Exc. 17.8.
 * K. McCrimmon, the source of `GPR Exc. 17.8` (`GPR`'s reference [189]).

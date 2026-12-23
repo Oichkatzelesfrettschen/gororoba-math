@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/Octonion.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -48,8 +49,8 @@ What is proved *positively* here is that `Cay₂` is commutative, `Cay₄` is as
 `Cay₈`
 is alternative with multiplicative norm — each over an arbitrary base.
 
-⚠ The *negative* half is genuinely characteristic-dependent and is therefore **not** stated in
-this file. Over a base in which `2 = 0` the conjugation of `Cay₂` is again the identity, so
+Warning: The *negative* half is genuinely characteristic-dependent and is therefore **not** stated
+in this file. Over a base in which `2 = 0` the conjugation of `Cay₂` is again the identity, so
 `ConicAlgebra.mul_comm_cay` applies once more and the tower stays commutative — the ranks still
 double, but the algebras do not become non-commutative and then non-associative in the classical
 way. The explicit witnesses that `ℍ` is not commutative and `𝕆` is not associative are proved
@@ -84,7 +85,7 @@ side conditions are discharged by theorems (`ConicAlgebra.baseRing_conj_apply` a
 `ConicAlgebra.ConjIsInvolution.cay` above it) rather than assumed, so there is nothing for instance
 search to guess. This is what makes the tower usable without `letI` at every step.
 
-⚠ `Cay₄` is **not** mathlib's `QuaternionAlgebra`, and the two are incomparable in general —
+Warning: `Cay₄` is **not** mathlib's `QuaternionAlgebra`, and the two are incomparable in general —
 see
 overview trap 3. `QuaternionAlgebra` takes arbitrary structure constants and always produces a
 *free* module; `Cay₄` produces a composition algebra exactly under the hypotheses below. Relating
@@ -134,7 +135,7 @@ theorem isMultiplicative_cay₂ : (cay₂ k μ₁).IsMultiplicative :=
 
 /-- The **rank-4** Cayley–Dickson algebra `Cay(Cay(k, μ₁), μ₂)` — a quaternion algebra.
 
-⚠ Not mathlib's `QuaternionAlgebra`; see the module docstring. -/
+Warning: Not mathlib's `QuaternionAlgebra`; see the module docstring. -/
 abbrev Cay₄ : Type u := Cay (cay₂ k μ₁) μ₂
 
 /-- The conic structure on `Cay₄`. -/

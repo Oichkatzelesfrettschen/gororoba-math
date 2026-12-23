@@ -12,6 +12,7 @@ LeanPool/CompositionAlgebrasOverRings/Module/VectorProduct.lean
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 one lemma name that this Mathlib deprecates (Finsupp.smul_apply); one simp
 call that leaves a goal open is written as simp only.
+The warning signs of its docstrings are written as words.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -72,7 +73,7 @@ octonion algebra, produces a pair directly and never has to exhibit `θ`.
 
 ## Implementation notes
 
-⚠ **The orientation is not part of the data.** `GPR 22.14` starts from `(M, θ)` with `M` of
+Warning: **The orientation is not part of the data.** `GPR 22.14` starts from `(M, θ)` with `M` of
 rank three; a `VectorProductPair` is what `θ` produces. The construction here proves the based
 calculation by dualizing `θ` through the canonical exterior-power pairing (`GPR 21.7`) and
 checking that the two volume coefficients are inverse. The arbitrary finite-projective case is
