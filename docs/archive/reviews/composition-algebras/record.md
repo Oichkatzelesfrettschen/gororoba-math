@@ -1,0 +1,39 @@
+# Review record: composition algebras over commutative rings
+
+Pull request 416, branch `algebra/composition-algebras`, tier T3, stacked on
+pull request 415. Two readers read 3516a5ec with one brief of seven claims
+and the full list of differences from the source files: `agy` on
+gemini-4-neon-low, and the free `opencode-go/subq-savant-1.4-free` reader,
+which reads files and can run neither git nor Lean. Their findings agree.
+
+| Claim | agy | Savant | Disposition |
+|---|---|---|---|
+| 1. The table states what the declarations prove | two rows wrong | the same two rows | fixed, see 1 and 2 |
+| 2. No definition is vacuous | holds | holds, with the instances named | holds |
+| 3. The differences from the source change no statement | holds | holds | holds |
+| 4. Headers and notices are complete | holds | holds | holds |
+| 5. No clash and no global effect on existing modules | four global instances | the same four | boundary, see 3 |
+| 6. Nothing widens the trusted base | holds | holds | holds |
+| 7. Scope sentences | holds | holds | holds |
+
+## Findings and dispositions
+
+1. Both, the row of `CompositionAlgebra/Tower` omits that the ring is
+   nontrivial, names no declaration and claims the whole tower: fixed. The
+   row names `rank_eq_two_or_exists_bijective_cayToAlgebra`, states its one
+   step and says that the descent repeats it.
+2. Both, the row on zero divisors names `not_isDivision_realSedenion`, which
+   is weaker: fixed, it names `exists_mul_eq_zero_realSedenion`.
+3. Both, three `IsTorsionFree` instances and `CompatibleSMul.tensorProduct`
+   are global instances on Mathlib types, and the root module imports them:
+   boundary. The port keeps the instances of its source. No module outside
+   `CompositionAlgebra` imports the port, and only three audit files import
+   the root, so no existing proof sees them. A consumer that imports the
+   root does.
+
+## Measured
+
+A script compared the 73 files with their sources at the named commits: 60
+are equal apart from the header, the import paths and blank lines, and the
+other 13 differ in 70 lines of a listing that holds one changed declaration
+line, the renamed lemma.

@@ -106,9 +106,9 @@ Commutative Rings*; GPR below is that book.
 |---|---|---|
 | CompositionAlgebra/RankOneTwoFourEight | `ConicAlgebra.IsComposition.rankAtStalk_classification` | GPR 19.18: a composition algebra of constant rank over a nontrivial commutative ring has rank 1, 2, 4 or 8, with the structure in each rank. |
 | CompositionAlgebra/CayleyDicksonIff | `ConicAlgebra.isComposition_cay_iff` | GPR 19.14: for a conic algebra B whose module is finitely generated projective, Cay(B, μ) is a composition algebra exactly when B is a regular associative composition algebra and μ is a unit. |
-| CompositionAlgebra/Tower | GPR 19.17 | Over an LG ring, a composition algebra of constant rank above 1 is an iterated Cayley-Dickson double of a subalgebra of rank 2. |
+| CompositionAlgebra/Tower | `ConicAlgebra.IsComposition.rank_eq_two_or_exists_bijective_cayToAlgebra` | One step of GPR 19.17: over a nontrivial LG ring, a composition algebra of constant rank r > 1 has rank 2 or is, by a bijective isometry that keeps the unit and the product, the double Cay(B, -n(v)) of a subalgebra B of rank r/2 with regular norm, for a v of unit norm n(v). The tower down to rank 2 repeats the step and is not a separate theorem. |
 | CompositionAlgebra/Sedenion | `ConicAlgebra.not_isComposition_conicAlgebra_realSedenion` | No conic structure on the real sedenions is a composition algebra. |
-| CompositionAlgebra/Sedenion | `ConicAlgebra.hasTwoSidedInverses_realSedenion`, `ConicAlgebra.not_isDivision_realSedenion` | Every nonzero real sedenion has a two-sided inverse, and the algebra has zero divisors. |
+| CompositionAlgebra/Sedenion | `ConicAlgebra.hasTwoSidedInverses_realSedenion`, `ConicAlgebra.exists_mul_eq_zero_realSedenion` | Every nonzero real sedenion has a two-sided inverse, and the algebra has zero divisors; `ConicAlgebra.not_isDivision_realSedenion` follows. |
 
 Not ported: the classification of composition algebras by their norms, about 108 further files of which most support orthogonal groups,
 and the modules that rest on it. Docstrings cite some of those modules, such as `Composition/ComplexQuaternion.lean`.
