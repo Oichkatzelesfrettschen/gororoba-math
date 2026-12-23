@@ -75,7 +75,7 @@ theorem splitRadix_bound {B v : ℤ} (hB : 0 < B) (hv : |v| ≤ B * (B - 1)) :
   rw [splitRadix_eq hB]
   generalize v / B = q at q_le le_q r_top ⊢
   generalize v % B = r at r1 r2 r_top ⊢
-  split_ifs <;> (try dsimp only) <;> simp only [abs_le] <;>
+  split_ifs <;> dsimp only <;> simp only [abs_le] <;>
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> omega
 
 /-- The residue `B (B-1) + 1` has the digit `h = B`. -/
