@@ -78,6 +78,9 @@ jobs:
           auto-config: "false"
           build: "false"
           use-mathlib-cache: "true"
+          # The action would save the downloaded packages (2.2 GB) for every
+          # commit, and the 10 GB of the repository then drop lean-build-*.
+          use-github-cache: "false"
       # The last step of this job saves the tree on a push to main, and so does
       # the lean workflow after a green dispatch on main. Without a restored
       # tree the build compiles every module (AGENTS.md, "Landing").
