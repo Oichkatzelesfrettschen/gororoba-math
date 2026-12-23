@@ -2,3 +2,6 @@
 # title, a name or an upstream identifier.
 # The checker's own fixtures hold British words.
 path ci/check_us_spelling.py
+# Declarations of the ported Lean_VOA sources (docs/upstream-ports.md, LatticesAndCodes).
+text periodisation
+text Periodisation
