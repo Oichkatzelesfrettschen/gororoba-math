@@ -3,9 +3,9 @@ Copyright (c) 2023 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Sebastian Ullrich
 
-`replayFromImports` is copied verbatim from `src/lean/LeanChecker.lean` of Lean v4.35.0 (commit
-eb6cafb7290e8bd5f2937522d8d804f58f02bafc); the driver below it is this repository's. At Lean 4.38
-`leanchecker` reads an export file alone, so `ci/check.sh` holds the function to its digest.
+`replayFromImports` is copied verbatim from `src/LeanChecker.lean` of the Lean repository at commit
+4e48c961a (2026-11-22), the last version before `leanchecker` kept its export mode alone; the driver
+below it is this repository's, and `ci/check.sh` holds the function to its digest.
 -/
 import Lean.CoreM
 import Lean.Replay
@@ -45,7 +45,12 @@ unsafe def replayFromImports (module : Name) : IO Unit := do
   let env ← finalizeImport s mod.imports {} 0 false false (isModule := true)
   let mut newConstants := {}
   -- Collect constants from last ("most private") part, which subsumes all prior ones
-  for name in parts[parts.size-1].1.constNames, ci in parts[parts.size-1].1.constants do
+  let lastPart := parts[parts.size-1].1
+  unless lastPart.constNames.size == lastPart.constants.size do
+    throw <| IO.userError s!"module {module} has {lastPart.constNames.size} constant names but {lastPart.constants.size} constants"
+  for name in lastPart.constNames, ci in lastPart.constants do
+    if newConstants.contains name then
+      throw <| IO.userError s!"module {module} declares '{name}' more than once"
     newConstants := newConstants.insert name ci
   discard <| env.toKernelEnv.replay newConstants
   env.freeRegions
