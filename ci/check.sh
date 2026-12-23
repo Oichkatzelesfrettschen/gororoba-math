@@ -60,7 +60,9 @@
 #  10. ci/gram_quartic_lean.py --self-test requires its identity check, byte
 #      comparison, line wrapper and write confinement to refuse known-bad
 #      inputs, and --check requires the five generated modules of the
-#      level-five Gram quartic to equal their rendering byte for byte.
+#      level-five Gram quartic to equal their rendering byte for byte;
+#      ci/gram_stationary_dim32.py checks its exact stationary points by two
+#      products and rejects changed points, values and signs.
 # Needs git, shellcheck, ruff at the version ci/ruff-version names (the
 # workflows install that version), actionlint, lake (elan, with the toolchain
 # of lean/lean-toolchain; not needed with --quick) and Python 3 (PYTHON,
@@ -216,6 +218,8 @@ cmp "$work/fifth.v" rocq/quantum/GramFifthRows.v
 "$PYTHON" -I -B -Werror ci/gram_sixth.py
 "$PYTHON" -I -B -Werror ci/gram_fold.py --assemble >"$work/GramFoldAll.lean"
 cmp "$work/GramFoldAll.lean" lean/certificates/GramFoldAll.lean
+"$PYTHON" -I -B -Werror ci/gram_stationary_dim32.py --self-test
+"$PYTHON" -I -B -Werror ci/gram_stationary_dim32.py --check
 "$PYTHON" -I -B -Werror ci/gram_contact.py >"$work/GramContact.lean"
 cmp "$work/GramContact.lean" lean/certificates/GramContact.lean
 sha256sum -c --quiet docs/archive/measurements/gram-pencil.sha256
