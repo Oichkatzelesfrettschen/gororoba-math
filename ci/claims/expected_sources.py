@@ -32,13 +32,14 @@ Without an option the script checks, for every listed source:
 
 `--write` rebuilds the list from the ledger using the pinned commits and
 digests of their source texts. TOWER_CLAIMS selects the registry entries
-at TOWER_COMMIT and NULL_CONE_CLAIMS those at NULL_CONE_COMMIT. Other
-registry entries use OPEN_COMMIT.
+at TOWER_COMMIT, NULL_CONE_CLAIMS those at NULL_CONE_COMMIT and
+SUPERSESSION_CLAIMS those at SUPERSESSION_COMMIT. Other registry entries
+use OPEN_COMMIT.
 
 Calibration. Before a verdict counts the checks run on known-bad copies (a
 changed digest, a stale registry commit, a listed line moved to a heading, a findings-ledger row left
-out, a drifted ledger statement, a refuted claim marked proved) and must
-report each.
+out, a drifted ledger statement, a refuted claim marked proved, a superseded
+claim at the commit that still asserts it) and must report each.
 
 Exit status: 0 the list matches the repositories (or was written); 1 a check
 failed; 2 a checkout, a commit or a tool is missing, or the calibration failed.
@@ -67,6 +68,9 @@ TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
 # The nullity rule of the null cone, read at the merge that registers it.
 NULL_CONE_COMMIT = "2db85464d2d1633db24b220f170917b09c174289"
 NULL_CONE_CLAIMS = {"C-1805"}
+# C-168 and C-1342 with the status Superseded and their successor C-1796, read at the merge that registers both.
+SUPERSESSION_COMMIT = "924cf1da98e3247e946abcc12c7ce48c55ff59d1"
+SUPERSESSION_CLAIMS = {"C-168", "C-1342", "C-1796"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
@@ -149,6 +153,8 @@ def registry_pin(claim_id: str) -> str:
     """Keep unrelated claims and document locators at the original revision."""
     if claim_id in NULL_CONE_CLAIMS:
         return NULL_CONE_COMMIT
+    if claim_id in SUPERSESSION_CLAIMS:
+        return SUPERSESSION_COMMIT
     return TOWER_COMMIT if claim_id in TOWER_CLAIMS else OPEN_COMMIT
 
 
@@ -162,7 +168,7 @@ class Repositories:
     @cache  # noqa: B019 - one instance per run
     def claims(self) -> dict[str, dict[str, str]]:
         claims = {}
-        for commit in (OPEN_COMMIT, TOWER_COMMIT, NULL_CONE_COMMIT):
+        for commit in (OPEN_COMMIT, TOWER_COMMIT, NULL_CONE_COMMIT, SUPERSESSION_COMMIT):
             table = tomllib.loads(show(self.open, commit, "registry/claims.toml"))
             for claim in table["claim"]:
                 if registry_pin(claim["id"]) == commit:
@@ -289,6 +295,9 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
     unpinned = [list(row) for row in expected]
     unpinned[index_of(unpinned, re.compile(r"^gororoba-open:C-1805$"))][1] = OPEN_COMMIT
     cases["the null cone rule at the historical commit"] = (unpinned, ledger)
+    asserted = [list(row) for row in expected]
+    asserted[index_of(asserted, re.compile(r"^gororoba-open:C-1342$"))][1] = OPEN_COMMIT
+    cases["a superseded claim at the commit that still asserts it"] = (asserted, ledger)
     heading = [list(row) for row in expected]
     line = index_of(heading, re.compile(r"^gororoba-quantum:docs/[^#]+\.md:[0-9]+#"))
     heading[line][0] = re.sub(r":[0-9]+#", ":1#", heading[line][0], count=1)
