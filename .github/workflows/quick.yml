@@ -65,11 +65,15 @@ jobs:
     name: build
     runs-on: ubuntu-26.04
     # The first 1450-state sixth-moment table takes 328 s on one local core.
-    # Successful runs of 2026-12-21 took 66 to 72 minutes, and one stopped at
-    # the former limit of 75 with five of 9506 build jobs left. The setup took
-    # 2 minutes; the build step has 95 and the save 10, so a build that passes
-    # late still leaves the save its time.
-    timeout-minutes: 110
+    # Successful runs of 2026-12-21 and 22 that rebuilt the nine
+    # GramSixthRows modules took 58 to 89 minutes in the build step, and the
+    # setup under 3 minutes. An evicted tree or a toolchain bump compiles
+    # every module: full builds in the lean workflow ended their build stage
+    # after 71 to 97 minutes, and the audit took a further 7 in a quick run,
+    # which leaves the slowest 15. The build step
+    # has 120 and the save 10, so a build that passes late still leaves the
+    # save its time.
+    timeout-minutes: 135
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
@@ -78,6 +82,9 @@ jobs:
           auto-config: "false"
           build: "false"
           use-mathlib-cache: "true"
+          # The action would save the downloaded packages (2.2 GB) for every
+          # commit, and the 10 GB of the repository then drop lean-build-*.
+          use-github-cache: "false"
       # The last step of this job saves the tree on a push to main, and so does
       # the lean workflow after a green dispatch on main. Without a restored
       # tree the build compiles every module (AGENTS.md, "Landing").
@@ -97,7 +104,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$HOME/.local/bin" actionlint
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Build the changed modules and audit the axioms
-        timeout-minutes: 95
+        timeout-minutes: 120
         run: sh ci/check.sh --build
       # Lake compares content hashes, so a stale tree costs time and never a
       # wrong object. This job saves on a push to main alone, since no other

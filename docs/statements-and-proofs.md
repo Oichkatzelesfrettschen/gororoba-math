@@ -11,12 +11,12 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   (a challenge module, below, holds `sorry` by design),
   and no `debug.skipKernelTC` outside `lean/ReplayFixture.lean`. The
   gate replays every tracked library module under `lean/GororobaMath/` through `ci/replay_modules.lean`, which
-  calls `replayFromImports` of the toolchain's `leanchecker` source (copied
-  verbatim from the Lean tag) on each named module, several processes at once,
+  calls `replayFromImports` of `leanchecker` at Lean commit 4e48c961a (copied verbatim and held
+  to its digest, since `leanchecker` reads export files alone at Lean 4.38) on each named module, several processes at once,
   and keeps `lean/GororobaMath.lean` to `module` and its imports
-  of the library, since `leanchecker` by hand reads its argument as a module-name
-  prefix and replays every matching module at once, so a call on the root
-  name replays the whole library concurrently (30.5 to 32.1 GB measured
+  of the library, since the `leanchecker` of Lean 4.35 read its argument as a module-name
+  prefix and replayed every matching module at once, so a call on the root
+  name replayed the whole library concurrently (30.5 to 32.1 GB measured
   with Lean 4.35.0 on the eight-module library of an earlier commit,
   against 6.4 GB for one module); a
   metaprogram can add a declaration that the build and the axiom audit
@@ -58,11 +58,17 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `CdTowerTwoTermBins.v` and `CdTowerAlignedPairTotal.v`.
   `ci/compare_isum.sh` compares the coordinates of `Tower.isum` over the integers with `isum` of
   `rocq/quantum/CdImaginarySumConference.v` at levels 1 to 6, and `ci/compare_am_exponent.sh` compares
-  `Tower.amExponent` with `am_exponent` of `rocq/quantum/CdTowerBasisSign.v` at levels 1 to 6; each
-  rejects a mutated Rocq reference, reads no other repository, and runs on demand.
+  `Tower.amExponent` with `am_exponent` of `rocq/quantum/CdTowerBasisSign.v` at levels 1 to 6, and
+  `ci/compare_gramgap.sh` compares `Local.dbl`, `Local.channels`, `Local.localCheck`, `Local.zeroSum` and
+  `Local.cubeTrace` of `GororobaMath.CayleyDickson.GramGap` with `dbl`, `pair`, `local_check`, `zero_sum` and
+  `trace_cube` of `rocq/quantum/GramGap.v` on all 128 orientation masks; each rejects a mutated Rocq
+  reference, reads no other repository, and runs on demand.
   `ci/compare_split_tower.sh` compares `ZT.mul` of `rocq/quantum/SplitDoublingTower.v` with
   `cd_multiply_split` of gororoba-open over the 12 signatures of levels 2 and 3, rejects a negated
   signature, and needs `GOROROBA_OPEN`, cargo and `rocq-9.3`.
+  `ci/compare_parameter_tower.sh` compares the product of `ParamTower` over the integers with `ZT.mul` of the same
+  source on 90 seeded cases at levels 1 to 5, zero parameters included, rejects a reference that reads the
+  parameters in reverse order, and needs `rocq-9.3`.
   `ci/compare_anf.sh` compares `Tower.anfCoeff`, `Tower.anfEval` and `Tower.anfDegree` with
   `anf_coef` and `anf_eval` of `rocq/quantum/CdSignRowAnf.v`, `anf_degree` of
   `rocq/quantum/CdAssociatorCensus.v` and with `boolean_anf.anf_coefficients`,
@@ -127,7 +133,10 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   dimensions up to 131073, once on the integer product of each chunk and once on `combine` of its HH, LL and SS
   accumulators over the `split` digits, and rejects both a kernel and a Lean recombination whose weight x * 128 becomes
   x * 129; each value of `combine` must lie in [0, p), and a recombination without its last reduction must leave that
-  range. Each runs on demand and rejects a
+  range; `ci/compare_wheel_elimination.sh` compares `WheelElimination.solve` of `LinearAlgebra/WheelElimination.lean`
+  over the wheel and over the common meadow of the rationals with `solve` and `meadow_solve` of gororoba-quantum's
+  `wheel_algebra.py` on 19076 systems of sizes 1 to 4, and rejects a wheel whose reciprocal of zero is bottom, a
+  meadow with `0^-1 = 0` and a loop whose elimination passes start one row late. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,
@@ -136,9 +145,11 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   level 5, 6 or 7, and on the coset-block circuits of the wide runs.
   `ci/check_external_kernels.sh` exports the dependency closure of each
   module's headline theorems with the toolchain's `leanexport` and checks it
-  with the external checkers Lean 4.35 bundles: `con-leche --verified` and
+  with the external checkers the toolchain bundles: `con-leche --verified` and
   `con-ron --verified`, whose `--help` states proved theorems that no file
-  declaring a theorem of type `False` is accepted, and `nanoda_bin`; an export
+  declaring a theorem of type `False` is accepted, and `nanoda_bin`, which Lean
+  4.38.0-rc2 ships without (upstream PR 16903), so there the verdict names two
+  checkers and says that nanoda did not run; an export
   may declare only `propext`, `Classical.choice` and `Quot.sound`. It first
   requires each to reject `ReplayFixture.bogus`, the export check to refuse
   `AuditFixture.declaredAxiom`, and each to accept a known-good theorem, and
@@ -149,21 +160,22 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
 
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
-  | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
-  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
+  | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
+  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `chain_volume`, `cz_matrix`, `e8_conjugation`,
   `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs`,
-  `three_plane`, `three_plane_device` and `walsh`; `GOROROBA_OPEN` by `split_tower`
+  `three_plane`, `three_plane_device`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`
   and `surreal_coefficients`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
   is.
   - Pinned bytes. A source that a retained record cites by sha256 keeps its
-    bytes and its tree ("Rocq sources").
+    bytes and its tree ("Rocq sources", which holds the one exception, a move
+    of the Lean toolchain).
   - Statement. A statement quantified over a class of rings, fields or
     modules, or over every level `k`, and a statement of real or complex
     analysis are proved in Lean on Mathlib. The Lean

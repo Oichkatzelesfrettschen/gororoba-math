@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.Analysis.CataldoRealExclusion
+import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.ODE.Gronwall
 
