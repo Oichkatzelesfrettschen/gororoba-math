@@ -56,4 +56,4 @@ only C-543, whose statement changed while its status stays Refuted and its row r
 
 ## Hosted round
 
-Filled in after the round.
+One Codex round on b41cce942: no finding and no thread. The `quick` workflow passed on that head.
