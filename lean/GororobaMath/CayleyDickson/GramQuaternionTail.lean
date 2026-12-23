@@ -79,11 +79,10 @@ private theorem shell (a : ℝ) (ha : 0 ≤ a) :
     have h := ((hasDerivAt_id' r).pow 2).div_const 2
     unfold F primitive
     convert (((h.const_add 1 |>.add ((h.pow 2).div_const 2)).neg.mul h.neg.exp).const_mul 8) using 1
-    all_goals
-      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_one, ne_eq,
-        OfNat.ofNat_ne_zero, not_false_eq_true, mul_div_cancel_left₀, Pi.pow_apply,
-        neg_add_rev, Pi.neg_apply, Pi.add_apply, mul_neg]
-      ring
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_one, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, mul_div_cancel_left₀, Pi.pow_apply,
+      neg_add_rev, Pi.neg_apply, Pi.add_apply, mul_neg]
+    ring
   have lim : Tendsto primitive atTop (𝓝 0) := by
     have t := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero
     have h := ((t 0).add (t 1) |>.add ((t 2).div_const 2)).neg

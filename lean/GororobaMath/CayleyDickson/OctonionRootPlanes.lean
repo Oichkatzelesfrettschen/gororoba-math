@@ -96,7 +96,7 @@ theorem action_bracket (a b : Column) :
   apply (basis K 3).ext
   intro i
   rw [basis_apply, LieRing.of_associative_ring_bracket, LinearMap.sub_apply,
-    Module.End.mul_apply, Module.End.mul_apply]
+    mul_apply_eq_comp, mul_apply_eq_comp]
   rw [action_e, action_e, map_zsmul, map_zsmul, action_e, action_e,
     action_e, smul_smul, smul_smul, BitVec.xor_assoc, BitVec.xor_assoc,
     BitVec.xor_comm b.shift, ← sub_smul]

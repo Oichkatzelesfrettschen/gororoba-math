@@ -145,7 +145,7 @@ theorem exists_ne_zero_of_two_lt_card (hH : ∀ u ∈ H, ∀ v ∈ H, u ^^^ v �
     {g : BitVec m → Bool} (hg : ∀ u v, g (u ^^^ v) = (g u ^^ g v)) :
     ∃ t ∈ H, t ≠ 0#m ∧ g t = false := by
   have h1 : 1 < (H.erase 0#m).card := by
-    have := Finset.pred_card_le_card_erase (s := H) (a := 0#m)
+    have := Finset.card_sub_one_le_card_erase (s := H) (a := 0#m)
     omega
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 h1
   rw [Finset.mem_erase] at ha hb

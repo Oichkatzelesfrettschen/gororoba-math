@@ -8,9 +8,8 @@ Authors: The Tau Ceti contributors
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/CayleyDickson/Quaternion.lean.
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib,
-and each mid-proof simp call written as the simp only call that simp? prints.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths, and each
+mid-proof simp call written as the simp only call that simp? prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -438,7 +437,7 @@ theorem normSq_nonneg : 0 ≤ normSq x :=
 /-- **The norm is definite**: only `0` has norm zero. -/
 @[simp]
 theorem normSq_eq_zero : normSq x = 0 ↔ x = 0 := by
-  rw [normSq_def, add_eq_zero_iff_of_nonneg Quaternion.normSq_nonneg Quaternion.normSq_nonneg,
+  rw [normSq_def, add_eq_zero_iff_of_nonneg_left Quaternion.normSq_nonneg Quaternion.normSq_nonneg,
     Quaternion.normSq_eq_zero, Quaternion.normSq_eq_zero, CayleyDickson.ext_iff, zero_fst,
     zero_snd]
 

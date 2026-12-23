@@ -11,12 +11,12 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   (a challenge module, below, holds `sorry` by design),
   and no `debug.skipKernelTC` outside `lean/ReplayFixture.lean`. The
   gate replays every tracked library module under `lean/GororobaMath/` through `ci/replay_modules.lean`, which
-  calls `replayFromImports` of the toolchain's `leanchecker` source (copied
-  verbatim from the Lean tag) on each named module, several processes at once,
+  calls `replayFromImports` of `leanchecker` at Lean commit 4e48c961a (copied verbatim and held
+  to its digest, since `leanchecker` reads export files alone at Lean 4.38) on each named module, several processes at once,
   and keeps `lean/GororobaMath.lean` to `module` and its imports
-  of the library, since `leanchecker` by hand reads its argument as a module-name
-  prefix and replays every matching module at once, so a call on the root
-  name replays the whole library concurrently (30.5 to 32.1 GB measured
+  of the library, since the `leanchecker` of Lean 4.35 read its argument as a module-name
+  prefix and replayed every matching module at once, so a call on the root
+  name replayed the whole library concurrently (30.5 to 32.1 GB measured
   with Lean 4.35.0 on the eight-module library of an earlier commit,
   against 6.4 GB for one module); a
   metaprogram can add a declaration that the build and the axiom audit
@@ -145,9 +145,11 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   level 5, 6 or 7, and on the coset-block circuits of the wide runs.
   `ci/check_external_kernels.sh` exports the dependency closure of each
   module's headline theorems with the toolchain's `leanexport` and checks it
-  with the external checkers Lean 4.35 bundles: `con-leche --verified` and
+  with the external checkers the toolchain bundles: `con-leche --verified` and
   `con-ron --verified`, whose `--help` states proved theorems that no file
-  declaring a theorem of type `False` is accepted, and `nanoda_bin`; an export
+  declaring a theorem of type `False` is accepted, and `nanoda_bin`, which Lean
+  4.38.0-rc2 ships without (upstream PR 16903), so there the verdict names two
+  checkers and says that nanoda did not run; an export
   may declare only `propext`, `Classical.choice` and `Quot.sound`. It first
   requires each to reject `ReplayFixture.bogus`, the export check to refuse
   `AuditFixture.declaredAxiom`, and each to accept a known-good theorem, and
@@ -172,7 +174,8 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   on two axes, checked in this order; a helper lemma goes where its result
   is.
   - Pinned bytes. A source that a retained record cites by sha256 keeps its
-    bytes and its tree ("Rocq sources").
+    bytes and its tree ("Rocq sources", which holds the one exception, a move
+    of the Lean toolchain).
   - Statement. A statement quantified over a class of rings, fields or
     modules, or over every level `k`, and a statement of real or complex
     analysis are proved in Lean on Mathlib. The Lean

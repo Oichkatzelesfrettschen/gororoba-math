@@ -71,7 +71,7 @@ theorem alignedPairCount_eq_zero_iff_anticommute {i j : BitVec k} (hij : i ≠ j
       refine (basis ℝ k).ext_elem fun d => ?_
       have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun d _ =>
         sq_nonneg (anticommEntry (R := ℝ) i j c d)).1 h1 d (Finset.mem_univ d)
-      rw [_root_.map_zero, Finsupp.zero_apply]
+      rw [_root_.map_zero, _root_.zero_apply]
       exact pow_eq_zero_iff two_ne_zero |>.1 h2
     let A : Tower ℝ k →ₗ[ℝ] Tower ℝ k :=
       mulLeft ℝ k (e ℝ k i) ∘ₗ mulLeft ℝ k (e ℝ k j) +
@@ -84,7 +84,7 @@ theorem alignedPairCount_eq_zero_iff_anticommute {i j : BitVec k} (hij : i ≠ j
   · intro h
     have hz : ∑ c, ∑ d, anticommEntry (R := ℝ) i j c d ^ 2 = 0 :=
       Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun d _ => by
-        rw [anticommEntry, h, _root_.map_zero, Finsupp.zero_apply, zero_pow two_ne_zero]
+        rw [anticommEntry, h, _root_.map_zero, _root_.zero_apply, zero_pow two_ne_zero]
     rw [hz] at hsum
     have : (alignedPairCount k i j : ℝ) = 0 := by linarith
     exact_mod_cast this

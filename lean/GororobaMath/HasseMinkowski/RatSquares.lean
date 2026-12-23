@@ -8,8 +8,8 @@ Authors: jayyswan
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/RatSquares.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths,
+and the lemma names that Mathlib v4.38.0-rc2 deprecates.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -68,7 +68,7 @@ lemma isSquare_nat_iff_even_factorization {n : ℕ} :
         Nat.factorization_eq_one_of_squarefree ha hp hpd
       have hfac : n.factorization p = 2 * b.factorization p + 1 := by
         rw [← hab, Nat.factorization_mul (pow_ne_zero 2 hb0) ha0, Nat.factorization_pow]
-        simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+        simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
         rw [hfac1]
       obtain ⟨c, hc⟩ := h p hp
       rw [hfac] at hc
@@ -108,7 +108,8 @@ lemma padicValRat_eq_factorization {q : ℚ} {p : ℕ} (hp : p.Prime) :
     padicValRat p q =
       (q.num.natAbs.factorization p : ℤ) - (q.den.factorization p : ℤ) := by
   simp only [padicValRat, padicValInt]
-  rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
+  rw [Nat.multiplicity_eq_factorization hp,
+    Nat.multiplicity_eq_factorization hp]
 
 -- Theorem: if `q : ℚ` is a square then all of its `p`-adic valuations are even.
 theorem even_padicValRat_of_isSquare {q : ℚ} (hq : IsSquare q) (p : ℕ) (hp : p.Prime) :
@@ -147,13 +148,13 @@ theorem Rat.isSquare_iff_even_padicValRat {q : ℚ} :
           have hx : ((q.num.natAbs.factorization p : ℤ)) = 0 := by rw [hA]; simp
           have : Even (-(q.den.factorization p : ℤ)) := by
             rwa [hx, zero_sub] at hdiff
-          exact (Int.even_coe_nat (q.den.factorization p)).mp (even_neg.mp this)
+          exact (Int.even_natCast (q.den.factorization p)).mp (even_neg.mp this)
         exact ⟨hA', hB'⟩
       · have hA' : Even (q.num.natAbs.factorization p) := by
           have hy : ((q.den.factorization p : ℤ)) = 0 := by rw [hB]; simp
           have : Even ((q.num.natAbs.factorization p : ℤ)) := by
             rwa [hy, sub_zero] at hdiff
-          exact (Int.even_coe_nat (q.num.natAbs.factorization p)).mp this
+          exact (Int.even_natCast (q.num.natAbs.factorization p)).mp this
         have hB' : Even (q.den.factorization p) := by rw [hB]; exact Even.zero
         exact ⟨hA', hB'⟩
     have hden_sq : IsSquare q.den :=

@@ -2,9 +2,9 @@
 
 Modules of this library that are ports of a whole upstream development under Apache-2.0. Each file keeps the upstream
 copyright header and names its source file and commit in a notice of modification. The ports compile on the toolchain of
-`lean/lean-toolchain`; their sources use later ones. Statements and definitions are those of the source. The changes are the
-import paths, American spelling and corrected cross-references in comments, the proof steps that name a lemma of a later
-Mathlib, and each simp call that leaves its goal open, written as the `simp only` call that `simp?` prints.
+`lean/lean-toolchain`. Statements and definitions are those of the source. The changes are the import paths, American spelling
+and corrected cross-references in comments, three lemma names that Mathlib v4.38.0-rc2 deprecates, and each simp call that
+leaves its goal open, written as the `simp only` call that `simp?` prints.
 
 A port of a part of one file states its source in its own module docstring instead
 (`LinearAlgebra/LeechMinimum`, `LinearAlgebra/BlockRank`).

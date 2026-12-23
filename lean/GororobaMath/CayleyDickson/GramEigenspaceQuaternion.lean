@@ -169,7 +169,7 @@ theorem four_dvd_finrank_eigenspace_of_pure {k : ℕ} (hk : 1 ≤ k) {p q : Towe
         j_mul_j := by
           ext x
           have hx := Module.End.mem_eigenspace_iff.1 x.2
-          simp only [J, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.restrict_apply,
+          simp only [J, _root_.mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.restrict_apply,
             mulLeft_apply, SetLike.val_smul, mul_smul_comm', smul_smul, hc, hneg, hx, neg_smul,
             one_smul]
           rw [smul_neg, smul_smul, inv_mul_cancel₀ hν.ne', one_smul]
@@ -177,7 +177,7 @@ theorem four_dvd_finrank_eigenspace_of_pure {k : ℕ} (hk : 1 ≤ k) {p q : Towe
         i_mul_j := rfl
         j_mul_i := by
           ext x
-          simp only [Algebra.smul_mul_assoc, LinearMap.smul_apply, End.mul_apply,
+          simp only [Algebra.smul_mul_assoc, LinearMap.smul_apply, _root_.mul_apply_eq_comp,
             LinearMap.restrict_apply, mulLeft_apply, SetLike.mk_smul_mk, zero_smul,
             Algebra.mul_smul_comm, zero_sub, LinearMap.neg_apply, NegMemClass.coe_neg, J, I]
           rw [ha_def, mul_iota_mul_of_pure hp hq, smul_neg] }
@@ -232,12 +232,12 @@ theorem finrank_eigenspace_toEuclideanLin_gram {n : ℕ} (a : Tower ℝ n) (μ :
     constructor
     · intro h
       apply φ.injective
-      rw [← hφ, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, h, map_smul,
+      rw [← hφ, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, h, map_smul,
         LinearEquiv.apply_symm_apply]
     · intro h
       have h' := hφ (φ.symm z)
       rw [LinearEquiv.apply_symm_apply] at h'
-      rw [h', LinearEquiv.coe_coe] at *
+      rw [h', LinearEquiv.coe_toLinearMap] at *
       rw [h, map_smul, LinearEquiv.apply_symm_apply]
   rw [heq, LinearEquiv.finrank_map_eq]
 

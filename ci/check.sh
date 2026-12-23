@@ -34,8 +34,8 @@
 #      object of another library of this package, so the replay of step 7
 #      assumes only the package's dependencies (Mathlib and what it
 #      requires); each rule rejects a known-bad input;
-#   7. ci/replay_modules.lean, which runs the replay function of
-#      leanchecker: it reads the compiled objects in another process
+#   7. ci/replay_modules.lean, which runs the module replay that
+#      leanchecker held until 2026-11-23: it reads the compiled objects in another process
 #      and type-checks their theorems and definitions in the kernel again
 #      (it skips unsafe and partial declarations; the kernel rejects a
 #      theorem that uses one, measured under Lean 4.35.0), accepts each
@@ -401,8 +401,8 @@ done <"$work/sources.txt"
 echo "check: $(wc -l <"$work/sources.txt") library source(s) import only the library and its dependencies"
 
 # ci/replay_modules.lean replays each module it is given from its imports with
-# the kernel, by the function `replayFromImports` that leanchecker runs (copied
-# verbatim from Lean v4.35.0), and assumes their imports, so every library
+# the kernel, by the function `replayFromImports` of leanchecker at Lean commit 4e48c961a
+# (copied verbatim; a later leanchecker reads export files alone), and assumes their imports, so every library
 # module is named; Mathlib's objects are assumed, as its prebuilt cache already
 # is. leanchecker resolves each argument as a module-name prefix by listing
 # every object file of the search path, and its call per module paid that walk
@@ -483,39 +483,58 @@ if [ "$(wc -l <"$work/passed.mutant")" -ne "$(wc -l <"$work/modules.sorted")" ] 
   exit 1
 fi
 echo "check: the modules that passed the replay equal the $(wc -l <"$work/modules.sorted") tracked modules by name, and a list with a dropped and a duplicated module is rejected"
-# replayFromImports of the driver equals that of the installed toolchain's
-# leanchecker source, byte for byte: a toolchain bump that changes the
-# function fails here until the driver copies it. The source is part of the
-# release archive elan installs, hosted runners included; a missing file
-# fails the gate.
+# leanchecker replayed modules until 2026-11-23; at Lean 4.38 it reads an export
+# file alone, so the driver keeps the last upstream version of the function, Lean
+# commit 4e48c961a. Its body equals the digest recorded here, and where the
+# toolchain's LeanChecker.lean holds replayFromImports again, the two bodies are
+# equal byte for byte.
+replay_pin=c923155d4bb7b33f90d9e2b9a352c711022ccccf79c187bb98740cf54700f624
+# Prints the function through the last line before the next declaration, since a
+# do block runs on past a blank line; blank lines are held back until a line of
+# the body follows.
 replay_body() {
-  awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { exit } on' "$1"
+  awk '
+    /^unsafe def replayFromImports/ { on = 1; print; next }
+    on && /^$/ { blank = blank "\n"; next }
+    on && /^[^ ]/ { exit }
+    on { printf "%s%s\n", blank, $0; blank = "" }' "$1"
+}
+# Succeeds when the function in the file $1 has the recorded digest and the file
+# holds no attribute, which could replace the compiled function.
+replay_pinned() {
+  [ "$(replay_body "$1" | sha256sum | cut -d' ' -f1)" = "$replay_pin" ] &&
+    ! grep -Eq '@\[|^ *(local |scoped )?attribute|^ *(local |scoped )?(macro|elab|syntax|notation)' "$1"
 }
 sysroot=$(lake env lean --print-prefix)
 upstream="$sysroot/src/lean/LeanChecker.lean"
 [ -f "$upstream" ] || {
-  echo "check: $upstream is absent: the toolchain $(cat lean-toolchain) lacks the source of leanchecker the driver is compared with" >&2
+  echo "check: $upstream is absent: the toolchain $(cat lean-toolchain) lacks the source of leanchecker" >&2
   exit 1
 }
 replay_body "$upstream" >"$work/replay-upstream.txt"
 replay_body "$root/ci/replay_modules.lean" >"$work/replay-driver.txt"
-[ -s "$work/replay-upstream.txt" ] && [ -s "$work/replay-driver.txt" ] || {
-  echo "check: replayFromImports was not found in $upstream or in ci/replay_modules.lean" >&2
+replay_pinned "$root/ci/replay_modules.lean" || {
+  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean commit 4e48c961a, or the file holds an attribute or a syntax extension" >&2
   exit 1
 }
-if ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
+if [ -s "$work/replay-upstream.txt" ] && ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
   diff "$work/replay-upstream.txt" "$work/replay-driver.txt" >&2 || :
   echo "check: replayFromImports of ci/replay_modules.lean differs from $upstream" >&2
   exit 1
 fi
-# Known-bad input: the driver's body with one character changed must differ.
-sed '3s/mFile/nFile/' "$work/replay-driver.txt" >"$work/replay-driver.mutant"
-if cmp -s "$work/replay-upstream.txt" "$work/replay-driver.mutant" ||
-  cmp -s "$work/replay-driver.txt" "$work/replay-driver.mutant"; then
-  echo "check: the replayFromImports comparison accepted a copy with one character changed" >&2
-  exit 1
-fi
-echo "check: replayFromImports of ci/replay_modules.lean equals $upstream, and a copy with one character changed is rejected"
+# Known-bad inputs: one character changed, a statement after a blank line of the
+# function, and an attribute on it are each rejected.
+driver="$root/ci/replay_modules.lean"
+sed 's/^  let mFile /  let nFile /' "$driver" >"$work/replay-mutant-1.lean"
+awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { print "\n  return"; on = 0 } 1' "$driver" >"$work/replay-mutant-2.lean"
+sed 's/^unsafe def replayFromImports/@[implemented_by other]\n&/' "$driver" >"$work/replay-mutant-3.lean"
+for i in 1 2 3; do
+  if cmp -s "$driver" "$work/replay-mutant-$i.lean" || replay_pinned "$work/replay-mutant-$i.lean"; then
+    echo "check: the replayFromImports check accepted changed copy $i" >&2
+    exit 1
+  fi
+done
+echo "check: replayFromImports of ci/replay_modules.lean has its recorded digest, and three changed copies are rejected"
 lake build --wfail ReplayFixture >"$work/replay-fixture-build.log" 2>&1 || {
   cat "$work/replay-fixture-build.log" >&2
   echo "check: the replay fixture failed to build" >&2

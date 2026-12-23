@@ -8,9 +8,9 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández, jayyswan
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/Padics/Squares.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths and
-the wording of comments,
-and each mid-proof simp call written as the simp only call that simp? prints.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and the
+wording of comments, and each mid-proof simp call written as the simp only call that simp?
+prints.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module

@@ -49,8 +49,8 @@ private theorem shiftEquation (D : Tower K k →ₗ[K] Tower K k) (p i j : BitVe
       BitVec.xor_assoc p j j, BitVec.xor_self, BitVec.xor_zero]
   have hl : i ^^^ (i ^^^ j ^^^ p) = j ^^^ p := by
     rw [BitVec.xor_assoc, xor_xor_cancel_left]
-  rw [e_mul_e_sign, map_zsmul, map_zsmul, Finsupp.smul_apply, zsmul_eq_mul,
-    map_add, Finsupp.add_apply, repr_mul_e, repr_e_mul, hr, hl]
+  rw [e_mul_e_sign, map_zsmul, map_zsmul, smul_apply, zsmul_eq_mul,
+    map_add, add_apply, repr_mul_e, repr_e_mul, hr, hl]
   simp only [shiftEntry, sign]
   split_ifs <;> simp
 
@@ -325,13 +325,13 @@ theorem re_derivation_eq_zero [NeZero (2 : K)] (D : leibnizSubmodule K k) (x : T
     re k (D.val x) = 0 := by
   have he (i : BitVec k) : (basis K k).repr (D.val (e K k i)) 0#k = 0 := by
     have h := (mem_leibnizSubmodule_iff_shift D.val).mp D.property i i i
-    simp only [shiftEntry, BitVec.xor_self, e_zero, derivation_one, map_zero, Finsupp.zero_apply,
+    simp only [shiftEntry, BitVec.xor_self, e_zero, derivation_one, map_zero, zero_apply,
       mul_zero, sign, negSign_zero_left, negSign_zero_right, Bool.false_eq_true,
       ↓reduceIte, Int.cast_one, one_mul] at h
     rw [← two_mul] at h
     exact (mul_eq_zero.mp h.symm).resolve_left (NeZero.ne 2)
   rw [← dot_one_right, ← e_zero (R := K) k, dot_e_right, ← (basis K k).sum_repr x]
-  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, sum_apply, smul_apply,
     basis_apply, he, smul_zero, Finset.sum_const_zero]
 
 /-- Schafer's star compatibility for the standard tower at every level. -/

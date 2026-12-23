@@ -74,7 +74,7 @@ theorem exists_repr_ne_zero_of_mul {k : ℕ} (y v : Tower R k) (p : BitVec k)
     rw [Finset.sum_mul]
     simp [smul_mul_assoc']
   rw [key] at h
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     smul_eq_mul] at h
   obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   have h1 := left_ne_zero_of_mul hi
@@ -110,7 +110,7 @@ theorem repr_sectorProj {k : ℕ} (G : Set (BitVec k)) (c : BitVec k) (v : Tower
     (q : BitVec k) :
     (basis R k).repr (sectorProj G c v) q = if c ^^^ q ∈ G then (basis R k).repr v q else 0 := by
   unfold sectorProj
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     smul_eq_mul, repr_e]
   rw [Finset.sum_filter]
   simp only [mul_ite, mul_one, mul_zero]
@@ -135,7 +135,7 @@ theorem mul_eq_zero_iff_forall_sector {k : ℕ} {G : Set (BitVec k)} (hG0 : 0#k 
     intro c p hp
     by_contra hne
     obtain ⟨i, hi1, hi2⟩ := exists_repr_ne_zero_of_mul y _ p hne
-    rw [map_sub, Finsupp.sub_apply, repr_sectorProj] at hi2
+    rw [map_sub, sub_apply, repr_sectorProj] at hi2
     have hsi := hy i hi1
     have : c ^^^ (i ^^^ p) ∈ G := by
       have := hG _ hp _ hsi
@@ -145,10 +145,10 @@ theorem mul_eq_zero_iff_forall_sector {k : ℕ} {G : Set (BitVec k)} (hG0 : 0#k 
   · intro h c
     apply (basis R k).repr.injective
     ext p
-    rw [map_zero, Finsupp.zero_apply]
+    rw [map_zero, zero_apply]
     by_cases hp : s ^^^ c ^^^ p ∈ G
     · have h1 := hcoset c p hp
-      rw [mul_sub, h, zero_sub, map_neg, Finsupp.neg_apply, neg_eq_zero] at h1
+      rw [mul_sub, h, zero_sub, map_neg, neg_apply, neg_eq_zero] at h1
       exact h1
     · by_contra hne
       obtain ⟨i, hi1, hi2⟩ := exists_repr_ne_zero_of_mul y _ p hne
@@ -161,7 +161,7 @@ theorem mul_eq_zero_iff_forall_sector {k : ℕ} {G : Set (BitVec k)} (hG0 : 0#k 
   · intro h
     apply (basis R k).repr.injective
     ext p
-    rw [map_zero, Finsupp.zero_apply]
+    rw [map_zero, zero_apply]
     have h0 : s ^^^ (s ^^^ p) ^^^ p ∈ G := by rw [xor_aux3]; exact hG0
     have h1 := hcoset (s ^^^ p) p h0
     have h2 := h (s ^^^ p)

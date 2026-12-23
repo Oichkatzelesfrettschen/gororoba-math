@@ -199,7 +199,7 @@ theorem solve_kernel (K : Set.Icc (0 : ℝ) 1 → ℝ → ℂ) (g : TailData)
   have eqv (f : TailData) : (∀ x, f x = g x + ∫ t in (0 : ℝ)..x.1, F f x t) ↔
       f = Ring.inverse (1 - T) g := by
     rw [← (outgoing_solution hm ht g).2, ContinuousMap.ext_iff]
-    simp only [ContinuousMap.add_apply, trunc]
+    simp only [add_apply, trunc]
   exact ⟨T, ht, trunc, (outgoing_solution hm ht g).1, eqv, _, (eqv _).mpr rfl,
     fun f h => (eqv f).mp h⟩
 

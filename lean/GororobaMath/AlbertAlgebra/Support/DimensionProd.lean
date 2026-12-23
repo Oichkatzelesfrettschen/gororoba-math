@@ -8,8 +8,7 @@ Authors: The Tau Ceti contributors
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/LinearAlgebra/Dimension/Prod.lean.
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-and the proofs that name lemmas of a later Mathlib.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -115,7 +114,8 @@ projection `M × N → M` is onto with kernel `N`. No freeness or finiteness is 
 theorem rank_prod_of_hasRankNullity :
     Module.rank R (M × N) = Module.rank R M + Module.rank R N := by
   rw [← (LinearMap.fst R M N).rank_range_add_rank_ker, LinearMap.range_eq_top.2 Prod.fst_surjective,
-    rank_top, LinearMap.ker_fst, rank_range_of_injective _ LinearMap.inr_injective]
+    rank_top, LinearMap.ker_fst, ← LinearMap.range_inr,
+    rank_range_of_injective _ LinearMap.inr_injective]
 
 variable {M N} in
 /-- Over a ring with the rank-nullity property, `finrank` is additive on products of modules of

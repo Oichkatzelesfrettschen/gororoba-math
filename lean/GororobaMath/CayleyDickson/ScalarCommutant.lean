@@ -138,14 +138,14 @@ theorem eq_smul_one_of_right_assoc (h2 : IsLeftRegular (2 : R)) {k : ℕ} (hk : 
   ext x
   by_cases hx : x = 0#k
   · subst hx
-    rw [map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e]
+    rw [map_smul, ← e_zero (R := R) k, smul_apply, repr_e]
     simp
   · obtain ⟨a, b, hab⟩ := exists_assocPhase_eq_true_of_ne_zero hk hx
     have hzero : rightAssociatorMap R k (e R k a) (e R k b) u = 0 := by
       simp only [rightAssociatorMap, LinearMap.sub_apply, LinearMap.comp_apply, mulLeft_apply]
       exact sub_eq_zero.2 (ha (e R k a) (e R k b))
     have hrepr := repr_rightAssociatorMap a b x u
-    rw [hzero, map_zero, Finsupp.zero_apply] at hrepr
+    rw [hzero, map_zero, zero_apply] at hrepr
     have hmul : assocCoeff R a x b * (basis R k).repr u x = 0 := hrepr.symm
     rw [assocCoeff_mul_eq_zero_iff h2] at hmul
     have hna : associates a x b ≠ true := by
@@ -154,7 +154,7 @@ theorem eq_smul_one_of_right_assoc (h2 : IsLeftRegular (2 : R)) {k : ℕ} (hk : 
       rw [ht] at hab
       simp at hab
     have hux : (basis R k).repr u x = 0 := hmul.resolve_left hna
-    rw [hux, map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e]
+    rw [hux, map_smul, ← e_zero (R := R) k, smul_apply, repr_e]
     simp [Ne.symm hx]
 
 /-- At every level `k ≥ 3`, when `2` is left-regular in `R`, an `R`-linear endomorphism commutes
@@ -250,7 +250,7 @@ theorem mulRight_e_ne_smul_id [Nontrivial R] {k : ℕ} {p : BitVec k} (hp : p �
     LinearMap.congr_fun hc 1
   simp only [mulRight_apply, one_mul, LinearMap.smul_apply, LinearMap.id_apply] at h1
   have hrepr := congrArg (fun z => (basis R k).repr z p) h1
-  rw [repr_e, map_smul, ← e_zero (R := R) k, Finsupp.smul_apply, repr_e] at hrepr
+  rw [repr_e, map_smul, ← e_zero (R := R) k, smul_apply, repr_e] at hrepr
   simp [Ne.symm hp] at hrepr
 
 /-- Control at level `k = 2` (the quaternions over every nontrivial commutative ring with trivial

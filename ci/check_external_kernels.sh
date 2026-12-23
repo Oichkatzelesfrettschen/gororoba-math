@@ -1,10 +1,10 @@
 #!/bin/sh
 # Usage: sh ci/check_external_kernels.sh
 # Checks every Lean row of ci/headline-results.tsv with the external checkers
-# that the Lean toolchain of lean/lean-toolchain bundles (Lean 4.35.0 ships
-# them in its bin directory). For each solution module, leanexport writes the
-# module's headline theorems together with every declaration they depend on,
-# Mathlib and Lean core included, and three checkers read that file:
+# that the Lean toolchain of lean/lean-toolchain bundles in its bin directory.
+# For each solution module, leanexport writes the module's headline theorems
+# together with every declaration they depend on, Mathlib and Lean core
+# included, and up to three checkers read that file:
 #   - con-leche --verified, a checker written in Lean whose main theorem
 #     states that a file declaring a theorem of type False is never accepted
 #     in this mode (ConLeche.no_False_declaration);
@@ -12,6 +12,9 @@
 #     its pipeline on an Aeneas model;
 #   - nanoda_bin, a type checker for Lean written independently in Rust, with
 #     propext, Classical.choice and Quot.sound as the only permitted axioms.
+#     Lean 4.38.0-rc2 ships without it: upstream PR 16903 stops bundling it
+#     until it follows the kernel changes of PR 14977. On that toolchain, and
+#     on no other, the script runs two checkers and says so in its verdict.
 # The soundness statements above are those of each tool's --help text; con-ron
 # states that its proofs still assume, as hypotheses, that the driver runs the
 # extracted stages in the order it does on the file's bytes.
@@ -69,7 +72,16 @@ work=$(mktemp -d) || exit 2
 cd "$root/lean" || exit 2
 prefix=$(lake env lean --print-prefix) || exit 2
 bin=$prefix/bin
-for tool in leanexport con-leche con-ron nanoda_bin; do
+nanoda=yes
+checkers=3
+if [ "$(cat lean-toolchain)" = leanprover/lean4:v4.38.0-rc2 ] && [ ! -e "$bin/nanoda_bin" ]; then
+  nanoda=no
+  checkers=2
+  echo "check_external_kernels: nanoda: not run, this toolchain bundles none"
+fi
+set -- leanexport con-leche con-ron
+[ "$nanoda" = no ] || set -- "$@" nanoda_bin
+for tool in "$@"; do
   [ -x "$bin/$tool" ] || {
     echo "check_external_kernels: $bin/$tool is missing; the toolchain of lean/lean-toolchain bundles no external checkers" >&2
     exit 2
@@ -155,20 +167,22 @@ check() {
     echo error
     return 2
   fi
-  status=0
-  "$bin/nanoda_bin" "$work/nanoda.json" >"$work/nanoda.log" 2>&1 || status=$?
-  case $(nanoda_verdict "$status" "$work/nanoda.log") in
-    accept) echo "nanoda accept" >>"$work/verdicts.txt" ;;
-    reject)
-      rejected=1
-      echo "nanoda reject" >>"$work/verdicts.txt"
-      ;;
-    *)
-      echo "nanoda error (status $status)" >>"$work/verdicts.txt"
-      echo error
-      return 2
-      ;;
-  esac
+  if [ "$nanoda" = yes ]; then
+    status=0
+    "$bin/nanoda_bin" "$work/nanoda.json" >"$work/nanoda.log" 2>&1 || status=$?
+    case $(nanoda_verdict "$status" "$work/nanoda.log") in
+      accept) echo "nanoda accept" >>"$work/verdicts.txt" ;;
+      reject)
+        rejected=1
+        echo "nanoda reject" >>"$work/verdicts.txt"
+        ;;
+      *)
+        echo "nanoda error (status $status)" >>"$work/verdicts.txt"
+        echo error
+        return 2
+        ;;
+    esac
+  fi
   if [ "$rejected" = 1 ]; then
     echo rejected
     return 1
@@ -186,14 +200,15 @@ show_logs() {
 verdict=$(check ReplayFixture ReplayFixture.bogus) || :
 named=$(grep -l 'ReplayFixture.bogus' "$work/con-leche.log" "$work/con-ron.log" | wc -l) || :
 rejects=$(grep -c ' reject$' "$work/verdicts.txt") || :
-if [ "$verdict" != rejected ] || [ "$rejects" != 3 ] || [ "$named" != 2 ]; then
-  echo "check_external_kernels: calibration: ReplayFixture.bogus was $verdict ($(tr '\n' ' ' <"$work/verdicts.txt")), named by $named of con-leche and con-ron; expected rejected by all three and named by both" >&2
+if [ "$verdict" != rejected ] || [ "$rejects" != "$checkers" ] || [ "$named" != 2 ]; then
+  echo "check_external_kernels: calibration: ReplayFixture.bogus was $verdict ($(tr '\n' ' ' <"$work/verdicts.txt")), named by $named of con-leche and con-ron; expected rejected by all $checkers and named by both" >&2
   show_logs
   exit 2
 fi
 # The error arm: an export path that does not exist (status 1) and a
 # configuration that is not JSON (status 101 from src/util.rs).
 for fixture in missing-export bad-config; do
+  [ "$nanoda" = yes ] || break
   if [ "$fixture" = missing-export ]; then
     printf '{"export_file_path": "%s", "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"], "unpermitted_axiom_hard_error": true, "num_threads": 1}\n' "$work/missing.ndjson" >"$work/nanoda-cal.json"
   else
@@ -218,6 +233,7 @@ grep -q 'axioms outside the allow list: AuditFixture.declaredAxiom' "$work/expor
 # it (status 1), and with the rule relaxed its missing-declaration panic in
 # src/tc.rs must read as an error, not as a rejection.
 for hard in true false; do
+  [ "$nanoda" = yes ] || break
   printf '{"export_file_path": "%s", "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"], "unpermitted_axiom_hard_error": %s, "nat_extension": true, "string_extension": true, "num_threads": 8}\n' "$work/export.ndjson" "$hard" >"$work/nanoda-cal.json"
   status=0
   "$bin/nanoda_bin" "$work/nanoda-cal.json" >"$work/nanoda-cal.log" 2>&1 || status=$?
@@ -231,8 +247,8 @@ for hard in true false; do
 done
 verdict=$(check GororobaMath.CayleyDickson.Tower CayleyDickson.Tower.e_mul_e) || :
 accepts=$(grep -c ' accept$' "$work/verdicts.txt") || :
-[ "$verdict" = accepted ] && [ "$accepts" = 3 ] || {
-  echo "check_external_kernels: calibration: CayleyDickson.Tower.e_mul_e was $verdict ($(tr '\n' ' ' <"$work/verdicts.txt")), expected accepted by all three" >&2
+[ "$verdict" = accepted ] && [ "$accepts" = "$checkers" ] || {
+  echo "check_external_kernels: calibration: CayleyDickson.Tower.e_mul_e was $verdict ($(tr '\n' ' ' <"$work/verdicts.txt")), expected accepted by all $checkers" >&2
   show_logs
   exit 2
 }
@@ -265,4 +281,8 @@ done <"$work/modules.txt"
   exit 2
 }
 [ "$failed" = 0 ] || exit 1
-echo "check_external_kernels: all $rows headline theorems accepted by con-leche, con-ron and nanoda"
+if [ "$nanoda" = yes ]; then
+  echo "check_external_kernels: all $rows headline theorems accepted by con-leche, con-ron and nanoda"
+else
+  echo "check_external_kernels: all $rows headline theorems accepted by con-leche and con-ron; nanoda not run"
+fi

@@ -83,7 +83,7 @@ theorem anticommEntry_eq (i j c d : BitVec k) :
   have h1 : i ^^^ (j ^^^ c) = partner i j c := by rw [xor_xor_eq_partner, partner_comm]
   have h2 : j ^^^ (i ^^^ c) = partner i j c := xor_xor_eq_partner i j c
   unfold anticommEntry
-  rw [e_mul_e_mul_e_signed, e_mul_e_mul_e_signed, h1, h2, map_add, Finsupp.add_apply, repr_signed,
+  rw [e_mul_e_mul_e_signed, e_mul_e_mul_e_signed, h1, h2, map_add, add_apply, repr_signed,
     repr_signed]
   by_cases hd : d = partner i j c <;> simp [hd]
 
