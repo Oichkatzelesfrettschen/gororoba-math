@@ -1,0 +1,46 @@
+# Review record: the library on Lean 4.38.0-rc2
+
+Pull request 415, branch `toolchain/lean-4.38`, tier T3. Two readers read one
+brief of six claims: `agy` on gemini-4-neon-low, and the free
+`opencode-go/subq-savant-1.4-free` reader, which reads files and can run
+neither git nor Lean. The owner took no further reader.
+
+| Claim | agy | Savant | Disposition |
+|---|---|---|---|
+| 1. Declaration headers keep their statements | holds | no diff read | holds, see Coverage |
+| 2. The ports differ from their sources as their notices say | holds | holds | holds |
+| 3. The replay function is held to its digest | holds | digest stops early | fixed, see 1 |
+| 4. Five linters are off and none hides an unsound proof | two could stay on | holds | boundary, see 2 |
+| 5. Documents give the 4.38 replay command | holds | holds | holds |
+| 6. No construct that widens the trusted base enters | holds | holds, limits not compared | holds, see Coverage |
+
+## Findings and dispositions
+
+1. Savant, the digest of `replayFromImports` ends at the first blank line, so
+   a statement after one, or an attribute above the function, changes the
+   compiled code under an unchanged digest: fixed in 31401cc1. The extraction
+   runs to the next line that starts in column 0, the driver may hold no
+   attribute and no syntax extension, and the gate rejects three changed
+   copies: one character, a statement after a blank line, an attribute.
+2. agy, `linter.longDeclaration` and `linter.style.numericProjections` could
+   stay on if the modules were rewritten: boundary. A build with the five
+   options removed gives 595 warnings: 538 in 45 modules, 39 in 6, 14 in 6,
+   3 in 2 and 1 in 1. Eight of the 45 and three of the 6 are cited by digest.
+   The other modules could be rewritten; that is a style change of its own
+   and stays out of a toolchain move. The reasons in `lean/lakefile.toml`
+   named the cited modules alone and now give the counts.
+
+## Coverage
+
+Savant read no diff, so claims 1 and 6 rest on agy and on a script that
+compared every declaration header of the changed modules with main. It lists
+one definition that gains `noncomputable` (`plane` of `ComplexAxis`) and
+three headers of `FiberCone/HilbertFunction` that gain a type ascription on
+the same term.
+
+## Changes after the readers
+
+The replay function moved from its v4.35.0 text to its last upstream version,
+commit 4e48c961a of lean4, which also rejects a module whose constant names
+disagree with its constants. Four modules that main gained during the review
+were brought to the new Mathlib.

@@ -9,15 +9,16 @@ autoImplicit = false
 # is off.
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
-# The unused-Fintype linter asks for `Finite` where a statement holds
-# `Fintype`; statements that other repositories cite keep their hypotheses.
+# The five linters below judge style and binders, not soundness. With them on,
+# Mathlib v4.38.0-rc2 gives 595 warnings in this library.
+# The unused-Fintype linter (14 warnings, 6 modules) asks for `Finite` where a
+# statement holds `Fintype`; the statements keep their hypotheses.
 weak.linter.unusedFintypeInType = false
-# The numeric-projection linter asks to rewrite `.1` and `.2`; modules whose
-# digest other files cite keep their bytes.
+# The numeric-projection linter asks to rewrite `.1` and `.2`: 538 warnings in
+# 45 modules, 8 of which other files cite by digest.
 weak.linter.style.numericProjections = false
-# The next three linters ask to split declarations or to change the binders
-# of statements. Cited modules keep their bytes and statements keep their
-# hypotheses.
+# The next three ask to split long declarations (39 warnings, 6 modules, 3 of
+# them cited by digest) or to change the binders of statements (3 and 1).
 weak.linter.longDeclaration = false
 weak.linter.concreteInstances = false
 weak.linter.unusedDecidableInType = false
