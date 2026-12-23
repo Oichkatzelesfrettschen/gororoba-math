@@ -106,9 +106,9 @@ def baseRing : ConicAlgebra k k where
   norm_one := one_mul 1
   mul_self x := by
     have : QuadraticMap.polar (QuadraticMap.sq (R := k)) 1 x = 2 * x := by
-      simp [QuadraticMap.polar, QuadraticMap.sq_apply]; ring
+      simp only [QuadraticMap.polar, QuadraticMap.sq_apply, mul_one]; ring
     rw [this]
-    simp [QuadraticMap.sq_apply, smul_eq_mul]
+    simp only [smul_eq_mul, QuadraticMap.sq_apply, mul_one]
     ring
 
 @[simp] theorem baseRing_norm_apply (x : k) : (baseRing k).norm x = x * x := rfl

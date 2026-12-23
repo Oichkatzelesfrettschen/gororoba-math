@@ -311,7 +311,9 @@ theorem VectorProductPair.crossAlternating_ofBasis :
     triple_product_eq_det, Basis.det_apply, ← Matrix.det_transpose]
   congr 1
   ext i j
-  fin_cases i <;> simp [Matrix.vecCons, Matrix.vecEmpty, Module.Basis.toMatrix]
+  fin_cases i <;> simp only [vecCons, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue,
+      Basis.equivFun_apply, vecEmpty, Fin.zero_eta, Fin.cons_zero, transpose_apply,
+      Basis.toMatrix, Fin.mk_one, Fin.cons_one, Fin.reduceFinMk]
   rfl
 
 /-- The trilinear form of the basis-built dual vector product is the determinant form of the

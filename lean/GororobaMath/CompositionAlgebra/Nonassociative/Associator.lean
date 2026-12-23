@@ -58,27 +58,27 @@ variable {α : Type u} [NonUnitalNonAssocRing α]
 
 @[simp] theorem associator_add_left (x y z w : α) :
     associator (x + y) z w = associator x z w + associator y z w := by
-  simp [associator, add_mul]; abel
+  simp only [associator, add_mul]; abel
 
 @[simp] theorem associator_add_mid (x y z w : α) :
     associator x (y + z) w = associator x y w + associator x z w := by
-  simp [associator, add_mul, mul_add]; abel
+  simp only [associator, mul_add, add_mul]; abel
 
 @[simp] theorem associator_add_right (x y z w : α) :
     associator x y (z + w) = associator x y z + associator x y w := by
-  simp [associator, mul_add]; abel
+  simp only [associator, mul_add]; abel
 
 @[simp] theorem associator_neg_left (x y z : α) :
     associator (-x) y z = -associator x y z := by
-  simp [associator, neg_mul]; abel
+  simp only [associator, neg_mul, sub_neg_eq_add, neg_sub]; abel
 
 @[simp] theorem associator_neg_mid (x y z : α) :
     associator x (-y) z = -associator x y z := by
-  simp [associator, mul_neg, neg_mul]; abel
+  simp only [associator, mul_neg, neg_mul, sub_neg_eq_add, neg_sub]; abel
 
 @[simp] theorem associator_neg_right (x y z : α) :
     associator x y (-z) = -associator x y z := by
-  simp [associator, mul_neg]; abel
+  simp only [associator, mul_neg, sub_neg_eq_add, neg_sub]; abel
 
 @[simp] theorem associator_zero_left (y z : α) : associator 0 y z = 0 := by simp [associator]
 

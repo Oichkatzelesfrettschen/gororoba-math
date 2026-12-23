@@ -165,10 +165,12 @@ variable (C μ)
 instance : NonAssocRing (Cay C μ) :=
   { (inferInstance : AddCommGroup (Cay C μ)), (inferInstance : Mul (Cay C μ)),
     (inferInstance : One (Cay C μ)) with
-    left_distrib := fun x y z ↦ Cay.ext (by simp [mul_add, add_mul, smul_add]; abel)
-      (by simp [mul_add, add_mul]; abel)
-    right_distrib := fun x y z ↦ Cay.ext (by simp [mul_add, add_mul, smul_add]; abel)
-      (by simp [mul_add, add_mul]; abel)
+    left_distrib := fun x y z ↦ Cay.ext
+      (by simp only [fst_mul, fst_add, mul_add, snd_add, map_add, add_mul, smul_add]; abel)
+      (by simp only [snd_mul, snd_add, add_mul, fst_add, map_add, mul_add]; abel)
+    right_distrib := fun x y z ↦ Cay.ext
+      (by simp only [fst_mul, fst_add, add_mul, snd_add, mul_add, smul_add]; abel)
+      (by simp only [snd_mul, fst_add, mul_add, snd_add, add_mul]; abel)
     zero_mul := fun x ↦ Cay.ext (by simp) (by simp)
     mul_zero := fun x ↦ Cay.ext (by simp) (by simp)
     one_mul := fun x ↦ Cay.ext (by simp) (by simp)

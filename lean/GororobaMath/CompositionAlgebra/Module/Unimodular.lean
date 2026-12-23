@@ -175,8 +175,7 @@ noncomputable def LinearMap.equivProdKerOfApplyEqOne (l : M →ₗ[R] R) (m : M)
       have hfst : l (r • m + y) = r := by
         simp [LinearMap.mem_ker.mp hy, hl]
       refine Prod.ext ?_ (Subtype.ext ?_) <;>
-        simp [LinearMap.toSpanSingleton_apply, hfst]
-      · simp [LinearMap.mem_ker.mp hy, hl])
+        simp [LinearMap.toSpanSingleton_apply, hfst, LinearMap.mem_ker.mp hy, hl])
     (by refine LinearMap.ext fun x ↦ ?_; simp)
 
 @[simp]
