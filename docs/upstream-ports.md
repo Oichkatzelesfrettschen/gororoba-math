@@ -121,8 +121,10 @@ Of the 73 files, 60 have the code of their source apart from the import paths an
 two universe declarations, one variable binder and one named argument; each notice says which. In 27 files the warning signs of the docstrings are
 written as words, and in 10 files their British spellings are American, as the text rules of this repository ask.
 
-The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ. No theorem here relates `ConicAlgebra.RealSedenion` to
-level 4 of `CayleyDickson.Tower`.
+The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ.
+`CompositionAlgebra/TowerBridge.lean` (`ConicAlgebra.CayParamBridge` and `ConicAlgebra.realSedenionRingEquivTower`)
+bridges `ConicAlgebra.Cay` towers to `CayleyDickson.ParamTower` and identifies `ConicAlgebra.RealSedenion` with
+level 4 of `CayleyDickson.Tower` over `ℝ`, preserving scalar multiplication, conjugation and the norm.
 
 ## LatticesAndCodes
 
@@ -144,12 +146,16 @@ notice lists the changes of its file. The notations `⊞` and
 `≃ₗᵢ` are scoped to `IntegralLattice`, since Mathlib has a global `⊞` for biproducts.
 
 `Leech.lattice` uses the bilinear form of the source on a submodule of ℤ²⁴, and `Leech.leech` of `LinearAlgebra/LeechMinimum` is
-a set of vectors of Euclidean space from another copy of the Golay code. No theorem here relates the two, so the unimodularity
-is proved for the first alone. Docstrings cite `BLUEPRINT.md`, `HANDOFF.md`, `ModularForms/Eisenstein.lean` and
+a set of vectors of Euclidean space from another copy of the Golay code. `LatticesAndCodes/Leech/MinimumBridge.lean`
+constructs an explicit `S₂₄` permutation `Leech.golayPerm` mapping `Leech.golay` onto `Code.golay` and an isometric
+lattice equivalence `Leech.leechIntLatticeIsometry` between `Leech.leechInt` (with form `(x ⬝ᵥ y) / 8`) and
+`Leech.lattice`, transporting unimodularity, evenness and root-freeness onto `LinearAlgebra/LeechMinimum`. Docstrings cite `BLUEPRINT.md`, `HANDOFF.md`, `ModularForms/Eisenstein.lean` and
 `ModularForms/ValenceFormula.lean` of the source, which are not part of this directory. An `IntegralLattice` may be degenerate
 or indefinite; theorems that need more take `IsPosDef` or `IsUnimodular` as a hypothesis.
 
 The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `ConicAlgebra`, `IntegralLattice`, `Code`, `Leech`, and the Mathlib namespaces the source extends), so
 a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's
-own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; no theorem here relates either to the `CayleyDickson`
-namespace of this library or to its `CayleyDickson.Tower`.
+own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; `AlbertAlgebra/TowerBridge.lean`
+(`TauCeti.Octonion.paramTowerToZorn` and `TauCeti.Octonion.paramTowerEquivZorn`) maps the split octonion
+`CayleyDickson.ParamTower (-1, -1, 1) 3` into `TauCeti.Octonion R` preserving conjugation and norm over every
+commutative ring with trivial star, upgrading to a ring equivalence whenever `2` is invertible.
