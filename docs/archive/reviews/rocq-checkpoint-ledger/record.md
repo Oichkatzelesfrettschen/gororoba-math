@@ -22,6 +22,11 @@ The branch gives the checkpoints, tests and extraction sources of `rocq/open` th
 
 The last reviewer read the findings against the source on 8e01eaf42 and asked for the renamed roots on real sources; with that check below it upheld the six dispositions.
 
+The commits after 8e01eaf42 change this record alone, so the last reviewer's ruling carries to the head
+652bcf9b7 (confirmed 2026-12-23).
+
+Further readers at the top tier: the offer waits for the owner's answer; the hosted round follows it.
+
 ## Validation
 
 - `ROCQ_JOBS=1 sh ci/check_rocq.sh --changed` at the fixed head: exit 0 in 17 s, calibration rows included.
