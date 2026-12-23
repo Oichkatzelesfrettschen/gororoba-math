@@ -94,7 +94,32 @@ module is a whole file.
 | AlbertAlgebra/Jordan | `TauCeti.AlbertAlgebra.instIsCommJordan` | For a commutative ring `R` in which 2 is invertible, its product satisfies the Jordan identity. |
 | AlbertAlgebra/Compact/Jordan | instance for `TauCeti.CompactAlbertAlgebra` | The same, under the same hypothesis, for the compact form, whose off-diagonal entries lie in the double of the Hamilton quaternions. |
 
-The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, and the Mathlib namespaces the source extends), so
+## CompositionAlgebra
+
+Source: https://github.com/LeanPool/lean-pool at commit eb14c088408ccc816028d03f09ef67172fa51b8a, directory
+`LeanPool/CompositionAlgebrasOverRings` (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4), and
+https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6f14194fa5087ba2ed66ce3289eb99fd0 for the quadratic-form and linear-algebra
+modules it imports. Each file names its own source. The development follows Garibaldi, Petersson and Racine, *Albert Algebras over
+Commutative Rings*; GPR below is that book.
+
+| Module | Declaration | Statement |
+|---|---|---|
+| CompositionAlgebra/RankOneTwoFourEight | `ConicAlgebra.IsComposition.rankAtStalk_classification` | GPR 19.18: a composition algebra of constant rank over a nontrivial commutative ring has rank 1, 2, 4 or 8, with the structure in each rank. |
+| CompositionAlgebra/CayleyDicksonIff | `ConicAlgebra.isComposition_cay_iff` | GPR 19.14: for a conic algebra B whose module is finitely generated projective, Cay(B, μ) is a composition algebra exactly when B is a regular associative composition algebra and μ is a unit. |
+| CompositionAlgebra/Tower | GPR 19.17 | Over an LG ring, a composition algebra of constant rank above 1 is an iterated Cayley-Dickson double of a subalgebra of rank 2. |
+| CompositionAlgebra/Sedenion | `ConicAlgebra.not_isComposition_conicAlgebra_realSedenion` | No conic structure on the real sedenions is a composition algebra. |
+| CompositionAlgebra/Sedenion | `ConicAlgebra.hasTwoSidedInverses_realSedenion`, `ConicAlgebra.not_isDivision_realSedenion` | Every nonzero real sedenion has a two-sided inverse, and the algebra has zero divisors. |
+
+Not ported: the classification of composition algebras by their norms, about 108 further files of which most support orthogonal groups,
+and the modules that rest on it. Docstrings cite some of those modules, such as `Composition/ComplexQuaternion.lean`.
+
+One lemma has another name here: `map_add_of_mem_ker_polarBilin` of `QuadraticForm/Regularity` is
+`map_add_of_left_mem_ker_polarBilin`, since `Support/QuadraticFormBasic` holds the first name for the other argument.
+
+The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ. No theorem here relates `ConicAlgebra.RealSedenion` to
+level 4 of `CayleyDickson.Tower`.
+
+The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `ConicAlgebra`, and the Mathlib namespaces the source extends), so
 a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's
 own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; no theorem here relates either to the `CayleyDickson`
 namespace of this library or to its `CayleyDickson.Tower`.
