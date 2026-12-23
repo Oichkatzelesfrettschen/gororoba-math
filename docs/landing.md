@@ -29,10 +29,16 @@ merges on the quick tier and the full gates catch the rest).
     request compiles what changed since that push (the entry of
     2026-12-17 is 312 MiB, under a repository limit of 10 GB). A change that
     rebuilds the `GramSixthRows` modules (a toolchain bump, a change to a
-    module they import, an evicted tree) makes this job long: it took 66 to
-    72 minutes on 2026-12-21 with each of the nine modules at 526 to 759 s,
-    and one run was stopped at the former limit of 75; the build step
-    has 95 minutes, the save 10 and the job 110.
+    module they import, an evicted tree) makes this job long: over 32
+    successful runs of 2026-12-21 and 22 that rebuilt all nine, the build
+    step took 58 to 89 minutes, with each of the nine modules at 413 to
+    1067 s. An evicted tree or a toolchain bump compiles every library
+    module as well: the ten successful `lean` runs of 2026-12-16 to 22 each
+    built every module (367 to 464 at their commits), finished the last one
+    66 to 92 minutes into the gate step and reached the end of the build
+    stage after 71 to 97, and the audit that follows a build took 7 more in
+    run 51008915208, so the slowest leaves 15 minutes. The build step has
+    120 minutes, the save 10 and the job 135.
   - `rocq-changed` runs `sh ci/check_rocq.sh --changed` on a pull request
     that changes a path the tier reads (`rocq/`, `ci/install_rocq.sh`, the
     Rocq gate scripts and warning lists, the evidence producer, the
