@@ -28,8 +28,8 @@ noncomputable def ofEuclidean (x : EuclideanSpace ℝ (BitVec k)) : Tower ℝ k 
 
 theorem repr_ofEuclidean (x : EuclideanSpace ℝ (BitVec k)) (q : BitVec k) :
     (basis ℝ k).repr (ofEuclidean x) q = x q := by
-  simp only [ofEuclidean, map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply,
-    Finsupp.coe_smul, Pi.smul_apply, repr_e, smul_eq_mul, mul_ite, mul_one, mul_zero,
+  simp only [ofEuclidean, map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
+    FunLike.coe_smul, Pi.smul_apply, repr_e, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem ofEuclidean_add (x y : EuclideanSpace ℝ (BitVec k)) :

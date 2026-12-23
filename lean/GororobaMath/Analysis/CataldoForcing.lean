@@ -442,8 +442,8 @@ theorem forcing {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C ≠ 0)
   have x := e 1 0
   have y := e 2 0
   have z := e 0 2
-  simp only [lp.coeFn_sub, Pi.sub_apply, product_mode, ma, lp.coeFn_add, Pi.add_apply,
-    lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at x y z
+  simp only [FunLike.coe_sub, Pi.sub_apply, product_mode, ma, FunLike.coe_add, Pi.add_apply,
+    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul] at x y z
   norm_num [Finset.sum_range_succ, u0, u1, u2, uy, odd_zero he,
     h0, d0, off 1 0 (by decide), off 2 0 (by decide), off 0 1 (by decide),
     off 0 2 (by decide)] at x y z
@@ -580,15 +580,15 @@ private theorem column_jet {s C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase C 
   have ma := weight_mode a _ (fun i => (act i).1)
   have h1 : VanishesThroughOne (D + D) := by
     intro i hi j
-    simp only [lp.coeFn_add, Pi.add_apply, hD i hi, add_zero]
+    simp only [FunLike.coe_add, Pi.add_apply, hD i hi, add_zero]
   have h2 : VanishesThroughOne (s • D + cauchyProduct D D) := by
     intro i hi j
-    simp only [lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, hD i hi,
+    simp only [FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply, hD i hi,
       hD.product D i hi, smul_zero, add_zero]
   refine ⟨hD, ?_⟩
   intro i hi n
   have e := congrArg (fun v : Bidisk => v (i,n)) eq
-  simpa only [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_add, Pi.add_apply, ma,
+  simpa only [FunLike.coe_sub, Pi.sub_apply, FunLike.coe_add, Pi.add_apply, ma,
     h1.product (b H) i hi, h2.product (a H) i hi, sub_zero, Int.cast_sub, Int.cast_natCast] using e
 
 /-- Horizontal degrees zero and one see only the quadratic term and

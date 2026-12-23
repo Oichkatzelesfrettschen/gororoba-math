@@ -232,13 +232,14 @@ index `a ^^^ b` is `sign k a b` for `b ≠ 0`. The Rocq original is `arc_entry` 
 `rocq/quantum/CdTowerBasisSign.v`, whose index `a < 2 ^ k` is `a.toNat` here. -/
 theorem repr_e_mul_isum {k : ℕ} (a b : BitVec k) (hb : b ≠ 0#k) :
     (basis R k).repr (e R k a * isum R k) (a ^^^ b) = (Tower.sign k a b : R) := by
-  rw [isum, Finset.mul_sum, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
+  rw [isum, Finset.mul_sum, map_sum, FunLike.coe_sum, Finset.sum_apply]
   have hc : ∀ c : BitVec k, (basis R k).repr (e R k a * e R k c) (a ^^^ b) =
       (Tower.sign k a c : R) * if c = b then 1 else 0 := by
     intro c
-    rw [e_mul_e_sign, map_zsmul, Finsupp.smul_apply, ← basis_apply R k, Module.Basis.repr_self,
+    rw [e_mul_e_sign, map_zsmul, smul_apply, ← basis_apply R k, Module.Basis.repr_self,
       Finsupp.single_apply]
     simp only [xor_left_cancel_iff, zsmul_eq_mul]
+    exact congrArg _ (if_congr eq_comm rfl rfl)
   simp only [hc]
   rw [Finset.sum_eq_single_of_mem b (Finset.mem_erase.2 ⟨hb, Finset.mem_univ _⟩)]
   · simp

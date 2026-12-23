@@ -83,7 +83,7 @@ theorem ker_le_ker_of_rank_add_le_one {f g : V →ₗ[K] W} (hg : g.rank ≤ 1) 
     by_contra hc
     push Not at hc
     exact hf0 (LinearMap.ext hc)
-  have hval : (f + g) v = g v := by rw [add_apply, hv, zero_add]
+  have hval : (f + g) v = g v := by rw [LinearMap.add_apply, hv, zero_add]
   -- the values of `f + g` and of `g` at `u` lie on the line of `g v`, so `f u` does
   have h1 : f u + g u ∈ K ∙ g v := by
     rw [← hval]
@@ -177,11 +177,11 @@ theorem forall_rank_le_one_iff (M : Submodule K (V →ₗ[K] W)) :
         refine ⟨((φ v)⁻¹ * c) • φ, LinearMap.ext fun u => ?_⟩
         have hxw : x = ((φ v)⁻¹ * c) • w := by
           rw [mul_smul, hc, hx, smulRight_apply, smul_smul, inv_mul_cancel₀ hv, one_smul]
-        rw [hx, smulRight_apply, smulRight_apply, smul_apply, smul_eq_mul, mul_comm, mul_smul,
-          ← hxw]
+        rw [hx, smulRight_apply, smulRight_apply, LinearMap.smul_apply, smul_eq_mul, mul_comm,
+          mul_smul, ← hxw]
       · push Not at h0
         refine ⟨0, LinearMap.ext fun u => ?_⟩
-        rw [hx, smulRight_apply, smulRight_apply, h0 u, zero_smul, zero_apply, zero_smul]
+        rw [hx, smulRight_apply, smulRight_apply, h0 u, zero_smul, LinearMap.zero_apply, zero_smul]
     · exact Or.inr ⟨φ, fun f hf => exists_eq_smulRight_of_ker_le (hφ f hf)⟩
   · rintro (⟨w, hw⟩ | ⟨φ, hφ⟩) f hf
     · obtain ⟨φ, h⟩ := hw f hf
@@ -220,7 +220,7 @@ theorem forall_rank_le_one_iff (M : Submodule K (Matrix m n K)) :
         ∃ v : n → K, ∀ A ∈ M, ∃ u : m → K, A = vecMulVec u v := by
   classical
   have hrank : ∀ A : Matrix m n K, A.rank ≤ 1 ↔ A.mulVecLin.rank ≤ 1 := fun A => by
-    rw [Matrix.rank, LinearMap.rank, ← finrank_eq_rank, Nat.cast_le_one]
+    rw [← Matrix.finrank_range_mulVecLin, LinearMap.rank, ← finrank_eq_rank, Nat.cast_le_one]
   constructor
   · intro h
     have h' : ∀ f ∈ M.map (mulVecBilin K K : Matrix m n K →ₗ[K] _), f.rank ≤ 1 := by

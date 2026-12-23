@@ -8,7 +8,8 @@ Authors: jayyswan
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/Locally.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths,
+and the lemma names that Mathlib v4.38.0-rc2 deprecates.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -67,7 +68,8 @@ theorem baseChange_weightedSumSquares (w : ι → R) :
       QuadraticForm.baseChange A (weightedSumSquares R w) := by
     apply baseChange_ext
     intro y
-    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.piScalarRight_apply,
+    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      TensorProduct.piScalarRight_apply,
       TensorProduct.piScalarRightHom_tmul, weightedSumSquares_apply,
       QuadraticForm.baseChange_tmul, mul_one, map_sum, map_mul, Algebra.smul_def,
       Algebra.algebraMap_self_apply]

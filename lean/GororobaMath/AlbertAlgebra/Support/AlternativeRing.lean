@@ -8,7 +8,7 @@ Authors: The Tau Ceti contributors
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/TauCetiProject/TauCeti at commit 98f1a4b6, file
 TauCeti/Algebra/Ring/Alternative/Basic.lean.
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module

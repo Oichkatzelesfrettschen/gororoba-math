@@ -8,8 +8,8 @@ Authors: jayyswan
 Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/HasseMinkowski/HilbertSymbol/Reciprocity.lean (upstream https://github.com/jayyswan/hasse-minkowski at commit 47f0e9b5).
-Changed on 2026-12-22 for Lean 4.35.0 and Mathlib v4.35.0: the import paths,
-the wording of comments, and the proofs that name lemmas of a later Mathlib.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and the
+wording of comments.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -117,12 +117,12 @@ theorem almost_all_one {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0) :
   have hv_a : Padic.valuation (a : ℚ_[p]) = 0 := by
     rw [Padic.valuation_ratCast, padicValRat_def]
     rw [padicValInt,
-      padicValNat.eq_zero_of_not_dvd ha_num, padicValNat.eq_zero_of_not_dvd ha_den]
+      multiplicity_eq_zero_of_not_dvd ha_num, multiplicity_eq_zero_of_not_dvd ha_den]
     norm_num
   have hv_b : Padic.valuation (b : ℚ_[p]) = 0 := by
     rw [Padic.valuation_ratCast, padicValRat_def]
     rw [padicValInt,
-      padicValNat.eq_zero_of_not_dvd hb_num, padicValNat.eq_zero_of_not_dvd hb_den]
+      multiplicity_eq_zero_of_not_dvd hb_num, multiplicity_eq_zero_of_not_dvd hb_den]
     norm_num
   have ha' : (a : ℚ_[p]) ≠ 0 := by
     exact_mod_cast ha
@@ -537,7 +537,7 @@ private abbrev twoPrime : Nat.Primes := ⟨2, Nat.prime_two⟩
 private lemma padic_valuation_natCast_cast {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {n : ℕ}
     (h : ¬ ℓ ∣ n) : Padic.valuation ((n : ℚ) : ℚ_[ℓ]) = 0 := by
   have hcast : ((n : ℚ) : ℚ_[ℓ]) = (n : ℚ_[ℓ]) := by norm_cast
-  rw [hcast, Padic.valuation_natCast, padicValNat.eq_zero_of_not_dvd h]
+  rw [hcast, Padic.valuation_natCast, multiplicity_eq_zero_of_not_dvd h]
   norm_num
 
 -- Theorem: the `p`-adic valuation of `-1` is `0`.
@@ -740,7 +740,7 @@ private lemma padic_valuation_prime_ne {ℓ p : Nat.Primes} (hp : p ≠ ℓ) :
 private lemma padic_valuation_prime_self (p : Nat.Primes) :
     Padic.valuation (((p : ℚ) : ℚ_[p])) = 1 := by
   rw [show (((p : ℚ) : ℚ_[p])) = ((p : ℕ) : ℚ_[p]) by norm_cast, Padic.valuation_natCast,
-    padicValNat_self]
+    Nat.Prime.multiplicity_self]
   norm_num
 
 -- Theorem: `(-1,p)_p = (p/-1)` for odd `p`.
