@@ -126,7 +126,8 @@ level 4 of `CayleyDickson.Tower`.
 ## LatticesAndCodes
 
 Source: https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8adb991088a070cd1621d0fb2a6f0eee3 (Lean 4.35.0-rc3), directory
-`VOA/LatticesAndCodes`, all 26 files. The source ships no NOTICE file. The development follows Ebeling, *Lattices and Codes*.
+`VOA/LatticesAndCodes`, all 26 files, under Apache-2.0. The source ships no NOTICE file.
+Its files carry "Copyright (c) 2026 Leonardo Rastelli and Fedor Popov", and `Codes/Hamming` "Copyright (c) 2026 Fedor K. Popov". The development follows Ebeling, *Lattices and Codes*.
 
 | Module | Declaration | Statement |
 |---|---|---|
