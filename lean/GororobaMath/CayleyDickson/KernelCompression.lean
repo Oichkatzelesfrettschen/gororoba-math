@@ -9,6 +9,10 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap
 /-!
 # The characteristic polynomial of a skew operator with a quaternionic part
 
+Convention: `Tower ℝ (k + 1)` carries the Cayley-Dickson product of
+`GororobaMath.CayleyDickson.Tower`, `ι = (0, 1)` is its adjoined unit, `L_w` is left
+multiplication by `w`, and `Tower.dot` is the coordinate inner product.
+
 Let `V` be a finite-dimensional real inner product space of dimension divisible by `4`, `J` an
 operator with `J ^ 2 = -1` and `D` a skew operator with `J D = -D J`. For real `c` the operator
 `C = D + c J`, when skew, has characteristic polynomial `s (X ^ 2) ^ 2` with `s` monic.
@@ -23,15 +27,15 @@ root is `charpoly C = t (X ^ 2) ^ 2`.
 
 * `KernelCompression.charpoly_sq`: `charpoly C ^ 2 = expand 2 (charpoly (C ^ 2))` for skew `C`.
 * `KernelCompression.exists_charpoly_eq`: the law for `C = D + c J`.
-* `KernelCompression.coeff_mem_of_sq`: a monic square root keeps its coefficients in every subfield
-  that holds those of the square.
+* `KernelCompression.coeff_mem_of_sq`: over a field in which `2 ≠ 0`, a monic square root keeps
+  its coefficients in every subfield that holds those of the square.
 * `Tower.existsUnique_isCompression`: the compression of `L_w` to a subspace, for the trace form.
 * `Tower.exists_charpoly_of_stable`: the law on every subspace that the doubling unit preserves, of
   dimension divisible by `4`.
 * `Tower.exists_charpoly_compression`: the law for the compression of `L_w`, `w` pure, to
-  `ker L_y`, `y ≠ 0`, at every level `k + 1 ≥ 2`: statement 9 of
+  `ker L_y`, for every `y` at every level `k + 1 ≥ 2`. For `y ≠ 0` it is statement 9 of
   `docs/evidence/a5-kernel-branching/README.md` of gororoba-quantum, row A5-773 of its findings
-  ledger.
+  ledger. At levels 2 and 3 a nonzero `y` has zero kernel, and the law reads `1 = 1`.
 -/
 
 @[expose] public section
@@ -45,16 +49,18 @@ open scoped RealInnerProductSpace
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
-/-- A matrix with `Mᵀ = -M` satisfies `charpoly M ^ 2 = charpoly (M ^ 2) (X ^ 2)`. -/
-theorem matrix_charpoly_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ)
-    (hM : M.transpose = -M) : M.charpoly ^ 2 = expand ℝ 2 (M * M).charpoly := by
+/-- A matrix over a commutative ring with `Mᵀ = -M` satisfies
+`charpoly M ^ 2 = charpoly (M ^ 2) (X ^ 2)`. -/
+theorem matrix_charpoly_sq {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι R) (hM : M.transpose = -M) :
+    M.charpoly ^ 2 = expand R 2 (M * M).charpoly := by
   have hneg : (-M).charpoly = M.charpoly := by rw [← hM, Matrix.charpoly_transpose]
-  have hprod : M.charmatrix * (-M).charmatrix = (M * M).charmatrix.map (expand ℝ 2) := by
-    have hc : Matrix.scalar ι (X : ℝ[X]) * M.map C = M.map C * Matrix.scalar ι (X : ℝ[X]) :=
+  have hprod : M.charmatrix * (-M).charmatrix = (M * M).charmatrix.map (expand R 2) := by
+    have hc : Matrix.scalar ι (X : R[X]) * M.map C = M.map C * Matrix.scalar ι (X : R[X]) :=
       (Matrix.scalar_commute _ (fun _ => Commute.all _ _) _).eq
-    have hr : (M * M).charmatrix.map (expand ℝ 2) =
-        Matrix.scalar ι (X : ℝ[X]) * Matrix.scalar ι (X : ℝ[X]) - M.map C * M.map C := by
-      have hmul : M.map C * M.map C = (M * M).map (C : ℝ →+* ℝ[X]) := Matrix.map_mul.symm
+    have hr : (M * M).charmatrix.map (expand R 2) =
+        Matrix.scalar ι (X : R[X]) * Matrix.scalar ι (X : R[X]) - M.map C * M.map C := by
+      have hmul : M.map C * M.map C = (M * M).map (C : R →+* R[X]) := Matrix.map_mul.symm
       rw [← map_mul]
       ext1 i j
       have hij : (M.map C * M.map C) i j = C ((M * M) i j) := congrFun (congrFun hmul i) j
@@ -62,7 +68,7 @@ theorem matrix_charpoly_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matri
       · subst h
         simp [pow_two, hij]
       · simp [h, hij]
-    have hn : (-M).charmatrix = Matrix.scalar ι (X : ℝ[X]) + M.map C := by
+    have hn : (-M).charmatrix = Matrix.scalar ι (X : R[X]) + M.map C := by
       ext1 i j
       by_cases h : i = j
       · subst h
@@ -74,9 +80,9 @@ theorem matrix_charpoly_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matri
   calc M.charpoly ^ 2 = M.charpoly * (-M).charpoly := by rw [hneg, pow_two]
     _ = (M.charmatrix * (-M).charmatrix).det := by
       rw [Matrix.det_mul, Matrix.charpoly, Matrix.charpoly]
-    _ = expand ℝ 2 (M * M).charpoly := by
+    _ = expand R 2 (M * M).charpoly := by
       rw [hprod, Matrix.charpoly]
-      exact ((expand ℝ 2).toRingHom.map_det _).symm
+      exact ((expand R 2).toRingHom.map_det _).symm
 
 /-- A skew operator satisfies `charpoly C ^ 2 = charpoly (C ^ 2) (X ^ 2)`. -/
 theorem charpoly_sq (C : End ℝ V) (hC : ∀ x y : V, ⟪C x, y⟫ = -⟪x, C y⟫) :
@@ -149,17 +155,16 @@ theorem four_dvd_finrank_eigenspace {J D : End ℝ V} (hJ : J * J = -1) (hJD : J
     rw [hbot, finrank_bot]
     exact dvd_zero 4
 
-/-- A family of reals whose every value occurs a multiple of four times has
-`∏ (X - x i) = t ^ 4`. -/
-theorem exists_prod_eq_pow_four {ι : Type*} [Fintype ι] (x : ι → ℝ)
-    (h4 : ∀ v, 4 ∣ (Finset.univ.filter fun i => x i = v).card) :
-    ∃ t : ℝ[X], t.Monic ∧ ∏ i, (X - C (x i)) = t ^ 4 := by
-  classical
-  refine ⟨∏ v ∈ Finset.univ.image x, (X - C v) ^ ((Finset.univ.filter fun i => x i = v).card / 4),
+/-- A family in a commutative ring whose every value occurs a multiple of `m` times has
+`∏ (X - x i) = t ^ m` with `t` monic. -/
+theorem exists_prod_eq_pow {R ι : Type*} [CommRing R] [DecidableEq R] [Fintype ι] {m : ℕ}
+    (x : ι → R) (hm : ∀ v, m ∣ (Finset.univ.filter fun i => x i = v).card) :
+    ∃ t : R[X], t.Monic ∧ ∏ i, (X - C (x i)) = t ^ m := by
+  refine ⟨∏ v ∈ Finset.univ.image x, (X - C v) ^ ((Finset.univ.filter fun i => x i = v).card / m),
     monic_prod_of_monic _ _ fun v _ => (monic_X_sub_C v).pow _, ?_⟩
   rw [Finset.prod_comp (fun v => X - C v) x, ← Finset.prod_pow]
   refine Finset.prod_congr rfl fun v _ => ?_
-  rw [← pow_mul, Nat.div_mul_cancel (h4 v)]
+  rw [← pow_mul, Nat.div_mul_cancel (hm v)]
 
 /-- The law: a skew `C = D + c J`, with `J ^ 2 = -1`, `D` skew and `J D = -D J`, on a space of
 dimension divisible by `4` has characteristic polynomial `s (X ^ 2) ^ 2` with `s` monic. -/
@@ -208,7 +213,7 @@ theorem exists_charpoly_eq (h4 : 4 ∣ finrank ℝ V) {J D : End ℝ V} (c : ℝ
         fun v hv => hne v (hμ ▸ Finset.ne_of_mem_erase hv)
       exact (Nat.dvd_add_left hrest).1 (htot ▸ h4)
     · exact hne μ hμ
-  obtain ⟨t, ht, hprod⟩ := exists_prod_eq_pow_four _ hall
+  obtain ⟨t, ht, hprod⟩ := exists_prod_eq_pow _ hall
   refine ⟨t, ht, ?_⟩
   have hchar : LinearMap.charpoly (A * A) = t ^ 4 := by
     rw [hsymm.charpoly_eq rfl, ← hprod]
@@ -224,10 +229,11 @@ theorem exists_charpoly_eq (h4 : 4 ∣ finrank ℝ V) {J D : End ℝ V} (c : ℝ
     rw [leadingCoeff_neg, hm1.leadingCoeff, hm2.leadingCoeff] at hl
     norm_num at hl
 
-/-- The coefficients of a monic `q` lie in every subfield that holds the coefficients of `q ^ 2`:
-the coefficient of `q ^ 2` at `deg q + j` is `2 q_j` plus products of coefficients above `j`. -/
-theorem coeff_mem_of_sq (S : Subfield ℝ) {q : ℝ[X]} (hq : q.Monic)
-    (h : ∀ i, (q ^ 2).coeff i ∈ S) (i : ℕ) : q.coeff i ∈ S := by
+/-- Over a field in which `2 ≠ 0`, the coefficients of a monic `q` lie in every subfield that holds
+the coefficients of `q ^ 2`: the coefficient of `q ^ 2` at `deg q + j` is `2 q_j` plus products of
+coefficients above `j`. -/
+theorem coeff_mem_of_sq {F : Type*} [Field F] (hF : (2 : F) ≠ 0) (S : Subfield F) {q : F[X]}
+    (hq : q.Monic) (h : ∀ i, (q ^ 2).coeff i ∈ S) (i : ℕ) : q.coeff i ∈ S := by
   set d := q.natDegree with hd
   have hlead : q.coeff d = 1 := hq.coeff_natDegree
   have main : ∀ m j, j + m = d → q.coeff j ∈ S := by
@@ -267,11 +273,11 @@ theorem coeff_mem_of_sq (S : Subfield ℝ) {q : ℝ[X]} (hq : q.Monic)
         have htwo : q.coeff j + q.coeff j ∈ S := by
           have := S.sub_mem hc hrest
           rwa [add_sub_cancel_right] at this
-        have h2S : (2 : ℝ) ∈ S := by
+        have h2S : (2 : F) ∈ S := by
           rw [← one_add_one_eq_two]
           exact S.add_mem S.one_mem S.one_mem
         have := S.mul_mem (S.inv_mem h2S) htwo
-        rwa [← two_mul, inv_mul_cancel_left₀ (two_ne_zero' ℝ)] at this
+        rwa [← two_mul, inv_mul_cancel_left₀ hF] at this
   by_cases hi : d < i
   · rw [coeff_eq_zero_of_natDegree_lt hi]
     exact S.zero_mem
@@ -386,20 +392,29 @@ theorem exists_charpoly_of_stable {k : ℕ} {K : Submodule ℝ (Tower ℝ (k + 1
     (by rw [hTD]; exact skew hw T hT)
   rw [hTD] at hc
   refine ⟨s, hs, hc, fun S hS i => ?_⟩
-  have h := coeff_mem_of_sq S (hs.expand (by norm_num : 0 < 2)) (fun i => hc ▸ hS i) (2 * i)
+  have h := coeff_mem_of_sq two_ne_zero S (hs.expand (by norm_num : 0 < 2))
+    (fun i => hc ▸ hS i) (2 * i)
   rwa [mul_comm, coeff_expand_mul (by norm_num : 0 < 2)] at h
 
-/-- For nonzero `y` at level `k + 1 ≥ 2` and pure `w`, the compression of left multiplication by
-`w` to the kernel of left multiplication by `y` has characteristic polynomial `s (X ^ 2) ^ 2` with
-`s` monic, over every subfield that holds its coefficients. -/
-theorem exists_charpoly_compression {k : ℕ} (hk : 1 ≤ k) {y w : Tower ℝ (k + 1)} (hy : y ≠ 0)
+/-- For every `y` at level `k + 1 ≥ 2` and pure `w`, the compression of left multiplication by `w`
+to the kernel of left multiplication by `y` has characteristic polynomial `s (X ^ 2) ^ 2` with `s`
+monic, and `s` has its coefficients in every subfield that holds those of the characteristic
+polynomial. -/
+theorem exists_charpoly_compression {k : ℕ} (hk : 1 ≤ k) {y w : Tower ℝ (k + 1)}
     (hw : star w = -w) {T : End ℝ (LinearMap.ker (mulLeft ℝ (k + 1) y))}
     (hT : IsCompression _ w T) :
     ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly T = expand ℝ 2 s ^ 2 ∧
-      ∀ S : Subfield ℝ, (∀ i, (LinearMap.charpoly T).coeff i ∈ S) → ∀ i, s.coeff i ∈ S :=
-  exists_charpoly_of_stable
-    (fun _ hx => mul_iota_mul_eq_zero_of_mul_eq_zero (fun r : ℝ => mul_self_nonneg r) hx)
-    (four_dvd_finrank_ker_mulLeft_of_ne_zero hk hy) hw hT
+      ∀ S : Subfield ℝ, (∀ i, (LinearMap.charpoly T).coeff i ∈ S) → ∀ i, s.coeff i ∈ S := by
+  refine exists_charpoly_of_stable
+    (fun _ hx => mul_iota_mul_eq_zero_of_mul_eq_zero (fun r : ℝ => mul_self_nonneg r) hx) ?_ hw hT
+  by_cases hy : y = 0
+  · have htop : LinearMap.ker (mulLeft ℝ (k + 1) y) = ⊤ := by
+      rw [LinearMap.ker_eq_top, hy]
+      ext1 x
+      exact zero_mul x
+    rw [htop, finrank_top, finrank_eq]
+    exact pow_dvd_pow 2 (by omega : 2 ≤ k + 1)
+  · exact four_dvd_finrank_ker_mulLeft_of_ne_zero hk hy
 
 end Tower
 

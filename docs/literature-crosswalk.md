@@ -18,7 +18,7 @@ divisibility together as Corollary 1.17. The label has no part (i).
 | MomentSpectrumBound | sum_sq_le_of_spectrum | A finite spectral inequality supplies the second moment bound. |
 | GramSpectrumBound | trace_gram_mul_gram_le | A conditional trace bound uses the multiplicity hypothesis. |
 | GramEigenspaceQuaternion | four_dvd_finrank_eigenspace_gramEnd | Every real Gram eigenspace has dimension divisible by four from level two. |
-| KernelCompression | exists_charpoly_compression | From level two, for nonzero y and pure w, the compression of left multiplication by w to the kernel of y has characteristic polynomial s(X²)² with s monic. |
+| KernelCompression | exists_charpoly_compression | From level two, for every y and pure w, the compression of left multiplication by w to the kernel of y has characteristic polynomial s(X²)² with s monic, and s has its coefficients in every subfield that holds those of the polynomial. |
 
 For n ≥ 2, the inequality 4n ≥ 8 turns the BDI bound into Moreno's
 nullity bound 2ⁿ − 4. Alternatively, left multiplication sends 1 to the nonzero input.
