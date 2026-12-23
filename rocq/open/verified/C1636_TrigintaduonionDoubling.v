@@ -32,9 +32,9 @@
 
     Scope.  The count is that of this program.  It is an upper bound for
     the 32D product and claims no minimality.  Scaling by a constant,
-    addition and subtraction are not counted.  The module relates its
-    definitions to the Rust function by their operand order; it runs no
-    Rust code. *)
+    addition and subtraction are not counted.  The module runs no Rust
+    code; ci/compare_trigintaduonion_cariow.sh compares [r32_cariow_mul] and
+    the count with the Rust function on the same operands. *)
 
 From Stdlib Require Import List Reals Lia Lra Arith Bool.
 From OpenGororoba Require Import Prelude CayleyDicksonAlgebra Sedenion
