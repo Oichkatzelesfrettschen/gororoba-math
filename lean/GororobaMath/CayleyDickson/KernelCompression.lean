@@ -4,6 +4,7 @@ module
 public import GororobaMath.CayleyDickson.CommonKernelParity
 public import GororobaMath.CayleyDickson.GramEigenspaceQuaternion
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap
 
 /-!
@@ -11,7 +12,8 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap
 
 Convention: `Tower ℝ (k + 1)` carries the Cayley-Dickson product of
 `GororobaMath.CayleyDickson.Tower`, `ι = (0, 1)` is its adjoined unit, `L_w` is left
-multiplication by `w`, and `Tower.dot` is the coordinate inner product.
+multiplication by `w`, and `Tower.dot` is the coordinate inner product, which its own docstring
+calls the trace form.
 
 Let `V` be a finite-dimensional real inner product space of dimension divisible by `4`, `J` an
 operator with `J ^ 2 = -1` and `D` a skew operator with `J D = -D J`. For real `c` the operator
@@ -21,12 +23,14 @@ The square `C ^ 2 = D ^ 2 - c ^ 2` is symmetric. An eigenspace of `D ^ 2` at `ν
 anticommuting complex structures `J` and `D / √(-ν)`, so `4` divides its dimension; at `ν > 0` it
 is zero; and the dimension at `ν = 0` is the rest of `dim V`. Hence `charpoly (C ^ 2) = t ^ 4`.
 Skewness gives `charpoly C (X) ^ 2 = charpoly (C ^ 2) (X ^ 2) = t (X ^ 2) ^ 4`, and the monic square
-root is `charpoly C = t (X ^ 2) ^ 2`.
+root is `charpoly C = t (X ^ 2) ^ 2`. A root `v` of `t` is an eigenvalue of `C ^ 2`, so
+`v + c ^ 2` is an eigenvalue of `D ^ 2` and `v ≤ -c ^ 2`.
 
 ## Main results
 
 * `KernelCompression.charpoly_sq`: `charpoly C ^ 2 = expand 2 (charpoly (C ^ 2))` for skew `C`.
-* `KernelCompression.exists_charpoly_eq`: the law for `C = D + c J`.
+* `KernelCompression.exists_charpoly_eq`: the law for `C = D + c J`, with the roots of `s` real and
+  at most `-c ^ 2`.
 * `KernelCompression.coeff_mem_of_sq`: over a field in which `2 ≠ 0`, a monic square root keeps
   its coefficients in every subfield that holds those of the square.
 * `Tower.existsUnique_isCompression`: the compression of `L_w` to a subspace, for the trace form.
@@ -98,6 +102,16 @@ theorem charpoly_sq (C : End ℝ V) (hC : ∀ x y : V, ⟪C x, y⟫ = -⟪x, C y
   have h := matrix_charpoly_sq _ hM
   rwa [← LinearMap.toMatrix_mul, LinearMap.charpoly_toMatrix, LinearMap.charpoly_toMatrix] at h
 
+omit [FiniteDimensional ℝ V] in
+/-- An eigenvalue of the square of a skew operator is at most `0`. -/
+theorem eigenvalue_sq_nonpos {D : End ℝ V} (hD : ∀ x y : V, ⟪D x, y⟫ = -⟪x, D y⟫) {ν : ℝ} {x : V}
+    (hx0 : x ≠ 0) (hx : D (D x) = ν • x) : ν ≤ 0 := by
+  have h1 : ⟪D x, D x⟫ = -(ν * ⟪x, x⟫) := by rw [hD, hx, inner_smul_right]
+  have h2 : 0 ≤ ⟪D x, D x⟫ := real_inner_self_nonneg
+  have h3 : 0 < ⟪x, x⟫ := real_inner_self_pos.2 hx0
+  by_contra h
+  linarith [mul_pos (not_le.1 h) h3]
+
 /-- Let `J ^ 2 = -1` and let `D` be skew with `J D = -D J`. Every eigenspace of `D ^ 2` at a nonzero
 value has dimension divisible by `4`. -/
 theorem four_dvd_finrank_eigenspace {J D : End ℝ V} (hJ : J * J = -1) (hJD : J * D = -(D * J))
@@ -148,31 +162,31 @@ theorem four_dvd_finrank_eigenspace {J D : End ℝ V} (hJ : J * J = -1) (hJD : J
   · have hbot : End.eigenspace (D * D) ν = ⊥ := by
       rw [Submodule.eq_bot_iff]
       intro x hx
-      have hx : D (D x) = ν • x := End.mem_eigenspace_iff.1 hx
-      have h1 : ⟪D x, D x⟫ = -(ν * ⟪x, x⟫) := by rw [hD, hx, inner_smul_right]
-      have h2 : 0 ≤ ⟪D x, D x⟫ := real_inner_self_nonneg
-      have h3 : 0 ≤ ⟪x, x⟫ := real_inner_self_nonneg
-      exact inner_self_eq_zero.1 (le_antisymm (by nlinarith) h3)
+      by_contra hx0
+      exact absurd (eigenvalue_sq_nonpos hD hx0 (End.mem_eigenspace_iff.1 hx)) (not_le.2 hν)
     rw [hbot, finrank_bot]
     exact dvd_zero 4
 
 /-- A family in a commutative ring whose every value occurs a multiple of `m` times has
-`∏ (X - x i) = t ^ m` with `t` monic. -/
+`∏ (X - x i) = t ^ m` with `t` a monic product of linear factors. -/
 theorem exists_prod_eq_pow {R ι : Type*} [CommRing R] [DecidableEq R] [Fintype ι] {m : ℕ}
     (x : ι → R) (hm : ∀ v, m ∣ (Finset.univ.filter fun i => x i = v).card) :
-    ∃ t : R[X], t.Monic ∧ ∏ i, (X - C (x i)) = t ^ m := by
+    ∃ t : R[X], t.Monic ∧ t.Splits ∧ ∏ i, (X - C (x i)) = t ^ m := by
   refine ⟨∏ v ∈ Finset.univ.image x, (X - C v) ^ ((Finset.univ.filter fun i => x i = v).card / m),
-    monic_prod_of_monic _ _ fun v _ => (monic_X_sub_C v).pow _, ?_⟩
+    monic_prod_of_monic _ _ fun v _ => (monic_X_sub_C v).pow _,
+    Splits.prod fun v _ => (Splits.X_sub_C v).pow _, ?_⟩
   rw [Finset.prod_comp (fun v => X - C v) x, ← Finset.prod_pow]
   refine Finset.prod_congr rfl fun v _ => ?_
   rw [← pow_mul, Nat.div_mul_cancel (hm v)]
 
 /-- The law: a skew `C = D + c J`, with `J ^ 2 = -1`, `D` skew and `J D = -D J`, on a space of
-dimension divisible by `4` has characteristic polynomial `s (X ^ 2) ^ 2` with `s` monic. -/
+dimension divisible by `4` has characteristic polynomial `s (X ^ 2) ^ 2` with `s` monic, and `s` is
+a product of linear factors `X - v` with `v ≤ -c ^ 2`. -/
 theorem exists_charpoly_eq (h4 : 4 ∣ finrank ℝ V) {J D : End ℝ V} (c : ℝ) (hJ : J * J = -1)
     (hJD : J * D = -(D * J)) (hD : ∀ x y : V, ⟪D x, y⟫ = -⟪x, D y⟫)
     (hC : ∀ x y : V, ⟪(D + c • J) x, y⟫ = -⟪x, (D + c • J) y⟫) :
-    ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly (D + c • J) = expand ℝ 2 s ^ 2 := by
+    ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly (D + c • J) = expand ℝ 2 s ^ 2 ∧ s.Splits ∧
+      ∀ v, s.IsRoot v → v ≤ -c ^ 2 := by
   set A := D + c • J
   have hsq : A * A = D * D - (c * c) • 1 := by
     have e1 : (c • J) * (c • J) = -((c * c) • (1 : End ℝ V)) := by
@@ -214,11 +228,20 @@ theorem exists_charpoly_eq (h4 : 4 ∣ finrank ℝ V) {J D : End ℝ V} (c : ℝ
         fun v hv => hne v (hμ ▸ Finset.ne_of_mem_erase hv)
       exact (Nat.dvd_add_left hrest).1 (htot ▸ h4)
     · exact hne μ hμ
-  obtain ⟨t, ht, hprod⟩ := exists_prod_eq_pow _ hall
-  refine ⟨t, ht, ?_⟩
+  obtain ⟨t, ht, hsplits, hprod⟩ := exists_prod_eq_pow _ hall
   have hchar : LinearMap.charpoly (A * A) = t ^ 4 := by
     rw [hsymm.charpoly_eq rfl, ← hprod]
     rfl
+  have hroot : ∀ v, t.IsRoot v → v ≤ -c ^ 2 := by
+    intro v hv
+    have hv4 : (LinearMap.charpoly (A * A)).IsRoot v := by
+      rw [hchar, IsRoot.def, eval_pow, hv.eq_zero, zero_pow four_ne_zero]
+    obtain ⟨x, hx⟩ := ((End.hasEigenvalue_iff_isRoot_charpoly _ v).2 hv4).exists_hasEigenvector
+    have hx1 : x ∈ End.eigenspace (A * A) v := hx.1
+    rw [heig] at hx1
+    have := eigenvalue_sq_nonpos hD hx.2 (End.mem_eigenspace_iff.1 hx1)
+    linarith [pow_two c]
+  refine ⟨t, ht, ?_, hsplits, hroot⟩
   have h := charpoly_sq A hC
   rw [hchar, map_pow, show 4 = 2 * 2 by rfl, pow_mul] at h
   have hm1 : (LinearMap.charpoly A).Monic := LinearMap.charpoly_monic A
@@ -335,11 +358,13 @@ theorem existsUnique_isCompression {n : ℕ} (K : Submodule ℝ (Tower ℝ n)) (
 /-- Let `K` be a subspace of level `k + 1` that left multiplication by the doubling unit `(0, 1)`
 preserves, of dimension divisible by `4`. For pure `w` the compression of left multiplication by `w`
 to `K` has characteristic polynomial `s (X ^ 2) ^ 2` with `s` monic, and `s` has its coefficients in
-every subfield that holds those of the characteristic polynomial. -/
+every subfield that holds those of the characteristic polynomial. The polynomial `s` is a product of
+linear factors `X - v` with `v ≤ -w_h ^ 2`, `w_h` the coordinate of `w` at the doubling unit. -/
 theorem exists_charpoly_of_stable {k : ℕ} {K : Submodule ℝ (Tower ℝ (k + 1))}
     (hstab : ∀ x ∈ K, mulLeft ℝ (k + 1) (mk (0 : Tower ℝ k) 1) x ∈ K) (h4 : 4 ∣ finrank ℝ K)
     {w : Tower ℝ (k + 1)} (hw : star w = -w) {T : End ℝ K} (hT : IsCompression K w T) :
-    ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly T = expand ℝ 2 s ^ 2 ∧
+    ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly T = expand ℝ 2 s ^ 2 ∧ s.Splits ∧
+      (∀ v, s.IsRoot v → v ≤ -dot (k + 1) w (mk (0 : Tower ℝ k) 1) ^ 2) ∧
       ∀ S : Subfield ℝ, (∀ i, (LinearMap.charpoly T).coeff i ∈ S) → ∀ i, s.coeff i ∈ S := by
   set ι : Tower ℝ (k + 1) := mk (0 : Tower ℝ k) 1
   obtain ⟨a, b, rfl⟩ : ∃ a b : Tower ℝ k, w = mk a b := ⟨_, _, rfl⟩
@@ -348,6 +373,8 @@ theorem exists_charpoly_of_stable {k : ℕ} {K : Submodule ℝ (Tower ℝ (k + 1
     exact hw.1
   have hι : star ι = -ι := star_mk_of_pure (star_zero _ |>.trans neg_zero.symm) 1
   set c := re k b
+  have hwh : dot (k + 1) (mk a b) ι = c := by
+    rw [dot_mk, dot_zero_right, zero_add, dot_one_right]
   have hb : star (b - c • 1) = -(b - c • 1) := by
     refine star_eq_neg_of_re_eq_zero ?_
     rw [re_sub, re_smul, re_one, mul_one, sub_self]
@@ -389,10 +416,10 @@ theorem exists_charpoly_of_stable {k : ℕ} {K : Submodule ℝ (Tower ℝ (k + 1
     change dot (k + 1) (E u : Tower ℝ (k + 1)) v = -dot (k + 1) (u : Tower ℝ (k + 1)) (E v)
     rw [hE, dot_mul_left_of_star_eq_neg hz, dot_comm _ (u : Tower ℝ (k + 1)) (E v), hE v u,
       dot_comm _ (z * (v : Tower ℝ (k + 1)))]
-  obtain ⟨s, hs, hc⟩ := exists_charpoly_eq (V := K) h4 c hJJ hJD (skew hw' D hD)
+  obtain ⟨s, hs, hc, hsplits, hroot⟩ := exists_charpoly_eq (V := K) h4 c hJJ hJD (skew hw' D hD)
     (by rw [hTD]; exact skew hw T hT)
   rw [hTD] at hc
-  refine ⟨s, hs, hc, fun S hS i => ?_⟩
+  refine ⟨s, hs, hc, hsplits, by rwa [hwh], fun S hS i => ?_⟩
   have h := coeff_mem_of_sq two_ne_zero S (hs.expand (by norm_num : 0 < 2))
     (fun i => hc ▸ hS i) (2 * i)
   rwa [mul_comm, coeff_expand_mul (by norm_num : 0 < 2)] at h
@@ -400,11 +427,13 @@ theorem exists_charpoly_of_stable {k : ℕ} {K : Submodule ℝ (Tower ℝ (k + 1
 /-- For every `y` at level `k + 1 ≥ 2` and pure `w`, the compression of left multiplication by `w`
 to the kernel of left multiplication by `y` has characteristic polynomial `s (X ^ 2) ^ 2` with `s`
 monic, and `s` has its coefficients in every subfield that holds those of the characteristic
-polynomial. -/
+polynomial. The polynomial `s` is a product of linear factors `X - v` with `v ≤ -w_h ^ 2`, `w_h` the
+coordinate of `w` at the doubling unit. -/
 theorem exists_charpoly_compression {k : ℕ} (hk : 1 ≤ k) {y w : Tower ℝ (k + 1)}
     (hw : star w = -w) {T : End ℝ (LinearMap.ker (mulLeft ℝ (k + 1) y))}
     (hT : IsCompression _ w T) :
-    ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly T = expand ℝ 2 s ^ 2 ∧
+    ∃ s : ℝ[X], s.Monic ∧ LinearMap.charpoly T = expand ℝ 2 s ^ 2 ∧ s.Splits ∧
+      (∀ v, s.IsRoot v → v ≤ -dot (k + 1) w (mk (0 : Tower ℝ k) 1) ^ 2) ∧
       ∀ S : Subfield ℝ, (∀ i, (LinearMap.charpoly T).coeff i ∈ S) → ∀ i, s.coeff i ∈ S := by
   refine exists_charpoly_of_stable
     (fun _ hx => mul_iota_mul_eq_zero_of_mul_eq_zero (fun r : ℝ => mul_self_nonneg r) hx) ?_ hw hT
