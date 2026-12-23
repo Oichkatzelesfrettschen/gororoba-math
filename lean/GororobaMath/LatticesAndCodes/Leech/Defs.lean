@@ -9,7 +9,7 @@ https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Leech/Defs.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
 paths, show written as change where it changes the goal, names that this Mathlib deprecates or
-drops and proof steps.
+drops, proof steps and simp calls that leave a goal open written as simp only.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -183,7 +183,7 @@ theorem dot_uVec (a : Fin 24 → ℤ) : a ⬝ᵥ uVec = (∑ i, a i) + 4 * a 0 :
   have hterm : ∀ i : Fin 24, a i * uVec i = a i + (if i = 0 then 4 * a i else 0) := by
     intro i
     by_cases h : i = 0
-    · simp [uVec, h]
+    · simp only [h, Fin.isValue, uVec, ↓reduceIte]
       ring
     · simp [uVec, h]
   rw [Finset.sum_congr rfl fun i _ => hterm i, Finset.sum_add_distrib, Finset.sum_ite_eq']
@@ -364,8 +364,16 @@ theorem finrank_subA : finrank ℤ subA = 24 := by
         exact Finset.sum_congr rfl fun i _ => by simp
     let g : (Fin 24 → ℤ) →ₗ[ℤ] subA :=
       { toFun := fun x => ⟨(4 : ℤ) • x, hmem x⟩
-        map_add' := fun x y => by ext i; simp; ring
-        map_smul' := fun c x => by ext i; simp; ring }
+        map_add' := fun x y => by
+          ext i
+          simp only [Pi.smul_apply, Pi.add_apply, zsmul_eq_mul, Int.cast_ofNat,
+              AddMemClass.mk_add_mk, Pi.mul_apply, Pi.ofNat_apply]
+          ring
+        map_smul' := fun c x => by
+          ext i
+          simp only [zsmul_eq_mul, Pi.smul_apply, Pi.mul_apply, Pi.intCast_apply, Int.cast_eq,
+              eq_intCast, Int.cast_ofNat, SetLike.mk_smul_mk, Pi.ofNat_apply]
+          ring }
     have hg : Function.Injective g := by
       intro x y hxy
       have : (4 : ℤ) • x = (4 : ℤ) • y := congrArg Subtype.val hxy
@@ -390,8 +398,16 @@ theorem finrank_carrier : finrank ℤ carrier = 24 := by
       · rw [smul_smul]; norm_num
     let g : (Fin 24 → ℤ) →ₗ[ℤ] carrier :=
       { toFun := fun x => ⟨(8 : ℤ) • x, hmem x⟩
-        map_add' := fun x y => by ext i; simp; ring
-        map_smul' := fun c x => by ext i; simp; ring }
+        map_add' := fun x y => by
+          ext i
+          simp only [Pi.smul_apply, Pi.add_apply, zsmul_eq_mul, Int.cast_ofNat,
+              AddMemClass.mk_add_mk, Pi.mul_apply, Pi.ofNat_apply]
+          ring
+        map_smul' := fun c x => by
+          ext i
+          simp only [zsmul_eq_mul, Pi.smul_apply, Pi.mul_apply, Pi.intCast_apply, Int.cast_eq,
+              eq_intCast, Int.cast_ofNat, SetLike.mk_smul_mk, Pi.ofNat_apply]
+          ring }
     have hg : Function.Injective g := by
       intro x y hxy
       have : (8 : ℤ) • x = (8 : ℤ) • y := congrArg Subtype.val hxy

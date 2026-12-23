@@ -9,7 +9,7 @@ https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Lattice/Defs.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
 paths, the two notations scoped to IntegralLattice, show written as change where it changes the
-goal and American spelling in comments.
+goal, simp calls that leave a goal open written as simp only and American spelling in comments.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -605,13 +605,16 @@ private noncomputable def sketchZ : IntegralLattice := ofGram !![1] (isSymm_fin_
 private theorem sketchA1_normSq (x : sketchA1) : normSq x = 2 * (x 0 * x 0) := by
   have h := ofGram_normSq !![2] (isSymm_fin_one 2) x
   rw [show normSq x = ∑ i, ∑ j, x i * (!![2] : Matrix (Fin 1) (Fin 1) ℤ) i j * x j from h]
-  simp
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Matrix.of_apply,
+      Matrix.cons_val', Matrix.cons_val_fin_one, Finset.sum_singleton]
   ring
 
 private theorem sketchU_normSq (x : sketchU) : normSq x = 2 * (x 0 * x 1) := by
   have h := ofGram_normSq !![0, 1; 1, 0] (isSymm_fin_two 0 1) x
   rw [show normSq x = ∑ i, ∑ j, x i * (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℤ) i j * x j from h]
-  simp [Fin.sum_univ_two]
+  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Fin.sum_univ_two,
+      Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, zero_mul, mul_one,
+      zero_add, add_zero]
   ring
 
 private theorem sketchZ_normSq (x : sketchZ) : normSq x = x 0 * x 0 := by
@@ -669,7 +672,7 @@ example : ¬ sketchZ.IsEven := by
   intro h
   obtain ⟨k, hk⟩ := h ![1]
   rw [sketchZ_normSq ![1]] at hk
-  simp at hk
+  simp only [Fin.isValue, Matrix.cons_val_fin_one, mul_one] at hk
   omega
 
 -- Sketch 5: orthogonal sums multiply determinants and add ranks, and preserve evenness.

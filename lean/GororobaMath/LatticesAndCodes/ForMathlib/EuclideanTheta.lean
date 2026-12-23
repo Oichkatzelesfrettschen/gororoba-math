@@ -8,7 +8,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/ForMathlib/EuclideanTheta.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
-paths, unused instance arguments omitted and line breaks.
+paths, unused instance arguments omitted, line breaks and simp calls that leave a goal open
+written as simp only.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -181,7 +182,8 @@ theorem im_neg_one_div {τ : ℂ} (hτ : 0 < τ.im) : 0 < (-1 / τ : ℂ).im := 
   have hns : 0 < Complex.normSq τ := Complex.normSq_pos.2 hτ0
   have h : (-1 / τ : ℂ).im = τ.im / Complex.normSq τ := by
     rw [Complex.div_im]
-    simp
+    simp only [neg_im, one_im, neg_zero, zero_mul, zero_div, neg_re, one_re, neg_mul, one_mul,
+        zero_sub]
     ring
   rw [h]
   positivity

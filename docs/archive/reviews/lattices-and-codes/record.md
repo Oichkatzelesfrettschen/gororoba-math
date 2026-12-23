@@ -15,24 +15,35 @@ Change: `lattices: port the Leech lattice and theta series of Lean_VOA`, tier T3
 | `repCount` is 0 on an infinite set of vectors | both | Boundary: the definition is that of the source; the counts here are for a positive definite lattice, where the set is finite |
 | `UnitAddTorus.mFourier_eval_zero` is a simp lemma on a Mathlib constant | Savant | Boundary: the lemma is that of the source, and the full build of the library passes with it |
 
-The Advisor read the resolved head and found no defect in the Lean sources. Its findings:
+The Advisor read the code differences, the gate output, the readers' reports and the documentation of 5b3a762e, and did not open the
+Lean files. Its findings:
 
 | Finding | Disposition |
 |---|---|
-| The ports document names neither the copyright holders nor the license of this source | Fixed in the commit that adds this record |
+| The ports document names neither the copyright holders nor the license of this source | Fixed in be42a94e |
 | The copyright headers were not compared with the source | Checked: the header block of each of the 26 files occurs verbatim in its port |
 | The pull-request text lists a statement change that is none and omits the scoped notations | Fixed in the pull-request text |
 | `ci/check_external_kernels.sh` is not part of the full gate | Boundary: it checks the rows of `ci/headline-results.tsv`, and this change adds none; not run |
 
 A third reader, opencode DeepSeek v4.1 flash (high effort, chosen by the owner), compared the definitions with the standard ones
-on be42a94e. It found none that means something other than its name. By a comparison of coordinates, `Leech.lattice` is the
-standard model of the Leech lattice divided by the square root of 8, and not its neighbor with roots.
+on be42a94e. It found none that means something other than its name. The theorems `lattice_rank`,
+`lattice_isPosDef`, `lattice_isEven`, `lattice_isUnimodular` and `lattice_no_roots` of `Leech/Defs` give a positive definite even
+unimodular lattice of rank 24 without roots. That it is the standard coordinate model of the Leech lattice, divided by the square
+root of 8, is this reader's comparison by hand and no theorem of the port.
 
 | Finding | Disposition |
 |---|---|
-| The ports document says "binary Golay code"; the enumerator is that of the extended code of length 24 | Fixed in the commit that adds this section |
-| The ports document says that the source calls `normSq` the norm, which reads as a renamed declaration | Fixed in the same commit: the docstrings call its value the norm |
-| Docstrings also cite `HANDOFF.md`, which is not ported | Fixed in the same commit |
-| A degenerate form is an `IntegralLattice`, and the documentation does not say so | Fixed in the same commit |
+| The ports document says "binary Golay code"; the enumerator is that of the extended code of length 24 | Fixed in 1bbb4ce5 |
+| The ports document says that the source calls `normSq` the norm, which reads as a renamed declaration | Fixed in 1bbb4ce5: the docstrings call its value the norm |
+| Docstrings also cite `HANDOFF.md`, which is not ported | Fixed in 1bbb4ce5 |
+| A degenerate form is an `IntegralLattice`, and the documentation does not say so | Fixed in 1bbb4ce5 |
 | The notices of `ForMathlib/PoissonShift` and `ForMathlib/QuotientCoset` omit their `omit` lines | Refuted: both lines are in the source |
 | `Code.rank` is a dimension for prime `q` alone, and `minDist` of the zero code is 0 | Boundary: the definitions are those of the source, and the dimension theorems assume a prime |
+
+The Advisor read last, on 1bbb4ce5, from the same kinds of material:
+
+| Finding | Disposition |
+|---|---|
+| `AGENTS.md` asks for `simp only` where a `simp` leaves its goal open; the port kept the calls of the source | Fixed in the commit that adds this section: a run that elaborates each of the calls found 14 in five files, and each is pinned; the full gate runs again |
+| The preamble of the ports document denies the changes that this section names | Fixed in the same commit |
+| This record overstated what the Advisor read, and rested the identity of the lattice on a comparison by hand | Fixed in the same commit |

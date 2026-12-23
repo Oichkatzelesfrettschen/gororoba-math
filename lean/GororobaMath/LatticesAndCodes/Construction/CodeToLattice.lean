@@ -8,7 +8,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Construction/CodeToLattice.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
-paths and show written as change where it changes the goal.
+paths, show written as change where it changes the goal and simp calls that leave a goal open
+written as simp only.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -171,8 +172,16 @@ theorem finrank_preimageOfCode (C : Code 2 n) : finrank ℤ (preimageOfCode C) =
     rwa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
   · let g : (Fin n → ℤ) →ₗ[ℤ] preimageOfCode C :=
       { toFun := fun x => ⟨(2 : ℤ) • x, two_smul_mem_preimageOfCode C x⟩
-        map_add' := fun x y => by ext i; simp; ring
-        map_smul' := fun c x => by ext i; simp; ring }
+        map_add' := fun x y => by
+          ext i
+          simp only [Pi.smul_apply, Pi.add_apply, zsmul_eq_mul, Int.cast_ofNat,
+              AddMemClass.mk_add_mk, Pi.mul_apply, Pi.ofNat_apply]
+          ring
+        map_smul' := fun c x => by
+          ext i
+          simp only [zsmul_eq_mul, Pi.smul_apply, Pi.mul_apply, Pi.intCast_apply, Int.cast_eq,
+              eq_intCast, Int.cast_ofNat, SetLike.mk_smul_mk, Pi.ofNat_apply]
+          ring }
     have hg : Function.Injective g := by
       intro x y hxy
       have : (2 : ℤ) • x = (2 : ℤ) • y := congrArg Subtype.val hxy
