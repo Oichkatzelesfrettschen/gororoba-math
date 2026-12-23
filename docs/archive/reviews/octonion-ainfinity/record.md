@@ -21,4 +21,6 @@ pull request.
 
 `main` moved to Lean 4.38.0-rc2 while the branch pinned 4.35.0. The branch merges `main` after the reads, and
 the hosted `quick` and `build` checks on the merged head are the evidence that the module holds on the new
-toolchain.
+toolchain. The merge met one deprecation, which the build reads as an error: line 373 named
+`IsConcreteLE.not_le_iff_exists`, and it now names `not_le_iff_exists_mem_notMem`, the lemma the alias points at
+(same statement). The readers read the head before that one-token change.
