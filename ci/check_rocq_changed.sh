@@ -388,7 +388,8 @@ awk -f "$root/ci/rocq-declared-axioms.awk" "$cal/Assume.v" >"$cal/assume-found.t
 cmp -s "$cal/assume-expected.txt" "$cal/assume-found.txt" || fail "calibration: the assumption scan names $(tr '\n' ' ' <"$cal/assume-found.txt")"
 
 # ledger_of SOURCE: sets ledger to the axiom ledger of the tree that holds the
-# source and module to the source's logical name, as rocq check prints it; both
+# source and module to the source's logical name, as rocq check prints it for a
+# project-listed source; both
 # are empty for a source outside the trees that keep a ledger. The sources of
 # rocq/open outside its project file (checkpoints, tests, extraction) share the
 # ledger of rocq/open. The full gate compares that ledger with rocq check of the
@@ -406,21 +407,13 @@ ledger_of() {
       ledger=rocq/open/kernel-assumptions.txt
       module=OpenGororobaVerified.${1#rocq/open/verified/}
       ;;
-    rocq/open/checkpoints/*)
+    rocq/open/checkpoints/* | rocq/open/tests/* | rocq/open/extraction/*)
       ledger=rocq/open/kernel-assumptions.txt
-      # Each directory of checkpoints is one logical root, so the directory name leaves the module.
-      module=${1#rocq/open/checkpoints/}
-      module=OpenGororobaCheckpoint.${module#*/}
-      ;;
-    rocq/open/tests/*)
-      ledger=rocq/open/kernel-assumptions.txt
-      module=OpenGororobaTests.${1#rocq/open/tests/}
-      ;;
-    rocq/open/extraction/*)
-      ledger=rocq/open/kernel-assumptions.txt
-      # No project file maps this directory; the reserved root keeps a path below it from spelling a module
-      # of the ledger (Stdlib/Logic/Classical_Prop.v would otherwise read as the library module).
-      module=OpenGororobaExtraction.${1#rocq/open/extraction/}
+      # The name is a key for the ledger lookup, not the name a compile gives: the recipes map these
+      # directories differently per source. The reserved root keeps the whole path, so two directories
+      # never share a name and no path spells a module of the ledger (extraction/Stdlib/Logic/Classical_Prop.v
+      # would otherwise read as the library module). A ledger line under this root is rejected below.
+      module=OpenGororobaOutside.${1#rocq/open/}
       ;;
     rocq/quantum/*)
       ledger=rocq/quantum/kernel-assumptions.txt
@@ -456,11 +449,11 @@ ledger_of() {
 cat >"$cal/ledger-cases.txt" <<'LEDGERS'
 rocq/open/theories/A/B.v rocq/open/kernel-assumptions.txt OpenGororoba.A.B
 rocq/open/verified/A.v rocq/open/kernel-assumptions.txt OpenGororobaVerified.A
-rocq/open/checkpoints/schur-geometry/A.v rocq/open/kernel-assumptions.txt OpenGororobaCheckpoint.A
-rocq/open/tests/A.v rocq/open/kernel-assumptions.txt OpenGororobaTests.A
-rocq/open/checkpoints/other/A.v rocq/open/kernel-assumptions.txt OpenGororobaCheckpoint.A
-rocq/open/extraction/A.v rocq/open/kernel-assumptions.txt OpenGororobaExtraction.A
-rocq/open/extraction/Stdlib/A.v rocq/open/kernel-assumptions.txt OpenGororobaExtraction.Stdlib.A
+rocq/open/checkpoints/schur-geometry/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.checkpoints.schur-geometry.A
+rocq/open/tests/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.tests.A
+rocq/open/checkpoints/other/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.checkpoints.other.A
+rocq/open/extraction/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.extraction.A
+rocq/open/extraction/Stdlib/A.v rocq/open/kernel-assumptions.txt OpenGororobaOutside.extraction.Stdlib.A
 rocq/quantum/A.v rocq/quantum/kernel-assumptions.txt A
 rocq/delegation/A.v rocq/delegation/kernel-assumptions.txt GororobaDelegation.A
 rocq/analysis/A.v rocq/analysis/kernel-assumptions.txt GororobaAnalysis.A
@@ -855,7 +848,14 @@ check_declared_axioms() {
 planted_tree="$cal/planted-ledger"
 mkdir -p "$planted_tree/rocq/open/checkpoints/schur-geometry" "$planted_tree/rocq/open/tests" "$planted_tree/rocq/open/extraction"
 cp "$work/rocq/open/kernel-assumptions.txt" "$planted_tree/rocq/open/" || fail "cannot copy the ledger of rocq/open"
-[ -s "$planted_tree/rocq/open/kernel-assumptions.txt" ] || fail "calibration: the ledger of rocq/open is empty"
+grep -q '[^[:space:]]' "$planted_tree/rocq/open/kernel-assumptions.txt" || fail "calibration: the ledger of rocq/open holds no line"
+# names_outside LEDGER: true when a line of the ledger names a source outside the project file.
+names_outside() { grep -q '^OpenGororobaOutside\.' "$1"; }
+printf 'Corelib.Floats.PrimFloat.abs\nOpenGororobaOutside.tests.Planted.planted_ax\n' >"$planted_tree/named.txt"
+names_outside "$planted_tree/named.txt" || fail "calibration: a ledger line for a source outside the project file passed"
+if names_outside "$planted_tree/rocq/open/kernel-assumptions.txt"; then
+  fail "rocq/open/kernel-assumptions.txt names a source outside the project file; those sources declare no assumption"
+fi
 for planted in checkpoints/schur-geometry tests extraction; do
   echo "rocq/open/$planted/Planted.v" >"$planted_tree/list.txt"
   printf 'Lemma proved : True.\nProof. exact I. Qed.\n' >"$planted_tree/rocq/open/$planted/Planted.v"

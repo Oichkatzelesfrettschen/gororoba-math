@@ -47,7 +47,8 @@ merges on the quick tier and the full gates catch the rest).
     `Conjecture`, plural or attribute-prefixed form of them, or top-level
     `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits (the checkpoints, tests
     and extraction sources of `rocq/open` answer to its ledger, whose lines name
-    project-listed modules and the library modules they use, so they declare none), and that no changed
+    project-listed modules and the library modules they use, so they declare none, and a ledger line
+    under their reserved root `OpenGororobaOutside` fails the run), and that no changed
     source switches a kernel check off (`bypass_check`, `Unset Guard
     Checking`, `Unset Positivity Checking`, `Unset Universe Checking`) or
     carries a flag of `ci/rocq-unchecked-patterns.txt` unless
@@ -58,8 +59,9 @@ merges on the quick tier and the full gates catch the rest).
     calibrates itself. It compiles the changed Rocq sources and the sources
     that import them, with the `_RocqProject` options and the warning-pair
     check, over the objects that the last green `rocq` run on `main` saved,
-    and compiles the checkpoints, tests and extraction sources outside the
-    project files that name a recompiled module. A change to the warning
+    and compiles those sources outside the project files that
+    `target_compiled` of `ci/rocq_inventory.sh` lists (six checkpoints, three
+    tests, one extraction source) and that name a recompiled module. A change to the warning
     parser or its lists, to a project file, a Makefile, the opam ports,
     `ci/install_rocq.sh`, a deleted source, or a missing or foreign saved
     tree compiles every source and runs the warning check without
