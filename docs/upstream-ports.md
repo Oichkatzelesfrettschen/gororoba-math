@@ -2,9 +2,10 @@
 
 Modules of this library that are ports of a whole upstream development under Apache-2.0. Each file keeps the upstream
 copyright header and names its source file and commit in a notice of modification. The ports compile on the toolchain of
-`lean/lean-toolchain`. Statements and definitions are those of the source. The changes are the import paths, American spelling
-and corrected cross-references in comments, three lemma names that Mathlib v4.38.0-rc2 deprecates, and each simp call that
-leaves its goal open, written as the `simp only` call that `simp?` prints.
+`lean/lean-toolchain`. Statements and definitions are those of the source, except where a section below names a change.
+The changes common to the ports are the import paths, American spelling and corrected cross-references in comments,
+lemma names that Mathlib v4.38.0-rc2 deprecates, and each simp call that leaves its goal open, written as the `simp
+only` call that `simp?` prints.
 
 A port of a part of one file states its source in its own module docstring instead
 (`LinearAlgebra/LeechMinimum`, `LinearAlgebra/BlockRank`).
@@ -123,7 +124,32 @@ written as words, and in 10 files their British spellings are American, as the t
 The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ. No theorem here relates `ConicAlgebra.RealSedenion` to
 level 4 of `CayleyDickson.Tower`.
 
-The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `ConicAlgebra`, and the Mathlib namespaces the source extends), so
+## LatticesAndCodes
+
+Source: https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8adb991088a070cd1621d0fb2a6f0eee3 (Lean 4.35.0-rc3), directory
+`VOA/LatticesAndCodes`, all 26 files, under Apache-2.0. The source ships no NOTICE file.
+Its files carry "Copyright (c) 2026 Leonardo Rastelli and Fedor Popov", and `Codes/Hamming` "Copyright (c) 2026 Fedor K. Popov". The development follows Ebeling, *Lattices and Codes*.
+
+| Module | Declaration | Statement |
+|---|---|---|
+| LatticesAndCodes/Leech/Defs | `Leech.lattice_isUnimodular`, `Leech.lattice_isEven`, `Leech.lattice_no_roots` | The Leech lattice, built from the Golay code of the source on 24 coordinates, is unimodular, even and without vectors of squared length 2. |
+| LatticesAndCodes/Leech/RepCount, RepCountHigher | `Leech.repCount_four`, `Leech.repCount_six`, `Leech.repCount_eight` | It has 196560 vectors of squared length 4, 16773120 of squared length 6 and 398034000 of squared length 8 (`normSq`, whose value the docstrings call the norm). |
+| LatticesAndCodes/Theta/ModularForm | `IntegralLattice.theta_isModularForm`, `IntegralLattice.eight_dvd_rank` | The theta series of an even unimodular positive definite lattice is a modular form of level one and weight half the rank, and 8 divides the rank. |
+| LatticesAndCodes/Lattice/Euclidean | `IntegralLattice.covolume_toEuclidean` | The covolume of a positive definite integral lattice is the square root of its determinant. |
+| LatticesAndCodes/Codes/MacWilliams, GolayEnumerator | `Code.macWilliams`, `Code.golay_hammingEnumerator` | The MacWilliams identity for a linear code over ℤ/q with q nonzero, and the weight enumerator of the extended binary Golay code. |
+
+Statements are those of the source with two changes: `MvPolynomial.aeval` stands for `bind₁`, which this Mathlib deprecates, in
+`Code.macWilliams`, its binary case and one lemma; and lemmas of `ForMathlib` omit the instance arguments they do not use. Each
+notice lists the changes of its file. The notations `⊞` and
+`≃ₗᵢ` are scoped to `IntegralLattice`, since Mathlib has a global `⊞` for biproducts.
+
+`Leech.lattice` uses the bilinear form of the source on a submodule of ℤ²⁴, and `Leech.leech` of `LinearAlgebra/LeechMinimum` is
+a set of vectors of Euclidean space from another copy of the Golay code. No theorem here relates the two, so the unimodularity
+is proved for the first alone. Docstrings cite `BLUEPRINT.md`, `HANDOFF.md`, `ModularForms/Eisenstein.lean` and
+`ModularForms/ValenceFormula.lean` of the source, which are not part of this directory. An `IntegralLattice` may be degenerate
+or indefinite; theorems that need more take `IsPosDef` or `IsUnimodular` as a hypothesis.
+
+The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `ConicAlgebra`, `IntegralLattice`, `Code`, `Leech`, and the Mathlib namespaces the source extends), so
 a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's
 own one-step doubling, and `TauCeti.Octonion` its own Zorn algebra; no theorem here relates either to the `CayleyDickson`
 namespace of this library or to its `CayleyDickson.Tower`.
