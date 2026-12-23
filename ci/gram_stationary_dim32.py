@@ -19,7 +19,7 @@ grad F from the matrices. The doubling route multiplies by recursive halving and
 uses that conjugation gives the adjoint. The routes share the coordinate
 arithmetic alone; their 1024 products of basis units are compared.
 
-Origin of the points of the three fractional values 296/7, 488/11 and 136/3. For pure p
+Origin of the points for the values 296/7, 488/11 and 136/3. For pure p
 and q, R((p, q)) is unchanged when (p, q) is rotated, and the automorphisms G2 of
 the octonions act on the four octonion parts at once. Binary64 stationary points
 were moved along these symmetries to few nonzero coordinates, and the squares of
