@@ -19,11 +19,12 @@ which reads files and can run neither git nor Lean. Their findings agree.
 ## Findings and dispositions
 
 1. Both, the row of `CompositionAlgebra/Tower` omits that the ring is
-   nontrivial, names no declaration and claims the whole tower: fixed. The
+   nontrivial, names no declaration and claims the whole tower: fixed in
+   89fc85b0f. The
    row names `rank_eq_two_or_exists_bijective_cayToAlgebra`, states its one
    step and says that the descent repeats it.
 2. Both, the row on zero divisors names `not_isDivision_realSedenion`, which
-   is weaker: fixed, it names `exists_mul_eq_zero_realSedenion`.
+   is weaker: fixed in 89fc85b0f, it names `exists_mul_eq_zero_realSedenion`.
 3. Both, three `IsTorsionFree` instances and `CompatibleSMul.tensorProduct`
    are global instances on Mathlib types, and the root module imports them:
    boundary. The port keeps the instances of its source. No module outside
