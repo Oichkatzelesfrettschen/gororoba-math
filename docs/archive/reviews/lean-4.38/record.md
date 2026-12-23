@@ -88,3 +88,19 @@ not run.
    before: 40 citations name a commit within three lines, four elsewhere in
    the same file, and four stand in review records of the change that made
    the cited version. No declaration header of the 19 changes (Coverage).
+
+## Hosted build
+
+The job `build` was stopped in five runs with "The runner has received a
+shutdown signal" or a lost connection, four of them after 17 minutes with
+357 to 362 of the modules built. A new toolchain has no saved build tree, so
+the job compiles every module on a runner with 16 GB. Peak private memory of
+the 32 modules in flight in the four runs, measured one at a time on the
+compute workstation: `Clifford.ZeroEight` 13.4 GiB,
+`CayleyDickson.GramQuarticLevelFive` 6.2 GiB, each other at most 1.1 GiB.
+
+In `ZeroEight` the theorem `chi_sep` compared 65,536 pairs by kernel
+evaluation: 9.0 GiB on Lean 4.35.0 and 13.3 GiB on 4.38.0-rc2. Its proof now
+reads the bits of a monomial from its eight signs (`testBit_eq_chi`, 2,048
+evaluations). The statement is the same, and the module takes 3.9 GiB and 28 s
+in place of 13.4 GiB and 72 s.
