@@ -66,6 +66,9 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `ci/compare_trigintaduonion_cariow.sh` compares `r32_cariow_mul` and the multiplication count of
   `rocq/open/verified/C1636_TrigintaduonionDoubling.v` with `Trigintaduonion::mul_optimized` of gororoba-open on
   integer operands, and rejects two mutated Rust products;
+  `ci/compare_twisted_dyadic.sh` compares the counts and outputs of
+  `rocq/open/verified/C1802_TwistedDyadicSchedules.v` with `TwistedDyadicSchedule` of gororoba-open on 28 cases,
+  and rejects two mutated evaluations;
   `ci/compare_split_tower.sh` compares `ZT.mul` of `rocq/quantum/SplitDoublingTower.v` with
   `cd_multiply_split` of gororoba-open over the 12 signatures of levels 2 and 3, rejects a negated
   signature, and needs `GOROROBA_OPEN`, cargo and `rocq-9.3`.
@@ -168,14 +171,14 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   |---|---|
   | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `determinant`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
   | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
-  | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `trigintaduonion_cariow` (also cargo), `ci/check_flocq_manifest.sh` |
+  | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `trigintaduonion_cariow` (also cargo), `twisted_dyadic` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `chain_volume`, `cz_matrix`, `e8_conjugation`,
   `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs`,
   `three_plane`, `three_plane_device`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`,
-  `surreal_coefficients` and `trigintaduonion_cariow`.
+  `surreal_coefficients`, `trigintaduonion_cariow` and `twisted_dyadic`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
   is.
