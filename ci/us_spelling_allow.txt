@@ -4,4 +4,8 @@
 path ci/check_us_spelling.py
 # Declarations of the ported Lean_VOA sources (docs/upstream-ports.md, LatticesAndCodes).
 text periodisation
-text Periodisation
+text periodisation_apply
+text periodisation_add_intVec
+text torusPeriodisation
+text torusPeriodisation_proj
+text mFourierCoeff_torusPeriodisation
