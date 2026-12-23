@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/CayleyDickson.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -49,7 +50,7 @@ non-singularity fails at once. The construction itself still takes an arbitrary 
 (overview §6(d)); the unit hypothesis lives here, on the theorem.
 
 **The norm of `B` must be regular, not merely non-singular.** This is the asymmetry of
-`GN (C.8.3)`, and it is not an artefact: over a field of characteristic 2 the rank-one form `⟨1⟩`
+`GN (C.8.3)`, and it is not an artifact: over a field of characteristic 2 the rank-one form `⟨1⟩`
 is non-singular but `⟨1⟩ ⊥ ⟨-1⟩ = ⟨1⟩ ⊥ ⟨1⟩` sends `(a, b)` to `(a + b) ^ 2` and so has a nonzero
 radical. Concretely, `Cay(k, μ)` in characteristic 2 is the inseparable algebra `k[x]/(x² - μ)`,
 which is *not* a composition algebra — which is exactly why `GPR 19.16(b)` starts the doubling

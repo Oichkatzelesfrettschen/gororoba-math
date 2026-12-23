@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/RankDichotomy.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -35,7 +36,7 @@ whole polar form to vanish, and its one-dimensional kernel is therefore the whol
 
 ## Main results
 
-* `ConicAlgebra.IsComposition.isGPRRegular_or_finrank_eq_one` : the field-fibre dichotomy in
+* `ConicAlgebra.IsComposition.isGPRRegular_or_finrank_eq_one` : the field-fiber dichotomy in
   `GPR 19.11`.
 * `ConicAlgebra.IsComposition.isGPRRegular_of_forall_rankAtStalk_ne_one` : `GPR 19.11` for a
   composition algebra whose rank is never `1`, without a constant-rank hypothesis.
@@ -56,7 +57,7 @@ variable {F : Type u} {A : Type v} [Field F] [NonAssocRing A] [Module F A]
   [SMulCommClass F A A] [IsScalarTower F A A] [Module.Finite F A] [Module.Projective F A]
   {C : ConicAlgebra F A}
 
-/-- **The field-fibre core of `GPR 19.11`.** A composition algebra over a field has regular norm,
+/-- **The field-fiber core of `GPR 19.11`.** A composition algebra over a field has regular norm,
 or it has dimension one and the field has characteristic two. -/
 theorem IsComposition.isGPRRegular_or_finrank_eq_one (h : C.IsComposition.{u, v, u}) :
     C.norm.IsGPRRegular ∨ Module.finrank F A = 1 ∧ ringChar F = 2 := by
@@ -142,7 +143,7 @@ theorem IsComposition.isGPRRegular_of_forall_rankAtStalk_ne_one (h : D.IsComposi
 /-- The non-rank-one half of **`GPR 19.11`**. If a composition algebra has constant rank other
 than one, its norm is regular.
 
-The field-fibre dichotomy proves regularity after every field base change. Regularity then descends
+The field-fiber dichotomy proves regularity after every field base change. Regularity then descends
 by the local-global principle for the polar map
 (`ConicAlgebra.IsComposition.isGPRRegular_of_forall_rankAtStalk_ne_one`). -/
 theorem IsComposition.isGPRRegular_of_rankAtStalk_ne_one (h : D.IsComposition.{u, v, u})

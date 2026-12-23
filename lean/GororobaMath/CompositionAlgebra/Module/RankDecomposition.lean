@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Module/RankDecomposition.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -56,7 +57,7 @@ algebra `C`) has constant rank `r`".
 
 `Module.rankAtStalk` is locally constant on `Spec R` for a finitely presented flat module
 (mathlib's `Module.isLocallyConstant_rankAtStalk`), and `Spec R` is quasi-compact, so the range is
-finite — that is (a). Each fibre `Uᵢ := {p | rankAtStalk M p = i}` is then clopen, so by
+finite — that is (a). Each fiber `Uᵢ := {p | rankAtStalk M p = i}` is then clopen, so by
 `GPR Exc. 9.29` — mathlib's `PrimeSpectrum.existsUnique_idempotent_basicOpen_eq_of_isClopen` —
 there is a unique idempotent `εᵢ` with `D(εᵢ) = Uᵢ`. Orthogonality and completeness are read off
 from the fact that the `Uᵢ` partition `Spec R`, via the observation that an idempotent whose

@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/LGRing/ConstantRank.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -26,7 +27,7 @@ module whose rank is the same at every prime is free.
 ## Main results
 
 * `Module.nontrivial_quotient_tensor_of_rankAtStalk_pos` : positive rank at a maximal ideal makes
-  the residue-field fibre nonzero — the bridge from `Module.rankAtStalk` to the hypothesis of
+  the residue-field fiber nonzero — the bridge from `Module.rankAtStalk` to the hypothesis of
   `IsLGRing.exists_isUnimodular`.
 * `Module.free_of_isLGRing_of_rankAtStalk_eq` : **`GN 2.6(b)`**, by induction on the rank.
 
@@ -35,7 +36,7 @@ module whose rank is the same at every prime is free.
 Induct on the common rank `d`, with `M` generalized.
 
 At `d = 0` the module is a subsingleton (`Module.rankAtStalk_eq_zero_iff_subsingleton`), hence
-free. At `d + 1` the rank is positive at every prime, so every residue-field fibre is nonzero and
+free. At `d + 1` the rank is positive at every prime, so every residue-field fiber is nonzero and
 `GN 2.6(a)` (`IsLGRing.exists_isUnimodular`, `LGRing/Unimodular.lean`) produces a unimodular
 `m ∈ M`. That splits `M ≃ R × ker l` (`LinearMap.equivProdKerOfApplyEqOne`), and
 `Module.rankAtStalk_prod` together with `Module.rankAtStalk_self` turns the rank equation into
@@ -75,7 +76,7 @@ open scoped TensorProduct
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 
-/-- Positive rank at a maximal ideal makes the residue-field fibre nonzero.
+/-- Positive rank at a maximal ideal makes the residue-field fiber nonzero.
 
 This is the bridge from `Module.rankAtStalk`, which is defined through the localization `R_𝔪`, to
 the hypothesis of `IsLGRing.exists_isUnimodular`, which — like the LG axiom itself — speaks about

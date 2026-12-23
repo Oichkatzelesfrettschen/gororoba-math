@@ -118,7 +118,7 @@ One lemma has another name here: `map_add_of_mem_ker_polarBilin` of `QuadraticFo
 
 Of the 73 files, 60 have the code of their source apart from the import paths and blank lines. The other 13 differ in proof steps, that one name,
 two universe declarations, one variable binder and one named argument; each notice says which. In 27 files the warning signs of the docstrings are
-written as words, since the text of this repository is free of emoji.
+written as words, and in 10 files their British spellings are American, as the text rules of this repository ask.
 
 The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ. No theorem here relates `ConicAlgebra.RealSedenion` to
 level 4 of `CayleyDickson.Tower`.

@@ -11,7 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/Nonassociative/Associator.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 six simp calls that leave a goal open, written as simp only.
-The warning signs of its docstrings are written as words.
+Its docstrings have the warning signs as words and American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -22,7 +22,7 @@ public import Mathlib.Algebra.Ring.Associator
 # The associator
 
 Basic API for the associator `⁅x, y, z⁆ = (x * y) * z - x * (y * z)` on a non-unital,
-non-associative ring: additivity in each argument, behaviour under negation and zero.
+non-associative ring: additivity in each argument, behavior under negation and zero.
 
 Warning: **`associator` is mathlib's, not ours.** Mathlib already defines the ring-theoretic
 associator; we import it and only add the multilinearity API. Do not redefine it. (If a future
@@ -31,14 +31,14 @@ mathlib bump moves or renames it, fix the import — do not introduce a local co
 ## Main results
 
 * `associator_add_left`, `associator_add_mid`, `associator_add_right` : additivity in each slot.
-* `associator_neg_left`, `associator_neg_mid`, `associator_neg_right` : behaviour under negation.
+* `associator_neg_left`, `associator_neg_mid`, `associator_neg_right` : behavior under negation.
 * `associator_zero_left`, `associator_zero_mid`, `associator_zero_right` : vanishing.
 
 ## TODO
 
 * The nucleus (`LeftNucleus`, `MiddleNucleus`, `RightNucleus`, `Nucleus`), as associative
   sub-structures. This is **not** decoration: the nucleus is the tool used to prove the hard
-  direction of Artin's theorem (`Alternative/Artin.lean`). The centre needs no local definition:
+  direction of Artin's theorem (`Alternative/Artin.lean`). The center needs no local definition:
   mathlib's `NonUnitalSubring.center` (and `Subring.center`, `NonUnitalSubalgebra.center`) is
   built on `Set.center`, whose `IsMulCentral` already asks for associativity as well as
   commutativity, and mathlib makes it a `NonUnitalCommRing`.

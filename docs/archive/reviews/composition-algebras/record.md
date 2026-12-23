@@ -67,4 +67,6 @@ It read c72f503d and reports one finding.
    of `AGENTS.md`: fixed. Each is written as a word in 27 files, and the
    notice of modification of each file says so. A script that strips the
    comments finds the code of the 27 files unchanged, and the prose equal
-   up to the signs and the line breaks.
+   up to the signs and the line breaks. The hosted spelling check then
+   named 19 British spellings in docstrings of 10 ported files; they are
+   American now, and the notices say so.

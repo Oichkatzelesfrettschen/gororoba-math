@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/QuadraticForm/BaseChangeProjective.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 one lemma name that this Mathlib deprecates (LinearEquiv.coe_coe).
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -29,7 +30,7 @@ public import Mathlib.RingTheory.Localization.BaseChange
 
 Mathlib's `QuadraticForm.baseChange` is built as a special case of the *tensor product* of two
 quadratic forms, which is constructed by passing to associated symmetric bilinear forms and
-therefore carries an `Invertible (2 : R)` hypothesis.  That hypothesis is an artefact of the
+therefore carries an `Invertible (2 : R)` hypothesis.  That hypothesis is an artifact of the
 construction: base change of a quadratic form exists over an arbitrary commutative ring.
 Uniqueness is already unconditional in mathlib (`baseChange_ext`); only existence needs work.
 
@@ -244,7 +245,7 @@ theorem baseChange_eq_of_toQuadraticMap_eq (Q : QuadraticMap R M N) {B : BilinMa
   rw [baseChange_tmul, LinearMap.BilinMap.toQuadraticMap_apply,
     LinearMap.BilinMap.baseChange_tmul, apply_self_of_toQuadraticMap_eq hB]
 
-/-- Characterisation of the base change: it is the unique quadratic map on `A ⊗[R] M` taking the
+/-- Characterization of the base change: it is the unique quadratic map on `A ⊗[R] M` taking the
 value `(a * a) ⊗ₜ Q m` on pure tensors. -/
 theorem baseChange_eq_iff (Q : QuadraticMap R M N)
     (Q' : QuadraticMap A (A ⊗[R] M) (A ⊗[R] N)) :

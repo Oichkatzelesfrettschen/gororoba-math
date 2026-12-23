@@ -11,7 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/QuadraticForm/NonsingularOverFields.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 one named argument in finrank_ker_polarBilin_le_one_of_isAlgClosed.
-The warning signs of its docstrings are written as words.
+Its docstrings have the warning signs as words and American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -27,7 +27,7 @@ public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 # Non-singular quadratic forms over fields: `EKM Lemma 7.16` and `GPR Exercise 11.37`
 
 Over a field, the base-change-stable regularity condition `QuadraticForm.IsGPRNonsingular` admits
-a finite, checkable characterisation: `Q` is non-singular iff its radical vanishes *and* the
+a finite, checkable characterization: `Q` is non-singular iff its radical vanishes *and* the
 radical of its polar form is at most a line. That is `EKM Lemma 7.16`, and `GPR Exercise 11.37`
 with one extra rung. This file proves both, and the part of `GPR Exc. 11.37`'s Remark (1) that
 describes what the two cases look like.
@@ -44,7 +44,7 @@ this development defines no competing radical or non-degeneracy predicate.
 * `QuadraticMap.Nondegenerate` *is* `EKM`'s condition (3), taken as mathlib's definition. Our
   `QuadraticForm.IsEKMNondegenerate` formalizes `EKM`'s condition (1) instead, since that is the
   one that reads verbatim as a base-change statement, and `IsGPRNonsingular` is its ring-level
-  generalisation, which mathlib has no name for. `EKM 7.16` is exactly the assertion that
+  generalization, which mathlib has no name for. `EKM 7.16` is exactly the assertion that
   condition (1) and mathlib's predicate agree; that is
   `QuadraticForm.isEKMNondegenerate_iff_nondegenerate` below.
 

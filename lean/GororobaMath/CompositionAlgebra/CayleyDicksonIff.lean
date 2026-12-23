@@ -10,7 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Composition/CayleyDicksonIff.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
-The warning signs of its docstrings are written as words.
+Its docstrings have the warning signs as words and American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -42,7 +42,7 @@ That file proves the direction `⇐` without the regularity of the double:
 ## The converse
 
 Suppose `Cay(B, μ)` is a composition algebra. `GPR` obtains the invertibility of `μ` and the
-regularity of `B` fibre by fibre, over the residue fields and the localizations of `k`. Here both
+regularity of `B` fiber by fiber, over the residue fields and the localizations of `k`. Here both
 are read off from the regularity of the double, which is the only step that passes through fields.
 
 1. A composition algebra is alternative (`ConicAlgebra.IsComposition.isAlternative_general`, the

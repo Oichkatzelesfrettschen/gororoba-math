@@ -11,6 +11,7 @@ LeanPool/CompositionAlgebrasOverRings/Composition/RankTwoSubalgebra.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
 one universe declaration, since autoImplicit is off here.
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -300,7 +301,7 @@ theorem discriminantForm_baseChangeOfProjective (S : Type w) [CommRing S] [Algeb
   simp only [Algebra.smul_def, map_sub, map_pow, map_mul, map_ofNat, mul_one]
 
 omit [SMulCommClass k A A] [IsScalarTower k A A] in
-/-- The dimension of the fibre `(k ⧸ 𝔪) ⊗ A` is mathlib's `Module.rankAtStalk` at `𝔪`.
+/-- The dimension of the fiber `(k ⧸ 𝔪) ⊗ A` is mathlib's `Module.rankAtStalk` at `𝔪`.
 
 The two differ only in which model of the residue field they use: `rankAtStalk` goes through
 `Ideal.ResidueField`, the residue field of the localization, whereas the LG axiom speaks about

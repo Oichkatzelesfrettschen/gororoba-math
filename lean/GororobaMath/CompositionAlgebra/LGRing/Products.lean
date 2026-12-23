@@ -10,6 +10,7 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/LGRing/Products.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+Its docstrings have American spelling.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -95,7 +96,7 @@ theorem MvPolynomial.RepresentsUnit.mapOfComm {R : Type*} [CommRing R] {R' : Typ
 
 /-- Pulling a `RepresentsUnit` witness *back* along a commuting square whose vertical map is an
 isomorphism. This is the direction that needs `ψ` invertible: the witness is transported by
-`e.symm` and the resulting unit is recognised by applying `e`. -/
+`e.symm` and the resulting unit is recognized by applying `e`. -/
 theorem MvPolynomial.RepresentsUnit.ofMapOfComm {R : Type*} [CommRing R] {R' : Type*} [CommRing R']
     (φ : R →+* R') {S : Type*} [CommRing S] [Algebra R S] {S' : Type*} [CommRing S']
     [Algebra R' S'] (e : S ≃+* S')
