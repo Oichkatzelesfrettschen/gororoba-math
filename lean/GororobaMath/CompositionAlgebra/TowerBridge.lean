@@ -68,6 +68,16 @@ def base (γ : ℕ → k) : CayParamBridge (baseRing k) γ 0 where
     change x * x = (baseRing k).norm x
     rw [baseRing_norm_apply]
 
+/-- First half projection of `ParamTower γ (n + 1)` keeping the `ParamTower γ n` type. -/
+def ptFst {k : Type u} {γ : ℕ → k} {n : ℕ} (y : ParamTower γ (n + 1)) : ParamTower γ n :=
+  match y with
+  | ⟨a, _⟩ => a
+
+/-- Second half projection of `ParamTower γ (n + 1)` keeping the `ParamTower γ n` type. -/
+def ptSnd {k : Type u} {γ : ℕ → k} {n : ℕ} (y : ParamTower γ (n + 1)) : ParamTower γ n :=
+  match y with
+  | ⟨_, b⟩ => b
+
 /-- Doubling step: a bridge at level `n` lifts to `Cay C (γ n) ≃+* ParamTower γ (n + 1)`. -/
 def step {B : Type u} [NonAssocRing B] [Module k B] [SMulCommClass k B B] [IsScalarTower k B B]
     {C : ConicAlgebra k B} {γ : ℕ → k} {n : ℕ}
@@ -75,10 +85,11 @@ def step {B : Type u} [NonAssocRing B] [Module k B] [SMulCommClass k B B] [IsSca
     CayParamBridge (C.cay (γ n)) γ (n + 1) where
   toRingEquiv :=
     { toFun := fun x => ParamTower.mk (h.toRingEquiv x.1) (h.toRingEquiv x.2)
-      invFun := fun y => Cay.mk (h.toRingEquiv.symm y.1) (h.toRingEquiv.symm y.2)
+      invFun := fun y => Cay.mk (h.toRingEquiv.symm (ptFst y)) (h.toRingEquiv.symm (ptSnd y))
       left_inv := fun x => Cay.ext (h.toRingEquiv.symm_apply_apply x.1)
         (h.toRingEquiv.symm_apply_apply x.2)
-      right_inv := fun ⟨a, b⟩ => by
+      right_inv := fun y => by
+        obtain ⟨a, b, rfl⟩ := ParamTower.exists_mk y
         change ParamTower.mk (h.toRingEquiv (h.toRingEquiv.symm a))
           (h.toRingEquiv (h.toRingEquiv.symm b)) = ParamTower.mk a b
         rw [h.toRingEquiv.apply_symm_apply, h.toRingEquiv.apply_symm_apply]
@@ -114,7 +125,7 @@ def step {B : Type u} [NonAssocRing B] [Module k B] [SMulCommClass k B B] [IsSca
 end CayParamBridge
 
 /-- Constant doubling parameter `-1` for the classical real Cayley-Dickson tower. -/
-private def negOneGamma : ℕ → ℝ := fun _ => -1
+def negOneGamma : ℕ → ℝ := fun _ => -1
 
 /-- Bridge for the real octonions `ConicAlgebra.RealOctonion ≃+* ParamTower (-1) 3`. -/
 noncomputable def realOctonionParamBridge :
@@ -134,12 +145,20 @@ noncomputable def realSedenionRingEquivTower : RealSedenion ≃+* Tower ℝ 4 :=
 /-- `realSedenionRingEquivTower` is `ℝ`-linear. -/
 theorem realSedenionRingEquivTower_smul (r : ℝ) (x : RealSedenion) :
     realSedenionRingEquivTower (r • x) = r • realSedenionRingEquivTower x := by
-  exact realSedenionParamBridge.map_smul' r x
+  change ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+      (realSedenionParamBridge.toRingEquiv (r • x)) =
+    r • ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+      (realSedenionParamBridge.toRingEquiv x)
+  rw [realSedenionParamBridge.map_smul', ParamTower.equivTower_smul]
 
 /-- `realSedenionRingEquivTower` carries `realSedenion.conj` to `Tower`'s `star`. -/
 theorem realSedenionRingEquivTower_conj (x : RealSedenion) :
     realSedenionRingEquivTower (realSedenion.conj x) = star (realSedenionRingEquivTower x) := by
-  exact realSedenionParamBridge.map_conj' x
+  change ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+      (realSedenionParamBridge.toRingEquiv (realSedenion.conj x)) =
+    star (ParamTower.equivTower (R := ℝ) (γ := negOneGamma) (k := 4) (fun _ _ => rfl)
+      (realSedenionParamBridge.toRingEquiv x))
+  rw [realSedenionParamBridge.map_conj', map_star]
 
 /-- `realSedenionRingEquivTower` is a norm isometry onto `ParamTower.normSq` (the Euclidean
 squared norm on `Tower ℝ 4`). -/

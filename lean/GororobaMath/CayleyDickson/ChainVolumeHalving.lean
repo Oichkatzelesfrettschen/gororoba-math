@@ -42,16 +42,16 @@ variable (R : Type*) [CommRing R] [StarRing R]
 
 /-- The linear reflection `(a, b) ↦ (a, -b)` on the doubled tower `Tower R (k + 1)`. -/
 def halfReflect (k : ℕ) : Module.End R (Tower R (k + 1)) where
-  toFun x := Tower.mk x.1 (-x.2)
-  map_add' x y := by
-    change Tower.mk (x.1 + y.1) (-(x.2 + y.2)) =
-      Tower.mk x.1 (-x.2) + Tower.mk y.1 (-y.2)
-    rw [neg_add]
-    rfl
-  map_smul' r x := by
-    change Tower.mk (r • x.1) (-(r • x.2)) = r • Tower.mk x.1 (-x.2)
-    rw [smul_neg]
-    rfl
+  toFun
+    | ⟨a, b⟩ => Tower.mk a (-b)
+  map_add'
+    | ⟨a, b⟩, ⟨c, d⟩ => by
+      change Tower.mk (a + c) (-(b + d)) = Tower.mk (a + c) (-b + -d)
+      rw [neg_add]
+  map_smul'
+    | r, ⟨a, b⟩ => by
+      change Tower.mk (r • a) (-(r • b)) = Tower.mk (r • a) (r • -b)
+      rw [smul_neg]
 
 @[simp] theorem halfReflect_mk {k : ℕ} (a b : Tower R k) :
     halfReflect R k (Tower.mk a b) = Tower.mk a (-b) := rfl
@@ -68,8 +68,7 @@ theorem commute_mulLeft_mk_zero {k : ℕ} (u : Tower R k) :
     Commute (mulLeft R (k + 1) (Tower.mk u 0)) (halfReflect R k) := by
   ext ⟨c, d⟩
   change Tower.mk u 0 * Tower.mk c (-d) = halfReflect R k (Tower.mk u 0 * Tower.mk c d)
-  rw [mk_mul_mk, mk_mul_mk, halfReflect_mk, star_neg, mul_zero, mul_zero, zero_mul, zero_mul,
-    sub_zero, sub_zero, add_zero, add_zero, neg_mul]
+  simp only [mk_mul_mk, halfReflect_mk, mul_zero, zero_mul, sub_zero, add_zero, neg_mul]
 
 /-- Left multiplication by `(0, 1)` anticommutes with `halfReflect`. -/
 theorem mulLeft_unit_mul_halfReflect (k : ℕ) :
@@ -77,9 +76,8 @@ theorem mulLeft_unit_mul_halfReflect (k : ℕ) :
       -(halfReflect R k * mulLeft R (k + 1) (Tower.mk 0 1)) := by
   ext ⟨c, d⟩
   change Tower.mk 0 1 * Tower.mk c (-d) = -(halfReflect R k (Tower.mk 0 1 * Tower.mk c d))
-  rw [mk_mul_mk, mk_mul_mk, halfReflect_mk, neg_mk, star_neg, zero_mul, zero_mul, mul_zero,
-    mul_zero, zero_sub, zero_sub, zero_add, zero_add, neg_mul, neg_neg, one_mul, one_mul,
-    neg_neg]
+  simp only [mk_mul_mk, halfReflect_mk, neg_mk, star_neg, zero_mul, mul_zero, zero_sub, zero_add,
+    neg_mul, neg_neg]
 
 theorem commute_mulLeft_e_of_not_msb {k : ℕ} {p : BitVec (k + 1)} (hp : p.msb = false) :
     Commute (mulLeft R (k + 1) (e R (k + 1) p)) (halfReflect R k) := by
@@ -92,7 +90,117 @@ theorem mulLeft_e_msb_zero_mul_halfReflect (k : ℕ) :
   rw [e_succ_of_msb (by simp), BitVec.setWidth_cons, e_zero]
   exact mulLeft_unit_mul_halfReflect R k
 
+/-- Composition of left multiplications by basis elements in a list, bundled directly as an
+`R`-linear endomorphism of `Tower R k`. -/
+def foldrMulLeft (k : ℕ) (l : List (BitVec k)) : Module.End R (Tower R k) where
+  toFun v := l.foldr (fun p w => e R k p * w) v
+  map_add' x y := by
+    induction l with
+    | nil => rfl
+    | cons p l ih => simp only [List.foldr_cons, ih, mul_add]
+  map_smul' r x := by
+    induction l with
+    | nil => rfl
+    | cons p l ih => simp only [List.foldr_cons, ih, mul_smul_comm', RingHom.id_apply]
+
+theorem foldrMulLeft_apply (k : ℕ) (l : List (BitVec k)) (v : Tower R k) :
+    foldrMulLeft R k l v = l.foldr (fun p w => e R k p * w) v := rfl
+
+theorem foldrMulLeft_nil (k : ℕ) : foldrMulLeft R k [] = 1 := rfl
+
+theorem foldrMulLeft_cons (k : ℕ) (p : BitVec k) (l : List (BitVec k)) :
+    foldrMulLeft R k (p :: l) = mulLeft R k (e R k p) * foldrMulLeft R k l := by
+  ext v
+  rfl
+
+theorem foldrMulLeft_append (k : ℕ) (l₁ l₂ : List (BitVec k)) :
+    foldrMulLeft R k (l₁ ++ l₂) = foldrMulLeft R k l₁ * foldrMulLeft R k l₂ := by
+  induction l₁ with
+  | nil => rw [List.nil_append, foldrMulLeft_nil, one_mul]
+  | cons p l₁ ih =>
+    rw [List.cons_append, foldrMulLeft_cons, foldrMulLeft_cons, ih, mul_assoc]
+
+theorem commute_foldrMulLeft_halfReflect {k : ℕ} (l : List (BitVec (k + 1)))
+    (hl : ∀ p ∈ l, p.msb = false) :
+    Commute (foldrMulLeft R (k + 1) l) (halfReflect R k) := by
+  induction l with
+  | nil =>
+    rw [foldrMulLeft_nil]
+    exact Commute.one_left _
+  | cons p l ih =>
+    rw [foldrMulLeft_cons]
+    have hp : p.msb = false := hl p (List.mem_cons_self ..)
+    have hl' : ∀ q ∈ l, q.msb = false := fun q hq => hl q (List.mem_cons_of_mem p hq)
+    exact (commute_mulLeft_e_of_not_msb R hp).mul_left (ih hl')
+
 end HalfReflect
+
+section RealHalving
+
+theorem anti_halfReflect_foldrMulLeft_append_msb {k : ℕ} (l : List (BitVec (k + 1)))
+    (hl : ∀ p ∈ l, p.msb = false) :
+    Clifford.RadonBound.anti (halfReflect ℝ k)
+      (foldrMulLeft ℝ (k + 1) (l ++ [BitVec.cons true 0#k])) := by
+  have hlow := commute_foldrMulLeft_halfReflect ℝ l hl
+  have hmsb := mulLeft_e_msb_zero_mul_halfReflect ℝ k
+  have hsplit : foldrMulLeft ℝ (k + 1) (l ++ [BitVec.cons true 0#k]) =
+      foldrMulLeft ℝ (k + 1) l * mulLeft ℝ (k + 1) (e ℝ (k + 1) (BitVec.cons true 0#k)) := by
+    rw [foldrMulLeft_append, foldrMulLeft_cons, foldrMulLeft_nil, mul_one]
+  have hrev :
+      foldrMulLeft ℝ (k + 1) (l ++ [BitVec.cons true 0#k]) * halfReflect ℝ k =
+        -(halfReflect ℝ k * foldrMulLeft ℝ (k + 1) (l ++ [BitVec.cons true 0#k])) := by
+    rw [hsplit, mul_assoc, hmsb, mul_neg, ← mul_assoc, hlow.eq, mul_assoc]
+  exact Clifford.RadonBound.anti.flip hrev
+
+private theorem mulLeft_e_sq_neg_one (k : ℕ) (p : BitVec k) (hp : p ≠ 0#k) :
+    mulLeft ℝ k (e ℝ k p) * mulLeft ℝ k (e ℝ k p) = -1 := by
+  apply (Tower.basis ℝ k).ext
+  intro x
+  rw [Tower.basis_apply, _root_.mul_apply_eq_comp, mulLeft_apply, mulLeft_apply,
+    LinearMap.neg_apply, _root_.one_apply_eq_self, e_mul_e]
+  have hneg := negSign_xor_right k p x
+  have hne : decide (p ≠ 0#k) = true := decide_eq_true hp
+  rw [hne] at hneg
+  cases h : negSign k p x
+  · simp only [Bool.false_eq_true, ↓reduceIte, e_mul_e, Tower.xor_xor_cancel_left]
+    rw [h] at hneg
+    simp only [Bool.xor_false] at hneg
+    rw [hneg]
+    rfl
+  · simp only [↓reduceIte, mul_neg, e_mul_e, Tower.xor_xor_cancel_left]
+    rw [h] at hneg
+    simp only [Bool.xor_true, Bool.not_true] at hneg
+    rw [hneg]
+    rfl
+
+/-- Polymorphic halving of `Tower ℝ (k + 1)` by any involution `B` anticommuting with
+`halfReflect ℝ k` and commuting with some low-half imaginary unit `L(e_{p₁})`. -/
+private theorem halve_of_halfReflect (k : ℕ) (p₁ : BitVec (k + 1)) (hp₁0 : p₁ ≠ 0#(k + 1))
+    (hp₁m : p₁.msb = false) (B : Module.End ℝ (Tower ℝ (k + 1)))
+    (hBB : B * B = 1) (hHB : Clifford.RadonBound.anti (halfReflect ℝ k) B)
+    (hL1B : Commute (mulLeft ℝ (k + 1) (e ℝ (k + 1) p₁)) B) :
+    ∃ U : Submodule ℝ (Tower ℝ (k + 1)),
+      2 * Module.finrank ℝ U = 2 ^ (k + 1) ∧
+      ∀ T, Commute T B → Clifford.RadonBound.stable U T := by
+  let L1 : Module.End ℝ (Tower ℝ (k + 1)) := mulLeft ℝ (k + 1) (e ℝ (k + 1) p₁)
+  let A : Module.End ℝ (Tower ℝ (k + 1)) := L1 * halfReflect ℝ k
+  have hL1H : Commute L1 (halfReflect ℝ k) := commute_mulLeft_e_of_not_msb ℝ hp₁m
+  have hL1sq : L1 * L1 = -1 := mulLeft_e_sq_neg_one (k + 1) p₁ hp₁0
+  have hAA : A * A = -1 := by
+    change (L1 * halfReflect ℝ k) * (L1 * halfReflect ℝ k) = -1
+    rw [mul_assoc, ← mul_assoc (halfReflect ℝ k) L1, ← hL1H.eq, mul_assoc L1 (halfReflect ℝ k),
+      halfReflect_sq, mul_one, hL1sq]
+  have hAB : Clifford.RadonBound.anti A B := by
+    change (L1 * halfReflect ℝ k) * B = -(B * (L1 * halfReflect ℝ k))
+    rw [mul_assoc, hHB, mul_neg, ← mul_assoc, hL1B.eq, mul_assoc]
+  have htop : Module.finrank ℝ (⊤ : Submodule ℝ (Tower ℝ (k + 1))) = 2 ^ (k + 1) := by
+    rw [finrank_top, Tower.finrank_eq ℝ (k + 1)]
+  obtain ⟨U, hdim, hstab⟩ :=
+    Clifford.RadonBound.halve (W := ⊤) (A := A) (B := B)
+      (fun _ _ => trivial) (fun _ _ => trivial) hAA hBB hAB
+  exact ⟨U, by rw [← hdim, htop], fun T hT => hstab T (fun _ _ => trivial) hT⟩
+
+end RealHalving
 
 section ChainOmegaLin
 
@@ -101,24 +209,15 @@ variable (R : Type*) [CommRing R] [StarRing R] [TrivialStar R]
 /-- The volume element `ω = L(e_1) ∘ ... ∘ L(e_64)` as an `R`-linear endomorphism of
 `Tower R 7`. -/
 def chainOmegaLin : Module.End R (Tower R 7) :=
-  chainIndex.foldr (fun p acc => mulLeft R 7 (e R 7 p) * acc) 1
+  foldrMulLeft R 7 chainIndex
 
-private theorem foldr_mulLeft_apply (l : List (BitVec 7)) (v : Tower R 7) :
-    (l.foldr (fun p acc => mulLeft R 7 (e R 7 p) * acc) (1 : Module.End R (Tower R 7))) v =
-      l.foldr (fun p w => e R 7 p * w) v := by
-  induction l with
-  | nil => rfl
-  | cons p l ih =>
-    simp only [List.foldr_cons, Module.End.mul_apply, mulLeft_apply, ih]
-
-theorem chainOmegaLin_apply (v : Tower R 7) : chainOmegaLin R v = chainOmega R v :=
-  foldr_mulLeft_apply R chainIndex v
+theorem chainOmegaLin_apply (v : Tower R 7) : chainOmegaLin R v = chainOmega R v := rfl
 
 /-- `ω² = 1` as an endomorphism of `Tower R 7`. -/
 theorem chainOmegaLin_sq : chainOmegaLin R * chainOmegaLin R = 1 := by
   apply (Tower.basis R 7).ext
   intro x
-  rw [Tower.basis_apply, Module.End.mul_apply, Module.End.one_apply, chainOmegaLin_apply,
+  rw [Tower.basis_apply, _root_.mul_apply_eq_comp, _root_.one_apply_eq_self, chainOmegaLin_apply,
     chainOmegaLin_apply, chainOmega_chainOmega_e]
 
 /-- Every chain generator commutes with `ω` as an endomorphism of `Tower R 7`. -/
@@ -127,63 +226,25 @@ theorem commute_mulLeft_chainOmegaLin {p : BitVec 7} (hp : p ∈ chainIndex) :
   change mulLeft R 7 (e R 7 p) * chainOmegaLin R = chainOmegaLin R * mulLeft R 7 (e R 7 p)
   apply (Tower.basis R 7).ext
   intro x
-  rw [Tower.basis_apply, Module.End.mul_apply, Module.End.mul_apply, mulLeft_apply,
+  rw [Tower.basis_apply, _root_.mul_apply_eq_comp, _root_.mul_apply_eq_comp, mulLeft_apply,
     mulLeft_apply, chainOmegaLin_apply, chainOmegaLin_apply, e_mul_chainOmega_e R hp x]
-
-private theorem commute_foldr_of_commute {A : Type*} [Ring A] (l : List A) (H : A)
-    (h : ∀ x ∈ l, Commute x H) : Commute (l.foldr (· * ·) 1) H := by
-  induction l with
-  | nil => exact Commute.one_left H
-  | cons x l ih =>
-    simp only [List.foldr_cons]
-    exact (h x (List.mem_cons_self ..)).mul_left (ih fun y hy => h y (List.mem_cons_of_mem x hy))
 
 /-- The ten low-half chain indices `e_1, ..., e_7, e_8, e_16, e_32`. -/
 private def lowChainIndex : List (BitVec 7) :=
   [1#7, 2#7, 3#7, 4#7, 5#7, 6#7, 7#7, 8#7, 16#7, 32#7]
 
-private theorem chainOmegaLin_eq_low_mul_sixtyFour :
-    chainOmegaLin R =
-      (lowChainIndex.map (fun p => mulLeft R 7 (e R 7 p))).foldr (· * ·) 1 *
-        mulLeft R 7 (e R 7 64#7) := by
-  simp only [chainOmegaLin, chainIndex, lowChainIndex, List.map_cons, List.map_nil,
-    List.foldr_cons, List.foldr_nil, mul_one, mul_assoc]
+private theorem chainIndex_eq_low_append :
+    chainIndex = lowChainIndex ++ [BitVec.cons true 0#6] := by
+  decide
+
+private theorem lowChainIndex_msb : ∀ p ∈ lowChainIndex, p.msb = false := by
+  decide
 
 /-- `halfReflect ℝ 6` anticommutes with `chainOmegaLin ℝ`. -/
 theorem anti_halfReflect_chainOmegaLin :
     Clifford.RadonBound.anti (halfReflect ℝ 6) (chainOmegaLin ℝ) := by
-  have hlow : Commute
-      ((lowChainIndex.map (fun p => mulLeft ℝ 7 (e ℝ 7 p))).foldr (· * ·) 1)
-      (halfReflect ℝ 6) := by
-    refine commute_foldr_of_commute _ _ ?_
-    intro op hop
-    rw [List.mem_map] at hop
-    rcases hop with ⟨p, hp, rfl⟩
-    have hmsb : p.msb = false := by
-      simp only [lowChainIndex, List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    exact commute_mulLeft_e_of_not_msb ℝ hmsb
-  have h64 : mulLeft ℝ 7 (e ℝ 7 64#7) * halfReflect ℝ 6 =
-      -(halfReflect ℝ 6 * mulLeft ℝ 7 (e ℝ 7 64#7)) := by
-    have heq : (64#7 : BitVec 7) = BitVec.cons true 0#6 := by decide
-    rw [heq]
-    exact mulLeft_e_msb_zero_mul_halfReflect ℝ 6
-  have hrev : chainOmegaLin ℝ * halfReflect ℝ 6 = -(halfReflect ℝ 6 * chainOmegaLin ℝ) := by
-    rw [chainOmegaLin_eq_low_mul_sixtyFour, mul_assoc, h64, mul_neg, ← mul_assoc, hlow.eq,
-      mul_assoc]
-  exact (Clifford.RadonBound.anti.flip hrev)
-
-private theorem mulLeft_e_sq_neg_one (p : BitVec 7) (hp : p ≠ 0#7) :
-    mulLeft ℝ 7 (e ℝ 7 p) * mulLeft ℝ 7 (e ℝ 7 p) = -1 := by
-  apply (Tower.basis ℝ 7).ext
-  intro x
-  rw [Tower.basis_apply, Module.End.mul_apply, mulLeft_apply, mulLeft_apply,
-    LinearMap.neg_apply, Module.End.one_apply, e_mul_e, mul_neg_eq_neg_mul_symm,
-    e_mul_e]
-  have hneg := negSign_xor_right 7 p x
-  have hne : decide (p ≠ 0#7) = true := decide_eq_true hp
-  rw [hne, BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor] at hneg
-  cases h : negSign 7 p x <;> simp [h, hneg]
+  rw [chainOmegaLin, chainIndex_eq_low_append]
+  exact anti_halfReflect_foldrMulLeft_append_msb lowChainIndex lowChainIndex_msb
 
 /-- The real 128-dimensional tower `Tower ℝ 7` admits a 64-dimensional submodule stabilized by all
 eleven chain left-multiplication operators `L(e_1), ..., L(e_7), L(e_8), L(e_16), L(e_32), L(e_64)`,
@@ -192,30 +253,11 @@ theorem exists_sixtyFour_dim_clifford_eleven_submodule :
     ∃ U : Submodule ℝ (Tower ℝ 7),
       Module.finrank ℝ U = 64 ∧
       ∀ p ∈ chainIndex, Clifford.RadonBound.stable U (mulLeft ℝ 7 (e ℝ 7 p)) := by
-  let L1 : Module.End ℝ (Tower ℝ 7) := mulLeft ℝ 7 (e ℝ 7 1#7)
-  let A : Module.End ℝ (Tower ℝ 7) := L1 * halfReflect ℝ 6
-  let B : Module.End ℝ (Tower ℝ 7) := chainOmegaLin ℝ
-  have hL1H : Commute L1 (halfReflect ℝ 6) :=
-    commute_mulLeft_e_of_not_msb ℝ (p := 1#7) (by decide)
-  have hL1sq : L1 * L1 = -1 := mulLeft_e_sq_neg_one 1#7 (by decide)
-  have hAA : A * A = -1 := by
-    change (L1 * halfReflect ℝ 6) * (L1 * halfReflect ℝ 6) = -1
-    rw [mul_assoc, ← mul_assoc (halfReflect ℝ 6) L1, ← hL1H.eq, mul_assoc L1 (halfReflect ℝ 6),
-      halfReflect_sq, mul_one, hL1sq]
-  have hBB : B * B = 1 := chainOmegaLin_sq ℝ
-  have hL1B : Commute L1 B := commute_mulLeft_chainOmegaLin ℝ (by simp [chainIndex])
-  have hAB : Clifford.RadonBound.anti A B := by
-    change (L1 * halfReflect ℝ 6) * B = -(B * (L1 * halfReflect ℝ 6))
-    rw [mul_assoc, anti_halfReflect_chainOmegaLin, mul_neg, ← mul_assoc, hL1B.eq, mul_assoc]
-  have htop : Module.finrank ℝ (⊤ : Submodule ℝ (Tower ℝ 7)) = 128 := by
-    rw [finrank_top, Tower.finrank_eq]
-    norm_num
   obtain ⟨U, hdim, hstab⟩ :=
-    Clifford.RadonBound.halve (W := ⊤) (A := A) (B := B)
-      (fun _ _ => trivial) (fun _ _ => trivial) hAA hBB hAB
-  refine ⟨U, by omega, fun p hp => ?_⟩
-  exact hstab (mulLeft ℝ 7 (e ℝ 7 p)) (fun _ _ => trivial)
-    (commute_mulLeft_chainOmegaLin ℝ hp)
+    halve_of_halfReflect 6 1#7 (by decide) (by decide) (chainOmegaLin ℝ)
+      (chainOmegaLin_sq ℝ) anti_halfReflect_chainOmegaLin
+      (commute_mulLeft_chainOmegaLin ℝ (by decide))
+  refine ⟨U, by omega, fun p hp => hstab _ (commute_mulLeft_chainOmegaLin ℝ hp)⟩
 
 end ChainOmegaLin
 

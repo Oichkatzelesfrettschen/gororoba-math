@@ -112,19 +112,25 @@ theorem mem_codeGolay_comp_iff (c : Fin 24 → ZMod 2) :
     have hdecomp : x = ∑ k : Fin 12, x k • Pi.single k (1 : ZMod 2) := by
       funext m
       simp [Finset.sum_apply, Pi.single_apply]
+    have hgolay : Code.golayEnc x =
+        ∑ k : Fin 12, x k • Code.golayEnc (Pi.single k 1) := by
+      conv_lhs => rw [hdecomp]
+      simp only [map_sum, map_smul]
     have hce : c = ∑ k : Fin 12,
         x k • (fun j => Code.golayEnc (Pi.single k 1) (golayPerm.symm j)) := by
       funext j
       have hj := congrFun hx (golayPerm.symm j)
       rw [Equiv.apply_symm_apply] at hj
-      rw [← hj, hdecomp, map_sum]
-      simp only [map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+      rw [← hj, hgolay]
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     rw [hce]
     exact Leech.golay.sum_mem fun k _ =>
       Leech.golay.smul_mem _ (golayEnc_single_comp_symm_mem_golay k)
   · intro hc
     let φ : (Fin 24 → ZMod 2) →ₗ[ZMod 2] (Fin 24 → ZMod 2) :=
-      LinearEquiv.funCongrLeft (ZMod 2) (ZMod 2) golayPerm.symm
+      { toFun := fun f j => f (golayPerm j)
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl }
     have hmap : Leech.golay.map φ ≤ Code.golay := by
       rw [Leech.golay, Submodule.map_span_le]
       rintro _ ⟨i, rfl⟩
@@ -143,7 +149,7 @@ private theorem sum_comp_golayPerm (x : Fin 24 → ℤ) :
 /-- An integer vector `x` lies in `Leech.leechInt` iff `x ∘ golayPerm` lies in `Leech.carrier`. -/
 theorem mem_carrier_comp_iff (x : Fin 24 → ℤ) :
     (fun j => x (golayPerm j)) ∈ Leech.carrier ↔ x ∈ Leech.leechInt := by
-  let xp : Fin 24 → ℤ := fun j => x (golayPerm j)
+  rw [mem_leechInt]
   constructor
   · intro hx
     rcases hx with h2a | h2a
@@ -286,11 +292,29 @@ def leechIntLattice : IntegralLattice :=
 positive definiteness, and root-freeness directly from `LatticesAndCodes/Leech/Defs.lean` to
 `LinearAlgebra/LeechMinimum.lean`. -/
 def leechIntLatticeIsometry :
-    IntegralLattice.LatticeIsometry leechIntLattice Leech.lattice where
+    IntegralLattice.Isom leechIntLattice Leech.lattice where
   toLinearEquiv := leechIntEquivCarrier
   map_bilin' x y := by
     change ((leechIntEquivCarrier x : Fin 24 → ℤ) ⬝ᵥ (leechIntEquivCarrier y : Fin 24 → ℤ)) / 8 =
       ((x : Fin 24 → ℤ) ⬝ᵥ (y : Fin 24 → ℤ)) / 8
     rw [leechIntEquivCarrier_dotProduct]
+
+/-- `leechIntLattice` is unimodular, transported along `leechIntLatticeIsometry`. -/
+theorem leechIntLattice_isUnimodular : leechIntLattice.IsUnimodular :=
+  leechIntLatticeIsometry.symm.isUnimodular Leech.lattice_isUnimodular
+
+/-- `leechIntLattice` is even, transported along `leechIntLatticeIsometry`. -/
+theorem leechIntLattice_isEven : leechIntLattice.IsEven :=
+  leechIntLatticeIsometry.symm.isEven Leech.lattice_isEven
+
+/-- `leechIntLattice` is positive definite, transported along `leechIntLatticeIsometry`. -/
+theorem leechIntLattice_isPosDef : leechIntLattice.IsPosDef :=
+  leechIntLatticeIsometry.symm.isPosDef Leech.lattice_isPosDef
+
+/-- `leechIntLattice` has no vectors of norm 2 (root-free), transported from `Leech.lattice`. -/
+theorem leechIntLattice_no_roots (x : leechIntLattice) :
+    IntegralLattice.normSq x ≠ 2 := by
+  rw [← leechIntLatticeIsometry.map_normSq x]
+  exact Leech.lattice_no_roots (leechIntLatticeIsometry x)
 
 end Leech
