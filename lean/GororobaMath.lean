@@ -101,6 +101,7 @@ public import GororobaMath.CayleyDickson.BaseChange
 public import GororobaMath.CayleyDickson.ResidueProduct
 public import GororobaMath.CayleyDickson.ValuatedTower
 public import GororobaMath.CayleyDickson.KernelCertificate
+public import GororobaMath.CayleyDickson.KernelCompression
 public import GororobaMath.CayleyDickson.SparseSupport
 public import GororobaMath.CayleyDickson.NormMultiplicative
 public import GororobaMath.CayleyDickson.MomentSpectrumBound
@@ -481,6 +482,7 @@ public import GororobaMath.Analysis.CataldoRayEnergy
 public import GororobaMath.Algebra.ConditionalArithmetic
 public import GororobaMath.Algebra.ConditionalArithmeticUniversal
 public import GororobaMath.Algebra.ThreePlaneDigits
+public import GororobaMath.Algebra.ThreePlaneRadix
 public import GororobaMath.Algebra.ObservationRecovery
 public import GororobaMath.Algebra.LowRankObservation
 public import GororobaMath.CayleyDickson.ChainVolumeElement

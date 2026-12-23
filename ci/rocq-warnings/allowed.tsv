@@ -513,6 +513,8 @@ open	verified/C1636_ScheduleProductCount.v	deprecated-transitive-library-file-si
 open	verified/C1636_ScheduleProductCount.v	disj-pattern-notation
 open	verified/C1636_ScheduleProgramCount.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C1636_ScheduleProgramCount.v	disj-pattern-notation
+open	verified/C1636_TrigintaduonionDoubling.v	deprecated-transitive-library-file-since-Stdlib-9.0
+open	verified/C1636_TrigintaduonionDoubling.v	disj-pattern-notation
 open	verified/C1637_R300SedenionZeroDivisor.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C1637_R300SedenionZeroDivisor.v	disj-pattern-notation
 open	verified/C1638_OctonionDowncastNoZeroDivisors.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -856,7 +858,10 @@ quantum	E8ConjugationIdealBridge.v	using-fallback-loc
 quantum	E8ConjugationMap.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8ConjugationMap.v	disj-pattern-notation
 quantum	E8ConjugationMap.v	using-fallback-loc
+quantum	Determinant.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8ReesPfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	E8ReesSchur.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	E8ReesSchur.v	using-fallback-loc
 quantum	E8RootExchange.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8RootExchange.v	disj-pattern-notation
 quantum	E8RootExchange.v	using-fallback-loc
