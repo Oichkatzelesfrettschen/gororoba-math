@@ -23,6 +23,13 @@ The branch raises the build step limit of the `quick` workflow from 95 to 120 mi
 
 The last reviewer read both readers' findings against the source on 0f1faea4e and sent row 1 back to the run logs; the figures above are that measurement (`gh run view ID --log` for runs 49707220846, 49716367552, 49736914725, 49762688877, 49915740019, 49933738993, 49961121696, 50019197815, 50106428671 and 51014993728).
 
+The last reviewer read the head dab3af4ad on 2026-12-23 and upheld row 1 on two conditions, both met: the
+`lean` and `quick` build jobs run on the same runner label (`ubuntu-26.04`) and build through the same
+`ci/check.sh` command, so the full-build timings transfer to the `quick` build step; and the pull-request body
+states the ten runs and 367 to 464 modules of this record.
+
+Further readers at the top tier: the offer waits for the owner's answer; the hosted round follows it.
+
 ## Validation
 
 - The margins: 120 - (97.4 + 7) = 15.6 minutes over the slowest full build stage (run 49961121696) with the audit, 120 - 89 = 31 over the slowest `quick` build step, and 3 + 120 + 10 = 133 under the job limit of 135.
