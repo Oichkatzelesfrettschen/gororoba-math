@@ -29,23 +29,32 @@ merges on the quick tier and the full gates catch the rest).
     request compiles what changed since that push (the entry of
     2026-12-17 is 312 MiB, under a repository limit of 10 GB). A change that
     rebuilds the `GramSixthRows` modules (a toolchain bump, a change to a
-    module they import, an evicted tree) makes this job long: it took 66 to
-    72 minutes on 2026-12-21 with each of the nine modules at 526 to 759 s,
-    and one run was stopped at the former limit of 75; the build step
-    has 95 minutes, the save 10 and the job 110.
+    module they import, an evicted tree) makes this job long: over 32
+    successful runs of 2026-12-21 and 22 that rebuilt all nine, the build
+    step took 58 to 89 minutes, with each of the nine modules at 413 to
+    1067 s. An evicted tree or a toolchain bump compiles every library
+    module as well: the ten successful `lean` runs of 2026-12-16 to 22 each
+    built every module (367 to 464 at their commits), finished the last one
+    66 to 92 minutes into the gate step and reached the end of the build
+    stage after 71 to 97, and the audit that follows a build took 7 more in
+    run 51008915208, so the slowest leaves 15 minutes. The build step has
+    120 minutes, the save 10 and the job 135.
   - `rocq-changed` runs `sh ci/check_rocq.sh --changed` on a pull request
     that changes a path the tier reads (`rocq/`, `ci/install_rocq.sh`, the
     Rocq gate scripts and warning lists, the evidence producer, the
     generators of `ci/quantum-sources/` and `ci/delegation-sources/`, a
     `.gitattributes` file). Every run checks the export of `HEAD` against
     its tree, scans the three trees and `rocq/analysis` for `Admitted` and
-    `admit`, checks that a changed project source (every project source on
+    `admit`, checks that a changed source under `rocq/` (every such source on
     a full compile) and every source of `rocq/analysis` (where the words
     themselves are rejected, `Admit`, `Checking` and `Declare` with them
     except before a scope, a custom entry or a reduction, since no hosted
     kernel check backs the scan) declares no `Axiom`, `Parameter`,
     `Conjecture`, plural or attribute-prefixed form of them, or top-level
-    `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits, and that no changed
+    `Hypothesis`, `Variable` or `Context` that its tree's `kernel-assumptions.txt` omits (the checkpoints, tests
+    and extraction sources of `rocq/open` answer to its ledger, whose lines name
+    project-listed modules and the library modules they use, so they declare none, and a ledger line
+    under their reserved root `OpenGororobaOutside` fails the run), and that no changed
     source switches a kernel check off (`bypass_check`, `Unset Guard
     Checking`, `Unset Positivity Checking`, `Unset Universe Checking`) or
     carries a flag of `ci/rocq-unchecked-patterns.txt` unless
@@ -56,8 +65,9 @@ merges on the quick tier and the full gates catch the rest).
     calibrates itself. It compiles the changed Rocq sources and the sources
     that import them, with the `_RocqProject` options and the warning-pair
     check, over the objects that the last green `rocq` run on `main` saved,
-    and compiles the checkpoints, tests and extraction sources outside the
-    project files that name a recompiled module. A change to the warning
+    and compiles those sources outside the project files that
+    `target_compiled` of `ci/rocq_inventory.sh` lists (six checkpoints, three
+    tests, one extraction source) and that name a recompiled module. A change to the warning
     parser or its lists, to a project file, a Makefile, the opam ports,
     `ci/install_rocq.sh`, a deleted source, or a missing or foreign saved
     tree compiles every source and runs the warning check without

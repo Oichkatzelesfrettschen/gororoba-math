@@ -212,8 +212,8 @@ theorem flux_pair_ne {a : ℝ} (A B g p : ℝ → ℂ)
     intro z w
     rw [dist_eq_norm, dist_eq_norm, Prod.norm_def, Prod.norm_def]
     simp only [v, Prod.fst_sub, Prod.snd_sub, ← mul_sub, norm_mul]
-    exact max_le (mul_le_mul h.1 (le_max_right _ _) (norm_nonneg _) L.property)
-      (mul_le_mul h.2 (le_max_left _ _) (norm_nonneg _) L.property)
+    exact max_le (mul_le_mul h.1 (le_max_right _ _) (norm_nonneg _) L.val_nonneg)
+      (mul_le_mul h.2 (le_max_left _ _) (norm_nonneg _) L.val_nonneg)
   let U := fun t => (g t, p t)
   have hu (t : ℝ) (ht : a < t) : HasDerivAt U (v t (U t)) t :=
     (hd t ht).1.prodMk (hd t ht).2

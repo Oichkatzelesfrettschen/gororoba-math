@@ -52,7 +52,7 @@ theorem dimension [FiniteDimensional ℝ V] (L : V →ₗ[ℝ] End ℝ V)
   let A := fun i => L (B i).val
   have skew (i) (x y : V) : ⟪A i x, y⟫ = -⟪x, A i y⟫ := by
     have t := polar L norm e (B i).val x y
-    rw [unit, End.one_apply, End.one_apply,
+    rw [unit, _root_.one_apply_eq_self, _root_.one_apply_eq_self,
       mem_orthogonal_singleton_iff_inner_right.mp (B i).property, mul_zero, zero_mul] at t
     exact eq_neg_of_add_eq_zero_left ((add_comm _ _).trans t)
   have cliff (i j) (x y : V) :

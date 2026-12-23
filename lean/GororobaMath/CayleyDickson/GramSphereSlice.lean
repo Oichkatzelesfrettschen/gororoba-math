@@ -27,8 +27,9 @@ theorem survival_deriv (k : ℕ) (u : ℝ) :
       (((h.pow 2).const_mul ((↑(k+1 : ℕ) : ℝ) * (↑(k+1 : ℕ) + 1 : ℝ))).div_const 2))
   unfold survival density
   convert g using 1
-  all_goals (simp only [Pi.add_apply, Pi.pow_apply, Nat.cast_add, Nat.cast_one,
-    Nat.add_sub_cancel, pow_succ, pow_zero, one_mul, mul_one]; ring)
+  simp only [Pi.add_apply, Pi.pow_apply, Nat.cast_add, Nat.cast_one,
+    Nat.add_sub_cancel, pow_succ, pow_zero, one_mul, mul_one]
+  ring
 
 theorem beta_integral (k : ℕ) (u : ℝ) :
     (∫ x in u..1, density k x) = survival (k+1) u := by

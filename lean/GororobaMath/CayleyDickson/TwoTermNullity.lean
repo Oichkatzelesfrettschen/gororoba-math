@@ -274,7 +274,7 @@ theorem repr_e_add_e_mul {k : ℕ} (i j x : BitVec k) (y : Tower R k) :
       (if negSign k i x then -(basis R k).repr y x else (basis R k).repr y x) +
         (if negSign k j (partner i j x) then -(basis R k).repr y (partner i j x)
           else (basis R k).repr y (partner i j x)) := by
-  rw [add_mul, map_add, Finsupp.add_apply, repr_e_mul, repr_e_mul, xor_xor_cancel_left,
+  rw [add_mul, map_add, _root_.add_apply, repr_e_mul, repr_e_mul, xor_xor_cancel_left,
     xor_xor_eq_partner]
 
 theorem repr_e_sub_e_mul {k : ℕ} (i j x : BitVec k) (y : Tower R k) :
@@ -282,7 +282,7 @@ theorem repr_e_sub_e_mul {k : ℕ} (i j x : BitVec k) (y : Tower R k) :
       (if negSign k i x then -(basis R k).repr y x else (basis R k).repr y x) -
         (if negSign k j (partner i j x) then -(basis R k).repr y (partner i j x)
           else (basis R k).repr y (partner i j x)) := by
-  rw [sub_mul, map_sub, Finsupp.sub_apply, repr_e_mul, repr_e_mul, xor_xor_cancel_left,
+  rw [sub_mul, map_sub, _root_.sub_apply, repr_e_mul, repr_e_mul, xor_xor_cancel_left,
     xor_xor_eq_partner]
 
 omit [TrivialStar R] in
@@ -294,13 +294,13 @@ theorem mem_ker_iff_repr_xor {k : ℕ} (i : BitVec k) (L : Tower R k →ₗ[R] T
   rw [LinearMap.mem_ker]
   constructor
   · intro h x
-    rw [h, map_zero, Finsupp.zero_apply]
+    rw [h, map_zero, _root_.zero_apply]
   · intro h
     apply (basis R k).repr.injective
     ext w
     have := h (i ^^^ w)
     rw [xor_xor_cancel_left] at this
-    rw [this, map_zero, Finsupp.zero_apply]
+    rw [this, map_zero, _root_.zero_apply]
 
 /-- The kernel of left multiplication by `e i + e j` in coordinates. -/
 theorem mem_ker_mulLeft_e_add_e {k : ℕ} (i j : BitVec k) (y : Tower R k) :

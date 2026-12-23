@@ -181,7 +181,7 @@ theorem tangent_fields (n : ℕ) :
     rw [← map_neg, ← h.skew]
     rfl
   refine ⟨fun i x => toEuclideanLin (M i) x.val, fun i =>
-    (toEuclideanLin (M i)).continuous_of_finiteDimensional.comp continuous_subtype_val, ?_⟩
+    (toEuclideanLin (M i)).continuous_of_finiteDimensional.comp continuous_subtypeVal, ?_⟩
   intro x
   have hi (y z : Space n) : inner ℝ y z = z.ofLp ⬝ᵥ y.ofLp := by
     rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]

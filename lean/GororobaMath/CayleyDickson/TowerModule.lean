@@ -195,6 +195,7 @@ variable {R}
 theorem repr_e {k : ℕ} (p q : BitVec k) :
     (basis R k).repr (e R k p) q = if p = q then 1 else 0 := by
   rw [← basis_apply R k p, Basis.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem xor_xor_cancel_left {k : ℕ} (i x : BitVec k) : i ^^^ (i ^^^ x) = x := by
   rw [← BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor]

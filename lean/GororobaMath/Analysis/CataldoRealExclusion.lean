@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.Analysis.CataldoPhysicalCount
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Real temporal rates at stiffness 105/32

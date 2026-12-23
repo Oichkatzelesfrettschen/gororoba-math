@@ -35,7 +35,7 @@ theorem left_entry (a : Tower ℝ n) (i j : BitVec n) :
     rw [Finset.sum_mul]
     simp [coefficient, smul_mul_assoc']
   rw [leftMatrix, LinearMap.toMatrix_apply, mulLeft_apply, basis_apply, key]
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     smul_eq_mul]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [e_mul_e, ← basis_apply, sign]
