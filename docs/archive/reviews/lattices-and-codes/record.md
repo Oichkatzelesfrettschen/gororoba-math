@@ -44,6 +44,12 @@ The Advisor read last, on 1bbb4ce5, from the same kinds of material:
 
 | Finding | Disposition |
 |---|---|
-| `AGENTS.md` asks for `simp only` where a `simp` leaves its goal open; the port kept the calls of the source | Fixed in the commit that adds this section: a run that elaborates each of the calls found 14 in five files, and each is pinned; the full gate runs again |
-| The preamble of the ports document denies the changes that this section names | Fixed in the same commit |
-| This record overstated what the Advisor read, and rested the identity of the lattice on a comparison by hand | Fixed in the same commit |
+| `AGENTS.md` asks for `simp only` where a `simp` leaves its goal open; the port kept the calls of the source | Fixed in 5d86b04a: a run that elaborates each of the calls found 14 in five files, and each is pinned; the full gate runs again |
+| The preamble of the ports document denies the changes that this section names | Fixed in 5d86b04a |
+| This record overstated what the Advisor read, and rested the identity of the lattice on a comparison by hand | Fixed in 5d86b04a |
+
+The hosted Codex round read 5d86b04a.
+
+| Finding | Disposition |
+|---|---|
+| `decide +kernel` in `Leech/Defs`, `Leech/RepCount` and `Leech/RepCountHigher` states neither the size nor the measured cost that `AGENTS.md` asks for | Fixed in the commit that adds this row: the 11 evaluations are gone, eight replaced by `bernoulli_four` and `bernoulli_six` of Mathlib and three by symbolic proofs |

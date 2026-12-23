@@ -8,8 +8,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Leech/RepCount.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
-paths, show written as change where it changes the goal and names that this Mathlib deprecates or
-drops.
+paths, show written as change where it changes the goal, names that this Mathlib deprecates or
+drops and kernel evaluations replaced by lemmas of Mathlib.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -63,20 +63,20 @@ theorem E₄_coeff_zero : (qExpansion 1 (E₄ : ℍ → ℂ)).coeff 0 = 1 :=
   E_qExpansion_coeff_zero _ ⟨2, rfl⟩
 
 theorem E₄_coeff_one : (qExpansion 1 (E₄ : ℍ → ℂ)).coeff 1 = 240 := by
-  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, show bernoulli 4 = -1 / 30 by decide +kernel]
+  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, bernoulli_four]
 
 theorem E₄_coeff_two : (qExpansion 1 (E₄ : ℍ → ℂ)).coeff 2 = 2160 := by
-  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, show bernoulli 4 = -1 / 30 by decide +kernel,
+  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, bernoulli_four,
     show (ArithmeticFunction.sigma 3 2 : ℕ) = 9 from by decide]
 
 theorem E₆_coeff_zero : (qExpansion 1 (E₆ : ℍ → ℂ)).coeff 0 = 1 :=
   E_qExpansion_coeff_zero _ ⟨3, rfl⟩
 
 theorem E₆_coeff_one : (qExpansion 1 (E₆ : ℍ → ℂ)).coeff 1 = -504 := by
-  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, show bernoulli 6 = 1 / 42 by decide +kernel]
+  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, bernoulli_six]
 
 theorem E₆_coeff_two : (qExpansion 1 (E₆ : ℍ → ℂ)).coeff 2 = -16632 := by
-  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, show bernoulli 6 = 1 / 42 by decide +kernel,
+  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, bernoulli_six,
     show (ArithmeticFunction.sigma 5 2 : ℕ) = 33 from by decide]
 
 /-! ### Low coefficients of a product of power series -/

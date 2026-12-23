@@ -9,7 +9,8 @@ https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Leech/Defs.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
 paths, show written as change where it changes the goal, names that this Mathlib deprecates or
-drops, proof steps and simp calls that leave a goal open written as simp only.
+drops, proof steps, simp calls that leave a goal open written as simp only and kernel evaluations
+replaced by symbolic proofs.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -176,7 +177,8 @@ theorem subA_le_preG : subA ≤ preG := fun _ hx => hx.1
 `∑ᵢ uᵢ = 28`, so it lies in `A`; it is the generator of `Λ` over `2A`. -/
 def uVec : Fin 24 → ℤ := fun i => if i = 0 then 5 else 1
 
-theorem sum_uVec : ∑ i, uVec i = 28 := by decide +kernel
+theorem sum_uVec : ∑ i, uVec i = 28 := by
+  simp [uVec, Fin.sum_univ_succ]
 
 theorem dot_uVec (a : Fin 24 → ℤ) : a ⬝ᵥ uVec = (∑ i, a i) + 4 * a 0 := by
   rw [dotProduct]
@@ -277,7 +279,9 @@ theorem eight_dvd_dot_subA2_uVec {x : Fin 24 → ℤ} (hx : x ∈ subA2) : (8 : 
   obtain ⟨k, hk⟩ := ha.2
   exact ⟨k + a 0, by rw [hk]; ring⟩
 
-theorem uVec_dot_uVec : uVec ⬝ᵥ uVec = 48 := by decide +kernel
+theorem uVec_dot_uVec : uVec ⬝ᵥ uVec = 48 := by
+  rw [dot_uVec, sum_uVec, show uVec 0 = 5 from rfl]
+  norm_num
 
 theorem eight_dvd_dot {x y : Fin 24 → ℤ} (hx : x ∈ carrier) (hy : y ∈ carrier) :
     (8 : ℤ) ∣ x ⬝ᵥ y := by
@@ -523,7 +527,7 @@ theorem parity_surjective : Function.Surjective parity := by
     change ((((∑ i, ((2 : ℤ) • (fun i : Fin 24 => if i = 0 then (1 : ℤ) else 0)) i) / 2 : ℤ))
       : ZMod 2) = 1
     rw [show (∑ i, ((2 : ℤ) • (fun i : Fin 24 => if i = 0 then (1 : ℤ) else 0)) i) = 2 from by
-      decide +kernel]
+      simp]
     decide
   rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) z with h | h
   · exact ⟨0, by rw [h, map_zero]⟩

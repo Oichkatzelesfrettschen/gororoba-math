@@ -8,8 +8,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/Fedor-Popov/Lean_VOA at commit b38cd3d8, file
 VOA/LatticesAndCodes/Leech/RepCountHigher.lean.
 Changed on 2026-12-23 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the module header and import
-paths, show written as change where it changes the goal and the axiom printouts at the end
-removed.
+paths, show written as change where it changes the goal, the axiom printouts at the end removed
+and kernel evaluations replaced by lemmas of Mathlib.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -58,19 +58,19 @@ namespace ModularForm
 /-! ### The `q`-coefficients of `E₄` and `E₆` in orders three and four -/
 
 theorem E₄_coeff_three : (qExpansion 1 (E₄ : ℍ → ℂ)).coeff 3 = 6720 := by
-  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, show bernoulli 4 = -1 / 30 by decide +kernel,
+  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, bernoulli_four,
     show (ArithmeticFunction.sigma 3 3 : ℕ) = 28 from by decide]
 
 theorem E₄_coeff_four : (qExpansion 1 (E₄ : ℍ → ℂ)).coeff 4 = 17520 := by
-  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, show bernoulli 4 = -1 / 30 by decide +kernel,
+  norm_num [E_qExpansion_coeff _ ⟨2, rfl⟩, bernoulli_four,
     show (ArithmeticFunction.sigma 3 4 : ℕ) = 73 from by decide]
 
 theorem E₆_coeff_three : (qExpansion 1 (E₆ : ℍ → ℂ)).coeff 3 = -122976 := by
-  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, show bernoulli 6 = 1 / 42 by decide +kernel,
+  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, bernoulli_six,
     show (ArithmeticFunction.sigma 5 3 : ℕ) = 244 from by decide]
 
 theorem E₆_coeff_four : (qExpansion 1 (E₆ : ℍ → ℂ)).coeff 4 = -532728 := by
-  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, show bernoulli 6 = 1 / 42 by decide +kernel,
+  norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, bernoulli_six,
     show (ArithmeticFunction.sigma 5 4 : ℕ) = 1057 from by decide]
 
 /-! ### Coefficients three and four of a product of power series -/
