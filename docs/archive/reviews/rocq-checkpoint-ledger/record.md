@@ -25,11 +25,24 @@ The last reviewer read the findings against the source on 8e01eaf42 and asked fo
 The commits after 8e01eaf42 change this record alone, so the last reviewer's ruling carries to the head
 652bcf9b7 (confirmed 2026-12-23).
 
-Further readers at the top tier: the offer waits for the owner's answer; the hosted round follows it.
+Further reader (owner's standing choice for this queue, 2026-12-23): `opencode-go/deepseek-v4.1-flash` read the
+head 0781ab05c against five claims and reported six findings; its shell was denied, so it checked by reading.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 7 | dropping the directory name gave two checkpoint directories one module name (the fix of row 2) | Fixed: one arm keys the three directories by the whole path under the reserved root `OpenGororobaOutside`, replacing the roots of rows 1 and 2 |
+| 8 | the derived names of the tests and extraction sources are not the names their compile recipes give | Accepted: the name is a key for the ledger lookup, and the comment now says so; a ledger line under the reserved root fails the run, with a calibration on a planted line |
+| 9 | a tracked path that git quotes (a tab, a quote, a backslash) fails the export comparison before the assumption scan | No change: `git ls-tree` without `-z` predates the branch, and the run fails closed on such a path |
+| 10 | the empty-ledger guard accepted a ledger of blank lines | Fixed: the guard requires a nonblank line |
+| 11 | the admission scan of `rocq/open` leaves out the three held extraction sources and a second checkpoint directory | No change here: the scan's scope predates the branch and is outside its mechanism; carried as residual risk in the pull request |
+| 12 | `docs/landing.md` said the tier compiles every outside source that names a recompiled module | Fixed: it names the ten sources of `target_compiled` |
+
+The hosted round follows.
 
 ## Validation
 
-- `ROCQ_JOBS=1 sh ci/check_rocq.sh --changed` at the fixed head: exit 0 in 17 s, calibration rows included.
-- `ci/rocq-declared-axioms.awk` over the 13 tracked sources of `rocq/open/extraction`, `checkpoints` and `tests`: no declaration, so no source meets the renamed roots; `ci/rocq-unchecked-allow.tsv` keys on the path, never the module name.
+- `ROCQ_JOBS=1 sh ci/check_rocq.sh --changed` at the head with rows 7 to 12 resolved: exit 0 in 11 s, calibration rows included.
+- Two mutations of the script, each restored: the reserved-root pattern of the ledger guard altered, and the arm's root set to `Stdlib`; the run fails at the matching calibration both times.
+- `ci/rocq-declared-axioms.awk` over the 13 tracked sources of `rocq/open/extraction`, `checkpoints` and `tests`: no declaration, so no source meets the reserved root; `ci/rocq-unchecked-allow.tsv` keys on the path, never the module name.
 - `shellcheck -S error ci/check_rocq_changed.sh`: exit 0.
 - Not run: the full `ci/check_rocq.sh`, whose `rocq check` of the project-listed modules is the comparison these sources stay outside.
