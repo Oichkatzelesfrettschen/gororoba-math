@@ -44,3 +44,8 @@ The replay function moved from its v4.35.0 text to its last upstream version,
 commit 4e48c961a of lean4, which also rejects a module whose constant names
 disagree with its constants. Four modules that main gained during the review
 were brought to the new Mathlib.
+`ci/check_external_kernels.sh` required `nanoda_bin`, which 4.38.0-rc2 no
+longer bundles (upstream PR 16903, until nanoda follows the kernel changes of
+PR 14977). On this one toolchain the script runs con-leche and con-ron and
+says that nanoda did not run; on any other a missing checker is an error.
+Neither reader saw this change.

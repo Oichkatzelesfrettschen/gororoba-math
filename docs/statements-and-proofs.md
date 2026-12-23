@@ -145,9 +145,11 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   level 5, 6 or 7, and on the coset-block circuits of the wide runs.
   `ci/check_external_kernels.sh` exports the dependency closure of each
   module's headline theorems with the toolchain's `leanexport` and checks it
-  with the external checkers Lean 4.35 bundles: `con-leche --verified` and
+  with the external checkers the toolchain bundles: `con-leche --verified` and
   `con-ron --verified`, whose `--help` states proved theorems that no file
-  declaring a theorem of type `False` is accepted, and `nanoda_bin`; an export
+  declaring a theorem of type `False` is accepted, and `nanoda_bin`, which Lean
+  4.38.0-rc2 ships without (upstream PR 16903), so there the verdict names two
+  checkers and says that nanoda did not run; an export
   may declare only `propext`, `Classical.choice` and `Quot.sound`. It first
   requires each to reject `ReplayFixture.bogus`, the export check to refuse
   `AuditFixture.declaredAxiom`, and each to accept a known-good theorem, and
