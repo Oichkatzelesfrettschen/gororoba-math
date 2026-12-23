@@ -63,6 +63,9 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `Local.cubeTrace` of `GororobaMath.CayleyDickson.GramGap` with `dbl`, `pair`, `local_check`, `zero_sum` and
   `trace_cube` of `rocq/quantum/GramGap.v` on all 128 orientation masks; each rejects a mutated Rocq
   reference, reads no other repository, and runs on demand.
+  `ci/compare_trigintaduonion_cariow.sh` compares `r32_cariow_mul` and the multiplication count of
+  `rocq/open/verified/C1636_TrigintaduonionDoubling.v` with `Trigintaduonion::mul_optimized` of gororoba-open on
+  integer operands, and rejects two mutated Rust products;
   `ci/compare_split_tower.sh` compares `ZT.mul` of `rocq/quantum/SplitDoublingTower.v` with
   `cd_multiply_split` of gororoba-open over the 12 signatures of levels 2 and 3, rejects a negated
   signature, and needs `GOROROBA_OPEN`, cargo and `rocq-9.3`.
