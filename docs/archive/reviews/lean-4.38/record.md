@@ -55,3 +55,25 @@ generates `match_N.congr_eq_N` (180 repetitions) and
 `_sparseCasesOn_N.else_eq` (2) in each module that needs them. The scan now
 counts these two forms as generated under a parent of that kind and without a
 declaration range; five guards fix what it accepts and rejects.
+
+The full gate on f1c44f3d stopped at the known-bad fixture of the axiom
+audit: Lean 4.38 refuses `native_decide` unless `trustEvalAsAxioms` is set.
+`lean/AuditFixture.lean` sets it for that one theorem, and the audit still
+rejects the theorem by its axiom.
+
+## Advisor
+
+The Advisor read the change twice: on its cited files, the head the gate
+reads and the external kernels, and again after the fixture change, when it
+asked that the comparison of the gate with the new audit output be read
+before the next run (it looks for four names and no count), that the fixture
+comment name the measured version (2add1f2d), and that the cited files and
+the open nanoda run stand in the pull request.
+
+## Gate
+
+On ae3879a2, the head before a comment-only change: `sh ci/check.sh` in full
+passed, with 524 modules built without a warning, no declaration outside the
+axiom list and 524 modules replayed; `sh ci/check_external_kernels.sh` passed,
+with all 117 headline theorems accepted by con-leche and con-ron, and nanoda
+not run.
