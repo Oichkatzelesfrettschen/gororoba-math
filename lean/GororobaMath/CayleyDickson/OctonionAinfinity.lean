@@ -372,8 +372,7 @@ theorem m1_eq_zero_of_involution {σ : Tower ℝ 3 →ₗ[ℝ] Tower ℝ 3}
       omega
     obtain ⟨a, haE, ha1⟩ : ∃ a ∈ E, a ∉ ℝ ∙ (1 : Tower ℝ 3) := by
       by_contra h
-      push_neg at h
-      exact hnle fun x hx => h x hx
+      exact hnle fun x hx => by_contra fun hx' => h ⟨x, hx, hx'⟩
     obtain ⟨l, hl⟩ := hscalar u huW
     have haw : a * u ∈ W := (hW _).2 (by rw [hσmul, (hE _).1 haE, (hW _).1 huW, mul_neg])
     obtain ⟨c, hc⟩ := hscalar _ haw
