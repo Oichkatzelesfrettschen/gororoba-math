@@ -28,7 +28,9 @@ The last reviewer read the head dab3af4ad on 2026-12-23 and upheld row 1 on two 
 `ci/check.sh` command, so the full-build timings transfer to the `quick` build step; and the pull-request body
 states the ten runs and 367 to 464 modules of this record.
 
-Further readers at the top tier: the offer waits for the owner's answer; the hosted round follows it.
+Further reader (owner's standing choice for this queue, 2026-12-23): `opencode-go/deepseek-v4.1-flash` read the
+head 49b4a9131 against four claims (the limit arithmetic, the three texts agreeing, the transfer of the `lean`
+timings, no stale limit elsewhere) and reported no findings. The hosted round follows.
 
 ## Validation
 
