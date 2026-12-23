@@ -98,7 +98,8 @@ theorem charpoly_sq (C : End ℝ V) (hC : ∀ x y : V, ⟪C x, y⟫ = -⟪x, C y
   have h := matrix_charpoly_sq _ hM
   rwa [← LinearMap.toMatrix_mul, LinearMap.charpoly_toMatrix, LinearMap.charpoly_toMatrix] at h
 
-/-- Every eigenspace of `D ^ 2` at a nonzero value has dimension divisible by `4`. -/
+/-- Let `J ^ 2 = -1` and let `D` be skew with `J D = -D J`. Every eigenspace of `D ^ 2` at a nonzero
+value has dimension divisible by `4`. -/
 theorem four_dvd_finrank_eigenspace {J D : End ℝ V} (hJ : J * J = -1) (hJD : J * D = -(D * J))
     (hD : ∀ x y : V, ⟪D x, y⟫ = -⟪x, D y⟫) {ν : ℝ} (hν : ν ≠ 0) :
     4 ∣ finrank ℝ (End.eigenspace (D * D) ν) := by
