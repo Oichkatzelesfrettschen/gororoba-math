@@ -4,7 +4,9 @@
     Ring: a commutative ring D with a square root of -1, and a point
     xv : nat -> D.t whose index 1 is that root and whose indices 2 .. 10 are
     s1 .. s9, the convention of E8ConjugationMap.v. The ring R = Q(i)[s1, ..., s9]
-    of the claim is one such D, and no statement here uses xv 1 * xv 1 = -1.
+    of the claim is one such D. The determinant and Schur statements hold at every
+    xv; the statements that name the value of Pf B take xv 1 * xv 1 = -1 as a
+    hypothesis.
 
     Matrices: T = F^t C F is E.M.TD Cm Fm xv for N- and E.M.TD Cp Fp xv for N+.
     B is T on the rows and columns 0 .. 5, X j l = T j (6 + l) with j < 6 and
@@ -291,6 +293,59 @@ Proof.
   rewrite <- H. exact (plus_schur_pfaffian xv a b c d Ha Hb Hc Hd).
 Qed.
 
+(** An alternating T is the block matrix of its own blocks. *)
+Lemma blocks_of_alternating T :
+  (forall i j, T i j = D.opp (T j i)) ->
+  forall i j, S.blocks (blockB T) (blockX T) (blockD T) i j = T i j.
+Proof.
+  intros Hs i j. unfold S.blocks, blockB, blockX, blockD.
+  destruct (Nat.ltb_spec i 6) as [Hi|Hi]; destruct (Nat.ltb_spec j 6) as [Hj|Hj].
+  - reflexivity.
+  - replace (6 + (j - 6))%nat with j by lia. reflexivity.
+  - replace (6 + (i - 6))%nat with i by lia. symmetry. apply Hs.
+  - replace (6 + (i - 6))%nat with i by lia.
+    replace (6 + (j - 6))%nat with j by lia. reflexivity.
+Qed.
+
+(** The same with the principal 10-Pfaffian of T itself, on the indices 0 .. 5 and
+    the four shifted complement indices, for N-. *)
+Theorem minus_principal_pfaffian_factor xv a b c d :
+  D.mul (xv 1%nat) (xv 1%nat) = D.opp D.one ->
+  (a < 9)%nat -> (b < 9)%nat -> (c < 9)%nat -> (d < 9)%nat ->
+  let T := E.M.TD Cm Fm xv in
+  let B := blockB T in let X := blockX T in let Dm := blockD T in
+  let p := E.signed_factor xv (-32)%Z (D.sub (xv 3%nat) (xv 1%nat)) in
+  S.P.pf (fun k l => D.add (D.mul (S.Dt.det B (seq 0 6) (seq 0 6)) (Dm k l))
+            (S.P.sumk 6 (fun j =>
+               D.mul (S.P.sumk 6 (fun i => D.mul (X i k) (S.Dt.adj 6 B i j))) (X j l))))
+         [a; b; c; d] =
+  D.mul (D.mul (D.mul p p) p) (S.P.pf T (seq 0 6 ++ [6 + a; 6 + b; 6 + c; 6 + d]%nat)).
+Proof.
+  intros Hi Ha Hb Hc Hd T B X Dm p. destruct (E.minus_alternating xv) as [_ Hs].
+  rewrite <- (S.P.pf_ext (S.blocks B X Dm) T _
+                (fun i j _ _ => blocks_of_alternating T Hs i j)).
+  exact (minus_schur_factor xv a b c d Hi Ha Hb Hc Hd).
+Qed.
+
+(** The same for N+. *)
+Theorem plus_principal_pfaffian_factor xv a b c d :
+  D.mul (xv 1%nat) (xv 1%nat) = D.opp D.one ->
+  (a < 9)%nat -> (b < 9)%nat -> (c < 9)%nat -> (d < 9)%nat ->
+  let T := E.M.TD Cp Fp xv in
+  let B := blockB T in let X := blockX T in let Dm := blockD T in
+  let p := E.signed_factor xv 32%Z (D.add (xv 3%nat) (xv 1%nat)) in
+  S.P.pf (fun k l => D.add (D.mul (S.Dt.det B (seq 0 6) (seq 0 6)) (Dm k l))
+            (S.P.sumk 6 (fun j =>
+               D.mul (S.P.sumk 6 (fun i => D.mul (X i k) (S.Dt.adj 6 B i j))) (X j l))))
+         [a; b; c; d] =
+  D.mul (D.mul (D.mul p p) p) (S.P.pf T (seq 0 6 ++ [6 + a; 6 + b; 6 + c; 6 + d]%nat)).
+Proof.
+  intros Hi Ha Hb Hc Hd T B X Dm p. destruct (E.plus_alternating xv) as [_ Hs].
+  rewrite <- (S.P.pf_ext (S.blocks B X Dm) T _
+                (fun i j _ _ => blocks_of_alternating T Hs i j)).
+  exact (plus_schur_factor xv a b c d Hi Ha Hb Hc Hd).
+Qed.
+
 End E8Schur.
 
 Module GaussianSchur := E8Schur GaussianIntegers.
@@ -300,3 +355,5 @@ Print Assumptions GaussianSchur.minus_schur_pfaffian.
 Print Assumptions GaussianSchur.plus_schur_pfaffian.
 Print Assumptions GaussianSchur.minus_schur_factor.
 Print Assumptions GaussianSchur.plus_schur_factor.
+Print Assumptions GaussianSchur.minus_principal_pfaffian_factor.
+Print Assumptions GaussianSchur.plus_principal_pfaffian_factor.
