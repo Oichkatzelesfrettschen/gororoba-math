@@ -10,7 +10,9 @@ https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/QuadraticForm/Regularity.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
 Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
-one lemma name that this Mathlib deprecates (LinearEquiv.coe_coe).
+one lemma name that this Mathlib deprecates (LinearEquiv.coe_coe);
+map_add_of_mem_ker_polarBilin is map_add_of_left_mem_ker_polarBilin here,
+since Support/QuadraticFormBasic holds that name for the other argument.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module
@@ -1185,7 +1187,7 @@ theorem mem_ker_polarBilin_iff {z : M} :
   simp only [LinearMap.mem_ker, LinearMap.ext_iff, polarBilin_apply_apply, LinearMap.zero_apply]
 
 /-- A quadratic map is additive in an argument from the kernel of its polar form. -/
-theorem map_add_of_mem_ker_polarBilin {a : M} (ha : a ∈ LinearMap.ker Q.polarBilin) (b : M) :
+theorem map_add_of_left_mem_ker_polarBilin {a : M} (ha : a ∈ LinearMap.ker Q.polarBilin) (b : M) :
     Q (a + b) = Q a + Q b := by
   rw [QuadraticMap.map_add Q, mem_ker_polarBilin_iff.mp ha, add_zero]
 
@@ -1198,7 +1200,7 @@ theorem injOn_ker_polarBilin (hrad : Q.radical = ⊥) :
   intro a ha b hb hab
   have hmem : a - b ∈ Q.radical := by
     refine ⟨?_, LinearMap.mem_ker.mp (Submodule.sub_mem _ ha hb)⟩
-    rw [sub_eq_add_neg, map_add_of_mem_ker_polarBilin ha, QuadraticMap.map_neg, ← hab,
+    rw [sub_eq_add_neg, map_add_of_left_mem_ker_polarBilin ha, QuadraticMap.map_neg, ← hab,
       ← two_nsmul, ← polar_self, mem_ker_polarBilin_iff.mp ha]
   rwa [hrad, Submodule.mem_bot, sub_eq_zero] at hmem
 
