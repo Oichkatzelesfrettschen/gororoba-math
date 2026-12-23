@@ -2,7 +2,9 @@
 
 Claim. Each of 32, 40, 296/7, 488/11, 136/3, 48, 56, 304/5, 64 and 88 is a
 stationary value of R, at the points listed in POINTS. The script says nothing
-about other values.
+about other values. exists_stationary_ratio_five of
+lean/GororobaMath/CayleyDickson/GramStationaryPathion.lean proves the claim at
+these points, without the point of value 488/11 that has square roots of 2.
 
 Definitions. R(x) = tr((L_x^T L_x)^2) / |x|^4 for left multiplication L_x of the
 real Cayley-Dickson algebra of dimension 32 with (a, b)(c, d) = (ac - d* b,
