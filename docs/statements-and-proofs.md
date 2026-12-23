@@ -162,14 +162,14 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   |---|---|
   | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
   | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
-  | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
+  | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `twisted_dyadic` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `chain_volume`, `cz_matrix`, `e8_conjugation`,
   `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs`,
-  `three_plane`, `three_plane_device`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`
-  and `surreal_coefficients`.
+  `three_plane`, `three_plane_device`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`,
+  `surreal_coefficients` and `twisted_dyadic`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
   is.
