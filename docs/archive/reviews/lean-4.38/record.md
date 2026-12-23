@@ -104,3 +104,20 @@ evaluation: 9.0 GiB on Lean 4.35.0 and 13.3 GiB on 4.38.0-rc2. Its proof now
 reads the bits of a monomial from its eight signs (`testBit_eq_chi`, 2,048
 evaluations). The statement is the same, and the module takes 3.9 GiB and 28 s
 in place of 13.4 GiB and 72 s.
+
+With that proof the runner built all 524 modules in 46 minutes (07a4ba1d),
+and the job then reached its limit of 95 minutes inside the axiom audit, which
+took 30 seconds on 4.35.0. Lean 4.35 stored the axioms of imported
+declarations in the compiled files; the `collectAxioms` of 4.38 walks the
+whole dependency graph at each call, once for each of 23,201 declarations.
+`lean/AxiomAudit.lean` now makes one walk from all of them and lists single
+declarations only when that walk leaves the allow list. On the compute
+workstation it takes 19 s with the same summary line; the old form was not done after
+9 minutes. The fixture (6 of 6 declarations rejected, `sorryAx`, a declared
+axiom, `native_decide` and a private `sorry` among them) and the unknown root
+still fail.
+
+`lean-action` saved the downloaded packages, 2.2 GB, for each commit of a pull
+request, and five such entries displaced the build tree of `main` from the
+10 GB cache, which made unrelated pull requests compile every module. Both
+workflows turn that saving off.
