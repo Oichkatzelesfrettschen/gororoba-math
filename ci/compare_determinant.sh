@@ -4,8 +4,8 @@
 # inputs (ci/compare_determinant.py): Matrix.det and Matrix.adjugate of Mathlib at the leading n x n
 # block of a matrix, and det M (seq 0 n) (seq 0 n) and adj n M i j of DeterminantTheory in
 # rocq/quantum/Determinant.v instantiated at Z. A matrix is a function of two natural-number
-# indices on both sides. The cases are two general integer matrices and one alternating one, the
-# determinant at n = 0 to 6 and every adjugate entry at n = 1 to 6. Lean runs as a program under
+# indices on both sides. The cases are one general, one upper triangular and one alternating integer
+# matrix, the determinant at n = 0 to 6 and every adjugate entry at n = 1 to 6. Lean runs as a program under
 # lake env lean --run, and Rocq evaluates with vm_compute after compiling the closure of
 # Determinant.v from a copy of rocq/quantum of this checkout. Before the verdict counts, the
 # comparison must reject two mutated copies of the Rocq definitions, one with the cofactor sign of

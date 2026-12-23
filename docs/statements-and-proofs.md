@@ -105,7 +105,7 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `Matrix.pfaffianAux` with `pf` of `rocq/quantum/Pfaffian.v` over the integers on
   skew and general matrices and permuted, reversed and repeated index lists;
   `ci/compare_determinant.sh` compares `Matrix.det` and `Matrix.adjugate` of Mathlib with `det` and `adj` of
-  `rocq/quantum/Determinant.v` over the integers on general and alternating matrices of size 0 to 6, and rejects
+  `rocq/quantum/Determinant.v` over the integers on general, triangular and alternating matrices of size 0 to 6, and rejects
   a mutated expansion sign and a transposed adjugate;
   `ci/compare_bordered_matrix.sh` compares `PfaffianSixteen.borderedA` and `PfaffianSixteen.rhsv` with `Amat` and `rhs` of
   `rocq/quantum/StiefelA5Certificate.v`, evaluated through `ev` of `StiefelA5Pfaffian.v`, on 24 seeded integer vectors,
