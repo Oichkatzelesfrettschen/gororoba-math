@@ -487,6 +487,7 @@ public import GororobaMath.Algebra.ThreePlaneRadix
 public import GororobaMath.Algebra.ObservationRecovery
 public import GororobaMath.Algebra.LowRankObservation
 public import GororobaMath.CayleyDickson.ChainVolumeElement
+public import GororobaMath.CayleyDickson.ChainVolumeHalving
 public import GororobaMath.CayleyDickson.ParameterTower
 public import GororobaMath.CayleyDickson.ParameterTowerLaws
 public import GororobaMath.CayleyDickson.ParameterTowerCounts
@@ -495,6 +496,7 @@ public import GororobaMath.AlbertAlgebra.Basic
 public import GororobaMath.AlbertAlgebra.Compact
 public import GororobaMath.AlbertAlgebra.Compact.Determinant
 public import GororobaMath.AlbertAlgebra.Compact.Jordan
+public import GororobaMath.AlbertAlgebra.TowerBridge
 public import GororobaMath.AlbertAlgebra.Determinant
 public import GororobaMath.AlbertAlgebra.Jordan
 public import GororobaMath.AlbertAlgebra.Support.AlternativeRing
@@ -583,6 +585,7 @@ public import GororobaMath.CompositionAlgebra.RankDichotomy
 public import GororobaMath.CompositionAlgebra.RankOneTwoFourEight
 public import GororobaMath.CompositionAlgebra.RankTwoSubalgebra
 public import GororobaMath.CompositionAlgebra.Sedenion
+public import GororobaMath.CompositionAlgebra.TowerBridge
 public import GororobaMath.CompositionAlgebra.Support.AlgebraDirectSumComponent
 public import GororobaMath.CompositionAlgebra.Support.AlgebraDirectSumHomogeneousExtend
 public import GororobaMath.CompositionAlgebra.Support.BilinearFormIsometryBasic
@@ -619,6 +622,7 @@ public import GororobaMath.LatticesAndCodes.Lattice.Euclidean
 public import GororobaMath.LatticesAndCodes.Lattice.Index
 public import GororobaMath.LatticesAndCodes.Lattice.Sublattice
 public import GororobaMath.LatticesAndCodes.Leech.Defs
+public import GororobaMath.LatticesAndCodes.Leech.MinimumBridge
 public import GororobaMath.LatticesAndCodes.Leech.RepCount
 public import GororobaMath.LatticesAndCodes.Leech.RepCountHigher
 public import GororobaMath.LatticesAndCodes.ModularForms.LevelOne
