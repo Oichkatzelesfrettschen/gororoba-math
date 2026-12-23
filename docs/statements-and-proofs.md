@@ -104,6 +104,9 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `nhat_spectral.py` as exact fractions; `ci/compare_pfaffian.sh` compares
   `Matrix.pfaffianAux` with `pf` of `rocq/quantum/Pfaffian.v` over the integers on
   skew and general matrices and permuted, reversed and repeated index lists;
+  `ci/compare_determinant.sh` compares `Matrix.det` and `Matrix.adjugate` of Mathlib with `det` and `adj` of
+  `rocq/quantum/Determinant.v` over the integers on general, triangular and alternating matrices of size 0 to 6, and rejects
+  a mutated expansion sign and a transposed adjugate;
   `ci/compare_bordered_matrix.sh` compares `PfaffianSixteen.borderedA` and `PfaffianSixteen.rhsv` with `Amat` and `rhs` of
   `rocq/quantum/StiefelA5Certificate.v`, evaluated through `ev` of `StiefelA5Pfaffian.v`, on 24 seeded integer vectors,
   and `Matrix.pfaffian` of `PfaffianSixteenSchur.A16` with `P.pf` over the evaluated matrix at three of them;
@@ -160,7 +163,7 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
 
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
-  | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
+  | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `determinant`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
   | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
