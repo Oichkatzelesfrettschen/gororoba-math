@@ -9,7 +9,8 @@ Notice of modification (Apache-2.0 section 4(b)): ported from
 https://github.com/LeanPool/lean-pool at commit eb14c088, file
 LeanPool/CompositionAlgebrasOverRings/Conic/Defs.lean
 (upstream https://github.com/skipgaribaldi/CompositionAlgebras-lean at commit 87b1eeb4).
-Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths.
+Changed on 2026-12-22 for Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2: the import paths and
+two simp calls that leave a goal open, written as simp only.
 The notices of the source are in docs/upstream-ports.md.
 -/
 module

@@ -116,6 +116,9 @@ and the modules that rest on it. Docstrings cite some of those modules, such as 
 One lemma has another name here: `map_add_of_mem_ker_polarBilin` of `QuadraticForm/Regularity` is
 `map_add_of_left_mem_ker_polarBilin`, since `Support/QuadraticFormBasic` holds the first name for the other argument.
 
+Of the 73 files, 60 have the text of their source apart from the header, the import paths and blank lines. The other 13 differ in proof steps, that one name,
+two universe declarations, one variable binder and one named argument; each notice says which.
+
 The namespace `ConicAlgebra` defines its own doubling `Cay(B, μ)` with a scalar μ. No theorem here relates `ConicAlgebra.RealSedenion` to
 level 4 of `CayleyDickson.Tower`.
 
