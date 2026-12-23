@@ -132,20 +132,21 @@ Its files carry "Copyright (c) 2026 Leonardo Rastelli and Fedor Popov", and `Cod
 | Module | Declaration | Statement |
 |---|---|---|
 | LatticesAndCodes/Leech/Defs | `Leech.lattice_isUnimodular`, `Leech.lattice_isEven`, `Leech.lattice_no_roots` | The Leech lattice, built from the Golay code of the source on 24 coordinates, is unimodular, even and without vectors of squared length 2. |
-| LatticesAndCodes/Leech/RepCount, RepCountHigher | `Leech.repCount_four`, `Leech.repCount_six`, `Leech.repCount_eight` | It has 196560 vectors of squared length 4, 16773120 of squared length 6 and 398034000 of squared length 8 (`normSq`, called norm in the source). |
+| LatticesAndCodes/Leech/RepCount, RepCountHigher | `Leech.repCount_four`, `Leech.repCount_six`, `Leech.repCount_eight` | It has 196560 vectors of squared length 4, 16773120 of squared length 6 and 398034000 of squared length 8 (`normSq`, whose value the docstrings call the norm). |
 | LatticesAndCodes/Theta/ModularForm | `IntegralLattice.theta_isModularForm`, `IntegralLattice.eight_dvd_rank` | The theta series of an even unimodular positive definite lattice is a modular form of level one and weight half the rank, and 8 divides the rank. |
 | LatticesAndCodes/Lattice/Euclidean | `IntegralLattice.covolume_toEuclidean` | The covolume of a positive definite integral lattice is the square root of its determinant. |
-| LatticesAndCodes/Codes/MacWilliams, GolayEnumerator | `Code.macWilliams`, `Code.golay_hammingEnumerator` | The MacWilliams identity for a linear code over ℤ/q with q nonzero, and the weight enumerator of the binary Golay code. |
+| LatticesAndCodes/Codes/MacWilliams, GolayEnumerator | `Code.macWilliams`, `Code.golay_hammingEnumerator` | The MacWilliams identity for a linear code over ℤ/q with q nonzero, and the weight enumerator of the extended binary Golay code. |
 
 Statements are those of the source with two changes: `MvPolynomial.aeval` stands for `bind₁`, which this Mathlib deprecates, in
 `Code.macWilliams`, its binary case and one lemma; and lemmas of `ForMathlib` omit the instance arguments they do not use. Each
 notice lists the changes of its file. The notations `⊞` and
 `≃ₗᵢ` are scoped to `IntegralLattice`, since Mathlib has a global `⊞` for biproducts.
 
-`Leech.lattice` uses the bilinear form of the source on a submodule of ℤ²⁴, and `Leech.leech` of `LinearAlgebra/LeechMinimum` is a set
-of vectors of Euclidean space from another copy of the Golay code. No theorem here relates the two, so the unimodularity is proved for the
-first alone. Docstrings cite `BLUEPRINT.md`, `ModularForms/Eisenstein.lean` and `ModularForms/ValenceFormula.lean` of the source, which are not
-part of this directory.
+`Leech.lattice` uses the bilinear form of the source on a submodule of ℤ²⁴, and `Leech.leech` of `LinearAlgebra/LeechMinimum` is
+a set of vectors of Euclidean space from another copy of the Golay code. No theorem here relates the two, so the unimodularity
+is proved for the first alone. Docstrings cite `BLUEPRINT.md`, `HANDOFF.md`, `ModularForms/Eisenstein.lean` and
+`ModularForms/ValenceFormula.lean` of the source, which are not part of this directory. An `IntegralLattice` may be degenerate
+or indefinite; theorems that need more take `IsPosDef` or `IsUnimodular` as a hypothesis.
 
 The ports keep the namespaces of their sources (`HasseMinkowski`, `TauCeti`, `ConicAlgebra`, `IntegralLattice`, `Code`, `Leech`, and the Mathlib namespaces the source extends), so
 a declaration has the same name here and upstream. `TauCeti.CayleyDickson` in `AlbertAlgebra/Support/Double` is the source's

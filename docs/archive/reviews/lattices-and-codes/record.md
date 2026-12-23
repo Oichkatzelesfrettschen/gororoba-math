@@ -23,3 +23,16 @@ The Advisor read the resolved head and found no defect in the Lean sources. Its 
 | The copyright headers were not compared with the source | Checked: the header block of each of the 26 files occurs verbatim in its port |
 | The pull-request text lists a statement change that is none and omits the scoped notations | Fixed in the pull-request text |
 | `ci/check_external_kernels.sh` is not part of the full gate | Boundary: it checks the rows of `ci/headline-results.tsv`, and this change adds none; not run |
+
+A third reader, opencode DeepSeek v4.1 flash (high effort, chosen by the owner), compared the definitions with the standard ones
+on be42a94e. It found none that means something other than its name. By a comparison of coordinates, `Leech.lattice` is the
+standard model of the Leech lattice divided by the square root of 8, and not its neighbor with roots.
+
+| Finding | Disposition |
+|---|---|
+| The ports document says "binary Golay code"; the enumerator is that of the extended code of length 24 | Fixed in the commit that adds this section |
+| The ports document says that the source calls `normSq` the norm, which reads as a renamed declaration | Fixed in the same commit: the docstrings call its value the norm |
+| Docstrings also cite `HANDOFF.md`, which is not ported | Fixed in the same commit |
+| A degenerate form is an `IntegralLattice`, and the documentation does not say so | Fixed in the same commit |
+| The notices of `ForMathlib/PoissonShift` and `ForMathlib/QuotientCoset` omit their `omit` lines | Refuted: both lines are in the source |
+| `Code.rank` is a dimension for prime `q` alone, and `minDist` of the zero code is 0 | Boundary: the definitions are those of the source, and the dimension theorems assume a prime |
