@@ -50,3 +50,11 @@ A script compared the 73 files with their sources at the named commits: 60
 are equal apart from the header, the import paths and blank lines, and the
 other 13 differ in 70 lines of a listing that holds one changed declaration
 line, the renamed lemma.
+
+## Advisor and gate
+
+The Advisor asked for the fixture change of pull request 415 on this branch
+before its gate, and for the fixing commits in this record: both done. On
+3e0f8107 `sh ci/check.sh` in full passed on the compute workstation: 597
+modules built without a warning, no declaration outside the axiom list, and
+597 modules replayed through the kernel. After it only documents change.
