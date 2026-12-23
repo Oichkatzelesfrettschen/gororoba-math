@@ -172,7 +172,7 @@ noncomputable def SqrtThree.toReal : SqrtThree →+* ℝ :=
   Zsqrtd.lift ⟨√3, by rw [Real.mul_self_sqrt (by norm_num)]; norm_num⟩
 
 /-- The point `-√3 e₁ + √3 e₂ + √3 e₉ + 2 e₂₅ + e₂₆` has squared length 14 and moment 8288:
-128 level-5 products and 32 comparisons, 30 s in the kernel. -/
+128 level-5 products and 32 comparisons, 34 s in the kernel. -/
 theorem certificate_296_7 : Certificate (point SqrtThree
     [(1, (⟨0, -1⟩ : ℤ√3)), (2, (⟨0, 1⟩ : ℤ√3)), (9, (⟨0, 1⟩ : ℤ√3)), (25, 2), (26, 1)])
     14 8288 := by
