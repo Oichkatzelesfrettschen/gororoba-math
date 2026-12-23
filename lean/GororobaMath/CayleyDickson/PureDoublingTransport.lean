@@ -130,8 +130,8 @@ theorem repr_mul_apply {k : ℕ} (Z Ψ : Tower R k) (m : BitVec k) :
       ∑ e, (basis R k).repr Ψ e * ((sign k (m ^^^ e) e : R) * (basis R k).repr Z (m ^^^ e)) := by
   conv_lhs => rw [← (basis R k).sum_repr Ψ]
   rw [Finset.mul_sum, map_sum]
-  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, mul_smul_comm', map_smul,
-    Finsupp.smul_apply, smul_eq_mul, basis_apply, repr_mul_e]
+  simp only [FunLike.coe_sum, Finset.sum_apply, mul_smul_comm', map_smul,
+    smul_apply, smul_eq_mul, basis_apply, repr_mul_e]
 
 /-- The bordered matrix of the tower at an arbitrary level, on `BitVec k` indices: the border
 carries `-w` in row `0` and `w` in column `0`, the rest is the signed coordinate of `z` at
@@ -155,8 +155,8 @@ theorem phi_coord {k : ℕ} (ι : R) (hι : ι * ι = -1) {p q : Tower R k}
   have hqre : re k q = 0 := by rw [re_eq_repr_zero, hq]
   rw [phi_mul_mk ι hι hpre hqre r s, mul_add_mul_of_re_eq_zero hqre]
   generalize hΨe : r - ι • star s = Ψe
-  simp only [map_sub, map_smul, map_add, Finsupp.sub_apply, Finsupp.add_apply,
-    Finsupp.smul_apply, smul_eq_mul, repr_mul_apply, repr_one_apply, re_eq_repr_zero,
+  simp only [map_sub, map_smul, map_add, sub_apply, add_apply,
+    smul_apply, smul_eq_mul, repr_mul_apply, repr_one_apply, re_eq_repr_zero,
     dot_eq_sum_repr]
   have hz0 : (basis R k).repr p 0#k + ι * (basis R k).repr q 0#k = 0 := by rw [hp, hq]; ring
   generalize hΨ : (basis R k).repr Ψe = Ψ

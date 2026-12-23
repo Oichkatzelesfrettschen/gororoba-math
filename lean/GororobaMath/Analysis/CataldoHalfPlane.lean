@@ -283,7 +283,7 @@ theorem operators {C : ℂ} {a : ℝ} (ha : Regular C a) :
     · obtain ⟨_, S, _, act, an, sol, _⟩ := kernel_solution ha hk
       refine ⟨S, fun _ => ⟨act, an, ?_⟩⟩
       ext x
-      rw [ContinuousMap.add_apply, act]
+      rw [_root_.add_apply, act]
       exact (sol _).mpr rfl x
     exact ⟨0, fun h => (hk h).elim⟩
   choose T ht using choose
@@ -525,7 +525,7 @@ theorem outgoing (C : ℂ) :
     apply radial_data ha hk (resolved T k)
     intro x
     have e := congrArg (fun w : TailData => w x) fix
-    rw [ContinuousMap.add_apply, ContinuousMap.one_apply, act _ x] at e
+    rw [_root_.add_apply, one_apply, act _ x] at e
     exact e
   refine ⟨u, fun k hk => ?_⟩
   have d := data k hk

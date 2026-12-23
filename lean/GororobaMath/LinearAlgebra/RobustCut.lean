@@ -41,7 +41,7 @@ private theorem selected (Z G : Matrix ι ι ℝ) (s : Finset ι)
     rw [e]
     exact (linearIndependent_rows_of_det_ne_zero h).comp _ Subtype.val_injective
   simpa only [rows.rank_matrix, Fintype.card_coe] using
-    Z.rank_submatrix_le (Subtype.val : s → ι) id
+    Z.rank_submatrix_le_of_finite_width (Subtype.val : s → ι) id
 
 private theorem scaled_term {Z G : Matrix ι ι ℝ} {b q R : ℕ}
     (h : Budgets Z G b q) (r : Z.rank ≤ R) (s : Finset ι) :
@@ -143,7 +143,7 @@ private theorem independent_rows {α β : Type} [Finite α] [Fintype β] (M : Ma
   let : Finite κ := Finite.of_injective _ inj
   let := Fintype.ofFinite κ
   have sz : Fintype.card κ = M.rank := by
-    rw [M.rank_eq_finrank_span_row, ← sp, ← Set.finrank]
+    rw [← M.finrank_span_range_row, ← sp, ← Set.finrank]
     exact linearIndependent_iff_card_eq_finrank_span.mp lin
   let e := (Fintype.equivFinOfCardEq sz).symm
   exact ⟨⟨a ∘ e, inj.comp e.injective⟩, lin.comp e e.injective⟩
@@ -272,7 +272,7 @@ theorem identity_bound {Z G : Matrix ι ι ℝ} {b q : ℕ} {ε : ℝ}
     have : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hd
     exact_mod_cast lt_of_lt_of_le (mul_pos pos this) lower
   obtain ⟨f, g, nz⟩ := full_minor B
-  have a := det_lower (h.restrict f g) (Z.rank_submatrix_le f g) nz
+  have a := det_lower (h.restrict f g) (Z.rank_submatrix_le_of_finite_width f g) nz
   have ratio : ε ^ 2 * Fintype.card ι ≤ (B.rank : ℝ) * x ^ 2 := by
     rw [show x ^ 2 = ε ^ 2 / (1 - ε ^ 2) by unfold x; rw [div_pow, Real.sq_sqrt pos.le],
       ← mul_div_assoc, le_div_iff₀ pos]
@@ -305,7 +305,7 @@ theorem shared_rank [Nonempty A] [Nonempty B] :
     ext i j
     simp [shared, Matrix.one_apply]
   refine le_antisymm ?_ (by simpa only [sub, Matrix.rank_one] using
-    (shared A B ι).rank_submatrix_le (Prod.mk a) (Prod.mk b))
+    (shared A B ι).rank_submatrix_le_of_finite_width (Prod.mk a) (Prod.mk b))
   let L : Matrix (A × ι) ι ℝ := Matrix.of fun x j => if x.2 = j then 1 else 0
   let R : Matrix ι (B × ι) ℝ := Matrix.of fun i y => if i = y.2 then 1 else 0
   have eq : shared A B ι = L * R := by
@@ -351,7 +351,8 @@ theorem fixed_cut [Nonempty A] [Nonempty B]
     simp only [Matrix.sub_apply, Matrix.one_apply, Matrix.add_apply, Matrix.submatrix_apply]
     exact sub_eq_of_eq_add' e
   exact (identity_bound (h.restrict (Prod.mk u) (Prod.mk v)) hq he small
-    (by rw [id]; exact hu)).trans (by exact_mod_cast Z.rank_submatrix_le (Prod.mk u) (Prod.mk v))
+    (by rw [id]; exact hu)).trans
+    (by exact_mod_cast Z.rank_submatrix_le_of_finite_width (Prod.mk u) (Prod.mk v))
 
 
 /-- Delete inconsistent rows and columns. Equality of energies ensures that
@@ -368,7 +369,7 @@ theorem padded_cut [Nonempty A] [Nonempty B]
   rw [dec, Matrix.submatrix_add, Matrix.submatrix_add] at shape
   have cut := fixed_cut shape.symm (h.restrict f g) hq he small ((sub_energy E f g).trans err)
   rw [shared_rank] at cut
-  exact cut.trans (by exact_mod_cast Z.rank_submatrix_le f g)
+  exact cut.trans (by exact_mod_cast Z.rank_submatrix_le_of_finite_width f g)
 
 -- Zero error with integral output retains every independent label.
 example [Nonempty A] [Nonempty B] {Z G : Matrix (A × ι) (B × ι) ℝ}

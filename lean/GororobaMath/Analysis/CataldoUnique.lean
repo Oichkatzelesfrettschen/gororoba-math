@@ -26,7 +26,7 @@ private theorem throatMode_eq_cpow {ε : ℂ} {H : Bidisk} {z : ℂ} (hz : z ≠
 
 private theorem cpow_neg_quarter_pow_four_mul {z : ℂ} (hz : z ≠ 0) :
     (z ^ (-1 / 4 : ℂ)) ^ 4 * z = 1 := by
-  rw [Complex.cpow_def_of_ne_zero hz, ← Complex.exp_nat_mul]
+  rw [Complex.cpow_def_of_ne_zero hz, ← Complex.exp_natCast_mul]
   have h1 : (4 : ℕ) * (Complex.log z * (-1 / 4 : ℂ)) = -Complex.log z := by
     push_cast
     ring

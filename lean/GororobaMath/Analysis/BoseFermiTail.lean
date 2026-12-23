@@ -44,7 +44,7 @@ theorem bose_tsum {z : ℝ} (hz : 0 < z) :
   have hr1 : exp (-z) < 1 := exp_lt_one_iff.mpr (neg_lt_zero.mpr hz)
   have hterm : ∀ m : ℕ, exp (-(((m : ℝ) + 1) * z)) = exp (-z) * exp (-z) ^ m := by
     intro m
-    rw [← exp_nat_mul, ← exp_add]
+    rw [← exp_natCast_mul, ← exp_add]
     congr 1
     ring
   simp_rw [hterm]
@@ -63,7 +63,7 @@ theorem fermi_tsum {z : ℝ} (hz : 0 < z) :
   have hterm : ∀ m : ℕ,
       (-1) ^ m * exp (-(((m : ℝ) + 1) * z)) = exp (-z) * (-exp (-z)) ^ m := by
     intro m
-    rw [neg_pow (exp (-z)), ← exp_nat_mul,
+    rw [neg_pow (exp (-z)), ← exp_natCast_mul,
       show exp (-z) * ((-1) ^ m * exp (↑m * -z)) = (-1) ^ m * (exp (-z) * exp (↑m * -z)) by ring,
       ← exp_add]
     congr 2
@@ -111,7 +111,7 @@ theorem capacity_eq_logPartition {s d : ℝ} (hs : 0 < s) (hd : 0 < d) :
   have hr1 : exp (-(s / d)) < 1 := exp_lt_one_iff.mpr (neg_lt_zero.mpr hpos)
   have hterm : ∀ i : ℕ, exp (-((i : ℝ) * (s / d))) = exp (-(s / d)) ^ i := by
     intro i
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     congr 1
     ring
   simp_rw [hterm]

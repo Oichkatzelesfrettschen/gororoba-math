@@ -43,9 +43,9 @@ theorem derivationBasis_of_regular (T : Fin n → Tower R k →ₗ[R] Tower R k)
   apply sub_eq_zero.mp
   apply (basis R k).repr.injective
   ext i
-  rw [map_zero, Finsupp.zero_apply]
+  rw [map_zero, zero_apply]
   apply hreg
-  simpa only [map_smul, Finsupp.smul_apply, smul_eq_mul, map_zero, Finsupp.zero_apply] using
+  simpa only [map_smul, smul_apply, smul_eq_mul, map_zero, zero_apply] using
     congrArg (fun v => (basis R k).repr v i) hz
 
 end CayleyDickson.Tower
