@@ -484,6 +484,7 @@ public import GororobaMath.Analysis.CataldoRealExclusion
 public import GororobaMath.Analysis.CataldoRayEnergy
 public import GororobaMath.Algebra.ConditionalArithmetic
 public import GororobaMath.Algebra.ConditionalArithmeticUniversal
+public import GororobaMath.Algebra.PotentGrading
 public import GororobaMath.Algebra.ThreePlaneDigits
 public import GororobaMath.Algebra.ThreePlaneRadix
 public import GororobaMath.Algebra.ObservationRecovery
