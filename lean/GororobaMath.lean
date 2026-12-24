@@ -484,6 +484,7 @@ public import GororobaMath.Analysis.CataldoRealExclusion
 public import GororobaMath.Analysis.CataldoRayEnergy
 public import GororobaMath.Algebra.ConditionalArithmetic
 public import GororobaMath.Algebra.ConditionalArithmeticUniversal
+public import GororobaMath.Algebra.PotentGrading
 public import GororobaMath.Algebra.ThreePlaneDigits
 public import GororobaMath.Algebra.ThreePlaneRadix
 public import GororobaMath.Algebra.ObservationRecovery
@@ -494,6 +495,7 @@ public import GororobaMath.CayleyDickson.ParameterTower
 public import GororobaMath.CayleyDickson.ParameterTowerLaws
 public import GororobaMath.CayleyDickson.ParameterTowerCounts
 public import GororobaMath.CayleyDickson.ParameterTowerCharTwo
+public import GororobaMath.CayleyDickson.PotentCounts
 public import GororobaMath.AlbertAlgebra.Basic
 public import GororobaMath.AlbertAlgebra.Compact
 public import GororobaMath.AlbertAlgebra.Compact.Determinant
