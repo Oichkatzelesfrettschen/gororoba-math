@@ -256,8 +256,10 @@ These rules bind every landing, read or not; where the wording differs, the file
   only the nightly run, or a dispatch with `-f kernel=pure`, re-checks with
   the checker's own reduction.
 - A commit of `main` is fully gated when its newest Lean verdict (a
-  `lean-full-gate` status or a `lean` run) and its `rocq` run are green;
-  a record that cites a proof by commit and digest names such a commit.
+  `lean-full-gate` status or a dispatched `lean` run) and its `rocq` run are
+  green; a record that cites a proof by commit and digest names such a commit.
+  No push starts a `rocq` run, so name the commit of a green nightly run, or
+  dispatch `rocq.yml` on `main` for the newest one.
 
 ## Text
 

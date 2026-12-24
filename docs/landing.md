@@ -91,7 +91,7 @@ weekly).
     verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch
     protection, so this check is the whole rule. It runs at pull-request
-    events and reads completed runs only: a merge can land while a push run
+    events and reads completed runs only: a merge can land while a nightly run
     on `main` is still in progress, and a run that turns red later does
     not re-evaluate the check of an open pull request until that check is
     run again. Before `gh pr merge`, run `REPOSITORY=OWNER/REPO
@@ -155,5 +155,7 @@ weekly).
   `rocq.yml` with `-f save_objects=true` saves the objects of its branch,
   which a dispatch of `quick.yml` on that branch restores.
 - A commit of `main` is fully gated when its newest Lean verdict (a
-  `lean-full-gate` status or a `lean` run) and its `rocq` run are green;
-  a record that cites a proof by commit and digest names such a commit.
+  `lean-full-gate` status or a dispatched `lean` run) and its `rocq` run are
+  green; a record that cites a proof by commit and digest names such a commit.
+  No push starts a `rocq` run, so name the commit of a green nightly run, or
+  dispatch `rocq.yml` on `main` for the newest one.
