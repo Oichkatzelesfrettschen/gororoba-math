@@ -214,9 +214,9 @@ C-221 specializes the ordered theorem to the real survey dimensions.
 C-416 quantifies over the standard doubling sign at every level.
 The split complex idempotent explains why that sign matters.
 C-1342 and C-168 read `no-proof-owed` because their source no longer
-asserts them. C-1796 reads `partial`: the Lean theorem states the zero
-coordinates at every level, and no declaration states its count of 253
-excluded index pairs at 128D. C-1795, the 128D pair count that succeeds
+asserts them. C-1796 reads `proved`: one Lean theorem states the zero
+coordinates at every level, and `CayleyDickson.card_indexPairs_128_zero_or_64`
+states its count of 253 excluded index pairs at 128D. C-1795, the 128D pair count that succeeds
 C-168, reads `owed` as a Rocq certificate; its series C-156, which no
 superseded row points at, has no row. The source check also marks a
 Superseded claim `proved` on a copy of the ledger and requires rejection.
