@@ -63,14 +63,14 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 LEDGER = ROOT / "ci" / "claims" / "ledger.tsv"
 EXPECTED = ROOT / "ci" / "claims" / "expected-sources.tsv"
 HEADER = ["source", "commit", "sha256"]
-OPEN_COMMIT = "3c04c2eb0cb0580cd0eaab26992e092e7d6fa283"
-TOWER_COMMIT = "4bdaf9c33c4ae9e3560c5211757b4f8af460956b"
+OPEN_COMMIT = "fab09ab0a25fadf9ba3b28ec362ce97acaf3e263"
+TOWER_COMMIT = "7ada2b77e1403321038b152f6af1057791cf84fe"
 TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
 # The nullity rule of the null cone, read at the merge that registers it.
-NULL_CONE_COMMIT = "2db85464d2d1633db24b220f170917b09c174289"
+NULL_CONE_COMMIT = "42af21c5f5c3297f90ab4f12fe72d1eac0419f84"
 NULL_CONE_CLAIMS = {"C-1805"}
 # The merge that marks C-168 and C-1342 Superseded and registers their successors C-1795 and C-1796.
-SUPERSESSION_COMMIT = "924cf1da98e3247e946abcc12c7ce48c55ff59d1"
+SUPERSESSION_COMMIT = "c3fe47a54b6dc0a2ccbdbf82a68e19e1eaf77560"
 SUPERSESSION_CLAIMS = {"C-168", "C-1342", "C-1795", "C-1796"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
