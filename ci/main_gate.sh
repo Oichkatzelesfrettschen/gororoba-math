@@ -8,7 +8,9 @@
 # newest non-pending lean-full-gate status of a commit, and the newest verdict
 # by time decides. On main the verdicts of the last 30 commits count, runs and
 # statuses alike, and main with none passes the Lean half, since no scheduled
-# run produces one. The Rocq half is the newest completed rocq run of main
+# run produces one. The nightly lean run compiles the changed modules and
+# replays nothing, so it counts apart: the newest one with a verdict must be
+# green too, and it never clears a red full verdict. The Rocq half is the newest completed rocq run of main
 # with a verdict. A pull request whose own head is green in both halves
 # passes, so the repair of a red main can merge.
 #
@@ -49,7 +51,7 @@ main_lean_verdict() {
 		echo "main-gate: the commit list of main is empty" >&2
 		return 1
 	}
-	runs=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --branch main --status completed --limit 100 --json conclusion,updatedAt,url,headSha --jq ".[] | $skip | \"\\(.updatedAt) \\(.conclusion) \\(.headSha) \\(.url)\"") || return 1
+	runs=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --branch main --status completed --limit 100 --json conclusion,event,updatedAt,url,headSha --jq ".[] | select(.event != \"schedule\") | $skip | \"\\(.updatedAt) \\(.conclusion) \\(.headSha) \\(.url)\"") || return 1
 	window=" $(printf '%s' "$shas" | tr '\n' ' ') "
 	verdicts=
 	while read -r time state sha url; do
@@ -97,6 +99,15 @@ gate() {
 	"" | *" success "*) ;;
 	*) status=1 ;;
 	esac
+	nightly=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --event schedule --branch main --status completed --limit 30 --json conclusion,url --jq "map($skip) | .[0] // empty | \"\\(.conclusion) \\(.url)\"") || {
+		echo "main-gate: the nightly lean runs of main could not be read" >&2
+		return 1
+	}
+	echo "nightly lean build on main: ${nightly:-no verdict}"
+	case $nightly in
+	"" | "success "*) ;;
+	*) status=1 ;;
+	esac
 	rocq=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --branch main --status completed --limit 30 --json conclusion,url --jq "map($skip) | .[0] | \"\\(.conclusion) \\(.url)\"") || {
 		echo "main-gate: the rocq runs of main could not be read" >&2
 		return 1
@@ -128,6 +139,7 @@ self_test() {
 #!/bin/sh
 set -eu
 case "$*" in
+*"--workflow lean.yml --event schedule"*) key=nightly-runs ;;
 *"--workflow lean.yml --branch main"*) key=lean-runs ;;
 *"--workflow rocq.yml --branch main"*) key=rocq-runs ;;
 *"--workflow lean.yml --commit"*) key=lean-head ;;
@@ -192,6 +204,23 @@ STUB
 	mkcase rocq-red
 	echo "failure https://x/rocq" >"$tmp/rocq-red/rocq-runs"
 	expect 1 rocq-red
+	# A red nightly build holds, and a green full gate does not clear it.
+	mkcase nightly-red
+	echo "failure https://x/nightly" >"$tmp/nightly-red/nightly-runs"
+	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-red/status-a"
+	expect 1 nightly-red
+	# A green nightly build does not clear a red full gate.
+	mkcase nightly-green
+	echo "success https://x/nightly" >"$tmp/nightly-green/nightly-runs"
+	expect 0 nightly-green
+	echo "2026-12-18T06:00:00Z failure" >"$tmp/nightly-green/status-a"
+	expect 1 nightly-green
+	# A head green in both halves repairs a red nightly build.
+	mkcase nightly-repair
+	echo "failure https://x/nightly" >"$tmp/nightly-repair/nightly-runs"
+	echo "2026-12-18T07:00:00Z success" >"$tmp/nightly-repair/status-h"
+	echo success >"$tmp/nightly-repair/rocq-head"
+	expect 0 nightly-repair
 	# A head green in both halves repairs a red main.
 	mkcase repair
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/repair/status-a"
@@ -228,7 +257,7 @@ STUB
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/same-second/status-b"
 	expect 1 same-second
 	# Failed reads hold the merge.
-	for key in lean-runs main-shas status-a rocq-runs; do
+	for key in lean-runs nightly-runs main-shas status-a rocq-runs; do
 		mkcase "fail-read-$key"
 		: >"$tmp/fail-read-$key/fail-$key"
 		expect 1 "fail-read-$key"

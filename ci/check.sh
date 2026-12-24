@@ -6,7 +6,8 @@
 # reaches them) and stops. With --build it runs every step but the kernel
 # replay of step 7: Lake compares content hashes, so over a restored build
 # tree the build of step 2 compiles the changed modules and the modules that
-# import them. The quick workflow runs both modes on every pull request.
+# import them. The quick workflow runs --quick on every pull request, and the
+# lean workflow runs --build on main each night.
 # From any directory of the checkout:
 #   1. every tracked shell script passes the lint at severity error, every
 #      tracked Python file passes ruff check and ruff format --check under
