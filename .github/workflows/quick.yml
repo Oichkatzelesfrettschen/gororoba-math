@@ -1,28 +1,26 @@
 name: quick
 
 # The pull-request tier of the gate, on every pull request and every push to
-# main. The job quick runs the checks of ci/check.sh that need no build: the
-# lints of shell scripts, Python files and workflows, the signal-trap check,
-# the headline registry and the claims ledger. The job build restores the
-# Lean build tree that a green run on main saved last and runs
-# ci/check.sh --build, which compiles the changed modules and those that
-# import them, audits the axioms and stops before the kernel replay; on a push
-# to main it then saves its own tree for the runs that follow. The job
-# main-gate runs ci/main_gate.sh, which fails a pull request while the newest
-# Lean verdict of main (a lean run or a lean-full-gate commit status) or its
-# latest rocq run with a verdict is not a success, so a red main stops
-# merges. The full Lean gate runs on the compute workstation, and the lean
-# workflow on manual dispatch alone; the rocq workflow runs nightly, on every
-# push to main and on manual dispatch (AGENTS.md, "Landing"). A pull request
-# merges when this workflow is green. A
-# manual dispatch of this workflow runs the jobs quick, build and rocq-changed
-# on a ref. The job rocq-changed compiles the Rocq sources a pull request
-# changes, and those that import them, over the objects that the last green
-# rocq run on main saved (ci/check_rocq.sh --changed), runs the admission scan
-# and the inventory checks, and holds no kernel check; it skips when no path
-# that the tier reads (ci/check_rocq_changed.sh lists them) differs from the
-# base. A dispatch compares with origin/main and takes
-# the input rocq_probe, a tracked source that the job treats as changed.
+# main, inside two minutes (owner, 2026-12-24); what takes longer runs
+# nightly. The job quick runs the checks of ci/check.sh that need no build:
+# the lints of shell scripts, Python files and workflows, the signal-trap
+# check, the headline registry and the claims ledger. The job main-gate runs
+# ci/main_gate.sh, which fails a pull request while the newest full or nightly
+# Lean verdict of main or its latest rocq run with a verdict is not a success,
+# so a red main stops merges until it is repaired. No job here compiles a
+# proof: the lean workflow compiles main each night and the rocq workflow runs
+# its full gate each night (AGENTS.md, "Landing").
+# A manual dispatch on a branch (gh workflow run quick.yml --ref BRANCH) adds
+# two compile jobs. The job build restores the Lean build tree that the last
+# green nightly run saved and runs ci/check.sh --build, which compiles the
+# changed modules and those that import them, audits the axioms and stops
+# before the kernel replay. The job rocq-changed compiles the Rocq sources
+# that differ from origin/main, and those that import them, over the objects
+# that the last green rocq run on main saved (ci/check_rocq.sh --changed),
+# runs the admission scan and the inventory checks, and holds no kernel check;
+# it skips when no path that the tier reads (ci/check_rocq_changed.sh lists
+# them) differs. The input rocq_probe names a tracked source that the job
+# treats as changed.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -63,6 +61,7 @@ jobs:
 
   build:
     name: build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     # The first 1450-state sixth-moment table takes 328 s on one local core.
     # Successful runs of 2026-12-21 and 22 that rebuilt the nine
@@ -70,10 +69,8 @@ jobs:
     # setup under 3 minutes. An evicted tree or a toolchain bump compiles
     # every module: full builds in the lean workflow ended their build stage
     # after 71 to 97 minutes, and the audit took a further 7 in a quick run,
-    # which leaves the slowest 15. The build step
-    # has 120 and the save 10, so a build that passes late still leaves the
-    # save its time.
-    timeout-minutes: 135
+    # which leaves the slowest 15.
+    timeout-minutes: 125
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
@@ -85,9 +82,8 @@ jobs:
           # The action would save the downloaded packages (2.2 GB) for every
           # commit, and the 10 GB of the repository then drop lean-build-*.
           use-github-cache: "false"
-      # The last step of this job saves the tree on a push to main, and so does
-      # the lean workflow after a green dispatch on main. Without a restored
-      # tree the build compiles every module (AGENTS.md, "Landing").
+      # The lean workflow saves the tree after a green run on main. Without a
+      # restored tree the build compiles every module (AGENTS.md, "Landing").
       - name: Restore the library build tree of main
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -106,21 +102,10 @@ jobs:
       - name: Build the changed modules and audit the axioms
         timeout-minutes: 120
         run: sh ci/check.sh --build
-      # Lake compares content hashes, so a stale tree costs time and never a
-      # wrong object. This job saves on a push to main alone, since no other
-      # branch can read the cache of a pull request.
-      - name: Save the library build tree of main
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        timeout-minutes: 10
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: lean/.lake/build
-          key: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
 
   rocq-changed:
     name: rocq-changed
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     # A saved build tree and switch make the job a few minutes; without them
     # it installs the switch (about 21 minutes) and compiles every source
@@ -135,12 +120,8 @@ jobs:
       - name: Decide whether a Rocq source changed
         id: plan
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            base=HEAD^1
-          else
-            git fetch --no-tags --depth=1 origin main
-            base=FETCH_HEAD
-          fi
+          git fetch --no-tags --depth=1 origin main
+          base=FETCH_HEAD
           echo "base=$base" >>"$GITHUB_OUTPUT"
           set -- --changed --plan --base "$base"
           if [ -n "$PROBE" ]; then

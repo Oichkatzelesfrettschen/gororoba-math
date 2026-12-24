@@ -14,8 +14,8 @@
 # and .github/ for the flags of ci/rocq-unchecked-patterns.txt against the same
 # allow-list, the inventory checks that need no compile (ci/rocq_inventory.sh), the compile of the sources outside the project files
 # that import a recompiled module, and its own calibration.
-# It runs no kernel check (rocq check): the full rocq workflow (every push to
-# main, nightly, manual dispatch) keeps that, the axiom ledgers, the evidence
+# It runs no kernel check (rocq check): the full rocq workflow (nightly and
+# on manual dispatch) keeps that, the axiom ledgers, the evidence
 # calibration, the plugin-free mutation harnesses of check-schur-geometry and
 # the pure-kernel re-check, and AGENTS.md ("Landing") lists them.
 #   --plan   stop after the decision whether any check is due.

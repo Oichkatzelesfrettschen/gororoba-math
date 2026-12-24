@@ -1,16 +1,19 @@
 name: lean
 
-# The Lean half of the admission gate, ci/check.sh: the library builds with
-# warnings as errors, the axiom audit accepts it and rejects its known-bad
-# fixture, and the kernel replay (ci/replay_modules.lean) replays every
-# tracked library module under lean/GororobaMath/. It runs on manual dispatch
-# on a named ref (gh workflow run lean.yml --ref BRANCH) alone: the full gate
-# runs on the compute workstation on demand, since four of the nine
+# The Lean half of the admission gate. Each night it runs ci/check.sh --build
+# on main: the modules changed since the last green run, and those that import
+# them, compile with warnings as errors, and the axiom audit accepts the
+# library and rejects its known-bad fixture. A manual dispatch on a named ref
+# (gh workflow run lean.yml --ref BRANCH) runs the full gate, ci/check.sh,
+# whose kernel replay (ci/replay_modules.lean) covers every tracked library
+# module under lean/GororobaMath/. The full gate runs on the compute
+# workstation on demand and in no schedule, since four of the nine
 # GramSixthRows modules built at once (about 3.8 GB each) nearly fill the
 # 16 GB hosted runner, and its result reaches main-gate as the commit status
-# lean-full-gate (AGENTS.md, "Landing"). The quick workflow builds the
-# changed modules on every pull request.
+# lean-full-gate (AGENTS.md, "Landing").
 on:
+  schedule:
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -52,8 +55,17 @@ jobs:
           mkdir -p "$HOME/.local/bin"
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$HOME/.local/bin" actionlint
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Lake compares content hashes, so a stale tree costs time and never a
+      # wrong object. A dispatch compiles every module.
+      - name: Restore the library build tree of main
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
       - name: Run the gate
-        run: sh ci/check.sh
+        run: sh ci/check.sh ${{ github.event_name == 'schedule' && '--build' || '' }}
       # One issue per workflow holds its red runs of main; a later red run
       # adds a comment. The step follows the gate and precedes every later
       # step, so it reports a failed gate and nothing else; a timeout ends the
