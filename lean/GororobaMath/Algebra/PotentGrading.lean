@@ -14,9 +14,9 @@ Let `X` and `N` be elements of an associative algebra over the complex numbers w
 
 The polynomials `f` with `N ^ m f(X) = 0` form an ideal. Moving the relation `p(X) = 0`,
 `p = T ^ k - T`, across `N` puts `p(T + j κ)` into it for `j = 0, ..., m`. A common root would
-give `m + 1` points in arithmetic progression inside the unit circle and its center. That set holds
-no progression of four points, and its progressions of three points are `-ζ, 0, ζ`. For even `k`
-the points `ζ` and `-ζ` are not both roots of `p`.
+give `m + 1` points in arithmetic progression in the union of the unit circle and its center. That
+set holds no progression of four points, and its progressions of three points are `-ζ, 0, ζ`. For
+even `k` the points `ζ` and `-ζ` are not both roots of `p`.
 -/
 
 @[expose] public section
@@ -58,7 +58,8 @@ def annihilated (X M : A) : Ideal ℂ[X] where
 
 theorem mem_annihilated {X M : A} {f : ℂ[X]} : f ∈ annihilated X M ↔ M * aeval X f = 0 := Iff.rfl
 
-/-- An ideal of complex polynomials with a nonzero element and no common root is the whole ring. -/
+/-- An ideal of complex polynomials with a nonzero element and no common root is the whole ring, so
+the element `M` that defines it vanishes. -/
 theorem eq_zero_of_no_common_root {X M : A} {p : ℂ[X]} (hp : p ≠ 0) (hmem : p ∈ annihilated X M)
     (hroot : ∀ z : ℂ, ∃ f ∈ annihilated X M, f.eval z ≠ 0) : M = 0 := by
   obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal (annihilated X M)).principal
@@ -90,8 +91,8 @@ theorem normSq_eq_zero_or_one {k : ℕ} (hk : 2 ≤ k) {z : ℂ} (hz : z ^ k = z
       exact mul_right_cancel₀ h0 this
     rw [Complex.normSq_eq_norm_sq, Complex.norm_eq_one_of_pow_eq_one h1 (by omega), one_pow]
 
-/-- Three points in arithmetic progression in the unit circle and its center have the center in the
-middle. -/
+/-- Three points in arithmetic progression, each on the unit circle or at its center, have the
+center in the middle. -/
 theorem middle_eq_zero {k : ℕ} (hk : 2 ≤ k) {z κ : ℂ} (hκ : κ ≠ 0) (h0 : z ^ k = z)
     (h1 : (z + κ) ^ k = z + κ) (h2 : (z + 2 * κ) ^ k = z + 2 * κ) : z + κ = 0 := by
   have hpos : 0 < Complex.normSq κ := Complex.normSq_pos.mpr hκ
@@ -137,6 +138,25 @@ theorem eval_shift (z : ℂ) (j : ℕ) :
       (z + j * κ) ^ k - (z + j * κ) := by
   simp
 
+/-- An eigenvalue of the commutator with a `k`-potent element is a difference of two solutions of
+`z ^ k = z`. -/
+theorem exists_root_pair (hk : 2 ≤ k) (hN : N ≠ 0) (hX : X ^ k = X)
+    (h : X * N - N * X = κ • N) : ∃ z : ℂ, z ^ k = z ∧ (z + κ) ^ k = z + κ := by
+  by_contra hnone
+  push Not at hnone
+  have hp := shift_mem hX h (m := 1) (j := 0) (by omega)
+  refine hN ?_
+  rw [← pow_one N]
+  refine eq_zero_of_no_common_root (potent_ne_zero hk) (by simpa using hp) fun z => ?_
+  by_contra hno
+  push Not at hno
+  have root : ∀ j : ℕ, j ≤ 1 → (z + j * κ) ^ k = z + j * κ := fun j hj =>
+    sub_eq_zero.mp (by rw [← eval_shift]; exact hno _ (shift_mem hX h hj))
+  have r0 := root 0 (by omega)
+  have r1 := root 1 (by omega)
+  norm_num at r0 r1
+  exact hnone z r0 r1
+
 /-- An eigenvector of the commutator with a `k`-potent element has cube zero when its eigenvalue is
 nonzero. -/
 theorem pow_three_eq_zero (hk : 2 ≤ k) (hκ : κ ≠ 0) (hX : X ^ k = X)
@@ -177,12 +197,19 @@ theorem sq_eq_zero_of_even (hk : 2 ≤ k) (heven : Even k) (hκ : κ ≠ 0) (hX 
   rw [hz, show -κ + 2 * κ = κ by ring] at r2
   exact hκ (by linear_combination (r0 - r2) / 2)
 
-/-- The bound 3 is attained: `X = diag(1, 0, -1)` is tripotent and its raising matrix has nonzero
-square. -/
-theorem exists_sq_ne_zero : ∃ X N : Matrix (Fin 3) (Fin 3) ℂ,
-    X ^ 3 = X ∧ X * N - N * X = (1 : ℂ) • N ∧ N ^ 2 ≠ 0 := by
+/-- The bound 3 is attained at every odd `k`: `X = diag(1, 0, -1)` satisfies `X ^ k = X`, and its
+raising matrix has nonzero square. -/
+theorem exists_sq_ne_zero (hodd : Odd k) : ∃ X N : Matrix (Fin 3) (Fin 3) ℂ,
+    X ^ k = X ∧ X * N - N * X = (1 : ℂ) • N ∧ N ^ 2 ≠ 0 := by
+  have cube : (!![1, 0, 0; 0, 0, 0; 0, 0, -1] : Matrix (Fin 3) (Fin 3) ℂ) ^ 3 =
+      !![1, 0, 0; 0, 0, 0; 0, 0, -1] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [pow_succ]
   refine ⟨!![1, 0, 0; 0, 0, 0; 0, 0, -1], !![0, 1, 0; 0, 0, 1; 0, 0, 0], ?_, ?_, ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [pow_succ]
+  · obtain ⟨m, rfl⟩ := hodd
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by ring, pow_add, ih, ← pow_succ', cube]
   · ext i j; fin_cases i <;> fin_cases j <;> simp
   · intro h
     have := congrFun (congrFun h 0) 2
