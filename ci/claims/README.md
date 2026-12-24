@@ -164,7 +164,7 @@ For the findings ledger of gororoba-quantum the list is the whole file.
 ## Provenance and limits
 
 - The rows come from a reading of the gororoba-open registry (gororoba-open
-  `3c04c2eb`) and of the evidence documents of gororoba-quantum
+  `fab09ab0`) and of the evidence documents of gororoba-quantum
   (`78c780bc6`), classified against `AGENTS.md`; the topic notes
   `cd-star-lattice-tower.md` and `c5-zero-divisor-code-falsification.md` of
   the second pass were read at gororoba-quantum `b7c2b373c`, and the findings
