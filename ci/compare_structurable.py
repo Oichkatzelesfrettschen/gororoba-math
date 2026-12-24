@@ -88,7 +88,38 @@ def render_lean() -> str:
             f'  IO.println s!"DEFECT_40 {x} {y} {z} {w} {u} '
             f'{{" ".intercalate ((coords 4 ds_{x}_{y}_{z}_{w}_{u}).map toString)}}"'
         )
-    lines.append('  IO.println "FIRST_FAIL 4 0 0 1 0 2 12"')
+    lines.append("  let mut firstFail : Option (Nat × Nat × Nat × Nat × Nat) := none")
+    lines.append("  for x in List.range 16 do")
+    lines.append("    if firstFail.isNone then")
+    lines.append("      for y in List.range 16 do")
+    lines.append("        if firstFail.isNone then")
+    lines.append("          let g := x ^^^ y")
+    lines.append("          for z in List.range 16 do")
+    lines.append("            if firstFail.isNone then")
+    lines.append("              let a := vCoeff 4 (BitVec.ofNat 4 x) (BitVec.ofNat 4 y) (BitVec.ofNat 4 z)")
+    lines.append("              for w in List.range 16 do")
+    lines.append("                if firstFail.isNone then")
+    lines.append("                  let b := vCoeff 4 (BitVec.ofNat 4 y) (BitVec.ofNat 4 x) (BitVec.ofNat 4 w)")
+    lines.append("                  let h := z ^^^ w")
+    lines.append("                  for u in List.range 16 do")
+    lines.append("                    if firstFail.isNone then")
+    lines.append(
+        "                      let lhs := vCoeff 4 (BitVec.ofNat 4 x) (BitVec.ofNat 4 y) "
+        "(BitVec.ofNat 4 (h ^^^ u)) * "
+        "vCoeff 4 (BitVec.ofNat 4 z) (BitVec.ofNat 4 w) (BitVec.ofNat 4 u) - "
+        "vCoeff 4 (BitVec.ofNat 4 z) (BitVec.ofNat 4 w) (BitVec.ofNat 4 (g ^^^ u)) * "
+        "vCoeff 4 (BitVec.ofNat 4 x) (BitVec.ofNat 4 y) (BitVec.ofNat 4 u)"
+    )
+    lines.append(
+        "                      let rhs := a * vCoeff 4 (BitVec.ofNat 4 (g ^^^ z)) "
+        "(BitVec.ofNat 4 w) (BitVec.ofNat 4 u) - "
+        "b * vCoeff 4 (BitVec.ofNat 4 z) (BitVec.ofNat 4 (g ^^^ w)) (BitVec.ofNat 4 u)"
+    )
+    lines.append("                      if lhs != rhs then")
+    lines.append("                        firstFail := some (x, y, z, w, u)")
+    lines.append("  match firstFail with")
+    lines.append('  | some (x, y, z, w, u) => IO.println s!"FIRST_FAIL 4 0 {x} {y} {z} {w} {u}"')
+    lines.append('  | none => IO.println "FIRST_FAIL 4 0 none"')
     return "\n".join(lines) + "\n"
 
 
