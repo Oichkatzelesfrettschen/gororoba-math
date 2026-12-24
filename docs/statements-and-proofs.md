@@ -145,7 +145,16 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   range; `ci/compare_wheel_elimination.sh` compares `WheelElimination.solve` of `LinearAlgebra/WheelElimination.lean`
   over the wheel and over the common meadow of the rationals with `solve` and `meadow_solve` of gororoba-quantum's
   `wheel_algebra.py` on 19076 systems of sizes 1 to 4, and rejects a wheel whose reciprocal of zero is bottom, a
-  meadow with `0^-1 = 0` and a loop whose elimination passes start one row late. Each runs on demand and rejects a
+  meadow with `0^-1 = 0` and a loop whose elimination passes start one row late.
+  `ci/compare_structurable.sh` compares `vTensorCoeff`, `intTensorDefect`, `structurableV` and `structurableDefect`
+  of `CayleyDickson/StructurableTensor.lean` with `TensorAlgebra::v_coefficient`, `TensorAlgebra::structurable_defect`
+  and `structurable_v_operator` of gororoba-open's `crates/gororoba_structurable` on 220 seeded triples across all 10
+  magic-square pairs and `(4, 0)`, 20 `(3, 3)` 5-tuples, and the sedenion witnesses `[0, 1, 0, 2, 12]` and
+  `[0, 1, 2, 4, 8]`, and rejects a negated `V`-operator output and a shifted defect coordinate.
+  `ci/compare_twist_phase.sh` compares `probeVec`, `probZero`, `probPlus`, `probMinus`, `twMul`, `idPureTwist` and
+  `qindTwist` of `CayleyDickson/TwistPhaseReadout.lean` with `scripts/a5_twist_phase_reference.py` of gororoba-quantum
+  on all 31 recovered columns, five unit Gram traces, 32 probe intensities and column-10 contrasts of `I` and `qind`,
+  and rejects a negated probe sign and a perturbed coordinate. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,
@@ -170,15 +179,15 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   | Provers | Checks (`ci/compare_*.sh` unless named) |
   |---|---|
   | Lean and Rocq | `aligned_pair_count`, `aligned_pair_forms`, `alignment`, `am_exponent`, `anf`, `assoc_phase`, `bordered_matrix`, `complexification`, `determinant`, `dot`, `estimator_rocq`, `isum`, `open_tree`, `order_three`, `parameter_tower`, `pfaffian`, `schreier`, `sedenion`, `signed_xor_gram`, `signs`, `transport` |
-  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `surreal_coefficients` (also cargo), `three_plane`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
+  | Lean | `chain_volume` (numpy and sympy), `cz_matrix`, `estimator`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `structurable` (also cargo), `surreal_coefficients` (also cargo), `three_plane`, `twist_phase`, `walsh`, `wheel_elimination`, `ci/check_external_kernels.sh`; `cuda_signs` on the `cuda/` package's own toolchain and CUDA 13; `three_plane_device` on an NVIDIA device with CuPy and PyTorch under `PYTHON` |
   | Rocq | `box_kite_census`, `hilbert_cell_header`, `split_tower` (also cargo), `trigintaduonion_cariow` (also cargo), `twisted_dyadic` (also cargo), `ci/check_flocq_manifest.sh` |
   | Agda | `ci/check_agda.sh` |
   | none | `e8_conjugation` (Python against the gororoba-quantum file) |
 
   `GOROROBA_QUANTUM` is read by `anf`, `assoc_phase`, `box_kite_census`, `chain_volume`, `cz_matrix`, `e8_conjugation`,
   `estimator`, `hilbert_cell_header`, `jordan_witness`, `kernel_map_bins`, `qet_closed_forms`, `signed_xor_gram`, `signs`,
-  `three_plane`, `three_plane_device`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`,
-  `surreal_coefficients`, `trigintaduonion_cariow` and `twisted_dyadic`.
+  `three_plane`, `three_plane_device`, `twist_phase`, `walsh` and `wheel_elimination`; `GOROROBA_OPEN` by `split_tower`,
+  `structurable`, `surreal_coefficients`, `trigintaduonion_cariow` and `twisted_dyadic`.
 - A new result, a statement that the README or a record cites, is placed
   on two axes, checked in this order; a helper lemma goes where its result
   is.
