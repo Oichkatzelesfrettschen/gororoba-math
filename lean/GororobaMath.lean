@@ -322,6 +322,7 @@ public import GororobaMath.CayleyDickson.SquareZero
 public import GororobaMath.CayleyDickson.CharTwoSquareZero
 public import GororobaMath.CayleyDickson.OddFieldCounts
 public import GororobaMath.CayleyDickson.ScaledPairAnnihilator
+public import GororobaMath.CayleyDickson.ComplexLinePairCount
 public import GororobaMath.CayleyDickson.AnnihilatorBound
 public import GororobaMath.CayleyDickson.AnnihilatorMaximum
 public import GororobaMath.CayleyDickson.MaximalHalves
