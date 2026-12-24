@@ -19,8 +19,8 @@ Let `p` be pure at level `k`. The kernel of `((p, 0), (r, 0))` or `((p, 0), (0, 
   right, `c p = d r` and `d p = -(c r)`. Where `u` and `d` are orthogonal to `1` and `r`, they
   anticommute with `r`, and `(u, d) ↦ (u, -d)` carries one system to the other. On both sides the
   real parts vanish by themselves when `|p| ≠ |r|` or `⟨p, r⟩ ≠ 0`, so two linear conditions are
-  left and the dimensions differ by at most `2`. Both are divisible by `4`, up to the one unknown
-  half, so they are equal.
+  left and the dimensions differ by at most `2`. From level `1` on, both are divisible by `4`, up
+  to the one unknown half, so they are equal.
 - For `((p, 0), (0, s))` the two halves are copies of one system, `p c = star s d` and
   `d p = s c`. For pure `s = r` it is compared with `p c = -(r d)`, `p d = -(r c)`, which splits
   into the kernels of `p + r` and `p - r`. When `|p| ≠ |r|` one condition `⟨d, p⟩ = 0` is left on
@@ -42,7 +42,9 @@ used in the three values: only `|r|` and `⟨p, r⟩` enter.
 * `Tower.finrank_ker_mulLeft_low_unit`: `N((p, 0), (0, t)) = 2 dim {x | star p (p x) = t ^ 2 x}`
   for pure `p` and real `t ≠ 0` with `|p| ^ 2 ≠ t ^ 2`.
 * `Tower.eight_dvd_finrank_ker_mulLeft_low_e`: `8` divides `N((p, 0), e_i)` for pure `p` with
-  `|p| ≠ 1` and every basis unit `e_i ≠ 1`.
+  `|p| ≠ 1` and every basis unit `e_i`.
+
+All four hold at every level `k`.
 -/
 
 @[expose] public section
@@ -74,30 +76,16 @@ theorem finrank_le_finrank_add_of_ker {E W : Type*} [AddCommGroup E] [Module ℝ
 /-- A pure `u` anticommutes with every pure `z` orthogonal to it. -/
 theorem mul_eq_neg_mul_of_orthogonal {u z : Tower ℝ k} (hu : star u = -u) (hz : re k z = 0)
     (huz : dot k z u = 0) : u * z = -(z * u) := by
-  have hz' := star_eq_neg_of_re_eq_zero hz
-  have h1 : re k (z * u) = 0 := by
-    have h := re_mul_star (R := ℝ) z u
-    rw [hu, mul_neg, huz] at h
-    have h2 : re k (-(z * u)) = -re k (z * u) := by
-      rw [← dot_one_right, ← dot_one_right, dot_neg_left]
-    linarith
-  have h2 := star_eq_neg_of_re_eq_zero h1
-  rwa [star_mul, hu, hz', neg_mul_neg] at h2
+  have h := mul_add_mul_of_star_eq_neg (star_eq_neg_of_re_eq_zero hz) hu
+  rw [huz, mul_zero, zero_smul] at h
+  exact eq_neg_of_add_eq_zero_right h
 
 /-- For pure `p` and `r`, `⟨x, r p⟩ = -⟨x, p r⟩ - 2 ⟨p, r⟩ Re x`. -/
 theorem dot_mul_swap {p r : Tower ℝ k} (hp : star p = -p) (hr : star r = -r) (x : Tower ℝ k) :
     dot k x (r * p) = -dot k x (p * r) - 2 * dot k p r * re k x := by
-  have h1 : star (p * r) = r * p := by rw [star_mul, hp, hr, neg_mul_neg]
-  have h2 : re k (p * r) = -dot k p r := by
-    have h := re_mul_star (R := ℝ) p r
-    rw [hr, mul_neg] at h
-    have h3 : re k (-(p * r)) = -re k (p * r) := by
-      rw [← dot_one_right, ← dot_one_right, dot_neg_left]
-    linarith
-  have h3 := star_eq_smul_one_sub (p * r)
-  rw [h1, h2] at h3
-  rw [h3, dot_sub_right, dot_smul_right, dot_one_right]
-  ring
+  have h := congrArg (dot k x) (mul_add_mul_of_star_eq_neg hp hr)
+  rw [dot_add_right, dot_smul_right, dot_one_right] at h
+  linarith
 
 /-! ### The four systems of linear equations -/
 
@@ -163,14 +151,12 @@ noncomputable def alignedSystem (p s : Tower ℝ k) : Submodule ℝ (Tower ℝ k
 
 /-! ### The kernels in terms of the systems -/
 
-theorem star_eq_iff {a b : Tower ℝ k} : star a = star b ↔ a = b := star_injective.eq_iff
-
 /-- For pure `p` and `r`, `(p, r) (c, d) = 0` exactly when `(star c, d)` solves the left system. -/
 theorem mk_mul_mk_eq_zero_iff_leftSystem {p r : Tower ℝ k} (hp : star p = -p) (hr : star r = -r)
     (c d : Tower ℝ k) : mk p r * mk c d = 0 ↔ (star c, d) ∈ leftSystem p r := by
   change _ ↔ star c * p = r * d ∧ d * p = -(r * star c)
   rw [mk_mul_mk, zero_eq_mk, mk_inj, sub_eq_zero, add_eq_zero_iff_eq_neg,
-    ← star_eq_iff (a := p * c), star_mul, star_mul, star_star, hp, hr, mul_neg, neg_mul, neg_inj]
+    ← star_inj (x := p * c), star_mul, star_mul, star_star, hp, hr, mul_neg, neg_mul, neg_inj]
 
 theorem finrank_leftSystem {p r : Tower ℝ k} (hp : star p = -p) (hr : star r = -r) :
     finrank ℝ (leftSystem p r) = finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1) (mk p r))) := by
@@ -232,7 +218,7 @@ theorem low_high_mul_eq_zero_iff {p s : Tower ℝ k} (hp : star p = -p) (a b c d
       refine mk_inj.2 ⟨by abel, by abel⟩
     · rw [add_mk]
   have h3 : c * p = -(star b * s) ↔ p * star c = star s * b := by
-    rw [← star_eq_iff, star_neg, star_mul, star_mul, star_star, hp, neg_mul, neg_inj]
+    rw [← star_inj, star_neg, star_mul, star_mul, star_star, hp, neg_mul, neg_inj]
   rw [key, zero_eq_mk (k + 1), mk_inj, zero_eq_mk k, mk_inj, mk_inj, sub_eq_zero, sub_eq_zero,
     add_eq_zero_iff_eq_neg, h3, neg_add_eq_zero]
   tauto
@@ -318,14 +304,15 @@ theorem finrank_ker_low_high_eq_two_mul {p s : Tower ℝ k} (hp : star p = -p) :
 /-! ### Real parts that vanish -/
 
 /-- `|a| ^ 2 > 0` for `a ≠ 0`. -/
-theorem dot_self_pos {a : Tower ℝ k} (ha : a ≠ 0) : 0 < dot k a a := by
+private theorem dot_self_pos {a : Tower ℝ k} (ha : a ≠ 0) : 0 < dot k a a := by
   have hsq : ∀ t : ℝ, 0 ≤ t * t := fun t => mul_self_nonneg t
   rcases (dot_self_nonneg hsq k a).lt_or_eq with h | h
   · exact h
   · exact absurd (eq_zero_of_dot_self_eq_zero hsq h.symm) ha
 
-theorem re_eq_zero_of_mem_leftSystem {p r u d : Tower ℝ k} (hp : star p = -p) (hr : star r = -r)
-    (hpr : 0 < dot k p p + dot k r r) (h : (u, d) ∈ leftSystem p r) : re k u = 0 ∧ re k d = 0 := by
+private theorem re_eq_zero_of_mem_leftSystem {p r u d : Tower ℝ k} (hp : star p = -p)
+    (hr : star r = -r) (hpr : 0 < dot k p p + dot k r r) (h : (u, d) ∈ leftSystem p r) :
+    re k u = 0 ∧ re k d = 0 := by
   obtain ⟨h1, h2⟩ : u * p = r * d ∧ d * p = -(r * u) := h
   have a1 := dot_mul_right_of_star_eq_neg hp u r
   have a2 := dot_mul_left_of_star_eq_neg hr u p
@@ -343,9 +330,9 @@ theorem re_eq_zero_of_mem_leftSystem {p r u d : Tower ℝ k} (hp : star p = -p) 
   · have : (dot k p p + dot k r r) * re k d = 0 := by linarith
     exact (mul_eq_zero.1 this).resolve_left hpr.ne'
 
-theorem re_eq_zero_of_mem_rightSystem {p r c d : Tower ℝ k} (hp : star p = -p) (hr : star r = -r)
-    (hpr : dot k p p ≠ dot k r r ∨ dot k p r ≠ 0) (h : (c, d) ∈ rightSystem p r) :
-    re k c = 0 ∧ re k d = 0 := by
+private theorem re_eq_zero_of_mem_rightSystem {p r c d : Tower ℝ k} (hp : star p = -p)
+    (hr : star r = -r) (hpr : dot k p p ≠ dot k r r ∨ dot k p r ≠ 0)
+    (h : (c, d) ∈ rightSystem p r) : re k c = 0 ∧ re k d = 0 := by
   obtain ⟨h1, h2⟩ : c * p = d * r ∧ d * p = -(c * r) := h
   have a1 := dot_mul_right_of_star_eq_neg hp c r
   have a2 := dot_mul_right_of_star_eq_neg hr c p
@@ -378,8 +365,9 @@ theorem re_eq_zero_of_mem_rightSystem {p r c d : Tower ℝ k} (hp : star p = -p)
       linear_combination (ρ - P) * e1 + 2 * b * e2
     exact (mul_eq_zero.1 this).resolve_left hpos.ne'
 
-theorem re_eq_zero_of_mem_mixedSystem {p r c d : Tower ℝ k} (hp : star p = -p) (hr : star r = -r)
-    (hpr : dot k p p ≠ dot k r r) (h : (c, d) ∈ mixedSystem p r) : re k d = 0 := by
+private theorem re_eq_zero_of_mem_mixedSystem {p r c d : Tower ℝ k} (hp : star p = -p)
+    (hr : star r = -r) (hpr : dot k p p ≠ dot k r r) (h : (c, d) ∈ mixedSystem p r) :
+    re k d = 0 := by
   obtain ⟨h1, h2⟩ : p * c = star r * d ∧ d * p = r * c := h
   rw [hr, neg_mul] at h1
   have a1 := dot_mul_left_of_star_eq_neg hp c r
@@ -408,7 +396,7 @@ theorem re_eq_zero_of_mem_mixedSystem {p r c d : Tower ℝ k} (hp : star p = -p)
   have : (dot k p p - dot k r r) * re k d = 0 := by linarith
   exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hpr)
 
-theorem re_eq_zero_of_mem_alignedSystem {p r c d : Tower ℝ k} (hp : star p = -p)
+private theorem re_eq_zero_of_mem_alignedSystem {p r c d : Tower ℝ k} (hp : star p = -p)
     (hr : star r = -r) (hpr : dot k p p ≠ dot k r r) (h : (c, d) ∈ alignedSystem p r) :
     re k d = 0 := by
   obtain ⟨h1, h2⟩ : p * c = star r * d ∧ p * d = -(r * c) := h
@@ -546,10 +534,10 @@ theorem finrank_alignedSystem_real {p : Tower ℝ k} (hp : star p = -p) {t : ℝ
 
 /-! ### The three values -/
 
-/-- `N((p, 0), (r, 0)) = 2 N(p, r)` for pure `p` and `r` of level `k ≥ 1` with `|p| ≠ |r|` or
-`⟨p, r⟩ ≠ 0`; either condition excludes `p = r = 0`. -/
-theorem finrank_ker_mulLeft_low_low (hk : 1 ≤ k) {p r : Tower ℝ k} (hp : star p = -p)
-    (hr : star r = -r) (hpr : dot k p p ≠ dot k r r ∨ dot k p r ≠ 0) :
+/-- `N((p, 0), (r, 0)) = 2 N(p, r)` for pure `p` and `r` with `|p| ≠ |r|` or `⟨p, r⟩ ≠ 0`; either
+condition excludes `p = r = 0`. -/
+theorem finrank_ker_mulLeft_low_low {p r : Tower ℝ k} (hp : star p = -p) (hr : star r = -r)
+    (hpr : dot k p p ≠ dot k r r ∨ dot k p r ≠ 0) :
     finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 2) (mk (mk p 0) (mk r 0)))) =
       2 * finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1) (mk p r))) := by
   have hne : p ≠ 0 ∨ r ≠ 0 := by
@@ -570,6 +558,10 @@ theorem finrank_ker_mulLeft_low_low (hk : 1 ≤ k) {p r : Tower ℝ k} (hp : sta
   have hy : mk (mk p 0) (mk r 0) ≠ 0 := by
     rw [zero_eq_mk, zero_eq_mk, Ne, mk_inj, mk_inj, mk_inj]
     tauto
+  rcases Nat.eq_zero_or_pos k with h0 | hk
+  · have n1 := finrank_ker_mulLeft_eq_zero_of_le_three (by omega : k + 2 ≤ 3) hy
+    have n2 := finrank_ker_mulLeft_eq_zero_of_le_three (by omega : k + 1 ≤ 3) hz
+    omega
   have d1 := four_dvd_finrank_ker_mulLeft_of_ne_zero hk hz
   have d2 : 4 ∣ finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 2) (mk (mk p 0) (mk r 0)))) :=
     four_dvd_finrank_ker_mulLeft_of_ne_zero (by omega : 1 ≤ k + 1) hy
@@ -606,13 +598,12 @@ theorem finrank_ker_mulLeft_low_low (hk : 1 ≤ k) {p r : Tower ℝ k} (hp : sta
   rw [hf, finrank_leftSystem hp hr] at l1 l2
   omega
 
-/-- `N((p, 0), (0, r)) = 2 (N(p + r) + N(p - r))` for pure `p` and `r` of level `k + 1 ≥ 2` with
-`|p| ≠ |r|`. -/
-theorem finrank_ker_mulLeft_low_high (hk : 1 ≤ k) {p r : Tower ℝ (k + 1)} (hp : star p = -p)
-    (hr : star r = -r) (hpr : dot (k + 1) p p ≠ dot (k + 1) r r) :
-    finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1 + 2) (mk (mk p 0) (mk 0 r)))) =
-      2 * (finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1) (p + r))) +
-        finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1) (p - r)))) := by
+/-- `N((p, 0), (0, r)) = 2 (N(p + r) + N(p - r))` for pure `p` and `r` with `|p| ≠ |r|`. -/
+theorem finrank_ker_mulLeft_low_high {p r : Tower ℝ k} (hp : star p = -p)
+    (hr : star r = -r) (hpr : dot k p p ≠ dot k r r) :
+    finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 2) (mk (mk p 0) (mk 0 r)))) =
+      2 * (finrank ℝ (LinearMap.ker (mulLeft ℝ k (p + r))) +
+        finrank ℝ (LinearMap.ker (mulLeft ℝ k (p - r)))) := by
   have hadd := finrank_ker_low_high_eq_two_mul (s := r) hp
   have hy : mk (mk p 0) (mk 0 r) ≠ 0 := by
     intro h
@@ -623,17 +614,25 @@ theorem finrank_ker_mulLeft_low_high (hk : 1 ≤ k) {p r : Tower ℝ (k + 1)} (h
   have hplus : p + r ≠ 0 := fun h => hpr (by
     rw [eq_neg_of_add_eq_zero_left h, dot_neg_left, dot_neg_right, neg_neg])
   have hminus : p - r ≠ 0 := fun h => hpr (by rw [sub_eq_zero.1 h])
-  have d1 : 4 ∣ finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1 + 2) (mk (mk p 0) (mk 0 r)))) :=
-    four_dvd_finrank_ker_mulLeft_of_ne_zero (by omega : 1 ≤ k + 1 + 1) hy
+  rcases Nat.lt_or_ge 1 k with h2 | h2
+  swap
+  · have n1 := finrank_ker_mulLeft_eq_zero_of_le_three (by omega : k + 2 ≤ 3) hy
+    have n2 := finrank_ker_mulLeft_eq_zero_of_le_three (by omega : k ≤ 3) hplus
+    have n3 := finrank_ker_mulLeft_eq_zero_of_le_three (by omega : k ≤ 3) hminus
+    omega
+  obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
+  have hk : 1 ≤ n := by omega
+  have d1 : 4 ∣ finrank ℝ (LinearMap.ker (mulLeft ℝ (n + 1 + 2) (mk (mk p 0) (mk 0 r)))) :=
+    four_dvd_finrank_ker_mulLeft_of_ne_zero (by omega : 1 ≤ n + 1 + 1) hy
   have d2 := four_dvd_finrank_ker_mulLeft_of_ne_zero hk hplus
   have d3 := four_dvd_finrank_ker_mulLeft_of_ne_zero hk hminus
   have hW := finrank_alignedSystem_pure (p := p) hr
-  let f : (Tower ℝ (k + 1) × Tower ℝ (k + 1)) →ₗ[ℝ] ℝ :=
-    { toFun := fun x => dot (k + 1) x.2 p
-      map_add' := fun _ _ => dot_add_left (k + 1) _ _ _
-      map_smul' := fun _ _ => dot_smul_left (k + 1) _ _ _ }
+  let f : (Tower ℝ (n + 1) × Tower ℝ (n + 1)) →ₗ[ℝ] ℝ :=
+    { toFun := fun x => dot (n + 1) x.2 p
+      map_add' := fun _ _ => dot_add_left (n + 1) _ _ _
+      map_smul' := fun _ _ => dot_smul_left (n + 1) _ _ _ }
   have hid : Function.Injective (LinearMap.id :
-      (Tower ℝ (k + 1) × Tower ℝ (k + 1)) →ₗ[ℝ] (Tower ℝ (k + 1) × Tower ℝ (k + 1))) :=
+      (Tower ℝ (n + 1) × Tower ℝ (n + 1)) →ₗ[ℝ] (Tower ℝ (n + 1) × Tower ℝ (n + 1))) :=
     fun _ _ h => h
   have l1 := finrank_le_finrank_add_of_ker (mixedSystem p r) (alignedSystem p r) LinearMap.id hid f
     (by
@@ -706,43 +705,72 @@ theorem finrank_ker_mulLeft_low_unit {p : Tower ℝ k} (hp : star p = -p) {t : �
     have hdp : dot k d p = 0 := by rw [hc, mul_zero, neg_zero] at b4; linarith
     rw [← neg_inj, ← mul_eq_neg_mul_of_orthogonal hp hd hdp, h2]
 
-/-- For pure `p` of level `k + 1 ≥ 2` with `|p| ≠ 1` and every basis unit `e_i` other than `1` of
-level `k + 2`, the nullity of left multiplication by `((p, 0), e_i)` at level `k + 3` is divisible
-by `8`. -/
-theorem eight_dvd_finrank_ker_mulLeft_low_e (hk : 1 ≤ k) {p : Tower ℝ (k + 1)} (hp : star p = -p)
-    (hp1 : dot (k + 1) p p ≠ 1) {i : BitVec (k + 1 + 1)} (hi : i ≠ 0#(k + 1 + 1)) :
-    8 ∣ finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 1 + 2) (mk (mk p 0) (e ℝ (k + 1 + 1) i)))) := by
+/-- For pure `p` of any level `k` with `|p| ≠ 1` and every basis unit `e_i` of level `k + 1`, the
+nullity of left multiplication by `((p, 0), e_i)` at level `k + 2` is divisible by `8`. For
+`k ≤ 1` and for `e_i = 1` it is `0`. -/
+theorem eight_dvd_finrank_ker_mulLeft_low_e {p : Tower ℝ k} (hp : star p = -p)
+    (hp1 : dot k p p ≠ 1) (i : BitVec (k + 1)) :
+    8 ∣ finrank ℝ (LinearMap.ker (mulLeft ℝ (k + 2) (mk (mk p 0) (e ℝ (k + 1) i)))) := by
+  have hy : mk (mk p 0) (e ℝ (k + 1) i) ≠ 0 := by
+    rw [zero_eq_mk, Ne, mk_inj]
+    rintro ⟨-, h⟩
+    have h1 : dot (k + 1) (e ℝ (k + 1) i) (e ℝ (k + 1) i) = 1 := by rw [dot_e_e, ite_eq_left rfl]
+    rw [h, dot_zero_left] at h1
+    exact zero_ne_one h1
+  rcases Nat.lt_or_ge 1 k with h2 | h2
+  swap
+  · rw [finrank_ker_mulLeft_eq_zero_of_le_three (by omega : k + 2 ≤ 3) hy]
+    exact dvd_zero 8
+  by_cases hi : i = 0#(k + 1)
+  · subst hi
+    have hker : LinearMap.ker (mulLeft ℝ (k + 2) (mk (mk p 0) (e ℝ (k + 1) 0#(k + 1)))) = ⊥ := by
+      refine LinearMap.ker_eq_bot'.2 fun y hy' => ?_
+      by_contra h0
+      have h1 : mk (mk p 0) (e ℝ (k + 1) 0#(k + 1)) *
+          mk (CayleyDickson.re (A := Tower ℝ (k + 1)) y)
+            (CayleyDickson.im (A := Tower ℝ (k + 1)) y) = 0 := hy'
+      have h3 : re (k + 1) (e ℝ (k + 1) 0#(k + 1)) = 0 :=
+        (re_halves_eq_zero_of_mk_mul_eq_zero (fun t : ℝ => mul_self_nonneg t) h1 hy h0).2.1
+      have h4 : dot (k + 1) (e ℝ (k + 1) 0#(k + 1)) (e ℝ (k + 1) 0#(k + 1)) = 1 := by
+        rw [dot_e_e, ite_eq_left rfl]
+      have h5 := dot_one_right (k + 1) (e ℝ (k + 1) 0#(k + 1))
+      rw [← e_zero, h4, h3] at h5
+      exact one_ne_zero h5
+    rw [hker, finrank_bot]
+    exact dvd_zero 8
+  obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
+  have hk : 1 ≤ n := by omega
   rcases hm : i.msb with _ | _
   · rw [e_succ_of_not_msb hm]
-    set j := i.setWidth (k + 1)
-    have hj : j ≠ 0#(k + 1) := fun h => hi ((setWidth_eq_zero_iff hm).1 h)
-    have hr : star (e ℝ (k + 1) j) = -e ℝ (k + 1) j := by rw [star_e, ite_eq_right hj]
-    have hrr : dot (k + 1) (e ℝ (k + 1) j) (e ℝ (k + 1) j) = 1 := by rw [dot_e_e, ite_eq_left rfl]
-    have hne : mk p (e ℝ (k + 1) j) ≠ 0 := by
+    set j := i.setWidth (n + 1)
+    have hj : j ≠ 0#(n + 1) := fun h => hi ((setWidth_eq_zero_iff hm).1 h)
+    have hr : star (e ℝ (n + 1) j) = -e ℝ (n + 1) j := by rw [star_e, ite_eq_right hj]
+    have hrr : dot (n + 1) (e ℝ (n + 1) j) (e ℝ (n + 1) j) = 1 := by rw [dot_e_e, ite_eq_left rfl]
+    have hne : mk p (e ℝ (n + 1) j) ≠ 0 := by
       rw [zero_eq_mk, Ne, mk_inj]
       rintro ⟨-, h⟩
       rw [h, dot_zero_left] at hrr
       exact zero_ne_one hrr
-    have h := finrank_ker_mulLeft_low_low (by omega : 1 ≤ k + 1) hp hr (Or.inl (by rwa [hrr]))
-    have d := four_dvd_finrank_ker_mulLeft_of_ne_zero (by omega : 1 ≤ k + 1) hne
+    have h := finrank_ker_mulLeft_low_low hp hr (Or.inl (by rwa [hrr]))
+    have d := four_dvd_finrank_ker_mulLeft_of_ne_zero (by omega : 1 ≤ n + 1) hne
     rw [h]
     omega
   · rw [e_succ_of_msb hm]
-    set j := i.setWidth (k + 1)
-    by_cases hj : j = 0#(k + 1)
+    set j := i.setWidth (n + 1)
+    by_cases hj : j = 0#(n + 1)
     · rw [hj, e_zero]
       have h := finrank_ker_mulLeft_low_unit hp one_ne_zero (by rwa [one_pow])
       rw [one_smul, one_pow] at h
       have d := four_dvd_finrank_eigenspace_gramEnd hk p 1
       rw [h]
       omega
-    · have hr : star (e ℝ (k + 1) j) = -e ℝ (k + 1) j := by rw [star_e, ite_eq_right hj]
-      have hrr : dot (k + 1) (e ℝ (k + 1) j) (e ℝ (k + 1) j) = 1 := by rw [dot_e_e, ite_eq_left rfl]
-      have hpr : dot (k + 1) p p ≠ dot (k + 1) (e ℝ (k + 1) j) (e ℝ (k + 1) j) := by rwa [hrr]
-      have h := finrank_ker_mulLeft_low_high hk hp hr hpr
-      have hplus : p + e ℝ (k + 1) j ≠ 0 := fun h => hpr (by
+    · have hr : star (e ℝ (n + 1) j) = -e ℝ (n + 1) j := by rw [star_e, ite_eq_right hj]
+      have hrr : dot (n + 1) (e ℝ (n + 1) j) (e ℝ (n + 1) j) = 1 := by rw [dot_e_e, ite_eq_left rfl]
+      have hpr : dot (n + 1) p p ≠ dot (n + 1) (e ℝ (n + 1) j) (e ℝ (n + 1) j) := by rwa [hrr]
+      have h := finrank_ker_mulLeft_low_high hp hr hpr
+      have hplus : p + e ℝ (n + 1) j ≠ 0 := fun h => hpr (by
         rw [eq_neg_of_add_eq_zero_left h, dot_neg_left, dot_neg_right, neg_neg])
-      have hminus : p - e ℝ (k + 1) j ≠ 0 := fun h => hpr (by rw [sub_eq_zero.1 h])
+      have hminus : p - e ℝ (n + 1) j ≠ 0 := fun h => hpr (by rw [sub_eq_zero.1 h])
       have d2 := four_dvd_finrank_ker_mulLeft_of_ne_zero hk hplus
       have d3 := four_dvd_finrank_ker_mulLeft_of_ne_zero hk hminus
       rw [h]
