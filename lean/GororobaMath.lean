@@ -390,6 +390,7 @@ public import GororobaMath.CayleyDickson.StiefelZeroDivisorDimension
 public import GororobaMath.CayleyDickson.DoublyPureRank
 public import GororobaMath.CayleyDickson.KoebisuDoublyPure
 public import GororobaMath.CayleyDickson.SplitCoordinates
+public import GororobaMath.CayleyDickson.SplitPlaneZeros
 public import GororobaMath.CayleyDickson.StiefelSpectrumPoint
 public import GororobaMath.CayleyDickson.CofactorIrreducible
 public import GororobaMath.CayleyDickson.StiefelComponents
