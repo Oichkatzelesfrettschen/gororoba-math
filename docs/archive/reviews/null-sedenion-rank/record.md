@@ -11,3 +11,6 @@ SedenionNullityBound.lean) and at the row of nullity 6 stop at their goals and a
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| The docstring says the rows of nullity 6, 8 and 10 lie beyond the bound of SedenionNullityBound, which proves an upper bound | Iceman contributor, on 8220b82b | survives | it names what each module holds |
+
+The reader checked the four generators and the coefficients of both halves by hand and found rank 4 at a generic null sedenion over GF(101).

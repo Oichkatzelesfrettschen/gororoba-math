@@ -20,8 +20,9 @@ is the case where `a'`, `b'` and `w` are linearly independent. Then the four ker
 are linearly independent: the imaginary parts of `a* b` and of `b a*` carry `w` with the
 coefficients `-1` and `1`, so the first halves give the coefficients of `x*`, `x* h` and
 `x* (b, 0)` and the second halves that of `x* (a, 0)`. For a null `x` this gives the nullity at
-least `4`. The upper bound `4` of the generic row, and the rows of nullity 6, 8 and 10 of the table
-beyond the bound of `GororobaMath.CayleyDickson.SedenionNullityBound`, are not proved here.
+least `4`. The upper bound `4` of the generic row and the row of nullity 6 are not proved here;
+`GororobaMath.CayleyDickson.SedenionNullityBound` holds the rows of nullity 8 and 10 at the elements
+`(p, ±ι p)` and the bound 10.
 
 ## Main results
 
