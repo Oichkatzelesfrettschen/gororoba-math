@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 
+public import GororobaMath.CayleyDickson.FlexibleLaw
 public import GororobaMath.CayleyDickson.SedenionZeroDivisorValuation
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
 
@@ -80,8 +81,8 @@ theorem crossTerm_one (p g h : Tower K 3) : crossTerm p 1 g h = 0 := by
   rw [crossTerm, one_mul, mul_one, (dot_mul_adjoint 3 h p (star g)).2, ← star_mul,
     ← dot_star_star 3 (p * g) (star h), star_star, dot_comm 3 h, sub_self]
 
-theorem crossTerm_self [IsDomain K] (h2 : (2 : K) ≠ 0) {p : Tower K 3} (hp : re 3 p = 0)
-    (g h : Tower K 3) : crossTerm p p g h = 0 := by
+theorem crossTerm_self {p : Tower K 3} (hp : re 3 p = 0) (g h : Tower K 3) :
+    crossTerm p p g h = 0 := by
   have hs := star_eq_neg_of_re_eq_zero hp
   have h1 : dot 3 (h * p) (p * star g) = -dot 3 h (p * star g * p) := by
     rw [(dot_mul_adjoint 3 h p _).2, hs, mul_neg, dot_neg_right]
@@ -89,7 +90,7 @@ theorem crossTerm_self [IsDomain K] (h2 : (2 : K) ≠ 0) {p : Tower K 3} (hp : r
     rw [← dot_star_star 3 (p * g), star_mul, star_mul, star_star, hs, mul_neg, neg_mul,
       dot_neg_left, dot_neg_right, neg_neg, dot_comm 3 (star g * p),
       (dot_mul_adjoint 3 p h _).1, hs, neg_mul, dot_neg_right]
-  rw [crossTerm, h1, h3, mul_mul_self_eq (mul_right_injective₀ h2), sub_self]
+  rw [crossTerm, h1, h3, mul_mul_self_eq', sub_self]
 
 theorem crossTerm_combine (p q x : Tower K 3) (r s t : K) (g h : Tower K 3) :
     crossTerm p (r • q - s • 1 - t • x) g h =
@@ -198,7 +199,7 @@ theorem crossTerm_sq_le {p : Tower K 3} (hp : re 3 p = 0) (q g h : Tower K 3) :
     (dot_self_ne_zero mul_self_nonneg h0).symm
   have h1 := crossTerm_sq_le_norms p
     (dot 3 p p • q - (dot 3 p p * re 3 q) • 1 - dot 3 p q • p) g h
-  rw [dot_orthogonal_part hp, crossTerm_combine, crossTerm_one, crossTerm_self two_ne_zero hp] at h1
+  rw [dot_orthogonal_part hp, crossTerm_combine, crossTerm_one, crossTerm_self hp] at h1
   refine le_of_mul_le_mul_left ?_ (pow_pos hn 2)
   linear_combination h1
 
