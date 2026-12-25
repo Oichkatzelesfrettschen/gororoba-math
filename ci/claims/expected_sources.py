@@ -75,9 +75,9 @@ SUPERSESSION_CLAIMS = {"C-168", "C-1342", "C-1795", "C-1796"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
-# QUANTUM_LATER, the findings ledger (744 rows to A5-770) at QUANTUM_FINDINGS, and the analysis
+# QUANTUM_LATER, the findings ledger (761 rows to A5-793) at QUANTUM_FINDINGS, and the analysis
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
-QUANTUM_FINDINGS = "4624010671453c6b64db1d8405db5593364d870b"
+QUANTUM_FINDINGS = "7212ebfb5f6077344ecb8e8eb8da756c444b1ca2"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
 # The Casimir-like wormhole reconciliation note, read at the commit that cites the general-omega
 # Lean successor by digest.

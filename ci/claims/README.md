@@ -75,7 +75,7 @@ claim, sorted by `source` in byte order, sources unique.
   readings gave a `neither` row a Rocq proof of its own (five rows of
   gororoba-open and two of gororoba-quantum), the row reads `partial` with that
   proof and a note, since a proof is on record.
-- The 744 rows of the findings ledger
+- The 761 rows of the findings ledger
   `docs/evidence/a5-exceptional-fibers/ledger.tsv` are placed row by row
   (owner, 2026-11-17). A row whose findings status is refuted, superseded,
   stalled, rejected or open is not asserted by its source and reads
@@ -109,7 +109,7 @@ claim, sorted by `source` in byte order, sources unique.
 A claim that its source marks refuted, superseded, closed, rejected, stalled
 or open takes the clause `Outside the clauses: the source does not assert
 the claim` whenever it reads `no-proof-owed`, before the other two
-`Outside the clauses` rows are considered (212 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md). The move to 6236ed9e8 changes no placement; its [record](../../docs/archive/reviews/claims-findings-pin-6236ed9e8/README.md) says why. The move to 456715505 places A5-763 to A5-770 and rereads the older rows it changes ([record](../../docs/archive/reviews/claims-findings-pin-456715505/README.md)). The move to 84155ade4 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-84155ade4/README.md)). The move to 462401067 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-462401067/README.md)).
+`Outside the clauses` rows are considered (213 rows). The placements of the pin move to gororoba-quantum 9f13e44c4 have a [review record](../../docs/archive/reviews/claims-findings-pin-9f13e44c4/README.md), those of the move to 221bb8c4f [another](../../docs/archive/reviews/claims-findings-pin-221bb8c4f/README.md), those of the move to 01edfcf7a [a third](../../docs/archive/reviews/claims-findings-pin-01edfcf7a/README.md), and those of the move to d53719899 [a fourth](../../docs/archive/reviews/claims-findings-pin-d53719899/README.md). The move to 6236ed9e8 changes no placement; its [record](../../docs/archive/reviews/claims-findings-pin-6236ed9e8/README.md) says why. The move to 456715505 places A5-763 to A5-770 and rereads the older rows it changes ([record](../../docs/archive/reviews/claims-findings-pin-456715505/README.md)). The move to 84155ade4 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-84155ade4/README.md)). The move to 462401067 changes no placement ([record](../../docs/archive/reviews/claims-findings-pin-462401067/README.md)). The move to 7212ebfb5 places A5-771 to A5-793 ([record](../../docs/archive/reviews/claims-findings-pin-7212ebfb5/README.md)).
 
 `Result already in a proof tree stays where it is` also covers the rows whose
 statement class puts them in the other prover: an every-level law that
