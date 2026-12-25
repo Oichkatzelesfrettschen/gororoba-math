@@ -16,7 +16,7 @@ is the asset `a5-k2-cofactor-e8bar-vb-p32029.json` of the release `k2-certificat
 in no git history. A source changes through the generator: `--write` renders the directory and `--check`
 compares it.
 
-`ci/check_k2_instances.sh` is the gate of this directory and the `k2-instances` workflow runs it nightly, weekly
+`ci/check_k2_instances.sh` is the gate of this directory and the `k2-instances` workflow runs it each Wednesday, each Sunday
 with the checker's own reduction, and on dispatch; each hosted run fetches the release asset, compares its digest
 and fails without the drift verdict of the script. The admission gate `ci/check_rocq.sh` compiles and checks none of these modules (the changed tier scans
 a changed one for declared assumptions): one `rocq check` process over all
@@ -40,7 +40,7 @@ the table binding, which compiles in under a second:
   and 44 min 24 s at two (the last beside the pure-kernel pass above); peak 10.63 GB. With the table binding, on
   all 65 modules: 35 min 17 s at two compile jobs.
 
-The nightly run uses the bytecode machine; the weekly run and `gh workflow run k2-instances.yml -f kernel=pure`
+The Wednesday run uses the bytecode machine; the Sunday run and `gh workflow run k2-instances.yml -f kernel=pure`
 use the checker's own reduction.
 
 Measured on hosted runners (ubuntu-26.04, 16 GB, one compile job, all 65 modules):

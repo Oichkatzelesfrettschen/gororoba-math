@@ -36,10 +36,10 @@ rocq/analysis/GramWindow.v'
 # project-listed directories and the two order-listed directories are exactly
 # the two lists above, printing the difference. rocq/k2-instances holds the
 # rendered K2 certificate modules, which K2Split.order lists and
-# ci/check_k2_instances.sh compiles and checks nightly; rocq/iso-lift-columns
+# ci/check_k2_instances.sh compiles and checks twice a week; rocq/iso-lift-columns
 # holds the rendered columns 2 to 17 of the Iso lift, which
 # IsoLiftColumns.order lists and ci/check_iso_lift_columns.sh compiles and
-# checks nightly. The admission gate compiles and checks none of them. It
+# checks twice a week. The admission gate compiles and checks none of them. It
 # holds their inventory (order_sources_match below), its export comparison
 # lists their paths, and the changed tier scans a changed one for declared
 # assumptions and kernel-check switches.
