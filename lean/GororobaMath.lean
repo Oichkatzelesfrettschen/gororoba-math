@@ -337,6 +337,7 @@ public import GororobaMath.CayleyDickson.LevelFive
 public import GororobaMath.CayleyDickson.LevelFiveNullity
 public import GororobaMath.CayleyDickson.LevelFiveNormLaw
 public import GororobaMath.CayleyDickson.LevelFiveCriterion
+public import GororobaMath.CayleyDickson.VanishingProductValuation
 public import GororobaMath.CayleyDickson.MaximalTopology
 public import GororobaMath.CayleyDickson.FrameComponents
 public import GororobaMath.CayleyDickson.MorenoTopology
