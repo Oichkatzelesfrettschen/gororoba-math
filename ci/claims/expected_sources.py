@@ -104,9 +104,9 @@ QUANTUM_GRAM_TAIL = "4d1251ce5c5e780e1dd97eb6533c72c83dbcb7bb"
 QUANTUM_THREE_PLANE = "7f4667d694424315f0e0094c36f6f3c8e4e56ec6"
 # The Stiefel record over every dimension, read at the commit that states the shape of f_n modulo Q.
 QUANTUM_STIEFEL = "9c85454a7bf71fe31dde0f78897455fe77601684"
-# gororoba-quantum later splits the findings ledger: ledger.tsv holds the open rows and ledger_resolved.tsv the
-# resolved ones. A pin past that split needs an entry for each file, and `--write` renews every locator, since the line
-# numbers of both files differ from those of the one file.
+# gororoba-quantum splits the findings ledger into ledger.tsv, the open rows, and ledger_resolved.tsv, the resolved
+# ones. A pin past that split needs an entry for each file, and first a new path or line in the locator of every row
+# here that cites a finding, since `--write` keeps the locators it reads.
 PINS = {
     "docs/evidence/stiefel-pfaffian-higher/README.md": QUANTUM_STIEFEL,
     "docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md": QUANTUM_THREE_PLANE,
