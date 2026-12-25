@@ -11,6 +11,15 @@ status `owed`, and no GitHub issue is opened for it (owner, 2026-11-17).
 `ci/headline-results.tsv` are a different registry, whose rows are proved in
 both provers.
 
+`cited_as_proved.py --claims PATH` reports each claim of `registry/claims.toml`
+whose text says that a proof assistant checked it (for example
+"Kernel-checked" or "verified in Lean") while its ledger row is absent, holds
+a status other than `proved` or holds no proof. A match is a lead about the
+wording and covers a sentence that cites the check of another claim.
+`--fail-on-hit` turns a nonempty report into exit status 1, a missing or
+unparsed input gives 2, and no gate runs the script.
+`test_cited_as_proved.py` holds its tests.
+
 ## Columns
 
 The file is tab-separated with the header line

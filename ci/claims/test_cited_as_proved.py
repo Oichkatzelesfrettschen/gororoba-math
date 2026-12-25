@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Tests of cited_as_proved.py: "$PYTHON" -I -B ci/claims/test_cited_as_proved.py"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).with_name("cited_as_proved.py")
+HEADER = "source\tstatement\tquantifier\tplacement\tclause\tstatus\tproof\tnote\n"
+
+
+def claim(identifier: str, note: str) -> str:
+    return f'[[claim]]\nid = "{identifier}"\nstatus = "Verified"\nstatement = "s"\nstatus_note = "{note}"\n'
+
+
+def row(identifier: str, placement: str, status: str, proof: str) -> str:
+    return f'gororoba-open:{identifier}\t"s\tother\t{placement}\tc\t{status}\t{proof}\t-\n'
+
+
+class CitedAsProved(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.claims = Path(directory.name, "claims.toml")
+        self.ledger = Path(directory.name, "ledger.tsv")
+        self.claims.write_text(
+            claim("C-1", "Kernel-checked via Rocq") + claim("C-2", "Kernel-checked via Rocq"), encoding="utf-8"
+        )
+        self.ledger.write_text(
+            HEADER + row("C-1", "none", "no-proof-owed", "-") + row("C-2", "rocq", "proved", "a.v:t"),
+            encoding="utf-8",
+        )
+
+    def run_report(self, *options: str) -> subprocess.CompletedProcess[str]:
+        command = [sys.executable, "-I", "-B", str(SCRIPT), "--claims", str(self.claims), "--ledger", str(self.ledger)]
+        return subprocess.run([*command, *options], capture_output=True, text=True, check=False)  # noqa: S603
+
+    def test_lists_the_unproved_claim_alone(self) -> None:
+        result = self.run_report()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "C-1\tVerified\tno-proof-owed\tnone\tKernel-checked\n")
+
+    def test_fail_on_hit(self) -> None:
+        self.assertEqual(self.run_report("--fail-on-hit").returncode, 1)
+        self.claims.write_text(claim("C-2", "Kernel-checked via Rocq"), encoding="utf-8")
+        self.assertEqual(self.run_report("--fail-on-hit").returncode, 0)
+
+    def test_proved_without_a_proof_and_missing_row_are_listed(self) -> None:
+        self.ledger.write_text(HEADER + row("C-1", "rocq", "proved", "-"), encoding="utf-8")
+        listed = [line.split("\t")[:4] for line in self.run_report().stdout.splitlines()]
+        self.assertEqual(listed, [["C-1", "Verified", "proved", "rocq"], ["C-2", "Verified", "-", "-"]])
+
+    def test_unparsed_input(self) -> None:
+        self.claims.write_text("[[claim", encoding="utf-8")
+        self.assertEqual(self.run_report().returncode, 2)
+
+    def test_missing_input(self) -> None:
+        self.ledger.unlink()
+        self.assertEqual(self.run_report().returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

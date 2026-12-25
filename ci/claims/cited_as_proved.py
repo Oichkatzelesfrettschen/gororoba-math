@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""List registry claims that cite a machine check without a proved ledger row.
+
+    "$PYTHON" -I ci/claims/cited_as_proved.py --claims PATH [--ledger PATH] [--fail-on-hit]
+
+PATH of --claims is registry/claims.toml of gororoba-open. Each hit is one
+tab-separated line: claim, registry status, ledger status, ledger placement,
+matched phrase; a claim without a ledger row reads `-` in both ledger fields.
+Exit status: 0 after the listing, 1 under --fail-on-hit when it is nonempty,
+2 when an input is missing or does not parse.
+"""
+
+import argparse
+import csv
+import re
+import sys
+from pathlib import Path
+
+import tomllib
+
+LEDGER = Path(__file__).with_name("ledger.tsv")
+COLUMNS = ["source", "statement", "quantifier", "placement", "clause", "status", "proof", "note"]
+PREFIX = "gororoba-open:"
+PHRASE = re.compile(
+    r"""\b(?:
+        (?:kernel|machine)[- ](?:checked|verified)
+      | formally[ ](?:verified|proved|proven|checked)
+      | (?:rocq|coq|lean(?:[ ]4)?)[- ](?:verified|checked|proved|proven|certified)
+      | (?:verified|proved|proven|checked|certified)[ ](?:in|via|by|with)[ ](?:rocq|coq|lean)
+    )\b""",
+    re.IGNORECASE | re.VERBOSE,
+)
+
+
+class InputError(Exception):
+    pass
+
+
+def read_claims(path: Path) -> list[dict[str, object]]:
+    with path.open("rb") as handle:
+        claims = tomllib.load(handle).get("claim")
+    if not isinstance(claims, list) or not claims:
+        raise InputError(f"{path}: no [[claim]] table")
+    for claim in claims:
+        if not isinstance(claim, dict) or not all(isinstance(claim.get(key), str) for key in ("id", "status")):
+            raise InputError(f"{path}: a claim lacks a string id or status")
+    return claims
+
+
+def read_ledger(path: Path) -> dict[str, dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        # Statement cells hold unpaired and leading double quotes as text.
+        table = list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
+    if not table or table[0] != COLUMNS:
+        raise InputError(f"{path}: the header is not {' '.join(COLUMNS)}")
+    rows = {}
+    for number, cells in enumerate(table[1:], start=2):
+        if len(cells) != len(COLUMNS):
+            raise InputError(f"{path}:{number}: {len(cells)} columns, not {len(COLUMNS)}")
+        rows[cells[0]] = dict(zip(COLUMNS, cells, strict=True))
+    return rows
+
+
+def cited_phrase(claim: dict[str, object]) -> str | None:
+    for value in claim.values():
+        if isinstance(value, str) and (match := PHRASE.search(value)):
+            return " ".join(match.group(0).split())
+    return None
+
+
+def hits(claims: list[dict[str, object]], ledger: dict[str, dict[str, str]]) -> list[str]:
+    lines = []
+    for claim in claims:
+        phrase = cited_phrase(claim)
+        if phrase is None:
+            continue
+        row = ledger.get(f"{PREFIX}{claim['id']}")
+        if row is not None and row["status"] == "proved" and row["proof"] not in ("", "-"):
+            continue
+        status, placement = (row["status"], row["placement"]) if row else ("-", "-")
+        lines.append("\t".join((str(claim["id"]), str(claim["status"]), status, placement, phrase)))
+    return lines
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="List claims cited as machine-checked without a proved ledger row.")
+    parser.add_argument("--claims", type=Path, required=True, help="registry/claims.toml of gororoba-open")
+    parser.add_argument("--ledger", type=Path, default=LEDGER, help="claims ledger (default: beside this script)")
+    parser.add_argument("--fail-on-hit", action="store_true", help="exit 1 when a claim is listed")
+    args = parser.parse_args()
+    try:
+        lines = hits(read_claims(args.claims), read_ledger(args.ledger))
+    except (InputError, OSError, ValueError, csv.Error) as error:
+        print(f"cited_as_proved: {error}", file=sys.stderr)
+        return 2
+    for line in lines:
+        print(line)
+    return 1 if args.fail_on_hit and lines else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
