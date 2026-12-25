@@ -24,7 +24,7 @@ class CitedAsProved(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.claims = Path(directory.name, "claims.toml")
-        self.ledger = Path(directory.name, "ledger.tsv")
+        self.ledger = Path(directory.name, "rows.tsv")
         self.claims.write_text(
             claim("C-1", "Kernel-checked via Rocq") + claim("C-2", "Kernel-checked via Rocq"), encoding="utf-8"
         )
@@ -41,6 +41,17 @@ class CitedAsProved(unittest.TestCase):
         result = self.run_report()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "C-1\tVerified\tno-proof-owed\tnone\tKernel-checked\n")
+
+    def test_the_ledger_pair_is_read_together(self) -> None:
+        opened, resolved = self.ledger.with_name("ledger.tsv"), self.ledger.with_name("ledger_resolved.tsv")
+        opened.write_text(HEADER + row("C-1", "rocq", "owed", "-"), encoding="utf-8")
+        resolved.write_text(HEADER + row("C-2", "rocq", "proved", "a.v:t"), encoding="utf-8")
+        self.ledger = opened
+        self.assertEqual(self.run_report().returncode, 2)
+        result = self.run_report(str(resolved))
+        self.assertEqual(result.stdout, "C-1\tVerified\towed\trocq\tKernel-checked\n", result.stderr)
+        resolved.write_text(HEADER + row("C-1", "rocq", "proved", "a.v:t"), encoding="utf-8")
+        self.assertEqual(self.run_report(str(resolved)).returncode, 2)
 
     def test_fail_on_hit(self) -> None:
         self.assertEqual(self.run_report("--fail-on-hit").returncode, 1)

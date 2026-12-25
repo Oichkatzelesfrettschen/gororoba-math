@@ -72,6 +72,8 @@ def read_registry(paths: list[Path]) -> list[dict[str, object]]:
 
 
 def read_ledger(paths: list[Path]) -> dict[str, dict[str, str]]:
+    if len({path.name for path in paths} & {path.name for path in LEDGERS}) == 1:
+        raise InputError("ledger.tsv and ledger_resolved.tsv are read together")
     rows: dict[str, dict[str, str]] = {}
     for path in paths:
         with path.open(encoding="utf-8", newline="") as handle:

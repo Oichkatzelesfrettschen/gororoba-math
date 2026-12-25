@@ -222,6 +222,8 @@ def read_table(path: Path) -> list[list[str]]:
 def read_ledger() -> list[list[str]]:
     """The header and the rows of the open and the resolved ledger file, in source order."""
     tables = [read_table(path) for path in LEDGERS]
+    if not all(tables) or tables[0][0] != tables[1][0]:
+        raise SourceError("a ledger file is empty, or the headers of the two differ")
     return [tables[0][0], *sorted((row for table in tables for row in table[1:]), key=lambda row: row[0])]
 
 

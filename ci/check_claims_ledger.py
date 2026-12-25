@@ -173,10 +173,8 @@ def sort_tables() -> int:
     tables = read_tables()
     for name, table in tables.items():
         for number, row in enumerate(table, start=1):
-            if len(row) != len(HEADER) or (number == 1) != (row == HEADER):
-                print(
-                    f"{name}:{number}: not a header or a row of {len(HEADER)} columns; no file written", file=sys.stderr
-                )
+            if len(row) != len(HEADER) or (number == 1) != (row == HEADER) or (number > 1 and row[5] not in STATUSES):
+                print(f"{name}:{number}: not a header or a row with a known status; no file written", file=sys.stderr)
                 return 1
         if not table:
             print(f"{name}: empty; no file written", file=sys.stderr)
@@ -184,8 +182,12 @@ def sort_tables() -> int:
     rows = joined(tables)
     for name in tables:
         held = [HEADER, *(row for row in rows[1:] if ledger_file(row) == name)]
-        (ROOT / name).write_text("".join("\t".join(row) + "\n" for row in held), encoding="utf-8")
+        staged = ROOT / (name + ".staged")
+        staged.write_text("".join("\t".join(row) + "\n" for row in held), encoding="utf-8")
         print(f"check_claims_ledger: {name} holds {len(held) - 1} rows")
+    # Both files are written before either is replaced, since a moved row would otherwise be in neither.
+    for name in tables:
+        (ROOT / (name + ".staged")).replace(ROOT / name)
     return 0
 
 
