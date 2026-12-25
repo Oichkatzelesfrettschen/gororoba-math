@@ -384,6 +384,12 @@ public import GororobaMath.CayleyDickson.SignPattern
 public import GororobaMath.CayleyDickson.StiefelIndexGroup
 public import GororobaMath.Analysis.PolynomialZeroSetDimension
 public import GororobaMath.CayleyDickson.StiefelZeroDivisorDimension
+public import GororobaMath.CayleyDickson.DoublyPureRank
+public import GororobaMath.CayleyDickson.KoebisuDoublyPure
+public import GororobaMath.CayleyDickson.SplitCoordinates
+public import GororobaMath.CayleyDickson.StiefelSpectrumPoint
+public import GororobaMath.CayleyDickson.CofactorIrreducible
+public import GororobaMath.CayleyDickson.StiefelComponents
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic
 public import GororobaMath.Surreal.TruncatedHahn

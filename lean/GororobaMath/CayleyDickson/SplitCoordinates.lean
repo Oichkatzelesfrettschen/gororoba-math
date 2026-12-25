@@ -17,12 +17,12 @@ indices of level `k` and the coordinate `t` of the newest unit. In the split coo
 
 ## Main results
 
-* `Tower.splitCofactor_comp_neg`: it is even or odd in `t`.
+* `Tower.splitCofactor_neg`: it is even or odd in `t`.
 * `Tower.splitCofactor_swap`: exchanging `a` with `b` and `t` with `-t` changes it by a sign.
 * `Tower.splitCofactor_coeff_zero`: at `t = 0` it is `± (a · b) f'(a) f'(b)`, `f'` the cofactor
   polynomial of level `k`.
 * `Tower.isUnit_leadingCoeff_splitCofactor`: its leading coefficient in `t` is a unit.
-* `Tower.exists_eigenvector_of_splitCofactor_eq_zero`: at a root `t` the square of left
+* `Tower.exists_eigenvector_of_splitValue_eq_zero`: at a root `t` the square of left
   multiplication by the vector with `t` replaced by `0` has the eigenvalue `t²`.
 -/
 
