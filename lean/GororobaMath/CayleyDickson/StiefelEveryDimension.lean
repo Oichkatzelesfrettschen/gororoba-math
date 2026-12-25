@@ -24,10 +24,10 @@ of `x` (`LeftSystem`). When `a`, `b`, `c` come from the level below, the first h
 quarters satisfy the same system and the second halves a system of right products alone
 (`RightSystem`), because `mk a 0 * mk u v = mk (a * u) (v * a)` and
 `mk u v * mk a 0 = mk (u * a) (v * star a)`. One more doubling carries `RightSystem` for
-`a, b, c` into itself and into the one for `star a, star b, star c`. So the zero solution is the only one at every level once
-it is at level 4, where three square integer systems of order 64 remain. The exact inverses of the
-first two are the certificates below; the third is the second one under the automorphism
-`e_p ↦ χ(p) e_p` with the sign character `χ` that is `-1` on `1`, `2`, `4` and `1` on `8`.
+`a, b, c` into itself and into the one for `star a, star b, star c`. So the zero solution is the
+only one at every level once it is at level 4, where three square integer systems of order 64
+remain. The exact inverses of the first two are the certificates below; the third is the second one
+under the automorphism `e_p ↦ χ(p) e_p` with the sign character `χ` that is `-1` on `1`, `2`, `4` and `1` on `8`.
 
 ## Main results
 
