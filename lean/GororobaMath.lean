@@ -111,6 +111,7 @@ public import GororobaMath.CayleyDickson.MomentSpectrumBound
 public import GororobaMath.CayleyDickson.MulNormBound
 public import GororobaMath.CayleyDickson.NestedProductNorm
 public import GororobaMath.CayleyDickson.HalvingTrilinear
+public import GororobaMath.CayleyDickson.HalvingTrilinearNorm
 public import GororobaMath.CayleyDickson.NullOperandFactor
 public import GororobaMath.CayleyDickson.NullOperandCount
 public import GororobaMath.CayleyDickson.NullOperandPure
