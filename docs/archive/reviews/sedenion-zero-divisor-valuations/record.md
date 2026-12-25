@@ -11,6 +11,7 @@ Rounds:
 3. opencode on deepseek-v4.1-flash (high), read-only, at 5040cb2e9, with the dispositions of round 1.
 4. Fixes in 3eb2374cd and 80c439ea9. On 80c439ea9 `lake build --wfail GororobaMath` completes (19767 jobs), the axiom
    audit of the module reports 15 declarations and 0 outside the allow list, and `ci/replay_modules.lean` passes.
+5. The Advisor, on 35ea9eeaa with the reconciliation below: no finding on the module.
 
 | Finding | Source | Disposition |
 |---|---|---|
