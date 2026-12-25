@@ -600,5 +600,37 @@ grep -q -x -F "PASS $good" "$work/replay-batch.out" &&
   exit 1
 }
 echo "check: a batch of $good and the fixture exits nonzero, passes $good and names ReplayFixture.bogus"
+# A file of the module system keeps its proofs in .olean.private, and its .olean holds each theorem as an axiom, so the
+# driver has to refuse such a module when that part, or the .olean.server part read before it, is missing.
+mkdir "$work/parts"
+replay_part() {
+  lake env env LEAN_PATH="$work/parts" lean --run "$root/ci/replay_modules.lean" PartFixture >"$work/parts/out" 2>&1
+}
+printf 'module\npublic theorem part : 2 + 2 = 4 := rfl\n' >"$work/parts/PartFixture.lean"
+lake env lean --root="$work/parts" -o "$work/parts/PartFixture.olean" "$work/parts/PartFixture.lean" >"$work/parts/out" 2>&1 &&
+  [ -f "$work/parts/PartFixture.olean.private" ] && [ -f "$work/parts/PartFixture.olean.server" ] || {
+  cat "$work/parts/out" >&2
+  echo "check: the module-system fixture did not compile to its private and server parts" >&2
+  exit 1
+}
+if ! replay_part || ! grep -q -x -F "PASS PartFixture" "$work/parts/out"; then
+  cat "$work/parts/out" >&2
+  echo "check: the kernel replay did not pass a good file of the module system" >&2
+  exit 1
+fi
+for level in private server; do
+  mv "$work/parts/PartFixture.olean.$level" "$work/parts/moved"
+  if replay_part; then
+    echo "check: the kernel replay passed a module without its $level part" >&2
+    exit 1
+  fi
+  grep -q -F "PartFixture.olean.$level' of module PartFixture does not exist" "$work/parts/out" || {
+    cat "$work/parts/out" >&2
+    echo "check: the kernel replay failed on a missing $level part without naming it" >&2
+    exit 1
+  }
+  mv "$work/parts/moved" "$work/parts/PartFixture.olean.$level"
+done
+echo "check: the replay refuses a module whose private or server part is missing"
 echo "check: kernel replay accepted $(wc -l <"$work/modules.txt") tracked module(s) and rejected the fixture"
 echo "check: passed"

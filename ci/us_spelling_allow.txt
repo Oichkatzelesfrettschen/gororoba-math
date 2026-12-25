@@ -1,5 +1,5 @@
 # Added text that ci/check_us_spelling.py passes: "path GLOB" leaves files unread, "text PHRASE" passes a quoted
-# title, a name or an upstream identifier.
+# title, a name or an upstream identifier, "emoji GLOB" lets files of upstream text or captured output add an emoji.
 # The checker's own fixtures hold British words.
 path ci/check_us_spelling.py
 # Declarations of the ported Lean_VOA sources (docs/upstream-ports.md, LatticesAndCodes).
