@@ -11,9 +11,9 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 /-!
 # Stiefel elements on one index group of order 16
 
-A set of indices closed under exclusive or is an index group. A real Stiefel element whose nonzero
-coordinates and the newest index lie in one index group of order 16 is a zero divisor, at every
-level from 5 on.
+A set of indices closed under exclusive or is an index group. A real Stiefel element `mk p q` is a
+zero divisor, at every level from 5 on, when the nonzero coordinates of both halves and the newest
+index of the level of the halves lie in one index group of order 16.
 
 For `α = (a - ι b) / 2` and `β = (a + ι b) / 2` the kernel equation `u (u x) = ζ² x` of
 `Tower.exists_annihilator_of_square` has the solution `x = (c, ι c)` for every `c` with

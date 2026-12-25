@@ -21,10 +21,11 @@ public import Mathlib.Topology.MetricSpace.HausdorffDimension
 /-!
 # The real dimension of complex polynomial cones
 
-The zero cone of one polynomial in `m` complex variables has Hausdorff dimension `2 m - 2` in every
-neighborhood of each of its points, and its section with the quadric `∑ z_j² = 0` has dimension
-`2 m - 4` unless the polynomial vanishes on the whole quadric. On the sphere of the vectors of norm
-`√2` each dimension drops by one.
+The zero cone of one nonzero polynomial in `m ≥ 2` complex variables has Hausdorff dimension
+`2 m - 2` in every neighborhood of each of its points, and its section with the quadric
+`∑ z_j² = 0` has dimension `2 m - 4` for `m ≥ 3` unless the polynomial vanishes on the whole
+quadric. Each statement assumes that the cone holds a nonzero point. On the sphere of the
+vectors of norm `√2` each dimension drops by one.
 
 The upper bounds cover a zero set by countably many differentiable images of subsets of `ℝ ^ d`:
 where a partial derivative does not vanish, the set is a graph, and the points where all of them

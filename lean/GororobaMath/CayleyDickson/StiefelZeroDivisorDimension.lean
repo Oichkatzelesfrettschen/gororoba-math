@@ -12,8 +12,11 @@ public import GororobaMath.CayleyDickson.StiefelSupport
 A Stiefel element is `mk p q` with pure halves of equal norm and zero dot product. The complex
 coordinates `z = p + i q` identify the pairs of pure elements with `ℂ ^ (2 ^ k - 1)`
 (`Tower.exists_complexCoordinate_eq`, `Tower.complexCoordinate_inj`), the Stiefel elements with the
-quadric `∑ z_b² = 0`, and the Stiefel zero divisors with the common zeros of that form and the
-cofactor polynomial.
+quadric `∑ z_b² = 0`, and from level 4 on the Stiefel zero divisors with the common zeros of that
+form and the cofactor polynomial (`Tower.stiefelZeroDivisorSet_eq`). A zero divisor here is an
+element `y` with `y * x = 0` for some `x ≠ 0`, and the zero element belongs to both sets. The
+Hausdorff dimension refers to the maximum metric of the coordinates, which is equivalent to the
+Euclidean one.
 
 ## Main results
 
@@ -21,9 +24,11 @@ cofactor polynomial.
   real dimension at least 4.
 * `Tower.dimH_stiefelZeroDivisorSet`: at every level `n = k + 1 ≥ 6` the Stiefel zero divisors have
   Hausdorff dimension `2 ^ n - 6` in every neighborhood of each of them, and the unit pairs among
-  them `2 ^ n - 7`.
-* `Tower.dimH_stiefelSet`: the Stiefel elements have dimension `2 ^ n - 4` in the same sense and the
-  unit pairs `2 ^ n - 5`, so the zero divisors have codimension 2.
+  them `2 ^ n - 7`. The set is a cone (`Tower.smul_mem_stiefelZeroDivisorSet`) and holds unit pairs
+  (`Tower.exists_mem_stiefelZeroDivisorSet_sqNorm`).
+* `Tower.totalDegree_cofactorPolynomial`: the cofactor polynomial has degree `2 ^ (n - 2) - 2`.
+* `Tower.dimH_stiefelSet`: at every level `n ≥ 4` the Stiefel elements have dimension `2 ^ n - 4`
+  in the same sense and the unit pairs `2 ^ n - 5`, so the zero divisors have codimension 2.
 -/
 
 @[expose] public section
@@ -209,9 +214,45 @@ theorem card_nonzeroIndex (k : ℕ) : Fintype.card (NonzeroIndex k) = 2 ^ k - 1 
   rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq,
     Fintype.card_congr BitVec.equivFin.toEquiv, Fintype.card_fin]
 
-/-- A nonzero Stiefel zero divisor on two basis elements. -/
-theorem exists_mem_stiefelZeroDivisorSet_ne_zero (hk : 3 ≤ k) :
-    ∃ z ∈ stiefelZeroDivisorSet k, z ≠ 0 := by
+/-- The cofactor polynomial is nonzero: left multiplication by `mk (e a) 0` preserves the norm. -/
+theorem cofactorPolynomial_ne_zero (hk : 2 ≤ k) : cofactorPolynomial k hk ≠ 0 := by
+  intro h0
+  obtain ⟨⟨a, ha⟩⟩ : Nonempty (NonzeroIndex k) := Fintype.card_pos_iff.1 (by
+    have h4 : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+    rw [card_nonzeroIndex]
+    omega)
+  have hsq : ∀ x : ℝ, 0 ≤ x * x := mul_self_nonneg
+  have hy : mk (e ℝ k a) 0 ≠ 0 := fun h => e_ne_zero (R := ℝ) k a (mk_inj.1 (h : _ = mk 0 0)).1
+  obtain ⟨x, hx0, hx⟩ := (exists_mul_eq_zero_iff_cofactorValue hk
+    (by rw [re_e, ite_eq_right ha]) (by rw [re_eq_repr_zero, _root_.map_zero]; rfl) hy).2
+      (by rw [cofactorValue, h0, _root_.map_zero])
+  obtain ⟨u, v, rfl⟩ : ∃ u v : Tower ℝ k, mk u v = x := ⟨x.1, x.2, rfl⟩
+  rw [mk_zero_mul_mk] at hx
+  obtain ⟨h1, h2⟩ := mk_inj.1 (hx : _ = mk 0 0)
+  have hu : u = 0 := eq_zero_of_dot_self_eq_zero hsq (by
+    rw [← dot_e_mul_self a u, h1, dot_zero_left])
+  have hv : v = 0 := eq_zero_of_dot_self_eq_zero hsq (by
+    rw [← dot_mul_e_self a v, h2, dot_zero_left])
+  exact hx0 (by rw [hu, hv]; rfl)
+
+theorem totalDegree_cofactorPolynomial (hk : 2 ≤ k) :
+    (cofactorPolynomial k hk).totalDegree = 2 ^ (k - 1) - 2 :=
+  (isHomogeneous_cofactorPolynomial hk).totalDegree (cofactorPolynomial_ne_zero hk)
+
+/-- The Stiefel zero divisors form a complex cone. -/
+theorem smul_mem_stiefelZeroDivisorSet (hk : 3 ≤ k) {z : NonzeroIndex k → ℂ}
+    (hz : z ∈ stiefelZeroDivisorSet k) (c : ℂ) : c • z ∈ stiefelZeroDivisorSet k := by
+  rw [stiefelZeroDivisorSet_eq hk] at hz ⊢
+  obtain ⟨h1, h2⟩ := hz
+  refine ⟨?_, by rw [eval_smul_complexCofactor, h2, mul_zero]⟩
+  have h3 : ∑ b, (c • z) b ^ 2 = c ^ 2 * ∑ b, z b ^ 2 := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun b _ => by rw [Pi.smul_apply, smul_eq_mul, mul_pow]
+  rw [h3, h1, mul_zero]
+
+/-- Two basis elements form a unit pair among the Stiefel zero divisors. -/
+theorem exists_mem_stiefelZeroDivisorSet_sqNorm (hk : 3 ≤ k) :
+    ∃ z ∈ stiefelZeroDivisorSet k, sqNorm z = 2 := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   have lt : ∀ m, m < 8 → m < 2 ^ (j + 1) := fun m hm => hm.trans_le (by
     calc 8 = 2 ^ 3 := by norm_num
@@ -235,12 +276,18 @@ theorem exists_mem_stiefelZeroDivisorSet_ne_zero (hk : 3 ≤ k) :
   refine ⟨complexCoordinate (e ℝ (j + 1) a) (e ℝ (j + 1) b), ⟨_, _, hp, hq, h1, h2,
     stiefel_zero_divisor_of_card_le_four (by omega) hp hq h1 h2 {a, b}
       (Finset.card_le_two.trans (by norm_num)) (fun c hc => ?_)
-      fun c hc => ?_, rfl⟩, fun h0 => ?_⟩
+      fun c hc => ?_, rfl⟩, ?_⟩
   · rw [repr_e, ite_eq_right fun h => hc (by simp [h])]
   · rw [repr_e, ite_eq_right fun h => hc (by simp [h])]
-  · have h3 := congrFun h0 ⟨a, ha⟩
-    have h4 := congrArg Complex.re h3
-    simp [complexCoordinate, repr_e] at h4
+  · rw [sqNorm_complexCoordinate hp hq, dot_e_e, dot_e_e, ite_eq_left rfl, ite_eq_left rfl]
+    norm_num
+
+theorem exists_mem_stiefelZeroDivisorSet_ne_zero (hk : 3 ≤ k) :
+    ∃ z ∈ stiefelZeroDivisorSet k, z ≠ 0 := by
+  obtain ⟨z, hz, h2⟩ := exists_mem_stiefelZeroDivisorSet_sqNorm hk
+  refine ⟨z, hz, fun h0 => ?_⟩
+  rw [h0] at h2
+  simp [sqNorm] at h2
 
 /-- From level 6 on (`k ≥ 5`), the Stiefel zero divisors form a cone of pure real dimension
 `2 ^ (k + 1) - 6`: every neighborhood of each of them holds a part of that Hausdorff dimension.
