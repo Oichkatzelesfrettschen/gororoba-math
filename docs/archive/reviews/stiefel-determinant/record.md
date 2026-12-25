@@ -31,6 +31,13 @@ record, and no declaration.
 | same | same | The row on index groups says "support S" where the theorem bounds the halves | Refuted: the source defines `S` as the indices `k` with `z_k != 0`, `z = p + i q` |
 | same | same | Conjecture: the restriction of `f` to an index group of order 16 is not identically zero | Boundary: outside this change |
 
+| Advisor | `54e7d5306` | The row A5-364 reads `proved` while its ledger statement is cut at 30 words | confirmed on the full source row: its clauses are the zero divisor, `N^4 \|Q G\|^4`, and `\|Pf A(z, conj z)\|^4`, the last by `borderedPfaffian_eq` at `w = conj z`, now cited |
+| same | same | The pull-request text names an earlier head and no tier | Fixed in the pull-request text |
+| same | same | The two conjectures need a durable home | the open questions of the Stiefel record in gororoba-quantum, `docs/evidence/stiefel-pfaffian-higher/README.md` |
+
+The agy launcher ended with exit 5 because `.git/config` changed during the run. The change is the branch-tracking
+entries of another branch of the same repository; the reviewed worktree is unchanged and the report is complete.
+
 ## Not run
 
 `sh ci/check.sh` over the whole library: the nightly and on-demand workflow holds it.
