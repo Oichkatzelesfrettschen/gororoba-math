@@ -18,11 +18,11 @@ The determinant of left multiplication by a doubly pure element is `N ^ 4` times
 `Q(z) G(z)` and of its conjugate (`Tower.det_mulLeft_eq`, `Tower.cofactorPolynomial_four`), with
 `Q` the quadratic form and `G = Q ^ 2 - 4 (U V - W ^ 2)` for the seven imaginary coordinates of
 each octonion half. At a real `z`, where `b = 0`, `G` is `|a| ^ 4 - 4 w(a) ^ 2`, the polynomial
-whose
-vanishing marks the zero divisors of the sedenions. Over an ordered field `-1` is no square, so
-`Q(z) = 0` and `G(z) = 0` are two real equations each. The real case of the criterion is
+whose vanishing marks the zero divisors of the sedenions. Over an ordered field `-1` is no
+square, so `Q(z) = 0` and `G(z) = 0` are two real equations each. The real case of the criterion is
 `Tower.exists_mul_eq_zero_iff_level_five`; the proof here runs it in the algebraic closure of any
-linearly ordered field.
+field with a partial order that is compatible with addition and in which every square is
+nonnegative (`hsq`), as in `GororobaMath.CayleyDickson.SedenionCriterion`.
 
 When `q` and `s` are imaginary too, `G` is the product of the quadratic forms at
 `(p - s) + i (q + r)` and `(p + s) + i (r - q)`, so each factor vanishes on an orthogonal pair of
@@ -32,8 +32,8 @@ unless they agree, which gives the exact list of coordinate valuations on that s
 
 ## Main results
 
-* `Tower.mk_isLeftZeroDivisor_level_five_iff`: the zero divisors of level 5 over a linearly
-  ordered field.
+* `Tower.mk_isLeftZeroDivisor_level_five_iff`: the zero divisors of level 5 over an ordered
+  field.
 * `Tower.mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero`: the same for four imaginary octonion
   halves, as three orthogonal pairs of equal norm.
 * `Tower.exists_isLeftZeroDivisor_level_five_val_iff`: the coordinate valuations of the latter, over
@@ -153,7 +153,8 @@ def quarticRe (p q r s : Tower K 3) : K :=
       2 * dot 3 p r * (2 * (dot 3 q s - re 3 q * re 3 s)) -
       ((dot 3 p q - dot 3 r s) ^ 2 - (dot 3 p s + dot 3 r q) ^ 2))
 
-/-- The imaginary part of the quartic `G` at `z = a + i b`. -/
+/-- The imaginary part of the quartic `G` at `z = a + i b` for `a = mk p q`, `b = mk r s` with
+imaginary `p` and `r`. -/
 def quarticIm (p q r s : Tower K 3) : K :=
   2 * (dot 4 (mk p q) (mk p q) - dot 4 (mk r s) (mk r s)) * (2 * dot 4 (mk p q) (mk r s)) -
     4 * ((dot 3 p p - dot 3 r r) * (2 * (dot 3 q s - re 3 q * re 3 s)) +
@@ -235,20 +236,20 @@ end Determinant
 
 section Criterion
 
-variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
+variable {K : Type u} [Field K] [PartialOrder K] [IsOrderedAddMonoid K] [StarRing K]
   [TrivialStar K]
 
 omit [StarRing K] [TrivialStar K] in
 /-- Over an ordered field a square root of `-1` is independent of the image. -/
-theorem map_add_mul_map_eq_zero_iff {L : Type w} [Field L] (φ : K →+* L) {ε : L}
-    (hε : ε * ε = -1) (x y : K) : φ x + ε * φ y = 0 ↔ x = 0 ∧ y = 0 := by
+theorem map_add_mul_map_eq_zero_iff (hsq : ∀ x : K, 0 ≤ x * x) {L : Type w} [Field L]
+    (φ : K →+* L) {ε : L} (hε : ε * ε = -1) (x y : K) : φ x + ε * φ y = 0 ↔ x = 0 ∧ y = 0 := by
   constructor
   · intro h
     have h1 : φ (x * x + y * y) = 0 := by
       rw [_root_.map_add, _root_.map_mul, _root_.map_mul]
       linear_combination (φ x - ε * φ y) * h + φ y * φ y * hε
     have h2 := (map_eq_zero φ).1 h1
-    have h3 := (add_eq_zero_iff_of_nonneg_left (mul_self_nonneg x) (mul_self_nonneg y)).1 h2
+    have h3 := (add_eq_zero_iff_of_nonneg_left (hsq x) (hsq y)).1 h2
     exact ⟨mul_self_eq_zero.1 h3.1, mul_self_eq_zero.1 h3.2⟩
   · rintro ⟨rfl, rfl⟩
     simp
@@ -257,7 +258,7 @@ theorem map_add_mul_map_eq_zero_iff {L : Type w} [Field L] (φ : K →+* L) {ε 
 `a = mk p q`, `b = mk r s` is a left zero divisor exactly when `a` and `b` are imaginary and one
 of two complex equations holds at `z = a + i b`: `Q(z) = 0`, so `|a| = |b|` and `a ⊥ b`, or
 `G(z) = 0`. -/
-theorem mk_isLeftZeroDivisor_level_five_iff (p q r s : Tower K 3) :
+theorem mk_isLeftZeroDivisor_level_five_iff (hsq : ∀ x : K, 0 ≤ x * x) (p q r s : Tower K 3) :
     ((mk (mk p q) (mk r s) : Tower K 5) ≠ 0 ∧
       ∃ x : Tower K 5, x ≠ 0 ∧ mk (mk p q) (mk r s) * x = 0) ↔
     (mk (mk p q) (mk r s) : Tower K 5) ≠ 0 ∧ re 3 p = 0 ∧ re 3 r = 0 ∧
@@ -275,7 +276,7 @@ theorem mk_isLeftZeroDivisor_level_five_iff (p q r s : Tower K 3) :
     have hε1 : ε * ε = -1 := hε.symm
     have hε2 : -ε * -ε = -1 := by rw [neg_mul_neg, hε1]
     have h2 : (2 : AlgebraicClosure K) ≠ 0 := by
-      have h := (map_ne_zero φ).2 (two_ne_zero (α := K))
+      have h := (map_ne_zero φ).2 (two_ne_zero_of_sq_nonneg hsq)
       rwa [map_ofNat] at h
     have hz (δ : AlgebraicClosure K) (hδ : δ * δ = -1) :
         evalAt (fun a => (basis _ 4).repr (map φ 4 (mk p q)) a +
@@ -300,19 +301,19 @@ theorem mk_isLeftZeroDivisor_level_five_iff (p q r s : Tower K 3) :
       (by rw [re_map]; exact (congrArg φ hr).trans (_root_.map_zero φ)), hz1, hz2, dot_map, dot_map,
       ← _root_.map_add] at hdet
     have hN : dot 4 (mk p q) (mk p q) + dot 4 (mk r s) (mk r s) ≠ 0 := by
-      have h := dot_self_ne_zero (R := K) mul_self_nonneg hy
+      have h := dot_self_ne_zero hsq hy
       rwa [dot_mk] at h
-    have e1 := map_add_mul_map_eq_zero_iff φ hε1
+    have e1 := map_add_mul_map_eq_zero_iff hsq φ hε1
     have e2 : ∀ x y : K, φ x - ε * φ y = 0 ↔ x = 0 ∧ y = 0 := fun x y => by
       rw [sub_eq_add_neg, ← neg_mul]
-      exact map_add_mul_map_eq_zero_iff φ hε2 x y
+      exact map_add_mul_map_eq_zero_iff hsq φ hε2 x y
     rw [exists_mul_eq_zero_iff_det, ← map_eq_zero φ, hdet]
     simp only [mul_eq_zero, pow_eq_zero_iff (two_ne_zero), pow_eq_zero_iff (four_ne_zero),
-      map_eq_zero, hN, false_or, e1, e2, sub_eq_zero, two_ne_zero, or_self]
+      map_eq_zero, hN, false_or, e1, e2, sub_eq_zero, two_ne_zero_of_sq_nonneg hsq, or_self]
   constructor
   · rintro ⟨x, hx, hyx⟩
     obtain ⟨c, d, rfl⟩ : ∃ c d : Tower K 4, x = mk c d := ⟨_, _, rfl⟩
-    obtain ⟨hp, hr, -, -⟩ := re_halves_eq_zero_of_mk_mul_eq_zero mul_self_nonneg hyx hy hx
+    obtain ⟨hp, hr, -, -⟩ := re_halves_eq_zero_of_mk_mul_eq_zero hsq hyx hy hx
     exact ⟨hp, hr, (key hp hr).1 ⟨_, hx, hyx⟩⟩
   · rintro ⟨hp, hr, h⟩
     exact (key hp hr).2 h
@@ -320,8 +321,8 @@ theorem mk_isLeftZeroDivisor_level_five_iff (p q r s : Tower K 3) :
 omit [TrivialStar K] in
 /-- The quartic factors when the four octonion halves are imaginary: `G = f² g²` for
 `f = (p - s) + i (q + r)` and `g = (p + s) + i (r - q)`. -/
-theorem quartic_eq_zero_iff_of_re_eq_zero {p q r s : Tower K 3} (hq : re 3 q = 0)
-    (hs : re 3 s = 0) : quarticRe p q r s = 0 ∧ quarticIm p q r s = 0 ↔
+theorem quartic_eq_zero_iff_of_re_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) {p q r s : Tower K 3}
+    (hq : re 3 q = 0) (hs : re 3 s = 0) : quarticRe p q r s = 0 ∧ quarticIm p q r s = 0 ↔
       (dot 3 (p - s) (p - s) = dot 3 (q + r) (q + r) ∧ dot 3 (p - s) (q + r) = 0) ∨
       (dot 3 (p + s) (p + s) = dot 3 (r - q) (r - q) ∧ dot 3 (p + s) (r - q) = 0) := by
   have h1 : quarticRe p q r s =
@@ -348,25 +349,25 @@ theorem quartic_eq_zero_iff_of_re_eq_zero {p q r s : Tower K 3} (hq : re 3 q = 0
     have h : (a * a + 2 * b * (2 * b)) * (c * c + 2 * d * (2 * d)) = 0 := by
       linear_combination (a * c - 2 * b * (2 * d)) * e1 + (a * (2 * d) + 2 * b * c) * e2
     have hz : ∀ x y : K, x * x + 2 * y * (2 * y) = 0 → x = 0 ∧ y = 0 := fun x y hxy => by
-      have h3 := (add_eq_zero_iff_of_nonneg_left (mul_self_nonneg x)
-        (mul_self_nonneg (2 * y))).1 hxy
+      have h3 := (add_eq_zero_iff_of_nonneg_left (hsq x) (hsq (2 * y))).1 hxy
       exact ⟨mul_self_eq_zero.1 h3.1,
-        (mul_eq_zero.1 (mul_self_eq_zero.1 h3.2)).resolve_left two_ne_zero⟩
+        (mul_eq_zero.1 (mul_self_eq_zero.1 h3.2)).resolve_left (two_ne_zero_of_sq_nonneg hsq)⟩
     exact (mul_eq_zero.1 h).imp (hz a b) (hz c d)
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp
 
 /-- The zero divisors of level 5 with four imaginary octonion halves: `a = mk p q` and
 `b = mk r s` have equal norm and are orthogonal, or one of the pairs `(p - s, q + r)` and
 `(p + s, r - q)` of octonions does. -/
-theorem mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero {p q r s : Tower K 3} (hp : re 3 p = 0)
-    (hq : re 3 q = 0) (hr : re 3 r = 0) (hs : re 3 s = 0) :
+theorem mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero (hsq : ∀ x : K, 0 ≤ x * x)
+    {p q r s : Tower K 3} (hp : re 3 p = 0) (hq : re 3 q = 0) (hr : re 3 r = 0)
+    (hs : re 3 s = 0) :
     ((mk (mk p q) (mk r s) : Tower K 5) ≠ 0 ∧
       ∃ x : Tower K 5, x ≠ 0 ∧ mk (mk p q) (mk r s) * x = 0) ↔
     (mk (mk p q) (mk r s) : Tower K 5) ≠ 0 ∧
       ((dot 4 (mk p q) (mk p q) = dot 4 (mk r s) (mk r s) ∧ dot 4 (mk p q) (mk r s) = 0) ∨
         (dot 3 (p - s) (p - s) = dot 3 (q + r) (q + r) ∧ dot 3 (p - s) (q + r) = 0) ∨
         (dot 3 (p + s) (p + s) = dot 3 (r - q) (r - q) ∧ dot 3 (p + s) (r - q) = 0)) := by
-  rw [mk_isLeftZeroDivisor_level_five_iff, quartic_eq_zero_iff_of_re_eq_zero hq hs]
+  rw [mk_isLeftZeroDivisor_level_five_iff hsq, quartic_eq_zero_iff_of_re_eq_zero hsq hq hs]
   simp only [hp, hr, true_and]
 
 end Criterion
@@ -459,20 +460,23 @@ theorem exists_orthogonal_iff_orthoVal {ι : Type*} [Fintype ι] (hv : ConvexVal
 variable [StarRing K]
 
 /-- The coordinate vectors of two elements with equal squared norms and zero trace form. -/
-theorem orthoVal_of_dot {x y : Tower K 3} (hv : ConvexVal v) (hs : Function.Surjective v)
-    (hr : ∀ x : K, 0 ≤ x → ∃ y, y * y = x) (h : dot 3 x x = dot 3 y y ∧ dot 3 x y = 0) :
-    OrthoVal (fun i => v ((basis K 3).repr x i)) fun i => v ((basis K 3).repr y i) := by
-  refine (exists_orthogonal_iff_orthoVal hv hs hr _ _).1
-    ⟨(basis K 3).repr x, (basis K 3).repr y, fun _ => rfl, fun _ => rfl, ?_, ?_⟩
-  · rw [← dot_eq_sum_repr, h.2]
-  · rw [← dot_eq_sum_repr, ← dot_eq_sum_repr, h.1]
+theorem orthoVal_of_dot {k : ℕ} {x y : Tower K k} (hv : ConvexVal v)
+    (h : dot k x x = dot k y y ∧ dot k x y = 0) :
+    OrthoVal (fun i => v ((basis K k).repr x i)) fun i => v ((basis K k).repr y i) := by
+  obtain ⟨h1, h2⟩ := h
+  rw [dot_eq_sum_repr, dot_eq_sum_repr] at h1
+  rw [dot_eq_sum_repr] at h2
+  refine ⟨exists_val_le_of_sum_sq_eq mul_self_nonneg hv h1,
+    exists_val_le_of_sum_sq_eq mul_self_nonneg hv h1.symm, fun i hi => ?_⟩
+  obtain ⟨j, hj, hle⟩ := exists_ne_val_le_of_sum_eq_zero (v := v) h2 (i := i)
+    (by rwa [_root_.map_mul])
+  exact ⟨j, hj, by rwa [_root_.map_mul, _root_.map_mul] at hle⟩
 
 variable [TrivialStar K]
 
 /-- **The coordinate valuations of the zero divisors of level 5 with four imaginary octonion
 halves.** Prescribed valuations `α`, `β`, `γ`, `δ` of the coordinates of `p`, `q`, `r`, `s` are
-those
-of a zero divisor `mk (mk p q) (mk r s)` exactly when the real coordinates vanish, some
+those of a zero divisor `mk (mk p q) (mk r s)` exactly when the real coordinates vanish, some
 coordinate does not, and either the pairs `(p, q)`, `(r, s)` meet the condition of two orthogonal
 vectors of equal norm, or values admissible for `p - s` and `q + r` do. -/
 theorem exists_isLeftZeroDivisor_level_five_val_iff (hv : ConvexVal v)
@@ -494,7 +498,7 @@ theorem exists_isLeftZeroDivisor_level_five_val_iff (hv : ConvexVal v)
   constructor
   · rintro ⟨p, q, r, s, h, hp, hq, hr', hs'⟩
     have hy := h.1
-    have h1 := (mk_isLeftZeroDivisor_level_five_iff p q r s).1 h
+    have h1 := (mk_isLeftZeroDivisor_level_five_iff mul_self_nonneg p q r s).1 h
     have rq : re 3 q = 0 := by rw [hre, hq, hβ]
     have rs : re 3 s = 0 := by rw [hre, hs', hδ]
     refine ⟨⟨by rw [← hp, ← hre]; exact h1.2.1, by rw [← hr', ← hre]; exact h1.2.2.1⟩, ?_, ?_⟩
@@ -505,7 +509,8 @@ theorem exists_isLeftZeroDivisor_level_five_val_iff (hv : ConvexVal v)
         (hz r).2 fun i => (hr' i).trans (hcon i).2.2.1,
         (hz s).2 fun i => (hs' i).trans (hcon i).2.2.2]
       rfl
-    · rcases ((mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero h1.2.1 rq h1.2.2.1 rs).1 h).2 with
+    · rcases ((mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero mul_self_nonneg h1.2.1 rq h1.2.2.1
+        rs).1 h).2 with
         h2 | h2 | h2
       · left
         refine (exists_orthogonal_iff_orthoVal hv hs hr _ _).1
@@ -519,7 +524,7 @@ theorem exists_isLeftZeroDivisor_level_five_val_iff (hv : ConvexVal v)
           exact h2.2
         · simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, ← dot_eq_sum_repr]
           exact h2.1
-      · refine Or.inr ⟨_, _, fun i => ?_, fun i => ?_, orthoVal_of_dot hv hs hr h2⟩
+      · refine Or.inr ⟨_, _, fun i => ?_, fun i => ?_, orthoVal_of_dot hv h2⟩
         · rw [← hp, ← hs', _root_.map_sub]
           exact diffVal_val_sub _ _
         · rw [← hq, ← hr', _root_.map_add, ← v.map_neg ((basis K 3).repr r i)]
@@ -529,7 +534,7 @@ theorem exists_isLeftZeroDivisor_level_five_val_iff (hv : ConvexVal v)
           rw [← neg_sub r q]
           simp only [dot_neg_left, dot_neg_right, neg_neg, neg_eq_zero]
           exact h2
-        refine Or.inr ⟨_, _, fun i => ?_, fun i => ?_, orthoVal_of_dot hv hs hr h3⟩
+        refine Or.inr ⟨_, _, fun i => ?_, fun i => ?_, orthoVal_of_dot hv h3⟩
         · rw [← hp, ← hs', _root_.map_add, ← v.map_neg ((basis K 3).repr s i)]
           have h4 := diffVal_val_sub (v := v) ((basis K 3).repr p i) (-(basis K 3).repr s i)
           rwa [sub_neg_eq_add] at h4
@@ -556,7 +561,7 @@ theorem exists_isLeftZeroDivisor_level_five_val_iff (hv : ConvexVal v)
       have hs1 : ∀ i, v ((basis K 3).repr (ofVector s) i) = δ i := fun i => by
         rw [repr_ofVector, hs']
       refine ⟨ofVector p, ofVector q, ofVector r, ofVector s,
-        (mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero (by rw [hre, hp1, hα])
+        (mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero mul_self_nonneg (by rw [hre, hp1, hα])
           (by rw [hre, hq1, hβ]) (by rw [hre, hr1, hγ]) (by rw [hre, hs1, hδ])).2 ⟨?_, ?_⟩,
         hp1, hq1, hr1, hs1⟩
       · intro h0

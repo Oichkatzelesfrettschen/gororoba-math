@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.CayleyDickson.SedenionZeroDivisorValuation
+public import GororobaMath.CayleyDickson.ZeroDivisorPairs
 
 /-!
 # Norm laws for the halves of a vanishing product at levels 4 and 5
@@ -9,7 +10,7 @@ public import GororobaMath.CayleyDickson.SedenionZeroDivisorValuation
 Convention: the product of `Tower K k` is the Cayley-Dickson product of
 `GororobaMath.CayleyDickson.Tower`, `(a, b) (c, d) = (a c - star d b, d a + b star c)`, `Tower.mk`
 builds a pair, `Tower.re` is the coordinate of `1`, `Tower.dot` the trace form and `|x| ^ 2` its
-value `dot x x`. The field `K` is linearly ordered and its star is the identity. For a sedenion
+value `dot x x`. The ring `K` is linearly ordered and its star is the identity. For a sedenion
 `a = mk p q` with imaginary `p`, `halfArea p q` is the squared area `w(a) ^ 2` of the parallelogram
 that `p` and the imaginary part of `q` span.
 
@@ -24,18 +25,26 @@ norm times that of `p` is `w(a)`, and the Cauchy-Schwarz inequality ends the pro
 When `mk a b * mk c d = 0` at level 5, `|a c| = |b d|` and `|a d| = |b c|`. The two bounds for `a`
 and the two for `b` add up to `|a| ^ 2 - 2 w(a) ≤ |b| ^ 2 + 2 w(b)`.
 
+With `e = mk 0 1` the trace form of `a c` and `e c` is `re q |c| ^ 2`, and that of `d a` and
+`d e` is `re q |d| ^ 2`. At a vanishing product `a c = -(d b)` and `d a = b c`, so
+`re q (|c| ^ 2 + |d| ^ 2) = (b c) · (d e) - (d b) · (e c)`. The part `re s e` of `b` cancels, and
+the Cauchy-Schwarz inequality leaves `(re q) ^ 2 ≤ |b'| ^ 2 + 2 w(b)` for `b' = b - re s e`.
+
 ## Main results
 
 * `Tower.sq_dot_mul_sub_le`: the spectral bound of left multiplication by a sedenion.
 * `Tower.dot_le_add_of_mul_eq_zero`: `|a| ^ 2 ≤ |b| ^ 2 + 2 (w(a) + w(b))` for the halves of a zero
   divisor `mk a b` of level 5.
 * `Tower.sq_dot_sub_le_of_mul_eq_zero`: `|a| ^ 4 - 4 w(a) ^ 2 ≤ 4 |a| ^ 2 |b| ^ 2`;
-  `Tower.sq_dot_sub_four_mul_halfArea` writes the left side as a sum of three nonnegative terms.
+  `Tower.sq_dot_sub_four_mul_halfArea` writes the left side as a sum of three terms, which are
+  nonnegative over an ordered ring.
+* `Tower.re_sq_le_of_mul_eq_zero`: the square of the real part of `q` is at most
+  `|b'| ^ 2 + 2 w(b)`, so at most `2 |b'| ^ 2` (`Tower.re_sq_le_two_mul_of_mul_eq_zero`).
 * `Tower.val_re_le_nrm_of_mul_eq_zero`, `Tower.nrm_eq_of_mul_eq_zero`,
   `Tower.exists_ne_val_mul_le_of_mul_eq_zero`: the consequences for a convex valuation, and
   `Tower.mk_swap_mul_eq_zero`, which exchanges `a` and `b` in all of them.
 * `Tower.halves_of_mk_mul_mk_eq_zero`: the four halves of a vanishing product of nonzero sedenions
-  are imaginary and pairwise orthogonal, and those of each factor have equal squared norm.
+  are imaginary and pairwise orthogonal, and those of each factor have equal nonzero squared norm.
 -/
 
 @[expose] public section
@@ -48,7 +57,7 @@ universe u w
 
 section Defect
 
-variable {K : Type u} [Field K] [StarRing K] [TrivialStar K]
+variable {K : Type u} [CommRing K] [StarRing K] [TrivialStar K]
 
 /-- The Gram determinant of `p` and the imaginary part of `q`, for imaginary `p`: the squared area
 of the parallelogram they span. -/
@@ -70,8 +79,8 @@ theorem crossTerm_one (p g h : Tower K 3) : crossTerm p 1 g h = 0 := by
   rw [crossTerm, one_mul, mul_one, (dot_mul_adjoint 3 h p (star g)).2, ← star_mul,
     ← dot_star_star 3 (p * g) (star h), star_star, dot_comm 3 h, sub_self]
 
-theorem crossTerm_self (h2 : (2 : K) ≠ 0) {p : Tower K 3} (hp : re 3 p = 0) (g h : Tower K 3) :
-    crossTerm p p g h = 0 := by
+theorem crossTerm_self [IsDomain K] (h2 : (2 : K) ≠ 0) {p : Tower K 3} (hp : re 3 p = 0)
+    (g h : Tower K 3) : crossTerm p p g h = 0 := by
   have hs := star_eq_neg_of_re_eq_zero hp
   have h1 : dot 3 (h * p) (p * star g) = -dot 3 h (p * star g * p) := by
     rw [(dot_mul_adjoint 3 h p _).2, hs, mul_neg, dot_neg_right]
@@ -88,11 +97,53 @@ theorem crossTerm_combine (p q x : Tower K 3) (r s t : K) (g h : Tower K 3) :
     dot_smul_right]
   ring
 
+/-- The trace form of `a c` and `e c` for `a = mk p q` and `e = mk 0 1`. -/
+theorem dot_mk_mul_mk_zero_one_mul [IsDomain K] (h2 : (2 : K) ≠ 0) (p q : Tower K 3)
+    (c : Tower K 4) : dot 4 (mk p q * c) (mk 0 1 * c) = re 3 q * dot 4 c c := by
+  obtain ⟨g, h, rfl⟩ : ∃ g h : Tower K 3, c = mk g h := ⟨_, _, rfl⟩
+  have h0 := dot_mk_mul_self p q g h
+  have h1 := dot_mk_mul_self 0 1 g h
+  have h3 := dot_mk_mul_self p (q + 1) g h
+  have hx : crossTerm p (q + 1) g h = crossTerm p q g h := by
+    have h4 : crossTerm p (q + 1) g h = crossTerm p q g h + crossTerm p 1 g h := by
+      simp only [crossTerm, add_mul, mul_add, dot_add_right]
+      ring
+    rw [h4, crossTerm_one, add_zero]
+  have hs : (mk p (q + 1) : Tower K 4) = mk p q + mk 0 1 := by rw [add_mk, add_zero]
+  have h5 : dot 3 (1 : Tower K 3) 1 = 1 := by rw [dot_one_right, re_one]
+  have h6 : dot 3 (1 : Tower K 3) q = re 3 q := by rw [dot_comm, dot_one_right]
+  have h7 := dot_one_right 3 q
+  rw [hx, hs, add_mul, dot_add_left, dot_add_right, dot_add_right,
+    dot_comm 4 (mk 0 1 * mk g h) (mk p q * mk g h), h0, h1, crossTerm_one, dot_zero_left] at h3
+  simp only [dot_add_left, dot_add_right, h5, h6, h7] at h3
+  rw [dot_mk]
+  refine mul_left_cancel₀ h2 ?_
+  linear_combination h3
+
+/-- The trace form of `d a` and `d e` for `a = mk p q` and `e = mk 0 1`. -/
+theorem dot_mul_mk_mul_mk_zero_one [IsDomain K] (h2 : (2 : K) ≠ 0) (p q : Tower K 3)
+    (d : Tower K 4) : dot 4 (d * mk p q) (d * mk 0 1) = re 3 q * dot 4 d d := by
+  have h := dot_mk_mul_mk_zero_one_mul h2 (star p) (-q) (star d)
+  have he : star (mk 0 1 : Tower K 4) = -mk 0 1 := by rw [star_mk, star_zero, neg_mk, neg_zero]
+  have hq : re 3 (-q) = -re 3 q := by rw [← dot_one_right, dot_neg_left, dot_one_right]
+  rw [← dot_star_star 4 (d * mk p q), star_mul, star_mul, he, neg_mul, dot_neg_right, star_mk, h,
+    dot_star_star, hq]
+  ring
+
+omit [TrivialStar K] in
+theorem dot_sub_re_self {k : ℕ} (x : Tower K k) :
+    dot k (x - re k x • 1) (x - re k x • 1) = dot k x x - re k x * re k x := by
+  have h1 : re k (x - re k x • 1) = 0 := by
+    rw [← dot_one_right, dot_sub_left, dot_smul_left, dot_one_right, dot_one_right, re_one, mul_one,
+      sub_self]
+  rw [dot_sub_right, dot_smul_right, dot_one_right, h1, mul_zero, sub_zero, dot_sub_left,
+    dot_smul_left, dot_comm k 1, dot_one_right]
+
 end Defect
 
 section Order
 
-variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
+variable {K : Type u} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
   [TrivialStar K]
 
 omit [TrivialStar K] in
@@ -163,8 +214,8 @@ theorem sq_dot_mul_sub_le {p : Tower K 3} (hp : re 3 p = 0) (q : Tower K 3) (c :
   linear_combination 4 * h1 + 4 * h3
 
 omit [LinearOrder K] [IsStrictOrderedRing K] [StarRing K] [TrivialStar K] in
-/-- The quartic `|a| ^ 4 - 4 w ^ 2` of a sedenion `a = mk p q` is a sum of three nonnegative
-terms. -/
+/-- The quartic `|a| ^ 4 - 4 w ^ 2` of a sedenion `a = mk p q` as a sum of three terms, which are
+nonnegative over an ordered ring. -/
 theorem sq_dot_sub_four_mul_halfArea (p q : Tower K 3) :
     dot 4 (mk p q) (mk p q) ^ 2 - 4 * halfArea p q =
       (dot 3 p p - (dot 3 q q - re 3 q * re 3 q)) ^ 2 + 4 * dot 3 p q ^ 2 +
@@ -293,6 +344,94 @@ theorem sq_dot_sub_le_of_mul_eq_zero (hy : (mk (mk p q) (mk r s) : Tower K 5) �
     linear_combination hsq
   linear_combination hfin + 4 * sq_nonneg B
 
+omit [LinearOrder K] [IsStrictOrderedRing K] [TrivialStar K] in
+/-- The area of `mk p q` does not depend on the real part of `q`. -/
+theorem halfArea_sub_smul_one {p : Tower K 3} (hp : re 3 p = 0) (q : Tower K 3) (t : K) :
+    halfArea p (q - t • 1) = halfArea p q := by
+  have h1 : dot 3 (1 : Tower K 3) 1 = 1 := by rw [dot_one_right, re_one]
+  have h2 : dot 3 (1 : Tower K 3) q = re 3 q := by rw [dot_comm, dot_one_right]
+  have h3 : re 3 (q - t • 1) = re 3 q - t := by
+    rw [← dot_one_right, dot_sub_left, dot_smul_left, h1, dot_one_right, mul_one]
+  simp only [halfArea, h3, dot_sub_left, dot_sub_right, dot_smul_left, dot_smul_right, h2,
+    dot_one_right, hp]
+  ring
+
+/-- A bound `n` of left multiplication by `b' = mk r (s - re s)` bounds the square of the real part
+of `q` at a zero divisor `mk (mk p q) (mk r s)`. -/
+theorem re_sq_le_of_forall_dot_mul_le (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0)
+    (hx : (mk c d : Tower K 5) ≠ 0) (h : mk (mk p q) (mk r s) * mk c d = 0) {n : K} (hn : 0 ≤ n)
+    (hb : ∀ x : Tower K 4, dot 4 (mk r (s - re 3 s • 1) * x) (mk r (s - re 3 s • 1) * x) ≤
+      n * dot 4 x x) : re 3 q ^ 2 ≤ n := by
+  obtain ⟨-, -, hc, hd⟩ := re_halves_eq_zero_of_mk_mul_eq_zero mul_self_nonneg h hy hx
+  obtain ⟨-, -, hcd⟩ := spectral_bounds_of_mul_eq_zero hy hx h
+  rw [mk_mul_mk, zero_eq_mk, mk_inj, star_eq_neg_of_re_eq_zero hc, star_eq_neg_of_re_eq_zero hd,
+    neg_mul, sub_neg_eq_add, mul_neg, ← sub_eq_add_neg] at h
+  have e1 := dot_mk_mul_mk_zero_one_mul two_ne_zero p q c
+  have e2 := dot_mul_mk_mul_mk_zero_one two_ne_zero p q d
+  have n1 := dot_mk_mul_mk_zero_one_mul two_ne_zero 0 1 c
+  have n2 := dot_mul_mk_mul_mk_zero_one two_ne_zero 0 1 d
+  rw [re_one, one_mul] at n1 n2
+  have hs : (mk r s : Tower K 4) = mk r (s - re 3 s • 1) + re 3 s • mk 0 1 := by
+    rw [smul_mk, smul_zero, add_mk, add_zero, sub_add_cancel]
+  rw [eq_neg_of_add_eq_zero_left h.1, hs, mul_add, mul_smul_comm', dot_neg_left, dot_add_left,
+    dot_smul_left] at e1
+  rw [sub_eq_zero.1 h.2, hs, add_mul, smul_mul_assoc', dot_add_left, dot_smul_left] at e2
+  have k1 := dot_mul_dot_le (d * mk r (s - re 3 s • 1)) (mk 0 1 * c)
+  have k2 := dot_mul_dot_le (mk r (s - re 3 s • 1) * c) (d * mk 0 1)
+  have b1 := hb c
+  have b2 := hb d
+  rw [dot_mul_self_comm] at b2
+  rw [n1] at k1
+  rw [n2] at k2
+  have hC := dot_self_nonneg (mul_self_nonneg (R := K)) 4 c
+  have hD := dot_self_nonneg (mul_self_nonneg (R := K)) 4 d
+  have k3 := k1.trans (mul_le_mul_of_nonneg_right b2 hC)
+  have k4 := k2.trans (mul_le_mul_of_nonneg_right b1 hD)
+  have hc' := dot_comm 4 (d * mk 0 1) (mk 0 1 * c)
+  generalize dot 4 (d * mk r (s - re 3 s • 1)) (mk 0 1 * c) = y at *
+  generalize dot 4 (mk r (s - re 3 s • 1) * c) (d * mk 0 1) = x at *
+  generalize dot 4 c c = C at *
+  generalize dot 4 d d = D at *
+  have hq : re 3 q * (C + D) = x - y := by linear_combination -e1 - e2 - re 3 s * hc'
+  refine le_of_mul_le_mul_right ?_ (pow_pos hcd 2)
+  rw [← mul_pow, hq]
+  linear_combination 2 * k3 + 2 * k4 + sq_nonneg (x + y) + mul_nonneg hn (sq_nonneg (C - D))
+
+/-- The law of the real part. For a zero divisor `mk (mk p q) (mk r s)` the square of the real part
+of `q` is at most `|b'| ^ 2 + 2 w(b)`, where `b' = mk r (s - re s)` and
+`w(b) ^ 2 = halfArea r s`. -/
+theorem re_sq_le_of_mul_eq_zero (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0)
+    (hx : (mk c d : Tower K 5) ≠ 0) (h : mk (mk p q) (mk r s) * mk c d = 0) {u : K} (hu : 0 ≤ u)
+    (hrs : halfArea r s ≤ u ^ 2) :
+    re 3 q ^ 2 ≤ dot 4 (mk r (s - re 3 s • 1)) (mk r (s - re 3 s • 1)) + 2 * u := by
+  obtain ⟨-, hr, -⟩ := spectral_bounds_of_mul_eq_zero hy hx h
+  have h0 := dot_self_nonneg (mul_self_nonneg (R := K)) 4 (mk r (s - re 3 s • 1))
+  refine re_sq_le_of_forall_dot_mul_le hy hx h (add_nonneg h0 (mul_nonneg zero_le_two hu))
+    fun x => ?_
+  have h1 := sq_dot_mul_sub_le hr (s - re 3 s • 1) x
+  rw [halfArea_sub_smul_one hr] at h1
+  have hX := dot_self_nonneg (mul_self_nonneg (R := K)) 4 x
+  have h2 := mul_le_mul_of_nonneg_right hrs (sq_nonneg (dot 4 x x))
+  have h3 : 4 * halfArea r s * dot 4 x x ^ 2 ≤ (2 * u * dot 4 x x) ^ 2 := by
+    linear_combination 4 * h2
+  have h4 := (abs_le.1 (abs_le_of_sq_le_sq (h1.trans h3)
+    (mul_nonneg (mul_nonneg zero_le_two hu) hX))).2
+  linear_combination h4
+
+/-- The square of the real part of `q` is at most `2 |b'| ^ 2` for a zero divisor
+`mk (mk p q) (mk r s)` and `b' = mk r (s - re s)`. -/
+theorem re_sq_le_two_mul_of_mul_eq_zero (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0)
+    (hx : (mk c d : Tower K 5) ≠ 0) (h : mk (mk p q) (mk r s) * mk c d = 0) :
+    re 3 q ^ 2 ≤ 2 * dot 4 (mk r (s - re 3 s • 1)) (mk r (s - re 3 s • 1)) := by
+  obtain ⟨-, hr, -⟩ := spectral_bounds_of_mul_eq_zero hy hx h
+  have h0 := dot_self_nonneg (mul_self_nonneg (R := K)) 4 (mk r (s - re 3 s • 1))
+  refine re_sq_le_of_forall_dot_mul_le hy hx h (mul_nonneg zero_le_two h0) fun x => ?_
+  have h1 := (sq_dot_mul_sub_le hr (s - re 3 s • 1) x).trans
+    (mul_le_mul_of_nonneg_right (four_mul_halfArea_le r (s - re 3 s • 1)) (sq_nonneg _))
+  have h2 := (abs_le.1 (abs_le_of_sq_le_sq (h1.trans_eq (mul_pow _ _ 2).symm)
+    (mul_nonneg h0 (dot_self_nonneg mul_self_nonneg 4 x)))).2
+  linear_combination h2
+
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- The law holds with the halves exchanged: `mk b a` annihilates `mk c (-d)` when `mk a b`
 annihilates `mk c d` and `c`, `d` are imaginary. -/
@@ -305,25 +444,12 @@ theorem mk_swap_mul_eq_zero {k : ℕ} {a b c d : Tower K k} (hc : re k c = 0) (h
     ← neg_add, add_comm, h.1, neg_zero]
   exact ⟨rfl, rfl⟩
 
-section Valuation
-
-variable {Γ : Type w} [LinearOrderedCommGroupWithZero Γ] {v : Valuation K Γ}
-
-omit [LinearOrder K] [IsStrictOrderedRing K] [StarRing K] [TrivialStar K] in
-theorem val_four_le_one : v 4 ≤ 1 := by
-  have h2 : v ((1 : K) + 1) ≤ 1 := (v.map_add _ _).trans (by rw [_root_.map_one, max_self])
-  have h4 : (4 : K) = (1 + 1) + (1 + 1) := by norm_num
-  rw [h4]
-  exact (v.map_add _ _).trans (max_le h2 h2)
-
-/-- The three nonnegative terms of the quartic are each at most `4 |a| ^ 2 |b| ^ 2`. -/
+/-- The two squares of the quartic are each at most `4 |a| ^ 2 |b| ^ 2`. -/
 theorem terms_le_of_mul_eq_zero (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0)
     (hx : (mk c d : Tower K 5) ≠ 0) (h : mk (mk p q) (mk r s) * mk c d = 0) :
     (dot 3 p p - (dot 3 q q - re 3 q * re 3 q)) ^ 2 ≤
         4 * (dot 4 (mk p q) (mk p q) * dot 4 (mk r s) (mk r s)) ∧
-      dot 3 p q ^ 2 ≤ dot 4 (mk p q) (mk p q) * dot 4 (mk r s) (mk r s) ∧
-      re 3 q ^ 2 * dot 4 (mk p q) (mk p q) ≤
-        4 * (dot 4 (mk p q) (mk p q) * dot 4 (mk r s) (mk r s)) := by
+      dot 3 p q ^ 2 ≤ dot 4 (mk p q) (mk p q) * dot 4 (mk r s) (mk r s) := by
   have h0 := sq_dot_sub_le_of_mul_eq_zero hy hx h
   rw [sq_dot_sub_four_mul_halfArea] at h0
   have h1 := re_sq_le_dot_self q
@@ -336,26 +462,46 @@ theorem terms_le_of_mul_eq_zero (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0)
   have h4 := mul_nonneg (sq_nonneg (re 3 q)) (dot_self_nonneg (mul_self_nonneg (R := K)) 4 (mk p q))
   have h5 := sq_nonneg (dot 3 p p - (dot 3 q q - re 3 q * re 3 q))
   have h6 := sq_nonneg (dot 3 p q)
-  refine ⟨by linarith, by linarith, by linarith⟩
+  exact ⟨by linarith, by linarith⟩
 
-/-- (L1) The real coordinate of the second octonion half of `a` is at most `|b|` in valuation. -/
+end Order
+
+section Valuation
+
+variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
+  [TrivialStar K] {p q r s : Tower K 3} {c d : Tower K 4} {Γ : Type w}
+  [LinearOrderedCommGroupWithZero Γ] {v : Valuation K Γ}
+
+omit [LinearOrder K] [IsStrictOrderedRing K] [StarRing K] [TrivialStar K] in
+theorem val_four_le_one : v 4 ≤ 1 := by
+  have h2 : v ((1 : K) + 1) ≤ 1 := (v.map_add _ _).trans (by rw [_root_.map_one, max_self])
+  have h4 : (4 : K) = (1 + 1) + (1 + 1) := by norm_num
+  rw [h4]
+  exact (v.map_add _ _).trans (max_le h2 h2)
+
+/-- (L1) The real coordinate of the second octonion half of `a` is at most the valuation of `b`
+without that coordinate of its own. -/
 theorem val_re_le_nrm_of_mul_eq_zero (hv : ConvexVal v)
     (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0) (hx : (mk c d : Tower K 5) ≠ 0)
-    (h : mk (mk p q) (mk r s) * mk c d = 0) : v (re 3 q) ≤ nrm v 4 (mk r s) := by
-  by_cases ha : (mk p q : Tower K 4) = 0
-  · rw [zero_eq_mk, mk_inj] at ha
-    have hq : re 3 q = 0 := by rw [ha.2, ← dot_one_right, dot_zero_left]
-    rw [hq, _root_.map_zero]
-    exact zero_le
-  have h1 := hv _ _ (mul_nonneg (sq_nonneg _) (dot_self_nonneg mul_self_nonneg 4 _))
-    (terms_le_of_mul_eq_zero hy hx h).2.2
-  simp only [_root_.map_mul, _root_.map_pow, val_dot_self mul_self_nonneg hv] at h1
-  have hn : 0 < nrm v 4 (mk p q) ^ 2 := pow_pos (pos_iff_ne_zero.2 (nrm_ne_zero ha)) 2
-  have h2 : v (re 3 q) ^ 2 * nrm v 4 (mk p q) ^ 2 ≤
-      nrm v 4 (mk r s) ^ 2 * nrm v 4 (mk p q) ^ 2 := by
-    refine h1.trans ((mul_le_mul_of_nonneg_right val_four_le_one zero_le).trans ?_)
-    rw [one_mul, mul_comm]
-  exact (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1 (le_of_mul_le_mul_right h2 hn)
+    (h : mk (mk p q) (mk r s) * mk c d = 0) :
+    v (re 3 q) ≤ nrm v 4 (mk r (s - re 3 s • 1)) := by
+  have h0 := dot_self_nonneg (mul_self_nonneg (R := K)) 4 (mk r (s - re 3 s • 1))
+  have h1 := hv _ _ (sq_nonneg (re 3 q)) ((re_sq_le_two_mul_of_mul_eq_zero hy hx h).trans
+    (mul_le_mul_of_nonneg_right (by norm_num : (2 : K) ≤ 4) h0))
+  rw [_root_.map_mul, _root_.map_pow, val_dot_self mul_self_nonneg hv] at h1
+  exact (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1
+    (h1.trans (mul_le_of_le_one_left zero_le val_four_le_one))
+
+omit [TrivialStar K] in
+/-- Removing the real part of the second half does not raise the valuation of a pair. -/
+theorem nrm_mk_sub_re_le (hv : ConvexVal v) (r s : Tower K 3) :
+    nrm v 4 (mk r (s - re 3 s • 1)) ≤ nrm v 4 (mk r s) := by
+  have h1 : dot 4 (mk r (s - re 3 s • 1)) (mk r (s - re 3 s • 1)) ≤ dot 4 (mk r s) (mk r s) := by
+    rw [dot_mk, dot_mk, dot_sub_re_self]
+    linear_combination mul_self_nonneg (re 3 s)
+  have h2 := hv _ _ (dot_self_nonneg mul_self_nonneg 4 _) h1
+  rw [val_dot_self mul_self_nonneg hv, val_dot_self mul_self_nonneg hv] at h2
+  exact (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1 h2
 
 /-- (L2) When `|b| < |a|` in valuation, both octonion halves of `a`, the second without its real
 part, have the valuation of `a`. -/
@@ -363,15 +509,10 @@ theorem nrm_eq_of_mul_eq_zero (hv : ConvexVal v)
     (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0) (hx : (mk c d : Tower K 5) ≠ 0)
     (h : mk (mk p q) (mk r s) * mk c d = 0) (hba : nrm v 4 (mk r s) < nrm v 4 (mk p q)) :
     nrm v 3 p = nrm v 4 (mk p q) ∧ nrm v 3 (q - re 3 q • 1) = nrm v 4 (mk p q) := by
-  have hq' : dot 3 (q - re 3 q • 1) (q - re 3 q • 1) = dot 3 q q - re 3 q * re 3 q := by
-    have h1 : dot 3 (1 : Tower K 3) 1 = 1 := by rw [dot_one_right, re_one]
-    have h2 : dot 3 (1 : Tower K 3) q = re 3 q := by rw [dot_comm, dot_one_right]
-    simp only [dot_sub_left, dot_sub_right, dot_smul_left, dot_smul_right, h1, h2,
-      dot_one_right 3 q]
-    ring
+  have hq' := dot_sub_re_self q
   have hA0 : 0 < nrm v 4 (mk p q) := lt_of_le_of_lt zero_le hba
   have h0 := hv _ _ (sq_nonneg _) (terms_le_of_mul_eq_zero hy hx h).1
-  have h1 := val_re_le_nrm_of_mul_eq_zero hv hy hx h
+  have h1 := (val_re_le_nrm_of_mul_eq_zero hv hy hx h).trans (nrm_mk_sub_re_le hv r s)
   have hX := val_dot_self (v := v) mul_self_nonneg hv 3 p
   have hY := val_dot_self (v := v) mul_self_nonneg hv 3 (q - re 3 q • 1)
   have hN := val_dot_self (v := v) mul_self_nonneg hv 4 (mk p q)
@@ -416,7 +557,7 @@ theorem exists_ne_val_mul_le_of_mul_eq_zero (hv : ConvexVal v)
     ∃ j, j ≠ i ∧ v ((basis K 3).repr p i) * v ((basis K 3).repr q i) ≤
       v ((basis K 3).repr p j) * v ((basis K 3).repr q j) := by
   classical
-  have h0 := hv _ _ (sq_nonneg _) (terms_le_of_mul_eq_zero hy hx h).2.1
+  have h0 := hv _ _ (sq_nonneg _) (terms_le_of_mul_eq_zero hy hx h).2
   simp only [_root_.map_mul, _root_.map_pow, val_dot_self mul_self_nonneg hv, ← mul_pow] at h0
   have h1 := (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1 h0
   by_contra hcon
@@ -434,70 +575,31 @@ theorem exists_ne_val_mul_le_of_mul_eq_zero (hv : ConvexVal v)
 
 end Valuation
 
-end Order
-
 section Corollary
 
 variable {F : Type u} [Field F] [StarRing F] [TrivialStar F] [PartialOrder F]
   [IsOrderedAddMonoid F]
 
-omit [TrivialStar F] [PartialOrder F] [IsOrderedAddMonoid F] in
-private theorem dot_eq_zero_of_scaled {a x : Tower F 3} {n : F} (hn : n ≠ 0)
-    {y : Tower F 3} (h : n • a = y) (hy : dot 3 y x = 0) : dot 3 a x = 0 := by
-  have h1 := congrArg (fun z => dot 3 z x) h
-  simp only [dot_smul_left, hy] at h1
-  exact (mul_eq_zero.1 h1).resolve_left hn
-
-/-- In a vanishing product of nonzero sedenions the first half of the left factor is orthogonal to
-the three other halves. -/
-theorem dot_eq_zero_of_mk_mul_mk_eq_zero (hsq : ∀ x : F, 0 ≤ x * x) {a b c d : Tower F 3}
-    (hu : (mk a b : Tower F 4) ≠ 0) (hw : (mk c d : Tower F 4) ≠ 0) (h : mk a b * mk c d = 0) :
-    dot 3 a b = 0 ∧ dot 3 a c = 0 ∧ dot 3 a d = 0 := by
-  obtain ⟨-, -, rc, rd⟩ := re_halves_eq_zero_of_mk_mul_eq_zero hsq h hu hw
-  have h0 := h
-  rw [mk_mul_mk, zero_eq_mk, mk_inj, star_eq_neg_of_re_eq_zero rc, star_eq_neg_of_re_eq_zero rd,
-    neg_mul, sub_neg_eq_add, mul_neg, ← sub_eq_add_neg] at h0
-  have e1 := eq_neg_of_add_eq_zero_left h0.1
-  have e2 := sub_eq_zero.1 h0.2
-  have f1 : dot 3 c c • a = d * b * c := by
-    have h3 : a * c * c = a * (c * c) := right_alternative_of_le_three (le_refl 3) c a
-    rw [e1, mul_self_eq_neg_smul_of_re_eq_zero rc] at h3
-    simp only [mul_neg, mul_smul_comm', mul_one, neg_mul] at h3
-    exact (neg_inj.1 h3).symm
-  have f2 : dot 3 d d • a = -(d * (b * c)) := by
-    have h4 : d * (d * a) = d * d * a := left_alternative_of_le_three (le_refl 3) d a
-    rw [e2, mul_self_eq_neg_smul_of_re_eq_zero rd] at h4
-    simp only [neg_mul, smul_mul_assoc', one_mul] at h4
-    rw [h4, neg_neg]
-  have f3 : (dot 3 c c + dot 3 d d) • a = associator d b c := by
-    rw [add_smul, f1, f2]
-    unfold associator
-    abel
-  have hn : dot 3 c c + dot 3 d d ≠ 0 := by
-    have h1 := dot_self_ne_zero hsq hw
-    rwa [dot_mk] at h1
-  exact ⟨dot_eq_zero_of_scaled hn f3 (dot_associator_mid d b c),
-    dot_eq_zero_of_scaled hn f3
-      (dot_associator_self_right_of_le_three (le_refl 3) d b c),
-    dot_eq_zero_of_scaled hn f3 (dot_associator_left d b c)⟩
-
 /-- In a vanishing product `mk a b * mk c d = 0` of nonzero sedenions the four halves are
-imaginary and pairwise orthogonal, and the halves of each factor have equal squared norm. -/
+imaginary and pairwise orthogonal, and the halves of each factor have equal nonzero squared norm:
+`Tower.pairKer_identities` for the factors of a product. -/
 theorem halves_of_mk_mul_mk_eq_zero (hsq : ∀ x : F, 0 ≤ x * x) {a b c d : Tower F 3}
     (hu : (mk a b : Tower F 4) ≠ 0) (hw : (mk c d : Tower F 4) ≠ 0) (h : mk a b * mk c d = 0) :
     (re 3 a = 0 ∧ re 3 b = 0 ∧ re 3 c = 0 ∧ re 3 d = 0) ∧
       (dot 3 a b = 0 ∧ dot 3 a c = 0 ∧ dot 3 a d = 0 ∧ dot 3 b c = 0 ∧ dot 3 b d = 0 ∧
-        dot 3 c d = 0) ∧ dot 3 a a = dot 3 b b ∧ dot 3 c c = dot 3 d d := by
-  obtain ⟨hab, hac, had⟩ := dot_eq_zero_of_mk_mul_mk_eq_zero hsq hu hw h
-  have h' := mul_eq_zero_rev hsq h
-  obtain ⟨hcd, -, hcb⟩ := dot_eq_zero_of_mk_mul_mk_eq_zero hsq hw hu h'
-  obtain ⟨ra, rb, -, nab, -⟩ := criterion_of_mk_mul_mk_eq_zero hsq hu hw h
-  obtain ⟨rc, rd, -, ncd, -⟩ := criterion_of_mk_mul_mk_eq_zero hsq hw hu h'
-  refine ⟨⟨ra, rb, rc, rd⟩, ⟨hab, hac, had, ?_, ?_, hcd⟩, nab, ncd⟩
-  · rw [dot_comm, hcb]
-  · have h1 := dot_eq_zero_of_mul_eq_zero hsq h
-    rw [dot_mk, hac, zero_add] at h1
-    exact h1
+        dot 3 c d = 0) ∧
+      (dot 3 a a = dot 3 b b ∧ dot 3 a a ≠ 0) ∧ dot 3 c c = dot 3 d d ∧ dot 3 c c ≠ 0 := by
+  obtain ⟨ra, rb, -, nab, na⟩ := criterion_of_mk_mul_mk_eq_zero hsq hu hw h
+  obtain ⟨rc, rd, -, ncd, nc⟩ := criterion_of_mk_mul_mk_eq_zero hsq hw hu (mul_eq_zero_rev hsq h)
+  have h1 := dot_self_ne_zero hsq hu
+  have h2 := dot_self_ne_zero hsq hw
+  rw [dot_mk] at h1 h2
+  have hc := star_eq_neg_of_re_eq_zero rc
+  have hd := star_eq_neg_of_re_eq_zero rd
+  obtain ⟨-, -, hcd, hab, hac, hbd, had, hbc⟩ :=
+    pairKer_identities (two_ne_zero_of_sq_nonneg hsq) (star_eq_neg_of_re_eq_zero ra)
+      (star_eq_neg_of_re_eq_zero rb) hc hd ((mk_mul_mk_eq_zero_iff_pairKer hc hd).1 h) h1 h2
+  exact ⟨⟨ra, rb, rc, rd⟩, ⟨hab, hac, had, hbc, hbd, hcd⟩, ⟨nab, na⟩, ncd, nc⟩
 
 end Corollary
 
