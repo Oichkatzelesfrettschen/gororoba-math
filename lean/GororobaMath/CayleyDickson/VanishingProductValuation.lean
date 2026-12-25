@@ -53,8 +53,9 @@ theorem exists_ne_val_mul_le_of_dot_eq_zero {R : Type u} [CommRing R] [StarRing 
 /-- **Coordinate valuations of a vanishing sedenion product.** For nonzero `mk a b` and `mk c d`
 with product zero, the real coordinates of the four halves vanish, `a` and `c` have a nonzero
 coordinate, the halves of each factor satisfy the condition of two orthogonal vectors of equal
-norm, and each half of one factor satisfies the condition of orthogonality with each half of the
-other. -/
+norm (`OrthoVal`), and for each half of one factor with each half of the other no product of
+coordinate valuations exceeds all others. The halves `b` and `d` have a nonzero coordinate too, by
+`OrthoVal`. -/
 theorem val_halves_of_mk_mul_mk_eq_zero {K : Type u} [Field K] [StarRing K] [TrivialStar K]
     [PartialOrder K] [IsOrderedAddMonoid K] {v : Valuation K Γ} (hsq : ∀ x : K, 0 ≤ x * x)
     (hv : ConvexVal v) {a b c d : Tower K 3} (hu : (mk a b : Tower K 4) ≠ 0)
