@@ -10,9 +10,10 @@ public import GororobaMath.CayleyDickson.ZeroDivisorPairs
 Convention: the product of `Tower K k` is the Cayley-Dickson product of
 `GororobaMath.CayleyDickson.Tower`, `(a, b) (c, d) = (a c - star d b, d a + b star c)`, `Tower.mk`
 builds a pair, `Tower.re` is the coordinate of `1`, `Tower.dot` the trace form and `|x| ^ 2` its
-value `dot x x`. The ring `K` is linearly ordered and its star is the identity. For a sedenion
-`a = mk p q` with imaginary `p`, `halfArea p q` is the squared area `w(a) ^ 2` of the parallelogram
-that `p` and the imaginary part of `q` span.
+value `dot x x`. The star of the commutative ring `K` is the identity, the inequalities take a
+linear order on `K`, and the statements on valuations take a field. For a sedenion `a = mk p q`
+with imaginary `p`, `halfArea p q` is the squared area `w(a) ^ 2` of the parallelogram that `p` and
+the imaginary part of `q` span.
 
 Biss, Christensen, Dugger and Isaksen, arXiv 0905.2987, Corollary 7.3 and Proposition 3.10, give
 the eigenvalues `|a| ^ 2` and `|a| ^ 2 ± 2 w(a)` of `x ↦ star a (a x)` on the sedenions, so

@@ -240,7 +240,7 @@ variable {K : Type u} [Field K] [PartialOrder K] [IsOrderedAddMonoid K] [StarRin
   [TrivialStar K]
 
 omit [StarRing K] [TrivialStar K] in
-/-- Over an ordered field a square root of `-1` is independent of the image. -/
+/-- Over a field with nonnegative squares a square root of `-1` is independent of the image. -/
 theorem map_add_mul_map_eq_zero_iff (hsq : ∀ x : K, 0 ≤ x * x) {L : Type w} [Field L]
     (φ : K →+* L) {ε : L} (hε : ε * ε = -1) (x y : K) : φ x + ε * φ y = 0 ↔ x = 0 ∧ y = 0 := by
   constructor
@@ -319,7 +319,7 @@ theorem mk_isLeftZeroDivisor_level_five_iff (hsq : ∀ x : K, 0 ≤ x * x) (p q 
     exact (key hp hr).2 h
 
 omit [TrivialStar K] in
-/-- The quartic factors when the four octonion halves are imaginary: `G = f² g²` for
+/-- The quartic factors when `q` and `s` are imaginary: `G = f² g²` for
 `f = (p - s) + i (q + r)` and `g = (p + s) + i (r - q)`. -/
 theorem quartic_eq_zero_iff_of_re_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) {p q r s : Tower K 3}
     (hq : re 3 q = 0) (hs : re 3 s = 0) : quarticRe p q r s = 0 ∧ quarticIm p q r s = 0 ↔
