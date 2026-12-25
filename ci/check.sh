@@ -607,7 +607,12 @@ replay_part() {
   lake env env LEAN_PATH="$work/parts" lean --run "$root/ci/replay_modules.lean" PartFixture >"$work/parts/out" 2>&1
 }
 printf 'module\npublic theorem part : 2 + 2 = 4 := rfl\n' >"$work/parts/PartFixture.lean"
-lake env lean --root="$work/parts" -o "$work/parts/PartFixture.olean" "$work/parts/PartFixture.lean"
+lake env lean --root="$work/parts" -o "$work/parts/PartFixture.olean" "$work/parts/PartFixture.lean" >"$work/parts/out" 2>&1 &&
+  [ -f "$work/parts/PartFixture.olean.private" ] && [ -f "$work/parts/PartFixture.olean.server" ] || {
+  cat "$work/parts/out" >&2
+  echo "check: the module-system fixture did not compile to its private and server parts" >&2
+  exit 1
+}
 if ! replay_part || ! grep -q -x -F "PASS PartFixture" "$work/parts/out"; then
   cat "$work/parts/out" >&2
   echo "check: the kernel replay did not pass a good file of the module system" >&2

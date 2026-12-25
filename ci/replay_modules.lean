@@ -60,14 +60,14 @@ unsafe def replayFromImports (module : Name) : IO Unit := do
 holds each theorem as an axiom. `replayFromImports` reads the parts it finds, so a missing part
 would pass unchecked proofs. -/
 unsafe def requireParts (module : Name) : IO Unit := do
-  let mFile ← findOLean module
-  unless (← mFile.pathExists) do return
-  let (data, region) ← readModuleData mFile
+  let olean ← findOLean module
+  unless (← olean.pathExists) do return
+  let (data, region) ← readModuleData olean
   let isModule := data.isModule
   region.free
   if isModule then
     for level in [OLeanLevel.server, OLeanLevel.private] do
-      let part := level.adjustFileName mFile
+      let part := level.adjustFileName olean
       unless (← part.pathExists) do
         throw <| IO.userError s!"object file '{part}' of module {module} does not exist"
 
