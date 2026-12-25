@@ -13,7 +13,7 @@ The readings are of the declaration statements. A Lean or Rocq build did not run
 |---|---|---|---|---|
 | A5-771 | none | no-proof-owed | - | superseded in the findings ledger by A5-773 |
 | A5-772 | lean | owed | - | every-level width and rank law; the search for width, bond and cut-rank names found no declaration |
-| A5-773 | lean | partial | `exists_charpoly_compression`, `four_dvd_finrank_ker_mulLeft_of_ne_zero` | compression law proved over the reals; the root formula and the w_h-independence of the discriminant are a written argument |
+| A5-773 | lean | partial | `exists_charpoly_compression`, `four_dvd_finrank_ker_mulLeft_of_ne_zero`, `KernelCompression.four_dvd_finrank_eigenspace`, `KernelCompression.exists_charpoly_eq`, `doublyPure_of_mk_mul_eq_zero`, `turn_twice`, `anticommute` | compression law proved over the reals; the root formula and the w_h-independence of the discriminant are a written argument |
 | A5-774 | rocq | owed | - | squarefreeness at listed points of A_5 |
 | A5-781 | rocq | owed | - | exact ranks and limits at one point of A_5 |
 | A5-782 | rocq | owed | - | exact second-order ranks and limits at the same point |
@@ -26,7 +26,7 @@ The readings are of the declaration statements. A Lean or Rocq build did not run
 | A5-789 | lean | owed | - | criterion at nullity 8 over every level |
 | A5-790 | rocq | owed | - | census of the four-term points of A_6 |
 | A5-791 | lean | partial | `mul_star_eq_dot`, `mul_star_mul_unit_eq_zero`, `two_mul_finrank_ker_mulLeft_of_dot_self_eq_zero` | forced kernel vectors and levels up to 3 proved; generic values and sheaf open |
-| A5-792 | lean | partial | `card_leftPow_eq_self`, `card_nonscalar_re_norm`, `mul_mul_self_eq_self_iff`, `card_nonscalar_tripotents`, `SignTable.card_nontrivial_idempotents_odd` | count proved as a sum for every exponent and in closed form at k = 3 |
+| A5-792 | lean | partial | `card_leftPow_eq_self`, `card_nonscalar_re_norm`, `mul_mul_self_eq_self_iff`, `card_nonscalar_tripotents`, `card_nontrivial_idempotents_odd` | count proved as a sum for every exponent and in closed form at k = 3 |
 | A5-793 | rocq | owed | - | ranks of six fixed derivations |
 
 ## Older rows that change at the pin
