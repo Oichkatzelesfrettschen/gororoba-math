@@ -58,7 +58,7 @@ class CitedAsProved(unittest.TestCase):
         opened, resolved = directory / "claims.tsv", directory / "claims_resolved.tsv"
         opened.write_text(header + "C-3\tProvisional\ts\tverified in Lean\n", encoding="utf-8")
         with self.claims.open("a", encoding="utf-8") as handle:
-            handle.write('[[claim]]\nid = "C-3"\nstatus = "Provisional"\nplan = [{step = "verified in Lean"}]\n')
+            handle.write('[[claim]]\nid = "C-3"\nstatus = "Provisional"\nstatement = "s"\nplan = [{step = "verified in Lean"}]\n')
         resolved.write_text(header + 'C-1\tVerified\t"s\tKernel-checked via Rocq\n', encoding="utf-8")
         command = [sys.executable, "-I", "-B", str(SCRIPT), "--ledger", str(self.ledger), "--claims"]
         pair = subprocess.run([*command, str(opened), str(resolved)], capture_output=True, text=True, check=False)  # noqa: S603
@@ -77,7 +77,10 @@ class CitedAsProved(unittest.TestCase):
             ("registry.tsv", header),
             ("registry.tsv", "id\tstatus\tstatus\nC-1\tVerified\tVerified\n"),
             ("registry.tsv", header + "C-1\t \tKernel-checked\n"),
-            ("registry.toml", '[[claim]]\nid = "C-1\\tx"\nstatus = "Verified"\n'),
+            ("registry.toml", '[[claim]]\nid = "C-1\\tx"\nstatus = "Verified"\nstatement = "s"\n'),
+            ("registry.toml", '[[claim]]\nid = "C-1\\nC-2"\nstatus = "Verified"\nstatement = "s"\n'),
+            ("registry.toml", '[[claim]]\nid = "C-1"\nstatus = "Verified"\n'),
+            ("registry.tsv", "id\tstatus\nC-1\tVerified\n"),
             ("registry.toml", '[[claim]]\nid = "C-1"\n'),
         ):
             self.claims = self.ledger.with_name(name)

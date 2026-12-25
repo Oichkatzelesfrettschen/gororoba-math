@@ -28,8 +28,8 @@ ledger row of such a claim holds no proof entry.
 | C-1102 | no-proof-owed | `cross_block_witness`, `cross_block_nonzero_generic` | physics claim; the cited theorems state values of a dot product of three-component vectors |
 | C-1126 | proved | `cross_sub_distributes` | the three-body use of the identity is interpretation |
 | C-1127 | partial | `dot_bilinear`, `two_block_decomposition` | both identities proved for three-component real vectors; open: general block dimension |
-| C-1131 | partial | `fractal_exponent_range`, `ratio_positive`, `metric_component_positive` | open: positivity of the power (r/r0)^(D_f-3), assumed as the scaling factor, and the Riemannian metric statement |
-| C-1132 | partial | `potential_bounded_below`, `rotation_preserves_modulus`, `wick_contractivity` | the upper bound on GM/r needs r >= r_min > 0 (GM/r is unbounded on r > 0); open: well-posedness |
+| C-1131 | partial | `fractal_exponent_range`, `ratio_positive`, `metric_component_positive` | the product is proved for g_base > 0 and a scaling factor assumed positive; open: positivity of the power (r/r0)^(D_f-3) and the Riemannian metric statement |
+| C-1132 | partial | `potential_bounded_below`, `rotation_preserves_modulus`, `wick_contractivity` | the bound on GM/r is proved for G, M > 0 and r >= r_min > 0 (GM/r is unbounded on r > 0), and the modulus for dt > 0; open: well-posedness |
 | C-1234 | no-proof-owed | `valley_chern_antisymmetry`, `valley_chern_sum_zero`, `chern_valley_split_consistent` | physics claim; the cited theorems rest on axioms, among them trs_swaps_valleys, which assumes the sign flip under time reversal |
 | C-1363 | partial | `C1363_alpha_zero_modulation_unity`, `C1363_alpha_zero_exact_recovery_sq` | the model law is supplied by the Rocq definition, so the recovery holds by unfolding it |
 | C-1364 | partial | `C1364_zero_coupling_lambda_zero`, `C1364_zero_coupling_isotropic`, `C1364_positive_anisotropy_correction` | the tangential-pressure formula is supplied by the Rocq definition, so zero coupling holds by unfolding and positivity is a sign check |
@@ -104,3 +104,12 @@ C-006, C-007, C-013, C-017, C-018, C-024, C-027, C-030, C-032, C-034, C-035, C-0
 - C-1132 calls the potential bounded for r > 0. GM/r is unbounded on r > 0, and the theorem assumes r >= r_min > 0.
 - C-1735 says every 8x8 real coefficient matrix. The dense form of the theorem assumes the even-odd symmetry of the
   matrix, with 32 free coefficients.
+
+## Review
+
+Two readers read the branch at two heads: gemini-4-neon-high (agy) and deepseek-v4.1-flash#high (opencode). Their
+corrections are in the rows above: C-018, C-872, C-873 and C-1736 gained the library theorems that cover a part of the
+claim, C-911 and C-914 moved from `proved` to `partial`, and the notes of C-878, C-1131, C-1132, A5-786, A5-791 and
+A5-792 name their hypotheses. One finding is kept as it was: C-039 stays without a proof owed, since the theorems of its
+file state the range and monotonicity of the ansatz 4 - 2/(1+s), and the claim speaks of a trend in the literature and
+of a finite-graph computation.

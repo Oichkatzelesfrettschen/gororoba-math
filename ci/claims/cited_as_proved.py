@@ -53,10 +53,11 @@ def read_claims(path: Path) -> list[dict[str, object]]:
     for claim in claims:
         if not isinstance(claim, dict):
             raise InputError(f"{path}: a claim is no table")
-        for key in ("id", "status"):
-            value = claim.get(key)
-            if not isinstance(value, str) or not value.strip() or "\t" in value:
-                raise InputError(f"{path}: a claim lacks an id or a status of one cell")
+        cells = [claim.get(key) for key in ("id", "status", "statement")]
+        if not all(isinstance(cell, str) and cell.strip() for cell in cells):
+            raise InputError(f"{path}: a claim lacks an id, a status or a statement")
+        if not re.fullmatch(r"C-[0-9]+", str(cells[0])) or not str(cells[1]).isprintable():
+            raise InputError(f"{path}: {cells[0]!r}: a malformed id or status")
     return claims
 
 

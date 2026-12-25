@@ -44,5 +44,5 @@ change with them.
 - `ci/claims/expected_sources.py --write`, then the check: 1574 listed sources match the commits of gororoba-open and
   gororoba-quantum (1557 before the move).
 - `ci/check_claims_ledger.py`: 1574 rows match the library and the Rocq trees at this pin move; later placements add to the count.
-- `ci/claims/test_cited_as_proved.py`: 7 tests pass.
+- `ci/claims/test_cited_as_proved.py`: every test passes.
 - The rows under the clause "the source does not assert the claim" number 213.
