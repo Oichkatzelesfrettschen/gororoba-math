@@ -31,11 +31,11 @@ ledger row of such a claim holds no proof entry.
 | C-1131 | partial | `fractal_exponent_range`, `ratio_positive`, `metric_component_positive` | open: positivity of the power (r/r0)^(D_f-3), assumed as the scaling factor, and the Riemannian metric statement |
 | C-1132 | partial | `potential_bounded_below`, `rotation_preserves_modulus`, `wick_contractivity` | the upper bound on GM/r needs r >= r_min > 0 (GM/r is unbounded on r > 0); open: well-posedness |
 | C-1234 | no-proof-owed | `valley_chern_antisymmetry`, `valley_chern_sum_zero`, `chern_valley_split_consistent` | physics claim; the cited theorems rest on axioms, among them trs_swaps_valleys, which assumes the sign flip under time reversal |
-| C-1363 | proved | `C1363_alpha_zero_modulation_unity`, `C1363_alpha_zero_exact_recovery_sq` | holds by unfolding the stated model law |
-| C-1364 | proved | `C1364_zero_coupling_lambda_zero`, `C1364_zero_coupling_isotropic`, `C1364_positive_anisotropy_correction` | consequences of the stated bridge law |
+| C-1363 | partial | `C1363_alpha_zero_modulation_unity`, `C1363_alpha_zero_exact_recovery_sq` | the model law is supplied by the Rocq definition, so the recovery holds by unfolding it |
+| C-1364 | partial | `C1364_zero_coupling_lambda_zero`, `C1364_zero_coupling_isotropic`, `C1364_positive_anisotropy_correction` | the tangential-pressure formula is supplied by the Rocq definition, so zero coupling holds by unfolding and positivity is a sign check |
 | C-1507 | proved | `depressed_cubic_q_sign`, `cardano_trigonometric_root`, `eigenvalue_sum_equals_trace`, `vieta_product` | the theorems state the claim |
 | C-1548 | partial | `moreno16_nb_lower_bound`, `moreno16_nb_complement_hmd`, `moreno16_nb_is_h_module_dim` | the record assumes dim = 4 * block_count, so the theorems are arithmetic; open: V_lambda itself and its H_a-block decomposition |
-| C-1735 | partial | `idct8_butterfly_eq_dense` | the dense form assumes the even-odd symmetry of the coefficient matrix; the registry words every 8x8 matrix, which is false without that symmetry |
+| C-1735 | partial | `idct8_butterfly_eq_dense`, `C1628_idct8_butterfly_eq_dense` | the dense form assumes the even-odd symmetry of the coefficient matrix; the registry words every 8x8 matrix, which is false without that symmetry |
 | C-1736 | partial | `dp8_abs_bound`, `dp8_int7_within_2pow17`, `dp8_exact_threshold`, `fp24_admit_strict_spec` | integer bounds proved; open: that the FP24 accumulator represents these values and partial sums exactly |
 | C-868 | partial | `C868_pg_lapse_is_one`, `C868_pg_spatial_flat` | the lapse is computed from definitions that build in the shift sqrt(2M/r) and gamma_rr = 1; open: the ADM decomposition of the metric and the full spatial metric |
 | C-870 | no-proof-owed | `C870_gating_nontrivial`, `C870_shape_active` | numerical warp-sweep claim; the cited theorems state that a logistic gate lies in (0,1) and a shape function equals 1 at the origin |
@@ -83,8 +83,8 @@ ledger row of such a claim holds no proof entry.
 
 | Status | Claims |
 |---|---|
-| proved | 32 |
-| partial | 16 |
+| proved | 30 |
+| partial | 18 |
 | owed | 2 |
 | no-proof-owed | 15 |
 
@@ -94,7 +94,7 @@ Each claim below carries "Kernel-checked" or "Formal proof" wording in the regis
 row does not read `proved`. `ci/claims/cited_as_proved.py` reports them. The wording is the registry's, in
 gororoba-open.
 
-C-006, C-007, C-013, C-017, C-018, C-024, C-027, C-030, C-032, C-034, C-035, C-039, C-1102, C-1127, C-1131, C-1132, C-1234, C-1548, C-1735, C-1736, C-868, C-870, C-872, C-873, C-875, C-877, C-878, C-882, C-883, C-885, C-889, C-916, C-931.
+C-006, C-007, C-013, C-017, C-018, C-024, C-027, C-030, C-032, C-034, C-035, C-039, C-1102, C-1127, C-1131, C-1132, C-1234, C-1363, C-1364, C-1548, C-1735, C-1736, C-868, C-870, C-872, C-873, C-875, C-877, C-878, C-882, C-883, C-885, C-889, C-916, C-931.
 
 ## Registry text that is false or does not match its file
 
