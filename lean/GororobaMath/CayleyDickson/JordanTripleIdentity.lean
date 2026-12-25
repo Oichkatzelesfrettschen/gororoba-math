@@ -30,9 +30,9 @@ is stated without division. `JordanTripleOn S` is the identity for arguments in 
   at `(y, 1, x, 1, z)` differ by `2 (A(x, z, y) + A(z, x, y))`, with `A` the associator.
 * `Tower.jordanTripleOn_univ_iff`: over a commutative ring with the identity as star in which
   `4 ≠ 0`, `Tower R k` satisfies the identity exactly when `k ≤ 3`.
-* `Tower.jordanTripleOn_iff_isAlternative`: over an ordered field with the identity as star, a
-  subalgebra of `Tower R k`, with or without unit, satisfies the identity exactly when its product
-  is alternative.
+* `Tower.jordanTripleOn_iff_isAlternative`: over a field with a partial order in which addition is
+  monotone and squares are nonnegative, with the identity as star, a subalgebra of `Tower R k`, with
+  or without unit, satisfies the identity exactly when its product is alternative.
 -/
 
 @[expose] public section
@@ -76,14 +76,8 @@ theorem triple_identity (a b x y z : α) :
   have h₆ := congrArg (a * b * ·) (sub_eq_zero.2 (flexible_linearized x y z))
   have h₇ := congrArg (· * z) (sub_eq_zero.2 (right_moufang_linearized b a y x))
   have h₈ := congrArg (· * x) (sub_eq_zero.2 (right_moufang_linearized b a y z))
-  simp only [mul_zero, zero_mul] at h₄ h₅ h₆ h₇ h₈
-  have h : _ = (0 : α) + 0 - 0 - 0 - 0 + 0 - 0 - 0 :=
-    congrArg₂ (· - ·) (congrArg₂ (· - ·) (congrArg₂ (· + ·) (congrArg₂ (· - ·) (congrArg₂ (· - ·)
-      (congrArg₂ (· - ·) (congrArg₂ (· + ·) h₁ h₂) h₃) h₄) h₅) h₆) h₇) h₈
-  simp only [add_zero, sub_zero] at h
-  rw [← sub_eq_zero, ← h]
-  simp only [mul_add, add_mul, mul_sub, sub_mul]
-  abel
+  simp only [mul_zero, zero_mul, mul_add, add_mul, mul_sub, sub_mul] at h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ ⊢
+  linear_combination (norm := abel) h₁ + h₂ - h₃ - h₄ - h₅ + h₆ - h₇ - h₈
 
 end IsAlternative
 
@@ -209,9 +203,10 @@ theorem star_mem_of_mem (hsq : ∀ r : R, 0 ≤ r * r) (S : NonUnitalSubalgebra 
   · rw [star_eq_smul_one_sub]
     exact sub_mem (S.smul_mem _ (one_mem_of_ne_zero hsq S hx h0)) hx
 
-/-- Over a partially ordered field with nonnegative squares and the identity as star, a subalgebra
-of `Tower R k`, with or without unit, satisfies the Jordan triple identity exactly when its product
-is alternative. The proof reads the unit of the subalgebra from an element of nonzero norm.
+/-- Over a field with a partial order in which addition is monotone and squares are nonnegative,
+with the identity as star, a subalgebra of `Tower R k`, with or without unit, satisfies the Jordan
+triple identity exactly when its product is alternative. The proof reads the unit of the subalgebra
+from an element of nonzero norm.
 
 Without the order the statement fails. Over the complex numbers with the identity as star, the span
 of `e 0 + i e 1`, `e 10 - i e 11`, `e 12 - i e 13` and `e 6 - i e 7` in `Tower ℂ 4` is closed under
