@@ -11,8 +11,10 @@ admission gate, requires the ledger sources to equal the listed ones. This
 script runs on demand, because it reads two other repositories; it reads each
 file with `git show COMMIT:PATH`, never the working tree of a checkout.
 
-Source text. `gororoba-open:C-NNN` is the `statement` of that claim in
-registry/claims.toml; `gororoba-open:doc:PATH.md:LINE` is line LINE of
+Source text. `gororoba-open:C-NNN` is the `statement` of that claim in the claims
+registry, which is registry/claims.toml or, at a later commit, the pair
+registry/claims.tsv and registry/claims_resolved.tsv;
+`gororoba-open:doc:PATH.md:LINE` is line LINE of
 docs/PATH.md; `gororoba-quantum:docs/PATH:LINE#LABEL` is line LINE of
 docs/PATH. The digest is the sha256 of the UTF-8 text without a line end.
 
@@ -102,6 +104,9 @@ QUANTUM_GRAM_TAIL = "4d1251ce5c5e780e1dd97eb6533c72c83dbcb7bb"
 QUANTUM_THREE_PLANE = "7f4667d694424315f0e0094c36f6f3c8e4e56ec6"
 # The Stiefel record over every dimension, read at the commit that states the shape of f_n modulo Q.
 QUANTUM_STIEFEL = "9c85454a7bf71fe31dde0f78897455fe77601684"
+# gororoba-quantum splits the findings ledger into ledger.tsv, the open rows, and ledger_resolved.tsv, the resolved
+# ones. A pin past that split needs an entry for each file, and first a new path or line in the locator of every row
+# here that cites a finding, since `--write` keeps the locators it reads.
 PINS = {
     "docs/evidence/stiefel-pfaffian-higher/README.md": QUANTUM_STIEFEL,
     "docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md": QUANTUM_THREE_PLANE,
@@ -125,6 +130,10 @@ DOCUMENT = re.compile(r"^gororoba-open:doc:([A-Za-z0-9_./-]+\.md):([1-9][0-9]*)$
 QUANTUM = re.compile(r"^gororoba-quantum:(docs/[A-Za-z0-9_./-]+\.(?:md|tsv)):([1-9][0-9]*)#(\S(?:.*\S)?)$")
 FINDING = re.compile(r"^A5-[0-9]+$")
 NOT_ASSERTED = ("Refuted", "Superseded")
+REGISTRY_TOML = "registry/claims.toml"
+REGISTRY_PAIR = ("registry/claims.tsv", "registry/claims_resolved.tsv")
+ESCAPE = re.compile(r"\\(.?)")
+ESCAPED = {"\\": "\\", "t": "\t", "n": "\n", "r": "\r"}
 MAX_WORDS = 30
 
 
@@ -153,6 +162,41 @@ def show(repository: Path, commit: str, path: str) -> str:
     return done.stdout.decode("utf-8")
 
 
+@cache
+def tree_paths(repository: Path, commit: str, *paths: str) -> frozenset[str]:
+    """Those of the paths that the commit holds."""
+    done = subprocess.run(  # noqa: S603
+        ["git", "-C", str(repository), "ls-tree", "--name-only", commit, "--", *paths],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise SourceError(f"{repository.name} holds no commit {commit}: {done.stderr.strip()}")
+    return frozenset(done.stdout.splitlines())
+
+
+def unescape(cell: str) -> str:
+    """The text of a registry cell, in which a backslash escapes a tab, a line end and itself."""
+    return ESCAPE.sub(lambda match: ESCAPED[match.group(1)], cell)
+
+
+def registry_claims(repository: Path, commit: str) -> list[dict[str, str]]:
+    """The claims of gororoba-open at a commit, each with its id, status and statement."""
+    if REGISTRY_TOML in tree_paths(repository, commit, REGISTRY_TOML, *REGISTRY_PAIR):
+        return tomllib.loads(show(repository, commit, REGISTRY_TOML))["claim"]
+    claims = []
+    for path in REGISTRY_PAIR:
+        header, *rows = show(repository, commit, path).removesuffix("\n").split("\n")
+        names = header.split("\t")
+        for row in rows:
+            cells = dict(zip(names, row.split("\t"), strict=True))
+            claims.append({name: unescape(cells[name]) for name in ("id", "status", "statement")})
+    if len({claim["id"] for claim in claims}) != len(claims):
+        raise SourceError(f"a claim id stands twice in {' and '.join(REGISTRY_PAIR)} at {commit}")
+    return claims
+
+
 def registry_pin(claim_id: str) -> str:
     """Keep unrelated claims and document locators at the original revision."""
     if claim_id in NULL_CONE_CLAIMS:
@@ -173,8 +217,7 @@ class Repositories:
     def claims(self) -> dict[str, dict[str, str]]:
         claims = {}
         for commit in (OPEN_COMMIT, TOWER_COMMIT, NULL_CONE_COMMIT, SUPERSESSION_COMMIT):
-            table = tomllib.loads(show(self.open, commit, "registry/claims.toml"))
-            for claim in table["claim"]:
+            for claim in registry_claims(self.open, commit):
                 if registry_pin(claim["id"]) == commit:
                     claims[claim["id"]] = claim
         return claims
@@ -187,7 +230,7 @@ class Repositories:
         if match := CLAIM.match(source):
             claim = self.claims().get(match.group(1))
             if claim is None or "statement" not in claim:
-                raise SourceError(f"{source}: registry/claims.toml holds no such claim with a statement")
+                raise SourceError(f"{source}: the claims registry holds no such claim with a statement")
             return registry_pin(match.group(1)), claim["statement"]
         if match := DOCUMENT.match(source):
             return OPEN_COMMIT, self.line(self.open, OPEN_COMMIT, "docs/" + match.group(1), int(match.group(2)), source)
