@@ -21,7 +21,8 @@ coordinates this makes the Pfaffian cofactors proportional to the variables, wit
 ## Main results
 
 * `Tower.cofactorPolynomial`: the homogeneous integer polynomial `f` of degree `2 ^ (n - 2) - 2`
-  with `Pf A(z, w) = -(w · z) f(z)` (`Tower.borderedPfaffian_eq`).
+  with `Pf A(z, w) = -(w · z) f(z)` for every `z` that is `0` at the index `0`
+  (`Tower.borderedPfaffian_eq`).
 * `Tower.det_mulLeft_real`: `det L_y = N⁴ |f(z)|⁴` with `N = |p|² + |q|²`, at every level `n ≥ 3`.
 * `Tower.exists_mul_eq_zero_iff_cofactorValue`: `y ≠ 0` is a zero divisor exactly when `f(z) = 0`.
 * `Tower.cofactorPolynomial_three`, `Tower.cofactorPolynomial_four`: `f = Q` at level 4 and

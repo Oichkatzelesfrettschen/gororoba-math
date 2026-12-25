@@ -10,7 +10,7 @@ public import Mathlib.Data.Int.Notation
 The products of the imaginary units of an index group of order 8 follow the seven lines
 `{i, j, i ^^^ j}` up to one sign for each line, which gives 128 patterns. (Sixteen of them give the
 octonions, and every other one differs from one of the sixteen on a single line; no theorem here
-uses or states this.) Up to signs of the units there are the eight representatives of
+uses or states this.) Signs of the units carry every pattern to one of the eight entries of
 `SignPattern.representatives` (`SignPattern.exists_representative`). For each of them the kernel
 evaluates the coefficients of one polynomial identity, `SignPattern.symCoef_eq_zero`.
 -/
