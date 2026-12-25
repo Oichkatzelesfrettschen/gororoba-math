@@ -406,6 +406,8 @@ public import GororobaMath.Relativity.VacuumExchange
 public import GororobaMath.Relativity.GaugeTransit
 public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.Relativity.CasimirPlate
+public import GororobaMath.Relativity.PlanckForceScaling
+public import GororobaMath.Relativity.MovingChargedSheet
 public import GororobaMath.CayleyDickson.TwistInvariantForm
 public import GororobaMath.CayleyDickson.SedenionJordanWitness
 public import GororobaMath.CayleyDickson.SedenionStationary
