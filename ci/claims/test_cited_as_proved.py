@@ -75,11 +75,19 @@ class CitedAsProved(unittest.TestCase):
             ("registry.tsv", header + "C-1\tVerified\n"),
             ("registry.tsv", header + "\tVerified\tKernel-checked\n"),
             ("registry.tsv", header),
+            ("registry.tsv", "id\tstatus\tstatus\nC-1\tVerified\tVerified\n"),
+            ("registry.tsv", header + "C-1\t \tKernel-checked\n"),
+            ("registry.toml", '[[claim]]\nid = "C-1\\tx"\nstatus = "Verified"\n'),
             ("registry.toml", '[[claim]]\nid = "C-1"\n'),
         ):
             self.claims = self.ledger.with_name(name)
             self.claims.write_text(text, encoding="utf-8")
             self.assertEqual(self.run_report().returncode, 2, text)
+
+    def test_a_ledger_source_that_stands_twice_is_refused(self) -> None:
+        with self.ledger.open("a", encoding="utf-8") as handle:
+            handle.write(row("C-1", "rocq", "proved", "a.v:t"))
+        self.assertEqual(self.run_report().returncode, 2)
 
     def test_unparsed_input(self) -> None:
         self.claims.write_text("[[claim", encoding="utf-8")

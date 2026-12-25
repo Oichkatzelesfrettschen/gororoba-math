@@ -42,8 +42,8 @@ class InputError(Exception):
 def read_claims(path: Path) -> list[dict[str, object]]:
     if path.suffix == ".tsv":
         header, *table = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()] or [[]]
-        if any(len(cells) != len(header) for cells in table):
-            raise InputError(f"{path}: a row and the header differ in columns")
+        if len(set(header)) != len(header) or any(len(cells) != len(header) for cells in table):
+            raise InputError(f"{path}: a header name stands twice, or a row and the header differ in columns")
         claims: object = [dict(zip(header, cells, strict=True)) for cells in table]
     else:
         with path.open("rb") as handle:
@@ -53,8 +53,10 @@ def read_claims(path: Path) -> list[dict[str, object]]:
     for claim in claims:
         if not isinstance(claim, dict):
             raise InputError(f"{path}: a claim is no table")
-        if not all(isinstance(claim.get(key), str) and claim[key] for key in ("id", "status")):
-            raise InputError(f"{path}: a claim lacks an id or a status")
+        for key in ("id", "status"):
+            value = claim.get(key)
+            if not isinstance(value, str) or not value.strip() or "\t" in value:
+                raise InputError(f"{path}: a claim lacks an id or a status of one cell")
     return claims
 
 
@@ -78,6 +80,8 @@ def read_ledger(path: Path) -> dict[str, dict[str, str]]:
     for number, cells in enumerate(table[1:], start=2):
         if len(cells) != len(COLUMNS):
             raise InputError(f"{path}:{number}: {len(cells)} columns, not {len(COLUMNS)}")
+        if cells[0] in rows:
+            raise InputError(f"{path}:{number}: {cells[0]} stands twice")
         rows[cells[0]] = dict(zip(COLUMNS, cells, strict=True))
     return rows
 
