@@ -7,7 +7,7 @@ public import GororobaMath.CayleyDickson.Alternative
 # Four doubling formulas, each isomorphic to the Cayley-Dickson doubling
 
 Convention: `Tower R (k + 1)` is the Cayley-Dickson tower of `GororobaMath.CayleyDickson.Tower`
-over a commutative ring `R` with a star, with `mk a b * mk c d = mk (a c - d* b) (d a + b c*)`
+over a nonassociative ring `R` with a star, with `mk a b * mk c d = mk (a c - d* b) (d a + b c*)`
 (`Tower.mk_mul_mk`). Row A5-799 of gororoba-quantum finds three more formulas that double the
 quaternions to an algebra with a multiplicative norm:
 
@@ -34,7 +34,7 @@ namespace CayleyDickson
 
 namespace Tower
 
-variable {R : Type*} [CommRing R] [StarRing R] {k : ℕ}
+variable {R : Type*} [NonAssocRing R] [StarRing R] {k : ℕ}
 
 /-- The opposite product `(ca - b* d, d a* + b c)` becomes the doubling product under the star. -/
 theorem star_mk_opposite (a b c d : Tower R k) :
