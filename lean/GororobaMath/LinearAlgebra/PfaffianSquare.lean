@@ -94,7 +94,8 @@ theorem det_gram_eq_pfaffianAux_sq (ω : V → V → K)
       rw [← det_submatrix_equiv_self σ, hblock, det_fromBlocks₁₁, hinv]
       have hdet : A.det = a ^ 2 := by
         rw [det_fin_two]
-        simp [A]
+        simp only [Fin.isValue, of_apply, cons_val', cons_val_zero, cons_val_fin_one, cons_val_one,
+          mul_zero, mul_neg, sub_neg_eq_add, zero_add, A]
         ring
       have hS : D - C * A' * B = Matrix.of fun i j =>
           ω (decouple ω (w 0) (w 1) (w i.succ.succ)) (decouple ω (w 0) (w 1) (w j.succ.succ)) := by

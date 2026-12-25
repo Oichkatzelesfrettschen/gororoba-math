@@ -56,12 +56,47 @@ def symCoef (x r i j m : ℕ) : ℤ :=
 /-- The octonion pattern 0 and its seven neighbors, one for each line. -/
 def representatives : List ℕ := [0, 1, 2, 4, 8, 16, 32, 64]
 
-/-- The identity of the kernel vector for the eight representatives, coefficient by coefficient:
-`8 * 8 ^ 4` values. -/
-theorem symCoef_eq_zero : ∀ x ∈ representatives, ∀ r < 8, ∀ i < 8, ∀ j < 8, ∀ m < 8,
-    symCoef x r i j m = 0 := by
+/-- The identity of the kernel vector for the eight representatives, one coefficient for each pair
+`j ≤ i` and each pair `m ≤ r ^^^ i ^^^ j ^^^ m`: 10368 values, 31 s on one thread of the compute
+workstation. -/
+theorem symCoef_eq_zero_of_le : ∀ x ∈ representatives, ∀ r < 8, ∀ i < 8, ∀ j < i + 1, ∀ m < 8,
+    m ≤ r ^^^ i ^^^ j ^^^ m → symCoef x r i j m = 0 := by
   decide +kernel
 
+theorem xor_xor_cancel (a m : ℕ) : a ^^^ (a ^^^ m) = m := by
+  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+
+theorem symCoef_swap (x r i j m : ℕ) : symCoef x r j i m = symCoef x r i j m := by
+  have h : r ^^^ j ^^^ i ^^^ m = r ^^^ i ^^^ j ^^^ m := by
+    rw [Nat.xor_assoc r, Nat.xor_comm j, ← Nat.xor_assoc]
+  simp only [symCoef, h]
+  omega
+
+theorem symCoef_xor (x r i j m : ℕ) :
+    symCoef x r i j (r ^^^ i ^^^ j ^^^ m) = symCoef x r i j m := by
+  have h : r ^^^ i ^^^ j ^^^ (r ^^^ i ^^^ j ^^^ m) = m := xor_xor_cancel _ _
+  simp only [symCoef, h]
+  omega
+
+/-- The identity of the kernel vector for the eight representatives, coefficient by coefficient. -/
+theorem symCoef_eq_zero : ∀ x ∈ representatives, ∀ r < 8, ∀ i < 8, ∀ j < 8, ∀ m < 8,
+    symCoef x r i j m = 0 := by
+  have h1 : ∀ x ∈ representatives, ∀ r < 8, ∀ i < 8, ∀ j < i + 1, ∀ m < 8,
+      symCoef x r i j m = 0 := fun x hx r hr i hi j hj m hm => by
+    rcases Nat.le_total m (r ^^^ i ^^^ j ^^^ m) with h | h
+    · exact symCoef_eq_zero_of_le x hx r hr i hi j hj m hm h
+    · have hl : r ^^^ i ^^^ j ^^^ m < 2 ^ 3 := Nat.xor_lt_two_pow
+        (Nat.xor_lt_two_pow (Nat.xor_lt_two_pow hr hi) (by omega)) hm
+      rw [← symCoef_xor]
+      refine symCoef_eq_zero_of_le x hx r hr i hi j hj _ hl ?_
+      rwa [xor_xor_cancel]
+  intro x hx r hr i hi j hj m hm
+  rcases Nat.lt_or_ge j (i + 1) with h | h
+  · exact h1 x hx r hr i hi j h m hm
+  · rw [← symCoef_swap]
+    exact h1 x hx r hr j hj i (by omega) m hm
+
+/-- 8 values, about 1 s. -/
 theorem tw_one_two : ∀ x ∈ representatives, tw x 1 2 ≠ 0 := by decide +kernel
 
 /-- Twelve bits for each pattern: the place of its representative in the first four, and the units
@@ -79,20 +114,23 @@ def representative (x : ℕ) : ℕ := (1 <<< ((unitTable >>> (12 * x)) &&& 15)) 
 /-- The sign of the unit `i` in the change of basis from the pattern `x` to its representative. -/
 def unitSign (x i : ℕ) : ℤ := if (unitTable >>> (12 * x + 4 + i)) &&& 1 = 1 then -1 else 1
 
+/-- 128 values, about 1 s. -/
 theorem representative_mem : ∀ x < 128, representative x ∈ representatives ∧ unitSign x 0 = 1 := by
   decide +kernel
 
-/-- Every pattern is its representative up to a change of signs of the units. -/
+/-- Every pattern is its representative up to a change of signs of the units: 8192 values, 7 s. -/
 theorem sg_eq_representative : ∀ x < 128, ∀ i < 8, ∀ j < 8,
     sg x i j = unitSign x i * unitSign x j * unitSign x (i ^^^ j) * sg (representative x) i j := by
   decide +kernel
 
+/-- 8192 values, 2 s. -/
 theorem sg_swap : ∀ x < 128, ∀ i < 8, ∀ j < 8, sg x j i = -sg x i j := by decide +kernel
 
+/-- 8192 values, 3 s. -/
 theorem sg_rotate : ∀ x < 128, ∀ i < 8, ∀ j < 8,
     i = 0 ∨ j = 0 ∨ i = j ∨ sg x j (i ^^^ j) = sg x i j := by decide +kernel
 
-/-- Seven signs, one for each line, are the signs of a pattern. -/
+/-- Seven signs, one for each line, are the signs of a pattern: 128 values, under 1 s. -/
 theorem exists_pattern : ∀ b₀ b₁ b₂ b₃ b₄ b₅ b₆ : Bool, ∃ x < 128,
     sg x 1 2 = (if b₀ then -1 else 1) ∧ sg x 1 4 = (if b₁ then -1 else 1) ∧
     sg x 1 6 = (if b₂ then -1 else 1) ∧ sg x 2 4 = (if b₃ then -1 else 1) ∧

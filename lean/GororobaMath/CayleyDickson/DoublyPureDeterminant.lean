@@ -254,7 +254,8 @@ theorem borderedPfaffian_generic_eq_zero (hk : 1 ≤ k)
   have h1 : (1#k) ≠ 0#k := by
     intro h
     have := congrArg BitVec.toNat h
-    simp at this
+    simp only [BitVec.toNat_ofNat, Nat.zero_mod, Nat.one_mod_eq_zero_iff, pow_eq_one_iff,
+      OfNat.ofNat_ne_one, false_or] at this
     omega
   have h2 : (borderedMatrix (genericVector k) w).det = 0 := by
     refine Matrix.exists_mulVec_eq_zero_iff.1 ⟨genericVector k, fun h => ?_,
@@ -766,7 +767,9 @@ theorem cofactorPolynomial_three : cofactorPolynomial 3 (by norm_num) = normPoly
     have h4 : (Finset.univ : Finset (BitVec 3)) =
         {0#3, 1#3, 2#3, 3#3, 4#3, 5#3, 6#3, 7#3} := by decide
     rw [h1, h2, h4]
-    simp [genericVector_zero]
+    simp only [Finset.mem_insert, BitVec.zero_eq_one_iff, OfNat.ofNat_ne_zero, BitVec.reduceEq,
+      Finset.mem_singleton, or_self, not_false_eq_true, Finset.sum_insert, genericVector_zero,
+      ne_eq, zero_pow, Finset.sum_singleton, zero_add]
     ring
   have hb : ∀ m e : BitVec 3, m ≠ 0#3 → e ≠ 0#3 → m ≠ e → borderedBV (genericVector 3)
       (Pi.single 1#3 1) m e = (sign 3 (m ^^^ e) e : MvPolynomial (NonzeroIndex 3) ℤ) *
