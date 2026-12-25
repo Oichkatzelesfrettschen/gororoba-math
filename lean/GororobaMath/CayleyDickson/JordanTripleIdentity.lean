@@ -5,7 +5,7 @@ public import GororobaMath.CayleyDickson.Alternative
 public import GororobaMath.CayleyDickson.AnnihilatorSymmetry
 public import GororobaMath.CayleyDickson.FlexibleLaw
 public import GororobaMath.CayleyDickson.OctonionMoufangLoop
-public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.Moufang
+public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.TripleIdentity
 public import Mathlib.Algebra.Algebra.NonUnitalSubalgebra
 
 /-!
@@ -22,10 +22,8 @@ is stated without division. `JordanTripleOn S` is the identity for arguments in 
 
 ## Main results
 
-* `IsAlternative.triple_identity`: the identity with `star` removed, in every alternative ring, with
-  no hypothesis on `2`. It is a sum of eight instances of the linearized right Moufang identity and
-  the linearized flexible law with coefficients `1` and `-1`.
-* `jordanTripleOn_univ_of_isAlternative`: every alternative star ring satisfies the identity.
+* `jordanTripleOn_univ_of_isAlternative`: every alternative star ring satisfies the identity, by
+  `IsAlternative.triple_identity`.
 * `tripleProduct_sub_eq_associator`: in a flexible star ring with unit the two sides of the identity
   at `(y, 1, x, 1, z)` differ by `2 (A(x, z, y) + A(z, x, y))`, with `A` the associator.
 * `Tower.jordanTripleOn_univ_iff`: over a commutative ring with the identity as star in which
@@ -38,48 +36,6 @@ is stated without division. `JordanTripleOn S` is the identity for arguments in 
 @[expose] public section
 
 universe u
-
-namespace IsAlternative
-
-variable {α : Type u} [NonUnitalNonAssocRing α] [IsAlternative α]
-
-/-- The flexible law linearized in its outer argument. -/
-theorem flexible_linearized (x y z : α) :
-    x * y * z + z * y * x = x * (y * z) + z * (y * x) := by
-  have h := flexible (x + z) y
-  simp only [add_mul, mul_add, flexible x y, flexible z y] at h
-  rw [← sub_eq_zero] at h ⊢
-  rw [← h]
-  abel
-
-/-- The right Moufang identity linearized in its repeated argument. -/
-theorem right_moufang_linearized (x y z c : α) :
-    c * x * y * z + c * z * y * x = c * (x * (y * z)) + c * (z * (y * x)) := by
-  have h := right_moufang (x + z) y c
-  simp only [add_mul, mul_add, right_moufang x y c, right_moufang z y c] at h
-  rw [← sub_eq_zero] at h ⊢
-  rw [← h]
-  abel
-
-/-- The Jordan triple identity of `(x y) z + (z y) x` in an alternative ring, with the arguments
-that carry `star` in `tripleProduct` written as free variables. -/
-theorem triple_identity (a b x y z : α) :
-    a * b * (x * y * z + z * y * x) + (x * y * z + z * y * x) * b * a =
-      ((a * b * x + x * b * a) * y * z + z * y * (a * b * x + x * b * a)) -
-        (x * (y * (a * b) + b * (a * y)) * z + z * (y * (a * b) + b * (a * y)) * x) +
-        (x * y * (a * b * z + z * b * a) + (a * b * z + z * b * a) * y * x) := by
-  have h₁ := sub_eq_zero.2 (right_moufang_linearized a b x (z * y))
-  have h₂ := sub_eq_zero.2 (right_moufang_linearized a b z (x * y))
-  have h₃ := sub_eq_zero.2 (right_moufang_linearized x y z (a * b))
-  have h₄ := congrArg (z * y * ·) (sub_eq_zero.2 (flexible_linearized a b x))
-  have h₅ := congrArg (x * y * ·) (sub_eq_zero.2 (flexible_linearized a b z))
-  have h₆ := congrArg (a * b * ·) (sub_eq_zero.2 (flexible_linearized x y z))
-  have h₇ := congrArg (· * z) (sub_eq_zero.2 (right_moufang_linearized b a y x))
-  have h₈ := congrArg (· * x) (sub_eq_zero.2 (right_moufang_linearized b a y z))
-  simp only [mul_zero, zero_mul, mul_add, add_mul, mul_sub, sub_mul] at h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ ⊢
-  linear_combination (norm := abel) h₁ + h₂ - h₃ - h₄ - h₅ + h₆ - h₇ - h₈
-
-end IsAlternative
 
 namespace CayleyDickson
 

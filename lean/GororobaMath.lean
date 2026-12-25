@@ -589,6 +589,7 @@ public import GororobaMath.CompositionAlgebra.Module.Unimodular
 public import GororobaMath.CompositionAlgebra.Module.VectorProduct
 public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.Defs
 public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.Moufang
+public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.TripleIdentity
 public import GororobaMath.CompositionAlgebra.Nonassociative.Associator
 public import GororobaMath.CompositionAlgebra.Nonassociative.Division
 public import GororobaMath.CompositionAlgebra.Nonassociative.Subalgebra
