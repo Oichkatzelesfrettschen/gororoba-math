@@ -791,7 +791,8 @@ leading coefficient, a product of roots. -/
 theorem exists_roots_of_dvd [IsAlgClosed K] {ι : K} (hk : 2 ≤ k + 1)
     {P : Polynomial (SplitRing K k)} (hP : P ∣ splitCofactor ι hk) {l : K} (hl : l ≠ 0)
     (hPl : P.leadingCoeff = MvPolynomial.C l) (a b : NonzeroIndex k → K) :
-    ∃ m : Multiset K, m.card = P.natDegree ∧ (∀ x ∈ m, splitValue ι hk a b x = 0) ∧
+    ∃ m : Multiset K, m.card = P.natDegree ∧
+      (∀ x ∈ m, evalSplit a b x P = 0 ∧ splitValue ι hk a b x = 0) ∧
       evalPair a b (P.coeff 0) = l * (m.map fun x => -x).prod := by
   set φ : SplitRing K k →+* K := (evalPair a b : SplitRing K k →+* K) with hφ
   have h1 : φ P.leadingCoeff = l := by
@@ -806,6 +807,7 @@ theorem exists_roots_of_dvd [IsAlgClosed K] {ι : K} (hk : 2 ≤ k + 1)
   · have h4 : evalSplit a b x P = 0 := by
       rw [evalSplit_apply]
       exact Polynomial.isRoot_of_mem_roots hx
+    refine ⟨h4, ?_⟩
     rw [← evalSplit_splitCofactor]
     obtain ⟨S, hS⟩ := hP
     rw [hS, _root_.map_mul, h4, zero_mul]
