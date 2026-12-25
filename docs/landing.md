@@ -17,7 +17,7 @@ weekly).
 
 - A pull request merges with the `quick` workflow green. The workflow runs
   on every pull request and every push to `main`, and no job of it compiles a
-  proof there: `spelling`, `quick` and `main-gate` run. The jobs `build` and
+  proof there: `spelling`, `quick`, `quick-records` and `main-gate` run. The jobs `build` and
   `rocq-changed` run on a manual dispatch alone (`gh workflow run quick.yml
   --ref BRANCH`). A change to a proof is compiled before its merge, by the
   session's local gate run or by that dispatch.
@@ -25,8 +25,12 @@ weekly).
     adds and fails on a British variant in prose or source;
     `ci/us_spelling_allow.txt` lists the quoted titles, names and upstream
     identifiers that pass.
-  - `quick` runs `sh ci/check.sh --quick`: the lints, the headline
-    registry and the claims ledger, no build (11 s measured).
+  - `quick` runs `sh ci/check.sh --quick=lints` (the shell, Python and
+    workflow lints and the signal-trap check) and `quick-records` runs
+    `sh ci/check.sh --quick=records` (the headline registry, the claims
+    ledger and the generated-file comparisons), no build; the two were one
+    step of 38.5 s (measured 2026-12-25) and `sh ci/check.sh --quick` still
+    runs both.
   - `build` (dispatch) restores the Lean build tree that a green `lean` run
     on `main` saved last and runs `sh ci/check.sh --build`: the changed
     modules and the modules that import them compile with warnings as errors
