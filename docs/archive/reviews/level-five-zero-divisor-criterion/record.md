@@ -2,7 +2,7 @@
 
 Subject: `lean/GororobaMath/CayleyDickson/LevelFiveNormLaw.lean`,
 `lean/GororobaMath/CayleyDickson/LevelFiveCriterion.lean` and their import lines in `lean/GororobaMath.lean`, sha256 of
-the modules after the local readers `730e184dc453e0ace7c6a811a8f26a0627ac5d9ada70b1abb5de93969de1606e` and
+the modules after the local readers `8581ab6b519b30d9c9484b76510fee39288ddbb9a9a9aebf88e34fdd58e8091a` and
 `f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`.
 
 Rounds:
@@ -11,8 +11,10 @@ Rounds:
 2. Fixes in c33da817b.
 3. opencode on deepseek-v4.1-flash (high), read-only, at c33da817b, with the dispositions of round 1.
 4. Fixes in b38399e85.
+5. The Advisor, on 1af0259e1: the lemma behind crossTerm_self needs one import, so the swap is worth taking.
+6. Fix in 06c14220b.
 
-On b38399e85 `lake build --wfail GororobaMath` completes (19805 jobs), the axiom audit reports 39 and 51 declarations and
+On 06c14220b `lake build --wfail GororobaMath` completes (19805 jobs), the axiom audit reports 39 and 51 declarations and
 0 outside the allow list, and `ci/replay_modules.lean` passes on both modules.
 
 | Finding | Source | Disposition |
@@ -27,7 +29,7 @@ On b38399e85 `lake build --wfail GororobaMath` completes (19805 jobs), the axiom
 | bounds by the bivectors p ^ q' - r ^ s' and p ^ s' + r ^ q' | agy | Boundary: a written proof stands in the note of gororoba-quantum pull request 1469; no theorem here |
 | the docstring of quartic_eq_zero_iff_of_re_eq_zero names four imaginary halves for two | opencode | Fixed in b38399e85 |
 | two docstrings name an order that the statement does not take | opencode | Fixed in b38399e85 |
-| crossTerm_self holds without IsDomain and 2 != 0 through mul_mul_self_eq' | opencode | Boundary: each caller has both, and the lemma needs one more import |
+| crossTerm_self holds without IsDomain and 2 != 0 through mul_mul_self_eq' | opencode, Advisor | Fixed in 06c14220b |
 | dot_le_add_of_mul_eq_zero is attained only with zero areas, as far as found | opencode | Refuted: a = 3 e_1 + e_10, b = e_2 + e_9 has rank 28 and 10 = 2 + 2 (3 + 1) |
 
 Open: the coordinate valuations of zero divisors whose second octonion halves have a nonzero real part.
