@@ -19,7 +19,8 @@ does not compile. The block ran by itself in a built `lean/` tree, where each of
 parts and the driver passes a batch of 16. The full gate `sh ci/check.sh` and `ci/replay_gram_certificate.sh`: not run.
 
 `ci/check_us_spelling.py` (sha256 `b027371c...5e59`) carries the bytes of the copy whose emoji pass was reviewed on its own
-(T3, two readers, a hosted round, 43 self-test cases). Replayed here over 300 first-parent commits of `main`, it flags none.
+(T3, two readers, a hosted round, 43 self-test cases). Its successor (sha256 `305cfa2b...0d4d`, 45 cases) reads renamed files
+whole, since a rename out of a listed path carried its emoji unseen, and leaves ASCII lines out of the match. Replayed here over 300 first-parent commits of `main`, it flags none.
 
 The Advisor read last: it asked for the batch of library modules, the two fixtures that must fail, the comparison of the
 checker's bytes and a search for digests that cite the changed files, which found none.
