@@ -6,10 +6,10 @@ imports and five rows of `ci/claims/ledger.tsv`. Tier T3.
 
 ## Verdict of the proofs
 
-At `c8b6a79c5`: `lake build --wfail` of the seven modules, the root and `AxiomAudit` exits 0; `#audit_axioms` reports
-356 declarations with 0 outside the allow list; `ci/replay_modules.lean` passes the seven modules;
-`audit/RepeatedNames.lean` reports the accepted repetition alone. Later commits change two module texts and this
-record, and no declaration.
+At `ed526b60b`: `lake build --wfail` of the seven modules, the root and `AxiomAudit` exits 0; `#audit_axioms` reports
+372 declarations with 0 outside the allow list; `ci/replay_modules.lean` passes the seven modules;
+`audit/RepeatedNames.lean` reports the accepted repetition alone. Later commits change this record
+alone.
 
 ## Findings
 
@@ -34,6 +34,9 @@ record, and no declaration.
 | Advisor | `54e7d5306` | The row A5-364 reads `proved` while its ledger statement is cut at 30 words | confirmed on the full source row: its clauses are the zero divisor, `N^4 \|Q G\|^4`, and `\|Pf A(z, conj z)\|^4`, the last by `borderedPfaffian_eq` at `w = conj z`, now cited |
 | same | same | The pull-request text names an earlier head and no tier | Fixed in the pull-request text |
 | same | same | The two conjectures need a durable home | the open questions of the Stiefel record in gororoba-quantum, `docs/evidence/stiefel-pfaffian-higher/README.md` |
+
+| Codex, hosted | `ba135e3a5` | `symCoef_eq_zero` evaluates 32768 values with `decide +kernel` and states no measured cost; move it to a Rocq certificate | Fixed in `ed526b60b`: two symmetries leave 10368 values, 31 s of CPU time on one thread, and every kernel table states its size and cost. Refuted as to the route: the table meets the memory limits, and larger tables of this library stay in Lean (`Analysis/CataldoEndpoint.lean`, 71 s). A changed entry of `lineTable` or `twistTable` makes the kernel reject the identity |
+| same | same | `simp` steps that do not close their goal are not pinned | Fixed in `ed526b60b` at three places. Refuted for `aeval_normPolynomial`: its `simp` closes a side goal, and the step before it is `simp only` |
 
 The agy launcher ended with exit 5 because `.git/config` changed during the run. The change is the branch-tracking
 entries of another branch of the same repository; the reviewed worktree is unchanged and the report is complete.
