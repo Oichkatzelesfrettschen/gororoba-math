@@ -7,7 +7,8 @@ public import GororobaMath.CayleyDickson.NullOperandCount
 # The nullity of a null operand with zero real part
 
 Convention: `Tower K (k + 1)` is the Cayley-Dickson tower of `GororobaMath.CayleyDickson.Tower`
-over a field `K` with `2 ≠ 0`, a square root `ι` of `-1` and the identity as its star,
+over a field `K` with `2 ≠ 0`, a square root `ι` of `-1` and the identity as its star, with
+`mk a b * mk c d = mk (a c - d* b) (d a + b c*)` (`Tower.mk_mul_mk`),
 `h = mk 0 1` is the doubling unit and `y = mk p q` has imaginary halves. For `β ≠ 0` put
 `P = L_(β h + y) = β E + L` with `E = L_h` and `L = L_y`. Then `E² = -1` and `E L = -L E`, so
 `P x = 0` gives `L (L x) = β² x` (`Tower.sq_eq_of_mem_ker`). The map `S = ι E` is an involution that
