@@ -100,7 +100,10 @@ QUANTUM_GRAM_TAIL = "4d1251ce5c5e780e1dd97eb6533c72c83dbcb7bb"
 # The three-plane INT8 product of the GPU modular GEMM, read at the last commit that changes its README, whose exactness
 # claim the Lean digit arithmetic proves for the product and leaves measured for the elimination.
 QUANTUM_THREE_PLANE = "7f4667d694424315f0e0094c36f6f3c8e4e56ec6"
+# The Stiefel record over every dimension, read at the merge that states the support theorem.
+QUANTUM_STIEFEL = "daa0ae2e5fd62bb3a4a1adf246b879889931ec8a"
 PINS = {
+    "docs/evidence/stiefel-pfaffian-higher/README.md": QUANTUM_STIEFEL,
     "docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md": QUANTUM_THREE_PLANE,
     "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md": QUANTUM_CATALDO,
     "docs/evidence/cataldo-stability-continuation/impedance.md": QUANTUM_CATALDO,

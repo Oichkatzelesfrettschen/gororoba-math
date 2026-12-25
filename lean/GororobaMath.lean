@@ -374,6 +374,8 @@ public import GororobaMath.LinearAlgebra.LeechMinimum
 public import GororobaMath.RingTheory.FirstOrderLift
 public import GororobaMath.Analysis.BoseFermiTail
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
+public import GororobaMath.CayleyDickson.StiefelEveryDimension
+public import GororobaMath.CayleyDickson.StiefelSupport
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic
 public import GororobaMath.Surreal.TruncatedHahn
@@ -496,6 +498,7 @@ public import GororobaMath.CayleyDickson.ParameterTower
 public import GororobaMath.CayleyDickson.ParameterTowerLaws
 public import GororobaMath.CayleyDickson.ParameterTowerCounts
 public import GororobaMath.CayleyDickson.ParameterTowerCharTwo
+public import GororobaMath.CayleyDickson.PotentCountGeneral
 public import GororobaMath.CayleyDickson.PotentCounts
 public import GororobaMath.AlbertAlgebra.Basic
 public import GororobaMath.AlbertAlgebra.Compact
