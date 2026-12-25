@@ -9,7 +9,7 @@ gororoba-open and gororoba-quantum, with its placement and its formal status.
 ci/claims/ledger.tsv holds the rows with work left (partial, owed) and
 ci/claims/ledger_resolved.tsv the others (proved, no-proof-owed). --sort files
 every row by its status and writes both files in source order; it refuses a
-missing header, a wrong cell count and an unknown status, and leaves the other
+missing header, a wrong cell count, an unknown status and a repeated source, and leaves the other
 rules to the check. Without it this script checks, from the repository root it sits under:
 
 1. The header line of both files, the eight columns of every row, and that each
@@ -181,14 +181,24 @@ def sort_tables() -> int:
             print(f"{name}: empty; no file written", file=sys.stderr)
             return 1
     rows = joined(tables)
-    for name in tables:
-        held = [HEADER, *(row for row in rows[1:] if ledger_file(row) == name)]
-        staged = ROOT / (name + ".staged")
-        staged.write_text("".join("\t".join(row) + "\n" for row in held), encoding="utf-8")
-        print(f"check_claims_ledger: {name} holds {len(held) - 1} rows")
+    for before, after in zip(rows[1:], rows[2:], strict=False):
+        if before[0] == after[0]:
+            print(f"claims ledger: the source {after[0]} stands twice; no file written", file=sys.stderr)
+            return 1
+    held = {name: [row for row in rows[1:] if ledger_file(row) == name] for name in tables}
+    staged = {name: ROOT / (name + ".staged") for name in tables}
     # Both files are written before either is replaced, since a moved row would otherwise be in neither.
-    for name in tables:
-        (ROOT / (name + ".staged")).replace(ROOT / name)
+    try:
+        for name, path in staged.items():
+            path.write_text("".join("\t".join(row) + "\n" for row in [HEADER, *held[name]]), encoding="utf-8")
+    except OSError:
+        for path in staged.values():
+            if path.is_file():
+                path.unlink()
+        raise
+    for name, path in staged.items():
+        path.replace(ROOT / name)
+        print(f"check_claims_ledger: {name} holds {len(held[name])} rows")
     return 0
 
 

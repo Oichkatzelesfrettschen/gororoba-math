@@ -18,8 +18,12 @@ then passes, so each fails for the rule it names.
 | agy | `expected_sources.py` raises `IndexError` on an empty file | Fixed in `517e7a971`: a named error, exit 2 |
 | opencode | A failure between the two replacements leaves a moved row in the staged file alone | Boundary: the staged copy and git both hold the row, and the gate then reports the missing source against `expected-sources.tsv` |
 | opencode | `--sort` files a row whose source has no locator form | Boundary: the row is kept, and the check refuses it; `--sort` decides the file by status alone |
-| opencode | The docstring says that `--sort` checks nothing | Fixed: it names what `--sort` refuses |
+| opencode | The docstring says that `--sort` checks nothing | Fixed in `ccb6b381a`: it names what `--sort` refuses |
 | opencode | The four new known-bad copies change the tables and not the joined rows | Boundary: that isolates the filing rule; the copies of the joined rows test the other rules |
+| Advisor, `ccb6b381a` | `--sort` keeps both copies of a source that a merge left in the two files | Fixed: it refuses a repeated source, and the README says which copy to keep |
+| Advisor | A failed second write leaves the first staged file behind | Fixed: both staged files are removed |
+
+The Advisor held the other dispositions.
 
 `expected_sources.py` matches 1,637 sources and `cited_as_proved.py` prints the same 82 lines before and after the
 change, with gororoba-open at `bccbf8c96`.

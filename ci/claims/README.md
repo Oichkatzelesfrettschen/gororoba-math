@@ -27,7 +27,9 @@ unparsed input gives 2, and no gate runs the script.
 rows of every registry stand in a file of their own (owner, 2026-12-25). A row
 moves when its status changes. `"$PYTHON" -I ci/check_claims_ledger.py --sort`
 files every row by its status in source order; run it after an edit or a merge
-of either file. The gate refuses a row in the wrong file.
+of either file. It refuses a source that stands twice, which a merge leaves when
+one branch edits a row that the other moves: keep the copy with the edit. The
+gate refuses a row in the wrong file.
 
 ## Columns
 
