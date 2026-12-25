@@ -377,6 +377,12 @@ public import GororobaMath.Analysis.BoseFermiTail
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.StiefelEveryDimension
 public import GororobaMath.CayleyDickson.StiefelSupport
+public import GororobaMath.LinearAlgebra.PfaffianSquare
+public import GororobaMath.CayleyDickson.DoublyPureDeterminant
+public import GororobaMath.CayleyDickson.SignPattern
+public import GororobaMath.CayleyDickson.StiefelIndexGroup
+public import GororobaMath.Analysis.PolynomialZeroSetDimension
+public import GororobaMath.CayleyDickson.StiefelZeroDivisorDimension
 public import GororobaMath.CayleyDickson.MultiplicationForms
 public import GororobaMath.Surreal.Dyadic
 public import GororobaMath.Surreal.TruncatedHahn

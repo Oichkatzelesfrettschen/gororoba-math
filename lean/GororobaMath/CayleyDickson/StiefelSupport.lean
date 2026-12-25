@@ -280,7 +280,8 @@ theorem exists_perp_orthogonal (hk : 2 ≤ k) (v w : Tower K (k + 1)) :
   have hs : ∀ n, n < 4 → BitVec.ofNat (k + 1) n ≠ BitVec.cons true 0#k := fun n hn h => by
     have h1 := congrArg BitVec.toNat h
     rw [hnat n hn, BitVec.toNat_cons] at h1
-    simp at h1
+    simp only [Bool.toNat_true, BitVec.toNat_ofNat, Nat.zero_mod, Nat.or_zero, Nat.shiftLeft_eq,
+      one_mul] at h1
     omega
   have hp : ∀ n, 0 < n → n < 4 → Perp (e K (k + 1) (BitVec.ofNat (k + 1) n)) := fun n h0 hn =>
     perp_e (hne n 0 hn (by norm_num) h0.ne') (hs n hn)
