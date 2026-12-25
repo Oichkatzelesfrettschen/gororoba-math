@@ -112,4 +112,5 @@ corrections are in the rows above: C-018, C-872, C-873 and C-1736 gained the lib
 claim, C-911 and C-914 moved from `proved` to `partial`, and the notes of C-878, C-1131, C-1132, A5-786, A5-791 and
 A5-792 name their hypotheses. One finding is kept as it was: C-039 stays without a proof owed, since the theorems of its
 file state the range and monotonicity of the ansatz 4 - 2/(1+s), and the claim speaks of a trend in the literature and
-of a finite-graph computation.
+of a finite-graph computation. The Advisor read the branch last, at 7b28998c0, and ruled to proceed once the diff and
+the commit messages held no local path, host name or row id; the search found none.
