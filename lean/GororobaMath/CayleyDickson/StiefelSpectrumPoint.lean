@@ -39,7 +39,7 @@ bits each, shifted by 512. The rows are listed from the first. -/
 def entry (t : List ℕ) (i j : ℕ) : ℤ := (((t.getD i 0) >>> (10 * j)) % 1024 : ℕ) - 512
 
 /-- The matrix of left multiplication by `w`. -/
-def leftTable : List ℕ := [
+def pointTable : List ℕ := [
   0x8020080200801ff80200802018020080200802008020080200802007fa00802007fa008020080200,
   0x802008020080600802007fe00802008020080200802008020080200801fe80200801fe8020080200,
   0x8020080200802008020180200801ff8020080200802008020080a008020080a00802008020080200,
@@ -162,16 +162,16 @@ theorem mul_apply_of_shift (X Y : Matrix (BitVec 5) (BitVec 5) ℤ) (H : Finset 
     rw [hX i c hc, zero_mul]).symm
 
 theorem borderedMatrix_coordinate :
-    borderedMatrix coordinate coordinate = tableMatrix leftTable := by
+    borderedMatrix coordinate coordinate = tableMatrix pointTable := by
   have h : ∀ i j : Fin 32, borderedBV coordinate coordinate (BitVec.ofFin i) (BitVec.ofFin j) =
-      entry leftTable i j := by decide +kernel
+      entry pointTable i j := by decide +kernel
   ext i j
   exact h i.toFin j.toFin
 
-theorem leftTable_shift : ∀ i c : BitVec 5, c ∉ ({5#5, 9#5, 22#5, 26#5} : Finset (BitVec 5)) →
-    tableMatrix leftTable i (i ^^^ c) = 0 := by
+theorem pointTable_shift : ∀ i c : BitVec 5, c ∉ ({5#5, 9#5, 22#5, 26#5} : Finset (BitVec 5)) →
+    tableMatrix pointTable i (i ^^^ c) = 0 := by
   have h : ∀ i c : Fin 32, c = 5 ∨ c = 9 ∨ c = 22 ∨ c = 26 ∨
-      entry leftTable i (i.val ^^^ c.val) = 0 := by decide +kernel
+      entry pointTable i (i.val ^^^ c.val) = 0 := by decide +kernel
   intro i c hc
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
   rcases h i.toFin c.toFin with h | h | h | h | h
@@ -179,7 +179,7 @@ theorem leftTable_shift : ∀ i c : BitVec 5, c ∉ ({5#5, 9#5, 22#5, 26#5} : Fi
   · exact absurd (BitVec.eq_of_toFin_eq h) hc.2.1
   · exact absurd (BitVec.eq_of_toFin_eq h) hc.2.2.1
   · exact absurd (BitVec.eq_of_toFin_eq h) hc.2.2.2
-  · exact (congrArg (entry leftTable i.toNat) (BitVec.toNat_xor i c)).trans h
+  · exact (congrArg (entry pointTable i.toNat) (BitVec.toNat_xor i c)).trans h
 
 theorem squareTable_shift : ∀ i c : BitVec 5, c ∉ ({12#5, 19#5, 31#5} : Finset (BitVec 5)) →
     tableMatrix squareTable i (i ^^^ c) = 0 := by
@@ -195,10 +195,10 @@ theorem squareTable_shift : ∀ i c : BitVec 5, c ∉ ({12#5, 19#5, 31#5} : Fins
 
 /-- One entry of `L_w²` as a sum over the four shifts. -/
 def leftSum (i j : ℕ) : ℤ :=
-  entry leftTable i (i ^^^ 5) * entry leftTable (i ^^^ 5) j +
-    (entry leftTable i (i ^^^ 9) * entry leftTable (i ^^^ 9) j +
-      (entry leftTable i (i ^^^ 22) * entry leftTable (i ^^^ 22) j +
-        entry leftTable i (i ^^^ 26) * entry leftTable (i ^^^ 26) j))
+  entry pointTable i (i ^^^ 5) * entry pointTable (i ^^^ 5) j +
+    (entry pointTable i (i ^^^ 9) * entry pointTable (i ^^^ 9) j +
+      (entry pointTable i (i ^^^ 22) * entry pointTable (i ^^^ 22) j +
+        entry pointTable i (i ^^^ 26) * entry pointTable (i ^^^ 26) j))
 
 /-- One entry of `S t` as a sum over the three shifts. -/
 def squareSum (t : List ℕ) (i j : ℕ) : ℤ :=
@@ -207,13 +207,13 @@ def squareSum (t : List ℕ) (i j : ℕ) : ℤ :=
       entry squareTable i (i ^^^ 31) * entry t (i ^^^ 31) j)
 
 theorem left_mul (i j : BitVec 5) :
-    (tableMatrix leftTable * tableMatrix leftTable) i j = leftSum i.toNat j.toNat := by
-  rw [mul_apply_of_shift _ _ _ leftTable_shift, Finset.sum_insert (by decide),
+    (tableMatrix pointTable * tableMatrix pointTable) i j = leftSum i.toNat j.toNat := by
+  rw [mul_apply_of_shift _ _ _ pointTable_shift, Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
   simp only [tableMatrix_apply, BitVec.toNat_xor]
   rfl
 
-theorem left_mul_left : tableMatrix leftTable * tableMatrix leftTable =
+theorem left_mul_left : tableMatrix pointTable * tableMatrix pointTable =
     tableMatrix squareTable - (10 : ℤ) • (1 : Matrix (BitVec 5) (BitVec 5) ℤ) := by
   have h : ∀ i j : Fin 32, leftSum i j = entry squareTable i j - 10 * if i = j then 1 else 0 := by
     decide +kernel
@@ -265,13 +265,13 @@ theorem eigenvalue_spectrumPoint {s : K} {v : Tower K 5} (hv : v ≠ 0)
   have hx : x ≠ 0 := fun h0 => hv ((basis K 5).ext_elem fun b => by
     rw [_root_.map_zero]
     exact congrFun h0 b)
-  have hA : (tableMatrix leftTable).map c =
+  have hA : (tableMatrix pointTable).map c =
       LinearMap.toMatrix (basis K 5) (basis K 5) (mulLeft K 5 w) := by
     rw [← borderedMatrix_self (fun m => (coordinate m : K)) (by simp [coordinate]),
       ← borderedMatrix_coordinate]
     ext i j
     exact map_borderedBV c coordinate coordinate i j
-  have h1 : (tableMatrix leftTable).map c *ᵥ ((tableMatrix leftTable).map c *ᵥ x) = s • x := by
+  have h1 : (tableMatrix pointTable).map c *ᵥ ((tableMatrix pointTable).map c *ᵥ x) = s • x := by
     rw [hA, LinearMap.toMatrix_mulVec_repr, LinearMap.toMatrix_mulVec_repr, mulLeft_apply,
       mulLeft_apply, h, _root_.map_smul]
     rfl

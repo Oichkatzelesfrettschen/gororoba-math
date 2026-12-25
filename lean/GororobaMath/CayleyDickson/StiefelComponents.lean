@@ -26,12 +26,12 @@ the bound 2 of Krull's height theorem. The point `e_s + i e_1` is a zero of `(Q,
 * `Tower.exists_cofactorPolynomial_eq`: `f_n = Q a + z_s² g` over `ℤ`, for every `n ≥ 4`.
 * `Tower.newestIdeal_mem_minimalPrimes`: `(Q, z_s)` is a minimal prime over `(Q, f_n)` over every
   field of characteristic zero, for every `n ≥ 6`.
-* `Tower.exists_two_minimalPrimes`: a second minimal prime vanishes at `e_s + i e_1`, for every
-  `n ≥ 6`.
+* `Tower.exists_two_minimalPrimes`: over an algebraically closed field of characteristic zero with
+  `ι² = -1`, a second minimal prime vanishes at `e_s + ι e_1`, for every `n ≥ 6`.
 * `Tower.height_of_mem_minimalPrimes_stiefelIdeal`: every minimal prime over `(Q, f_n)` has height
   2, for every `n ≥ 6`.
-* `Tower.mem_stiefelZeroDivisorSet_iff`: the zeros of the ideal are the coordinate vectors of the
-  real Stiefel zero divisors.
+* `Tower.mem_stiefelZeroDivisorSet_iff`: for every `n ≥ 4` the complex zeros of the ideal are the
+  coordinate vectors of the real Stiefel zero divisors.
 * `Tower.stiefelZeroDivisorSet_eq_union`: for every `n ≥ 6` the Stiefel zero divisors are the union
   of `{Q = z_s = 0}` and a second closed set, and neither contains the other;
   `Tower.vanishingIdeal_newestSet` gives the irreducibility of the first.
@@ -260,7 +260,7 @@ theorem exists_cofactorPolynomial_eq {k : ℕ} (hk : 2 ≤ k) :
       normPolynomial (k + 1) * a + X (newestIndex k) ^ 2 * g := by
   obtain ⟨a, g, h⟩ := exists_cofactorOver_eq (K := ℂ) Complex.I_mul_I hk
   have hne : BitVec.cons false 1#k ≠ 0#(k + 1) := fun h =>
-    one_bitVec_ne_zero (show 1 ≤ k by omega) (by simpa using congrArg (BitVec.setWidth k) h)
+    one_index_ne_zero (show 1 ≤ k by omega) (by simpa using congrArg (BitVec.setWidth k) h)
   have _ : Nontrivial (NonzeroIndex (k + 1)) := ⟨newestIndex k, ⟨_, hne⟩, fun h => by
     simpa [newestIndex] using congrArg (fun b : NonzeroIndex (k + 1) => b.1.msb) h⟩
   exact exists_sum_sq_add_sq_of_map (RingHom.injective_int (Int.castRingHom ℂ)) (newestIndex k) h
@@ -271,7 +271,8 @@ section Components
 
 variable {K : Type u} [Field K] [CharZero K] {k : ℕ}
 
-/-- The ideal of the Stiefel zero divisors: the sum of squares and the cofactor polynomial. -/
+/-- The ideal of the sum of squares and the cofactor polynomial of level `k + 1`. From level 4 on
+its complex zeros are the Stiefel zero divisors (`mem_stiefelZeroDivisorSet_iff`). -/
 noncomputable def stiefelIdeal (K : Type u) [Field K] (k : ℕ) (hk : 2 ≤ k) :
     Ideal (MvPolynomial (NonzeroIndex k) K) :=
   Ideal.span {normOver K k, cofactorOver K k hk}
@@ -307,7 +308,7 @@ theorem mem_span_sum_sq_X_iff {R σ : Type*} [CommRing R] [DecidableEq σ] [Fint
 
 theorem nontrivial_nonzeroIndex (hk : 1 ≤ k) : Nontrivial (NonzeroIndex (k + 1)) := by
   have hne : BitVec.cons false 1#k ≠ 0#(k + 1) := fun h =>
-    one_bitVec_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
+    one_index_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
   exact ⟨newestIndex k, ⟨_, hne⟩, fun h => by
     simpa [newestIndex] using congrArg (fun b : NonzeroIndex (k + 1) => b.1.msb) h⟩
 
@@ -471,6 +472,32 @@ theorem twoTermPoint_newestIndex (ι : K) : twoTermPoint k ι (newestIndex k) = 
   rw [twoTermPoint, newestIndex, splitVector_cons_zero]
   rfl
 
+/-- The point has the coordinate `1` at the newest index, `ι` at the index `1` and `0` elsewhere. -/
+theorem twoTermPoint_eq (ι : K) (m : NonzeroIndex (k + 1)) : twoTermPoint k ι m =
+    if m.1 = BitVec.cons true 0#k then 1 else if m.1 = BitVec.cons false 1#k then ι else 0 := by
+  obtain ⟨m, hm⟩ := m
+  obtain ⟨s, i, rfl⟩ := exists_cons m
+  have hne : ∀ (s' : Bool) (j : BitVec k), i ≠ j → BitVec.cons s i ≠ BitVec.cons s' j :=
+    fun s' j h e => h (by simpa using congrArg (BitVec.setWidth k) e)
+  rw [twoTermPoint]
+  by_cases hi : i = 0#k
+  · subst hi
+    cases s
+    · exact absurd (by simp) hm
+    · rw [splitVector_cons_zero]
+      simp only [ite_true]
+  · rw [splitVector_cons ι _ _ 1 s ⟨i, hi⟩]
+    simp only [hne true 0#k hi, ite_false, sub_self, smul_zero, firstPoint]
+    by_cases h1 : i = 1#k
+    · subst h1
+      cases s
+      · simp only [Bool.false_eq_true, ite_false, ite_true, smul_eq_mul]
+        linear_combination ι * inv_mul_cancel₀ (two_ne_zero (α := K))
+      · have h2 : BitVec.cons true 1#k ≠ BitVec.cons false 1#k := fun e => by
+          simpa using congrArg BitVec.msb e
+        simp only [h2, ite_true, ite_false]
+    · simp only [hne false 1#k h1, h1, ite_false, add_zero, smul_zero, ite_self]
+
 omit [CharZero K] in
 theorem aeval_twoTermPoint (ι : K) (f : MvPolynomial (NonzeroIndex (k + 1)) K) :
     aeval (twoTermPoint k ι) f =
@@ -574,7 +601,8 @@ theorem mem_stiefelZeroDivisorSet_of_newest_eq_zero (hk : 2 ≤ k) {z : NonzeroI
     simp [normOver]
   rw [_root_.map_add, _root_.map_mul, _root_.map_mul, h1, aeval_X, hs, mul_zero, mul_zero, add_zero]
 
-/-- The Stiefel zero divisors with vanishing newest coordinate. -/
+/-- The quadric `{Q = z_s = 0}`: from level 4 on, the Stiefel zero divisors with vanishing newest
+coordinate (`mem_stiefelZeroDivisorSet_of_newest_eq_zero`). -/
 def newestSet (k : ℕ) : Set (NonzeroIndex (k + 1) → ℂ) :=
   {z | ∑ b, z b ^ 2 = 0 ∧ z (newestIndex k) = 0}
 

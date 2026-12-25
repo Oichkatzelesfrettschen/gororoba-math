@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.CayleyDickson.DoublyPureDeterminant
+public import GororobaMath.CayleyDickson.LeftEnvelope
 public import GororobaMath.CayleyDickson.SignBent
 public import GororobaMath.CayleyDickson.StiefelSupport
 public import Mathlib.LinearAlgebra.Matrix.Polynomial
@@ -68,13 +69,6 @@ theorem map_splitVector {T' : Type*} [CommRing T'] [Algebra K T'] (φ : T →ₐ
 
 theorem exists_cons (m : BitVec (k + 1)) : ∃ (s : Bool) (i : BitVec k), m = BitVec.cons s i :=
   ⟨m.msb, m.setWidth k, (BitVec.cons_msb_setWidth m).symm⟩
-
-theorem one_bitVec_ne_zero (hk : 1 ≤ k) : (1#k) ≠ 0#k := by
-  intro h
-  have := congrArg BitVec.toNat h
-  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.zero_mod,
-    Nat.mod_eq_of_lt (Nat.one_lt_two_pow (by omega))] at this
-  exact one_ne_zero this
 
 theorem sum_eq_zero_add_sum_nonzero {M : Type*} [AddCommMonoid M] (g : BitVec k → M) :
     ∑ m, g m = g 0#k + ∑ i : NonzeroIndex k, g i.1 := by
@@ -606,7 +600,7 @@ omit [CharZero K] in
 theorem splitNorm_ne_zero : splitNorm K k ≠ 0 := splitNorm_monic.ne_zero
 
 theorem splitDot_ne_zero (hk : 1 ≤ k) : splitDot K k ≠ 0 := by
-  have h1 := one_bitVec_ne_zero hk
+  have h1 := one_index_ne_zero hk
   intro h
   have h2 := evalPair_splitDot (Pi.single (⟨1#k, h1⟩ : NonzeroIndex k) (1 : K))
     (Pi.single ⟨1#k, h1⟩ 1)

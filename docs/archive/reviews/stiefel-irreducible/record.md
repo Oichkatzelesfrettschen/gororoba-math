@@ -7,7 +7,7 @@ Change: six Lean modules (`DoublyPureRank`, `KoebisuDoublyPure`, `SplitCoordinat
 
 At `d55762ee3`: `lake build --wfail` of the six modules, the root and `AxiomAudit` exits 0; `#audit_axioms` reports 355
 declarations with 0 outside the allow list; `ci/replay_modules.lean` passes the six modules; `audit/RepeatedNames.lean`
-reports the accepted repetition alone. One changed digit of `leftTable` makes the kernel find three identities of
+reports the accepted repetition alone. One changed digit of `pointTable` makes the kernel find three identities of
 `StiefelSpectrumPoint` false; the unchanged file compiles.
 
 ## Findings
@@ -20,11 +20,19 @@ reports the accepted repetition alone. One changed digit of `leftTable` makes th
 | same | same | Two `simp` steps that do not close their goal are not pinned | Fixed in `d55762ee3` |
 | same | same | The text claims a reducible zero set, and the theorems state minimal primes | Fixed in `d55762ee3`: `stiefelZeroDivisorSet_eq_union` and `vanishingIdeal_newestSet` state the closed sets |
 | same | same | Hypotheses on a square root of -1, characteristic zero and `3 <= k` exceed what the statements need | Fixed in `d55762ee3` |
-| same | same | `sum_bitVec_cons` and `one_bitVec_ne_zero` repeat existing proofs | Fixed in `d55762ee3` |
+| same | same | `sum_bitVec_cons` and `one_bitVec_ne_zero` repeat existing proofs | `sum_bitVec_cons` fixed in `d55762ee3`, `one_bitVec_ne_zero` with the second reader's findings |
 | same | same | `repr_mk_cons_false`, `repr_mk_cons_true` repeat `repr_mk_cons` of `StiefelIndexGroup`; `ofVector` wraps `Basis.equivFun`; `cofactorOver ℂ` equals `complexCofactor` | Boundary: other repositories cite the older modules by digest, so nothing moves out of them, and an import of `StiefelIndexGroup` would tie these modules to its 31 s of kernel tables |
 | same | same | Six comments compress or misstate a step | Fixed in `d55762ee3` |
 | same | same | Names hide content (`eq_of_coeff_zero`, `false_of_coeff_zero`, `exists_eq_of_map_eq`, `leftPoly`, `rightPoly`, `LevelFour`) | Fixed in `d55762ee3` |
 | same | same | Conjecture: for `n >= 6` the factor `g` of `f_n = Q a + z_s² g` is irreducible modulo `Q` and prime to `z_s` there; ten isotropic lines at `n = 6` and nine at `n = 7` modulo 101 support it | Boundary: outside this change; an open question of the Stiefel record in gororoba-quantum |
+| opencode, DeepSeek v4.1 flash high | `7b564f6c0` | Its own code agrees: f_6 on lines is irreducible modulo seven primes, D_14 = N abs(Q G)² at a random element, and the ranks at levels 2 to 5 | no change |
+| same | same | The module text places `f_5` at level 6, and states the ratio of the constant coefficients ambiguously | Fixed in the commit of this row |
+| same | same | `stiefelIdeal` and `newestSet` are described as zero divisors at levels where the statement needs level 4 | Fixed in the commit of this row |
+| same | same | `one_bitVec_ne_zero` still repeats `one_index_ne_zero` of `LeftEnvelope` | Fixed in the commit of this row |
+| same | same | Two summary lines omit the field and the level bound | Fixed in the commit of this row |
+| same | same | The component row: no theorem identifies `twoTermPoint` with `e_s + i e_1`, and none states the correspondence of minimal primes and components | Fixed in the commit of this row for the point (`twoTermPoint_eq`). Boundary for the correspondence: the note names both forms that are proved |
+| same | same | The rows of f_6, f_7 and f_8 state a number of variables without a theorem | Fixed in the commit of this row: `card_nonzeroIndex` |
+| same | same | Conjecture: the ideal has exactly two minimal primes | Boundary: equivalent to the first reader's conjecture |
 
 ## Not run
 

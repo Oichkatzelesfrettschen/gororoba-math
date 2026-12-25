@@ -32,10 +32,11 @@ with constant coefficient `c (a · b)` is `c (t² + a · b)`, the sum of squares
 divide `f_(n+1)` from level 6 on. This settles the step from `f_n` irreducible to `f_(n+1)`
 irreducible.
 
-At level 6 the polynomial `f_5 = Q G` has two primes, and the two mixed distributions remain. They
-fail at one point with eigenvalues `0`, `-10`, `-20` (`StiefelSpectrumPoint`): the squared constant
-coefficient of a factor, divided by its value at `e_1`, is a nonzero multiple of 3, while up to
-sign it is a product of these eigenvalues, `0` or prime to 3.
+In the step to level 6 the polynomial `f_5 = Q G` has two primes, and the two mixed distributions
+remain. They fail at one point with eigenvalues `0`, `-10`, `-20` (`StiefelSpectrumPoint`): the
+square of the constant coefficient of a factor there, divided by the square of its value at `e_1`,
+is a nonzero multiple of 9, while up to sign it is a product of these eigenvalues, `0` or prime to
+3.
 
 ## Main results
 
@@ -316,7 +317,7 @@ theorem splitElement_firstPoint [StarRing K] [TrivialStar K] (ι : K) (hk : 1 �
     splitElement ι (firstPoint K k β) (firstPoint K k β) 0 *
       (splitElement ι (firstPoint K k β) (firstPoint K k β) 0 * v) = (-(β * β)) • v := by
   have hc : BitVec.cons false 1#k ≠ 0#(k + 1) := fun h =>
-    one_bitVec_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
+    one_index_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
   have h : splitElement ι (firstPoint K k β) (firstPoint K k β) 0 =
       β • e K (k + 1) (BitVec.cons false 1#k) := by
     refine (basis K (k + 1)).ext_elem fun m => ?_
@@ -326,7 +327,7 @@ theorem splitElement_firstPoint [StarRing K] [TrivialStar K] (ι : K) (hk : 1 �
     · subst hi
       rw [splitVector_cons_zero]
       have : BitVec.cons false 1#k ≠ BitVec.cons s 0#k := fun h =>
-        one_bitVec_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
+        one_index_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
       simp [this]
     · refine (splitVector_cons ι _ _ _ s ⟨i, hi⟩).trans ?_
       by_cases h1 : i = 1#k
@@ -677,7 +678,7 @@ theorem sum_ite_index {c : BitVec k} (hc : c ≠ 0#k) (x : K) :
 omit [CharZero K] in
 theorem sum_firstPoint (hk : 1 ≤ k) (β : K) :
     ∑ i, firstPoint K k β i * firstPoint K k β i = β * β := by
-  rw [Finset.sum_eq_single (⟨1#k, one_bitVec_ne_zero hk⟩ : NonzeroIndex k)]
+  rw [Finset.sum_eq_single (⟨1#k, one_index_ne_zero hk⟩ : NonzeroIndex k)]
   · simp [firstPoint]
   · intro i _ hi
     have : i.1 ≠ 1#k := fun h => hi (Subtype.ext h)
@@ -1304,7 +1305,7 @@ theorem irreducible_cofactorPolynomial (hk : 5 ≤ k) :
   have h : Irreducible (MvPolynomial.map (Int.castRingHom ℚ) (cofactorPolynomial k (by omega))) :=
     irreducible_cofactorOver (K := ℚ) hk
   have hval := isUnit_eval_cofactorPolynomial (show 2 ≤ k by omega)
-    (one_bitVec_ne_zero (show 1 ≤ k by omega))
+    (one_index_ne_zero (show 1 ≤ k by omega))
   have key : ∀ x y : MvPolynomial (NonzeroIndex k) ℤ, cofactorPolynomial k (by omega) = x * y →
       IsUnit (MvPolynomial.map (Int.castRingHom ℚ) x) → IsUnit x := by
     intro x y hxy hx
