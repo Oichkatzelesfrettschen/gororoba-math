@@ -4,6 +4,7 @@ module
 public import GororobaMath.CayleyDickson.DoublyPureDeterminant
 public import GororobaMath.CayleyDickson.LeftEnvelope
 public import GororobaMath.CayleyDickson.SignBent
+public import GororobaMath.CayleyDickson.StiefelIndexGroup
 public import GororobaMath.CayleyDickson.StiefelSupport
 public import Mathlib.LinearAlgebra.Matrix.Polynomial
 public import Mathlib.Algebra.MvPolynomial.Funext
@@ -141,21 +142,13 @@ theorem det_mulLeft_ofVector (hk : 2 ≤ k) (z : BitVec k → K) (hz : z 0#k = 0
 
 omit [TrivialStar K] in
 theorem repr_mk_cons_false (p q : Tower K k) (i : BitVec k) :
-    (basis K (k + 1)).repr (mk p q) (BitVec.cons false i) = (basis K k).repr p i := by
-  change (((((basis K k).prod (basis K k)).map (linearEquivProd (Tower K k) K).symm).reindex
-    (sumEquiv k)).repr (CayleyDickson.mk p q)) (sumEquiv k (Sum.inl i)) = _
-  rw [Module.Basis.repr_reindex_apply, Equiv.symm_apply_apply, Module.Basis.map_repr,
-    LinearEquiv.trans_apply, Module.Basis.prod_repr_inl]
-  rfl
+    (basis K (k + 1)).repr (mk p q) (BitVec.cons false i) = (basis K k).repr p i :=
+  repr_mk_cons p q (Sum.inl i)
 
 omit [TrivialStar K] in
 theorem repr_mk_cons_true (p q : Tower K k) (i : BitVec k) :
-    (basis K (k + 1)).repr (mk p q) (BitVec.cons true i) = (basis K k).repr q i := by
-  change (((((basis K k).prod (basis K k)).map (linearEquivProd (Tower K k) K).symm).reindex
-    (sumEquiv k)).repr (CayleyDickson.mk p q)) (sumEquiv k (Sum.inr i)) = _
-  rw [Module.Basis.repr_reindex_apply, Equiv.symm_apply_apply, Module.Basis.map_repr,
-    LinearEquiv.trans_apply, Module.Basis.prod_repr_inr]
-  rfl
+    (basis K (k + 1)).repr (mk p q) (BitVec.cons true i) = (basis K k).repr q i :=
+  repr_mk_cons p q (Sum.inr i)
 
 omit [TrivialStar K] in
 /-- The two halves of an element with given coordinates. -/
