@@ -8,8 +8,9 @@ The ledger (ci/claims/README.md) holds one row per stated mathematical claim of
 gororoba-open and gororoba-quantum, with its placement and its formal status.
 ci/claims/ledger.tsv holds the rows with work left (partial, owed) and
 ci/claims/ledger_resolved.tsv the others (proved, no-proof-owed). --sort files
-every row by its status, writes both files in source order and checks nothing.
-Without it this script checks, from the repository root it sits under:
+every row by its status and writes both files in source order; it refuses a
+missing header, a wrong cell count and an unknown status, and leaves the other
+rules to the check. Without it this script checks, from the repository root it sits under:
 
 1. The header line of both files, the eight columns of every row, and that each
    row sits in the file of its status, in ascending source order there. The
