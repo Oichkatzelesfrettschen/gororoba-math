@@ -26,14 +26,16 @@ coordinate, `f_(n+1)` is a polynomial in `t` over the ring of polynomials in `(a
 coefficient is `± (a · b) f_n(a) f_n(b)`, and the roots in `t` at a point are square roots of
 eigenvalues of `L_w²` for `w` the element at `t = 0`. An irreducible factor `P` that carries the
 prime `a · b` is preserved up to units by `t ↦ -t` and by the exchange of `a` and `b`. So the
-primes of `f_n(a)` and `f_n(b)` fall to `P` or to its cofactor in pairs. A cofactor with a constant
-as constant coefficient is a unit, because all roots vanish at `a = b = 0`. A factor `P` with
-constant coefficient `c (a · b)` is `c (t² + a · b)`, the sum of squares, which does not divide
-`f_(n+1)` from level 6 on. This settles the step from `f_n` irreducible to `f_(n+1)` irreducible.
+primes of `f_n(a)` and `f_n(b)` fall to `P` or to its cofactor in pairs. A cofactor with a nonzero
+constant as constant coefficient is a unit, because all roots vanish at `a = b = 0`. A factor `P`
+with constant coefficient `c (a · b)` is `c (t² + a · b)`, the sum of squares, which does not
+divide `f_(n+1)` from level 6 on. This settles the step from `f_n` irreducible to `f_(n+1)`
+irreducible.
 
 At level 6 the polynomial `f_5 = Q G` has two primes, and the two mixed distributions remain. They
 fail at one point with eigenvalues `0`, `-10`, `-20` (`StiefelSpectrumPoint`): the squared constant
-coefficient is a nonzero multiple of 3, while a product of these eigenvalues is `0` or prime to 3.
+coefficient of a factor, divided by its value at `e_1`, is a nonzero multiple of 3, while up to
+sign it is a product of these eigenvalues, `0` or prime to 3.
 
 ## Main results
 
@@ -142,11 +144,11 @@ theorem prime_rename_of_injective {σ τ : Type*} {g : σ → τ} (hg : Function
   rw [h, prime_rename_iff]
   exact (MulEquiv.prime_iff (renameEquiv K (Equiv.ofInjective g hg))).2 hf
 
-theorem prime_leftPoly {f : MvPolynomial (NonzeroIndex k) K} (hf : Prime f) :
-    Prime (leftPoly f) := prime_rename_of_injective Sum.inl_injective hf
+theorem prime_splitLeft {f : MvPolynomial (NonzeroIndex k) K} (hf : Prime f) :
+    Prime (splitLeft f) := prime_rename_of_injective Sum.inl_injective hf
 
-theorem prime_rightPoly {f : MvPolynomial (NonzeroIndex k) K} (hf : Prime f) :
-    Prime (rightPoly f) := prime_rename_of_injective Sum.inr_injective hf
+theorem prime_splitRight {f : MvPolynomial (NonzeroIndex k) K} (hf : Prime f) :
+    Prime (splitRight f) := prime_rename_of_injective Sum.inr_injective hf
 
 /-- The bilinear form `a · b` is irreducible from level 2 on. -/
 theorem prime_splitDot (hk : 2 ≤ k) : Prime (splitDot K k) := by
@@ -210,7 +212,7 @@ theorem irreducible_normOver [Infinite K] (h2 : (2 : K) ≠ 0) {ι : K} (hι : �
     (hk : 2 ≤ k) : Irreducible (normOver K (k + 1)) :=
   irreducible_of_toSplit h2 hι (by rw [toSplit_normOver h2 hι]; exact irreducible_splitNorm hk)
 
-theorem toSplit_cofactorOver [CharZero K] (ι : K) (hk : 2 ≤ k + 1) :
+theorem toSplit_cofactorOver (ι : K) (hk : 2 ≤ k + 1) :
     toSplit ι (cofactorOver K (k + 1) hk) = splitCofactor ι hk := by
   rw [toSplit, cofactorOver, aeval_def, eval₂_map, splitCofactor, evalAt]
   congr 1
@@ -308,14 +310,6 @@ theorem e_mul_e_mul_self [StarRing K] [TrivialStar K] {c : BitVec k} (hc : c ≠
   rw [repr_e_mul, repr_e_mul, xor_xor_cancel_left, h, _root_.map_neg, _root_.neg_apply]
   cases negSign k c r <;> simp
 
-omit [CharZero K] [IsAlgClosed K] in
-theorem one_bitVec_ne_zero (hk : 1 ≤ k) : (1#k) ≠ 0#k := by
-  intro h
-  have := congrArg BitVec.toNat h
-  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.zero_mod,
-    Nat.mod_eq_of_lt (Nat.one_lt_two_pow (by omega))] at this
-  exact one_ne_zero this
-
 omit [IsAlgClosed K] in
 theorem splitElement_firstPoint [StarRing K] [TrivialStar K] (ι : K) (hk : 1 ≤ k) (β : K)
     (v : Tower K (k + 1)) :
@@ -363,7 +357,7 @@ theorem prod_neg_sq {m : Multiset K} {s : K} (h : ∀ x ∈ m, x * x = s) :
 
 /-- An even divisor whose constant coefficient is a constant times `g`, where `g` takes the value
 `β²` at the multiple `β` of the first basis element, is a constant times `t² + g`. -/
-theorem eq_of_coeff_zero {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
+theorem eq_of_dvd_splitCofactor {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
     {P : Polynomial (SplitRing K k)} (hP : P ∣ splitCofactor ι (show 2 ≤ k + 1 by omega))
     (hn : Associated (negEquiv K k P) P) {g : SplitRing K k} {c : K} (hc : c ≠ 0)
     (h0 : P.coeff 0 = g * MvPolynomial.C c)
@@ -438,10 +432,11 @@ theorem eq_of_coeff_zero {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
   rw [h3, hcl, _root_.map_mul]
   ring
 
-/-- The numbers that are `0` or an integer prime to `3` are closed under multiplication. -/
+/-- The number is `0` or an integer prime to `3`. -/
 def PrimeToThree (z : K) : Prop := z = 0 ∨ ∃ n : ℤ, z = n ∧ ¬ (3 : ℤ) ∣ n
 
 omit [CharZero K] [IsAlgClosed K] in
+/-- The numbers that are `0` or an integer prime to `3` are closed under multiplication. -/
 theorem PrimeToThree.mul {y z : K} (hy : PrimeToThree y) (hz : PrimeToThree z) :
     PrimeToThree (y * z) := by
   rcases hy with rfl | ⟨n, rfl, hn⟩
@@ -465,7 +460,7 @@ theorem primeToThree_prod_neg_sq {m : Multiset K} (h : ∀ x ∈ m, PrimeToThree
 
 /-- No divisor of the cofactor polynomial has the constant coefficient `c g` when `g` is `1` at the
 first basis element and a nonzero multiple of `3` at a point whose eigenvalues are prime to `3`. -/
-theorem false_of_coeff_zero {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
+theorem false_of_dvd_splitCofactor {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
     {P : Polynomial (SplitRing K k)} (hP : P ∣ splitCofactor ι (show 2 ≤ k + 1 by omega))
     {g : SplitRing K k} {c : K} (h0 : P.coeff 0 = g * MvPolynomial.C c)
     (hg : evalPair (firstPoint K k 1) (firstPoint K k 1) g = 1) {a b : NonzeroIndex k → K} {n : ℤ}
@@ -499,7 +494,7 @@ theorem false_of_coeff_zero {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
 
 end Points
 
-section LevelFour
+section LevelFive
 
 variable {K : Type u} [Field K] [CharZero K] {k : ℕ}
 
@@ -570,9 +565,9 @@ theorem splitNorm_mul_quartic (ι : K) (hι : ι * ι = -1) :
     toSplit_cofactorOver]
 
 theorem quartic_coeff_zero {ι : K} (hι : ι * ι = -1) :
-    (toSplit ι (quarticOver K)).coeff 0 = leftPoly (normOver K 3) * rightPoly (normOver K 3) ∨
+    (toSplit ι (quarticOver K)).coeff 0 = splitLeft (normOver K 3) * splitRight (normOver K 3) ∨
       (toSplit ι (quarticOver K)).coeff 0 =
-        -(leftPoly (normOver K 3) * rightPoly (normOver K 3)) := by
+        -(splitLeft (normOver K 3) * splitRight (normOver K 3)) := by
   have h := splitCofactor_coeff_zero hι (k := 3) (by norm_num)
   rw [← splitNorm_mul_quartic ι hι, Polynomial.mul_coeff_zero, cofactorOver_three] at h
   have h0 : (splitNorm K 3).coeff 0 = splitDot K 3 := by
@@ -601,14 +596,14 @@ theorem negEquiv_quartic {ι : K} (hι : ι * ι = -1) :
 
 omit [CharZero K] in
 theorem evalPair_left_normOver (a b : NonzeroIndex k → K) :
-    evalPair a b (leftPoly (normOver K k)) = ∑ i, a i * a i := by
-  rw [evalPair_leftPoly, normOver, _root_.map_sum]
+    evalPair a b (splitLeft (normOver K k)) = ∑ i, a i * a i := by
+  rw [evalPair_splitLeft, normOver, _root_.map_sum]
   simp [sq]
 
 omit [CharZero K] in
 theorem evalPair_right_normOver (a b : NonzeroIndex k → K) :
-    evalPair a b (rightPoly (normOver K k)) = ∑ i, b i * b i := by
-  rw [evalPair_rightPoly, normOver, _root_.map_sum]
+    evalPair a b (splitRight (normOver K k)) = ∑ i, b i * b i := by
+  rw [evalPair_splitRight, normOver, _root_.map_sum]
   simp [sq]
 
 /-- The split coordinates `a = p + ι q` of an integer vector. -/
@@ -702,10 +697,10 @@ theorem irreducible_quarticOver : Irreducible (quarticOver K) := by
     Dvd.intro_left _ (splitNorm_mul_quartic ι hι)
   have hn : Prime (normOver K 3) :=
     (irreducible_normOver two_ne_zero hι (k := 2) (by norm_num)).prime
-  have hqa := prime_leftPoly hn
-  have hqb := prime_rightPoly hn
+  have hqa := prime_splitLeft hn
+  have hqb := prime_splitRight hn
   have h0 := quartic_coeff_zero hι
-  have hF0 : Associated (F.coeff 0) (leftPoly (normOver K 3) * rightPoly (normOver K 3)) := by
+  have hF0 : Associated (F.coeff 0) (splitLeft (normOver K 3) * splitRight (normOver K 3)) := by
     rcases h0 with h | h
     · rw [h]
     · rw [h]
@@ -717,18 +712,18 @@ theorem irreducible_quarticOver : Irreducible (quarticOver K) := by
     ((Dvd.intro _ rfl).trans hF0.symm.dvd)
   obtain ⟨G, hG⟩ := hPF
   obtain ⟨u, hu⟩ := hPq
-  have hu' : P.coeff 0 = leftPoly (normOver K 3) * u := hu
-  have h1 : Associated (leftPoly (normOver K 3) * (u * G.coeff 0))
-      (leftPoly (normOver K 3) * rightPoly (normOver K 3)) := by
+  have hu' : P.coeff 0 = splitLeft (normOver K 3) * u := hu
+  have h1 : Associated (splitLeft (normOver K 3) * (u * G.coeff 0))
+      (splitLeft (normOver K 3) * splitRight (normOver K 3)) := by
     rw [← mul_assoc, ← hu', ← Polynomial.mul_coeff_zero, ← hG]
     exact hF0
-  have h2 : Associated (u * G.coeff 0) (rightPoly (normOver K 3)) :=
+  have h2 : Associated (u * G.coeff 0) (splitRight (normOver K 3)) :=
     Associated.of_mul_left h1 (Associated.refl _) hqa.ne_zero
   have hPF : P ∣ F := Dvd.intro _ hG.symm
   have hGF : G ∣ F := Dvd.intro_left _ hG.symm
   rcases (h2.symm.irreducible hqb.irreducible).isUnit_or_isUnit rfl with h3 | h3
   · obtain ⟨d, hc, rfl⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.1 h3
-    have hab : ¬ leftPoly (normOver K 3) * leftPoly (normOver K 3) ∣ F.coeff 0 := by
+    have hab : ¬ splitLeft (normOver K 3) * splitLeft (normOver K 3) ∣ F.coeff 0 := by
       intro h
       have h4 := (mul_dvd_mul_iff_left hqa.ne_zero).1 (h.trans hF0.dvd)
       obtain ⟨w, hw⟩ := h4
@@ -736,7 +731,7 @@ theorem irreducible_quarticOver : Irreducible (quarticOver K) := by
       rw [_root_.map_mul, evalPair_left_normOver, evalPair_right_normOver,
         sum_firstPoint (by norm_num)] at h5
       simp at h5
-    obtain ⟨l, hl, hP2⟩ := eq_of_coeff_zero hι (by norm_num) (hPF.trans hFd)
+    obtain ⟨l, hl, hP2⟩ := eq_of_dvd_splitCofactor hι (by norm_num) (hPF.trans hFd)
       (associated_of_symmetry Polynomial.constantCoeff (negEquiv K 3 : _ ≃+* _) hP hPF
         (negEquiv_quartic hι) (Dvd.intro _ hu.symm) (by
           change _ ∣ (negEquiv K 3 P).coeff 0
@@ -763,8 +758,12 @@ theorem irreducible_quarticOver : Irreducible (quarticOver K) := by
     have h6 : PfaffianSixteen.gv (fun n => if BitVec.ofNat 4 n = 0#4 then 0 else
         if BitVec.ofNat 4 n = 8#4 then τ else ((c (BitVec.ofNat 4 n) : ℤ) : K)) =
         (τ ^ 2 + 5) ^ 2 - 16 := by
-      simp [PfaffianSixteen.gv, PfaffianSixteen.qv, PfaffianSixteen.uv, PfaffianSixteen.vv,
-        PfaffianSixteen.wv, Finset.sum_range_succ, c]
+      simp only [PfaffianSixteen.gv, PfaffianSixteen.qv, Int.cast_ite, Int.cast_ofNat, Int.cast_one,
+        Int.cast_zero, mul_ite, mul_zero, ite_mul, zero_mul, one_mul, mul_one,
+        Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton, zero_add,
+        BitVec.one_eq_zero_iff, OfNat.ofNat_ne_zero, ↓reduceIte, BitVec.reduceEq, Nat.reduceAdd,
+        add_zero, PfaffianSixteen.uv, PfaffianSixteen.vv, PfaffianSixteen.wv, ne_eq,
+        not_false_eq_true, zero_pow, sub_zero, c]
       ring
     have h5 : (12 : K) = 0 := by linear_combination h6 - h4 + (τ ^ 2 + 7) * hτ
     norm_num at h5
@@ -772,7 +771,7 @@ theorem irreducible_quarticOver : Irreducible (quarticOver K) := by
     rw [hG]
     exact (associated_mul_unit_right P G h4).irreducible hP
 
-end LevelFour
+end LevelFive
 
 section Allocation
 
@@ -829,37 +828,37 @@ theorem cofactorOver_ne_zero (hk : 2 ≤ k) : cofactorOver K k hk ≠ 0 := fun h
     (h.trans (_root_.map_zero _).symm))
 
 /-- A polynomial in `b` without constant term does not divide a nonzero polynomial in `a`. -/
-theorem not_rightPoly_dvd_leftPoly {f g : MvPolynomial (NonzeroIndex k) K} (hf : f ≠ 0)
-    (hg : aeval (0 : NonzeroIndex k → K) g = 0) : ¬ rightPoly g ∣ leftPoly f := by
+theorem not_splitRight_dvd_splitLeft {f g : MvPolynomial (NonzeroIndex k) K} (hf : f ≠ 0)
+    (hg : aeval (0 : NonzeroIndex k → K) g = 0) : ¬ splitRight g ∣ splitLeft f := by
   rintro ⟨w, hw⟩
   refine hf (MvPolynomial.funext fun a => ?_)
   have h := congrArg (evalPair a 0) hw
-  rw [_root_.map_mul, evalPair_leftPoly, evalPair_rightPoly, hg, zero_mul, aeval_eq_eval] at h
+  rw [_root_.map_mul, evalPair_splitLeft, evalPair_splitRight, hg, zero_mul, aeval_eq_eval] at h
   rw [_root_.map_zero]
   exact h
 
-theorem not_leftPoly_dvd_rightPoly {f g : MvPolynomial (NonzeroIndex k) K} (hf : f ≠ 0)
-    (hg : aeval (0 : NonzeroIndex k → K) g = 0) : ¬ leftPoly g ∣ rightPoly f := by
+theorem not_splitLeft_dvd_splitRight {f g : MvPolynomial (NonzeroIndex k) K} (hf : f ≠ 0)
+    (hg : aeval (0 : NonzeroIndex k → K) g = 0) : ¬ splitLeft g ∣ splitRight f := by
   rintro ⟨w, hw⟩
   refine hf (MvPolynomial.funext fun a => ?_)
   have h := congrArg (evalPair 0 a) hw
-  rw [_root_.map_mul, evalPair_leftPoly, evalPair_rightPoly, hg, zero_mul, aeval_eq_eval] at h
+  rw [_root_.map_mul, evalPair_splitLeft, evalPair_splitRight, hg, zero_mul, aeval_eq_eval] at h
   rw [_root_.map_zero]
   exact h
 
 /-- The bilinear form `a · b` does not divide `f(a) g(b)`. -/
 theorem not_splitDot_dvd (hk : 2 ≤ k) {f g : MvPolynomial (NonzeroIndex k) K} (hf : f ≠ 0)
-    (hg : g ≠ 0) : ¬ splitDot K k ∣ leftPoly f * rightPoly g := by
+    (hg : g ≠ 0) : ¬ splitDot K k ∣ splitLeft f * splitRight g := by
   intro h
   rcases (prime_splitDot hk).dvd_or_dvd h with ⟨w, hw⟩ | ⟨w, hw⟩
   · refine hf (MvPolynomial.funext fun a => ?_)
     have h := congrArg (evalPair a 0) hw
-    rw [_root_.map_mul, evalPair_leftPoly, evalPair_splitDot, aeval_eq_eval] at h
+    rw [_root_.map_mul, evalPair_splitLeft, evalPair_splitDot, aeval_eq_eval] at h
     rw [_root_.map_zero]
     simpa using h
   · refine hg (MvPolynomial.funext fun a => ?_)
     have h := congrArg (evalPair 0 a) hw
-    rw [_root_.map_mul, evalPair_rightPoly, evalPair_splitDot, aeval_eq_eval] at h
+    rw [_root_.map_mul, evalPair_splitRight, evalPair_splitDot, aeval_eq_eval] at h
     rw [_root_.map_zero]
     simpa using h
 
@@ -896,7 +895,7 @@ theorem exists_isotropic_regular {ι : K} (hι : ι * ι = -1) (hk : 5 ≤ k) :
   · have h1 : splitValue ι (show 2 ≤ k + 1 by omega) a b 0 = 0 := by
       rw [← evalSplit_splitCofactor, evalSplit_zero_eq]
       rcases splitCofactor_coeff_zero hι (show 2 ≤ k by omega) with h2 | h2 <;>
-        rw [h2] <;> simp [evalPair_leftPoly, h]
+        rw [h2] <;> simp [evalPair_splitLeft, h]
     obtain ⟨v, hv, h2⟩ := exists_eigenvector_of_splitValue_eq_zero two_ne_zero hι _ a b 0 h1
     rw [hw, mul_zero, zero_smul] at h2
     exact hv (hreg v (hreg _ h2))
@@ -927,11 +926,11 @@ theorem exists_split_factor [IsAlgClosed K] {ι : K} (hι : ι * ι = -1) (hk : 
     ∃ P G : Polynomial (SplitRing K k), ∃ p : SplitRing K k, Irreducible P ∧
       splitCofactor ι (show 2 ≤ k + 1 by omega) = P * G ∧ P.coeff 0 = splitDot K k * p ∧
       Associated (p * G.coeff 0)
-        (leftPoly (cofactorOver K k hk) * rightPoly (cofactorOver K k hk)) ∧
+        (splitLeft (cofactorOver K k hk) * splitRight (cofactorOver K k hk)) ∧
       Associated (swapPair K k p) p ∧ Associated (swapPair K k (G.coeff 0)) (G.coeff 0) ∧
       Associated (negEquiv K k P) P := by
   set F := splitCofactor ι (show 2 ≤ k + 1 by omega) with hF
-  set M := leftPoly (cofactorOver K k hk) * rightPoly (cofactorOver K k hk) with hM
+  set M := splitLeft (cofactorOver K k hk) * splitRight (cofactorOver K k hk) with hM
   have hD := prime_splitDot (K := K) hk
   have hf := cofactorOver_ne_zero (K := K) hk
   have hDM : ¬ splitDot K k ∣ M := not_splitDot_dvd hk hf hf
@@ -991,7 +990,7 @@ theorem not_isUnit_of_coeff_zero [IsAlgClosed K] {ι : K} (hι : ι * ι = -1) (
     (hp : P.coeff 0 = splitDot K k * p) : ¬ IsUnit p := by
   intro h
   obtain ⟨c, hc, rfl⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.1 h
-  obtain ⟨l, -, h1⟩ := eq_of_coeff_zero hι (by omega) hP hn hc.ne_zero hp
+  obtain ⟨l, -, h1⟩ := eq_of_dvd_splitCofactor hι (by omega) hP hn hc.ne_zero hp
     (evalPair_firstPoint_splitDot (by omega))
   exact not_splitNorm_dvd hι (by omega) ((Dvd.intro_left _ h1.symm).trans hP)
 
@@ -1006,13 +1005,13 @@ theorem irreducible_cofactorOver_succ [IsAlgClosed K] (hk : 5 ≤ k)
   obtain ⟨P, G, p, hP, hPG, hp, hpG, hsp, hsG, hn⟩ :=
     exists_split_factor hι (show 2 ≤ k by omega)
   have hf := cofactorOver_ne_zero (K := K) (show 2 ≤ k by omega)
-  have hx := prime_leftPoly h.prime
-  have hy := prime_rightPoly h.prime
+  have hx := prime_splitLeft h.prime
+  have hy := prime_splitRight h.prime
   have hne := mul_ne_zero hx.ne_zero hy.ne_zero
   have hne' : p * G.coeff 0 ≠ 0 := fun h => hne (associated_zero_iff.1 (h ▸ hpG.symm))
   have hPF : P ∣ splitCofactor ι (show 2 ≤ k + 1 by omega) := Dvd.intro _ hPG.symm
-  rcases mul_dvd_or_mul_dvd (swapPair K k : _ →+* _) hx hy (swapPair_leftPoly _)
-    (not_rightPoly_dvd_leftPoly hf (aeval_zero_cofactorOver (by omega))) hsp hsG
+  rcases mul_dvd_or_mul_dvd (swapPair K k : _ →+* _) hx hy (swapPair_splitLeft _)
+    (not_splitRight_dvd_splitLeft hf (aeval_zero_cofactorOver (by omega))) hsp hsG
     ((Dvd.intro _ rfl).trans hpG.symm.dvd) with h1 | h1
   · have h2 := (associated_and_associated (left_ne_zero_of_mul hne') (right_ne_zero_of_mul hne') h1
       (one_dvd _) (by rw [mul_one]; exact hpG.dvd)).2
@@ -1073,16 +1072,16 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
     (aeval_quarticOver (fun _ => 0) rfl).trans (by simp [PfaffianSixteen.gv, PfaffianSixteen.qv,
       PfaffianSixteen.uv, PfaffianSixteen.vv, PfaffianSixteen.wv])
   have hpG' : Associated (p * G.coeff 0)
-      (leftPoly (normOver K 4) * rightPoly (normOver K 4) *
-        (leftPoly (quarticOver K) * rightPoly (quarticOver K))) := by
+      (splitLeft (normOver K 4) * splitRight (normOver K 4) *
+        (splitLeft (quarticOver K) * splitRight (quarticOver K))) := by
     rw [cofactorOver_four] at hpG
     refine hpG.trans (Associated.of_eq ?_)
-    simp only [leftPoly, rightPoly, _root_.map_mul]
+    simp only [splitLeft, splitRight, _root_.map_mul]
     ring
-  have hqa := prime_leftPoly hq
-  have hqb := prime_rightPoly hq
-  have hga := prime_leftPoly hg
-  have hgb := prime_rightPoly hg
+  have hqa := prime_splitLeft hq
+  have hqb := prime_splitRight hq
+  have hga := prime_splitLeft hg
+  have hgb := prime_splitRight hg
   have hqq := mul_ne_zero hqa.ne_zero hqb.ne_zero
   have hgg := mul_ne_zero hga.ne_zero hgb.ne_zero
   have hne : p * G.coeff 0 ≠ 0 := fun h =>
@@ -1091,17 +1090,20 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
   have hr0 := right_ne_zero_of_mul hne
   have hPF : P ∣ splitCofactor ι (show 2 ≤ 4 + 1 by norm_num) := Dvd.intro _ hPG.symm
   have hGF : G ∣ splitCofactor ι (show 2 ≤ 4 + 1 by norm_num) := Dvd.intro_left _ hPG.symm
-  have hrel : IsRelPrime (leftPoly (normOver K 4) * rightPoly (normOver K 4))
-      (leftPoly (quarticOver K) * rightPoly (quarticOver K)) := by
-    have h1 : ¬ leftPoly (quarticOver K) ∣ leftPoly (normOver K 4) := by
+  have hrel : IsRelPrime (splitLeft (normOver K 4) * splitRight (normOver K 4))
+      (splitLeft (quarticOver K) * splitRight (quarticOver K)) := by
+    have h1 : ¬ splitLeft (quarticOver K) ∣ splitLeft (normOver K 4) := by
       rintro ⟨w, hw⟩
       let z : BitVec 4 → K := fun m => if m = 1#4 ∨ m = 10#4 then 1 else 0
       have h2 := congrArg (evalPair (fun m : NonzeroIndex 4 => z m.1) 0) hw
-      rw [_root_.map_mul, evalPair_leftPoly, evalPair_leftPoly,
+      rw [_root_.map_mul, evalPair_splitLeft, evalPair_splitLeft,
         aeval_quarticOver z (by simp [z])] at h2
       have h3 : PfaffianSixteen.gv (fun n => z (BitVec.ofNat 4 n)) = 0 := by
-        simp [PfaffianSixteen.gv, PfaffianSixteen.qv, PfaffianSixteen.uv, PfaffianSixteen.vv,
-          PfaffianSixteen.wv, Finset.sum_range_succ, z]
+        simp only [PfaffianSixteen.gv, PfaffianSixteen.qv, mul_ite, mul_one, mul_zero,
+          Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton, zero_add, BitVec.reduceEq,
+          or_false, ↓reduceIte, Nat.reduceAdd, or_self, add_zero, or_true, PfaffianSixteen.uv,
+          PfaffianSixteen.vv, PfaffianSixteen.wv, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+          zero_pow, sub_zero, z]
         norm_num
       have h4 : aeval (fun m : NonzeroIndex 4 => z m.1) (normOver K 4) = 2 := by
         have h5 : ∑ m : NonzeroIndex 4, z m.1 * z m.1 =
@@ -1118,16 +1120,16 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
         norm_num
       rw [h3, h4, zero_mul] at h2
       norm_num at h2
-    have h2 : ¬ rightPoly (quarticOver K) ∣ rightPoly (normOver K 4) := fun h => h1 (by
+    have h2 : ¬ splitRight (quarticOver K) ∣ splitRight (normOver K 4) := fun h => h1 (by
       have h3 := _root_.map_dvd (swapPair K 4) h
-      rwa [swapPair_rightPoly, swapPair_rightPoly] at h3)
+      rwa [swapPair_splitRight, swapPair_splitRight] at h3)
     refine IsRelPrime.mul_right ?_ ?_
     · refine (hga.irreducible.isRelPrime_iff_not_dvd.2 fun h => ?_).symm
-      exact (hga.dvd_or_dvd h).elim h1 (not_leftPoly_dvd_rightPoly hq.ne_zero hg0)
+      exact (hga.dvd_or_dvd h).elim h1 (not_splitLeft_dvd_splitRight hq.ne_zero hg0)
     · refine (hgb.irreducible.isRelPrime_iff_not_dvd.2 fun h => ?_).symm
-      exact (hgb.dvd_or_dvd h).elim (not_rightPoly_dvd_leftPoly hq.ne_zero hg0) h2
+      exact (hgb.dvd_or_dvd h).elim (not_splitRight_dvd_splitLeft hq.ne_zero hg0) h2
   have hN : ∀ {β : K}, evalPair (firstPoint K 4 β) (firstPoint K 4 β)
-      (leftPoly (normOver K 4) * rightPoly (normOver K 4)) = β * β * (β * β) := by
+      (splitLeft (normOver K 4) * splitRight (normOver K 4)) = β * β * (β * β) := by
     intro β
     rw [_root_.map_mul, evalPair_left_normOver, evalPair_right_normOver,
       sum_firstPoint (by norm_num)]
@@ -1140,7 +1142,7 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
       coordinate (BitVec.cons false i.1) + coordinate (BitVec.cons true i.1) *
         coordinate (BitVec.cons true i.1)) = 10 := by decide
   have hN' : evalPair (leftPoint ι coordinate) (rightPoint ι coordinate)
-      (leftPoly (normOver K 4) * rightPoly (normOver K 4)) = 36 := by
+      (splitLeft (normOver K 4) * splitRight (normOver K 4)) = 36 := by
     rw [_root_.map_mul, evalPair_left_normOver, evalPair_right_normOver, sum_leftPoint_sq hι,
       sum_rightPoint_sq hι, hsub, hcross]
     norm_num
@@ -1152,15 +1154,15 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
     obtain ⟨c, -, hc⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.1 w.isUnit
     exact ⟨c, by rw [hc]⟩
   have hdvd := hpG'.symm.dvd
-  rcases mul_dvd_or_mul_dvd (swapPair K 4 : _ →+* _) hqa hqb (swapPair_leftPoly _)
-      (not_rightPoly_dvd_leftPoly hq.ne_zero hq0) hsp hsG
-      ((Dvd.intro (rightPoly (normOver K 4) *
-        (leftPoly (quarticOver K) * rightPoly (quarticOver K))) (by ring)).trans hdvd :
-          leftPoly (normOver K 4) ∣ _) with h1 | h1 <;>
-    rcases mul_dvd_or_mul_dvd (swapPair K 4 : _ →+* _) hga hgb (swapPair_leftPoly _)
-      (not_rightPoly_dvd_leftPoly hg.ne_zero hg0) hsp hsG
-      ((Dvd.intro_left (leftPoly (normOver K 4) * rightPoly (normOver K 4) *
-        rightPoly (quarticOver K)) (by ring)).trans hdvd : leftPoly (quarticOver K) ∣ _)
+  rcases mul_dvd_or_mul_dvd (swapPair K 4 : _ →+* _) hqa hqb (swapPair_splitLeft _)
+      (not_splitRight_dvd_splitLeft hq.ne_zero hq0) hsp hsG
+      ((Dvd.intro (splitRight (normOver K 4) *
+        (splitLeft (quarticOver K) * splitRight (quarticOver K))) (by ring)).trans hdvd :
+          splitLeft (normOver K 4) ∣ _) with h1 | h1 <;>
+    rcases mul_dvd_or_mul_dvd (swapPair K 4 : _ →+* _) hga hgb (swapPair_splitLeft _)
+      (not_splitRight_dvd_splitLeft hg.ne_zero hg0) hsp hsG
+      ((Dvd.intro_left (splitLeft (normOver K 4) * splitRight (normOver K 4) *
+        splitRight (quarticOver K)) (by ring)).trans hdvd : splitLeft (quarticOver K) ∣ _)
       with h2 | h2
   · have h3 := (associated_and_associated hp0 hr0 (hrel.mul_dvd h1 h2) (one_dvd _)
       (by rw [mul_one]; exact hpG'.dvd)).2
@@ -1168,8 +1170,8 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
     rw [hPG]
     exact (associated_mul_unit_right P G h4).irreducible hP
   · obtain ⟨c, hc⟩ := hunit (associated_and_associated hp0 hr0 h1 h2 hpG'.dvd).1
-    refine (false_of_coeff_zero hι (by norm_num) hPF (g := splitDot K 4 *
-      (leftPoly (normOver K 4) * rightPoly (normOver K 4))) (c := c) (n := 120)
+    refine (false_of_dvd_splitCofactor hι (by norm_num) hPF (g := splitDot K 4 *
+      (splitLeft (normOver K 4) * splitRight (normOver K 4))) (c := c) (n := 120)
       (by rw [hp, hc, ← mul_assoc]) ?_ (by norm_num) ?_
       fun x => spectrumPoint_primeToThree hι).elim
     · rw [_root_.map_mul, hN, evalPair_firstPoint_splitDot (by norm_num)]
@@ -1177,8 +1179,9 @@ theorem irreducible_cofactorOver_five : Irreducible (cofactorOver K 5 (by norm_n
     · rw [_root_.map_mul, hN', hD']
       norm_num
   · obtain ⟨c, hc⟩ := hunit (associated_and_associated hp0 hr0 h2 h1
-      (by rw [mul_comm (leftPoly (quarticOver K) * _)]; exact hpG'.dvd)).2
-    refine (false_of_coeff_zero hι (by norm_num) hGF (c := c) (n := 12) hc ?_ (by norm_num) ?_
+      (by rw [mul_comm (splitLeft (quarticOver K) * _)]; exact hpG'.dvd)).2
+    refine (false_of_dvd_splitCofactor hι (by norm_num) hGF (c := c) (n := 12) hc ?_
+      (by norm_num) ?_
       fun x => spectrumPoint_primeToThree hι).elim
     · rw [hN]
       ring
@@ -1226,6 +1229,13 @@ theorem isUnit_of_isUnit_map {R S σ : Type*} [Field R] [Field S] (φ : R →+* 
   rw [h1]
   exact (isUnit_iff_ne_zero.2 h3).map C
 
+/-- Irreducibility descends along an extension of fields. -/
+theorem irreducible_of_irreducible_map {R S σ : Type*} [Field R] [Field S] (φ : R →+* S)
+    {f : MvPolynomial σ R} (h : Irreducible (MvPolynomial.map φ f)) : Irreducible f := by
+  refine ⟨fun h2 => h.not_isUnit (h2.map _), fun x y hxy => ?_⟩
+  rw [hxy, _root_.map_mul] at h
+  exact (h.isUnit_or_isUnit rfl).imp (isUnit_of_isUnit_map φ) (isUnit_of_isUnit_map φ)
+
 /-- The cofactor polynomial of every level `n = k + 1 ≥ 6` is irreducible over every field of
 characteristic zero. Over `ℂ` this is absolute irreducibility. -/
 theorem irreducible_cofactorOver {K : Type u} [Field K] [CharZero K] (hk : 5 ≤ k) :
@@ -1236,11 +1246,24 @@ theorem irreducible_cofactorOver {K : Type u} [Field K] [CharZero K] (hk : 5 ≤
       cofactorOver (AlgebraicClosure K) k (by omega) := by
     rw [cofactorOver, MvPolynomial.map_map]
     rfl
-  have h1 := irreducible_cofactorOver_of_isAlgClosed (K := AlgebraicClosure K) hk
-  rw [← h] at h1
-  refine ⟨fun h2 => h1.not_isUnit (h2.map _), fun x y hxy => ?_⟩
-  rw [hxy, _root_.map_mul] at h1
-  exact (h1.isUnit_or_isUnit rfl).imp (isUnit_of_isUnit_map φ) (isUnit_of_isUnit_map φ)
+  refine irreducible_of_irreducible_map φ ?_
+  rw [h]
+  exact irreducible_cofactorOver_of_isAlgClosed hk
+
+/-- The sum of squares in at least 7 variables is irreducible over every field of characteristic
+zero. -/
+theorem irreducible_normOver_of_charZero {K : Type u} [Field K] [CharZero K] (hk : 3 ≤ k) :
+    Irreducible (normOver K k) := by
+  obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  let φ := algebraMap K (AlgebraicClosure K)
+  have _ : CharZero (AlgebraicClosure K) := charZero_of_injective_algebraMap φ.injective
+  obtain ⟨ι, hι⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : AlgebraicClosure K) (n := 2) (by norm_num)
+  rw [sq] at hι
+  refine irreducible_of_irreducible_map φ ?_
+  have h : MvPolynomial.map φ (normOver K (k + 1)) = normOver (AlgebraicClosure K) (k + 1) := by
+    simp [normOver]
+  rw [h]
+  exact irreducible_normOver two_ne_zero hι (by omega)
 
 /-- The integer cofactor polynomial takes a unit value at a basis vector. -/
 theorem isUnit_eval_cofactorPolynomial (hk : 2 ≤ k) {c : BitVec k} (hc : c ≠ 0#k) :

@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.CayleyDickson.DoublyPureDeterminant
+public import GororobaMath.CayleyDickson.SignBent
 public import GororobaMath.CayleyDickson.StiefelSupport
 public import Mathlib.LinearAlgebra.Matrix.Polynomial
 public import Mathlib.Algebra.MvPolynomial.Funext
@@ -9,18 +10,18 @@ public import Mathlib.Algebra.MvPolynomial.Funext
 /-!
 # The cofactor polynomial in split coordinates
 
-Let `f` be the cofactor polynomial of level `k + 1` and `ι` a square root of `-1` in a field `K`. A
-vector `z` of level `k + 1` without a coordinate at `0` has two halves `p`, `q` on the nonzero
-indices of level `k` and the coordinate `t` of the newest unit. In the split coordinates
-`a = p + ι q`, `b = p - ι q` the sum of squares is `t² + a · b`, and `f` becomes a polynomial
-`splitCofactor` in `t` over the polynomials in `a` and `b`.
+Let `f_n = cofactorPolynomial (n - 1)` be the cofactor polynomial of level `n = k + 2` and `ι` a
+square root of `-1` in a field `K`. Its variables are the coordinates of a vector `z` of level
+`k + 1` without a coordinate at `0`: two halves `p`, `q` on the nonzero indices of level `k` and the
+coordinate `t` of the newest unit. In the split coordinates
+`a = p + ι q`, `b = p - ι q` the sum of squares is `t² + a · b`, and `f_n`
+becomes a polynomial `splitCofactor` in `t` over the polynomials in `a` and `b`.
 
 ## Main results
 
 * `Tower.splitCofactor_neg`: it is even or odd in `t`.
 * `Tower.splitCofactor_swap`: exchanging `a` with `b` and `t` with `-t` changes it by a sign.
-* `Tower.splitCofactor_coeff_zero`: at `t = 0` it is `± (a · b) f'(a) f'(b)`, `f'` the cofactor
-  polynomial of level `k`.
+* `Tower.splitCofactor_coeff_zero`: at `t = 0` it is `± (a · b) f_(n-1)(a) f_(n-1)(b)`.
 * `Tower.isUnit_leadingCoeff_splitCofactor`: its leading coefficient in `t` is a unit.
 * `Tower.exists_eigenvector_of_splitValue_eq_zero`: at a root `t` the square of left
   multiplication by the vector with `t` replaced by `0` has the eigenvalue `t²`.
@@ -68,10 +69,12 @@ theorem map_splitVector {T' : Type*} [CommRing T'] [Algebra K T'] (φ : T →ₐ
 theorem exists_cons (m : BitVec (k + 1)) : ∃ (s : Bool) (i : BitVec k), m = BitVec.cons s i :=
   ⟨m.msb, m.setWidth k, (BitVec.cons_msb_setWidth m).symm⟩
 
-theorem sum_bitVec_cons {M : Type*} [AddCommMonoid M] (g : BitVec (k + 1) → M) :
-    ∑ m, g m = ∑ i, g (BitVec.cons false i) + ∑ i, g (BitVec.cons true i) := by
-  rw [← (sumEquiv k).sum_comp, Fintype.sum_sum_type]
-  rfl
+theorem one_bitVec_ne_zero (hk : 1 ≤ k) : (1#k) ≠ 0#k := by
+  intro h
+  have := congrArg BitVec.toNat h
+  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.zero_mod,
+    Nat.mod_eq_of_lt (Nat.one_lt_two_pow (by omega))] at this
+  exact one_ne_zero this
 
 theorem sum_eq_zero_add_sum_nonzero {M : Type*} [AddCommMonoid M] (g : BitVec k → M) :
     ∑ m, g m = g 0#k + ∑ i : NonzeroIndex k, g i.1 := by
@@ -81,7 +84,7 @@ theorem sum_eq_zero_add_sum_nonzero {M : Type*} [AddCommMonoid M] (g : BitVec k 
 /-- The sum of squares in split coordinates. -/
 theorem sum_splitVector_sq (h2 : (2 : K) ≠ 0) {ι : K} (hι : ι * ι = -1) (a b : NonzeroIndex k → T)
     (t : T) : ∑ m, splitVector ι a b t m * splitVector ι a b t m = t ^ 2 + ∑ i, a i * b i := by
-  rw [sum_bitVec_cons, sum_eq_zero_add_sum_nonzero, sum_eq_zero_add_sum_nonzero]
+  rw [sum_bitVec_cons_split, sum_eq_zero_add_sum_nonzero, sum_eq_zero_add_sum_nonzero]
   simp only [splitVector_cons_zero, splitVector_cons]
   have h : ∀ i, (2 : K)⁻¹ • (a i + b i) * (2 : K)⁻¹ • (a i + b i) +
       (-(2 : K)⁻¹ * ι) • (a i - b i) * (-(2 : K)⁻¹ * ι) • (a i - b i) = a i * b i := fun i => by
@@ -336,7 +339,7 @@ theorem splitValue_zero_sq (h2 : (2 : K) ≠ 0) {ι : K} (hι : ι * ι = -1) (h
       dot k (ofVector fun i => splitVector ι a b 0 (BitVec.cons true i))
       (ofVector fun i => splitVector ι a b 0 (BitVec.cons true i)) = ∑ i, a i * b i := by
     have h := sum_splitVector_sq h2 hι a b 0
-    rw [zero_pow two_ne_zero, zero_add, sum_bitVec_cons] at h
+    rw [zero_pow two_ne_zero, zero_add, sum_bitVec_cons_split] at h
     rw [← h, dot_eq_sum_repr, dot_eq_sum_repr]
     simp only [repr_ofVector]
   have ha : evalAt (fun i => (basis K k).repr (ofVector fun i =>
@@ -402,7 +405,7 @@ noncomputable def splitGeneric (ι : K) : BitVec (k + 1) → Polynomial (SplitRi
   splitVector ι (fun i => Polynomial.C (X (Sum.inl i))) (fun i => Polynomial.C (X (Sum.inr i)))
     Polynomial.X
 
-/-- The cofactor polynomial of level `k + 1` in split coordinates. -/
+/-- The cofactor polynomial of level `n = k + 2` in split coordinates. -/
 noncomputable def splitCofactor (ι : K) (hk : 2 ≤ k + 1) : Polynomial (SplitRing K k) :=
   evalAt (splitGeneric ι) (cofactorPolynomial (k + 1) hk)
 
@@ -544,22 +547,22 @@ theorem swapPair_swapPair (r : SplitRing K k) : swapPair K k (swapPair K k r) = 
   change rename Sum.swap (rename Sum.swap r) = r
   rw [rename_rename, Sum.swap_swap_eq, rename_id_apply]
 
-/-- The cofactor polynomial of level `k` in the coordinates `a`. -/
-noncomputable def leftPoly (f : MvPolynomial (NonzeroIndex k) K) : SplitRing K k :=
+/-- A polynomial in the coordinates of level `k`, read in the coordinates `a`. -/
+noncomputable def splitLeft (f : MvPolynomial (NonzeroIndex k) K) : SplitRing K k :=
   rename Sum.inl f
 
-/-- The cofactor polynomial of level `k` in the coordinates `b`. -/
-noncomputable def rightPoly (f : MvPolynomial (NonzeroIndex k) K) : SplitRing K k :=
+/-- A polynomial in the coordinates of level `k`, read in the coordinates `b`. -/
+noncomputable def splitRight (f : MvPolynomial (NonzeroIndex k) K) : SplitRing K k :=
   rename Sum.inr f
 
-theorem swapPair_leftPoly (f : MvPolynomial (NonzeroIndex k) K) :
-    swapPair K k (leftPoly f) = rightPoly f := by
+theorem swapPair_splitLeft (f : MvPolynomial (NonzeroIndex k) K) :
+    swapPair K k (splitLeft f) = splitRight f := by
   change rename Sum.swap (rename Sum.inl f) = _
   rw [rename_rename]
   rfl
 
-theorem swapPair_rightPoly (f : MvPolynomial (NonzeroIndex k) K) :
-    swapPair K k (rightPoly f) = leftPoly f := by
+theorem swapPair_splitRight (f : MvPolynomial (NonzeroIndex k) K) :
+    swapPair K k (splitRight f) = splitLeft f := by
   change rename Sum.swap (rename Sum.inr f) = _
   rw [rename_rename]
   rfl
@@ -568,14 +571,14 @@ theorem swapPair_splitDot : swapPair K k (splitDot K k) = splitDot K k := by
   change rename Sum.swap (splitDot K k) = _
   simp [splitDot, mul_comm]
 
-theorem evalPair_leftPoly (a b : NonzeroIndex k → K) (f : MvPolynomial (NonzeroIndex k) K) :
-    evalPair a b (leftPoly f) = aeval a f := by
-  rw [evalPair, leftPoly, aeval_rename]
+theorem evalPair_splitLeft (a b : NonzeroIndex k → K) (f : MvPolynomial (NonzeroIndex k) K) :
+    evalPair a b (splitLeft f) = aeval a f := by
+  rw [evalPair, splitLeft, aeval_rename]
   rfl
 
-theorem evalPair_rightPoly (a b : NonzeroIndex k → K) (f : MvPolynomial (NonzeroIndex k) K) :
-    evalPair a b (rightPoly f) = aeval b f := by
-  rw [evalPair, rightPoly, aeval_rename]
+theorem evalPair_splitRight (a b : NonzeroIndex k → K) (f : MvPolynomial (NonzeroIndex k) K) :
+    evalPair a b (splitRight f) = aeval b f := by
+  rw [evalPair, splitRight, aeval_rename]
   rfl
 
 /-- The cofactor polynomial of level `n = k + 1` over a field. -/
@@ -603,12 +606,7 @@ omit [CharZero K] in
 theorem splitNorm_ne_zero : splitNorm K k ≠ 0 := splitNorm_monic.ne_zero
 
 theorem splitDot_ne_zero (hk : 1 ≤ k) : splitDot K k ≠ 0 := by
-  have h1 : (1#k) ≠ 0#k := by
-    intro h
-    have := congrArg BitVec.toNat h
-    rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.zero_mod,
-      Nat.mod_eq_of_lt (Nat.one_lt_two_pow (by omega))] at this
-    exact one_ne_zero this
+  have h1 := one_bitVec_ne_zero hk
   intro h
   have h2 := evalPair_splitDot (Pi.single (⟨1#k, h1⟩ : NonzeroIndex k) (1 : K))
     (Pi.single ⟨1#k, h1⟩ 1)
@@ -649,17 +647,17 @@ theorem splitCofactor_swap {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k + 1) :
 /-- At `t = 0` the cofactor polynomial is `± (a · b) f(a) f(b)`. -/
 theorem splitCofactor_coeff_zero {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
     (splitCofactor ι (show 2 ≤ k + 1 by omega)).coeff 0 =
-        splitDot K k * (leftPoly (cofactorOver K k hk) * rightPoly (cofactorOver K k hk)) ∨
+        splitDot K k * (splitLeft (cofactorOver K k hk) * splitRight (cofactorOver K k hk)) ∨
       (splitCofactor ι (show 2 ≤ k + 1 by omega)).coeff 0 =
-        -(splitDot K k * (leftPoly (cofactorOver K k hk) * rightPoly (cofactorOver K k hk))) := by
+        -(splitDot K k * (splitLeft (cofactorOver K k hk) * splitRight (cofactorOver K k hk))) := by
   let _ : StarRing K := starRingOfComm
   have _ : TrivialStar K := ⟨fun _ => rfl⟩
   refine eq_or_eq_neg_of_mul_sq (splitDot_ne_zero (by omega)) (ext_evalPair fun a b => ?_)
   have h := splitValue_zero_sq two_ne_zero hι hk a b
   rw [_root_.map_pow, _root_.map_mul, evalPair_splitDot, ← evalSplit_zero_eq,
     evalSplit_splitCofactor, h]
-  simp only [_root_.map_pow, _root_.map_mul, evalPair_splitDot, evalPair_leftPoly,
-    evalPair_rightPoly, aeval_cofactorOver]
+  simp only [_root_.map_pow, _root_.map_mul, evalPair_splitDot, evalPair_splitLeft,
+    evalPair_splitRight, aeval_cofactorOver]
   ring
 
 /-- The coordinate vector of the newest unit. -/

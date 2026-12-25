@@ -63,7 +63,7 @@ theorem kerMatrix_eq_borderedMatrix {p q : Tower ℝ k} (hp : re k p = 0) (hq : 
     apply Complex.ext <;> simp [complexVector]
 
 open scoped ComplexOrder in
-/-- `A(conj z, z)` and `A(z, conj z)` are entrywise conjugate, so their ranks agree. -/
+/-- `A(conj z, conj w)` is the entrywise conjugate of `A(z, w)`, so their ranks agree. -/
 theorem rank_borderedMatrix_star (z w : BitVec k → ℂ) :
     (borderedMatrix (fun b => star (z b)) fun b => star (w b)).rank =
       (borderedMatrix z w).rank := by

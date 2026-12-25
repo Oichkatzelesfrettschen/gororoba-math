@@ -3,32 +3,38 @@ module
 
 public import GororobaMath.CayleyDickson.CofactorIrreducible
 public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Nullstellensatz
 
 /-!
 # Components of the Stiefel zero divisors
 
 The Stiefel zero divisors of level `n` are the complex zeros of the ideal `(Q, f_n)`: `Q` is the
 sum of squares and `f_n = cofactorPolynomial (n - 1)`. This module proves that the zero set is
-reducible for `n ≥ 6`, and names one component.
+reducible for `n ≥ 6`, and names one component. Components appear in two forms: as minimal primes
+over `(Q, f_n)`, and, over `ℂ`, as closed sets through the Nullstellensatz.
 
-In split coordinates `f_n` is even in the newest coordinate `z_s` and its constant coefficient is a
-multiple of `a · b = Q|_{z_s = 0}`. So `f_n = Q a + z_s² g`, first over a field with a square root
-of `-1`; division by the monic polynomial `Q|_{z_s = 0}` brings `a` and `g` down to integer
-coefficients. Hence `(Q, f_n) ≤ (Q, z_s)`. The larger ideal is prime because `a · b` is. A prime
-strictly between would give `(Q, z_s)` height at least 3, against the bound 2 of Krull's height
-theorem. The point `e_s + i e_1` is a zero of `(Q, f_n)` with `z_s = 1`, so another component
-passes through it.
+In split coordinates `f_n` is even in the newest coordinate `z_s`, and its constant coefficient is
+a multiple of `a · b = Q|_{z_s = 0}`. So `f_n = Q a + z_s² g`, first over a field with a square
+root of `-1`. The polynomial `Q|_{z_s = 0}` is monic in any second variable, and division by it
+brings `a` and `g` down to integer coefficients. Hence `(Q, f_n) ≤ (Q, z_s)`. The larger ideal is
+prime because `a · b` is. A prime strictly between would give `(Q, z_s)` height at least 3, against
+the bound 2 of Krull's height theorem. The point `e_s + i e_1` is a zero of `(Q, f_n)` with
+`z_s = 1`, so another component passes through it.
 
 ## Main results
 
 * `Tower.exists_cofactorPolynomial_eq`: `f_n = Q a + z_s² g` over `ℤ`, for every `n ≥ 4`.
-* `Tower.newestIdeal_mem_minimalPrimes`: `(Q, z_s)` is a minimal prime over `(Q, f_n)`, for every
+* `Tower.newestIdeal_mem_minimalPrimes`: `(Q, z_s)` is a minimal prime over `(Q, f_n)` over every
+  field of characteristic zero, for every `n ≥ 6`.
+* `Tower.exists_two_minimalPrimes`: a second minimal prime vanishes at `e_s + i e_1`, for every
   `n ≥ 6`.
-* `Tower.exists_two_minimalPrimes`: there is a second minimal prime, for every `n ≥ 6`.
 * `Tower.height_of_mem_minimalPrimes_stiefelIdeal`: every minimal prime over `(Q, f_n)` has height
   2, for every `n ≥ 6`.
 * `Tower.mem_stiefelZeroDivisorSet_iff`: the zeros of the ideal are the coordinate vectors of the
   real Stiefel zero divisors.
+* `Tower.stiefelZeroDivisorSet_eq_union`: for every `n ≥ 6` the Stiefel zero divisors are the union
+  of `{Q = z_s = 0}` and a second closed set, and neither contains the other;
+  `Tower.vanishingIdeal_newestSet` gives the irreducibility of the first.
 -/
 
 @[expose] public section
@@ -114,7 +120,7 @@ theorem negEquiv_splitCofactor {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
   · have h1 := congrArg (fun P : Polynomial (SplitRing K k) => P.coeff 0) h
     simp only [coeff_zero_negEquiv, Polynomial.coeff_neg] at h1
     have hf := cofactorOver_ne_zero (K := K) hk
-    have h2 : splitDot K k * (leftPoly (cofactorOver K k hk) * rightPoly (cofactorOver K k hk)) ≠
+    have h2 : splitDot K k * (splitLeft (cofactorOver K k hk) * splitRight (cofactorOver K k hk)) ≠
         0 := mul_ne_zero (splitDot_ne_zero (by omega)) fun h =>
       not_splitDot_dvd hk hf hf (h ▸ dvd_zero _)
     rcases splitCofactor_coeff_zero hι hk with h3 | h3
@@ -130,7 +136,7 @@ theorem exists_cofactorOver_eq {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
   obtain ⟨r, hr⟩ : ∃ r, F.coeff 0 = splitDot K k * r := by
     rcases splitCofactor_coeff_zero hι hk with h | h
     · exact ⟨_, h⟩
-    · exact ⟨-(leftPoly (cofactorOver K k hk) * rightPoly (cofactorOver K k hk)), by
+    · exact ⟨-(splitLeft (cofactorOver K k hk) * splitRight (cofactorOver K k hk)), by
         rw [h, mul_neg]⟩
   have h1 : F.coeff 1 = 0 := by
     have h2 := congrArg (fun P : Polynomial (SplitRing K k) => P.coeff 1)
@@ -212,7 +218,8 @@ theorem sum_sq_dvd_of_map [Fintype σ] [Nonempty σ] {φ : R →+* S} (hφ : Fun
 
 /-- Membership in the ideal of the sum of squares and the square of one variable descends along an
 injective coefficient map. -/
-theorem exists_eq_of_map_eq [Fintype σ] [Nontrivial σ] {φ : R →+* S} (hφ : Function.Injective φ)
+theorem exists_sum_sq_add_sq_of_map [Fintype σ] [Nontrivial σ] {φ : R →+* S}
+    (hφ : Function.Injective φ)
     (s : σ) {f : MvPolynomial σ R} {a g : MvPolynomial σ S}
     (h : MvPolynomial.map φ f = (∑ b, X b ^ 2) * a + X s ^ 2 * g) :
     ∃ a g : MvPolynomial σ R, f = (∑ b, X b ^ 2) * a + X s ^ 2 * g := by
@@ -256,7 +263,7 @@ theorem exists_cofactorPolynomial_eq {k : ℕ} (hk : 2 ≤ k) :
     one_bitVec_ne_zero (show 1 ≤ k by omega) (by simpa using congrArg (BitVec.setWidth k) h)
   have _ : Nontrivial (NonzeroIndex (k + 1)) := ⟨newestIndex k, ⟨_, hne⟩, fun h => by
     simpa [newestIndex] using congrArg (fun b : NonzeroIndex (k + 1) => b.1.msb) h⟩
-  exact exists_eq_of_map_eq (RingHom.injective_int (Int.castRingHom ℂ)) (newestIndex k) h
+  exact exists_sum_sq_add_sq_of_map (RingHom.injective_int (Int.castRingHom ℂ)) (newestIndex k) h
 
 end Descent
 
@@ -273,6 +280,49 @@ noncomputable def stiefelIdeal (K : Type u) [Field K] (k : ℕ) (hk : 2 ≤ k) :
 noncomputable def newestIdeal (K : Type u) [Field K] (k : ℕ) :
     Ideal (MvPolynomial (NonzeroIndex (k + 1)) K) :=
   Ideal.span {normOver K (k + 1), X (newestIndex k)}
+
+/-- A polynomial lies in the ideal of the sum of squares and one variable exactly when its part
+without that variable is a multiple of the sum of the other squares. -/
+theorem mem_span_sum_sq_X_iff {R σ : Type*} [CommRing R] [DecidableEq σ] [Fintype σ] (s : σ)
+    {f : MvPolynomial σ R} : f ∈ Ideal.span {∑ b, X b ^ 2, X s} ↔
+      (∑ b : {b // b ≠ s}, X b ^ 2) ∣ (isolate R s f).coeff 0 := by
+  constructor
+  · intro h
+    obtain ⟨a, g, rfl⟩ := Ideal.mem_span_pair.1 h
+    refine ⟨(isolate R s a).coeff 0, ?_⟩
+    rw [_root_.map_add, _root_.map_mul, _root_.map_mul, isolate_X_self, isolate_sum_sq,
+      Polynomial.coeff_add, Polynomial.mul_coeff_zero, Polynomial.mul_coeff_zero,
+      Polynomial.coeff_X_zero, mul_zero, add_zero, Polynomial.coeff_add, Polynomial.coeff_C_zero,
+      Polynomial.coeff_X_pow, ite_eq_right (by norm_num), zero_add, mul_comm]
+  · rintro ⟨u, hu⟩
+    obtain ⟨G, hG⟩ : Polynomial.X ∣ isolate R s f - Polynomial.C ((isolate R s f).coeff 0) := by
+      rw [Polynomial.X_dvd_iff]
+      simp
+    refine Ideal.mem_span_pair.2 ⟨(isolate R s).symm (Polynomial.C u),
+      (isolate R s).symm (G - Polynomial.X * Polynomial.C u), (isolate R s).injective ?_⟩
+    rw [_root_.map_add, _root_.map_mul, _root_.map_mul, AlgEquiv.apply_symm_apply,
+      AlgEquiv.apply_symm_apply, isolate_X_self, isolate_sum_sq]
+    rw [hu, _root_.map_mul] at hG
+    linear_combination -hG
+
+theorem nontrivial_nonzeroIndex (hk : 1 ≤ k) : Nontrivial (NonzeroIndex (k + 1)) := by
+  have hne : BitVec.cons false 1#k ≠ 0#(k + 1) := fun h =>
+    one_bitVec_ne_zero hk (by simpa using congrArg (BitVec.setWidth k) h)
+  exact ⟨newestIndex k, ⟨_, hne⟩, fun h => by
+    simpa [newestIndex] using congrArg (fun b : NonzeroIndex (k + 1) => b.1.msb) h⟩
+
+omit [CharZero K] in
+/-- The ideal `(Q, z_s)` descends along an extension of fields. -/
+theorem newestIdeal_eq_comap_map {L : Type*} [Field L] (φ : K →+* L) (hk : 1 ≤ k) :
+    newestIdeal K k = (newestIdeal L k).comap (MvPolynomial.map φ) := by
+  have _ := nontrivial_nonzeroIndex hk
+  obtain ⟨t, ht⟩ := exists_ne (newestIndex k)
+  have _ : Nonempty {b // b ≠ newestIndex k} := ⟨⟨t, ht⟩⟩
+  ext f
+  rw [Ideal.mem_comap, newestIdeal, newestIdeal, normOver, normOver, mem_span_sum_sq_X_iff,
+    mem_span_sum_sq_X_iff, isolate_map, Polynomial.coeff_map]
+  refine ⟨fun h => ?_, sum_sq_dvd_of_map φ.injective⟩
+  simpa using _root_.map_dvd (MvPolynomial.map φ) h
 
 theorem newestIdeal_eq_comap {ι : K} (hι : ι * ι = -1) :
     newestIdeal K k = Ideal.comap
@@ -303,47 +353,65 @@ theorem newestIdeal_eq_comap {ι : K} (hι : ι * ι = -1) :
         Polynomial.C (splitDot K k) * Polynomial.C r := by rw [hr', _root_.map_mul]
     linear_combination -hG - h3
 
-theorem isPrime_newestIdeal {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
-    (newestIdeal K k).IsPrime := by
-  have hp := prime_splitDot (K := K) hk
-  have _ : (Ideal.span {splitDot K k}).IsPrime := (Ideal.span_singleton_prime hp.ne_zero).2 hp
-  rw [newestIdeal_eq_comap hι]
+/-- The ideal `(Q, z_s)` is prime from level 4 on, over every field of characteristic zero. -/
+theorem isPrime_newestIdeal (hk : 2 ≤ k) : (newestIdeal K k).IsPrime := by
+  let φ := algebraMap K (AlgebraicClosure K)
+  have _ : CharZero (AlgebraicClosure K) := charZero_of_injective_algebraMap φ.injective
+  obtain ⟨ι, hι⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : AlgebraicClosure K) (n := 2) (by norm_num)
+  rw [sq] at hι
+  have hp := prime_splitDot (K := AlgebraicClosure K) hk
+  have _ : (Ideal.span {splitDot (AlgebraicClosure K) k}).IsPrime :=
+    (Ideal.span_singleton_prime hp.ne_zero).2 hp
+  rw [newestIdeal_eq_comap_map φ (by omega), newestIdeal_eq_comap hι]
   infer_instance
 
-theorem stiefelIdeal_le_newestIdeal {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
+omit [CharZero K] in
+/-- The Stiefel zero divisors contain `{Q = z_s = 0}`, over every field. -/
+theorem stiefelIdeal_le_newestIdeal (hk : 2 ≤ k) :
     stiefelIdeal K (k + 1) (by omega) ≤ newestIdeal K k := by
-  obtain ⟨a, g, h⟩ := exists_cofactorOver_eq hι hk
+  obtain ⟨a, g, h⟩ := exists_cofactorPolynomial_eq hk
+  have hQ : MvPolynomial.map (Int.castRingHom K) (normPolynomial (k + 1)) = normOver K (k + 1) := by
+    simp [normPolynomial, normOver]
   refine Ideal.span_le.2 ?_
   rintro _ (rfl | rfl)
   · exact Ideal.subset_span (Set.mem_insert _ _)
-  · rw [h]
-    exact Ideal.mem_span_pair.2 ⟨a, X (newestIndex k) * g, by ring⟩
+  · rw [cofactorOver, h, _root_.map_add, _root_.map_mul, _root_.map_mul, _root_.map_pow, map_X, hQ]
+    exact Ideal.mem_span_pair.2 ⟨MvPolynomial.map (Int.castRingHom K) a,
+      X (newestIndex k) * MvPolynomial.map (Int.castRingHom K) g, by ring⟩
 
-theorem not_normOver_dvd_cofactorOver {ι : K} (hι : ι * ι = -1) (hk : 5 ≤ k) :
+theorem not_normOver_dvd_cofactorOver (hk : 5 ≤ k) :
     ¬ normOver K k ∣ cofactorOver K k (by omega) := by
+  let φ := algebraMap K (AlgebraicClosure K)
+  have _ : CharZero (AlgebraicClosure K) := charZero_of_injective_algebraMap φ.injective
+  obtain ⟨ι, hι⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : AlgebraicClosure K) (n := 2) (by norm_num)
+  rw [sq] at hι
   rintro ⟨w, hw⟩
   obtain ⟨z, hz, hf⟩ := exists_isotropic_regular hι hk
   refine hf ?_
-  rw [hw, _root_.map_mul, normOver, _root_.map_sum]
-  simp only [_root_.map_pow, aeval_X]
-  simp only [sq]
-  rw [hz, zero_mul]
+  have h : cofactorOver (AlgebraicClosure K) k (by omega) =
+      MvPolynomial.map φ (cofactorOver K k (by omega)) := by
+    rw [cofactorOver, cofactorOver, MvPolynomial.map_map]
+    exact congrArg (fun ψ => MvPolynomial.map ψ _) (RingHom.ext_int _ _)
+  have hQ : aeval z (MvPolynomial.map φ (normOver K k)) = 0 := by
+    rw [← hz]
+    simp [normOver, sq]
+  rw [h, hw, _root_.map_mul, _root_.map_mul, hQ, zero_mul]
 
 /-- From level 6 on, `{Q = z_s = 0}` is an irreducible component of the Stiefel zero divisors. -/
-theorem newestIdeal_mem_minimalPrimes {ι : K} (hι : ι * ι = -1) (hk : 5 ≤ k + 1) :
+theorem newestIdeal_mem_minimalPrimes (hk : 5 ≤ k + 1) :
     newestIdeal K k ∈ (stiefelIdeal K (k + 1) (by omega)).minimalPrimes := by
-  have hprime : (newestIdeal K k).IsPrime := isPrime_newestIdeal hι (by omega)
-  refine ⟨⟨hprime, stiefelIdeal_le_newestIdeal hι (by omega)⟩, fun q hq hqp => ?_⟩
+  have hprime : (newestIdeal K k).IsPrime := isPrime_newestIdeal (by omega)
+  refine ⟨⟨hprime, stiefelIdeal_le_newestIdeal (by omega)⟩, fun q hq hqp => ?_⟩
   obtain ⟨hq1, hq2⟩ := hq
   by_contra hne
   have hlt : q < newestIdeal K k := lt_of_le_not_ge hqp hne
-  have hQ := (irreducible_normOver (K := K) two_ne_zero hι (show 2 ≤ k by omega)).prime
+  have hQ := (irreducible_normOver_of_charZero (K := K) (show 3 ≤ k + 1 by omega)).prime
   have hQp : (Ideal.span {normOver K (k + 1)}).IsPrime :=
     (Ideal.span_singleton_prime hQ.ne_zero).2 hQ
   have h1 : Ideal.span {normOver K (k + 1)} < q := by
     refine lt_of_le_not_ge (Ideal.span_le.2 (Set.singleton_subset_iff.2
       (hq2 (Ideal.subset_span (Set.mem_insert _ _))))) fun h => ?_
-    exact not_normOver_dvd_cofactorOver hι hk (Ideal.mem_span_singleton.1
+    exact not_normOver_dvd_cofactorOver hk (Ideal.mem_span_singleton.1
       (h (hq2 (Ideal.subset_span (Set.mem_insert_of_mem _ rfl)))))
   have h0 : (⊥ : Ideal (MvPolynomial (NonzeroIndex (k + 1)) K)) <
       Ideal.span {normOver K (k + 1)} := by
@@ -369,12 +437,12 @@ theorem newestIdeal_mem_minimalPrimes {ι : K} (hι : ι * ι = -1) (hk : 5 ≤ 
 
 /-- Every component has height 2, so codimension 2: the sum of squares and the cofactor polynomial
 have no common factor. -/
-theorem height_of_mem_minimalPrimes_stiefelIdeal {ι : K} (hι : ι * ι = -1) (hk : 5 ≤ k)
+theorem height_of_mem_minimalPrimes_stiefelIdeal (hk : 5 ≤ k)
     {p : Ideal (MvPolynomial (NonzeroIndex k) K)}
     (hp : p ∈ (stiefelIdeal K k (by omega)).minimalPrimes) : p.height = 2 := by
   obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   have _ : p.IsPrime := hp.1.1
-  have hQ := (irreducible_normOver (K := K) two_ne_zero hι (show 2 ≤ k by omega)).prime
+  have hQ := (irreducible_normOver_of_charZero (K := K) (show 3 ≤ k + 1 by omega)).prime
   have hQp : (Ideal.span {normOver K (k + 1)}).IsPrime :=
     (Ideal.span_singleton_prime hQ.ne_zero).2 hQ
   refine le_antisymm ((Ideal.height_le_encard_of_mem_minimalPrimes_span hp).trans
@@ -382,7 +450,7 @@ theorem height_of_mem_minimalPrimes_stiefelIdeal {ι : K} (hι : ι * ι = -1) (
   have h1 : Ideal.span {normOver K (k + 1)} < p := by
     refine lt_of_le_not_ge (Ideal.span_le.2 (Set.singleton_subset_iff.2
       (hp.1.2 (Ideal.subset_span (Set.mem_insert _ _))))) fun h => ?_
-    exact not_normOver_dvd_cofactorOver hι hk (Ideal.mem_span_singleton.1
+    exact not_normOver_dvd_cofactorOver hk (Ideal.mem_span_singleton.1
       (h (hp.1.2 (Ideal.subset_span (Set.mem_insert_of_mem _ rfl)))))
   have h0 : (⊥ : Ideal (MvPolynomial (NonzeroIndex (k + 1)) K)) <
       Ideal.span {normOver K (k + 1)} := by
@@ -417,7 +485,7 @@ theorem aeval_twoTermPoint_normOver {ι : K} (hι : ι * ι = -1) (hk : 1 ≤ k)
   norm_num
 
 /-- The two-term element `e_s + ι e_1` is a zero of the cofactor polynomial. -/
-theorem aeval_twoTermPoint_cofactorOver [IsAlgClosed K] {ι : K} (hι : ι * ι = -1) (hk : 3 ≤ k) :
+theorem aeval_twoTermPoint_cofactorOver [IsAlgClosed K] {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
     aeval (twoTermPoint k ι) (cofactorOver K (k + 1) (by omega)) = 0 := by
   let _ : StarRing K := starRingOfComm
   have _ : TrivialStar K := ⟨fun _ => rfl⟩
@@ -444,12 +512,11 @@ theorem aeval_twoTermPoint_cofactorOver [IsAlgClosed K] {ι : K} (hι : ι * ι 
   · rw [← negEquiv_splitCofactor hι (by omega), evalSplit_negEquiv]
     exact h2
 
-/-- From level 5 on, some component of the Stiefel zero divisors leaves the hyperplane `z_s = 0`: a
-minimal prime over the ideal does not contain the newest coordinate. -/
-theorem exists_minimalPrimes_newest_notMem [IsAlgClosed K] (hk : 3 ≤ k) :
-    ∃ p ∈ (stiefelIdeal K (k + 1) (by omega)).minimalPrimes, X (newestIndex k) ∉ p := by
-  obtain ⟨ι, hι⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (n := 2) (by norm_num)
-  rw [sq] at hι
+/-- From level 4 on, some minimal prime over the ideal vanishes at `e_s + ι e_1`, so it does not
+contain the newest coordinate. -/
+theorem exists_minimalPrimes_twoTermPoint [IsAlgClosed K] {ι : K} (hι : ι * ι = -1) (hk : 2 ≤ k) :
+    ∃ p ∈ (stiefelIdeal K (k + 1) (by omega)).minimalPrimes,
+      (∀ f ∈ p, aeval (twoTermPoint k ι) f = 0) ∧ X (newestIndex k) ∉ p := by
   let φ : MvPolynomial (NonzeroIndex (k + 1)) K →+* K :=
     (aeval (twoTermPoint k ι) : MvPolynomial (NonzeroIndex (k + 1)) K →ₐ[K] K).toRingHom
   have hle : stiefelIdeal K (k + 1) (by omega) ≤ RingHom.ker φ := by
@@ -459,20 +526,19 @@ theorem exists_minimalPrimes_newest_notMem [IsAlgClosed K] (hk : 3 ≤ k) :
     · exact aeval_twoTermPoint_cofactorOver hι hk
   have _ : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
   obtain ⟨p, hp, hpφ⟩ := Ideal.exists_minimalPrimes_le hle
-  refine ⟨p, hp, fun h => ?_⟩
+  refine ⟨p, hp, fun f hf => hpφ hf, fun h => ?_⟩
   have h1 : aeval (twoTermPoint k ι) (X (newestIndex k) : MvPolynomial _ K) = 0 := hpφ h
   rw [aeval_X, twoTermPoint_newestIndex] at h1
   exact one_ne_zero h1
 
-/-- From level 6 on, the Stiefel zero divisors are reducible: the ideal has two distinct minimal
-primes, and one of them is `(Q, z_s)`. -/
-theorem exists_two_minimalPrimes [IsAlgClosed K] (hk : 5 ≤ k + 1) :
+/-- From level 6 on, the ideal of the Stiefel zero divisors has two distinct minimal primes:
+`(Q, z_s)`, and one that vanishes at `e_s + ι e_1`. -/
+theorem exists_two_minimalPrimes [IsAlgClosed K] {ι : K} (hι : ι * ι = -1) (hk : 5 ≤ k + 1) :
     newestIdeal K k ∈ (stiefelIdeal K (k + 1) (by omega)).minimalPrimes ∧
-      ∃ p ∈ (stiefelIdeal K (k + 1) (by omega)).minimalPrimes, p ≠ newestIdeal K k := by
-  obtain ⟨ι, hι⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (n := 2) (by norm_num)
-  rw [sq] at hι
-  obtain ⟨p, hp, h⟩ := exists_minimalPrimes_newest_notMem (K := K) (show 3 ≤ k by omega)
-  exact ⟨newestIdeal_mem_minimalPrimes hι hk, p, hp, fun e => h (by
+      ∃ p ∈ (stiefelIdeal K (k + 1) (by omega)).minimalPrimes,
+        (∀ f ∈ p, aeval (twoTermPoint k ι) f = 0) ∧ p ≠ newestIdeal K k := by
+  obtain ⟨p, hp, hv, h⟩ := exists_minimalPrimes_twoTermPoint hι (show 2 ≤ k by omega)
+  exact ⟨newestIdeal_mem_minimalPrimes hk, p, hp, hv, fun e => h (by
     rw [e]
     exact Ideal.subset_span (Set.mem_insert_of_mem _ rfl))⟩
 
@@ -502,11 +568,85 @@ theorem mem_stiefelZeroDivisorSet_of_newest_eq_zero (hk : 2 ≤ k) {z : NonzeroI
   rw [mem_stiefelZeroDivisorSet_iff (by omega)]
   intro f hf
   obtain ⟨a, g, rfl⟩ := Ideal.mem_span_pair.1
-    (stiefelIdeal_le_newestIdeal (K := ℂ) Complex.I_mul_I hk hf)
+    (stiefelIdeal_le_newestIdeal (K := ℂ) hk hf)
   have h1 : aeval z (normOver ℂ (k + 1)) = 0 := by
     rw [← hz]
     simp [normOver]
   rw [_root_.map_add, _root_.map_mul, _root_.map_mul, h1, aeval_X, hs, mul_zero, mul_zero, add_zero]
+
+/-- The Stiefel zero divisors with vanishing newest coordinate. -/
+def newestSet (k : ℕ) : Set (NonzeroIndex (k + 1) → ℂ) :=
+  {z | ∑ b, z b ^ 2 = 0 ∧ z (newestIndex k) = 0}
+
+theorem zeroLocus_newestIdeal : zeroLocus ℂ (newestIdeal ℂ k) = newestSet k := by
+  ext z
+  rw [newestIdeal, zeroLocus_span]
+  simp [newestSet, normOver]
+
+/-- The polynomials that vanish on `{Q = z_s = 0}` form the prime ideal `(Q, z_s)`, so this set is
+irreducible in the Zariski topology. -/
+theorem vanishingIdeal_newestSet (hk : 2 ≤ k) :
+    vanishingIdeal ℂ (newestSet k) = newestIdeal ℂ k := by
+  rw [← zeroLocus_newestIdeal, vanishingIdeal_zeroLocus_eq_radical]
+  exact (isPrime_newestIdeal hk).radical
+
+/-- From level 6 on, the Stiefel zero divisors are reducible: they are the union of
+`{Q = z_s = 0}` and a second closed set, and neither of the two contains the other. -/
+theorem stiefelZeroDivisorSet_eq_union (hk : 5 ≤ k + 1) :
+    ∃ I : Ideal (MvPolynomial (NonzeroIndex (k + 1)) ℂ),
+      stiefelZeroDivisorSet (k + 1) = newestSet k ∪ zeroLocus ℂ I ∧
+        ¬ newestSet k ⊆ zeroLocus ℂ I ∧ ¬ zeroLocus ℂ I ⊆ newestSet k := by
+  classical
+  set J := stiefelIdeal ℂ (k + 1) (by omega) with hJ
+  have hfin := Ideal.finite_minimalPrimes_of_isNoetherianRing _ J
+  have hmin := newestIdeal_mem_minimalPrimes (K := ℂ) hk
+  let S := hfin.toFinset.erase (newestIdeal ℂ k)
+  let I : Ideal (MvPolynomial (NonzeroIndex (k + 1)) ℂ) := S.inf id
+  have hrad : J.radical = newestIdeal ℂ k ⊓ I := by
+    rw [← Ideal.sInf_minimalPrimes, ← hfin.coe_toFinset, ← Finset.inf_id_eq_sInf,
+      ← Finset.insert_erase (hfin.mem_toFinset.2 hmin), Finset.inf_insert]
+    rfl
+  have hset : stiefelZeroDivisorSet (k + 1) = newestSet k ∪ zeroLocus ℂ I := by
+    rw [← zeroLocus_newestIdeal]
+    ext z
+    rw [mem_stiefelZeroDivisorSet_iff (by omega)]
+    constructor
+    · intro h
+      by_contra hz
+      rw [Set.mem_union, not_or, mem_zeroLocus_iff, mem_zeroLocus_iff] at hz
+      push Not at hz
+      obtain ⟨⟨f, hf, hf0⟩, g, hg, hg0⟩ := hz
+      have h1 : f * g ∈ J.radical := by
+        rw [hrad]
+        exact ⟨Ideal.mul_mem_right _ _ hf, Ideal.mul_mem_left _ _ hg⟩
+      obtain ⟨n, hn⟩ := h1
+      have h2 := h _ hn
+      rw [_root_.map_pow, _root_.map_mul] at h2
+      exact pow_ne_zero n (mul_ne_zero hf0 hg0) h2
+    · intro hz f hf
+      have h1 : f ∈ newestIdeal ℂ k ⊓ I := hrad ▸ Ideal.le_radical hf
+      exact hz.elim (fun h => h f h1.1) fun h => h f h1.2
+  refine ⟨I, hset, fun h => ?_, fun h => ?_⟩
+  · have h1 : I ≤ newestIdeal ℂ k := by
+      rw [← vanishingIdeal_newestSet (by omega)]
+      exact fun f hf z hz => h hz f hf
+    obtain ⟨p, hp, hle⟩ := (isPrime_newestIdeal (K := ℂ) (show 2 ≤ k by omega)).inf_le'.1 h1
+    obtain ⟨hne, hp⟩ := Finset.mem_erase.1 hp
+    have hp' := hfin.mem_toFinset.1 hp
+    exact hne (le_antisymm hle (hmin.2 hp'.1 hle))
+  · have h1 : twoTermPoint k Complex.I ∈ stiefelZeroDivisorSet (k + 1) := by
+      rw [mem_stiefelZeroDivisorSet_iff (by omega)]
+      intro f hf
+      obtain ⟨a, g, rfl⟩ := Ideal.mem_span_pair.1 hf
+      rw [_root_.map_add, _root_.map_mul, _root_.map_mul,
+        aeval_twoTermPoint_normOver Complex.I_mul_I (by omega),
+        aeval_twoTermPoint_cofactorOver Complex.I_mul_I (by omega), mul_zero, mul_zero, add_zero]
+    have h2 : twoTermPoint k Complex.I ∈ newestSet k := by
+      rw [hset] at h1
+      exact h1.elim id fun h3 => h h3
+    have h3 := h2.2
+    rw [twoTermPoint_newestIndex] at h3
+    exact one_ne_zero h3
 
 end Stiefel
 

@@ -7,12 +7,13 @@ public import GororobaMath.CayleyDickson.SplitCoordinates
 # The spectrum of one element of level 5
 
 The element `w = 2 e_5 + 2 e_9 - e_22 + e_26` of level 5 is orthogonal to the newest unit `e_16`.
-The square `M` of left multiplication by `w` satisfies `M (M + 10) (M + 20) = 0`, so its eigenvalues
-are among `0`, `-10` and `-20`. The identity is one of integer matrices of order 32: `S = M + 10`
-has `S³ = 100 S`. A row of `L_w` has entries only at the four index shifts of the coordinates of
-`w`, and a row of `S` only at the shifts 12, 19 and 31, so each entry of a product is a sum of at
-most four terms. The kernel checks 1024 entries of each of three products; the tables pack ten bits
-an entry. The module compiles in 3 s with 0.8 GB (one run, Lean 4.38.0-rc2).
+The square `M` of left multiplication by `w` satisfies `M (M + 10) (M + 20) = 0`, so its
+eigenvalues are among `0`, `-10` and `-20`. The identity is one of integer matrices of order 32:
+`S = M + 10` has `S³ = 100 S`. A row of `L_w` has entries only at the four index shifts of the
+coordinates of `w`, and a row of `S` only at the shifts 12, 19 and 31, so each entry of a product
+is a sum of at most four terms. The kernel makes six checks of 1024 entries: the matrix of `L_w`,
+the zero entries of two tables, and three products. The tables pack ten bits an entry. The module
+compiles in 3 s with 0.8 GB (one run, Lean 4.38.0-rc2).
 
 ## Main results
 
