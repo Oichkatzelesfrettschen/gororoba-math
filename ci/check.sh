@@ -1,12 +1,13 @@
 #!/bin/sh
-# Usage: sh ci/check.sh [--quick | --build]
+# Usage: sh ci/check.sh [--quick | --quick=lints | --quick=records | --build]
 # The Lean half of the admission gate of gororoba-math. Without an option it
 # is the full gate. With --quick it runs the checks that need no Lean
 # toolchain and no build (step 1 and steps 8 to 10, in the order the script
 # reaches them) and stops. With --build it runs every step but the kernel
 # replay of step 7: Lake compares content hashes, so over a restored build
 # tree the build of step 2 compiles the changed modules and the modules that
-# import them. The quick workflow runs --quick on every pull request, and the
+# import them. The quick workflow runs --quick=lints and --quick=records, the two halves of
+# --quick, as two jobs on every pull request, and the
 # lean workflow runs --build on main each night.
 # From any directory of the checkout:
 #   1. every tracked shell script passes the lint at severity error, every
@@ -75,21 +76,32 @@
 set -eu
 
 quick=
+# The quick workflow runs the quick checks as two jobs, each under 45 s: lints (the shell, Python and workflow
+# lints and the signal-trap check) and records (the registry, ledger and generated-file comparisons).
+part=
 build_only=
 case $# in
 0) ;;
 1)
   case $1 in
   --quick) quick=1 ;;
+  --quick=lints)
+    quick=1
+    part=lints
+    ;;
+  --quick=records)
+    quick=1
+    part=records
+    ;;
   --build) build_only=1 ;;
   *)
-    echo "usage: check.sh [--quick | --build]" >&2
+    echo "usage: check.sh [--quick | --quick=lints | --quick=records | --build]" >&2
     exit 2
     ;;
   esac
   ;;
 *)
-  echo "usage: check.sh [--quick | --build]" >&2
+  echo "usage: check.sh [--quick | --quick=lints | --quick=records | --build]" >&2
   exit 2
   ;;
 esac
@@ -98,7 +110,10 @@ PYTHON=${PYTHON:-python3}
 export PYTHON
 build_tool=lake
 [ -z "$quick" ] || build_tool=git
-for tool in git "$build_tool" shellcheck ruff actionlint "$PYTHON"; do
+lint_tools="shellcheck ruff actionlint"
+[ "$part" != records ] || lint_tools=
+# shellcheck disable=SC2086 # lint_tools is a list of tool names
+for tool in git "$build_tool" $lint_tools "$PYTHON"; do
   command -v "$tool" >/dev/null || {
     echo "check: $tool is not on PATH (README.md, Toolchain)" >&2
     exit 2
@@ -109,6 +124,7 @@ done
 # releases (a newer ruff reports I001 on ci/claims/expected_sources.py, which
 # the pinned one accepts). ci/ruff-version holds it; another version stops the
 # gate before any check runs, and the gate neither falls back nor installs.
+if [ "$part" != records ]; then
 ruff_pin_file=$(dirname "$0")/ruff-version
 ruff_pin=$(cat "$ruff_pin_file" 2>/dev/null) || ruff_pin=
 [ -n "$ruff_pin" ] || {
@@ -120,6 +136,7 @@ ruff_found=$(ruff --version 2>/dev/null | sed -n 's/^ruff \([^ ][^ ]*\).*$/\1/p'
   echo "check: found ruff ${ruff_found:-(version unreadable)}, but the gate is pinned to ruff $ruff_pin (ci/ruff-version); install it with: pipx install ruff==$ruff_pin" >&2
   exit 2
 }
+fi
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 # A signal ends the script through the EXIT cleanup: a trap action that
@@ -133,6 +150,7 @@ trap 'exit 143' TERM
 work=$(mktemp -d)
 
 cd "$root"
+if [ "$part" != records ]; then
 git ls-files -- '*.sh' >"$work/scripts.txt"
 [ -s "$work/scripts.txt" ] || {
   echo "check: git tracks no shell script; this script is one, so commit before the gate" >&2
@@ -204,7 +222,9 @@ if [ -s "$work/python.txt" ]; then
   done <"$work/python.txt"
   echo "check: ruff passed on $(wc -l <"$work/python.txt") Python file(s)"
 fi
+fi
 
+if [ "$part" != lints ]; then
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
 "$PYTHON" -I ci/check_cataldo.py
@@ -236,7 +256,9 @@ done
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 sh ci/main_gate.sh --self-test
+fi
 
+if [ "$part" != records ]; then
 git ls-files -- '.github/workflows/*.yml' >"$work/workflows.txt"
 if [ -s "$work/workflows.txt" ]; then
   while IFS= read -r workflow; do
@@ -244,9 +266,10 @@ if [ -s "$work/workflows.txt" ]; then
   done <"$work/workflows.txt"
   echo "check: actionlint passed on $(wc -l <"$work/workflows.txt") workflow(s)"
 fi
+fi
 
 [ -z "$quick" ] || {
-  echo "check: the quick checks passed; the build, the audit and the replay did not run"
+  echo "check: the quick checks${part:+ ($part)} passed; the build, the audit and the replay did not run"
   exit 0
 }
 

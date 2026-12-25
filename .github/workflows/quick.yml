@@ -2,9 +2,10 @@ name: quick
 
 # The pull-request tier of the gate, on every pull request and every push to
 # main, inside two minutes (owner, 2026-12-24); what takes longer runs
-# nightly. The job quick runs the checks of ci/check.sh that need no build:
-# the lints of shell scripts, Python files and workflows, the signal-trap
-# check, the headline registry and the claims ledger. The job main-gate runs
+# nightly. The jobs quick and quick-records run the checks of ci/check.sh that
+# need no build: quick the lints of shell scripts, Python files and workflows
+# and the signal-trap check, quick-records the headline registry, the claims
+# ledger and the generated-file comparisons. The job main-gate runs
 # ci/main_gate.sh, which fails a pull request while the newest full or nightly
 # Lean verdict of main or its latest rocq run with a verdict is not a success,
 # so a red main stops merges until it is repaired. No job here compiles a
@@ -41,6 +42,7 @@ permissions:
   contents: read
 
 jobs:
+  # The quick checks run as two jobs so that each ends inside 45 s (owner, 2026-12-25): the step took 38.5 s as one.
   quick:
     name: quick
     runs-on: ubuntu-26.04
@@ -56,8 +58,17 @@ jobs:
           mkdir -p "$HOME/.local/bin"
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$HOME/.local/bin" actionlint
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Run the quick checks
-        run: sh ci/check.sh --quick
+      - name: Run the lints
+        run: sh ci/check.sh --quick=lints
+
+  quick-records:
+    name: quick-records
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run the registry, ledger and generated-file checks
+        run: sh ci/check.sh --quick=records
 
   build:
     name: build
