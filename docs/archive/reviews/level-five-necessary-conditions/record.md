@@ -11,7 +11,8 @@ Rounds:
 2. Fixes in e11ad9244.
 3. opencode on iceman-contributor-free (the weekly allowance of deepseek-v4.1-flash was spent), read-only, at e11ad9244,
    with the dispositions of round 1.
-4. A docstring in the commit that adds this record.
+4. A docstring in 88b6dc04e.
+5. The Advisor, at 88b6dc04e: no finding on the modules; this record lacked its round.
 
 On the bytes above `lake build --wfail GororobaMath AxiomAudit` completes (19831 jobs), the axiom audit reports 50 and 2
 declarations with 0 outside the allow list, and `ci/replay_modules.lean` passes on both modules. The full Lean gate
