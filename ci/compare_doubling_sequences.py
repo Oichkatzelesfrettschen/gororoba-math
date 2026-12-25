@@ -1,4 +1,4 @@
-"""The structure constants of built() of scripts/cd_doubling_formulas.py, in the format of lean/audit/DoublingSequenceTable.lean.
+"""Structure constants of built() of scripts/cd_doubling_formulas.py, as lean/audit/DoublingSequenceTable.lean prints them.
 
 Usage: GOROROBA_QUANTUM=PATH "$PYTHON" ci/compare_doubling_sequences.py [--mutate] SEQ...
 Each SEQ is a word in the digits 0 to 3, indices into DOUBLINGS of that script. --mutate negates the
