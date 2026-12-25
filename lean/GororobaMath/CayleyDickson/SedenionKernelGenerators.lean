@@ -21,8 +21,8 @@ upper bound `4` on the nullity there, are not proved here.
 
 ## Main results
 
-* `Tower.mul_star_mul_unit`, `Tower.mul_star_mul_mk_left`, `Tower.mul_star_mul_mk_right`: the
-  three identities.
+* `Tower.mul_star_mul_mk_zero_one`, `Tower.mul_star_mul_mk_left`, `Tower.mul_star_mul_mk_right`:
+  the three identities.
 * `Tower.kernel_generators_of_dot_self_eq_zero`: the four kernel elements of a null sedenion.
 -/
 
@@ -63,7 +63,7 @@ theorem eq_oct8 (a : Tower R 3) :
       (show R from lo (hi (hi a))) (show R from hi (hi (hi a))) := rfl
 
 /-- `x (x* h) = N(x) h` in coordinates. -/
-theorem mul_star_mul_unit_coords (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 : R) :
+theorem mul_star_mul_mk_zero_one_coords (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 : R) :
     mk (oct8 a0 a1 a2 a3 a4 a5 a6 a7) (oct8 b0 b1 b2 b3 b4 b5 b6 b7) *
         (star (mk (oct8 a0 a1 a2 a3 a4 a5 a6 a7) (oct8 b0 b1 b2 b3 b4 b5 b6 b7)) *
           mk 0 1) =
@@ -102,10 +102,10 @@ theorem mul_star_mul_mk_right_coords (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 
   congr 1 <;> congr 1 <;> congr 1 <;> congr 1 <;> (congr 1; ring)
 
 /-- `x (x* h) = N(x) h` for every sedenion `x`. -/
-theorem mul_star_mul_unit (a b : Tower R 3) :
+theorem mul_star_mul_mk_zero_one (a b : Tower R 3) :
     mk a b * (star (mk a b) * mk 0 1) = dot 4 (mk a b) (mk a b) • mk 0 1 := by
   rw [eq_oct8 a, eq_oct8 b]
-  exact mul_star_mul_unit_coords _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  exact mul_star_mul_mk_zero_one_coords _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- `x (x* (a, 0)) = N(x) (a, 0)` for `x = (a, b)`. -/
 theorem mul_star_mul_mk_left (a b : Tower R 3) :
@@ -126,7 +126,7 @@ theorem kernel_generators_of_dot_self_eq_zero {a b : Tower R 3}
       mk a b * (star (mk a b) * mk a 0) = 0 ∧ mk a b * (star (mk a b) * mk b 0) = 0 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [(mul_star_eq_dot 4 (mk a b)).1, hN, zero_smul]
-  · rw [mul_star_mul_unit, hN, zero_smul]
+  · rw [mul_star_mul_mk_zero_one, hN, zero_smul]
   · rw [mul_star_mul_mk_left, hN, zero_smul]
   · rw [mul_star_mul_mk_right, hN, zero_smul]
 
