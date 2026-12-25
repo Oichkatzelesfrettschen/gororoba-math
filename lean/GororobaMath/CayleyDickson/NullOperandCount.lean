@@ -11,8 +11,8 @@ Convention: `Tower K (k + 1)` is the Cayley-Dickson tower of `GororobaMath.Cayle
 over a field `K` with `2 ≠ 0` whose star is the identity, `h = mk 0 1` is the doubling unit,
 `y = mk p q` has imaginary halves and `c = α + β h` with `α ≠ 0`. Put `P = L_(c + y)` and
 `Q = L_(c' - y)` with `c' = α - β h`. Then `Q = L_(star (c + y))`, whose matrix is the transpose of
-the matrix of `P` (`Tower.toMatrix_mulLeft_star`), `P + Q = 2 α`, and
-`P Q = Q P = (α² + β²) - L_y²` (`Tower.add_mul_sub_mul_eq`). Two commuting maps with an invertible
+the matrix of `P` (`Tower.toMatrix_mulLeft_star`), `P + Q = 2 α • id`, and
+`P Q = Q P = (α² + β²) • id - L_y²` (`Tower.add_mul_sub_mul_eq`). Two commuting maps with an invertible
 sum split the kernel of their product into their two kernels, so
 
     2 · dim ker L_(c + y) = dim ker (L_y² - (α² + β²)).
@@ -23,7 +23,8 @@ When `α² + β² = -N(y)` this is the count of row A5-797 of gororoba-quantum f
 ## Main results
 
 * `Tower.finrank_ker_comp_eq_add`: the kernel of `P Q` is the direct sum of the kernels.
-* `Tower.finrank_ker_mulLeft_star_eq`: `L_(star a)` and `L_a` have kernels of one dimension.
+* `Tower.finrank_ker_mulLeft_star_eq`: the kernels of `L_(star a)` and `L_a` have the same
+  dimension.
 * `Tower.two_mul_finrank_ker_mulLeft_add`: the count.
 -/
 

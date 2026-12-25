@@ -9,3 +9,7 @@ Checks on Lean 4.38.0-rc2 with the packages at the manifest revisions: `lake bui
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| The main-results line of `finrank_ker_mulLeft_star_eq` reads as kernels of dimension one | Iceman contributor, on e36dd932 | survives | it says the kernels have the same dimension |
+| The module prose writes `P + Q = 2 α` and `(α² + β²) - L_y²` without the identity | Iceman contributor, on e36dd932 | survives | the identity is written |
+
+The reader confirmed the three statements against their proofs and hypotheses, and that the case α = 0 is named as not proved.
