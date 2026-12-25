@@ -14,9 +14,12 @@ Rounds:
 4. A docstring in 88b6dc04e.
 5. The Advisor, at 88b6dc04e: no finding on the modules; this record lacked its round.
 
-On the bytes above `lake build --wfail GororobaMath AxiomAudit` completes (19831 jobs), the axiom audit reports 50 and 2
-declarations with 0 outside the allow list, and `ci/replay_modules.lean` passes on both modules. The full Lean gate
-`ci/check.sh` was not run.
+With main at 168db8e73 merged, the root module failed to import: two modules that landed on 2026-12-25 export names that
+older modules hold, `Tower.mul_star_mul_unit` (`PotentCounts`) and `Tower.pairEquiv` (`MorenoKernel`).
+aa7e1b320 and 776f82da7 rename the newer ones, in `SedenionKernelGenerators.lean` and `DoublingSequences.lean`; no
+statement or proof step changes. At 776f82da7 `lake build --wfail GororobaMath AxiomAudit` completes (19835 jobs), the
+axiom audit reports 50, 2, 15 and 38 declarations for the two new and the two renamed modules with 0 outside the allow
+list, and `ci/replay_modules.lean` passes on the four. The full Lean gate `ci/check.sh` was not run.
 
 | Finding | Source | Disposition |
 |---|---|---|
