@@ -340,6 +340,7 @@ public import GororobaMath.CayleyDickson.MorenoTopology
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
+public import GororobaMath.CayleyDickson.SedenionZeroDivisorValuation
 public import GororobaMath.CayleyDickson.SplitNullCone
 public import GororobaMath.CayleyDickson.LeftMulPolarization
 public import GororobaMath.CayleyDickson.LowIndexSpan
@@ -412,6 +413,8 @@ public import GororobaMath.Relativity.VacuumExchange
 public import GororobaMath.Relativity.GaugeTransit
 public import GororobaMath.Relativity.ConeDeficit
 public import GororobaMath.Relativity.CasimirPlate
+public import GororobaMath.Relativity.PlanckForceScaling
+public import GororobaMath.Relativity.MovingChargedSheet
 public import GororobaMath.CayleyDickson.TwistInvariantForm
 public import GororobaMath.CayleyDickson.SedenionJordanWitness
 public import GororobaMath.CayleyDickson.SedenionStationary
@@ -504,6 +507,7 @@ public import GororobaMath.CayleyDickson.ParameterTower
 public import GororobaMath.CayleyDickson.ParameterTowerLaws
 public import GororobaMath.CayleyDickson.ParameterTowerCounts
 public import GororobaMath.CayleyDickson.ParameterTowerCharTwo
+public import GororobaMath.CayleyDickson.PotentCountClosed
 public import GororobaMath.CayleyDickson.PotentCountGeneral
 public import GororobaMath.CayleyDickson.PotentCounts
 public import GororobaMath.AlbertAlgebra.Basic

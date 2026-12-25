@@ -23,3 +23,17 @@ allowance. It enumerated every statement of PotentCounts at q = 3, 5, 7 and n = 
 | `leftPow_eq_self_iff_dvd` needs its exclusion of scalars | Iceman | holds, and the statement says so | none |
 | `exists_sq_ne_zero` also covers k = 1 | Iceman | holds; harmless | none |
 | Conjecture: the count for general k is the sum of `card_re_norm` over the quadratics that divide X^k - X, scalars apart | Iceman | follows from the two theorems, the scalars of each fiber removed; not formalized | open row of the work ledger |
+
+## Closed count (PotentCountClosed)
+
+DeepSeek V4.1 Flash (reasoning high) and GLM 5.3 (reasoning high) read commit 9ab0ac1d9 with one brief of five claims. Each enumerated the
+same 40 cases, q = 3, 5, 7, 9 at n = 2 and q = 3 at n = 3 with m = 2 to 9, and all agree with the theorem. The fixes came after
+both readings; the Advisor read the resolved text, and no further local reader saw it.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| `card_pow_eq_one` proves again what `IsCyclic.card_powMonoidHom_ker` of Mathlib states | both | survives | the lemma is now its corollary |
+| X^m - X != 0 has a Mathlib lemma | DeepSeek | survives | `X_pow_sub_X_ne_zero` |
+| The module text omits 2 != 0 and gives no reason for m >= 2 | both | survives: at m = 1 the polynomial is 0 and every quadratic divides it | the text says both |
+| The module text does not name the main theorem | GLM | survives | a section names it |
+| The namespace PotentCount differs from the neighbors, which use Tower | both | kept: these lemmas are about polynomials over a field and name no element of the tower | none |
