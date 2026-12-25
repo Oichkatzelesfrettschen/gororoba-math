@@ -20,6 +20,10 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 * `(G - g) / 2` are irreducible (`two_mul_card_irreducible`), one for each conjugate pair of
   solutions in the quadratic extension outside `F`;
 * `g` have a double root when `m - 1 = 0` in `F`, and none otherwise (`card_double`).
+
+## Main results
+
+* `Tower.two_mul_card_leftPow_eq_self`: twice the number of solutions of `x ^ m = x` in closed form.
 -/
 
 @[expose] public section
