@@ -105,7 +105,8 @@ QUANTUM_THREE_PLANE = "7f4667d694424315f0e0094c36f6f3c8e4e56ec6"
 # The Stiefel record over every dimension, read at the commit that states the shape of f_n modulo Q.
 QUANTUM_STIEFEL = "9c85454a7bf71fe31dde0f78897455fe77601684"
 # gororoba-quantum later splits the findings ledger: ledger.tsv holds the open rows and ledger_resolved.tsv the
-# resolved ones. A pin past that split needs an entry for each file, and a row that moved changes its locator.
+# resolved ones. A pin past that split needs an entry for each file, and `--write` renews every locator, since the line
+# numbers of both files differ from those of the one file.
 PINS = {
     "docs/evidence/stiefel-pfaffian-higher/README.md": QUANTUM_STIEFEL,
     "docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md": QUANTUM_THREE_PLANE,
@@ -191,6 +192,8 @@ def registry_claims(repository: Path, commit: str) -> list[dict[str, str]]:
         for row in rows:
             cells = dict(zip(names, row.split("\t"), strict=True))
             claims.append({name: unescape(cells[name]) for name in ("id", "status", "statement")})
+    if len({claim["id"] for claim in claims}) != len(claims):
+        raise SourceError(f"a claim id stands twice in {' and '.join(REGISTRY_PAIR)} at {commit}")
     return claims
 
 

@@ -38,25 +38,35 @@ class RegistryClaims(unittest.TestCase):
     def test_the_pair_reads_as_the_toml_reads(self) -> None:
         old = self.commit(
             {
-                "claims.toml": '[[claim]]\nid = "C-1"\nstatus = "Theoretical"\nstatement = "a\\tb\\nc \\\\t"\n'
-                '[[claim]]\nid = "C-2"\nstatus = "Verified"\nstatement = "s"\n'
+                "claims.toml": '[[claim]]\nid = "C-1"\nstatus = "Theoretical"\nstatement = "a\\tb\\nc \\\\t\\r"\n'
+                '[[claim]]\nid = "C-2"\nstatus = "Verified"\nstatement = "\\"s"\n'
             }
         )
         (self.root / "registry" / "claims.toml").unlink()
         new = self.commit(
             {
-                "claims.tsv": HEADER + "C-1\tTheoretical\ta\\tb\\nc \\\\t\t\n",
-                "claims_resolved.tsv": HEADER + 'C-2\tVerified\ts\t{"phase":1}\n',
+                "claims.tsv": HEADER + "C-1\tTheoretical\ta\\tb\\nc \\\\t\\r\t\n",
+                "claims_resolved.tsv": HEADER + 'C-2\tVerified\t"s\t{"phase":1}\n',
             }
         )
         claims = expected_sources.registry_claims(self.root, new)
         self.assertEqual(claims, expected_sources.registry_claims(self.root, old))
-        self.assertEqual(claims[0]["statement"], "a\tb\nc \\t")
+        self.assertEqual(claims[0]["statement"], "a\tb\nc \\t\r")
 
-    def test_half_a_pair_is_refused(self) -> None:
-        commit = self.commit({"claims.tsv": HEADER + "C-1\tTheoretical\ts\t\n"})
+    def test_a_malformed_pair_is_refused(self) -> None:
+        good = HEADER + "C-1\tTheoretical\ts\t\n"
+        commit = self.commit({"claims.tsv": good})
         with self.assertRaises(expected_sources.SourceError):
             expected_sources.registry_claims(self.root, commit)
+        for resolved in (
+            "C-1\tVerified\ts\t\n",
+            "C-2\tVerified\ta\\q\t\n",
+            "C-2\tVerified\ts\n",
+            "C-2\tVerified\ts\\\t\n",
+        ):
+            commit = self.commit({"claims.tsv": good, "claims_resolved.tsv": HEADER + resolved})
+            with self.subTest(resolved), self.assertRaises((expected_sources.SourceError, KeyError, ValueError)):
+                expected_sources.registry_claims(self.root, commit)
 
 
 if __name__ == "__main__":
