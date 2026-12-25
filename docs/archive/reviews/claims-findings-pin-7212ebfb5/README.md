@@ -20,12 +20,12 @@ The readings are of the declaration statements. A Lean or Rocq build did not run
 | A5-783 | rocq | partial | `sign_row_append`, `commutation_delta` | the recursion is stated in Rocq; the unrolled form and the gate count are not |
 | A5-784 | rocq | owed | - | exact Gaussian-rational computation on one slice |
 | A5-785 | none | no-proof-owed | - | method row |
-| A5-786 | lean | partial | `finrank_ker_mulLeft_low_low`, `finrank_ker_mulLeft_low_high`, `finrank_ker_mulLeft_low_unit`, `eight_dvd_finrank_ker_mulLeft_low_e` | three values and divisibility by 8 proved; box zeros, signs and the nullities at unit norm of p are outside the theorems |
+| A5-786 | lean | partial | `finrank_ker_mulLeft_low_low`, `finrank_ker_mulLeft_low_high`, `finrank_ker_mulLeft_low_unit`, `eight_dvd_finrank_ker_mulLeft_low_e`, `finrank_ker_mulLeft_low_unit_mod_eight` | three values and divisibility by 8 proved; box zeros, signs and the nullities at unit norm of p are outside the theorems |
 | A5-787 | rocq | owed | - | two named points of A_6 |
 | A5-788 | rocq | owed | - | relative-invariant argument over twelve representatives of A_5 |
 | A5-789 | lean | owed | - | criterion at nullity 8 over every level |
 | A5-790 | rocq | owed | - | census of the four-term points of A_6 |
-| A5-791 | lean | partial | `mul_star_eq_dot`, `mul_star_mul_unit_eq_zero`, `two_mul_finrank_ker_mulLeft_of_dot_self_eq_zero` | forced kernel vectors and levels up to 3 proved; generic values and sheaf open |
+| A5-791 | lean | partial | `mul_star_eq_dot`, `mul_star_mul_unit_eq_zero`, `two_mul_finrank_ker_mulLeft_of_dot_self_eq_zero`, `Koebisu.polynomial_identity` | forced kernel vectors, levels up to 3 and det L_x at level 5 proved; generic values and sheaf open |
 | A5-792 | lean | partial | `card_leftPow_eq_self`, `card_nonscalar_re_norm`, `mul_mul_self_eq_self_iff`, `card_nonscalar_tripotents`, `card_nontrivial_idempotents_odd` | count proved as a sum for every exponent and in closed form at k = 3 |
 | A5-793 | rocq | owed | - | ranks of six fixed derivations |
 
@@ -44,5 +44,5 @@ change with them.
 - `ci/claims/expected_sources.py --write`, then the check: 1574 listed sources match the commits of gororoba-open and
   gororoba-quantum (1557 before the move).
 - `ci/check_claims_ledger.py`: 1574 rows match the library and the Rocq trees.
-- `ci/claims/test_cited_as_proved.py`: 5 tests pass.
+- `ci/claims/test_cited_as_proved.py`: 7 tests pass.
 - The rows under the clause "the source does not assert the claim" number 213.
