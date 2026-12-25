@@ -497,6 +497,7 @@ public import GororobaMath.CayleyDickson.ParameterTower
 public import GororobaMath.CayleyDickson.ParameterTowerLaws
 public import GororobaMath.CayleyDickson.ParameterTowerCounts
 public import GororobaMath.CayleyDickson.ParameterTowerCharTwo
+public import GororobaMath.CayleyDickson.PotentCountGeneral
 public import GororobaMath.CayleyDickson.PotentCounts
 public import GororobaMath.AlbertAlgebra.Basic
 public import GororobaMath.AlbertAlgebra.Compact
