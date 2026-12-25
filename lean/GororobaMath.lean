@@ -113,6 +113,7 @@ public import GororobaMath.CayleyDickson.NestedProductNorm
 public import GororobaMath.CayleyDickson.HalvingTrilinear
 public import GororobaMath.CayleyDickson.NullOperandFactor
 public import GororobaMath.CayleyDickson.NullOperandCount
+public import GororobaMath.CayleyDickson.NullOperandPure
 public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
 public import GororobaMath.CayleyDickson.NormMultiplicativeForm
 public import GororobaMath.CayleyDickson.TwoTermSingularity
