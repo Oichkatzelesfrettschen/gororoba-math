@@ -297,6 +297,7 @@ public import GororobaMath.CayleyDickson.BasisIsometry
 public import GororobaMath.CayleyDickson.AlternativityDefect
 public import GororobaMath.CayleyDickson.DoublingCommutator
 public import GororobaMath.CayleyDickson.DoublingFormulas
+public import GororobaMath.CayleyDickson.DoublingSequences
 public import GororobaMath.CayleyDickson.DoublingUnit
 public import GororobaMath.CayleyDickson.CommonKernelParity
 public import GororobaMath.KernelMap.EstimatorReadings
@@ -360,6 +361,7 @@ public import GororobaMath.CayleyDickson.LowIndexSpan
 public import GororobaMath.CayleyDickson.MutationSplitForm
 public import GororobaMath.CayleyDickson.SplitKernelBlocks
 public import GororobaMath.CayleyDickson.SedenionNullityBound
+public import GororobaMath.CayleyDickson.SedenionKernelGenerators
 public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
