@@ -2,7 +2,7 @@
 # Usage: sh ci/check_k2_instances.sh
 # The gate of rocq/k2-instances, the 65 rendered modules that certify the 21
 # quadrics of K2 for the fiber E8-bar to VB over F_32029 (K2Split.order lists
-# them in compile order). It runs nightly, weekly with the checker's own
+# them in compile order). It runs twice a week, once with the checker's own
 # reduction, and on dispatch (the k2-instances workflow) and is no part of
 # ci/check_rocq.sh: one rocq check process over
 # the modules was killed at 15 GB in both conversion modes, and the compile

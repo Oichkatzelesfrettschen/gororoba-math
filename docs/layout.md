@@ -50,7 +50,7 @@ relative to the repository root.
   lift certificate over Q(i) (16 modules, `IsoLiftColumns.order` as its
   inventory, `kernel-assumptions.txt` as its axiom ledger);
   `ci/quantum-sources/iso_lift_columns.py` renders it,
-  `ci/check_iso_lift_columns.sh` is its gate (nightly, the
+  `ci/check_iso_lift_columns.sh` is its gate (twice a week, the
   `iso-lift-columns` workflow), and the admission gate holds its inventory
   and compiles none of it. `rocq/quantum` holds the data module and
   column 1.
