@@ -167,7 +167,9 @@ enters it.
 The registry of gororoba-open holds 1607 claims at the listed commit and the
 ledger holds 510 that concern the Cayley-Dickson algebras (506 of those 1607
 and C-1795, C-1796, C-1800 and C-1805, which later revisions add), chosen by the
-reading of the registry; the list fixes that choice and does not derive it.
+reading of the registry. It also holds 61 claims that name a Rocq proof file, physics and software claims among them,
+placed with four of the 510 in a [review record](../../docs/archive/reviews/claims-machine-checked-placements/README.md);
+571 registry claims have a row in all. The list fixes that choice and does not derive it.
 For the findings ledger of gororoba-quantum the list is the whole file.
 
 ## Provenance and limits
