@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.Moufang
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The Jordan triple identity of an alternative ring
