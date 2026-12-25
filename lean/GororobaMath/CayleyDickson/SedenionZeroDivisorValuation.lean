@@ -95,19 +95,19 @@ theorem exists_ne_val_le_of_sum_eq_zero {c : ι → K} (h : ∑ j, c j = 0) {i :
   rw [eq_neg_of_add_eq_zero_right h, Valuation.map_neg] at h1
   exact lt_irrefl _ h1
 
-end Ring
-
-variable [Field K] [LinearOrder K] {v : Valuation K Γ}
-
-variable [IsStrictOrderedRing K]
-
 /-- Every value is that of a nonnegative element. -/
-theorem exists_nonneg_val_eq (hs : Function.Surjective v) (γ : Γ) : ∃ x : K, 0 ≤ x ∧ v x = γ := by
+theorem exists_nonneg_val_eq [LinearOrder K] [IsOrderedAddMonoid K] (hs : Function.Surjective v) (γ : Γ) : ∃ x : K, 0 ≤ x ∧ v x = γ := by
   obtain ⟨x, hx⟩ := hs γ
   refine ⟨|x|, abs_nonneg x, ?_⟩
   rcases abs_choice x with h | h <;> rw [h]
   · exact hx
   · rw [Valuation.map_neg, hx]
+
+end Ring
+
+variable [Field K] [LinearOrder K] {v : Valuation K Γ}
+
+variable [IsStrictOrderedRing K]
 
 /-- Prescribed valuations whose products have no strictly dominant term are those of two
 orthogonal vectors. -/
@@ -293,10 +293,10 @@ theorem exists_isLeftZeroDivisor_val_iff [LinearOrder K] [IsStrictOrderedRing K]
     · intro i
       rw [hrep, hb]
 
-omit [TrivialStar K] in
-/-- At every level `k ≥ 4` there is a vanishing product whose right factor is imaginary. -/
-theorem exists_mul_eq_zero_star_eq_neg {k : ℕ} (hk : 4 ≤ k) :
-    ∃ z y : Tower K k, z ≠ 0 ∧ y ≠ 0 ∧ star y = -y ∧ z * y = 0 := by
+/-- Over every nontrivial star ring there is, at every level `k ≥ 4`, a vanishing product whose
+right factor is imaginary. -/
+theorem exists_mul_eq_zero_star_eq_neg (R : Type*) [NonAssocRing R] [StarRing R] [Nontrivial R]
+    {k : ℕ} (hk : 4 ≤ k) : ∃ z y : Tower R k, z ≠ 0 ∧ y ≠ 0 ∧ star y = -y ∧ z * y = 0 := by
   induction k, hk using Nat.le_induction with
   | base =>
     refine ⟨_, _, e_add_e_ne_zero (k := 3) (p := 1#4) (q := 10#4) (by decide) (by decide),
@@ -319,7 +319,7 @@ theorem exists_isLeftZeroDivisor_nrm_halves (hs : Function.Surjective v) {k : �
     {γ δ : Γ} (h : γ ≠ 0 ∨ δ ≠ 0) :
     ∃ a b : Tower K k, nrm v k a = γ ∧ nrm v k b = δ ∧ (mk a b : Tower K (k + 1)) ≠ 0 ∧
       ∃ x : Tower K (k + 1), x ≠ 0 ∧ mk a b * x = 0 := by
-  obtain ⟨z, y, hz, hy, hsy, hzy⟩ := exists_mul_eq_zero_star_eq_neg (K := K) hk
+  obtain ⟨z, y, hz, hy, hsy, hzy⟩ := exists_mul_eq_zero_star_eq_neg K hk
   have hn : nrm v k z ≠ 0 := fun h0 => hz ((nrm_eq_zero_iff k z).1 h0)
   obtain ⟨r, hr⟩ := hs (γ / nrm v k z)
   obtain ⟨s, hs'⟩ := hs (δ / nrm v k z)
