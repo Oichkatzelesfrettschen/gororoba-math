@@ -27,7 +27,8 @@ Mechanism. Let `i` be the newest unit of the level of `p` and `q`.
   of coordinates). Then `mk p q` is a sum `A + B` with `A = mk a (i a)` and `B = mk b (-(i b))`,
   where `a` and `b` are orthogonal over the span of `1` and `i`. Both products `A * B` and
   `B * A` vanish, the square of a pure element is minus its norm, and `|B|² A - |A|² B` is the
-  annihilator; when `a` or `b` is zero, a summand of the other shape annihilates the remaining one. This is the Stiefel case of Theorem 1.5 of Biss, Christensen, Dugger and Isaksen,
+  annihilator; when `a` or `b` is zero, a summand of the other shape annihilates the remaining one.
+  This is the Stiefel case of Theorem 1.5 of Biss, Christensen, Dugger and Isaksen,
   *Large annihilators in Cayley-Dickson algebras II* (math/0702075).
 * A half has a coordinate at `i`. Over the complexification `p + ι q = ζ i + u` with `ζ ≠ 0` and
   `u` on three basis elements. A nonzero `x` with `u (u x) = ζ² x`, orthogonal to `u` over the

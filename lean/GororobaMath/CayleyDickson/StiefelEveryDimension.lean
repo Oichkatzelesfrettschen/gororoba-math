@@ -38,8 +38,8 @@ and `1` on `8`.
   `h = 2 ^ (n - 1)` and `s = h / 2`, at level `n = 4 + m + 2`.
 * `Tower.exists_stiefel_regular`: for `k ≥ 5`, level `k + 1` has a Stiefel element with injective
   left multiplication, over every domain of characteristic zero.
-* `Tower.exists_stiefel_regular_card_le_five`: over the reals, five basis indices hold all coordinates
-  of the two halves of such an element.
+* `Tower.exists_stiefel_regular_card_le_five`: over the reals, five basis indices hold all
+  coordinates of the two halves of such an element.
 * `Tower.exists_stiefel_invertible_real`: over `ℝ` it is a zero divisor on neither side and left
   multiplication by it is bijective.
 -/
