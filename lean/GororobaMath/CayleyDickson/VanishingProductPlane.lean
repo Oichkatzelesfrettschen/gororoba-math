@@ -14,10 +14,11 @@ indexed by `BitVec k`, and the star of `K` is the identity. Valuations are multi
 The four octonion halves of a vanishing product of nonzero sedenions are nonzero and pairwise
 orthogonal over a field with nonnegative squares (`Tower.halves_of_mk_mul_mk_eq_zero`). Three
 nonzero pairwise orthogonal vectors span three dimensions, so no three halves lie in the span of
-two units. The conditions on coordinate valuations in `Tower.val_halves_of_mk_mul_mk_eq_zero`, and
-the condition that no term exceeds all others in a coordinate of the product, allow three halves in
-such a plane: with `e i` the units of the octonions, they hold for `a`, `b` and `c` with two
-coordinates of valuation one at `e 1` and `e 2` and `d` with two at `e 4` and `e 7`.
+two units. The conditions on coordinate valuations in `Tower.val_halves_of_mk_mul_mk_eq_zero` allow
+three halves in such a plane, and so does the condition that in each coordinate of the product, a
+sum of products `± aᵢ cⱼ` and `± bᵢ dⱼ` of single coordinates, no term has a valuation above all
+others: with `e i` the units of the octonions, both hold for `a`, `b` and `c` with two coordinates
+of valuation one at `e 1` and `e 2` and `d` with two at `e 4` and `e 7`.
 
 ## Main results
 
