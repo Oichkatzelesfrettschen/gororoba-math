@@ -15,7 +15,8 @@ determinant of `x`, `y`, `z`:
     |m|² = 4 (|x|² |y|² |z|² + 2 ⟨x, y⟩ ⟨y, z⟩ ⟨x, z⟩ - |x|² ⟨y, z⟩² - |y|² ⟨x, z⟩² - |z|² ⟨x, y⟩²).
 
 The proof writes each octonion by its eight real coordinates (`Tower.octOfCoords`), expands every
-product to real arithmetic and closes the identity of 1176 monomials on each side with `ring`.
+product to real arithmetic and closes the identity of 1176 monomials on each side with `ring`,
+at the default heartbeat and recursion limits.
 
 ## Main results
 
@@ -51,8 +52,6 @@ def octOfCoords (a : Fin 8 → ℝ) : Tower ℝ 3 :=
   mk (mk (mk (ofReal0 (a 0)) (ofReal0 (a 1))) (mk (ofReal0 (a 2)) (ofReal0 (a 3))))
     (mk (mk (ofReal0 (a 4)) (ofReal0 (a 5))) (mk (ofReal0 (a 6)) (ofReal0 (a 7))))
 
--- simp nests the expansion of three octonion products past the default recursion depth of 512.
-set_option maxRecDepth 20000 in
 theorem dot_halving_trilinear_coords (a b c : Fin 8 → ℝ) :
     dot 3 (octOfCoords c * star (octOfCoords b) * octOfCoords a -
         octOfCoords a * star (octOfCoords b) * octOfCoords c)
