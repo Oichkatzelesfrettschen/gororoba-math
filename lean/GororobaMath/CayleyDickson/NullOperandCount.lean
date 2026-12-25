@@ -12,8 +12,8 @@ over a field `K` with `2 ≠ 0` whose star is the identity, `h = mk 0 1` is the 
 `y = mk p q` has imaginary halves and `c = α + β h` with `α ≠ 0`. Put `P = L_(c + y)` and
 `Q = L_(c' - y)` with `c' = α - β h`. Then `Q = L_(star (c + y))`, whose matrix is the transpose of
 the matrix of `P` (`Tower.toMatrix_mulLeft_star`), `P + Q = 2 α • id`, and
-`P Q = Q P = (α² + β²) • id - L_y²` (`Tower.add_mul_sub_mul_eq`). Two commuting maps with an invertible
-sum split the kernel of their product into their two kernels, so
+`P Q = Q P = (α² + β²) • id - L_y²` (`Tower.add_mul_sub_mul_eq`). Two commuting maps with an
+invertible sum split the kernel of their product into their two kernels, so
 
     2 · dim ker L_(c + y) = dim ker (L_y² - (α² + β²)).
 
