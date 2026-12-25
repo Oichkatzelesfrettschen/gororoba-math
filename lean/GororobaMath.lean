@@ -109,6 +109,12 @@ public import GororobaMath.CayleyDickson.SparseSupport
 public import GororobaMath.CayleyDickson.NormMultiplicative
 public import GororobaMath.CayleyDickson.MomentSpectrumBound
 public import GororobaMath.CayleyDickson.MulNormBound
+public import GororobaMath.CayleyDickson.NestedProductNorm
+public import GororobaMath.CayleyDickson.HalvingTrilinear
+public import GororobaMath.CayleyDickson.HalvingTrilinearNorm
+public import GororobaMath.CayleyDickson.NullOperandFactor
+public import GororobaMath.CayleyDickson.NullOperandCount
+public import GororobaMath.CayleyDickson.NullOperandPure
 public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
 public import GororobaMath.CayleyDickson.NormMultiplicativeForm
 public import GororobaMath.CayleyDickson.TwoTermSingularity
@@ -290,6 +296,8 @@ public import GororobaMath.KernelMap.TwoTermBins
 public import GororobaMath.CayleyDickson.BasisIsometry
 public import GororobaMath.CayleyDickson.AlternativityDefect
 public import GororobaMath.CayleyDickson.DoublingCommutator
+public import GororobaMath.CayleyDickson.DoublingFormulas
+public import GororobaMath.CayleyDickson.DoublingSequences
 public import GororobaMath.CayleyDickson.DoublingUnit
 public import GororobaMath.CayleyDickson.CommonKernelParity
 public import GororobaMath.KernelMap.EstimatorReadings
@@ -337,6 +345,9 @@ public import GororobaMath.CayleyDickson.LevelFive
 public import GororobaMath.CayleyDickson.LevelFiveNullity
 public import GororobaMath.CayleyDickson.LevelFiveNormLaw
 public import GororobaMath.CayleyDickson.LevelFiveCriterion
+public import GororobaMath.CayleyDickson.VanishingProductValuation
+public import GororobaMath.CayleyDickson.LevelFiveNecessaryConditions
+public import GororobaMath.CayleyDickson.VanishingProductPlane
 public import GororobaMath.CayleyDickson.MaximalTopology
 public import GororobaMath.CayleyDickson.FrameComponents
 public import GororobaMath.CayleyDickson.MorenoTopology
@@ -350,6 +361,7 @@ public import GororobaMath.CayleyDickson.LowIndexSpan
 public import GororobaMath.CayleyDickson.MutationSplitForm
 public import GororobaMath.CayleyDickson.SplitKernelBlocks
 public import GororobaMath.CayleyDickson.SedenionNullityBound
+public import GororobaMath.CayleyDickson.SedenionKernelGenerators
 public import GororobaMath.CayleyDickson.PadicSplitting
 public import GororobaMath.CayleyDickson.Strata
 public import GororobaMath.CayleyDickson.ZeroDivisorPairs
@@ -389,6 +401,7 @@ public import GororobaMath.CayleyDickson.StiefelZeroDivisorDimension
 public import GororobaMath.CayleyDickson.DoublyPureRank
 public import GororobaMath.CayleyDickson.KoebisuDoublyPure
 public import GororobaMath.CayleyDickson.SplitCoordinates
+public import GororobaMath.CayleyDickson.SplitPlaneZeros
 public import GororobaMath.CayleyDickson.StiefelSpectrumPoint
 public import GororobaMath.CayleyDickson.CofactorIrreducible
 public import GororobaMath.CayleyDickson.StiefelComponents

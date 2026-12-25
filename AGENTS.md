@@ -217,7 +217,7 @@ Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-
 The shared skills `write-lean-proofs`, `write-rocq-proofs` and
 `extract-verified-rocq-code`
 (`agent-config/skills/` in gororoba-infrastructure) hold the toolchain,
-trust, tactic, performance, version and library references for Lean 4.35
+trust, tactic, performance, version and library references for Lean 4.38
 and Rocq 9.3, and the extraction routes with their trusted bases. Load the matching one before proof work here. Each carries
 `scripts/check-examples.sh`, which replays its measured rows on the
 installed toolchain; run it after a toolchain bump, and send the row it

@@ -22,9 +22,11 @@ weekly).
   --ref BRANCH`). A change to a proof is compiled before its merge, by the
   session's local gate run or by that dispatch.
   - `spelling` runs `ci/check_us_spelling.py` on the lines a pull request
-    adds and fails on a British variant in prose or source;
+    adds and fails on a British variant in prose or source, and on an emoji
+    beyond those the change removes, in any file git diffs as text;
     `ci/us_spelling_allow.txt` lists the quoted titles, names and upstream
-    identifiers that pass.
+    identifiers that pass, and in `emoji GLOB` lines the files of upstream
+    text and captured output.
   - `quick` runs `sh ci/check.sh --quick=lints` (the shell, Python and
     workflow lints and the signal-trap check) and `quick-records` runs
     `sh ci/check.sh --quick=records` (the headline registry, the claims
