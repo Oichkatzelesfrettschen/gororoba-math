@@ -340,6 +340,7 @@ public import GororobaMath.CayleyDickson.MorenoTopology
 public import GororobaMath.CayleyDickson.AntiAssociatorGraph
 public import GororobaMath.CayleyDickson.AssociatorSpectrum
 public import GororobaMath.CayleyDickson.SedenionCriterion
+public import GororobaMath.CayleyDickson.SedenionZeroDivisorValuation
 public import GororobaMath.CayleyDickson.SplitNullCone
 public import GororobaMath.CayleyDickson.LeftMulPolarization
 public import GororobaMath.CayleyDickson.LowIndexSpan
