@@ -4,17 +4,26 @@ module
 public import Mathlib.Data.BitVec
 public import Mathlib.Data.Int.Notation
 
+/-!
+# Sign patterns of eight anticommuting units
+
+The products of the imaginary units of an index group of order 8 follow the seven lines
+`{i, j, i ^^^ j}` up to one sign for each line, which gives 128 patterns. Sixteen of them are the
+octonions, and every other one differs from one of the sixteen on a single line. Up to signs of the
+units there are the eight representatives of `SignPattern.representatives`
+(`SignPattern.exists_representative`). For each of them the kernel evaluates the coefficients of one
+polynomial identity, `SignPattern.symCoef_eq_zero`.
+-/
+
 @[expose] public section
 
 namespace CayleyDickson
 
 namespace SignPattern
 
-universe u
-
 /-- Four bits for each ordered pair `(i, j)` of indices below 8 at position `4 (8 i + j)`: the
-number of the line `{i, j, i ^^^ j}` and, as the fourth bit, whether the pair runs against its orientation.
-The value 15 marks the pairs with `i = 0`, `j = 0` or `i = j`. -/
+number of the line `{i, j, i ^^^ j}` and, as the fourth bit, whether the pair runs against its
+orientation. The value 15 marks the pairs with `i = 0`, `j = 0` or `i = j`. -/
 def lineTable : ℕ :=
   0xfa45dc2f2f6be3afcef9641fd31f5b9f56edf80f4bc30f8fa29180ffffffffff
 

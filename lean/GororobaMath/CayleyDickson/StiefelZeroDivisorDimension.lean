@@ -11,8 +11,9 @@ public import GororobaMath.CayleyDickson.StiefelSupport
 
 A Stiefel element is `mk p q` with pure halves of equal norm and zero dot product. The complex
 coordinates `z = p + i q` identify the pairs of pure elements with `ℂ ^ (2 ^ k - 1)`
-(`Tower.exists_complexCoordinate_eq`, `Tower.complexCoordinate_inj`), the Stiefel elements with the quadric `∑ z_b² = 0`, and
-the Stiefel zero divisors with the common zeros of that form and the cofactor polynomial.
+(`Tower.exists_complexCoordinate_eq`, `Tower.complexCoordinate_inj`), the Stiefel elements with the
+quadric `∑ z_b² = 0`, and the Stiefel zero divisors with the common zeros of that form and the
+cofactor polynomial.
 
 ## Main results
 

@@ -9,6 +9,26 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.Polynomial.UniqueFactorization
 public import Mathlib.LinearAlgebra.Determinant
 
+/-!
+# The determinant of left multiplication by a doubly pure element
+
+Let `y = mk p q` have pure halves at level `n = k + 1` and let `z = p + i q` be its complex
+coordinates. Over a field with a square root of `-1`, left multiplication by `y` is conjugate to two
+bordered skew matrices `A(z, w)` and `A(w, z)` with `w = p - i q`. Their determinants are squares of
+Pfaffians, and the vector `z` lies in the kernel of `A(z, w)` whenever `w · z = 0`. On generic
+coordinates this makes the Pfaffian cofactors proportional to the variables, with one common factor.
+
+## Main results
+
+* `Tower.cofactorPolynomial`: the homogeneous integer polynomial `f` of degree `2 ^ (n - 2) - 2`
+  with `Pf A(z, w) = -(w · z) f(z)` (`Tower.borderedPfaffian_eq`).
+* `Tower.det_mulLeft_real`: `det L_y = N⁴ |f(z)|⁴` with `N = |p|² + |q|²`, at every level.
+* `Tower.exists_mul_eq_zero_iff_cofactorValue`: `y ≠ 0` is a zero divisor exactly when `f(z) = 0`.
+* `Tower.cofactorPolynomial_three`, `Tower.cofactorPolynomial_four`: `f = Q` at level 4 and
+  `f = Q G` at level 5.
+* `Tower.not_normPolynomial_dvd_cofactorPolynomial`: `Q` divides `f` at no level from 6 on.
+-/
+
 @[expose] public section
 
 namespace CayleyDickson
@@ -696,15 +716,16 @@ section LowLevels
 open PfaffianSixteen
 
 theorem borderedPfaffian_four {R : Type u} [CommRing R] (z w : BitVec 4 → R) :
-    borderedPfaffian z w = rhsv (fun n => z (BitVec.ofNat 4 n)) (fun n => w (BitVec.ofNat 4 n)) := by
+    borderedPfaffian z w =
+      rhsv (fun n => z (BitVec.ofNat 4 n)) (fun n => w (BitVec.ofNat 4 n)) := by
   rw [← PfaffianSixteenSchur.pfaffian_sixteen, borderedPfaffian, indexList, pfaffian,
     ← pfaffianAux_reindex (borderedBV z w) BitVec.ofFin _ (List.finRange (2 ^ 4)) rfl]
   refine pfaffianAux_congr _ _ _ _ rfl fun a _ b _ => ?_
   rw [of_apply, borderedA_eq_borderedBV]
   congr 1 <;> exact BitVec.eq_of_toNat_eq (by simp)
 
-/-- At level 5 (`k = 4`) the cofactor polynomial is `Q G`, with `Q` and `G` the forms `qv` and `gv` of
-`PfaffianSixteen`. -/
+/-- At level 5 (`k = 4`) the cofactor polynomial is `Q G`, with `Q` and `G` the forms `qv` and `gv`
+of `PfaffianSixteen`. -/
 theorem cofactorPolynomial_four : cofactorPolynomial 4 (by norm_num) =
     qv (fun n => genericVector 4 (BitVec.ofNat 4 n)) *
       gv (fun n => genericVector 4 (BitVec.ofNat 4 n)) := by
@@ -754,7 +775,8 @@ theorem cofactorPolynomial_three : cofactorPolynomial 3 (by norm_num) = normPoly
   rw [borderedPfaffian, hl, pfaffianAux_eight_indices, h01, hw 2#3 (by decide) (by decide),
     hw 3#3 (by decide) (by decide), hw 4#3 (by decide) (by decide), hw 5#3 (by decide) (by decide),
     hw 6#3 (by decide) (by decide), hw 7#3 (by decide) (by decide), pfaffianAux_six_indices, hn]
-  rw [hb 2#3 3#3 (by decide) (by decide) (by decide), hb 2#3 4#3 (by decide) (by decide) (by decide),
+  rw [hb 2#3 3#3 (by decide) (by decide) (by decide),
+    hb 2#3 4#3 (by decide) (by decide) (by decide),
     hb 2#3 5#3 (by decide) (by decide) (by decide), hb 2#3 6#3 (by decide) (by decide) (by decide),
     hb 2#3 7#3 (by decide) (by decide) (by decide), hb 3#3 4#3 (by decide) (by decide) (by decide),
     hb 3#3 5#3 (by decide) (by decide) (by decide), hb 3#3 6#3 (by decide) (by decide) (by decide),
@@ -788,9 +810,50 @@ theorem cofactorPolynomial_three : cofactorPolynomial 3 (by norm_num) = normPoly
   push_cast
   ring
 
-end LowLevels
+theorem map_gv {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (z : ℕ → R) :
+    φ (gv z) = gv fun n => φ (z n) := by
+  simp only [gv, qv, uv, vv, wv, _root_.map_sub, _root_.map_mul, _root_.map_pow, _root_.map_sum,
+    map_ofNat]
 
---NEXT
+theorem map_qv {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (z : ℕ → R) :
+    φ (qv z) = qv fun n => φ (z n) := by
+  simp only [qv, _root_.map_mul, _root_.map_sum]
+
+/-- The complex coordinates of `mk p q` at level 5, indexed by `0, ..., 15`. -/
+noncomputable def coordinateFive (p q : Tower ℝ 4) (n : ℕ) : ℂ :=
+  ((basis ℝ 4).repr p (BitVec.ofNat 4 n) : ℂ) +
+    Complex.I * ((basis ℝ 4).repr q (BitVec.ofNat 4 n) : ℂ)
+
+theorem cofactorValue_four {p q : Tower ℝ 4} (hp : re 4 p = 0) (hq : re 4 q = 0) :
+    cofactorValue (by norm_num) p q = qv (coordinateFive p q) * gv (coordinateFive p q) := by
+  let φ : MvPolynomial (NonzeroIndex 4) ℤ →+* ℂ :=
+    (aeval (complexCoordinate p q) : MvPolynomial (NonzeroIndex 4) ℤ →ₐ[ℤ] ℂ)
+  have h : (fun n => φ (genericVector 4 (BitVec.ofNat 4 n))) = coordinateFive p q := by
+    ext n
+    by_cases hn : BitVec.ofNat 4 n = 0#4
+    · rw [hn, genericVector_zero, _root_.map_zero, coordinateFive, hn, ← re_eq_repr_zero,
+        ← re_eq_repr_zero, hp, hq]
+      simp
+    · rw [genericVector_of_ne hn]
+      exact aeval_X _ _
+  change φ (cofactorPolynomial 4 _) = _
+  rw [cofactorPolynomial_four, _root_.map_mul, map_qv, map_gv, h]
+
+/-- The determinant at level 5: `det L_y = N⁴ |Q(z) G(z)|⁴` for every doubly pure `y = mk p q`. -/
+theorem det_mulLeft_level_five {p q : Tower ℝ 4} (hp : re 4 p = 0) (hq : re 4 q = 0) :
+    LinearMap.det (mulLeft ℝ 5 (mk p q)) = (dot 4 p p + dot 4 q q) ^ 4 *
+      ‖qv (coordinateFive p q) * gv (coordinateFive p q)‖ ^ 4 := by
+  rw [← cofactorValue_four hp hq]
+  exact det_mulLeft_real _ hp hq
+
+/-- A nonzero doubly pure element of level 5 is a zero divisor exactly when `Q(z) G(z) = 0`. -/
+theorem exists_mul_eq_zero_iff_level_five {p q : Tower ℝ 4} (hp : re 4 p = 0) (hq : re 4 q = 0)
+    (hy : mk p q ≠ 0) : (∃ x : Tower ℝ 5, x ≠ 0 ∧ mk p q * x = 0) ↔
+      qv (coordinateFive p q) * gv (coordinateFive p q) = 0 := by
+  rw [← cofactorValue_four hp hq]
+  exact exists_mul_eq_zero_iff_cofactorValue _ hp hq hy
+
+end LowLevels
 
 end Tower
 
