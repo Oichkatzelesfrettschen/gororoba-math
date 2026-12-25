@@ -5,12 +5,14 @@ public import GororobaMath.CayleyDickson.PotentCountGeneral
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.FieldTheory.Finite.Extension
 public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
 # The closed count of the solutions of `x ^ m = x` over a finite field
 
 `Tower.card_leftPow_eq_self` counts the solutions by a sum over the quadratics
-`X ^ 2 - 2 a X + b` that divide `X ^ m - X`. Here that sum is evaluated for `m ≥ 2` with
+`X ^ 2 - 2 a X + b` that divide `X ^ m - X`. Here that sum is evaluated for `2 ≠ 0` in `F` and
+`m ≥ 2` (for `m = 1` that polynomial is `0`, and every quadratic divides it), with
 `g = gcd (m - 1) (q - 1)` and `G = gcd (m - 1) (q ^ 2 - 1)`:
 
 * `g (g + 1) / 2` of them have two roots in `F` (`two_mul_card_split`), one for each pair of
@@ -31,29 +33,7 @@ open Polynomial Finset
 /-- In a finite cyclic group `gcd d |G|` elements satisfy `u ^ d = 1`. -/
 theorem card_pow_eq_one (G : Type*) [CommGroup G] [Finite G] [IsCyclic G] (d : ℕ) :
     Nat.card {u : G // u ^ d = 1} = d.gcd (Nat.card G) := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := G)
-  have hr : (powMonoidHom d : G →* G).range = Subgroup.zpowers (g ^ d) := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg x)
-      exact Subgroup.mem_zpowers_iff.mpr ⟨k, by
-        simp only [powMonoidHom_apply, ← zpow_natCast, ← zpow_mul, mul_comm]⟩
-    · intro hy
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      exact ⟨g ^ k, by simp only [powMonoidHom_apply, ← zpow_natCast, ← zpow_mul, mul_comm]⟩
-  have hi : (powMonoidHom d : G →* G).range.index = d.gcd (Nat.card G) := by
-    have ht : Subgroup.zpowers g = ⊤ := (Subgroup.eq_top_iff' _).mpr hg
-    have ho : orderOf g = Nat.card G := orderOf_eq_card_of_forall_mem_zpowers hg
-    rw [hr, ← ho, ← zpow_natCast, Subgroup.index_zpowers_zpow ht, Int.gcd_natCast_natCast]
-  have h1 := (powMonoidHom d : G →* G).ker.card_mul_index
-  have h2 := (powMonoidHom d : G →* G).range.card_mul_index
-  rw [Subgroup.index_ker] at h1
-  have h3 : Nat.card (powMonoidHom d : G →* G).ker =
-      (powMonoidHom d : G →* G).range.index := by
-    refine Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := (powMonoidHom d : G →* G).range)) ?_
-    rw [h1, ← h2, mul_comm]
-  rw [← hi, ← h3]
+  rw [Nat.gcd_comm, ← IsCyclic.card_powMonoidHom_ker]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun u => by
     rw [MonoidHom.mem_ker, powMonoidHom_apply])
 
@@ -342,12 +322,7 @@ theorem card_double {m : ℕ} (hm : 2 ≤ m) :
       a ^ m = a ∧ (m : F) * a ^ (m - 1) = 1 := by
     have hq : quadratic (a, a ^ 2) = (X - C a) ^ 2 := by
       rw [quadratic_eq_mul (p := (a, a ^ 2)) (r := a) (s := a) (by ring) (by ring), sq]
-    have hne : (X ^ m - X : F[X]) ≠ 0 := by
-      intro h
-      have := congrArg (fun q : F[X] => q.coeff 1) h
-      simp only [coeff_sub, coeff_X_pow, coeff_X, coeff_zero] at this
-      rw [ite_eq_right (by lia)] at this
-      norm_num at this
+    have hne : (X ^ m - X : F[X]) ≠ 0 := X_pow_sub_X_ne_zero (by lia)
     rw [hq, ← le_rootMultiplicity_iff hne, ← Nat.lt_iff_add_one_le,
       one_lt_rootMultiplicity_iff_isRoot hne]
     simp only [IsRoot.def, derivative_sub, derivative_X_pow, derivative_X, eval_sub, eval_mul,
