@@ -12,8 +12,9 @@ public import GororobaMath.CayleyDickson.ZeroDivisors
 Convention: the product of `Tower K k` is the Cayley-Dickson product of
 `GororobaMath.CayleyDickson.Tower`, `Tower.mk` builds a pair, `Tower.basis K k` is the basis of
 units indexed by `BitVec k`, and `v : Valuation K Γ` is a multiplicative valuation, so the
-additive valuation of the literature is `-log v` and a minimum there is a maximum here. `K` is a
-linearly ordered field and `v` is convex: `0 ≤ x ≤ y` gives `v x ≤ v y` (`ConvexVal`).
+additive valuation of the literature is `-log v` and a minimum there is a maximum here. The star of
+`K` is the identity (`TrivialStar K`). An order on `K` is compatible with addition and has
+nonnegative squares (`hsq`), and `v` is convex: `0 ≤ x ≤ y` gives `v x ≤ v y` (`ConvexVal`).
 
 By `Tower.mk_isLeftZeroDivisor_iff` a pair of octonions is a zero divisor of the sedenions exactly
 when both are imaginary, orthogonal, and of equal nonzero squared norm. A sum of squares in an
@@ -30,10 +31,11 @@ of the valuation, equalizes the norms.
 * `Tower.nrm_halves_eq_of_isLeftZeroDivisor`: the octonion halves of a zero divisor of the
   sedenions have equal norm; `Tower.nrm_halves_eq_of_mul_eq_zero` states it for both factors of a
   vanishing product.
-* `Tower.exists_isLeftZeroDivisor_val_iff`: over a field with square roots of nonnegative elements
-  and a surjective convex valuation, the coordinate valuations of zero divisors of the sedenions.
-* `Tower.exists_isLeftZeroDivisor_nrm_halves`: from level 5 on every pair of half norms, not both
-  zero, is that of a zero divisor.
+* `Tower.exists_isLeftZeroDivisor_val_iff`: over a linearly ordered field with square roots of
+  nonnegative elements and a surjective convex valuation, the coordinate valuations of zero
+  divisors of the sedenions.
+* `Tower.exists_isLeftZeroDivisor_nrm_halves`: over every field with a surjective valuation, from
+  level 5 on every pair of half norms, not both zero, is that of a zero divisor.
 -/
 
 @[expose] public section
@@ -48,36 +50,39 @@ open Module
 
 section Finite
 
-variable {K : Type u} [Field K] [LinearOrder K] {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
-  {ι : Type*} [Fintype ι]
+variable {K : Type u} {Γ : Type w} [LinearOrderedCommGroupWithZero Γ] {ι : Type*} [Fintype ι]
 
-/-- A valuation of an ordered field that is monotone on nonnegative elements. -/
-def ConvexVal (v : Valuation K Γ) : Prop := ∀ x y : K, 0 ≤ x → x ≤ y → v x ≤ v y
+/-- A valuation of an ordered ring that is monotone on nonnegative elements. -/
+def ConvexVal [Ring K] [PartialOrder K] (v : Valuation K Γ) : Prop :=
+  ∀ x y : K, 0 ≤ x → x ≤ y → v x ≤ v y
 
-variable {v : Valuation K Γ}
+section Ring
+
+variable [Ring K] {v : Valuation K Γ}
 
 /-- The valuation of a sum of squares is the square of the largest valuation. -/
-theorem exists_val_sum_sq [IsStrictOrderedRing K] [Nonempty ι] (hv : ConvexVal v) (a : ι → K) :
+theorem exists_val_sum_sq [PartialOrder K] [IsOrderedAddMonoid K] (hsq : ∀ x : K, 0 ≤ x * x)
+    [Nonempty ι] (hv : ConvexVal v) (a : ι → K) :
     ∃ i, v (∑ j, a j * a j) = v (a i) ^ 2 ∧ ∀ j, v (a j) ≤ v (a i) := by
   obtain ⟨i, hi⟩ := Finite.exists_max fun j => v (a j)
   refine ⟨i, le_antisymm (v.map_sum_le fun j _ => ?_) ?_, hi⟩
   · rw [_root_.map_mul, sq]
     exact mul_le_mul' (hi j) (hi j)
   · rw [sq, ← _root_.map_mul]
-    exact hv _ _ (mul_self_nonneg _) (Finset.single_le_sum (f := fun j => a j * a j)
-      (fun j _ => mul_self_nonneg _) (Finset.mem_univ i))
+    exact hv _ _ (hsq _) (Finset.single_le_sum (f := fun j => a j * a j)
+      (fun j _ => hsq _) (Finset.mem_univ i))
 
 /-- Equal sums of squares have the same largest valuation. -/
-theorem exists_val_le_of_sum_sq_eq [IsStrictOrderedRing K] (hv : ConvexVal v) {a b : ι → K}
+theorem exists_val_le_of_sum_sq_eq [PartialOrder K] [IsOrderedAddMonoid K]
+    (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v) {a b : ι → K}
     (h : ∑ j, a j * a j = ∑ j, b j * b j) (i : ι) : ∃ j, v (a i) ≤ v (b j) := by
   have : Nonempty ι := ⟨i⟩
-  obtain ⟨p, hp, hpm⟩ := exists_val_sum_sq hv a
-  obtain ⟨q, hq, -⟩ := exists_val_sum_sq hv b
+  obtain ⟨p, hp, hpm⟩ := exists_val_sum_sq hsq hv a
+  obtain ⟨q, hq, -⟩ := exists_val_sum_sq hsq hv b
   rw [h, hq] at hp
   have hpq : v (b q) = v (a p) := (pow_left_inj₀ zero_le zero_le two_ne_zero).1 hp
   exact ⟨q, hpq ▸ hpm i⟩
 
-omit [LinearOrder K] in
 /-- A vanishing sum has no strictly dominant term. -/
 theorem exists_ne_val_le_of_sum_eq_zero {c : ι → K} (h : ∑ j, c j = 0) {i : ι}
     (hi : v (c i) ≠ 0) : ∃ j, j ≠ i ∧ v (c i) ≤ v (c j) := by
@@ -89,6 +94,10 @@ theorem exists_ne_val_le_of_sum_eq_zero {c : ι → K} (h : ∑ j, c j = 0) {i :
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h
   rw [eq_neg_of_add_eq_zero_right h, Valuation.map_neg] at h1
   exact lt_irrefl _ h1
+
+end Ring
+
+variable [Field K] [LinearOrder K] {v : Valuation K Γ}
 
 variable [IsStrictOrderedRing K]
 
@@ -150,16 +159,16 @@ theorem exists_orthogonal_sum_sq_eq_val_iff (hv : ConvexVal v) (hs : Function.Su
       refine hne (Finset.sum_eq_zero fun i _ => ?_)
       have hai : a i = 0 := (v.zero_iff).1 ((ha i).trans (not_not.1 fun hi => hcon ⟨i, hi⟩))
       rw [hai, mul_zero]
-    · simpa only [ha, hb] using exists_val_le_of_sum_sq_eq hv hn i
-    · simpa only [ha, hb] using exists_val_le_of_sum_sq_eq hv hn.symm i
+    · simpa only [ha, hb] using exists_val_le_of_sum_sq_eq mul_self_nonneg hv hn i
+    · simpa only [ha, hb] using exists_val_le_of_sum_sq_eq mul_self_nonneg hv hn.symm i
     · have := exists_ne_val_le_of_sum_eq_zero (v := v) h0 (i := i)
       simp only [_root_.map_mul, ha, hb] at this
       exact this hi
   · rintro ⟨⟨i₀, hi₀⟩, hαβ, hβα, h⟩
     have : Nonempty ι := ⟨i₀⟩
     obtain ⟨a, b, ha, hb, h0⟩ := exists_orthogonal_val_eq hv hs h
-    obtain ⟨p, hp, hpm⟩ := exists_val_sum_sq hv a
-    obtain ⟨q, hq, hqm⟩ := exists_val_sum_sq hv b
+    obtain ⟨p, hp, hpm⟩ := exists_val_sum_sq mul_self_nonneg hv a
+    obtain ⟨q, hq, hqm⟩ := exists_val_sum_sq mul_self_nonneg hv b
     have hpq : v (a p) = v (b q) := by
       apply le_antisymm
       · obtain ⟨j, hj⟩ := hαβ p
@@ -197,49 +206,61 @@ end Finite
 
 section Sedenion
 
-variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
-  [TrivialStar K] {Γ : Type w} [LinearOrderedCommGroupWithZero Γ] {v : Valuation K Γ}
+variable {K : Type u} [Field K] [StarRing K] {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
+  {v : Valuation K Γ}
 
-omit [StarRing K] [TrivialStar K] in
+section Partial
+
+variable [PartialOrder K] [IsOrderedAddMonoid K]
+
+omit [StarRing K] in
 /-- The squared norm has the valuation `nrm x ^ 2`, since a sum of nonnegative elements has no
 cancellation. -/
-theorem val_dot_self (hv : ConvexVal v) : ∀ (n : ℕ) (x : Tower K n), v (dot n x x) = nrm v n x ^ 2
+theorem val_dot_self (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v) :
+    ∀ (n : ℕ) (x : Tower K n), v (dot n x x) = nrm v n x ^ 2
   | 0, x => by
     change v ((show K from x) * (show K from x)) = v (show K from x) ^ 2
     rw [_root_.map_mul, sq]
   | n + 1, x => by
     obtain ⟨a, b⟩ := x
     change v (dot n a a + dot n b b) = max (nrm v n a) (nrm v n b) ^ 2
-    have ha := dot_self_nonneg (mul_self_nonneg (R := K)) n a
-    have hb := dot_self_nonneg (mul_self_nonneg (R := K)) n b
+    have ha := dot_self_nonneg hsq n a
+    have hb := dot_self_nonneg hsq n b
     have h : v (dot n a a + dot n b b) = max (v (dot n a a)) (v (dot n b b)) :=
       le_antisymm (v.map_add _ _) (max_le (hv _ _ ha (le_add_of_nonneg_right hb))
         (hv _ _ hb (le_add_of_nonneg_left ha)))
-    rw [h, val_dot_self hv n a, val_dot_self hv n b]
-    rcases le_total (nrm v n a) (nrm v n b) with hle | hle
-    · rw [max_eq_right hle, max_eq_right (pow_le_pow_left₀ zero_le hle 2)]
-    · rw [max_eq_left hle, max_eq_left (pow_le_pow_left₀ zero_le hle 2)]
+    rw [h, val_dot_self hsq hv n a, val_dot_self hsq hv n b]
+    exact (Monotone.map_max (f := fun t : Γ => t ^ 2) fun _ _ h =>
+      pow_le_pow_left₀ zero_le h 2).symm
+
+variable [TrivialStar K]
 
 /-- The octonion halves of a zero divisor of the sedenions have equal norm. -/
-theorem nrm_halves_eq_of_isLeftZeroDivisor (hv : ConvexVal v) {a b : Tower K 3}
+theorem nrm_halves_eq_of_isLeftZeroDivisor (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v)
+    {a b : Tower K 3}
     (h : (mk a b : Tower K 4) ≠ 0 ∧ ∃ x : Tower K 4, x ≠ 0 ∧ mk a b * x = 0) :
     nrm v 3 a = nrm v 3 b := by
-  obtain ⟨-, -, -, hab, -⟩ := (mk_isLeftZeroDivisor_iff mul_self_nonneg a b).1 h
+  obtain ⟨-, -, -, hab, -⟩ := (mk_isLeftZeroDivisor_iff hsq a b).1 h
   have h1 := congrArg v hab
-  rw [val_dot_self hv, val_dot_self hv] at h1
+  rw [val_dot_self hsq hv, val_dot_self hsq hv] at h1
   exact (pow_left_inj₀ zero_le zero_le two_ne_zero).1 h1
 
 /-- In a vanishing product of nonzero sedenions the halves of each factor have equal norm. -/
-theorem nrm_halves_eq_of_mul_eq_zero (hv : ConvexVal v) {a b c d : Tower K 3}
-    (hu : (mk a b : Tower K 4) ≠ 0) (hw : (mk c d : Tower K 4) ≠ 0) (h : mk a b * mk c d = 0) :
-    nrm v 3 a = nrm v 3 b ∧ nrm v 3 c = nrm v 3 d :=
-  ⟨nrm_halves_eq_of_isLeftZeroDivisor hv ⟨hu, _, hw, h⟩,
-    nrm_halves_eq_of_isLeftZeroDivisor hv ⟨hw, _, hu, mul_eq_zero_rev mul_self_nonneg h⟩⟩
+theorem nrm_halves_eq_of_mul_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v)
+    {a b c d : Tower K 3} (hu : (mk a b : Tower K 4) ≠ 0) (hw : (mk c d : Tower K 4) ≠ 0)
+    (h : mk a b * mk c d = 0) : nrm v 3 a = nrm v 3 b ∧ nrm v 3 c = nrm v 3 d :=
+  ⟨nrm_halves_eq_of_isLeftZeroDivisor hsq hv ⟨hu, _, hw, h⟩,
+    nrm_halves_eq_of_isLeftZeroDivisor hsq hv ⟨hw, _, hu, mul_eq_zero_rev hsq h⟩⟩
+
+end Partial
+
+variable [TrivialStar K]
 
 /-- The coordinate valuations of the zero divisors of the sedenions: the two real coordinates
 vanish, the halves have the same largest valuation, which is not zero, and the largest product of
 corresponding valuations is attained twice or is zero. -/
-theorem exists_isLeftZeroDivisor_val_iff (hv : ConvexVal v) (hs : Function.Surjective v)
+theorem exists_isLeftZeroDivisor_val_iff [LinearOrder K] [IsStrictOrderedRing K]
+    (hv : ConvexVal v) (hs : Function.Surjective v)
     (hr : ∀ x : K, 0 ≤ x → ∃ y, y * y = x) (α β : BitVec 3 → Γ) :
     (∃ a b : Tower K 3, ((mk a b : Tower K 4) ≠ 0 ∧ ∃ x : Tower K 4, x ≠ 0 ∧ mk a b * x = 0) ∧
       (∀ i, v ((basis K 3).repr a i) = α i) ∧ ∀ i, v ((basis K 3).repr b i) = β i) ↔
@@ -272,28 +293,38 @@ theorem exists_isLeftZeroDivisor_val_iff (hv : ConvexVal v) (hs : Function.Surje
     · intro i
       rw [hrep, hb]
 
-/-- From level 5 on the half norms of a zero divisor are arbitrary: for a zero divisor `z` of
-level `k ≥ 4` with `z * y = 0`, every `mk (r • z) (s • z)` annihilates `mk y 0`. -/
+omit [TrivialStar K] in
+/-- At every level `k ≥ 4` there is a vanishing product whose right factor is imaginary. -/
+theorem exists_mul_eq_zero_star_eq_neg {k : ℕ} (hk : 4 ≤ k) :
+    ∃ z y : Tower K k, z ≠ 0 ∧ y ≠ 0 ∧ star y = -y ∧ z * y = 0 := by
+  induction k, hk using Nat.le_induction with
+  | base =>
+    refine ⟨_, _, e_add_e_ne_zero (k := 3) (p := 1#4) (q := 10#4) (by decide) (by decide),
+      e_add_e_ne_zero (k := 3) (p := 5#4) (q := 14#4) (by decide) (by decide), ?_,
+      sedenion_e1_add_e10_mul_e5_add_e14⟩
+    rw [star_add, star_e, star_e, ite_eq_right (by decide), ite_eq_right (by decide), neg_add]
+  | succ k _ ih =>
+    obtain ⟨z, y, hz, hy, hs, h⟩ := ih
+    refine ⟨mk z 0, mk y 0, fun h0 => hz ?_, fun h0 => hy ?_, ?_, ?_⟩
+    · exact (mk_inj.1 (h0.trans (zero_eq_mk k))).1
+    · exact (mk_inj.1 (h0.trans (zero_eq_mk k))).1
+    · change mk (star y) (-0) = mk (-y) (-0)
+      rw [hs]
+    · rw [mk_zero_mul_mk_zero, h, zero_eq_mk]
+
+/-- From level 5 on the half norms of a zero divisor are arbitrary, apart from both being zero:
+when `z * y = 0` at level `k ≥ 4` with `y` imaginary, every `mk (r • z) (s • z)` annihilates
+`mk y 0`, and a surjective valuation gives `r` and `s` the values required. -/
 theorem exists_isLeftZeroDivisor_nrm_halves (hs : Function.Surjective v) {k : ℕ} (hk : 4 ≤ k)
     {γ δ : Γ} (h : γ ≠ 0 ∨ δ ≠ 0) :
     ∃ a b : Tower K k, nrm v k a = γ ∧ nrm v k b = δ ∧ (mk a b : Tower K (k + 1)) ≠ 0 ∧
       ∃ x : Tower K (k + 1), x ≠ 0 ∧ mk a b * x = 0 := by
-  obtain ⟨z, y, hz, hy, hzy⟩ := exists_zero_divisor (R := K) hk
+  obtain ⟨z, y, hz, hy, hsy, hzy⟩ := exists_mul_eq_zero_star_eq_neg (K := K) hk
   have hn : nrm v k z ≠ 0 := fun h0 => hz ((nrm_eq_zero_iff k z).1 h0)
   obtain ⟨r, hr⟩ := hs (γ / nrm v k z)
   obtain ⟨s, hs'⟩ := hs (δ / nrm v k z)
   have ha : nrm v k (r • z) = γ := by rw [nrm_smul, hr, div_mul_cancel₀ _ hn]
   have hb : nrm v k (s • z) = δ := by rw [nrm_smul, hs', div_mul_cancel₀ _ hn]
-  have hrs : r ^ 2 + s ^ 2 ≠ 0 := by
-    intro h0
-    obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg_left (sq_nonneg r) (sq_nonneg s)).1 h0
-    have hr0 : r = 0 := pow_eq_zero_iff two_ne_zero |>.1 h1
-    have hs0 : s = 0 := pow_eq_zero_iff two_ne_zero |>.1 h2
-    rw [hr0, _root_.map_zero] at hr
-    rw [hs0, _root_.map_zero] at hs'
-    rcases h with h | h
-    · exact h (by rw [← ha, hr0, nrm_smul, _root_.map_zero, zero_mul])
-    · exact h (by rw [← hb, hs0, nrm_smul, _root_.map_zero, zero_mul])
   refine ⟨r • z, s • z, ha, hb, fun h0 => ?_, mk y 0, fun h0 => ?_, ?_⟩
   · rw [zero_eq_mk, mk_inj] at h0
     rcases h with h | h
@@ -301,7 +332,8 @@ theorem exists_isLeftZeroDivisor_nrm_halves (hs : Function.Surjective v) {k : �
     · exact h (by rw [← hb, h0.2, (nrm_eq_zero_iff k _).2 rfl])
   · rw [zero_eq_mk, mk_inj] at h0
     exact hy h0.1
-  · exact (mk_smul_mul_eq_zero_iff mul_self_nonneg z y 0 hrs).2 ⟨hzy, mul_zero z⟩
+  · rw [mk_mul_mk, hsy, smul_mul_assoc', mul_neg, smul_mul_assoc', hzy, smul_zero, smul_zero,
+      neg_zero, zero_mul, add_zero, star_zero, zero_mul, sub_zero, zero_eq_mk]
 
 end Sedenion
 
