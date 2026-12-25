@@ -22,8 +22,8 @@ pins the 17 column files, `unit.txt`, `check_column.py`, `map-im-qi.sing` and `i
 checks each identity and its mutant over Q(i) before it renders. A source changes through the generator: `--write`
 renders the directory and `--check` compares it.
 
-`ci/check_iso_lift_columns.sh` is the gate of this directory and the `iso-lift-columns` workflow runs it nightly,
-weekly with the checker's own reduction, and on dispatch; each hosted run checks out the gororoba-quantum commit the
+`ci/check_iso_lift_columns.sh` is the gate of this directory and the `iso-lift-columns` workflow runs it each Wednesday,
+each Sunday with the checker's own reduction, and on dispatch; each hosted run checks out the gororoba-quantum commit the
 workflow names and fails without the drift verdict of the script. The admission gate `ci/check_rocq.sh` compiles
 and checks none of these modules (it holds their inventory, and the changed tier scans a changed one for declared
 assumptions). The script checks one module per process (`rocq check -norec`) and compares the axioms of the
@@ -44,5 +44,5 @@ bytecode machine): the job takes 16 min 20 s and the gate step 13 min 29 s, of w
 takes 6 min 36 s with the rejection of a changed copy, the kernel checks 6 min 10 s with the comparison of the axioms
 against the ledger, and the drift step 29 s.
 
-The nightly run uses the bytecode machine; the weekly run and
+The Wednesday run uses the bytecode machine; the Sunday run and
 `gh workflow run iso-lift-columns.yml -f kernel=pure` use the checker's own reduction.

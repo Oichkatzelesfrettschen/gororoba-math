@@ -37,7 +37,7 @@ These rules bind every edit, read or not; where the wording differs, the file's 
   `ci/quantum-sources/` renders.
 - The admission gate compiles none of `agda/`, `cuda/`, `rocq/analysis/`,
   `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
-  leaves their proofs unchecked. The last two have nightly workflows. In
+  leaves their proofs unchecked. The last two have weekly workflows. In
   `rocq/analysis/` the pull-request scan, a textual one, rejects an
   `Admitted`, a declared assumption, a kernel check switched off and a
   source `modules.order` omits. A proof that fails to compile or that the
