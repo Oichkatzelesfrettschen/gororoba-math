@@ -18,8 +18,9 @@ The operation `p (h (x y) z) - p (x h (y z))` on the embeddings is
 
 for all `x`, `y`, `z` at every level. Three facts give it, each from `u + u* = 2 re u` alone:
 `h (mk x x * mk y y) = mk (-(x y*)) (x y*)`, `p (mk (-v) v * mk z z) = -(v z)` and
-`p (mk x x * mk (-v) v) = -(v* x)`. No associativity or alternativity enters. At level 3, the
-octonions, the right side is minus twice a triple cross product.
+`p (mk x x * mk (-v) v) = -(v* x)`. No associativity or alternativity enters. At level 3 the
+`m_3` test of gororoba-open reads the right side as minus twice a triple cross product of the
+octonions; that reading is not proved here.
 
 ## Main results
 
@@ -46,7 +47,7 @@ theorem star_mul_eq_two_re_smul_sub (y x : Tower ℝ k) : star y * x = (2 * re k
     rw [← add_mul, star_add_self k y, smul_mul_assoc', one_mul]
   exact eq_sub_of_add_eq h
 
-/-- The difference of the halves of `mk x x * mk y y` is `-2 x y*`. -/
+/-- Half the difference of the halves of `mk x x * mk y y` is `-(x y*)`. -/
 theorem halving_mk_mul_mk (x y : Tower ℝ k) :
     (1 / 2 : ℝ) • (reHalf ℝ k (mk x x * mk y y) - imHalf ℝ k (mk x x * mk y y)) =
       -(x * star y) := by
