@@ -24,7 +24,7 @@ and `ci/headline-results.tsv` lists the rows that carry a Rocq partner.
   reading:` marks a row with `-` in `lean_module`, `lean_statement` and
   `effort`.
 - `headline`: `yes` when the theorem name occurs in `README.md` of
-  gororoba-math, in `registry/claims.toml` or a receipt under
+  gororoba-math, in the claims registry or a receipt under
   `data/output/audit/` of gororoba-open, or in `formalization.yaml` or
   `docs/evidence/` of gororoba-quantum (a word-bounded name search, so a
   common name such as `flexible` or `first_half` can match a record of

@@ -18,7 +18,8 @@ a status other than `proved` or holds no proof. A match is a lead about the
 wording and covers a sentence that cites the check of another claim.
 `--fail-on-hit` turns a nonempty report into exit status 1, a missing or
 unparsed input gives 2, and no gate runs the script.
-`test_cited_as_proved.py` holds its tests.
+`test_cited_as_proved.py` holds its tests, and `test_expected_sources.py` tests
+the claims-registry reader of `expected_sources.py`.
 
 ## Open and resolved rows
 
@@ -39,7 +40,7 @@ claim, sorted by `source` in byte order, sources unique across both.
 
 | Column | Value |
 |---|---|
-| source | `gororoba-open:C-NNN` (a claim of `registry/claims.toml`), `gororoba-open:doc:PATH.md:LINE` (line `LINE` of `docs/PATH.md`: a row of the theorem index or a sentence of a commentary), or `gororoba-quantum:docs/PATH:LINE#LABEL` (line `LINE` of that file, with the ledger's label of the claim; for the findings ledger the label is the row's identifier) |
+| source | `gororoba-open:C-NNN` (a claim of the claims registry there), `gororoba-open:doc:PATH.md:LINE` (line `LINE` of `docs/PATH.md`: a row of the theorem index or a sentence of a commentary), or `gororoba-quantum:docs/PATH:LINE#LABEL` (line `LINE` of that file, with the ledger's label of the claim; for the findings ledger the label is the row's identifier) |
 | statement | the claim, at most 30 words; a registry statement is the registry's own text, and one longer than 30 words is cut to 30 with `...` appended |
 | quantifier | `every-level`, `fixed-dimension N`, `ring-class`, `concrete-table`, `numeric` or `other` |
 | placement | `lean`, `rocq`, `both` or `none` |
