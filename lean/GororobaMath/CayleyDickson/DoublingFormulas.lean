@@ -14,8 +14,8 @@ quaternions to an algebra with a multiplicative norm:
     (ac - d b*, a* d + c b),   (ca - b d*, a d + c* b),   (ca - b* d, d a* + b c).
 
 The third is the opposite product, `(c, d) (a, b)`; the second is the doubling product over the
-opposite algebra of the lower level; the first is its opposite. Each becomes the Cayley-Dickson
-product under one map built from the star: `x ↦ x*`, `(a, b) ↦ (a*, b*)` and `(a, b) ↦ (a, -b*)`.
+opposite algebra of the lower level; the first is its opposite. Taken in the order listed, they
+become the Cayley-Dickson product under `(a, b) ↦ (a, -b*)`, `(a, b) ↦ (a*, b*)` and `x ↦ x*`.
 Each map is an involution, fixes `1` and commutes with the star. Applied at every level, they give
 the isomorphisms with values `±e_k` on the basis units that A5-799 finds for every sequence of the
 four formulas; the induction over a sequence, which needs a definition of the mixed tower, is not
