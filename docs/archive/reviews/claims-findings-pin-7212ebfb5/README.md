@@ -20,7 +20,7 @@ The readings are of the declaration statements. A Lean or Rocq build did not run
 | A5-783 | rocq | partial | `sign_row_append`, `commutation_delta` | the recursion is stated in Rocq; the unrolled form and the gate count are not |
 | A5-784 | rocq | owed | - | exact Gaussian-rational computation on one slice |
 | A5-785 | none | no-proof-owed | - | method row |
-| A5-786 | lean | partial | `finrank_ker_mulLeft_low_low`, `finrank_ker_mulLeft_low_high`, `finrank_ker_mulLeft_low_unit`, `eight_dvd_finrank_ker_mulLeft_low_e` | three values and divisibility by 8 proved; box zeros, signs and the |p| = 1 nullities are outside the theorems |
+| A5-786 | lean | partial | `finrank_ker_mulLeft_low_low`, `finrank_ker_mulLeft_low_high`, `finrank_ker_mulLeft_low_unit`, `eight_dvd_finrank_ker_mulLeft_low_e` | three values and divisibility by 8 proved; box zeros, signs and the nullities at unit norm of p are outside the theorems |
 | A5-787 | rocq | owed | - | two named points of A_6 |
 | A5-788 | rocq | owed | - | relative-invariant argument over twelve representatives of A_5 |
 | A5-789 | lean | owed | - | criterion at nullity 8 over every level |
