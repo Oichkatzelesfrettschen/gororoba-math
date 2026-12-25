@@ -52,6 +52,20 @@ class CitedAsProved(unittest.TestCase):
         listed = [line.split("\t")[:4] for line in self.run_report().stdout.splitlines()]
         self.assertEqual(listed, [["C-1", "Verified", "proved", "rocq"], ["C-2", "Verified", "-", "-"]])
 
+    def test_the_tsv_pair_lists_what_the_toml_lists(self) -> None:
+        directory = self.claims.parent
+        header = "id\tstatus\tstatement\tstatus_note\n"
+        opened, resolved = directory / "claims.tsv", directory / "claims_resolved.tsv"
+        opened.write_text(header + "C-3\tProvisional\ts\tno check\n", encoding="utf-8")
+        resolved.write_text(header + 'C-1\tVerified\t"s\tKernel-checked via Rocq\n', encoding="utf-8")
+        command = [sys.executable, "-I", "-B", str(SCRIPT), "--ledger", str(self.ledger), "--claims"]
+        pair = subprocess.run([*command, str(opened), str(resolved)], capture_output=True, text=True, check=False)  # noqa: S603
+        self.assertEqual(pair.returncode, 0, pair.stderr)
+        self.assertEqual(pair.stdout, self.run_report().stdout)
+        for paths in ([resolved], [opened, resolved, resolved]):
+            alone = subprocess.run([*command, *map(str, paths)], capture_output=True, text=True, check=False)  # noqa: S603
+            self.assertEqual(alone.returncode, 2, alone.stdout)
+
     def test_unparsed_input(self) -> None:
         self.claims.write_text("[[claim", encoding="utf-8")
         self.assertEqual(self.run_report().returncode, 2)

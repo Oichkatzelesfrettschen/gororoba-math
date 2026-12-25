@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """List registry claims that cite a machine check without a proved ledger row.
 
-    "$PYTHON" -I ci/claims/cited_as_proved.py --claims PATH [--ledger PATH] [--fail-on-hit]
+    "$PYTHON" -I ci/claims/cited_as_proved.py --claims PATH... [--ledger PATH] [--fail-on-hit]
 
-PATH of --claims is registry/claims.toml of gororoba-open. Each hit is one
+--claims takes the claim registry of gororoba-open: registry/claims.toml, or
+the pair registry/claims.tsv and registry/claims_resolved.tsv, since a check
+that reads one file of the pair misses the claims of the other. Each hit is one
 tab-separated line: claim, registry status, ledger status, ledger placement,
 matched phrase; a claim without a ledger row reads `-` in both ledger fields.
 Exit status: 0 after the listing, 1 under --fail-on-hit when it is nonempty,
@@ -37,13 +39,29 @@ class InputError(Exception):
 
 
 def read_claims(path: Path) -> list[dict[str, object]]:
-    with path.open("rb") as handle:
-        claims = tomllib.load(handle).get("claim")
+    if path.suffix == ".tsv":
+        header, *table = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()] or [[]]
+        if any(len(cells) != len(header) for cells in table):
+            raise InputError(f"{path}: a row and the header differ in columns")
+        claims: object = [dict(zip(header, cells, strict=True)) for cells in table]
+    else:
+        with path.open("rb") as handle:
+            claims = tomllib.load(handle).get("claim")
     if not isinstance(claims, list) or not claims:
-        raise InputError(f"{path}: no [[claim]] table")
+        raise InputError(f"{path}: no claim")
     for claim in claims:
         if not isinstance(claim, dict) or not all(isinstance(claim.get(key), str) for key in ("id", "status")):
             raise InputError(f"{path}: a claim lacks a string id or status")
+    return claims
+
+
+def read_registry(paths: list[Path]) -> list[dict[str, object]]:
+    names = {path.name for path in paths}
+    if len(names & {"claims.tsv", "claims_resolved.tsv"}) == 1:
+        raise InputError("claims.tsv and claims_resolved.tsv are read together")
+    claims = [claim for path in paths for claim in read_claims(path)]
+    if len({claim["id"] for claim in claims}) != len(claims):
+        raise InputError("a claim id stands twice")
     return claims
 
 
@@ -84,12 +102,12 @@ def hits(claims: list[dict[str, object]], ledger: dict[str, dict[str, str]]) -> 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="List claims cited as machine-checked without a proved ledger row.")
-    parser.add_argument("--claims", type=Path, required=True, help="registry/claims.toml of gororoba-open")
+    parser.add_argument("--claims", type=Path, nargs="+", required=True, help="claim registry files of gororoba-open")
     parser.add_argument("--ledger", type=Path, default=LEDGER, help="claims ledger (default: beside this script)")
     parser.add_argument("--fail-on-hit", action="store_true", help="exit 1 when a claim is listed")
     args = parser.parse_args()
     try:
-        lines = hits(read_claims(args.claims), read_ledger(args.ledger))
+        lines = hits(read_registry(args.claims), read_ledger(args.ledger))
     except (InputError, OSError, ValueError, csv.Error) as error:
         print(f"cited_as_proved: {error}", file=sys.stderr)
         return 2
