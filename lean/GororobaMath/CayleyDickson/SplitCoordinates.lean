@@ -68,7 +68,7 @@ theorem map_splitVector {T' : Type*} [CommRing T'] [Algebra K T'] (φ : T →ₐ
 theorem exists_cons (m : BitVec (k + 1)) : ∃ (s : Bool) (i : BitVec k), m = BitVec.cons s i :=
   ⟨m.msb, m.setWidth k, (BitVec.cons_msb_setWidth m).symm⟩
 
-theorem sum_bitVec_succ {M : Type*} [AddCommMonoid M] (g : BitVec (k + 1) → M) :
+theorem sum_bitVec_cons {M : Type*} [AddCommMonoid M] (g : BitVec (k + 1) → M) :
     ∑ m, g m = ∑ i, g (BitVec.cons false i) + ∑ i, g (BitVec.cons true i) := by
   rw [← (sumEquiv k).sum_comp, Fintype.sum_sum_type]
   rfl
@@ -81,7 +81,7 @@ theorem sum_eq_zero_add_sum_nonzero {M : Type*} [AddCommMonoid M] (g : BitVec k 
 /-- The sum of squares in split coordinates. -/
 theorem sum_splitVector_sq (h2 : (2 : K) ≠ 0) {ι : K} (hι : ι * ι = -1) (a b : NonzeroIndex k → T)
     (t : T) : ∑ m, splitVector ι a b t m * splitVector ι a b t m = t ^ 2 + ∑ i, a i * b i := by
-  rw [sum_bitVec_succ, sum_eq_zero_add_sum_nonzero, sum_eq_zero_add_sum_nonzero]
+  rw [sum_bitVec_cons, sum_eq_zero_add_sum_nonzero, sum_eq_zero_add_sum_nonzero]
   simp only [splitVector_cons_zero, splitVector_cons]
   have h : ∀ i, (2 : K)⁻¹ • (a i + b i) * (2 : K)⁻¹ • (a i + b i) +
       (-(2 : K)⁻¹ * ι) • (a i - b i) * (-(2 : K)⁻¹ * ι) • (a i - b i) = a i * b i := fun i => by
@@ -336,7 +336,7 @@ theorem splitValue_zero_sq (h2 : (2 : K) ≠ 0) {ι : K} (hι : ι * ι = -1) (h
       dot k (ofVector fun i => splitVector ι a b 0 (BitVec.cons true i))
       (ofVector fun i => splitVector ι a b 0 (BitVec.cons true i)) = ∑ i, a i * b i := by
     have h := sum_splitVector_sq h2 hι a b 0
-    rw [zero_pow two_ne_zero, zero_add, sum_bitVec_succ] at h
+    rw [zero_pow two_ne_zero, zero_add, sum_bitVec_cons] at h
     rw [← h, dot_eq_sum_repr, dot_eq_sum_repr]
     simp only [repr_ofVector]
   have ha : evalAt (fun i => (basis K k).repr (ofVector fun i =>
