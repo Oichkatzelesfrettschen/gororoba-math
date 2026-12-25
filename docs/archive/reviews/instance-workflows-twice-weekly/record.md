@@ -19,6 +19,8 @@ push, slower ones nightly, hours-long ones weekly). Tier T3 by `workspace/review
 | opencode `opencode-go/iceman-contributor-free` | `workspace/opencode-redteam.sh --visibility public` | first commit: 4 findings; claims 1 to 3 confirmed |
 | opencode `opencode-go/deepseek-v4.1-flash#high` | the same, tier-three route, on the fixed head | 1 finding; claims 1, 2, 3 and 5 confirmed |
 | agy | not run: its quota is exhausted until 2026-12-26 | |
+| the Advisor | last reviewer, on 4d69911ca | 3 findings (rows 6 to 8) |
+| Codex | one hosted round on 2f6ea060b | no finding |
 
 Both readers confirmed that each former nightly cron fires on Wednesday alone, that every expression telling the
 schedules apart compares the unchanged Sunday string, and that no script reads a verdict of these workflows for
