@@ -33,3 +33,6 @@ freshness (`ci/main_gate.sh` reads `lean.yml` and `rocq.yml` only).
 | 3 | free reader | the header of `ci/check_k2_instances.sh` said it runs nightly | Fixed |
 | 4 | free reader | the header of `ci/check_iso_lift_columns.sh` said it runs nightly | Fixed |
 | 5 | tier-three reader | `docs/landing.md` bounded the stay on `main` at 4 days; Wednesday 11:17 to Sunday 14:43 UTC is 4 days 3 h 26 min | Fixed: the rows say 5 days |
+| 6 | the Advisor | the five-day bound covers what the bytecode run catches; a rejection only the pure kernel gives waits for Sunday | Fixed: the rows add 7 days for that case |
+| 7 | the Advisor | pins of the edited files in gororoba-quantum and gororoba-open, the cache and the job limits under the new cadence | Checked: no file of either tree holds a pre-change sha256 of an edited file; the one cache restored is the opam switch that the nightly `rocq` run saves; the job limits of 350 and 240 minutes cover the slowest measured runs (6558 s, 3072 s) |
+| 8 | the Advisor | `rocq/k2-instances/README.md` said "the weekly schedule" of the pure mode, now one of two weekly runs | Fixed: it says the Sunday schedule |

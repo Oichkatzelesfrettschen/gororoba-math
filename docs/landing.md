@@ -134,8 +134,8 @@ weekly).
   | Kernel replay (`ci/replay_modules.lean`) of `main` | no scheduled run; a `lean-full-gate` status posted on demand (about 70 min on the workstation) or a dispatched `lean` run | indefinitely |
   | `rocq check` and the axiom ledgers, bytecode conversion | `rocq` nightly run | 24 h |
   | `vm_compute` certificate that only the pure kernel rejects | `rocq` nightly run | 24 h |
-  | K2 instance modules | `k2-instances` weekly runs (Wednesday, Sunday) | 5 days |
-  | Iso lift column modules | `iso-lift-columns` weekly runs (Wednesday, Sunday) | 5 days |
+  | K2 instance modules | `k2-instances` weekly runs (Wednesday, Sunday) | 5 days; 7 days for what only the Sunday pure-kernel run rejects |
+  | Iso lift column modules | `iso-lift-columns` weekly runs (Wednesday, Sunday) | 5 days; 7 days for what only the Sunday pure-kernel run rejects |
   | Kernel replay evidence calibration (`ci/check_kernel_replay_evidence.sh`) | `rocq` nightly run | 24 h |
   | Mutation harnesses and kernel check of `check-schur-geometry` | `rocq` nightly run | 24 h |
   | Sources held uncompiled (CertiRocq targets) | no run compiles them | indefinitely |

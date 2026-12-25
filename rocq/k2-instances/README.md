@@ -52,4 +52,4 @@ Measured on hosted runners (ubuntu-26.04, 16 GB, one compile job, all 65 modules
   31 min 56 s, kernel checks 18 min 6 s, drift 27 s.
 - Checker's own reduction, drift step skipped (run 46169026346, a branch dispatch): 1 h 42 min 38 s; compile
   27 min 26 s, kernel checks 1 h 14 min 27 s. The run stays inside the 350-minute limit and the 16 GB of the
-  runner, so the weekly schedule uses this mode.
+  runner, so the Sunday schedule uses this mode.
