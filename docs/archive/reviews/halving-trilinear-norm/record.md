@@ -14,3 +14,4 @@ The full gate is not run; the scheduled `lean` workflow compiles main.
 | The residual-risk sentence says the identity fails at other levels, a wider claim than was checked | Iceman contributor, on aacb0c32 | survives | the pull request says it fails at the sedenions, measured on one random triple (3747.3 against 4173.7) |
 
 The reader confirmed the coordinate order, the Gram determinant term by term and the decomposition of every octonion, and gave the verdict proceed.
+| The coordinate proof is stated over ℝ although it uses only a commutative ring with the identity as star | Codex, on a8b86e42 | survives | stated over every such ring |
