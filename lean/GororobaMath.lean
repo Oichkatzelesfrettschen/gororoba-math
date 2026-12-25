@@ -84,6 +84,7 @@ public import GororobaMath.CayleyDickson.Associator
 public import GororobaMath.CayleyDickson.Alternative
 public import GororobaMath.CayleyDickson.AlternativeCoordinates
 public import GororobaMath.CayleyDickson.AlternativeIdentities
+public import GororobaMath.CayleyDickson.JordanTripleIdentity
 public import GororobaMath.CayleyDickson.Artin
 public import GororobaMath.CayleyDickson.AffineStaples
 public import GororobaMath.CayleyDickson.Kaplansky
@@ -588,6 +589,7 @@ public import GororobaMath.CompositionAlgebra.Module.Unimodular
 public import GororobaMath.CompositionAlgebra.Module.VectorProduct
 public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.Defs
 public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.Moufang
+public import GororobaMath.CompositionAlgebra.Nonassociative.Alternative.TripleIdentity
 public import GororobaMath.CompositionAlgebra.Nonassociative.Associator
 public import GororobaMath.CompositionAlgebra.Nonassociative.Division
 public import GororobaMath.CompositionAlgebra.Nonassociative.Subalgebra
