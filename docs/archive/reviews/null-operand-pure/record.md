@@ -9,3 +9,6 @@ Checks on Lean 4.38.0-rc2 with the packages at the manifest revisions: `lake bui
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| The module does not name fields without a square root of -1 as uncovered | Iceman contributor, on 465c249e | survives | it names them (`ℚ`, `ZMod 3`) as not covered |
+| The prose states `P² = L² - β²` as an operator identity; the lemma is pointwise on `ker P` | Iceman contributor, on 465c249e | survives | the prose states the pointwise lemma `Tower.sq_eq_of_mem_ker` |
+| NullOperandCount.lean cites one of the two product lemmas it uses | Iceman contributor, on 465c249e | survives | it cites both |

@@ -9,8 +9,9 @@ public import GororobaMath.CayleyDickson.NullOperandCount
 Convention: `Tower K (k + 1)` is the Cayley-Dickson tower of `GororobaMath.CayleyDickson.Tower`
 over a field `K` with `2 ≠ 0`, a square root `ι` of `-1` and the identity as its star,
 `h = mk 0 1` is the doubling unit and `y = mk p q` has imaginary halves. For `β ≠ 0` put
-`P = L_(β h + y) = β E + L` with `E = L_h` and `L = L_y`. Then `E² = -1`, `E L = -L E` and
-`P² = L² - β²`. The map `S = ι E` is an involution that anticommutes with `L` and commutes with
+`P = L_(β h + y) = β E + L` with `E = L_h` and `L = L_y`. Then `E² = -1` and `E L = -L E`, so
+`P x = 0` gives `L (L x) = β² x` (`Tower.sq_eq_of_mem_ker`). The map `S = ι E` is an involution that
+anticommutes with `L` and commutes with
 `L²`, so it splits `W = ker (L² - β²)` into its parts `W₊` and `W₋` where `S = 1` and `S = -1`.
 The map `x ↦ (x - S x) / 2` sends `ker P` injectively into `W₋`, and `v ↦ v + (β ι)⁻¹ L v` sends
 `W₋` injectively into `ker P`; with `-ι` in place of `ι` the same holds for `W₊`. So
@@ -18,7 +19,7 @@ The map `x ↦ (x - S x) / 2` sends `ker P` injectively into `W₋`, and `v ↦ 
     2 · dim ker L_(β h + y) = dim ker (L_y² - β²),
 
 the case `α = 0` of `Tower.two_mul_finrank_ker_mulLeft_add`, over every field that holds a square
-root of `-1`.
+root of `-1`. A field without one, such as `ℚ` or `ZMod 3`, is not covered here.
 
 ## Main results
 
