@@ -296,6 +296,7 @@ public import GororobaMath.KernelMap.TwoTermBins
 public import GororobaMath.CayleyDickson.BasisIsometry
 public import GororobaMath.CayleyDickson.AlternativityDefect
 public import GororobaMath.CayleyDickson.DoublingCommutator
+public import GororobaMath.CayleyDickson.DoublingFormulas
 public import GororobaMath.CayleyDickson.DoublingUnit
 public import GororobaMath.CayleyDickson.CommonKernelParity
 public import GororobaMath.KernelMap.EstimatorReadings
