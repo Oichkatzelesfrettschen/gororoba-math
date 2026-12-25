@@ -19,7 +19,7 @@ field is `v / c ^ 2` times that. An isolated sheet has half of each field on eit
 flux and energy density are a quarter of the values here; the ratio of the two is the same. The
 model has no edge, curvature or acceleration.
 
-The last two theorems concern a free massive body instead: `m₀` is its rest mass, `m` its
+The last three theorems concern a free massive body instead: `m₀` is its rest mass, `m` its
 relativistic mass at speed `v`, its momentum is `m * v` and its energy `m * c ^ 2`.
 -/
 
@@ -125,6 +125,24 @@ theorem rearranged_energy {m m₀ : ℝ} (h₀ : m₀ ≠ 0) (hc : 0 < c) (hv : 
   calc (m * v) ^ 2 * c ^ 2 * (m ^ 2 / m₀ ^ 2) * ((c - v) / v)
       = m ^ 2 * v * c ^ 2 * (m ^ 2 * (c - v) / m₀ ^ 2) := by field_simp
     _ = (m * c ^ 2) ^ 2 * (v / (c + v)) := by rw [k]; field_simp
+
+/-- Between zero and `c`, the relation `m ^ 2 / m₀ ^ 2 = c ^ 2 * (c - v) / v ^ 3` holds at one speed
+alone, the positive root of `v ^ 2 + c * v = c ^ 2`, which is `(√5 - 1) / 2` times `c`. -/
+theorem second_assignment_iff {m m₀ : ℝ} (h₀ : m₀ ≠ 0) (hv : 0 < v) (hvc : v < c)
+    (rel : m ^ 2 * (c ^ 2 - v ^ 2) = m₀ ^ 2 * c ^ 2) :
+    m ^ 2 / m₀ ^ 2 = c ^ 2 * (c - v) / v ^ 3 ↔ v ^ 2 + c * v = c ^ 2 := by
+  have hc : 0 < c := hv.trans hvc
+  have d : (c - v) * (c + v) ≠ 0 := mul_ne_zero (by linarith) (by positivity)
+  have k : m ^ 2 / m₀ ^ 2 = c ^ 2 / ((c - v) * (c + v)) := by
+    rw [div_eq_div_iff (pow_ne_zero 2 h₀) d]
+    linear_combination rel
+  rw [k, div_eq_div_iff d (pow_ne_zero 3 hv.ne')]
+  constructor
+  · intro e
+    have z : c ^ 3 * (v ^ 2 + c * v - c ^ 2) = 0 := by linear_combination e
+    linarith [(mul_eq_zero.mp z).resolve_left (pow_ne_zero 3 hc.ne')]
+  · intro e
+    linear_combination c ^ 3 * e
 
 end
 

@@ -62,8 +62,8 @@ theorem energy_div_length (hh : 0 < h) (hc : 0 < c) (hG : 0 < G) :
   rw [mass_eq hh hc hG, force]
   field_simp
 
-/-- An inverse-square force of coupling `g` has size `g` times the force scale at the Planck
-length. -/
+/-- The value of the inverse-square law `g * h * c / r ^ 2` at the Planck length is `g` times the force
+scale. -/
 theorem coupled_force (g : ℝ) (hh : 0 < h) (hc : 0 < c) (hG : 0 < G) :
     g * h * c / length h c G ^ 2 = g * force c G := by
   rw [length_sq hh hc hG, force]
