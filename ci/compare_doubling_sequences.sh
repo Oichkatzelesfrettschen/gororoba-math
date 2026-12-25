@@ -11,7 +11,7 @@
 set -eu
 
 PYTHON=${PYTHON:-python3}
-for tool in git lake cmp "$PYTHON"; do
+for tool in git lake cmp diff grep sha256sum "$PYTHON"; do
   command -v "$tool" >/dev/null || {
     echo "compare_doubling_sequences: $tool is not on PATH" >&2
     exit 2

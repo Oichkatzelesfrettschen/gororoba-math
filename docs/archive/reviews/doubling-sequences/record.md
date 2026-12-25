@@ -11,3 +11,10 @@ identical, 4368 lines, and the table with one constant negated rejected. The ful
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| The docstring says "algebra isomorphic" although nothing proves that the map fixes 1 | Iceman contributor, on 7b3d74da | survives | `Tower.seqIso_one` proves it |
+| DoublingFormulas.lean says each map fixes 1, which it does not prove | Iceman contributor, on 7b3d74da | survives | it names what it proves and points to `Tower.seqIso_one` |
+| `formulaMul` sends every index from 3 on to formula 3 | Iceman contributor, on 7b3d74da | survives | the docstring says so; `seqMul` passes only indices below 4 |
+| The comparison uses diff, grep and sha256sum without checking for them | Iceman contributor, on 7b3d74da | survives | the tool check names them |
+| The mutant negates one constant and so shows only that the comparison is not vacuous | Iceman contributor, on 7b3d74da | boundary | the exhaustive comparison of 84 tables covers wrong formulas, orders and signs |
+
+The reader confirmed the order of the formulas and levels, the coordinate order of the table and the induction.

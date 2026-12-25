@@ -16,7 +16,10 @@ quaternions to an algebra with a multiplicative norm:
 The third is the opposite product, `(c, d) (a, b)`; the second is the doubling product over the
 opposite algebra of the lower level; the first is its opposite. Taken in the order listed, they
 become the Cayley-Dickson product under `(a, b) ↦ (a, -b*)`, `(a, b) ↦ (a*, b*)` and `x ↦ x*`.
-Each map is an involution, fixes `1` and commutes with the star. Applied at every level, they give
+The first two maps are involutions that commute with the star (`Tower.starHalves_involutive`,
+`Tower.negStar_involutive`, `Tower.star_starHalves`, `Tower.star_negStar`), as the star is;
+`Tower.seqIso_one` of `GororobaMath.CayleyDickson.DoublingSequences` shows that all three fix `1`.
+Applied at every level, they give
 the isomorphisms with values `±e_k` on the basis units that A5-799 finds for every sequence of the
 four formulas; the induction over a sequence, which needs a definition of the mixed tower, is not
 stated here, nor is the census that only these four of 256 formulas give a multiplicative norm.

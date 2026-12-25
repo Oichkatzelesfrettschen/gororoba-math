@@ -21,13 +21,15 @@ additive bijection that applies, at each level, the map of
 `GororobaMath.CayleyDickson.DoublingFormulas` for the formula used there: the identity on the halves
 for formula 0, `(a, b) ↦ (a, -b*)` for 1,
 `(a, b) ↦ (a*, b*)` for 2 and `x ↦ x*` for 3, each after the map of the level below. By induction
-on `n` it carries `seqMul n f` to the Cayley-Dickson product and commutes with the star, so every
-sequence of the four formulas gives an algebra isomorphic to the tower (row A5-799 of
+on `n` it carries `seqMul n f` to the Cayley-Dickson product, fixes `1` and commutes with the star,
+so every sequence of the four formulas gives an algebra with star isomorphic to the tower
+(row A5-799 of
 gororoba-quantum). The census of the 256 formulas is not stated here.
 
 ## Main results
 
 * `Tower.seqIso_star`: `seqIso` commutes with the star.
+* `Tower.seqIso_one`: `seqIso` fixes `1`.
 * `Tower.seqIso_seqMul`: `seqIso (seqMul x y) = seqIso x * seqIso y`.
 -/
 
@@ -39,7 +41,8 @@ namespace Tower
 
 variable {R : Type*} [NonAssocRing R] [StarRing R]
 
-/-- The doubling product of formula `i` over a product `m` of the level below. -/
+/-- The doubling product of formula `i` over a product `m` of the level below; every `i ≥ 3` gives
+formula 3, and `seqMul` passes only `i < 4`. -/
 def formulaMul {n : ℕ} (i : ℕ) (m : Tower R n → Tower R n → Tower R n) :
     Tower R (n + 1) → Tower R (n + 1) → Tower R (n + 1)
   | ⟨a, b⟩, ⟨c, d⟩ =>
@@ -156,6 +159,29 @@ theorem formulaIso_formulaMul {n : ℕ} (i : ℕ) (p : Tower R n ≃+ Tower R n)
     rw [pairEquiv_mk, pairEquiv_mk, pairEquiv_mk, starAddEquiv_apply, starAddEquiv_apply,
       starAddEquiv_apply, map_sub, map_add, hm, hm, hm, hm, hp, hp]
     exact star_mk_opposite (p a) (p b) (p c) (p d)
+
+omit [StarRing R] in
+theorem pairEquiv_one_zero {n : ℕ} [StarRing R] (e₁ e₂ : Tower R n ≃+ Tower R n) (h1 : e₁ 1 = 1) :
+    pairEquiv e₁ e₂ (mk 1 0) = mk 1 0 := by
+  rw [pairEquiv_mk, h1, map_zero]
+
+theorem formulaIso_one {n : ℕ} (i : ℕ) (p : Tower R n ≃+ Tower R n) (h1 : p 1 = 1) :
+    formulaIso i p 1 = 1 := by
+  rw [one_eq_mk]
+  match i with
+  | 0 => exact pairEquiv_one_zero p p h1
+  | 1 => exact pairEquiv_one_zero p _ h1
+  | 2 =>
+    change pairEquiv (p.trans starAddEquiv) (p.trans starAddEquiv) (mk 1 0) = mk 1 0
+    rw [pairEquiv_mk]
+    simp only [AddEquiv.trans_apply, starAddEquiv_apply, h1, star_one, map_zero]
+  | j + 3 =>
+    change starAddEquiv (pairEquiv p p (mk 1 0)) = mk 1 0
+    rw [pairEquiv_one_zero p p h1, starAddEquiv_apply, star_mk, star_one, neg_zero]
+
+theorem seqIso_one : ∀ (n : ℕ) (f : Fin n → Fin 4), seqIso (R := R) n f 1 = 1
+  | 0, _ => rfl
+  | n + 1, _f => formulaIso_one _ _ (seqIso_one n _)
 
 theorem seqIso_seqMul : ∀ (n : ℕ) (f : Fin n → Fin 4) (x y : Tower R n),
     seqIso n f (seqMul n f x y) = seqIso n f x * seqIso n f y
