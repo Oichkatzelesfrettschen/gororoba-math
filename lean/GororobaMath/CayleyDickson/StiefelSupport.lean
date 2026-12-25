@@ -4,6 +4,7 @@ module
 public import GororobaMath.CayleyDickson.DoublingUnit
 public import GororobaMath.CayleyDickson.NewestLiftOperator
 public import GororobaMath.CayleyDickson.ScalarMutation
+public import GororobaMath.CayleyDickson.StiefelEveryDimension
 public import GororobaMath.CayleyDickson.StiefelRealZeroDivisor
 public import GororobaMath.CayleyDickson.ZeroDivisors
 
@@ -11,12 +12,14 @@ public import GororobaMath.CayleyDickson.ZeroDivisors
 # Stiefel elements on at most four coordinates are zero divisors at every level
 
 `Tower R (k + 1)` is the `(k + 1)`-fold Cayley-Dickson double of `R`, and `mk p q` is an element of
-the next level. It is a Stiefel element when `p` and `q` are pure, orthogonal and of equal norm.
+the next level. It is a Stiefel element when `p` and `q` are pure, orthogonal and of equal nonzero
+norm; the zero-divisor theorems below also hold for `p = q = 0`, which they do not exclude.
 `Tower.stiefel_zero_divisor_of_card_le_four` states that a real Stiefel element is a zero divisor
 at every level from 4 on when at most four basis indices carry a nonzero coordinate of `p` or
 `q`. `Tower.exists_stiefel_invertible_real` of
 `GororobaMath.CayleyDickson.StiefelEveryDimension` gives, at every level from 6 on, a Stiefel
-element that is no zero divisor.
+element that is no zero divisor. Every annihilator below stands on the right; over the reals
+`Tower.mul_eq_zero_rev` makes the same element an annihilator on the left.
 
 Mechanism. Let `i` be the newest unit of the level of `p` and `q`.
 
@@ -24,7 +27,7 @@ Mechanism. Let `i` be the newest unit of the level of `p` and `q`.
   of coordinates). Then `mk p q` is a sum `A + B` with `A = mk a (i a)` and `B = mk b (-(i b))`,
   where `a` and `b` are orthogonal over the span of `1` and `i`. Both products `A * B` and
   `B * A` vanish, the square of a pure element is minus its norm, and `|B|² A - |A|² B` is the
-  annihilator. This is the Stiefel case of Theorem 1.5 of Biss, Christensen, Dugger and Isaksen,
+  annihilator; when `a` or `b` is zero, a summand of the other shape annihilates the remaining one. This is the Stiefel case of Theorem 1.5 of Biss, Christensen, Dugger and Isaksen,
   *Large annihilators in Cayley-Dickson algebras II* (math/0702075).
 * A half has a coordinate at `i`. Over the complexification `p + ι q = ζ i + u` with `ζ ≠ 0` and
   `u` on three basis elements. A nonzero `x` with `u (u x) = ζ² x`, orthogonal to `u` over the
@@ -40,6 +43,8 @@ Mechanism. Let `i` be the newest unit of the level of `p` and `q`.
 * `Tower.exists_annihilator_of_square`: the annihilator from a solution of `u (u x) = ζ² x`, over
   every field with `2 ≠ 0` and a square root of `-1`.
 * `Tower.stiefel_zero_divisor_of_card_le_four`: real Stiefel elements on at most four coordinates.
+* `Tower.isLeast_card_stiefel_regular`: five is the least number of basis indices of a real Stiefel
+  element that is no zero divisor, at every level from 6 on.
 -/
 
 @[expose] public section
@@ -813,6 +818,32 @@ theorem stiefel_zero_divisor_of_card_le_four {k : ℕ} (hk : 2 ≤ k) {p q : Tow
     (p := P) (q := Q) I_mul_I hζ (by rw [re_map, hp, _root_.map_zero])
     (by rw [re_map, hq, _root_.map_zero]) hi.1 hj.1 hl.1 hi.2 hj.2 hl.2 hij hil hjl hdec hzz
   exact exists_real_annihilator (y := mk p q) hx0 hx
+
+/-- At every level from 6 on, five is the least number of basis indices that hold all coordinates of
+the two halves of a real Stiefel element that is no left zero divisor. -/
+theorem isLeast_card_stiefel_regular {k : ℕ} (hk : 5 ≤ k) :
+    IsLeast {n | ∃ (p q : Tower ℝ k) (S : Finset (BitVec k)), S.card = n ∧
+      (∀ b ∉ S, (basis ℝ k).repr p b = 0) ∧ (∀ b ∉ S, (basis ℝ k).repr q b = 0) ∧
+      re k p = 0 ∧ re k q = 0 ∧ dot k p p = dot k q q ∧ dot k p p ≠ 0 ∧ dot k p q = 0 ∧
+      ∀ x : Tower ℝ (k + 1), mk p q * x = 0 → x = 0} 5 := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  have lower : ∀ (p q : Tower ℝ (j + 1)) (S : Finset (BitVec (j + 1))),
+      (∀ b ∉ S, (basis ℝ (j + 1)).repr p b = 0) → (∀ b ∉ S, (basis ℝ (j + 1)).repr q b = 0) →
+      re (j + 1) p = 0 → re (j + 1) q = 0 → dot (j + 1) p p = dot (j + 1) q q →
+      dot (j + 1) p q = 0 → (∀ x : Tower ℝ (j + 1 + 1), mk p q * x = 0 → x = 0) →
+      5 ≤ S.card := by
+    intro p q S hpS hqS hp hq hpp hpq h
+    by_contra hc
+    obtain ⟨x, hx0, hx⟩ := stiefel_zero_divisor_of_card_le_four (by omega) hp hq hpp hpq S
+      (by omega) hpS hqS
+    exact hx0 (h x hx)
+  constructor
+  · obtain ⟨p, q, S, hS, hpS, hqS, hp, hq, hpp, hp0, hpq, h⟩ :=
+      exists_stiefel_regular_card_le_five hk
+    exact ⟨p, q, S, le_antisymm hS (lower p q S hpS hqS hp hq hpp hpq h), hpS, hqS, hp, hq, hpp,
+      hp0, hpq, h⟩
+  · rintro n ⟨p, q, S, rfl, hpS, hqS, hp, hq, hpp, -, hpq, h⟩
+    exact lower p q S hpS hqS hp hq hpp hpq h
 
 end Real
 

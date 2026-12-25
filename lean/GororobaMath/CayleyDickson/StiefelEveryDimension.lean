@@ -26,8 +26,9 @@ quarters satisfy the same system and the second halves a system of right product
 `mk u v * mk a 0 = mk (u * a) (v * star a)`. One more doubling carries `RightSystem` for
 `a, b, c` into itself and into the one for `star a, star b, star c`. So the zero solution is the
 only one at every level once it is at level 4, where three square integer systems of order 64
-remain. The exact inverses of the first two are the certificates below; the third is the second one
-under the automorphism `e_p ↦ χ(p) e_p` with the sign character `χ` that is `-1` on `1`, `2`, `4` and `1` on `8`.
+remain. The exact inverses of the first two are the certificates below; the third is the second
+under the automorphism `e_p ↦ χ(p) e_p` with the sign character `χ` that is `-1` on `1`, `2`, `4`
+and `1` on `8`.
 
 ## Main results
 
@@ -37,6 +38,8 @@ under the automorphism `e_p ↦ χ(p) e_p` with the sign character `χ` that is 
   `h = 2 ^ (n - 1)` and `s = h / 2`, at level `n = 4 + m + 2`.
 * `Tower.exists_stiefel_regular`: for `k ≥ 5`, level `k + 1` has a Stiefel element with injective
   left multiplication, over every domain of characteristic zero.
+* `Tower.exists_stiefel_regular_card_le_five`: over the reals, five basis indices hold all coordinates
+  of the two halves of such an element.
 * `Tower.exists_stiefel_invertible_real`: over `ℝ` it is a zero divisor on neither side and left
   multiplication by it is bijective.
 -/
@@ -80,7 +83,7 @@ theorem star_mk_zero {k : ℕ} (a : Tower R k) : star (mk a 0) = mk (star a) 0 :
   rw [star_mk, neg_zero]
 
 omit [CommRing R] [StarRing R] in
-theorem exists_mk {k : ℕ} (x : Tower R (k + 1)) : ∃ u v : Tower R k, x = mk u v := by
+private theorem exists_mk {k : ℕ} (x : Tower R (k + 1)) : ∃ u v : Tower R k, x = mk u v := by
   rcases x with ⟨u, v⟩
   exact ⟨u, v, rfl⟩
 
@@ -999,6 +1002,30 @@ theorem mk_stiefelP_stiefelQ (m : ℕ) :
   simp only [smul_mk, add_mk, smul_zero, add_zero, zero_add]
 
 omit [TrivialStar R] in
+/-- The two halves of the element in the basis: `e_12 + e_15 + e_s + e_(s + 7)` and `2 e_2` with
+`s = 2 ^ (4 + m)`. -/
+theorem stiefelP_stiefelQ_eq (m : ℕ) :
+    stiefelP R m = e R (4 + m + 1) (BitVec.ofNat _ 12) + e R (4 + m + 1) (BitVec.ofNat _ 15) +
+        e R (4 + m + 1) (BitVec.ofNat _ (2 ^ (4 + m))) +
+        e R (4 + m + 1) (BitVec.ofNat _ (2 ^ (4 + m) + 7)) ∧
+      stiefelQ R m = (2 : R) • e R (4 + m + 1) (BitVec.ofNat _ 2) := by
+  have h16 : 16 ≤ 2 ^ (4 + m) := by
+    calc 16 = 2 ^ 4 := by norm_num
+      _ ≤ 2 ^ (4 + m) := Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right 4 m)
+  have hone : (1 : Tower R 4) = e R 4 (BitVec.ofNat 4 0) := by simp
+  have hs : mk 0 (e R (4 + m) (BitVec.ofNat (4 + m) 0)) =
+      e R (4 + m + 1) (BitVec.ofNat (4 + m + 1) (2 ^ (4 + m))) := by
+    simpa only [Nat.add_zero] using mk_zero_e_ofNat (R := R) (k := 4 + m) (i := 0) (by omega)
+  refine ⟨?_, ?_⟩
+  · rw [stiefelP, hone, lift_add, lift_add, lift_e_ofNat (by norm_num), lift_e_ofNat (by norm_num),
+      lift_e_ofNat (by norm_num), lift_e_ofNat (by norm_num),
+      ← mk_e_ofNat_zero (i := 12) (by omega), ← mk_e_ofNat_zero (i := 15) (by omega),
+      ← mk_zero_e_ofNat (i := 7) (by omega), ← hs]
+    simp only [add_mk, add_zero, zero_add]
+  · rw [stiefelQ, lift_smul_lift, lift_e_ofNat (by norm_num),
+      ← mk_e_ofNat_zero (i := 2) (by omega), smul_mk, smul_zero]
+
+omit [TrivialStar R] in
 theorem re_lift (j : ℕ) : ∀ (m : ℕ) (x : Tower R j), re (j + m) (lift j m x) = re j x
   | 0, _ => rfl
   | m + 1, x => re_lift j m x
@@ -1042,6 +1069,30 @@ theorem exists_stiefel_regular [IsDomain R] [CharZero R] {k : ℕ} (hk : 5 ≤ k
 
 end Base
 
+/-- The Stiefel element is no left zero divisor, and five basis indices hold all coordinates of its
+two halves. -/
+theorem exists_stiefel_regular_card_le_five {k : ℕ} (hk : 5 ≤ k) :
+    ∃ (p q : Tower ℝ k) (S : Finset (BitVec k)), S.card ≤ 5 ∧
+      (∀ b ∉ S, (basis ℝ k).repr p b = 0) ∧ (∀ b ∉ S, (basis ℝ k).repr q b = 0) ∧
+      re k p = 0 ∧ re k q = 0 ∧ dot k p p = dot k q q ∧ dot k p p ≠ 0 ∧ dot k p q = 0 ∧
+      ∀ x : Tower ℝ (k + 1), mk p q * x = 0 → x = 0 := by
+  obtain ⟨m, rfl⟩ : ∃ m, k = 4 + m + 1 := ⟨k - 5, by omega⟩
+  obtain ⟨h1, h2, h3, h4, h5⟩ := stiefelP_stiefelQ_conditions (R := ℝ) m
+  obtain ⟨hP, hQ⟩ := stiefelP_stiefelQ_eq (R := ℝ) m
+  refine ⟨stiefelP ℝ m, stiefelQ ℝ m, {BitVec.ofNat _ 12, BitVec.ofNat _ 15,
+    BitVec.ofNat _ (2 ^ (4 + m)), BitVec.ofNat _ (2 ^ (4 + m) + 7), BitVec.ofNat _ 2},
+    Finset.card_le_five, fun b hb => ?_, fun b hb => ?_, h1, h2, h3.trans h4.symm,
+    by rw [h3]; norm_num, h5, fun x => stiefel_mul_eq_zero m⟩
+  all_goals
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb
+    obtain ⟨b1, b2, b3, b4, b5⟩ := hb
+  · rw [hP]
+    simp only [_root_.map_add, add_apply, repr_e, ite_eq_right (Ne.symm b1),
+      ite_eq_right (Ne.symm b2), ite_eq_right (Ne.symm b3), ite_eq_right (Ne.symm b4),
+      add_zero]
+  · rw [hQ]
+    simp only [_root_.map_smul, smul_apply, repr_e, ite_eq_right (Ne.symm b5), smul_zero]
+
 /-- Over the real numbers the Stiefel element is no zero divisor on either side, and left
 multiplication by it is bijective. -/
 theorem exists_stiefel_invertible_real {k : ℕ} (hk : 5 ≤ k) :
@@ -1055,7 +1106,6 @@ theorem exists_stiefel_invertible_real {k : ℕ} (hk : 5 ≤ k) :
   exact ⟨p, q, h1, h2, h3, h4, h5, h6,
     fun x hx => h6 x (mul_eq_zero_rev mul_self_nonneg hx),
     hinj, LinearMap.injective_iff_surjective.1 hinj⟩
-
 
 end Tower
 
