@@ -278,7 +278,7 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   (`Challenge.SchurPfaffianSix`). The comparator then checked the theorem
   statements over the solution's definition and rejected a wrong
   exponent; a changed definition was not tested.
-- The claims ledger `ci/claims/ledger.tsv` places each stated mathematical
+- The claims ledger, `ci/claims/ledger.tsv` with `ledger_resolved.tsv` beside it, places each stated mathematical
   claim of gororoba-open and gororoba-quantum by the clauses above and
   records its formal status; `ci/check_claims_ledger.py`, which `ci/check.sh`
   runs, checks its rules and that each proof entry names a declaration of

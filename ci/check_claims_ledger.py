@@ -1,14 +1,20 @@
-"""Claims ledger check: ci/claims/ledger.tsv against the library and the Rocq trees.
+"""Claims ledger check: the two ledger files of ci/claims against the library and the Rocq trees.
 
 Usage:
 
-    "$PYTHON" -I ci/check_claims_ledger.py
+    "$PYTHON" -I ci/check_claims_ledger.py [--sort]
 
 The ledger (ci/claims/README.md) holds one row per stated mathematical claim of
 gororoba-open and gororoba-quantum, with its placement and its formal status.
-This script checks, from the repository root it sits under:
+ci/claims/ledger.tsv holds the rows with work left (partial, owed) and
+ci/claims/ledger_resolved.tsv the others (proved, no-proof-owed). --sort files
+every row by its status and writes both files in source order; it refuses a
+missing header, a wrong cell count, an unknown status and a repeated source, and leaves the other
+rules to the check. Without it this script checks, from the repository root it sits under:
 
-1. The header line and the eight columns of every row.
+1. The header line of both files, the eight columns of every row, and that each
+   row sits in the file of its status, in ascending source order there. The
+   other rules read the rows of both files as one list.
 2. The sources: each has one of the three locator forms of the README
    (gororoba-open:C-NNN, gororoba-open:doc:PATH.md:LINE,
    gororoba-quantum:docs/PATH:LINE#LABEL), and the sources are unique and in
@@ -62,6 +68,9 @@ ROOT = Path(__file__).resolve().parent.parent
 HEADER = ["source", "statement", "quantifier", "placement", "clause", "status", "proof", "note"]
 LIST_HEADER = ["source", "proof_file"]
 EXPECTED_HEADER = ["source", "commit", "sha256"]
+OPEN_LEDGER = "ci/claims/ledger.tsv"
+RESOLVED_LEDGER = "ci/claims/ledger_resolved.tsv"
+RESOLVED_STATUSES = ("proved", "no-proof-owed")
 QUANTIFIERS = ("every-level", "ring-class", "concrete-table", "numeric", "other")
 PLACEMENTS = ("lean", "rocq", "both", "none")
 STATUSES = ("proved", "partial", "owed", "no-proof-owed")
@@ -116,6 +125,7 @@ def load_headline() -> ModuleType:
 
 @dataclass
 class Inputs:
+    tables: dict[str, list[list[str]]]
     rows: list[list[str]]
     unlinked: list[list[str]]
     expected: list[list[str]]
@@ -127,6 +137,69 @@ class Inputs:
 def split_table(text: str) -> list[list[str]]:
     """The tab-separated lines of a table, empty lines dropped."""
     return [line.split("\t") for line in text.splitlines() if line]
+
+
+def ledger_file(row: list[str]) -> str:
+    """The file that holds a row of this status."""
+    return RESOLVED_LEDGER if row[5] in RESOLVED_STATUSES else OPEN_LEDGER
+
+
+def read_tables() -> dict[str, list[list[str]]]:
+    return {name: split_table((ROOT / name).read_text(encoding="utf-8")) for name in (OPEN_LEDGER, RESOLVED_LEDGER)}
+
+
+def joined(tables: dict[str, list[list[str]]]) -> list[list[str]]:
+    """The header and the rows of both files, in source order."""
+    return [HEADER, *sorted((row for table in tables.values() for row in table[1:]), key=lambda row: row[0])]
+
+
+def check_tables(tables: dict[str, list[list[str]]]) -> list[str]:
+    failures: list[str] = []
+    for name, table in tables.items():
+        if not table or table[0] != HEADER:
+            failures.append(f"{name}: the header is not " + "\t".join(HEADER))
+            continue
+        for number, row in enumerate(table[1:], start=2):
+            if len(row) != len(HEADER):
+                failures.append(f"{name}:{number}: {len(row)} columns, not {len(HEADER)}")
+            elif ledger_file(row) != name:
+                failures.append(f"{name}:{number}: {row[0]} reads {row[5]} and belongs in {ledger_file(row)} (--sort)")
+        for number, (before, after) in enumerate(zip(table[1:], table[2:], strict=False), start=3):
+            if before[0] >= after[0]:
+                failures.append(f"{name}:{number}: the source {after[0]} does not sort after {before[0]}")
+    return failures
+
+
+def sort_tables() -> int:
+    tables = read_tables()
+    for name, table in tables.items():
+        for number, row in enumerate(table, start=1):
+            if len(row) != len(HEADER) or (number == 1) != (row == HEADER) or (number > 1 and row[5] not in STATUSES):
+                print(f"{name}:{number}: not a header or a row with a known status; no file written", file=sys.stderr)
+                return 1
+        if not table:
+            print(f"{name}: empty; no file written", file=sys.stderr)
+            return 1
+    rows = joined(tables)
+    for before, after in zip(rows[1:], rows[2:], strict=False):
+        if before[0] == after[0]:
+            print(f"claims ledger: the source {after[0]} stands twice; no file written", file=sys.stderr)
+            return 1
+    held = {name: [row for row in rows[1:] if ledger_file(row) == name] for name in tables}
+    staged = {name: ROOT / (name + ".staged") for name in tables}
+    # Both files are written before either is replaced, since a moved row would otherwise be in neither.
+    try:
+        for name, path in staged.items():
+            path.write_text("".join("\t".join(row) + "\n" for row in [HEADER, *held[name]]), encoding="utf-8")
+    except OSError:
+        for path in staged.values():
+            if path.is_file():
+                path.unlink()
+        raise
+    for name, path in staged.items():
+        path.replace(ROOT / name)
+        print(f"check_claims_ledger: {name} holds {len(held[name])} rows")
+    return 0
 
 
 def split_proof(entry: str) -> tuple[str, str]:
@@ -245,7 +318,7 @@ def check_expected(inputs: Inputs, sources: list[str]) -> list[str]:
     missing = sorted(wanted - held)
     extra = sorted(held - wanted)
     if missing:
-        failures.append(f"ci/claims/ledger.tsv: {len(missing)} expected claims have no row, the first {missing[0]}")
+        failures.append(f"claims ledger: {len(missing)} expected claims have no row, the first {missing[0]}")
     if extra:
         failures.append(f"{where}: {len(extra)} ledger rows are not listed, the first {extra[0]}")
     return failures
@@ -253,18 +326,18 @@ def check_expected(inputs: Inputs, sources: list[str]) -> list[str]:
 
 def check(inputs: Inputs) -> list[str]:
     if not inputs.rows or inputs.rows[0] != HEADER:
-        return ["ci/claims/ledger.tsv: the header is not " + "\t".join(HEADER)]
+        return ["claims ledger: the header is not " + "\t".join(HEADER)]
     declared = {path: load_headline().lean_declarations(text) for path, text in inputs.lean.items()}
     proved = {path: load_headline().rocq_theorems(text) for path, text in inputs.rocq.items()}
-    failures: list[str] = []
-    for number, row in enumerate(inputs.rows[1:], start=2):
-        failures.extend(check_row(f"ci/claims/ledger.tsv:{number}", row, inputs, declared, proved))
+    failures = check_tables(inputs.tables)
+    for row in inputs.rows[1:]:
+        failures.extend(check_row(f"claims ledger, {row[0]}", row, inputs, declared, proved))
     sources = [row[0] for row in inputs.rows[1:]]
-    for number, (before, after) in enumerate(zip(sources, sources[1:], strict=False), start=3):
+    for before, after in zip(sources, sources[1:], strict=False):
         if before == after:
-            failures.append(f"ci/claims/ledger.tsv:{number}: the source {after} repeats")
+            failures.append(f"claims ledger: the source {after} repeats")
         elif before > after:
-            failures.append(f"ci/claims/ledger.tsv:{number}: the source {after} sorts before {before}")
+            failures.append(f"claims ledger: the source {after} sorts before {before}")
     failures.extend(check_unlinked(inputs, set(sources)))
     failures.extend(check_expected(inputs, sources))
     return failures
@@ -272,10 +345,10 @@ def check(inputs: Inputs) -> list[str]:
 
 def read_inputs() -> Inputs:
     base = load_headline().read_inputs()
-    rows = split_table((ROOT / "ci/claims/ledger.tsv").read_text(encoding="utf-8"))
+    tables = read_tables()
     unlinked = split_table((ROOT / "ci/claims/unlinked-proof-files.tsv").read_text(encoding="utf-8"))
     expected = split_table((ROOT / "ci/claims/expected-sources.tsv").read_text(encoding="utf-8"))
-    return Inputs(rows, unlinked, expected, base.lean, base.rocq, base.projects)
+    return Inputs(tables, joined(tables), unlinked, expected, base.lean, base.rocq, base.projects)
 
 
 def first_proof(good: Inputs, suffix: str) -> tuple[int, str, str]:
@@ -321,6 +394,16 @@ def mutants(good: Inputs) -> dict[str, Inputs]:
     none = find_row(good, "no-proof-owed")
     lean_placed = find_row(good, "partial", "lean")
     proof = good.rows[proved][6]
+    opened, resolved = good.tables[OPEN_LEDGER], good.tables[RESOLVED_LEDGER]
+
+    def with_tables(opened: list[list[str]], resolved: list[list[str]]) -> Inputs:
+        return replace(good, tables={OPEN_LEDGER: opened, RESOLVED_LEDGER: resolved})
+
+    # The moved row stands in source order, so the status rule alone can refuse it.
+    cases["a resolved row in the open file"] = with_tables(joined({"": [HEADER, *opened[1:], resolved[1]]}), resolved)
+    cases["an open row in the resolved file"] = with_tables(opened, joined({"": [HEADER, *resolved[1:], opened[1]]}))
+    cases["a ledger file out of order"] = with_tables([opened[0], opened[2], opened[1], *opened[3:]], resolved)
+    cases["a resolved file without its header"] = with_tables(opened, resolved[1:])
     cases["a wrong header"] = with_rows([[*good.rows[0][:-1], "notes"], *good.rows[1:]])
     cases["a row of seven columns"] = with_rows([*good.rows, good.rows[1][:-1]])
     swapped = [list(row) for row in good.rows]
@@ -413,7 +496,7 @@ def controls(good: Inputs) -> dict[str, Inputs]:
 
 def run() -> int:
     good = read_inputs()
-    if len(good.rows) < 4 or len(good.unlinked) < 4 or len(good.expected) < 4:
+    if min(map(len, good.tables.values())) < 4 or len(good.unlinked) < 4 or len(good.expected) < 4:
         print("check_claims_ledger: the calibration needs at least three rows in each table", file=sys.stderr)
         return 2
     baseline = check(good)
@@ -430,13 +513,17 @@ def run() -> int:
         print(failure, file=sys.stderr)
     if baseline:
         return 1
-    print(f"check_claims_ledger: {len(good.rows) - 1} ledger rows match the library and the Rocq trees")
+    counts = ", ".join(f"{len(table) - 1} in {name}" for name, table in good.tables.items())
+    print(f"check_claims_ledger: {len(good.rows) - 1} ledger rows match the library and the Rocq trees ({counts})")
     return 0
 
 
 def main() -> int:
+    if sys.argv[1:] not in ([], ["--sort"]):
+        print("usage: check_claims_ledger.py [--sort]", file=sys.stderr)
+        return 2
     try:
-        return run()
+        return sort_tables() if sys.argv[1:] else run()
     except (OSError, ValueError, LookupError, ImportError, subprocess.SubprocessError) as error:
         print(f"check_claims_ledger: {error}", file=sys.stderr)
         return 2

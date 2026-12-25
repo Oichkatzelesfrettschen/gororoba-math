@@ -53,7 +53,8 @@
 #      with its tracking issue or to name a theorem of a project-listed Rocq
 #      source.
 #   9. ci/check_claims_ledger.py calibrates itself on known-bad copies of its
-#      inputs and then requires every row of ci/claims/ledger.tsv to hold the
+#      inputs and then requires every row of ci/claims/ledger.tsv and of
+#      ledger_resolved.tsv beside it to sit in the file of its status, with the
 #      columns, enumerations and status rules of ci/claims/README.md and every
 #      proof entry to name a declaration of the library or of a project-listed
 #      Rocq source, and the ledger sources to equal those of

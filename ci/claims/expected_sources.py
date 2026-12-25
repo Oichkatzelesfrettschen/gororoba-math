@@ -4,7 +4,7 @@ Usage:
 
     GOROROBA_OPEN=PATH GOROROBA_QUANTUM=PATH "$PYTHON" -I ci/claims/expected_sources.py [--write]
 
-ci/claims/expected-sources.tsv lists the claims that ci/claims/ledger.tsv must
+ci/claims/expected-sources.tsv lists the claims that the ledger files must
 hold: the source locator, the commit of its repository at which the claim was
 read, and the sha256 of the source text there. ci/check_claims_ledger.py, in the
 admission gate, requires the ledger sources to equal the listed ones. This
@@ -60,7 +60,7 @@ from pathlib import Path
 import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-LEDGER = ROOT / "ci" / "claims" / "ledger.tsv"
+LEDGERS = tuple(ROOT / "ci" / "claims" / name for name in ("ledger.tsv", "ledger_resolved.tsv"))
 EXPECTED = ROOT / "ci" / "claims" / "expected-sources.tsv"
 HEADER = ["source", "commit", "sha256"]
 OPEN_COMMIT = "fab09ab0a25fadf9ba3b28ec362ce97acaf3e263"
@@ -219,6 +219,14 @@ def read_table(path: Path) -> list[list[str]]:
     return [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
+def read_ledger() -> list[list[str]]:
+    """The header and the rows of the open and the resolved ledger file, in source order."""
+    tables = [read_table(path) for path in LEDGERS]
+    if not all(tables) or tables[0][0] != tables[1][0]:
+        raise SourceError("a ledger file is empty, or the headers of the two differ")
+    return [tables[0][0], *sorted((row for table in tables for row in table[1:]), key=lambda row: row[0])]
+
+
 def check(repositories: Repositories, expected: list[list[str]], ledger: list[list[str]]) -> list[str]:
     failures: list[str] = []
     if not expected or expected[0] != HEADER:
@@ -317,7 +325,7 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
 
 def run(write: bool) -> int:
     repositories = Repositories(checkout("GOROROBA_OPEN"), checkout("GOROROBA_QUANTUM"))
-    ledger = read_table(LEDGER)
+    ledger = read_ledger()
     if write:
         table = build(repositories, ledger)
         EXPECTED.write_text("".join("\t".join(row) + "\n" for row in table), encoding="utf-8")
