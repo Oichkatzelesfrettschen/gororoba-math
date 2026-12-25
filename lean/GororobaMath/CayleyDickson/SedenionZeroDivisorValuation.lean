@@ -96,7 +96,8 @@ theorem exists_ne_val_le_of_sum_eq_zero {c : ι → K} (h : ∑ j, c j = 0) {i :
   exact lt_irrefl _ h1
 
 /-- Every value is that of a nonnegative element. -/
-theorem exists_nonneg_val_eq [LinearOrder K] [IsOrderedAddMonoid K] (hs : Function.Surjective v) (γ : Γ) : ∃ x : K, 0 ≤ x ∧ v x = γ := by
+theorem exists_nonneg_val_eq [LinearOrder K] [IsOrderedAddMonoid K] (hs : Function.Surjective v)
+    (γ : Γ) : ∃ x : K, 0 ≤ x ∧ v x = γ := by
   obtain ⟨x, hx⟩ := hs γ
   refine ⟨|x|, abs_nonneg x, ?_⟩
   rcases abs_choice x with h | h <;> rw [h]
