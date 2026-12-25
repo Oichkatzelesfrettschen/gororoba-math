@@ -1,6 +1,7 @@
 module
 
 public import GororobaMath.CayleyDickson.Basic
+public import GororobaMath.CayleyDickson.HalfSupportBoundary
 public import GororobaMath.CayleyDickson.HalfSupportNullity
 public import GororobaMath.CayleyDickson.Tower
 public import GororobaMath.CayleyDickson.TowerModule
