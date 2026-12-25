@@ -8,7 +8,8 @@ public import GororobaMath.CayleyDickson.LevelFiveNormLaw
 
 Convention: the product of `Tower K k` is the Cayley-Dickson product of
 `GororobaMath.CayleyDickson.Tower`, `(a, b) (c, d) = (a c - star d b, d a + b star c)`,
-`Tower.mk` builds a pair and `Tower.basis K k` is the basis of units indexed by `BitVec k`.
+`Tower.mk` builds a pair, `Tower.dot` is the trace form, `Tower.basis K k` is the basis of units
+indexed by `BitVec k`, and the star of `K` is the identity. Valuations are multiplicative.
 
 The four octonion halves of a vanishing product of nonzero sedenions are nonzero and pairwise
 orthogonal over a field with nonnegative squares (`Tower.halves_of_mk_mul_mk_eq_zero`). Three
@@ -32,10 +33,9 @@ namespace Tower
 
 universe u
 
-variable {K : Type u} [Field K] [StarRing K]
-
-/-- The trace form of two elements in the span of two units. -/
-theorem dot_eq_add_of_repr_eq_zero {k : ℕ} {i j : BitVec k} (hij : i ≠ j) {x : Tower K k}
+/-- The trace form with an element of the span of two units. -/
+theorem dot_eq_add_of_repr_eq_zero {K : Type u} [CommRing K] [StarRing K] {k : ℕ}
+    {i j : BitVec k} (hij : i ≠ j) {x : Tower K k}
     (hx : ∀ n, n ≠ i → n ≠ j → (basis K k).repr x n = 0) (y : Tower K k) :
     dot k x y = (basis K k).repr x i * (basis K k).repr y i +
       (basis K k).repr x j * (basis K k).repr y j := by
@@ -45,12 +45,19 @@ theorem dot_eq_add_of_repr_eq_zero {k : ℕ} {i j : BitVec k} (hij : i ≠ j) {x
 
 /-- **Three halves in a coordinate plane.** A product of two nonzero sedenions `(a, b)` and `(c, d)`
 does not vanish when `a`, `b` and `c` have at most the two coordinates `i` and `j`. -/
-theorem mk_mul_mk_ne_zero_of_repr_eq_zero [TrivialStar K] [PartialOrder K] [IsOrderedAddMonoid K]
-    (hsq : ∀ x : K, 0 ≤ x * x) {a b c d : Tower K 3} (hu : (mk a b : Tower K 4) ≠ 0)
-    (hw : (mk c d : Tower K 4) ≠ 0) {i j : BitVec 3} (hij : i ≠ j)
+theorem mk_mul_mk_ne_zero_of_repr_eq_zero {K : Type u} [Field K] [StarRing K] [TrivialStar K]
+    [PartialOrder K] [IsOrderedAddMonoid K] (hsq : ∀ x : K, 0 ≤ x * x) {a b c d : Tower K 3}
+    (hu : (mk a b : Tower K 4) ≠ 0) (hw : (mk c d : Tower K 4) ≠ 0) {i j : BitVec 3}
     (ha : ∀ n, n ≠ i → n ≠ j → (basis K 3).repr a n = 0)
     (hb : ∀ n, n ≠ i → n ≠ j → (basis K 3).repr b n = 0)
     (hc : ∀ n, n ≠ i → n ≠ j → (basis K 3).repr c n = 0) : mk a b * mk c d ≠ 0 := by
+  wlog hij : i ≠ j generalizing j
+  · obtain rfl := not_not.1 hij
+    refine this (j := i ^^^ 1#3) (fun n hn _ => ha n hn hn) (fun n hn _ => hb n hn hn)
+      (fun n hn _ => hc n hn hn) ?_
+    clear * -
+    revert i
+    decide
   intro h
   obtain ⟨-, ⟨hab, hac, -, hbc, -, -⟩, ⟨nab, na⟩, -, nc⟩ := halves_of_mk_mul_mk_eq_zero hsq hu hw h
   have nb : dot 3 b b ≠ 0 := nab ▸ na

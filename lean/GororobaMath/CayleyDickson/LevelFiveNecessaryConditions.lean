@@ -12,7 +12,8 @@ Convention: the product of `Tower K k` is the Cayley-Dickson product of
 `Tower.mk` builds a pair, `Tower.dot` is the trace form, `Tower.re` the coordinate of `1` and
 `Tower.basis K k` the basis of units indexed by `BitVec k`. An element of level 5 is `mk a b` with
 `a = mk p q` and `b = mk r s`; `q'` and `s'` are `q` and `s` without their real parts. The
-valuation `v` is multiplicative, so a minimum of the additive valuation is a maximum here.
+star of `K` is the identity in the statements on zero divisors, and `|x| ^ 2` stands for `dot x x`.
+The valuation `v` is multiplicative, so a minimum of the additive valuation is a maximum here.
 
 By `Tower.mk_isLeftZeroDivisor_level_five_iff` a zero divisor is imaginary in `p` and `r` and
 satisfies `Q(z) = 0` or `G(z) = 0` at `z = a + i b`. The quartic is `G = Q ^ 2 - 4 (X + i Y) ^ 2`
@@ -24,19 +25,21 @@ coordinates, so at a zero no monomial has a valuation above that of all others.
 These conditions admit elements that no choice of coordinates with the same valuations turns into a
 zero divisor. The initial form of `G` can be the square `(p₁ ^ 2 - q₂ ^ 2) ^ 2`, which vanishes
 without a change of sign, while the next term
-`2 (re q) ^ 2 (|p| ^ 2 + |q'| ^ 2 - |r| ^ 2 - |s'| ^ 2)` is positive;
-`Tower.mul_ne_zero_of_nrm_lt` holds that family.
+`2 (re q) ^ 2 (|p| ^ 2 + |q'| ^ 2 - |r| ^ 2 - |s'| ^ 2)` is positive. The bound on `re q` excludes
+that family, `Tower.mk_mk_mul_ne_zero_of_dot_eq_zero`.
 
 ## Main results
 
 * `Tower.sq_sub_le_and_sq_dot_le_of_mul_eq_zero`: `(|a| ^ 2 - |b| ^ 2) ^ 2 ≤ 4 |X| ^ 2` and
   `⟨a, b⟩ ^ 2 ≤ |Y| ^ 2` for a zero divisor `mk a b`.
+* `Tower.sq_sub_sub_wedgeSubSq_eq_of_mul_eq_zero`: when `Q(z) ≠ 0`, the two differences of these
+  bounds agree up to the factor 4.
 * `Tower.monomialBalanced_of_mul_eq_zero`: the condition on the monomials of `Q` or of `G`.
 * `Tower.re_sq_sub_mul_le_of_mul_eq_zero`: a bound on the real parts of `q` and `s` when
-  `|a| ≠ |b|`.
-* `Tower.val_re_mul_nrm_le_of_mul_eq_zero`: its valuation when `|b| < |a|`, a further necessary
-  condition, which excludes the family above.
-* `Tower.mul_ne_zero_of_nrm_lt`: the regular elements of the last paragraph.
+  `Q(z) ≠ 0`.
+* `Tower.val_re_mul_nrm_le_of_mul_eq_zero`: its valuation when `b` has a smaller valuation than
+  `a`.
+* `Tower.mk_mk_mul_ne_zero_of_dot_eq_zero`: the regular elements of the last paragraph.
 -/
 
 @[expose] public section
@@ -49,90 +52,110 @@ universe u w
 
 section Bivector
 
-variable {K : Type u} [CommRing K] [StarRing K]
+variable {K : Type u} [CommRing K] [StarRing K] {k : ℕ}
 
 /-- The squared norm of the bivector `p ∧ q - r ∧ s`, written with the trace form. -/
-def wedgeSubSq (p q r s : Tower K 3) : K :=
-  dot 3 p p * dot 3 q q - dot 3 p q ^ 2 - 2 * (dot 3 p r * dot 3 q s - dot 3 p s * dot 3 q r) +
-    (dot 3 r r * dot 3 s s - dot 3 r s ^ 2)
+def wedgeSubSq (p q r s : Tower K k) : K :=
+  dot k p p * dot k q q - dot k p q ^ 2 - 2 * (dot k p r * dot k q s - dot k p s * dot k q r) +
+    (dot k r r * dot k s s - dot k r s ^ 2)
 
 /-- The coordinate of `p ∧ q` at a pair of indices. -/
-noncomputable def wedgeCoord (p q : Tower K 3) (n : BitVec 3 × BitVec 3) : K :=
-  (basis K 3).repr p n.1 * (basis K 3).repr q n.2 - (basis K 3).repr p n.2 * (basis K 3).repr q n.1
+noncomputable def wedgeCoord (p q : Tower K k) (n : BitVec k × BitVec k) : K :=
+  (basis K k).repr p n.1 * (basis K k).repr q n.2 - (basis K k).repr p n.2 * (basis K k).repr q n.1
 
-theorem sum_mul_mul_mul (x y z w : Tower K 3) :
-    ∑ n : BitVec 3 × BitVec 3, (basis K 3).repr x n.1 * (basis K 3).repr y n.2 *
-      ((basis K 3).repr z n.1 * (basis K 3).repr w n.2) = dot 3 x z * dot 3 y w := by
+theorem sum_mul_mul_mul (x y z w : Tower K k) :
+    ∑ n : BitVec k × BitVec k, (basis K k).repr x n.1 * (basis K k).repr y n.2 *
+      ((basis K k).repr z n.1 * (basis K k).repr w n.2) = dot k x z * dot k y w := by
   rw [dot_eq_sum_repr, dot_eq_sum_repr, Finset.sum_mul_sum, ← Finset.univ_product_univ,
     Finset.sum_product]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- Lagrange's identity for two decomposable bivectors. The sum runs over ordered pairs of indices,
 so it counts each coordinate twice. -/
-theorem sum_wedgeCoord_mul (x y z w : Tower K 3) :
+theorem sum_wedgeCoord_mul (x y z w : Tower K k) :
     ∑ n, wedgeCoord x y n * wedgeCoord z w n =
-      2 * (dot 3 x z * dot 3 y w - dot 3 x w * dot 3 y z) := by
-  have h (n : BitVec 3 × BitVec 3) : wedgeCoord x y n * wedgeCoord z w n =
-      (basis K 3).repr x n.1 * (basis K 3).repr y n.2 *
-          ((basis K 3).repr z n.1 * (basis K 3).repr w n.2) -
-        (basis K 3).repr x n.1 * (basis K 3).repr y n.2 *
-          ((basis K 3).repr w n.1 * (basis K 3).repr z n.2) -
-        (basis K 3).repr y n.1 * (basis K 3).repr x n.2 *
-          ((basis K 3).repr z n.1 * (basis K 3).repr w n.2) +
-        (basis K 3).repr y n.1 * (basis K 3).repr x n.2 *
-          ((basis K 3).repr w n.1 * (basis K 3).repr z n.2) := by
+      2 * (dot k x z * dot k y w - dot k x w * dot k y z) := by
+  have h (n : BitVec k × BitVec k) : wedgeCoord x y n * wedgeCoord z w n =
+      (basis K k).repr x n.1 * (basis K k).repr y n.2 *
+          ((basis K k).repr z n.1 * (basis K k).repr w n.2) -
+        (basis K k).repr x n.1 * (basis K k).repr y n.2 *
+          ((basis K k).repr w n.1 * (basis K k).repr z n.2) -
+        (basis K k).repr y n.1 * (basis K k).repr x n.2 *
+          ((basis K k).repr z n.1 * (basis K k).repr w n.2) +
+        (basis K k).repr y n.1 * (basis K k).repr x n.2 *
+          ((basis K k).repr w n.1 * (basis K k).repr z n.2) := by
     rw [wedgeCoord, wedgeCoord]
     ring
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_mul_mul_mul]
   ring
 
 /-- The sum of the squared coordinates of `p ∧ q - r ∧ s` over ordered pairs of indices. -/
-theorem two_mul_wedgeSubSq (p q r s : Tower K 3) :
+theorem two_mul_wedgeSubSq (p q r s : Tower K k) :
     2 * wedgeSubSq p q r s = ∑ n, (wedgeCoord p q n - wedgeCoord r s n) ^ 2 := by
-  have h (n : BitVec 3 × BitVec 3) : (wedgeCoord p q n - wedgeCoord r s n) ^ 2 =
+  have h (n : BitVec k × BitVec k) : (wedgeCoord p q n - wedgeCoord r s n) ^ 2 =
       wedgeCoord p q n * wedgeCoord p q n - 2 * (wedgeCoord p q n * wedgeCoord r s n) +
         wedgeCoord r s n * wedgeCoord r s n := by ring
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    sum_wedgeCoord_mul, wedgeSubSq, dot_comm 3 q p, dot_comm 3 s r]
+    sum_wedgeCoord_mul, wedgeSubSq, dot_comm k q p, dot_comm k s r]
   ring
 
-end Bivector
-
-section Order
-
-variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
-
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-theorem re_sub_re_smul_one (x : Tower K 3) : re 3 (x - re 3 x • 1) = 0 := by
+theorem re_sub_re_smul_one (x : Tower K k) : re k (x - re k x • 1) = 0 := by
   rw [← dot_one_right, dot_sub_left, dot_smul_left, dot_one_right, dot_one_right, re_one, mul_one,
     sub_self]
 
-theorem wedgeSubSq_nonneg (p q r s : Tower K 3) : 0 ≤ wedgeSubSq p q r s := by
+end Bivector
+
+section OrderedRing
+
+variable {K : Type u} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K] {k : ℕ}
+
+theorem wedgeSubSq_nonneg (p q r s : Tower K k) : 0 ≤ wedgeSubSq p q r s := by
   have h : 0 ≤ ∑ n, (wedgeCoord p q n - wedgeCoord r s n) ^ 2 :=
     Finset.sum_nonneg fun _ _ => sq_nonneg _
   rw [← two_mul_wedgeSubSq] at h
   linarith
 
 /-- The Cauchy-Schwarz inequality for `X = p ∧ q - r ∧ s` and `Y = p ∧ s + r ∧ q`. -/
-theorem sq_wedge_dot_le (p q r s : Tower K 3) :
-    ((dot 3 p p * dot 3 q s - dot 3 p s * dot 3 q p) +
-        (dot 3 p r * dot 3 q q - dot 3 p q * dot 3 q r) -
-        (dot 3 r p * dot 3 s s - dot 3 r s * dot 3 s p) -
-        (dot 3 r r * dot 3 s q - dot 3 r q * dot 3 s r)) ^ 2 ≤
+theorem sq_wedge_dot_le (p q r s : Tower K k) :
+    ((dot k p p * dot k q s - dot k p s * dot k q p) +
+        (dot k p r * dot k q q - dot k p q * dot k q r) -
+        (dot k r p * dot k s s - dot k r s * dot k s p) -
+        (dot k r r * dot k s q - dot k r q * dot k s r)) ^ 2 ≤
       wedgeSubSq p q r s * wedgeSubSq p s (-r) q := by
   have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
     (fun n => wedgeCoord p q n - wedgeCoord r s n) fun n => wedgeCoord p s n - wedgeCoord (-r) q n
   rw [← two_mul_wedgeSubSq, ← two_mul_wedgeSubSq] at h
-  have h1 (n : BitVec 3 × BitVec 3) : (wedgeCoord p q n - wedgeCoord r s n) *
+  have h1 (n : BitVec k × BitVec k) : (wedgeCoord p q n - wedgeCoord r s n) *
       (wedgeCoord p s n - wedgeCoord (-r) q n) = wedgeCoord p q n * wedgeCoord p s n -
         wedgeCoord p q n * wedgeCoord (-r) q n - wedgeCoord r s n * wedgeCoord p s n +
         wedgeCoord r s n * wedgeCoord (-r) q n := by ring
   simp only [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_wedgeCoord_mul,
     dot_neg_right] at h
-  linear_combination h / 4
+  refine le_of_mul_le_mul_left ?_ (four_pos (α := K))
+  linear_combination h
 
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-/-- The parts of `G = Q ^ 2 - 4 (X + i Y) ^ 2`. -/
+end OrderedRing
+
+section PartialOrder
+
+variable {K : Type u} [Field K] [PartialOrder K] [IsOrderedAddMonoid K] [StarRing K] [TrivialStar K]
+  {p q r s : Tower K 3} {x : Tower K 5}
+
+/-- The criterion of level 5 for an element with a nonzero right annihilator; the element `0` is
+allowed. -/
+theorem criterion_of_mul_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) (hx : x ≠ 0)
+    (h : mk (mk p q) (mk r s) * x = 0) : re 3 p = 0 ∧ re 3 r = 0 ∧
+      ((dot 4 (mk p q) (mk p q) = dot 4 (mk r s) (mk r s) ∧ dot 4 (mk p q) (mk r s) = 0) ∨
+        (quarticRe p q r s = 0 ∧ quarticIm p q r s = 0)) := by
+  by_cases hy : (mk (mk p q) (mk r s) : Tower K 5) = 0
+  · rw [zero_eq_mk, mk_inj, zero_eq_mk, mk_inj, mk_inj] at hy
+    obtain ⟨⟨rfl, rfl⟩, rfl, rfl⟩ := hy
+    have h0 : re 3 (0 : Tower K 3) = 0 := by rw [← dot_one_right, dot_zero_left]
+    exact ⟨h0, h0, .inl ⟨rfl, by rw [dot_mk, dot_zero_left, add_zero]⟩⟩
+  · exact ((mk_isLeftZeroDivisor_level_five_iff hsq p q r s).1 ⟨hy, x, hx, h⟩).2
+
+omit [PartialOrder K] [IsOrderedAddMonoid K] [TrivialStar K] in
+/-- The real part of `G = Q ^ 2 - 4 (X + i Y) ^ 2`. -/
 theorem quarticRe_eq {p r : Tower K 3} (hp : re 3 p = 0) (hr : re 3 r = 0) (q s : Tower K 3) :
     quarticRe p q r s =
       (dot 4 (mk p q) (mk p q) - dot 4 (mk r s) (mk r s)) ^ 2 -
@@ -145,17 +168,56 @@ theorem quarticRe_eq {p r : Tower K 3} (hp : re 3 p = 0) (hr : re 3 r = 0) (q s 
     dot_comm 3 s q, dot_comm 3 s r, dot_comm 3 q r]
   ring
 
+/-- The real part of `G = 0`: for a zero divisor `mk a b` with `Q(z) ≠ 0`, the differences
+`(|a| ^ 2 - |b| ^ 2) ^ 2 - 4 |X| ^ 2` and `4 ⟨a, b⟩ ^ 2 - 4 |Y| ^ 2` are equal. -/
+theorem sq_sub_sub_wedgeSubSq_eq_of_mul_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) (hx : x ≠ 0)
+    (h : mk (mk p q) (mk r s) * x = 0)
+    (hQ : ¬(dot 4 (mk p q) (mk p q) = dot 4 (mk r s) (mk r s) ∧ dot 4 (mk p q) (mk r s) = 0)) :
+    (dot 4 (mk p q) (mk p q) - dot 4 (mk r s) (mk r s)) ^ 2 -
+        4 * wedgeSubSq p (q - re 3 q • 1) r (s - re 3 s • 1) =
+      4 * dot 4 (mk p q) (mk r s) ^ 2 -
+        4 * wedgeSubSq p (s - re 3 s • 1) (-r) (q - re 3 q • 1) := by
+  obtain ⟨hp, hr, hG⟩ := criterion_of_mul_eq_zero hsq hx h
+  have h1 := (hG.resolve_left hQ).1
+  rw [quarticRe_eq hp hr] at h1
+  linear_combination h1
+
+/-- **A bound on the real parts.** For a zero divisor `mk a b` with `Q(z) ≠ 0`, `a = mk p q` and
+`b = mk r s`, put `μ = (re q) ^ 2 - (re s) ^ 2`, `ν = 2 re q re s` and
+`M = |p| ^ 2 + |q'| ^ 2 - |r| ^ 2 - |s'| ^ 2`. Then `μ ^ 2 + 2 μ M` is at most
+`ν ^ 2 + 4 ν (⟨p, r⟩ + ⟨q', s'⟩) + 4 (⟨p, r⟩ - ⟨q', s'⟩) ^ 2 + 4 (⟨p, s'⟩ + ⟨r, q'⟩) ^ 2`. -/
+theorem re_sq_sub_mul_le_of_mul_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) (hx : x ≠ 0)
+    (h : mk (mk p q) (mk r s) * x = 0)
+    (hQ : ¬(dot 4 (mk p q) (mk p q) = dot 4 (mk r s) (mk r s) ∧ dot 4 (mk p q) (mk r s) = 0)) :
+    (re 3 q ^ 2 - re 3 s ^ 2) ^ 2 + 2 * (re 3 q ^ 2 - re 3 s ^ 2) *
+        (dot 3 p p + (dot 3 q q - re 3 q * re 3 q) - dot 3 r r - (dot 3 s s - re 3 s * re 3 s)) ≤
+      (2 * re 3 q * re 3 s) ^ 2 +
+        4 * (2 * re 3 q * re 3 s) * (dot 3 p r + (dot 3 q s - re 3 q * re 3 s)) +
+        4 * (dot 3 p r - (dot 3 q s - re 3 q * re 3 s)) ^ 2 +
+        4 * (dot 3 p s + dot 3 r q) ^ 2 := by
+  obtain ⟨-, -, hG⟩ := criterion_of_mul_eq_zero hsq hx h
+  have h1 := (hG.resolve_left hQ).1
+  rw [quarticRe, dot_mk, dot_mk, dot_mk] at h1
+  have h2 := add_nonneg (hsq (2 * (dot 3 p q - dot 3 r s)))
+    (hsq (dot 3 p p - dot 3 r r - (dot 3 q q - re 3 q * re 3 q) + (dot 3 s s - re 3 s * re 3 s)))
+  refine sub_nonneg.1 (h2.trans_eq ?_)
+  linear_combination h1
+
+end PartialOrder
+
+section Order
+
+variable {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [StarRing K]
+  [TrivialStar K] {p q r s : Tower K 3} {x : Tower K 5}
+
 /-- **The two bounds on the parts of `Q`.** For a zero divisor `mk a b` with `a = mk p q` and
 `b = mk r s` the difference of the squared norms is at most `2 |X|` and `⟨a, b⟩` is at most `|Y|`,
 both in absolute value, for `X = p ∧ q' - r ∧ s'` and `Y = p ∧ s' + r ∧ q'`. -/
-theorem sq_sub_le_and_sq_dot_le_of_mul_eq_zero [TrivialStar K] {p q r s : Tower K 3}
-    {x : Tower K 5} (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0) (hx : x ≠ 0)
-    (h : mk (mk p q) (mk r s) * x = 0) :
+theorem sq_sub_le_and_sq_dot_le_of_mul_eq_zero (hx : x ≠ 0) (h : mk (mk p q) (mk r s) * x = 0) :
     (dot 4 (mk p q) (mk p q) - dot 4 (mk r s) (mk r s)) ^ 2 ≤
         4 * wedgeSubSq p (q - re 3 q • 1) r (s - re 3 s • 1) ∧
       dot 4 (mk p q) (mk r s) ^ 2 ≤ wedgeSubSq p (s - re 3 s • 1) (-r) (q - re 3 q • 1) := by
-  obtain ⟨-, hp, hr, hQ | ⟨h1, h2⟩⟩ :=
-    (mk_isLeftZeroDivisor_level_five_iff mul_self_nonneg p q r s).1 ⟨hy, x, hx, h⟩
+  obtain ⟨hp, hr, hQ | ⟨h1, h2⟩⟩ := criterion_of_mul_eq_zero mul_self_nonneg hx h
   · rw [hQ.1, hQ.2, sub_self, zero_pow two_ne_zero]
     exact ⟨mul_nonneg (by norm_num) (wedgeSubSq_nonneg _ _ _ _), wedgeSubSq_nonneg _ _ _ _⟩
   have hC := sq_wedge_dot_le p (q - re 3 q • 1) r (s - re 3 s • 1)
@@ -196,38 +258,19 @@ theorem sq_sub_le_and_sq_dot_le_of_mul_eq_zero [TrivialStar K] {p q r s : Tower 
     linarith
   exact ⟨h6, by linarith⟩
 
-/-- **A bound on the real parts.** For a zero divisor `mk a b` with `|a| ≠ |b|`, `a = mk p q` and
-`b = mk r s`, put `μ = (re q) ^ 2 - (re s) ^ 2`, `ν = 2 re q re s` and
-`M = |p| ^ 2 + |q'| ^ 2 - |r| ^ 2 - |s'| ^ 2`. Then `μ ^ 2 + 2 μ M` is at most
-`ν ^ 2 + 4 ν (⟨p, r⟩ + ⟨q', s'⟩) + 4 (⟨p, r⟩ - ⟨q', s'⟩) ^ 2 + 4 (⟨p, s'⟩ + ⟨r, q'⟩) ^ 2`. -/
-theorem re_sq_sub_mul_le_of_mul_eq_zero [TrivialStar K] {p q r s : Tower K 3}
-    {x : Tower K 5} (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0) (hx : x ≠ 0)
-    (h : mk (mk p q) (mk r s) * x = 0)
-    (hab : dot 4 (mk p q) (mk p q) ≠ dot 4 (mk r s) (mk r s)) :
-    (re 3 q ^ 2 - re 3 s ^ 2) ^ 2 + 2 * (re 3 q ^ 2 - re 3 s ^ 2) *
-        (dot 3 p p + (dot 3 q q - re 3 q * re 3 q) - dot 3 r r - (dot 3 s s - re 3 s * re 3 s)) ≤
-      (2 * re 3 q * re 3 s) ^ 2 +
-        4 * (2 * re 3 q * re 3 s) * (dot 3 p r + (dot 3 q s - re 3 q * re 3 s)) +
-        4 * (dot 3 p r - (dot 3 q s - re 3 q * re 3 s)) ^ 2 +
-        4 * (dot 3 p s + dot 3 r q) ^ 2 := by
-  obtain ⟨-, -, -, hQ | ⟨h1, -⟩⟩ :=
-    (mk_isLeftZeroDivisor_level_five_iff mul_self_nonneg p q r s).1 ⟨hy, x, hx, h⟩
-  · exact absurd hQ.1 hab
-  rw [quarticRe, dot_mk, dot_mk, dot_mk] at h1
-  linear_combination h1 + 4 * sq_nonneg (dot 3 p q - dot 3 r s) +
-    sq_nonneg (dot 3 p p - dot 3 r r - (dot 3 q q - re 3 q * re 3 q) +
-      (dot 3 s s - re 3 s * re 3 s))
-
-/-- **The valuation of the real part.** For a zero divisor `mk a b` with `a = mk p q`,
-`b = mk r s` and `|b| < |a|` in valuation, `|re q| |p|` is at most the largest of `|re s| |p|`,
-`|⟨p, r⟩ - ⟨q', s'⟩|` and `|⟨p, s'⟩ + ⟨r, q'⟩|`. -/
-theorem val_re_mul_nrm_le_of_mul_eq_zero [TrivialStar K] {Γ : Type w}
-    [LinearOrderedCommGroupWithZero Γ] {v : Valuation K Γ} (hv : ConvexVal v)
-    {p q r s : Tower K 3} {x : Tower K 5} (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0)
-    (hx : x ≠ 0) (h : mk (mk p q) (mk r s) * x = 0)
+/-- **The valuation of the real part.** Write `v x` for the largest valuation of a coordinate of
+`x`. For a zero divisor `mk a b` with `a = mk p q`, `b = mk r s` and `v b < v a`, the product
+`v (re q) * v p` is at most the largest of `v (re s) * v p`, `v (⟨p, r⟩ - ⟨q', s'⟩)` and
+`v (⟨p, s'⟩ + ⟨r, q'⟩)`. -/
+theorem val_re_mul_nrm_le_of_mul_eq_zero {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
+    {v : Valuation K Γ} (hv : ConvexVal v) (hx : x ≠ 0) (h : mk (mk p q) (mk r s) * x = 0)
     (hba : nrm v 4 (mk r s) < nrm v 4 (mk p q)) :
     v (re 3 q) * nrm v 3 p ≤ max (v (re 3 s) * nrm v 3 p)
       (max (v (dot 3 p r - (dot 3 q s - re 3 q * re 3 s))) (v (dot 3 p s + dot 3 r q))) := by
+  have hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0 := fun h0 => by
+    rw [zero_eq_mk, mk_inj] at h0
+    rw [h0.1, h0.2] at hba
+    exact lt_irrefl _ hba
   obtain ⟨c, d, rfl⟩ : ∃ c d : Tower K 4, x = mk c d := ⟨_, _, rfl⟩
   have hA := (nrm_eq_of_mul_eq_zero hv hy hx h hba).1
   by_contra! hcon
@@ -257,7 +300,7 @@ theorem val_re_mul_nrm_le_of_mul_eq_zero [TrivialStar K] {Γ : Type w}
     have := dot_self_nonneg (mul_self_nonneg (R := K)) 3 q
     rw [dot_mk p q p q]
     exact (by linarith : _ < _).ne'
-  have h4 := re_sq_sub_mul_le_of_mul_eq_zero hy hx h hab
+  have h4 := re_sq_sub_mul_le_of_mul_eq_zero mul_self_nonneg hx h fun hQ => hab hQ.1
   have h5 : 0 ≤ (re 3 q ^ 2 - re 3 s ^ 2) * (dot 3 p p - dot 4 (mk r s) (mk r s)) :=
     mul_nonneg (sub_pos.2 hμ).le (sub_pos.2 hD).le
   have h6 : (re 3 q ^ 2 - re 3 s ^ 2) * (dot 3 p p - dot 4 (mk r s) (mk r s)) ≤
@@ -271,9 +314,7 @@ theorem val_re_mul_nrm_le_of_mul_eq_zero [TrivialStar K] {Γ : Type w}
   have h7 := hv _ _ h5 (h6.trans h4)
   rw [_root_.map_mul, v.map_sub_eq_of_lt_left hS, v.map_sub_eq_of_lt_left hlt, hP,
     _root_.map_pow, ← mul_pow] at h7
-  have h22 : v (2 : K) ≤ 1 := by
-    have := v.map_add 1 1
-    rwa [one_add_one_eq_two, _root_.map_one, max_self] at this
+  have h22 := (val_two_eq_one hv).le
   have hk : v (dot 3 p r + (dot 3 q s - re 3 q * re 3 s)) ≤ nrm v 3 p ^ 2 := by
     have k1 := dot_mul_dot_le (mk p (q - re 3 q • 1)) (mk r s)
     have k2 : dot 4 (mk p (q - re 3 q • 1)) (mk p (q - re 3 q • 1)) ≤ dot 4 (mk p q) (mk p q) := by
@@ -316,33 +357,15 @@ theorem val_re_mul_nrm_le_of_mul_eq_zero [TrivialStar K] {Γ : Type w}
 /-- **Regular elements.** When `re s = 0`, `re q ≠ 0`, both `p` and `q` are orthogonal to `r` and
 `s`, and every coordinate of `mk r s` has a valuation below the largest one of `p`, the element
 `mk (mk p q) (mk r s)` is no left zero divisor. -/
-theorem mul_ne_zero_of_nrm_lt [TrivialStar K] {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
-    {v : Valuation K Γ} (hv : ConvexVal v) {p q r s : Tower K 3} {x : Tower K 5} (hx : x ≠ 0)
-    (hs : re 3 s = 0) (hq : re 3 q ≠ 0) (hpr : dot 3 p r = 0) (hps : dot 3 p s = 0)
-    (hrq : dot 3 r q = 0) (hqs : dot 3 q s = 0) (hlt : nrm v 4 (mk r s) < nrm v 3 p) :
-    mk (mk p q) (mk r s) * x ≠ 0 := by
+theorem mk_mk_mul_ne_zero_of_dot_eq_zero {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
+    {v : Valuation K Γ} (hv : ConvexVal v) (hx : x ≠ 0) (hs : re 3 s = 0) (hq : re 3 q ≠ 0)
+    (hpr : dot 3 p r = 0) (hps : dot 3 p s = 0) (hrq : dot 3 r q = 0) (hqs : dot 3 q s = 0)
+    (hlt : nrm v 4 (mk r s) < nrm v 3 p) : mk (mk p q) (mk r s) * x ≠ 0 := by
   intro h
-  have hM : dot 4 (mk r s) (mk r s) < dot 3 p p := by
-    by_contra! hcon
-    have h1 := hv _ _ (dot_self_nonneg mul_self_nonneg 3 p) hcon
-    rw [val_dot_self mul_self_nonneg hv, val_dot_self mul_self_nonneg hv] at h1
-    exact absurd h1 (not_le.2 (pow_lt_pow_left₀ hlt zero_le two_ne_zero))
-  rw [dot_mk] at hM
-  have h2 := dot_self_nonneg (mul_self_nonneg (R := K)) 3 q
-  have h3 := re_sq_le_dot_self q
-  have h4 : 0 < re 3 q ^ 2 := by positivity
-  have hab : dot 4 (mk p q) (mk p q) ≠ dot 4 (mk r s) (mk r s) := by
-    rw [dot_mk, dot_mk]
-    exact (by linarith : _ < _).ne'
-  have hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0 := fun h0 => by
-    rw [zero_eq_mk, mk_inj, zero_eq_mk, mk_inj] at h0
-    rw [h0.1.2, ← dot_one_right, dot_zero_left] at hq
-    exact hq rfl
-  have h5 := re_sq_sub_mul_le_of_mul_eq_zero hy hx h hab
-  rw [hs, hpr, hps, hrq, hqs] at h5
-  have h6 := mul_pos h4 (by linarith : 0 < dot 3 p p + (dot 3 q q - re 3 q * re 3 q) - dot 3 r r -
-    dot 3 s s)
-  nlinarith
+  have h1 := val_re_mul_nrm_le_of_mul_eq_zero hv hx h (hlt.trans_le (le_max_left _ _))
+  rw [hs, hpr, hps, hrq, hqs] at h1
+  simp only [mul_zero, sub_zero, add_zero, _root_.map_zero, zero_mul, max_self] at h1
+  exact absurd h1 (not_le.2 (mul_pos (v.pos_iff.2 hq) (lt_of_le_of_lt zero_le hlt)))
 
 end Order
 
@@ -380,7 +403,9 @@ noncomputable def quarticImPoly : MvPolynomial LevelFiveIndex ℤ :=
       halfForm 0 2 * (halfForm 1 1 - halfForm 3 3) -
       (halfForm 0 1 - halfForm 2 3) * (halfForm 0 3 + halfForm 2 1))
 
-variable {K : Type u} [Field K] [StarRing K]
+section Ring
+
+variable {K : Type u} [CommRing K] [StarRing K]
 
 /-- The coordinates of `mk (mk p q) (mk r s)`. -/
 noncomputable def levelFiveCoord (p q r s : Tower K 3) : LevelFiveIndex → K
@@ -397,6 +422,62 @@ theorem aeval_halfForm (p q r s : Tower K 3) (h k : Fin 4) :
   exact (Finset.sum_subtype _ (fun i => by simp) fun i =>
     (basis K 3).repr (![p, q, r, s] h) i * (basis K 3).repr (![p, q, r, s] k) i).symm
 
+/-- No monomial of `P` has at `x` a valuation above that of every other monomial of `P`: a monomial
+of nonzero valuation is matched by another one. -/
+def MonomialBalanced {σ : Type*} {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
+    (v : Valuation K Γ) (P : MvPolynomial σ ℤ) (x : σ → K) : Prop :=
+  ∀ m ∈ P.support, v (m.prod fun i n => x i ^ n) ≠ 0 → ∃ m' ∈ P.support, m' ≠ m ∧
+    v (m.prod fun i n => x i ^ n) ≤ v (m'.prod fun i n => x i ^ n)
+
+variable [PartialOrder K] [IsOrderedAddMonoid K] {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
+  {v : Valuation K Γ}
+
+omit [StarRing K] in
+/-- A convex valuation is trivial on the nonzero integers. -/
+theorem val_intCast_eq_one (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v) {n : ℤ} (hn : n ≠ 0) :
+    v (n : K) = 1 := by
+  have h0 : (0 : K) ≤ 1 := by simpa using hsq 1
+  have h1 (k : ℕ) : (0 : K) ≤ k ∧ v (k : K) ≤ 1 := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Nat.cast_succ]
+      exact ⟨add_nonneg ih.1 h0, (v.map_add _ _).trans (max_le ih.2 v.map_one.le)⟩
+  have h2 (k : ℕ) (hk : k ≠ 0) : v (k : K) = 1 := by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+    refine le_antisymm (h1 _).2 ?_
+    rw [← v.map_one]
+    refine hv _ _ h0 ?_
+    rw [Nat.succ_eq_add_one, Nat.cast_succ]
+    exact le_add_of_nonneg_left (h1 j).1
+  obtain ⟨k, rfl | rfl⟩ := n.eq_nat_or_neg
+  · rw [Int.cast_natCast]
+    exact h2 k (by simpa using hn)
+  · rw [Int.cast_neg, Int.cast_natCast, Valuation.map_neg]
+    exact h2 k (by simpa using hn)
+
+omit [StarRing K] in
+/-- The monomials of an integer polynomial at one of its zeros. -/
+theorem monomialBalanced_of_aeval_eq_zero (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v)
+    {σ : Type*} {P : MvPolynomial σ ℤ} {x : σ → K} (h : aeval x P = 0) :
+    MonomialBalanced v P x := by
+  intro m hm h0
+  have hval (n : P.support) : v ((P.coeff n.1 : K) * n.1.prod fun i k => x i ^ k) =
+      v (n.1.prod fun i k => x i ^ k) := by
+    rw [_root_.map_mul, val_intCast_eq_one hsq hv (mem_support_iff.1 n.2), one_mul]
+  have hsum : ∑ n : P.support, (P.coeff n.1 : K) * n.1.prod (fun i k => x i ^ k) = 0 := by
+    rw [aeval_def, eval₂_eq] at h
+    rw [← h]
+    exact Finset.sum_coe_sort P.support fun n => (P.coeff n : K) * n.prod fun i k => x i ^ k
+  obtain ⟨n, hn, hle⟩ := exists_ne_val_le_of_sum_eq_zero (v := v) hsum (i := ⟨m, hm⟩)
+    (by rwa [hval])
+  rw [hval, hval] at hle
+  exact ⟨n.1, n.2, fun h1 => hn (Subtype.ext h1), hle⟩
+
+end Ring
+
+variable {K : Type u} [Field K] [StarRing K]
+
 /-- The four polynomials at the coordinates of an element with imaginary `p` and `r`. -/
 theorem aeval_levelFive {p r : Tower K 3} (hp : re 3 p = 0) (hr : re 3 r = 0) (q s : Tower K 3) :
     aeval (levelFiveCoord p q r s) quadraticRePoly =
@@ -412,65 +493,20 @@ theorem aeval_levelFive {p r : Tower K 3} (hp : re 3 p = 0) (hr : re 3 r = 0) (q
       Matrix.cons_val, hp, hr, quarticRe, quarticIm, dot_mk]
     ring
 
-/-- No monomial of `P` has at `x` a valuation above that of every other monomial of `P`: a monomial
-of nonzero valuation is matched by another one. -/
-def MonomialBalanced {σ : Type*} {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
-    (v : Valuation K Γ) (P : MvPolynomial σ ℤ) (x : σ → K) : Prop :=
-  ∀ m ∈ P.support, v (m.prod fun i n => x i ^ n) ≠ 0 → ∃ m' ∈ P.support, m' ≠ m ∧
-    v (m.prod fun i n => x i ^ n) ≤ v (m'.prod fun i n => x i ^ n)
-
-variable [LinearOrder K] [IsStrictOrderedRing K] {Γ : Type w} [LinearOrderedCommGroupWithZero Γ]
-  {v : Valuation K Γ}
-
-omit [StarRing K] in
-/-- A convex valuation is trivial on the nonzero integers. -/
-theorem val_intCast_eq_one (hv : ConvexVal v) {n : ℤ} (hn : n ≠ 0) : v (n : K) = 1 := by
-  have h1 (k : ℕ) : v (k : K) ≤ 1 := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [Nat.cast_succ]
-      exact (v.map_add _ _).trans (max_le ih v.map_one.le)
-  have h2 : v (n : K) = v ((n.natAbs : ℕ) : K) := by
-    rw [Nat.cast_natAbs, Int.cast_abs]
-    rcases abs_choice (n : K) with h | h <;> rw [h]
-    exact (v.map_neg _).symm
-  rw [h2]
-  refine le_antisymm (h1 _) ?_
-  rw [← v.map_one]
-  exact hv _ _ zero_le_one (by exact_mod_cast Int.natAbs_pos.2 hn)
-
-omit [StarRing K] in
-/-- The monomials of an integer polynomial at one of its zeros. -/
-theorem monomialBalanced_of_aeval_eq_zero (hv : ConvexVal v) {σ : Type*} {P : MvPolynomial σ ℤ}
-    {x : σ → K} (h : aeval x P = 0) : MonomialBalanced v P x := by
-  intro m hm h0
-  have hval (n : P.support) : v ((P.coeff n.1 : K) * n.1.prod fun i k => x i ^ k) =
-      v (n.1.prod fun i k => x i ^ k) := by
-    rw [_root_.map_mul, val_intCast_eq_one hv (mem_support_iff.1 n.2), one_mul]
-  have hsum : ∑ n : P.support, (P.coeff n.1 : K) * n.1.prod (fun i k => x i ^ k) = 0 := by
-    rw [aeval_def, eval₂_eq] at h
-    rw [← h]
-    exact Finset.sum_coe_sort P.support fun n => (P.coeff n : K) * n.prod fun i k => x i ^ k
-  obtain ⟨n, hn, hle⟩ := exists_ne_val_le_of_sum_eq_zero (v := v) hsum (i := ⟨m, hm⟩)
-    (by rwa [hval])
-  rw [hval, hval] at hle
-  exact ⟨n.1, n.2, fun h1 => hn (Subtype.ext h1), hle⟩
-
 /-- **The monomial condition.** At a zero divisor of level 5 the monomials of both parts of `Q`, or
 those of both parts of `G`, have no strictly largest valuation. -/
-theorem monomialBalanced_of_mul_eq_zero [TrivialStar K] (hv : ConvexVal v) {p q r s : Tower K 3}
-    {x : Tower K 5} (hy : (mk (mk p q) (mk r s) : Tower K 5) ≠ 0) (hx : x ≠ 0)
-    (h : mk (mk p q) (mk r s) * x = 0) :
+theorem monomialBalanced_of_mul_eq_zero [TrivialStar K] [PartialOrder K] [IsOrderedAddMonoid K]
+    {Γ : Type w} [LinearOrderedCommGroupWithZero Γ] {v : Valuation K Γ}
+    (hsq : ∀ x : K, 0 ≤ x * x) (hv : ConvexVal v) {p q r s : Tower K 3} {x : Tower K 5}
+    (hx : x ≠ 0) (h : mk (mk p q) (mk r s) * x = 0) :
     (MonomialBalanced v quadraticRePoly (levelFiveCoord p q r s) ∧
         MonomialBalanced v quadraticImPoly (levelFiveCoord p q r s)) ∨
       (MonomialBalanced v quarticRePoly (levelFiveCoord p q r s) ∧
         MonomialBalanced v quarticImPoly (levelFiveCoord p q r s)) := by
-  obtain ⟨-, hp, hr, hQ⟩ :=
-    (mk_isLeftZeroDivisor_level_five_iff mul_self_nonneg p q r s).1 ⟨hy, x, hx, h⟩
+  obtain ⟨hp, hr, hQ⟩ := criterion_of_mul_eq_zero hsq hx h
   obtain ⟨e1, e2, e3, e4⟩ := aeval_levelFive hp hr q s
   refine hQ.imp (fun hQ => ⟨?_, ?_⟩) fun hG => ⟨?_, ?_⟩ <;>
-    apply monomialBalanced_of_aeval_eq_zero hv
+    apply monomialBalanced_of_aeval_eq_zero hsq hv
   · rw [e1, hQ.1, sub_self]
   · rw [e2, hQ.2, mul_zero]
   · rw [e3, hG.1]
