@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List registry claims that cite a machine check without a proved ledger row.
 
-    "$PYTHON" -I ci/claims/cited_as_proved.py --claims PATH... [--ledger PATH] [--fail-on-hit]
+    "$PYTHON" -I ci/claims/cited_as_proved.py --claims PATH... [--ledger PATH...] [--fail-on-hit]
 
 --claims takes the claim registry of gororoba-open: registry/claims.toml, or
 the pair registry/claims.tsv and registry/claims_resolved.tsv, since a check
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import tomllib
 
-LEDGER = Path(__file__).with_name("ledger.tsv")
+LEDGERS = [Path(__file__).with_name(name) for name in ("ledger.tsv", "ledger_resolved.tsv")]
 COLUMNS = ["source", "statement", "quantifier", "placement", "clause", "status", "proof", "note"]
 PREFIX = "gororoba-open:"
 PHRASE = re.compile(
@@ -71,19 +71,20 @@ def read_registry(paths: list[Path]) -> list[dict[str, object]]:
     return claims
 
 
-def read_ledger(path: Path) -> dict[str, dict[str, str]]:
-    with path.open(encoding="utf-8", newline="") as handle:
-        # Statement cells hold unpaired and leading double quotes as text.
-        table = list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
-    if not table or table[0] != COLUMNS:
-        raise InputError(f"{path}: the header is not {' '.join(COLUMNS)}")
-    rows = {}
-    for number, cells in enumerate(table[1:], start=2):
-        if len(cells) != len(COLUMNS):
-            raise InputError(f"{path}:{number}: {len(cells)} columns, not {len(COLUMNS)}")
-        if cells[0] in rows:
-            raise InputError(f"{path}:{number}: {cells[0]} stands twice")
-        rows[cells[0]] = dict(zip(COLUMNS, cells, strict=True))
+def read_ledger(paths: list[Path]) -> dict[str, dict[str, str]]:
+    rows: dict[str, dict[str, str]] = {}
+    for path in paths:
+        with path.open(encoding="utf-8", newline="") as handle:
+            # Statement cells hold unpaired and leading double quotes as text.
+            table = list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
+        if not table or table[0] != COLUMNS:
+            raise InputError(f"{path}: the header is not {' '.join(COLUMNS)}")
+        for number, cells in enumerate(table[1:], start=2):
+            if len(cells) != len(COLUMNS):
+                raise InputError(f"{path}:{number}: {len(cells)} columns, not {len(COLUMNS)}")
+            if cells[0] in rows:
+                raise InputError(f"{path}:{number}: {cells[0]} stands twice")
+            rows[cells[0]] = dict(zip(COLUMNS, cells, strict=True))
     return rows
 
 
@@ -120,7 +121,9 @@ def hits(claims: list[dict[str, object]], ledger: dict[str, dict[str, str]]) -> 
 def main() -> int:
     parser = argparse.ArgumentParser(description="List claims cited as machine-checked without a proved ledger row.")
     parser.add_argument("--claims", type=Path, nargs="+", required=True, help="claim registry files of gororoba-open")
-    parser.add_argument("--ledger", type=Path, default=LEDGER, help="claims ledger (default: beside this script)")
+    parser.add_argument(
+        "--ledger", type=Path, nargs="+", default=LEDGERS, help="claims ledger files (default: both beside this script)"
+    )
     parser.add_argument("--fail-on-hit", action="store_true", help="exit 1 when a claim is listed")
     args = parser.parse_args()
     try:

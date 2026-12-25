@@ -1,13 +1,13 @@
 # Claims ledger
 
-`ledger.tsv` places each stated mathematical claim of gororoba-open (its claim
+The ledger, `ledger.tsv` with `ledger_resolved.tsv`, places each stated mathematical claim of gororoba-open (its claim
 registry and its theorem index) and gororoba-quantum (its evidence READMEs,
 topic notes and findings ledger) by the clauses of `AGENTS.md` ("Statements
 and proofs") and records whether gororoba-math holds a proof of it. The ledger
 is the tracker of formal status: a claim that waits on a proof is a row with
 status `owed`, and no GitHub issue is opened for it (owner, 2026-11-17).
 `ci/check_claims_ledger.py`, run by `ci/check.sh` after
-`ci/check_headline_results.py`, checks the file; the headline results of
+`ci/check_headline_results.py`, checks both files; the headline results of
 `ci/headline-results.tsv` are a different registry, whose rows are proved in
 both provers.
 
@@ -20,11 +20,20 @@ wording and covers a sentence that cites the check of another claim.
 unparsed input gives 2, and no gate runs the script.
 `test_cited_as_proved.py` holds its tests.
 
+## Open and resolved rows
+
+`ledger.tsv` holds the rows with work left (`partial`, `owed`), and
+`ledger_resolved.tsv` the others (`proved`, `no-proof-owed`), since resolved
+rows of every registry stand in a file of their own (owner, 2026-12-25). A row
+moves when its status changes. `"$PYTHON" -I ci/check_claims_ledger.py --sort`
+files every row by its status in source order; run it after an edit or a merge
+of either file. The gate refuses a row in the wrong file.
+
 ## Columns
 
-The file is tab-separated with the header line
+Each file is tab-separated with the header line
 `source statement quantifier placement clause status proof note`, one row per
-claim, sorted by `source` in byte order, sources unique.
+claim, sorted by `source` in byte order, sources unique across both.
 
 | Column | Value |
 |---|---|
@@ -84,7 +93,7 @@ claim, sorted by `source` in byte order, sources unique.
   Hilbert-function value, an ideal equality, a rank, a Cohen-Macaulay or
   reducedness property) is a Rocq certificate and reads `owed`, and a
   statement over every level or a class of fields is owed in Lean. Count placements directly from the findings rows with
-  `awk -F '\t' '$1 ~ /ledger[.]tsv:.*#A5-/ {print $4, $6}' ci/claims/ledger.tsv | sort | uniq -c`.
+  `awk -F '\t' '$1 ~ /ledger[.]tsv:.*#A5-/ {print $4, $6}' ci/claims/ledger.tsv ci/claims/ledger_resolved.tsv | sort | uniq -c`.
   The note of an
   owed row says what a proof certifies and carries the findings status, whose
   `proved` and `certified` name a computation; `survives` marks a statement
