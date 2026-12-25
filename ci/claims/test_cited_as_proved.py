@@ -56,15 +56,30 @@ class CitedAsProved(unittest.TestCase):
         directory = self.claims.parent
         header = "id\tstatus\tstatement\tstatus_note\n"
         opened, resolved = directory / "claims.tsv", directory / "claims_resolved.tsv"
-        opened.write_text(header + "C-3\tProvisional\ts\tno check\n", encoding="utf-8")
+        opened.write_text(header + "C-3\tProvisional\ts\tverified in Lean\n", encoding="utf-8")
+        with self.claims.open("a", encoding="utf-8") as handle:
+            handle.write('[[claim]]\nid = "C-3"\nstatus = "Provisional"\nplan = [{step = "verified in Lean"}]\n')
         resolved.write_text(header + 'C-1\tVerified\t"s\tKernel-checked via Rocq\n', encoding="utf-8")
         command = [sys.executable, "-I", "-B", str(SCRIPT), "--ledger", str(self.ledger), "--claims"]
         pair = subprocess.run([*command, str(opened), str(resolved)], capture_output=True, text=True, check=False)  # noqa: S603
         self.assertEqual(pair.returncode, 0, pair.stderr)
         self.assertEqual(pair.stdout, self.run_report().stdout)
-        for paths in ([resolved], [opened, resolved, resolved]):
+        self.assertEqual(len(pair.stdout.splitlines()), 2)
+        for paths in ([resolved], [opened], [opened, resolved, resolved]):
             alone = subprocess.run([*command, *map(str, paths)], capture_output=True, text=True, check=False)  # noqa: S603
             self.assertEqual(alone.returncode, 2, alone.stdout)
+
+    def test_a_malformed_registry_is_refused(self) -> None:
+        header = "id\tstatus\tstatement\n"
+        for name, text in (
+            ("registry.tsv", header + "C-1\tVerified\n"),
+            ("registry.tsv", header + "\tVerified\tKernel-checked\n"),
+            ("registry.tsv", header),
+            ("registry.toml", '[[claim]]\nid = "C-1"\n'),
+        ):
+            self.claims = self.ledger.with_name(name)
+            self.claims.write_text(text, encoding="utf-8")
+            self.assertEqual(self.run_report().returncode, 2, text)
 
     def test_unparsed_input(self) -> None:
         self.claims.write_text("[[claim", encoding="utf-8")

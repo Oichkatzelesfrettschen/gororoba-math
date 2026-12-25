@@ -16,6 +16,7 @@ import argparse
 import csv
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import tomllib
@@ -50,8 +51,10 @@ def read_claims(path: Path) -> list[dict[str, object]]:
     if not isinstance(claims, list) or not claims:
         raise InputError(f"{path}: no claim")
     for claim in claims:
-        if not isinstance(claim, dict) or not all(isinstance(claim.get(key), str) for key in ("id", "status")):
-            raise InputError(f"{path}: a claim lacks a string id or status")
+        if not isinstance(claim, dict):
+            raise InputError(f"{path}: a claim is no table")
+        if not all(isinstance(claim.get(key), str) and claim[key] for key in ("id", "status")):
+            raise InputError(f"{path}: a claim lacks an id or a status")
     return claims
 
 
@@ -79,9 +82,18 @@ def read_ledger(path: Path) -> dict[str, dict[str, str]]:
     return rows
 
 
+def texts(value: object) -> Iterator[str]:
+    """Yield each string of a claim; the TSV pair holds the nested fields of the TOML form as one text cell."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict | list):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from texts(item)
+
+
 def cited_phrase(claim: dict[str, object]) -> str | None:
-    for value in claim.values():
-        if isinstance(value, str) and (match := PHRASE.search(value)):
+    for text in texts(claim):
+        if match := PHRASE.search(text):
             return " ".join(match.group(0).split())
     return None
 
@@ -97,7 +109,7 @@ def hits(claims: list[dict[str, object]], ledger: dict[str, dict[str, str]]) -> 
             continue
         status, placement = (row["status"], row["placement"]) if row else ("-", "-")
         lines.append("\t".join((str(claim["id"]), str(claim["status"]), status, placement, phrase)))
-    return lines
+    return sorted(lines)
 
 
 def main() -> int:
