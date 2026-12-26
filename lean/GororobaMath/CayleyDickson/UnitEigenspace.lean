@@ -4,7 +4,7 @@ module
 public import GororobaMath.CayleyDickson.StiefelSpectrumPoint
 public import GororobaMath.CayleyDickson.StiefelSupport
 public import GororobaMath.CayleyDickson.CzComplexKernel
-public import GororobaMath.CayleyDickson.PureDoublingTransport
+public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
 public import GororobaMath.CayleyDickson.SingularKernel
 public import GororobaMath.CayleyDickson.AlternativityDefect
 
@@ -17,38 +17,39 @@ d) = (p c - star d q, d p + q star c)`, and `e_i` is `Tower.e ℝ k` at index `i
 
 For a doubly pure element `a` of level `k + 1`, with `u` the newest doubling unit and `|a|² = dot a
 a`, the span `H_a` of `1`, `a`, `a * u` and `u` lies in the eigenspace `a * (a * x) = -|a|² x` of
-the square of left multiplication (`Tower.mul_mul_eq_of_mem_unitPlane`). The trace of that square
-on a pure element is `-2^k |a|²` (`Tower.trace_mulLeft_comp_mulLeft_of_re_eq_zero`), so `|a|²` is
-the mean of the eigenvalues of `-L_a²`.
+the square of left multiplication (`Tower.mul_mul_eq_of_mem_unitPlane`). The trace of the square of
+left multiplication by a pure element `a` of level `j` is `-2^j |a|²`
+(`Tower.trace_mulLeft_comp_mulLeft_of_re_eq_zero`).
 
 For `a = e_1 + e_2 + e_12 + e_25` of level 5 the eigenspace is `H_a` and no larger. Moreno,
-math/0512517, Theorem 3.5, states that every doubly pure `a` of level `n ≥ 3` has a nonzero `x`
-orthogonal to `H_a` with `a * (a * x) = -|a|² x`; it fails at `n = 5` for this `a`, and with it the
-bound `8 ≤ dim` of Corollary 3.6, since the dimension is `4`. The proof of the theorem passes from
-a symmetric map `S` without kernel on the orthogonal complement of `H_a` to `⟪S x, x⟫ ≠ 0` for
+math/0512517, Theorem 3.5, states that every nonzero doubly pure `a` of level `n ≥ 3` has a nonzero
+`x` orthogonal to `H_a` with `a * (a * x) = -|a|² x`; it fails at `n = 5` for this `a`, and with it
+the bound `8 ≤ dim` of Corollary 3.6, since the dimension is `4`. The proof of the theorem passes
+from a symmetric map `S` without kernel on the orthogonal complement of `H_a` to `⟪S x, x⟫ ≠ 0` for
 every nonzero `x` there; an indefinite `S` has nonzero `x` with `⟪S x, x⟫ = 0`. The step of the
-proof of Corollary 4.5 that makes `(a, ±e_16)`, scaled to `(a, ±2 e_16)`, a zero divisor of level 6
-fails as well: left multiplication by either is injective. Corollary 4.5 itself stays open. Biss,
-Christensen, Dugger and Isaksen, arXiv 0905.2987, Question 9.2, report from a computer calculation
-another element of level 5 whose eigenspace has dimension `4`.
+proof of Corollary 4.5 that makes `(a/|a|, -e_16)`, whose double is `(a, -2 e_16)` here, a zero
+divisor of level 6 fails as well: left multiplication by `(a, ±2 e_16)` is injective, and so is it
+by the pair `(r a + 2 s u, s a - 2 r u)` with `r² + s² = 1`, since that pair is `r z + s (z u₆)`
+for `z = (a, -2 u)` and the newest unit `u₆` of level 6. This refutes the proof of Corollary 4.5
+and not its statement. Biss, Christensen, Dugger and Isaksen, arXiv 0905.2987, Question 9.2, report
+from a computer calculation another element of level 5 whose eigenspace has dimension `4`.
 
 The certificate is an identity of integer matrices of order 32: with `L` the matrix of `L_a`, `S =
 L² + 4` and `b = a * u`, a matrix `T` satisfies `T S = 16 - 4 (a aᵀ + b bᵀ + 4 e₀ e₀ᵀ + 4 e₁₆
 e₁₆ᵀ)`. The entries of `L` sit at four index shifts and those of `T` at eight. The kernel makes
 five checks of 1024 entries: the matrix of `L_a`, the zero entries of two tables, and two products.
-The tables pack ten bits an entry. The level-6 statement needs no further table. The module
-compiles in 9 s (one run, Lean 4.38.0-rc2).
+The tables pack ten bits an entry. The level-6 statement needs no further table.
 
 ## Main results
 
-* `Tower.mulLeft_newest_anticommute`: for `y` orthogonal to `H_a`, `a * (y * u) = -((a * y) * u)`.
 * `Tower.finrank_unitPlane`: `H_a` has dimension `4` for doubly pure `a ≠ 0`.
 * `Tower.UnitEigenspace.mul_mul_eq_iff_mem_unitPlane`: the eigenspace of `a` at level 5 is `H_a`.
 * `Tower.UnitEigenspace.exists_doublyPure_without_perp_eigenvector`: Theorem 3.5 fails.
 * `Tower.UnitEigenspace.finrank_unit_eigenspace`: the eigenspace has dimension `4`.
-* `Tower.injective_mulLeft_mk_smul_newest`: if the eigenspace of a doubly pure `a` is `H_a`, then
-  `(a, s u)` with `s² = |a|²` is left regular.
+* `Tower.injective_mulLeft_mk_smul_newest`: if the eigenspace of a doubly pure `a ≠ 0` is `H_a`,
+  then `(a, s u)` with `s² = |a|²` is left regular.
 * `Tower.UnitEigenspace.injective_mulLeft_level_six`: `(a, ±2 u)` is left regular.
+* `Tower.UnitEigenspace.injective_mulLeft_rotated_pair`: so is `(r a + 2 s u, s a - 2 r u)`.
 -/
 
 @[expose] public section
@@ -67,29 +68,15 @@ variable {k : ℕ}
 def unitPlane (a : Tower ℝ (k + 1)) : Submodule ℝ (Tower ℝ (k + 1)) :=
   Submodule.span ℝ {1, a, a * newest ℝ k, newest ℝ k}
 
-/-- A doubly pure element is a pair of pure elements. -/
-theorem exists_mk_of_doublyPure {a : Tower ℝ (k + 1)} (ha : DoublyPure a) :
-    ∃ p q : Tower ℝ k, a = mk p q ∧ re k p = 0 ∧ re k q = 0 := by
+/-- A doubly pure element has pure halves. -/
+theorem pureHalves_of_doublyPure {a : Tower ℝ (k + 1)} (ha : DoublyPure a) : PureHalves a := by
   obtain ⟨p, q⟩ := a
-  refine ⟨p, q, rfl, ?_⟩
   have h := (doublyPure_mk_iff p q).1 ha
-  rwa [repr_zero_eq_re, repr_zero_eq_re] at h
+  rw [repr_zero_eq_re, repr_zero_eq_re] at h
+  exact pureHalves_mk.2 h
 
-/-- Right multiplication of a pair by the newest unit. -/
-theorem mk_mul_newest (p q : Tower ℝ k) : mk p q * newest ℝ k = mk (-q) p := by
-  rw [newest, mk_mul_mk, mul_zero, star_one, one_mul, one_mul, star_zero, mul_zero, zero_sub,
-    add_zero]
-
-/-- Right multiplication by the newest unit squares to `-1`. -/
-theorem mul_newest_mul_newest (z : Tower ℝ (k + 1)) : z * newest ℝ k * newest ℝ k = -z := by
-  obtain ⟨p, q⟩ := z
-  change mk p q * newest ℝ k * newest ℝ k = -mk p q
-  rw [mk_mul_newest, mk_mul_newest, neg_mk]
-
-theorem re_newest_eq : re (k + 1) (newest ℝ k) = 0 := re_newest
-
-theorem dot_newest_newest : dot (k + 1) (newest ℝ k) (newest ℝ k) = 1 := by
-  rw [newest_eq_e, dot_e_e, ite_eq_left rfl]
+/-- The newest unit of `StiefelSupport` is the adjoined unit of `NormMultiplicativeSubspace`. -/
+theorem newest_eq_adj : newest ℝ k = adj k := rfl
 
 private theorem dot_one_one_level (j : ℕ) : dot j (1 : Tower ℝ j) 1 = 1 := by
   rw [← e_zero (R := ℝ) j, dot_e_e, ite_eq_left rfl]
@@ -100,19 +87,21 @@ theorem dot_unitPlane_generators {a : Tower ℝ (k + 1)} (ha : DoublyPure a) :
       dot (k + 1) 1 (newest ℝ k) = 0 ∧ dot (k + 1) a (a * newest ℝ k) = 0 ∧
       dot (k + 1) a (newest ℝ k) = 0 ∧ dot (k + 1) (a * newest ℝ k) (newest ℝ k) = 0 ∧
       dot (k + 1) (a * newest ℝ k) (a * newest ℝ k) = dot (k + 1) a a := by
-  obtain ⟨p, q, rfl, hp, hq⟩ := exists_mk_of_doublyPure ha
-  rw [mk_mul_newest]
+  have h := pureHalves_of_doublyPure ha
+  change _ ∧ dot (k + 1) 1 (turn a) = 0 ∧ _ ∧ dot (k + 1) a (turn a) = 0 ∧ _ ∧
+    dot (k + 1) (turn a) (newest ℝ k) = 0 ∧ dot (k + 1) (turn a) (turn a) = _
   have h1 : ∀ x : Tower ℝ (k + 1), dot (k + 1) 1 x = re (k + 1) x := fun x => by
     rw [dot_comm, dot_one_right]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [h1, re_mk, hp]
-  · rw [h1, re_mk, show re k (-q) = -re k q by
-      rw [← dot_one_right, dot_neg_left, dot_one_right], hq, neg_zero]
-  · rw [h1, re_newest_eq]
-  · rw [dot_mk, dot_neg_right, dot_comm k q p, neg_add_cancel]
-  · rw [newest, dot_mk, dot_zero_right, dot_one_right, hq, add_zero]
-  · rw [newest, dot_mk, dot_zero_right, dot_one_right, hp, add_zero]
-  · rw [dot_mk, dot_mk, dot_neg_left, dot_neg_right, neg_neg, add_comm]
+  rw [newest_eq_adj]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, dot_turn_turn a a⟩
+  · rw [h1, h.1]
+  · rw [h1, h.2]
+  · rw [h1, re_adj]
+  · rw [dot_comm, dot_turn_self]
+  · have e := re_turn a
+    rw [h.2] at e
+    exact neg_eq_zero.1 e.symm
+  · rw [← turn_one, dot_turn_turn, dot_one_right, h.1]
 
 /-- On `1`, `a`, `a * u` and `u` the square of left multiplication by a doubly pure `a` is
 `-|a|²`. -/
@@ -123,12 +112,8 @@ theorem mul_mul_eq_of_mem_unitPlane {a x : Tower ℝ (k + 1)} (ha : DoublyPure a
     exact (dot_unitPlane_generators ha).1
   have haa : a * a = -(dot (k + 1) a a • (1 : Tower ℝ (k + 1))) :=
     mul_self_eq_neg_smul_of_re_eq_zero hra
-  have hu : a * (a * newest ℝ k) = -(dot (k + 1) a a • newest ℝ k) := by
-    obtain ⟨p, q, rfl, hp, hq⟩ := exists_mk_of_doublyPure ha
-    rw [mk_mul_newest, mk_mul_mk, star_eq_neg_of_re_eq_zero hp, star_neg,
-      star_eq_neg_of_re_eq_zero hq, neg_neg, mul_neg, neg_mul, sub_neg_eq_add, neg_add_cancel,
-      mul_self_eq_neg_smul_of_re_eq_zero hp, mul_self_eq_neg_smul_of_re_eq_zero hq, dot_mk, newest,
-      smul_mk, neg_mk, smul_zero, neg_zero, add_smul, neg_add]
+  have hu : a * (a * newest ℝ k) = -(dot (k + 1) a a • newest ℝ k) :=
+    mul_turn_self (pureHalves_of_doublyPure ha)
   induction hx using Submodule.span_induction with
   | mem x hx =>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -140,49 +125,6 @@ theorem mul_mul_eq_of_mem_unitPlane {a x : Tower ℝ (k + 1)} (ha : DoublyPure a
   | zero => rw [mul_zero, mul_zero, smul_zero, neg_zero]
   | add x y _ _ hx hy => rw [mul_add, mul_add, hx, hy, smul_add, neg_add]
   | smul r x _ hx => rw [mul_smul_comm', mul_smul_comm', hx, smul_neg, smul_comm]
-
-/-- For doubly pure `a` and `y` orthogonal to `1`, `a`, `a * u` and `u`, left multiplication by `a`
-and right multiplication by the newest unit anticommute on `y`. -/
-theorem mulLeft_newest_anticommute {a y : Tower ℝ (k + 1)} (ha : DoublyPure a)
-    (h1 : dot (k + 1) y 1 = 0) (h2 : dot (k + 1) y a = 0)
-    (h3 : dot (k + 1) y (a * newest ℝ k) = 0) (h4 : dot (k + 1) y (newest ℝ k) = 0) :
-    a * (y * newest ℝ k) = -(a * y * newest ℝ k) := by
-  obtain ⟨p, q, rfl, hp, hq⟩ := exists_mk_of_doublyPure ha
-  obtain ⟨c, d⟩ := y
-  change dot (k + 1) (mk c d) 1 = 0 at h1
-  change dot (k + 1) (mk c d) (mk p q) = 0 at h2
-  change dot (k + 1) (mk c d) (mk p q * newest ℝ k) = 0 at h3
-  change dot (k + 1) (mk c d) (newest ℝ k) = 0 at h4
-  change mk p q * (mk c d * newest ℝ k) = -(mk p q * mk c d * newest ℝ k)
-  rw [dot_one_right, re_mk] at h1
-  rw [newest, dot_mk, dot_zero_right, dot_one_right, zero_add] at h4
-  rw [dot_mk] at h2
-  rw [mk_mul_newest, dot_mk, dot_neg_right] at h3
-  have hpd := mul_add_mul_rev_of_re_eq_zero hp h4
-  have hqc := mul_add_mul_rev_of_re_eq_zero hq h1
-  have hpc := mul_add_mul_rev_of_re_eq_zero hp h1
-  have hqd := mul_add_mul_rev_of_re_eq_zero hq h4
-  rw [dot_comm k p d] at hpd
-  rw [dot_comm k q c] at hqc
-  rw [dot_comm k p c] at hpc
-  rw [dot_comm k q d] at hqd
-  have e1 : dot k d p = dot k c q := by linear_combination h3
-  rw [← e1] at hqc
-  have e2 : (p * d + d * p) = (q * c + c * q) := hpd.trans hqc.symm
-  have e3 : (p * c + c * p) + (q * d + d * q) = 0 := by
-    rw [hpc, hqd, ← neg_add, ← add_smul, neg_eq_zero,
-      show dot k c p + dot k c p + (dot k d q + dot k d q) = 0 by linear_combination 2 * h2,
-      zero_smul]
-  rw [mk_mul_newest, mk_mul_mk, mk_mul_mk, mk_mul_newest, neg_mk,
-    star_eq_neg_of_re_eq_zero h1, star_neg, star_eq_neg_of_re_eq_zero h4, neg_neg, mk_inj]
-  constructor
-  · rw [neg_neg]
-    refine sub_eq_zero.1 (Eq.trans ?_ (sub_eq_zero.2 e2.symm))
-    simp only [mul_neg, neg_mul]
-    abel
-  · refine sub_eq_zero.1 (Eq.trans ?_ e3)
-    simp only [neg_mul, neg_add, sub_neg_eq_add]
-    abel
 
 /-- The four generators of `H_a` are orthogonal and nonzero, so `H_a` has dimension `4`. -/
 theorem finrank_unitPlane {a : Tower ℝ (k + 1)} (ha : DoublyPure a) (h0 : a ≠ 0) :
@@ -205,7 +147,7 @@ theorem finrank_unitPlane {a : Tower ℝ (k + 1)} (ha : DoublyPure a) (h0 : a �
       dot_comm _ (newest ℝ k) 1, h1u] at k0
     rw [h1a, dot_comm _ (a * _) a, hab, dot_comm _ (newest ℝ k) a, hau] at k1
     rw [h1b, hab, hbb, dot_comm _ (newest ℝ k) (a * _), hbu] at k2
-    rw [h1u, hau, hbu, dot_newest_newest] at k3
+    rw [h1u, hau, hbu, newest_eq_adj, ← turn_one, dot_turn_turn, dot_one_one_level] at k3
     simp only [mul_zero, mul_one, add_zero, zero_add] at k0 k1 k2 k3
     intro i
     fin_cases i
@@ -232,7 +174,7 @@ theorem injective_mulLeft_mk_smul_newest {a : Tower ℝ (k + 1)} (ha : DoublyPur
   obtain ⟨h1a, h1b, h1u, hab, hau, hbu, hbb⟩ := dot_unitPlane_generators ha
   have hra : re (k + 1) a = 0 := by rw [← dot_one_right, dot_comm]; exact h1a
   have hsa : star a = -a := star_eq_neg_of_re_eq_zero hra
-  have huu : ∀ z : Tower ℝ (k + 1), z * u * u = -z := mul_newest_mul_newest
+  have huu : ∀ z : Tower ℝ (k + 1), z * u * u = -z := turn_turn
   have hinj : ∀ z : Tower ℝ (k + 1), z * u = 0 → z = 0 := fun z hz => by
     have := huu z
     rwa [hz, zero_mul, eq_comm, neg_eq_zero] at this
@@ -293,7 +235,7 @@ theorem injective_mulLeft_mk_smul_newest {a : Tower ℝ (k + 1)} (ha : DoublyPur
     rw [E1, mul_smul_comm']
   have F2 : a * star z = -(s • (x * u)) := by
     have hsu' : star (s • u) = -(s • u) := star_eq_neg_of_re_eq_zero (by
-      rw [← dot_one_right, dot_smul_left, dot_one_right, hudef, re_newest_eq, mul_zero])
+      rw [← dot_one_right, dot_smul_left, dot_one_right, hudef, re_newest, mul_zero])
     have := congrArg star E2
     rw [star_add, star_mul, star_mul, star_star, star_zero, hsa, hsu', neg_mul, mul_neg,
       mul_smul_comm', ← neg_add, neg_eq_zero] at this
@@ -307,7 +249,8 @@ theorem injective_mulLeft_mk_smul_newest {a : Tower ℝ (k + 1)} (ha : DoublyPur
       dot (k + 1) w u = 0 := by
     set h := dot (k + 1) x 1 • (1 : Tower ℝ (k + 1)) + (dot (k + 1) x a / N) • a +
       (dot (k + 1) x (a * u) / N) • (a * u) + dot (k + 1) x u • u with hhdef
-    have huu1 : dot (k + 1) u u = 1 := dot_newest_newest
+    have huu1 : dot (k + 1) u u = 1 := by
+      rw [hudef, newest_eq_adj, ← turn_one, dot_turn_turn, dot_one_one_level]
     refine ⟨h, ?_, x - h, (add_sub_cancel h x).symm, ?_, ?_, ?_, ?_⟩
     · exact add_mem (add_mem (add_mem (Submodule.smul_mem _ _ mem1) (Submodule.smul_mem _ _ mema))
         (Submodule.smul_mem _ _ memb)) (Submodule.smul_mem _ _ memu)
@@ -338,8 +281,15 @@ theorem injective_mulLeft_mk_smul_newest {a : Tower ℝ (k + 1)} (ha : DoublyPur
     | smul r x _ hx => rw [dot_smul_right, hx, mul_zero]
   have awperp := perp w wperp
   have aawperp := perp (a * w) awperp
-  have anti : a * (a * w * u) = -(a * (a * w) * u) :=
-    mulLeft_newest_anticommute ha (awperp _ mem1) (awperp _ mema) (awperp _ memb) (awperp _ memu)
+  have anti : a * (a * w * u) = -(a * (a * w) * u) := by
+    have hv : PureHalves (a * w) :=
+      ⟨by rw [← dot_one_right]; exact awperp _ mem1, by
+        rw [re_turn, ← newest_eq_adj, ← hudef, awperp _ memu, neg_zero]⟩
+    refine mul_turn (pureHalves_of_doublyPure ha) hv ?_ ?_
+    · rw [dot_comm]; exact awperp _ mema
+    · have e := dot_turn_left a (a * w)
+      rw [dot_comm, show turn a = a * u from rfl, awperp _ memb] at e
+      exact neg_eq_zero.1 e.symm
   have sum : (N • h + N • h + (a * (a * w) + N • w)) * u = 0 := by
     have e := F3
     rw [mul_add, add_mul, mul_add, add_mul, hFh, anti, smul_add] at e
@@ -366,6 +316,54 @@ theorem injective_mulLeft_mk_smul_newest {a : Tower ℝ (k + 1)} (ha : DoublyPur
   rw [hx0, star_eq_zero.1 hz]
   rfl
 
+/-- If left multiplication by `z` is injective, then so is left multiplication by
+`r z + s (z u)` for `(r, s) ≠ (0, 0)`. -/
+theorem injective_mulLeft_smul_add_smul_turn {z : Tower ℝ (k + 2)}
+    (hinj : Function.Injective (mulLeft ℝ (k + 2) z)) {r s : ℝ} (hrs : r * r + s * s ≠ 0) :
+    Function.Injective (mulLeft ℝ (k + 2) (r • z + s • turn z)) := by
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  rw [mulLeft_apply] at hx
+  by_contra hx0
+  have hy0 : r • z + s • turn z ≠ 0 := fun h => by
+    have hz0 : z = 0 := by
+      have h' := congrArg (fun w => dot (k + 2) w w) h
+      simp only [dot_add_left, dot_add_right, dot_smul_left, dot_smul_right, dot_zero_left,
+        dot_turn_turn, dot_turn_self, dot_comm _ z (turn z), mul_zero, add_zero, zero_add] at h'
+      refine eq_zero_of_dot_self_eq_zero mul_self_nonneg ((mul_eq_zero.1 ?_).resolve_left hrs)
+      linear_combination h'
+    exact hx0 (hinj (by rw [hz0, mulLeft_apply, mulLeft_apply, zero_mul, zero_mul]))
+  obtain ⟨x1, x2⟩ := x
+  change (r • z + s • turn z) * mk x1 x2 = 0 at hx
+  have hp : PureHalves (mk x1 x2) := by
+    obtain ⟨p, q, hpq⟩ : ∃ p q : Tower ℝ (k + 1), r • z + s • turn z = mk p q := ⟨_, _, rfl⟩
+    rw [hpq] at hx hy0
+    exact pureHalves_of_doublyPure (doublyPure_of_mk_mul_eq_zero (Or.inl hx) hy0 hx0).2
+  set x := mk x1 x2
+  rw [add_mul, smul_mul_assoc', smul_mul_assoc', turn_mul z hp, smul_neg] at hx
+  have hw : z * x = 0 := by
+    have h' := congrArg (fun w => dot (k + 2) w w) hx
+    simp only [← sub_eq_add_neg, dot_sub_left, dot_sub_right, dot_smul_left, dot_smul_right,
+      dot_zero_left, dot_turn_turn, dot_turn_self, dot_comm _ (z * x) (turn (z * x)), mul_zero,
+      sub_zero, zero_sub] at h'
+    refine eq_zero_of_dot_self_eq_zero mul_self_nonneg ((mul_eq_zero.1 ?_).resolve_left hrs)
+    linear_combination h'
+  exact hx0 (hinj (hw.trans (mul_zero z).symm))
+
+/-- The pair `(r a + s v, s a - r v)` is `r z + s (z u)` for `z = (a, -v)`. -/
+theorem mk_rotated_pair (a v : Tower ℝ (k + 1)) (r s : ℝ) :
+    mk (r • a + s • v) (s • a - r • v) = r • mk a (-v) + s • turn (mk a (-v)) := by
+  rw [turn_mk, neg_neg, smul_mk, smul_mk, add_mk, smul_neg, neg_add_eq_sub]
+
+/-- If left multiplication by `(a, -v)` is injective, then so is left multiplication by
+`(r a + s v, s a - r v)` for `(r, s) ≠ (0, 0)`. -/
+theorem injective_mulLeft_mk_rotated_pair {a v : Tower ℝ (k + 1)}
+    (hinj : Function.Injective (mulLeft ℝ (k + 2) (mk a (-v)))) {r s : ℝ}
+    (hrs : r * r + s * s ≠ 0) :
+    Function.Injective (mulLeft ℝ (k + 2) (mk (r • a + s • v) (s • a - r • v))) := by
+  rw [mk_rotated_pair]
+  exact injective_mulLeft_smul_add_smul_turn hinj hrs
+
 end Plane
 
 section Trace
@@ -374,8 +372,7 @@ universe v
 
 variable {R : Type v} [CommRing R] [StarRing R] [TrivialStar R] {k : ℕ}
 
-/-- The trace of the square of left multiplication by a pure element is `-2^k dot a a`, so
-`dot a a` is the mean of the eigenvalues of `-L_a²`. -/
+/-- The trace of the square of left multiplication by a pure element is `-2^k dot a a`. -/
 theorem trace_mulLeft_comp_mulLeft_of_re_eq_zero {a : Tower R k} (ha : re k a = 0) :
     LinearMap.trace R (Tower R k) (mulLeft R k a ∘ₗ mulLeft R k a) = -(2 ^ k * dot k a a) := by
   have h : (LinearMap.toMatrix (basis R k) (basis R k) (mulLeft R k a)).transpose =
@@ -766,6 +763,15 @@ theorem injective_mulLeft_level_six {s : ℝ} (hs : s = 2 ∨ s = -2) :
     exact mem_unitPlane_of_mul_mul hx
   · rw [dot_point]
     rcases hs with rfl | rfl <;> norm_num
+
+/-- The pair built by the proof of Corollary 4.5 from `a` and `2 u`, `(r a + 2 s u, s a - 2 r u)`,
+is left regular at level 6. -/
+theorem injective_mulLeft_rotated_pair {r s : ℝ} (hrs : r * r + s * s = 1) :
+    Function.Injective (mulLeft ℝ 6 (mk (r • point + s • ((2 : ℝ) • newest ℝ 4))
+      (s • point - r • ((2 : ℝ) • newest ℝ 4)))) := by
+  refine injective_mulLeft_mk_rotated_pair (k := 4) ?_ (by rw [hrs]; exact one_ne_zero)
+  rw [← neg_smul]
+  exact injective_mulLeft_level_six (Or.inr rfl)
 
 end UnitEigenspace
 
