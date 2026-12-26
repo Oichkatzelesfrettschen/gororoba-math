@@ -116,6 +116,8 @@ public import GororobaMath.CayleyDickson.NullOperandFactor
 public import GororobaMath.CayleyDickson.NullOperandCount
 public import GororobaMath.CayleyDickson.KernelSquareStar
 public import GororobaMath.CayleyDickson.NullSedenionAssociator
+public import GororobaMath.CayleyDickson.OctonionAssociatorSquareRe
+public import GororobaMath.CayleyDickson.OctonionAssociatorSquareIm
 public import GororobaMath.CayleyDickson.OctonionAssociatorSquare
 public import GororobaMath.CayleyDickson.OctonionAssociatorRows
 public import GororobaMath.CayleyDickson.OctonionAssociatorKernel
