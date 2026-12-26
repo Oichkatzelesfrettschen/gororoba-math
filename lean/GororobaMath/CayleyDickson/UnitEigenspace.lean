@@ -28,7 +28,9 @@ bound `8 ≤ dim` of Corollary 3.6, since the dimension is `4`. The proof of the
 a symmetric map `S` without kernel on the orthogonal complement of `H_a` to `⟪S x, x⟫ ≠ 0` for
 every nonzero `x` there; an indefinite `S` has nonzero `x` with `⟪S x, x⟫ = 0`. The step of the
 proof of Corollary 4.5 that makes `(a, ±e_16)`, scaled to `(a, ±2 e_16)`, a zero divisor of level 6
-fails as well: left multiplication by either is injective.
+fails as well: left multiplication by either is injective. Corollary 4.5 itself stays open. Biss,
+Christensen, Dugger and Isaksen, arXiv 0905.2987, Question 9.2, report from a computer calculation
+another element of level 5 whose eigenspace has dimension `4`.
 
 The certificate is an identity of integer matrices of order 32: with `L` the matrix of `L_a`, `S =
 L² + 4` and `b = a * u`, a matrix `T` satisfies `T S = 16 - 4 (a aᵀ + b bᵀ + 4 e₀ e₀ᵀ + 4 e₁₆
