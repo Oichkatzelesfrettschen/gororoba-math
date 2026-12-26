@@ -88,7 +88,7 @@ theorem re_newest_eq : re (k + 1) (newest ℝ k) = 0 := re_newest
 theorem dot_newest_newest : dot (k + 1) (newest ℝ k) (newest ℝ k) = 1 := by
   rw [newest_eq_e, dot_e_e, ite_eq_left rfl]
 
-theorem dot_one_one (j : ℕ) : dot j (1 : Tower ℝ j) 1 = 1 := by
+private theorem dot_one_one_level (j : ℕ) : dot j (1 : Tower ℝ j) 1 = 1 := by
   rw [← e_zero (R := ℝ) j, dot_e_e, ite_eq_left rfl]
 
 /-- The pairwise products of `1`, `a`, `a * u` and `u` for doubly pure `a`. -/
@@ -198,8 +198,8 @@ theorem finrank_unitPlane {a : Tower ℝ (k + 1)} (ha : DoublyPure a) (h0 : a �
     have k1 := key a
     have k2 := key (a * newest ℝ k)
     have k3 := key (newest ℝ k)
-    rw [dot_one_one, dot_comm _ a 1, h1a, dot_comm _ (a * _) 1, h1b, dot_comm _ (newest ℝ k) 1,
-      h1u] at k0
+    rw [dot_one_one_level, dot_comm _ a 1, h1a, dot_comm _ (a * _) 1, h1b,
+      dot_comm _ (newest ℝ k) 1, h1u] at k0
     rw [h1a, dot_comm _ (a * _) a, hab, dot_comm _ (newest ℝ k) a, hau] at k1
     rw [h1b, hab, hbb, dot_comm _ (newest ℝ k) (a * _), hbu] at k2
     rw [h1u, hau, hbu, dot_newest_newest] at k3
@@ -309,7 +309,7 @@ theorem injective_mulLeft_mk_smul_newest {a : Tower ℝ (k + 1)} (ha : DoublyPur
     · exact add_mem (add_mem (add_mem (Submodule.smul_mem _ _ mem1) (Submodule.smul_mem _ _ mema))
         (Submodule.smul_mem _ _ memb)) (Submodule.smul_mem _ _ memu)
     all_goals rw [dot_sub_left, hhdef]; simp only [dot_add_left, dot_smul_left]
-    · rw [dot_one_one, dot_comm _ a 1, h1a, dot_comm _ (a * u) 1, h1b, dot_comm _ u 1, h1u]
+    · rw [dot_one_one_level, dot_comm _ a 1, h1a, dot_comm _ (a * u) 1, h1b, dot_comm _ u 1, h1u]
       ring
     · rw [h1a, ← hNdef, dot_comm _ (a * u) a, hab, dot_comm _ u a, hau]
       field_simp
