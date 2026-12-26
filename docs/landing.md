@@ -91,8 +91,13 @@ weekly).
     non-pending `lean-full-gate` commit status of, each of the last 30
     commits of `main`, the newest of either kind deciding, and `main`
     with none passes the Lean half. The newest nightly `lean` run with a
-    verdict must be green as well, and it never clears a red full verdict,
-    since it replays nothing. The Rocq verdict is the latest
+    verdict must be green as well, or the newest Lean verdict must be green
+    on a later commit of `main`, a proper descendant of the nightly run's
+    (owner, 2026-12-26). The commits give the order, since a rerun gives an
+    old commit a new time. A full gate run off the hosted runner can clear a
+    nightly build that failed for memory on the 16 GB runner; the next
+    nightly run reads the newer commit there. A green nightly run never
+    clears a red full verdict, since it replays nothing. The Rocq verdict is the latest
     completed `rocq` run of `main` (a cancelled or skipped run is no
     verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch

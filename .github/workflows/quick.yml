@@ -8,7 +8,8 @@ name: quick
 # ledger and the generated-file comparisons. The job main-gate runs
 # ci/main_gate.sh, which fails a pull request while the newest full or nightly
 # Lean verdict of main or its latest rocq run with a verdict is not a success,
-# so a red main stops merges until it is repaired. No job here compiles a
+# so a red main stops merges until it is repaired; a full Lean pass on a later
+# commit clears a red nightly one. No job here compiles a
 # proof: the lean workflow compiles main each night and the rocq workflow runs
 # its full gate each night (AGENTS.md, "Landing").
 # A manual dispatch on a branch (gh workflow run quick.yml --ref BRANCH) adds
