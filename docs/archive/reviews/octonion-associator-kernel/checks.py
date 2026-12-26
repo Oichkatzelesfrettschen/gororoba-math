@@ -1,4 +1,6 @@
-"""Exact checks beside OctonionAssociatorKernel.lean, standard library only: python3 -I checks.py (exit 0).
+"""Exact checks beside OctonionAssociatorKernel.lean, standard library only.
+
+Run: python3 -I checks.py [p] (p = 7 by default; exit 0).
 
 1. The four identities [x, x v, z] = [x, v, z] x, [x, v, x z] = [x, v, z] x, [z, v x, x] = x [z, v, x]
    and [z x, v, x] = x [z, v, x] on random integer triples.
@@ -15,7 +17,7 @@ import itertools
 import random
 import sys
 
-P = 7
+P = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 
 
 def require(condition, message):
@@ -36,13 +38,13 @@ def mul(x, y):
         return [x[0] * y[0]]
     h = len(x) // 2
     a, b, c, d = x[:h], x[h:], y[:h], y[h:]
-    left = [s - t for s, t in zip(mul(a, c), mul(conj(d), b))]
-    right = [s + t for s, t in zip(mul(d, a), mul(b, conj(c)))]
+    left = [s - t for s, t in zip(mul(a, c), mul(conj(d), b), strict=True)]
+    right = [s + t for s, t in zip(mul(d, a), mul(b, conj(c)), strict=True)]
     return left + right
 
 
 def assoc(x, u, z):
-    return [s - t for s, t in zip(mul(mul(x, u), z), mul(x, mul(u, z)))]
+    return [s - t for s, t in zip(mul(mul(x, u), z), mul(x, mul(u, z)), strict=True)]
 
 
 def mod(x):
@@ -62,7 +64,7 @@ def rank(rows):
         for i in range(len(m)):
             if i != r and m[i][c]:
                 f = m[i][c]
-                m[i] = [(s - f * t) % P for s, t in zip(m[i], m[r])]
+                m[i] = [(s - f * t) % P for s, t in zip(m[i], m[r], strict=True)]
         r += 1
     return r
 
@@ -71,14 +73,14 @@ def solve(cols, target):
     """Coefficients c with sum c_i cols_i = target mod P, or None."""
     n = len(cols)
     for c in itertools.product(range(P), repeat=n):
-        if mod([sum(ci * col[k] for ci, col in zip(c, cols)) - target[k] for k in range(8)]) == [0] * 8:
+        if mod([sum(ci * col[k] for ci, col in zip(c, cols, strict=True)) - target[k] for k in range(8)]) == [0] * 8:
             return c
     return None
 
 
 E = [[int(i == j) for j in range(8)] for i in range(8)]
 ONE = E[0]
-rng = random.Random(465)
+rng = random.Random(465)  # noqa: S311 - reproducible samples, not secrets
 
 bad = [0, 0, 0, 0]
 for _ in range(1000):
@@ -95,7 +97,7 @@ def norm(x):
 
 
 def dot(x, y):
-    return sum(s * t for s, t in zip(x, y)) % P
+    return sum(s * t for s, t in zip(x, y, strict=True)) % P
 
 
 def pure():
@@ -114,12 +116,12 @@ while row < 200:
     wp = [0] + w[1:]
     if rank([ONE, a, b]) != 3 or rank([a, b, wp]) != 2:
         continue
-    l, m, _ = solve([a, b, ONE], w)
+    lc, mc, _ = solve([a, b, ONE], w)
     r = w[0]
     row += 1
-    facts["relations"] += norm(a) == (-m * m) % P and norm(b) == (-l * l) % P and r == (-m * l) % P
-    x = mod([s - m * t for s, t in zip(a, ONE)])
-    y = mod([s - l * t for s, t in zip(b, ONE)])
+    facts["relations"] += norm(a) == (-mc * mc) % P and norm(b) == (-lc * lc) % P and r == (-mc * lc) % P
+    x = mod([s - mc * t for s, t in zip(a, ONE, strict=True)])
+    y = mod([s - lc * t for s, t in zip(b, ONE, strict=True)])
     facts["zero product"] += mod(mul(x, y)) == [0] * 8
     t = t_matrix(a, b)
     rk = rank(t)
@@ -145,6 +147,5 @@ while generic < 300:
     generic += 1
     t = t_matrix(a, b)
     span = [ONE, a, b, w]
-    kernel_ok += (8 - rank(t) == 4 and rank(span) == 4
-                  and all(mod(assoc(a, u, b)) == [0] * 8 for u in span))
+    kernel_ok += 8 - rank(t) == 4 and rank(span) == 4 and all(mod(assoc(a, u, b)) == [0] * 8 for u in span)
 require(kernel_ok == 300, f"generic row at G = 0, ker T = span {{1, a, b, a b}}: {kernel_ok} of 300 samples")
