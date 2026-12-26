@@ -11,3 +11,6 @@ The full gate is not run.
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| The generic-row sentence covers pure operands, for which the theorem gives nothing | Sonnet reader (free opencode rows at their limit), on 66a980df | survives | the sentence is limited to re x != 0 and names the failure at re x = 0 (x = e_1 + e_10: nullity 4, dim Y = 4) |
+
+The reader confirmed both statements, found no failure of the identity for re x != 0 over F_3, F_5 and F_13 at levels 2 to 4, and found the identity failing at some re x = 0.

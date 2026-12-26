@@ -15,9 +15,10 @@ every `k` in `ker L_x`. When `re x ≠ 0` this makes `L_x*` map `Y` onto `ker L_
 
     dim ker (L_x L_x*) = 2 dim ker L_x     (re x ≠ 0),
 
-at every level. For a null sedenion in the generic row of the table of row A5-794 of
-gororoba-quantum the upper bound `4` on the nullity is therefore `dim Y ≤ 8`; that bound, and the
-case `re x = 0`, are not proved here.
+at every level. For a null sedenion with `re x ≠ 0` in the generic row of the table of row A5-794
+of gororoba-quantum the upper bound `4` on the nullity is therefore `dim Y ≤ 8`. That bound is not
+proved here, nor is any reduction for `re x = 0`, where the identity can fail: `x = e_1 + e_10` has
+nullity `4` and `dim Y = 4`.
 
 ## Main results
 
