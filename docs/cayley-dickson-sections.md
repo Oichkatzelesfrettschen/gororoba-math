@@ -1,9 +1,10 @@
 # Cayley-Dickson incidence, sections and spectra
 
-Two calculations connect the proposed names. Common keys recover the
-sedenion participation graph. A four-coordinate pathion section turns the
-two defining polynomials into a torus and four great spheres, with the
-nullity determined by the number of components through a point.
+Two calculations connect the proposed names. The keys of products containing
+each basis index recover the sedenion participation graph. On the unit
+sphere of a four-coordinate pathion section the two defining polynomials
+give a torus and four great spheres. Each component through a point
+contributes four dimensions to the kernel.
 
 The names below label constructions. They carry no priority claim. The
 real tower uses the recursive product
@@ -50,19 +51,32 @@ independent equations with two solutions. The zero vector never qualifies.
 Consequently B² = 2I + 2J with J the all-ones matrix. The constant vector
 has eigenvalue 4. On its orthogonal complement B² = 2I. The trace counts
 the four odd-weight labels, so the eigenvalues √2 and −√2 each occur
-three times. The bipartite graph with off-diagonal blocks B instead has
-±4 once each and ±√2 six times each. Weighting cells by product counts
+three times. Symmetry and these eigenvalues use the chosen identification
+of plane normals with keys. Independent row and column permutations
+preserve the singular values. The bipartite graph with off-diagonal
+blocks B and Bᵀ has ±4 once each and ±√2 six times each.
+Weighting cells by product counts
 multiplies the eigenvalues by 12.
 
 [The participation graph](../rocq/open/verified/C946_ZDParticipationGraph.v)
-joins indices occurring together in a zero product. Indices 0 and 8 are
-isolated. Map i and i + 8 to opposite vertices on axis i for 1 ≤ i ≤ 7.
-For either sign at each endpoint the adjacency entry A satisfies
+joins indices occurring together in one of the 336 products. Let K(x)
+collect the keys of products containing index x. The census gives
+K(0) = K(8) = ∅ and K(i) = K(i + 8) = {9,…,15} ∖ {8 + i} for 1 ≤ i ≤ 7.
+Two indices are adjacent exactly when both sets are nonempty and unequal.
+The empty sets identify the isolates. Equal nonempty sets pair opposite
+vertices. The graph discards multiplicity. Each edge within one half of
+the basis occurs in 16 ordered products and each crossing edge in 32.
+
+A plane row of B contains four keys, whereas each active index has six.
+Assign the seven plane rows bijectively to the seven pairs of opposite
+vertices. Every assignment gives the same identity for adjacency A
+because B Bᵀ has constant off-diagonal entries
 
     2 A(i±, j±) + (B Bᵀ)ᵢⱼ = 4.
 
 [PlaneKeyParticipation](../lean/GororobaMath/CayleyDickson/PlaneKeyParticipation.lean)
-checks the two closed predicates and the identity in Lean. The bridge to
+checks the identity for the binary labeling and proves the criterion
+on closed key lists in `participation_from_keys`. The bridge to
 the product enumeration uses the Rocq results above and the independent
 integer check below. The active graph is the one-skeleton of the
 seven-dimensional cross-polytope, with 14 vertices and 84 edges.
@@ -82,7 +96,8 @@ of size 7, 1, 7. Use the complex bilinear dot product. Set
     G = Q² − 4Δ.
 
 [The determinant criterion](../lean/GororobaMath/CayleyDickson/DoublyPureDeterminant.lean)
-gives the union QG = 0. The Vesica denotes the intersection Q = Δ = 0.
+gives the union QG = 0. Over the complex numbers the Vesica denotes
+the intersection Q = G = 0, equivalently Q = Δ = 0.
 The [rank strata](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/65a1e4212546704ac0be19cff538062d1ee6607b/docs/evidence/a5-zero-divisor-strata/README.md)
 use additional rank equations. Vanishing of both factors alone does
 not assign a single nullity.
@@ -101,7 +116,9 @@ On N = 1 the quadric gives the Clifford torus of radii 1/√2.
 Each hᵢ = 0 gives a great two-sphere. The normals are mutually orthogonal.
 The intersection consists of four great circles, one equation from
 each pair. The theorem `intersection` proves the factor condition over
-fields under Q = 0. The geometric interpretation uses the real unit sphere.
+fields under Q = 0. The theorem `vesica` replaces G = 0 by Δ = 0 under
+the additional hypothesis 4 ≠ 0. In characteristic two, (1,1,0,0)
+has Q = G = 0 and Δ = 1. The geometry uses the real unit sphere.
 
 ### Kernel dimensions on the section
 
@@ -133,6 +150,7 @@ At the origin the zero operator has nullity 32.
 |---|---|---:|
 | (1,0,0,0) | outside the locus | 0 |
 | (3,4,5,0) | torus alone | 4 |
+| (2,1,1,0) | one sphere alone | 4 |
 | (1,1,0,0) | two spheres | 8 |
 | (1,0,1,0) | torus and two spheres | 12 |
 | (1,1,1,−1) | torus and three spheres | 16 |
@@ -170,7 +188,9 @@ operator from level two. On unit inputs the operators agree. The four
 copies of each block polynomial above exhibit the multiplicity directly
 on the restricted family. For uniform random unit inputs the
 [seventh-moment record](gram-limit.md) gives the almost sure limit
-5019681961/9035415 and an eventual lower bound on the mass above 4.3933.
+5019681961/9035415 of the normalized seventh Gram trace. Almost surely
+the mass strictly above 4.3933 is eventually at least 10⁻¹⁵⁴.
+The limit certificates sit outside the default Lake library.
 Those statements alone leave the full limiting measure undetermined.
 
 ## Reproduction
@@ -188,4 +208,8 @@ lake env lean --run ../ci/replay_modules.lean GororobaMath.CayleyDickson.FourCoo
 ```
 
 The checker uses the recursive product in the [index-plane census](archive/reviews/sedenion-index-plane-incidence/census.py).
-It rejects a flipped incidence entry and a changed multiplication sign.
+The checker compares every basis product in dimensions 16 and 32 with the
+census sign recursion. Gram spectra alone cannot detect a sign reversal
+of an entire output coordinate. Controls substitute the opposite product
+at (1,2), flip a table sign at (1,4), flip an incidence entry, exchange
+two plane rows and shift the key columns.
