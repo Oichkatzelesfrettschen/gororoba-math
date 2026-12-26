@@ -25,7 +25,7 @@ this change, which edits no proof; the dispatched full Lean gate is green on b32
 | D6 regularity at x' | owed | none; written proof; exact rank 32 at e = 1/1000 |
 | D6 real part of G | partial | `sq_sub_sub_wedgeSubSq_eq_of_mul_eq_zero`, `sq_sub_le_and_sq_dot_le_of_mul_eq_zero`; the two valuation bounds are not stated in Lean |
 | D6 monomial condition | proved | `monomialBalanced_of_mul_eq_zero` |
-| D6 regularity at x | proved | `mk_mk_mul_ne_zero_of_dot_eq_zero` |
+| D6 regularity at x | proved | `mk_mk_mul_ne_zero_of_dot_eq_zero`, `mul_eq_zero_rev` |
 | D6 residue common zero | owed | none; written proof; the monomial condition above it is proved |
 
 - T1: the least coordinate valuations of the two halves agree and are finite. T2: the least alpha_i + beta_i is attained
@@ -54,4 +54,5 @@ this change, which edits no proof; the dispatched full Lean gate is green on b32
 | D1 names the wrong script and omits the stopping walk | agy | Fixed |
 | the record counts six modules where the rows cite seven, and calls a proved example a computation | agy | Fixed |
 | four statements exceed 30 words, so the ledger check fails | opencode iceman-contributor-free, the T3 reader (the weekly allowance of deepseek-v4.1-flash is spent), working tree over 786aea785 | Fixed |
-| "regular" is wider than the theorem on right annihilators at x | opencode | Refuted: `mul_eq_zero_rev` in `AnnihilatorSymmetry.lean` makes left and right zero divisors the same elements |
+| "regular" is wider than the theorem on right annihilators at x | opencode | Refuted: `mul_eq_zero_rev` in `AnnihilatorSymmetry.lean` makes left and right zero divisors the same elements; the row now lists it |
+| two statements describe the note and do not state its claim; the residue claim stands on line 361; the README lacks a link to this record | Advisor, beca15ac0 | Fixed |

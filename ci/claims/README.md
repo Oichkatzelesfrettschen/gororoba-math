@@ -207,7 +207,7 @@ For the findings ledger of gororoba-quantum the list is the whole file.
   `docs/evidence/cd-derivations-jordan/README.md` (one row, read at `c6ad55197`), and the topic notes
   `cd-star-lattice-tower.md`, `c5-zero-divisor-code-falsification.md` and
   `surreal-number-core-and-valuation-law.md` (statements D1 and D3 to D6, read at `ab6ca6806`; D2 corrects two
-  formulas of a source outside the repositories and has no row). Not
+  formulas of a source outside the repositories and has no row; [record](../../docs/archive/reviews/claims-valuation-note/record.md)). Not
   read for rows: the `a5-*` evidence directories and topic notes (their
   claims are the findings-ledger rows), `rank_locus_*`,
   `dimension32_skew_schur`, `stiefel-pfaffian-higher`,
