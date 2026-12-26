@@ -14,11 +14,10 @@ commutative ring `R` whose star is the identity, and `[x, u, z]` is the associat
     [x, x v, z] = [x, v, z] x,    [x, v, x z] = [x, v, z] x,
     [z, v x, x] = x [z, v, x],    [z x, v, x] = x [z, v, x],
 
-The first is proved through its eight coordinate identities and `ring`. The third follows from
-the first linearization identity of an alternative ring,
-`TauCeti.AlternativeLaws.mul_associator_add_associator_mul_middle_eq_zero`, and the second and
-fourth follow from the first and third by the skew symmetry of the associator. The first is the
-mirror image of the third, and the library holds no mirrored linearization identity. When
+The third follows from the first linearization identity of an alternative ring,
+`TauCeti.AlternativeLaws.mul_associator_add_associator_mul_middle_eq_zero`; the first follows from
+the third under conjugation, which reverses and negates the associator (`star_associator`); and the
+second and fourth follow from the first and third by the skew symmetry of the associator. When
 `x y = 0` these give `[x, x v, y] = [x, v, x y] = 0` and `[x, v y, y] = [x y, v, y] = 0`. So the
 map `u ↦ [x, u, y]` vanishes on the range of left multiplication by `x` and on the range of right
 multiplication by `y`.
@@ -66,41 +65,9 @@ namespace CayleyDickson
 
 namespace Tower
 
-section Coordinates
+section Identities
 
 variable {R : Type*} [CommRing R] [StarRing R] [TrivialStar R]
-
-omit [CommRing R] [StarRing R] [TrivialStar R] in
-theorem exists_octOfCoords (x : Tower R 3) : ∃ c : Fin 8 → R, octOfCoords c = x := by
-  obtain ⟨⟨⟨x0, x1⟩, ⟨x2, x3⟩⟩, ⟨⟨x4, x5⟩, ⟨x6, x7⟩⟩⟩ := x
-  exact ⟨![show R from x0, show R from x1, show R from x2, show R from x3, show R from x4,
-    show R from x5, show R from x6, show R from x7], rfl⟩
-
-set_option maxHeartbeats 400000 in
--- `ring` closes the eight coordinate identities in 291020 heartbeats (Lean 4.38.0-rc2).
-set_option linter.unusedSimpArgs false in
--- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub` and `ofBase_neg` move the level-0
--- arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
-theorem associator_left_mul_middle_coords (x v z : Fin 8 → R) :
-    associator (octOfCoords x) (octOfCoords x * octOfCoords v) (octOfCoords z) =
-      associator (octOfCoords x) (octOfCoords v) (octOfCoords z) * octOfCoords x := by
-  simp only [associator, octOfCoords, mk_mul_mk, star_mk, mk_sub_mk, mk_add_mk, neg_mk,
-    ofBase_mul, ofBase_add, ofBase_sub, ofBase_neg, star_ofBase, mk_inj, ofBase_inj]
-  refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> ring
-
-theorem associator_left_mul_middle_three (x v z : Tower R 3) :
-    associator x (x * v) z = associator x v z * x := by
-  obtain ⟨x, rfl⟩ := exists_octOfCoords x
-  obtain ⟨v, rfl⟩ := exists_octOfCoords v
-  obtain ⟨z, rfl⟩ := exists_octOfCoords z
-  exact associator_left_mul_middle_coords x v z
-
-theorem associator_left_mul_right_three (x v z : Tower R 3) :
-    associator x v (x * z) = associator x v z * x := by
-  rw [eq_neg_of_add_eq_zero_left (associator_add_swap_right_of_le_three le_rfl x v (x * z)),
-    associator_left_mul_middle_three,
-    eq_neg_of_add_eq_zero_left (associator_add_swap_right_of_le_three le_rfl x z v), neg_mul,
-    neg_neg]
 
 theorem alternativeLaws_three : TauCeti.AlternativeLaws (Tower R 3) :=
   TauCeti.alternativeLaws_iff.2 fun x y =>
@@ -119,6 +86,19 @@ theorem associator_right_mul_middle_three (x v z : Tower R 3) :
   simp only [associator_eq_root_associator]
   rw [hR.associator_rev z (v * x) x, hR.associator_cyclic z v x]
   exact neg_eq_of_add_eq_zero_left (hR.mul_associator_add_associator_mul_middle_eq_zero x v z)
+
+theorem associator_left_mul_middle_three (x v z : Tower R 3) :
+    associator x (x * v) z = associator x v z * x := by
+  have h := congrArg star (associator_right_mul_middle_three (star x) (star v) (star z))
+  simp only [star_associator, star_mul, star_star, neg_mul, neg_inj] at h
+  exact h
+
+theorem associator_left_mul_right_three (x v z : Tower R 3) :
+    associator x v (x * z) = associator x v z * x := by
+  rw [eq_neg_of_add_eq_zero_left (associator_add_swap_right_of_le_three le_rfl x v (x * z)),
+    associator_left_mul_middle_three,
+    eq_neg_of_add_eq_zero_left (associator_add_swap_right_of_le_three le_rfl x z v), neg_mul,
+    neg_neg]
 
 theorem associator_right_mul_left_three (x v z : Tower R 3) :
     associator (z * x) v x = x * associator z v x := by
@@ -142,7 +122,7 @@ theorem associator_sub_smul_one (a u b : Tower R 3) (c d : R) :
   simp only [associator, sub_mul, mul_sub, smul_mul_assoc', mul_smul_comm', one_mul, mul_one]
   abel
 
-end Coordinates
+end Identities
 
 variable {K : Type*} [Field K] [StarRing K] [TrivialStar K]
 

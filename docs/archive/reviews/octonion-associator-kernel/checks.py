@@ -4,12 +4,15 @@ Run: python3 -I checks.py [p] (p = 7 by default; exit 0).
 
 1. The four identities [x, x v, z] = [x, v, z] x, [x, v, x z] = [x, v, z] x, [z, v x, x] = x [z, v, x]
    and [z x, v, x] = x [z, v, x] on random integer triples.
-2. On the row of nullity 6 over F_7 (pure a, b with 1, a, b independent and the pure part of a b in
+2. On the row of nullity 6 over F_p (pure a, b with 1, a, b independent and the pure part of a b in
    span {a, b}): a b = l a + m b + r 1, the relations N(a) = -m^2, N(b) = -l^2, r = -m l, the product
-   (a - m 1)(b - l 1) = 0, dim ker T = 6, rank T = 2, dim (x O + O y) = 5, x O + O y inside ker T and
-   range T inside x O ∩ O y, with T u = [a, u, b], x = a - m 1 and y = b - l 1.
-3. On the generic row at G = N(a) N(b) - dot(a, b)^2 = 0 over F_7: ker T = span {1, a, b, a b}.
+   x y = 0 for x = a - m 1 and y = b - l 1, x O + O y inside ker T and range T inside x O ∩ O y, with
+   T u = [a, u, b]. For odd p also dim ker T = 6, rank T = 2, dim (x O + O y) = 5 and
+   dim (span {1} + x O + O y) = 6; for p = 2, T = 0 and dim (span {1} + x O + O y) <= 5.
+3. On the generic row at G = N(a) N(b) - dot(a, b)^2 = 0 over F_p: ker T = span {1, a, b, a b} for odd p,
+   and T = 0 for p = 2.
 
+Each sampling loop stops at 200 or 300 samples or after 400000 tries and reports the count it reached.
 The product is (a, b)(c, d) = (a c - d* b, d a + b c*). These are finite checks, not proofs.
 """
 
@@ -108,9 +111,24 @@ def t_matrix(a, b):
     return [mod(assoc(a, e, b)) for e in E]
 
 
+CAP = 400000
+ODD = P % 2 == 1
 row = 0
-facts = {"relations": 0, "zero product": 0, "ker 6": 0, "rank 2": 0, "sum 5": 0, "sum in ker": 0, "range in meet": 0}
-while row < 200:
+tries = 0
+facts = {
+    "relations": 0,
+    "zero product": 0,
+    "sum in ker": 0,
+    "range in meet": 0,
+    "ker 6": 0,
+    "rank 2": 0,
+    "sum 5": 0,
+    "with 1: 6": 0,
+    "T = 0": 0,
+    "with 1: at most 5": 0,
+}
+while row < 200 and tries < CAP:
+    tries += 1
     a, b = pure(), pure()
     w = mod(mul(a, b))
     wp = [0] + w[1:]
@@ -125,20 +143,29 @@ while row < 200:
     facts["zero product"] += mod(mul(x, y)) == [0] * 8
     t = t_matrix(a, b)
     rk = rank(t)
-    facts["ker 6"] += 8 - rk == 6
-    facts["rank 2"] += rk == 2
     xo = [mod(mul(x, e)) for e in E]
     oy = [mod(mul(e, y)) for e in E]
-    facts["sum 5"] += rank(xo + oy) == 5
     facts["sum in ker"] += all(mod(assoc(a, u, b)) == [0] * 8 for u in xo + oy)
     rx, ry = rank(xo), rank(oy)
     facts["range in meet"] += all(rank(xo + [v]) == rx and rank(oy + [v]) == ry for v in t)
-for name, count in facts.items():
-    require(count == 200, f"row of nullity 6, {name}: {count} of 200 samples")
+    facts["ker 6"] += 8 - rk == 6
+    facts["rank 2"] += rk == 2
+    facts["sum 5"] += rank(xo + oy) == 5
+    with_one = rank([ONE] + xo + oy)
+    facts["with 1: 6"] += with_one == 6
+    facts["T = 0"] += rk == 0
+    facts["with 1: at most 5"] += with_one <= 5
+require(row > 0, f"row of nullity 6 over F_{P}: {row} samples in {tries} tries (cap {CAP})")
+expected = ["relations", "zero product", "sum in ker", "range in meet"]
+expected += ["ker 6", "rank 2", "sum 5", "with 1: 6"] if ODD else ["T = 0", "with 1: at most 5"]
+for name in expected:
+    require(facts[name] == row, f"row of nullity 6 over F_{P}, {name}: {facts[name]} of {row} samples")
 
 generic = 0
-kernel_ok = 0
-while generic < 300:
+tries = 0
+facts = {"ker = span {1, a, b, a b}": 0, "T = 0": 0}
+while generic < 300 and tries < CAP:
+    tries += 1
     a, b = pure(), pure()
     w = mod(mul(a, b))
     wp = [0] + w[1:]
@@ -147,5 +174,10 @@ while generic < 300:
     generic += 1
     t = t_matrix(a, b)
     span = [ONE, a, b, w]
-    kernel_ok += 8 - rank(t) == 4 and rank(span) == 4 and all(mod(assoc(a, u, b)) == [0] * 8 for u in span)
-require(kernel_ok == 300, f"generic row at G = 0, ker T = span {{1, a, b, a b}}: {kernel_ok} of 300 samples")
+    facts["ker = span {1, a, b, a b}"] += (
+        8 - rank(t) == 4 and rank(span) == 4 and all(mod(assoc(a, u, b)) == [0] * 8 for u in span)
+    )
+    facts["T = 0"] += rank(t) == 0
+require(generic > 0, f"generic row at G = 0 over F_{P}: {generic} samples in {tries} tries (cap {CAP})")
+name = "ker = span {1, a, b, a b}" if ODD else "T = 0"
+require(facts[name] == generic, f"generic row at G = 0 over F_{P}, {name}: {facts[name]} of {generic} samples")
