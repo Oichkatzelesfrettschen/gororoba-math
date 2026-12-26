@@ -25,8 +25,8 @@
       scalar multiple of the operand, so for its negative and, in a ring
       that holds one, for its multiple by the inverse of a square root of 2;
       scaled_operand_nonzero keeps an invertible multiple nonzero.
-    - singular_pairs_spec: at the levels of pair_counts, the pairs of
-      index_pairs k with a nonzero kernel are those of singular_pairs k.
+    - singular_pairs_spec: at every level, the pairs of index_pairs k with
+      a nonzero kernel are those of singular_pairs k.
 
     integer_signed_zero_divisors counts the signed elements
     +-e_i +-e_j over the integers: 31,500 distinct elements at level 7, of
