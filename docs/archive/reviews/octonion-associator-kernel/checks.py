@@ -1,0 +1,150 @@
+"""Exact checks beside OctonionAssociatorKernel.lean, standard library only: python3 -I checks.py (exit 0).
+
+1. The four identities [x, x v, z] = [x, v, z] x, [x, v, x z] = [x, v, z] x, [z, v x, x] = x [z, v, x]
+   and [z x, v, x] = x [z, v, x] on random integer triples.
+2. On the row of nullity 6 over F_7 (pure a, b with 1, a, b independent and the pure part of a b in
+   span {a, b}): a b = l a + m b + r 1, the relations N(a) = -m^2, N(b) = -l^2, r = -m l, the product
+   (a - m 1)(b - l 1) = 0, dim ker T = 6, rank T = 2, dim (x O + O y) = 5, x O + O y inside ker T and
+   range T inside x O ∩ O y, with T u = [a, u, b], x = a - m 1 and y = b - l 1.
+3. On the generic row at G = N(a) N(b) - dot(a, b)^2 = 0 over F_7: ker T = span {1, a, b, a b}.
+
+The product is (a, b)(c, d) = (a c - d* b, d a + b c*). These are finite checks, not proofs.
+"""
+
+import itertools
+import random
+import sys
+
+P = 7
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit(f"FAIL: {message}")
+    print(f"ok: {message}")
+
+
+def conj(x):
+    if len(x) == 1:
+        return x[:]
+    h = len(x) // 2
+    return conj(x[:h]) + [-v for v in x[h:]]
+
+
+def mul(x, y):
+    if len(x) == 1:
+        return [x[0] * y[0]]
+    h = len(x) // 2
+    a, b, c, d = x[:h], x[h:], y[:h], y[h:]
+    left = [s - t for s, t in zip(mul(a, c), mul(conj(d), b))]
+    right = [s + t for s, t in zip(mul(d, a), mul(b, conj(c)))]
+    return left + right
+
+
+def assoc(x, u, z):
+    return [s - t for s, t in zip(mul(mul(x, u), z), mul(x, mul(u, z)))]
+
+
+def mod(x):
+    return [v % P for v in x]
+
+
+def rank(rows):
+    m = [mod(r) for r in rows]
+    r = 0
+    for c in range(len(m[0]) if m else 0):
+        piv = next((i for i in range(r, len(m)) if m[i][c]), None)
+        if piv is None:
+            continue
+        m[r], m[piv] = m[piv], m[r]
+        inv = pow(m[r][c], P - 2, P)
+        m[r] = [v * inv % P for v in m[r]]
+        for i in range(len(m)):
+            if i != r and m[i][c]:
+                f = m[i][c]
+                m[i] = [(s - f * t) % P for s, t in zip(m[i], m[r])]
+        r += 1
+    return r
+
+
+def solve(cols, target):
+    """Coefficients c with sum c_i cols_i = target mod P, or None."""
+    n = len(cols)
+    for c in itertools.product(range(P), repeat=n):
+        if mod([sum(ci * col[k] for ci, col in zip(c, cols)) - target[k] for k in range(8)]) == [0] * 8:
+            return c
+    return None
+
+
+E = [[int(i == j) for j in range(8)] for i in range(8)]
+ONE = E[0]
+rng = random.Random(465)
+
+bad = [0, 0, 0, 0]
+for _ in range(1000):
+    x, v, z = ([rng.randint(-20, 20) for _ in range(8)] for _ in range(3))
+    bad[0] += assoc(x, mul(x, v), z) != mul(assoc(x, v, z), x)
+    bad[1] += assoc(x, v, mul(x, z)) != mul(assoc(x, v, z), x)
+    bad[2] += assoc(z, mul(v, x), x) != mul(x, assoc(z, v, x))
+    bad[3] += assoc(mul(z, x), v, x) != mul(x, assoc(z, v, x))
+require(bad == [0, 0, 0, 0], "the four identities hold on 1000 integer triples")
+
+
+def norm(x):
+    return sum(t * t for t in x) % P
+
+
+def dot(x, y):
+    return sum(s * t for s, t in zip(x, y)) % P
+
+
+def pure():
+    return [0] + [rng.randrange(P) for _ in range(7)]
+
+
+def t_matrix(a, b):
+    return [mod(assoc(a, e, b)) for e in E]
+
+
+row = 0
+facts = {"relations": 0, "zero product": 0, "ker 6": 0, "rank 2": 0, "sum 5": 0, "sum in ker": 0, "range in meet": 0}
+while row < 200:
+    a, b = pure(), pure()
+    w = mod(mul(a, b))
+    wp = [0] + w[1:]
+    if rank([ONE, a, b]) != 3 or rank([a, b, wp]) != 2:
+        continue
+    l, m, _ = solve([a, b, ONE], w)
+    r = w[0]
+    row += 1
+    facts["relations"] += norm(a) == (-m * m) % P and norm(b) == (-l * l) % P and r == (-m * l) % P
+    x = mod([s - m * t for s, t in zip(a, ONE)])
+    y = mod([s - l * t for s, t in zip(b, ONE)])
+    facts["zero product"] += mod(mul(x, y)) == [0] * 8
+    t = t_matrix(a, b)
+    rk = rank(t)
+    facts["ker 6"] += 8 - rk == 6
+    facts["rank 2"] += rk == 2
+    xo = [mod(mul(x, e)) for e in E]
+    oy = [mod(mul(e, y)) for e in E]
+    facts["sum 5"] += rank(xo + oy) == 5
+    facts["sum in ker"] += all(mod(assoc(a, u, b)) == [0] * 8 for u in xo + oy)
+    rx, ry = rank(xo), rank(oy)
+    facts["range in meet"] += all(rank(xo + [v]) == rx and rank(oy + [v]) == ry for v in t)
+for name, count in facts.items():
+    require(count == 200, f"row of nullity 6, {name}: {count} of 200 samples")
+
+generic = 0
+kernel_ok = 0
+while generic < 300:
+    a, b = pure(), pure()
+    w = mod(mul(a, b))
+    wp = [0] + w[1:]
+    if rank([a, b, wp]) != 3 or (norm(a) * norm(b) - dot(a, b) ** 2) % P:
+        continue
+    generic += 1
+    t = t_matrix(a, b)
+    span = [ONE, a, b, w]
+    kernel_ok += (8 - rank(t) == 4 and rank(span) == 4
+                  and all(mod(assoc(a, u, b)) == [0] * 8 for u in span))
+require(kernel_ok == 300, f"generic row at G = 0, ker T = span {{1, a, b, a b}}: {kernel_ok} of 300 samples")

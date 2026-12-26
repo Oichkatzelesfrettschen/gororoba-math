@@ -12,7 +12,8 @@ commutative ring `R` whose star is the identity, and `[x, u, z]` is the associat
     [x, x v, z] = [x, v, z] x,    [x, v, x z] = [x, v, z] x,
     [z, v x, x] = x [z, v, x],    [z x, v, x] = x [z, v, x],
 
-each proved through its eight coordinate identities and `ring`. When `x y = 0` these give
+the first and third through their eight coordinate identities and `ring`, the second and fourth
+from those by the skew symmetry of the associator. When `x y = 0` these give
 `[x, x v, y] = [x, v, x y] = 0` and `[x, v y, y] = [x y, v, y] = 0`. So the map
 `u ↦ [x, u, y]` vanishes on the range of left multiplication by `x` and on the range of right
 multiplication by `y`.
@@ -20,10 +21,12 @@ multiplication by `y`.
 Pure `a`, `b` over a field, with `1`, `a`, `b` independent and `a b = l a + m b + r 1`, form the
 row of nullity `6` of rows A5-794 and A5-798 of gororoba-quantum. Coefficient comparison there
 gives `N(a) = -m ^ 2`, `N(b) = -l ^ 2` and `r = -m l` (`Tower.row_relations`). Then
-`a' = a - m 1` and `b' = b - l 1` satisfy `a' b' = 0`, and the associator sees `a` and `b` only up
-to scalars. Together these give `span {1} ⊔ a' O ⊔ O b' ≤ assocSpace K 3 a b`.
+`a' = a - m 1` and `b' = b - l 1` satisfy `a' b' = 0`, and the associator is unchanged when a
+multiple of `1` is added to `a` or to `b`. Together these give
+`span {1} ⊔ a' O ⊔ O b' ≤ assocSpace K 3 a b`.
 
-Over `F_7`, 200 sampled row pairs had `dim (a' O + O b') = 5`, `dim (assocSpace K 3 a b) = 6`
+Over `F_7`, on 200 row pairs that `docs/archive/reviews/octonion-associator-kernel/checks.py`
+samples, they had `dim (a' O + O b') = 5`, `dim (assocSpace K 3 a b) = 6`
 and a range of `T u = [a, u, b]` of dimension `2`. That is a finite check, not a proof. The bound
 `6 ≤ finrank K (assocSpace K 3 a b)` would follow from `dim (span {1} ⊔ a' O ⊔ O b') ≥ 6`, which
 needs the rank of multiplication by a null octonion over a general field and is not proved here.
@@ -73,36 +76,12 @@ theorem associator_left_mul_middle_coords (x v z : Fin 8 → R) :
   refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> ring
 
 set_option maxHeartbeats 400000 in
--- `ring` closes the eight coordinate identities in 265143 heartbeats (Lean 4.38.0-rc2).
-set_option linter.unusedSimpArgs false in
--- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub` and `ofBase_neg` move the level-0
--- arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
-theorem associator_left_mul_right_coords (x v z : Fin 8 → R) :
-    associator (octOfCoords x) (octOfCoords v) (octOfCoords x * octOfCoords z) =
-      associator (octOfCoords x) (octOfCoords v) (octOfCoords z) * octOfCoords x := by
-  simp only [associator, octOfCoords, mk_mul_mk, star_mk, mk_sub_mk, mk_add_mk, neg_mk,
-    ofBase_mul, ofBase_add, ofBase_sub, ofBase_neg, star_ofBase, mk_inj, ofBase_inj]
-  refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> ring
-
-set_option maxHeartbeats 400000 in
 -- `ring` closes the eight coordinate identities in 290037 heartbeats (Lean 4.38.0-rc2).
 set_option linter.unusedSimpArgs false in
 -- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub` and `ofBase_neg` move the level-0
 -- arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
 theorem associator_right_mul_middle_coords (x v z : Fin 8 → R) :
     associator (octOfCoords z) (octOfCoords v * octOfCoords x) (octOfCoords x) =
-      octOfCoords x * associator (octOfCoords z) (octOfCoords v) (octOfCoords x) := by
-  simp only [associator, octOfCoords, mk_mul_mk, star_mk, mk_sub_mk, mk_add_mk, neg_mk,
-    ofBase_mul, ofBase_add, ofBase_sub, ofBase_neg, star_ofBase, mk_inj, ofBase_inj]
-  refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> ring
-
-set_option maxHeartbeats 400000 in
--- `ring` closes the eight coordinate identities in 262785 heartbeats (Lean 4.38.0-rc2).
-set_option linter.unusedSimpArgs false in
--- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub` and `ofBase_neg` move the level-0
--- arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
-theorem associator_right_mul_left_coords (x v z : Fin 8 → R) :
-    associator (octOfCoords z * octOfCoords x) (octOfCoords v) (octOfCoords x) =
       octOfCoords x * associator (octOfCoords z) (octOfCoords v) (octOfCoords x) := by
   simp only [associator, octOfCoords, mk_mul_mk, star_mk, mk_sub_mk, mk_add_mk, neg_mk,
     ofBase_mul, ofBase_add, ofBase_sub, ofBase_neg, star_ofBase, mk_inj, ofBase_inj]
@@ -117,10 +96,10 @@ theorem associator_left_mul_middle_three (x v z : Tower R 3) :
 
 theorem associator_left_mul_right_three (x v z : Tower R 3) :
     associator x v (x * z) = associator x v z * x := by
-  obtain ⟨x, rfl⟩ := exists_octOfCoords x
-  obtain ⟨v, rfl⟩ := exists_octOfCoords v
-  obtain ⟨z, rfl⟩ := exists_octOfCoords z
-  exact associator_left_mul_right_coords x v z
+  rw [eq_neg_of_add_eq_zero_left (associator_add_swap_right_of_le_three le_rfl x v (x * z)),
+    associator_left_mul_middle_three,
+    eq_neg_of_add_eq_zero_left (associator_add_swap_right_of_le_three le_rfl x z v), neg_mul,
+    neg_neg]
 
 theorem associator_right_mul_middle_three (x v z : Tower R 3) :
     associator z (v * x) x = x * associator z v x := by
@@ -131,10 +110,10 @@ theorem associator_right_mul_middle_three (x v z : Tower R 3) :
 
 theorem associator_right_mul_left_three (x v z : Tower R 3) :
     associator (z * x) v x = x * associator z v x := by
-  obtain ⟨x, rfl⟩ := exists_octOfCoords x
-  obtain ⟨v, rfl⟩ := exists_octOfCoords v
-  obtain ⟨z, rfl⟩ := exists_octOfCoords z
-  exact associator_right_mul_left_coords x v z
+  rw [eq_neg_of_add_eq_zero_left (associator_add_swap_left_of_le_three le_rfl (z * x) v x),
+    associator_right_mul_middle_three,
+    eq_neg_of_add_eq_zero_left (associator_add_swap_left_of_le_three le_rfl v z x), mul_neg,
+    neg_neg]
 
 theorem associator_left_mul_eq_zero_of_mul_eq_zero {x y : Tower R 3} (hxy : x * y = 0)
     (v : Tower R 3) : associator x (x * v) y = 0 := by
