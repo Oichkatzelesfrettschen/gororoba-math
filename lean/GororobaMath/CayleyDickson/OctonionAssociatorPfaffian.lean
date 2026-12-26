@@ -11,13 +11,13 @@ Convention: `Tower K 3` is the octonion level of `GororobaMath.CayleyDickson.Tow
 `T u = [a, u, b]` and `assocSpace K 3 a b` is the kernel of `T`. In the coordinates of
 `Tower.octOfCoords` the matrix `W` of `T` (`Tower.assocMatrix`) is skew, and each entry is twice a
 signed sum of two of the minors `a i * b j - a j * b i`. For pure `a`, `b` two facts about `W` hold
-over every commutative ring:
+over every commutative ring, and each is stated below as the vanishing that the rank argument uses:
 
 * the minors `a i * b j - a j * b i` are recovered from `W` up to the factor `4`
-  (`Tower.pluck_of_assocMatrix`);
+  (`Tower.pluck_of_assocMatrix`: if `W = 0`, the minors times `4` vanish);
 * the Pfaffian of `W` on four imaginary indices is `4` or `-4` times the `3 x 3` minor of the
-  pure parts of `a`, `b`, `a b` on the other three (`Tower.minor_of_pfaffian`,
-  `Tower.pfaffian_of_minor`).
+  pure parts of `a`, `b`, `a b` on the other three (`Tower.minor_of_pfaffian`: if the
+  Pfaffians vanish, so do the minors times `4`; `Tower.pfaffian_of_minor`: the converse).
 
 A skew matrix with a nonzero Pfaffian on four indices has rank at least `4`, and a nonzero skew
 matrix all of whose Pfaffians on four indices vanish has rank `2`. So over a field with `2 ≠ 0` the
@@ -139,6 +139,8 @@ private theorem sorted_triples : ∀ p q r : Fin 8, 0 < p → p < q → q < r �
 
 set_option synthInstance.maxSize 1000 in
 -- The instance of the 35 cases exceeds the default size.
+/-- The increasing quadruples of imaginary indices, by evaluation over the 4096 quadruples of
+`Fin 8`; the kernel checks it in 1.01 s (Lean 4.38.0-rc2, four-core cloud host). -/
 private theorem sorted_quadruples : ∀ i j k l : Fin 8, 0 < i → i < j → j < k → k < l →
       (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 4) ∨ (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 5) ∨
       (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 6) ∨ (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 7) ∨

@@ -4,6 +4,7 @@ For x = (a, b) with N(x) = 0 the script compares dim ker(u -> [a, u, b]) and dim
 elimination, with the values that the ranks of (1, a', b') and (1, a', b', a' b') predict.
 Exit status 0 means every sample agrees; a disagreement raises and exits with status 1.
 """
+
 import random
 from collections import Counter
 

@@ -177,10 +177,6 @@ private theorem mul_star_mul_eq_smul {a b : Tower K 3} (hN : dot 4 (mk a b) (mk 
   rw [(hpq _ hd').1, (hpq _ hc').2]
   exact (zero_eq_mk 3).symm
 
-private theorem associator_self_outer (v u : Tower K 3) : associator v u v = 0 := by
-  have h := associator_add_swap_left_of_le_three (le_refl 3) v u v
-  rwa [associator_self_right_of_le_three le_rfl, add_zero] at h
-
 theorem finrank_ker_mulLeft_mk_eq_finrank_assocSpace_of_re_eq_zero (h2 : (2 : K) ≠ 0)
     {a b : Tower K 3} (hN : dot 4 (mk a b) (mk a b) = 0) (ha : re 3 a = 0)
     (h : dot 3 a a ≠ 0 ∨ dot 3 a b ≠ 0 ∨ re 3 b ≠ 0) :
@@ -200,7 +196,7 @@ theorem finrank_ker_mulLeft_mk_eq_finrank_assocSpace_of_re_eq_zero (h2 : (2 : K)
     rw [hzr, hzl, hu, associator_swap_outer a u b, hu, neg_zero, add_zero]
     exact ⟨rfl, rfl⟩
   · refine key b 0 (by rwa [dot_mk, dot_zero_right, add_zero]) fun u _ => ?_
-    rw [hzr, hzl, associator_self_outer, add_zero]
+    rw [hzr, hzl, show associator b u b = 0 from sub_eq_zero.2 (flexible_three b u), add_zero]
     exact ⟨rfl, rfl⟩
   · refine key 0 1 (by rwa [dot_mk, dot_zero_right, zero_add, dot_one_right]) fun u _ => ?_
     rw [hzr, hzl]

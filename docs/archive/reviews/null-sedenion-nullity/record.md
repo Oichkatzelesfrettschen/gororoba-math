@@ -21,5 +21,27 @@ Not proved: the nullity 8 on the row of nullity 6 when `a`, `b` are pure and
 `checks.py` (`python3 -W error checks.py`, standard library only) draws 6000 null sedenions over
 each of F_3, F_5 and F_7, computes `dim assocSpace` and the nullity by elimination, and exits 0
 when both agree with the theorems and with the exception above. The 35 Pfaffian identities and
-the 21 minor formulas were checked symbolically before the Lean source was written; Lean now
-proves them.
+the 21 minor formulas were checked symbolically before the Lean source was written. Lean closes
+each one inside `Tower.minor_of_pfaffian`, `Tower.pfaffian_of_minor` and
+`Tower.pluck_of_assocMatrix`, whose statements are the vanishing forms. A copy of `checks.py` with
+`a d` in place of `d a` in the product is rejected.
+
+Checks on Lean 4.38.0-rc2, on a 16 GB cloud host at f30d81657: `lake build --wfail` of
+`NullSedenionNullity`, the scoped `#audit_axioms` of both modules (none outside the allow list) and
+`ci/replay_modules.lean` on both. After the review fixes the `--wfail` build passed again; the
+docstring of `sorted_quadruples` was added after it.
+
+| Finding | Reader and commit | Verdict | Disposition |
+|---|---|---|---|
+| The two root imports lack `public`, so `GororobaMath` does not re-export the modules | agy (`gemini-4-neon-high`) and opencode (`auto-t3`, iceman), on 9c1375e12 | survives | both lines are `public import` |
+| `checks.py` fails `ruff format --check` | agy | survives | formatted |
+| The docstring and this record credit three theorems with equalities, while their statements are vanishing implications | agy | survives | both name the vanishing forms |
+| `sorted_quadruples` uses `decide +kernel` without its size and cost | agy and opencode | survives | docstring states 4096 quadruples and 1.01 s |
+| `associator_self_outer` repeats `Tower.flexible_three` | agy | survives | removed; the proof uses `flexible_three` |
+| `main-gate` is red from the nightly Lean run of 2026-12-26 on main | agy | pre_existing | that run predates the repair in pull request 466; a `lean` and a `rocq` run on this head decide the exemption |
+
+Both readers tested the nullity 4 and 6 theorems with their own implementation of the product over
+F_3, F_5, F_7 and F_11 and found no counterexample. agy sampled 8078 null sedenions with
+`1, a', b', a' b'` independent, 2206 of them pure and isotropic, and 4875 on the row of nullity 6:
+4676 with the last hypothesis, all of nullity 6, and 199 without it, all of nullity 8. The opencode
+reader could not open the pull-request body.
