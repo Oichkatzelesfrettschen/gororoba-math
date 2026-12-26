@@ -20,14 +20,17 @@ When `N(x) = 0`, the kernel `Y` of `L_x L_x*` is therefore the set of pairs `(c,
 `[a, d*, b] = 0` and `[b, c*, a] = 0`. Since `u* = (2 re u) 1 - u` and `[p, 1, q] = 0`, the star
 drops out of both conditions, and the octonion associator is alternating, so
 `[b, c, a] = -[a, c, b]`: `Y` is `assocSpace K 3 a b × assocSpace K 3 a b` under the halves. With
-`Tower.finrank_ker_mulLeft_comp_star`, this gives for a null sedenion with `re a ≠ 0`
+`Tower.finrank_ker_mulLeft_comp_star`, this gives for a null sedenion with `re a ≠ 0`, over a field
+with `2 ≠ 0`,
 
     dim ker L_x = dim assocSpace K 3 a b,
 
 and for every null sedenion `dim ker L_x ≤ 2 dim assocSpace K 3 a b`, since `ker L_x ≤ Y`. Rows
-A5-794 and A5-798 of gororoba-quantum measure the nullity `4` on the generic row and `6` on the
-row where `a' b'` falls in the span of the pure parts `a'` and `b'`; this module reduces both to the
-dimension of `assocSpace K 3 a b` when `re a ≠ 0` and bounds neither.
+A5-794 and A5-798 of gororoba-quantum record, as proved by hand, the nullity `4` on the generic row,
+where the pure parts `a'`, `b'` and the pure part of `a' b'` are independent, and `6` on the row
+where that pure part falls in the span of `a'` and `b'`; `NullSedenionRank.lean` proves the lower
+bound `4`. When `re a ≠ 0` this module reduces both nullities to the dimension of
+`assocSpace K 3 a b`, and bounds neither.
 
 ## Main results
 
@@ -35,7 +38,7 @@ dimension of `assocSpace K 3 a b` when `re a ≠ 0` and bounds neither.
 * `Tower.map_ker_mulLeft_comp_star_eq_prod`: `Y` is the square of the associator space.
 * `Tower.finrank_ker_mulLeft_comp_star_mk`: `dim Y = 2 dim assocSpace K 3 a b` when `N(x) = 0`.
 * `Tower.finrank_ker_mulLeft_mk_eq_finrank_assocSpace`: the nullity is `dim assocSpace K 3 a b`
-  when `N(x) = 0` and `re a ≠ 0`.
+  when `N(x) = 0`, `re a ≠ 0` and `2 ≠ 0`.
 * `Tower.finrank_ker_mulLeft_mk_le_two_mul`: the nullity is at most `2 dim assocSpace K 3 a b`
   when `N(x) = 0`.
 -/
