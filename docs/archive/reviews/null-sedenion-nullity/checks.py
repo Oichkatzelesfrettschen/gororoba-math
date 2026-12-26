@@ -16,7 +16,7 @@ def star(x):
 
 
 def add(x, y, s=1):
-    return [u + s * v for u, v in zip(x, y)]
+    return [u + s * v for u, v in zip(x, y, strict=True)]
 
 
 def mul(x, y):
@@ -41,7 +41,7 @@ def rank(rows, p):
         for i in range(len(rows)):
             if i != r and rows[i][c]:
                 f = rows[i][c]
-                rows[i] = [(s - f * t) % p for s, t in zip(rows[i], rows[r])]
+                rows[i] = [(s - f * t) % p for s, t in zip(rows[i], rows[r], strict=True)]
         r += 1
     return r
 
@@ -83,7 +83,8 @@ def check(p, count, seed):
         space = 8 - rank(images, p)
         nullity = 16 - rank([mul(a + b, unit(j, 16)) for j in range(16)], p)
         expected = 8 if r3 < 3 else 6 if r4 == 3 else 4
-        dots = [sum(s * t for s, t in zip(x, y)) % p for x, y in ((a, a), (a, b), (b, b))]
+        pairs = ((a, a), (a, b), (b, b))
+        dots = [sum(s * t for s, t in zip(x, y, strict=True)) % p for x, y in pairs]
         isotropic = a[0] == 0 and b[0] == 0 and not any(dots)
         if space != expected:
             raise SystemExit(f"F_{p}: dim assocSpace {space}, expected {expected}: {a} {b}")
@@ -99,5 +100,5 @@ if __name__ == "__main__":
     print("prediction:", PREDICTED)
     for prime in (3, 5, 7):
         table = check(prime, 6000, 5)
-        for key, n in sorted(table.items()):
-            print("F_%d isotropic=%s rank3=%d rank4=%d space=%d nullity=%d count=%d" % (prime, *key, n))
+        for (iso, r3, r4, space, nullity), n in sorted(table.items()):
+            print(f"F_{prime} isotropic={iso} ranks={r3},{r4} {space=} {nullity=} count={n}")
