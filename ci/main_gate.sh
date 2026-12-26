@@ -9,8 +9,11 @@
 # by time decides. On main the verdicts of the last 30 commits count, runs and
 # statuses alike, and main with none passes the Lean half, since no scheduled
 # run produces one. The nightly lean run compiles the changed modules and
-# replays nothing, so it counts apart: the newest one with a verdict must be
-# green too, and it never clears a red full verdict. The Rocq half is the newest completed rocq run of main
+# replays nothing, so it counts apart: it never clears a red full verdict, and
+# a red one holds until a later nightly run is green or the newest full verdict
+# is green on a commit of main that descends from the nightly run's commit. The
+# order is that of the commits, since a rerun gives an old commit a new time.
+# The Rocq half is the newest completed rocq run of main
 # with a verdict. A pull request whose own head is green in both halves
 # passes, so the repair of a red main can merge.
 #
@@ -56,7 +59,7 @@ main_lean_verdict() {
 	verdicts=
 	while read -r time state sha url; do
 		case $window in
-		*" $sha "*) verdicts="$verdicts$time $state run $url
+		*" $sha "*) verdicts="$verdicts$time $state run $url at $sha
 " ;;
 		esac
 	done <<EOF
@@ -88,6 +91,12 @@ head_rocq_green() {
 	[ "$conclusion" = success ]
 }
 
+# descends_from NEW OLD succeeds when commit NEW has OLD as a proper ancestor.
+descends_from() {
+	relation=$(gh_call api "repos/$REPOSITORY/compare/$2...$1" --jq .status) || return 1
+	[ "$relation" = ahead ]
+}
+
 gate() {
 	status=0
 	lean=$(main_lean_verdict) || {
@@ -99,14 +108,26 @@ gate() {
 	"" | *" success "*) ;;
 	*) status=1 ;;
 	esac
-	nightly=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --event schedule --branch main --status completed --limit 30 --json conclusion,url --jq "map($skip) | .[0] // empty | \"\\(.conclusion) \\(.url)\"") || {
+	nightly=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --event schedule --branch main --status completed --limit 30 --json conclusion,headSha,url --jq "map($skip) | .[0] // empty | \"\\(.conclusion) \\(.url) at \\(.headSha)\"") || {
 		echo "main-gate: the nightly lean runs of main could not be read" >&2
 		return 1
 	}
 	echo "nightly lean build on main: ${nightly:-no verdict}"
 	case $nightly in
 	"" | "success "*) ;;
-	*) status=1 ;;
+	*)
+		# Both lines end in the commit of their verdict.
+		case $lean in
+		*" success "*)
+			if descends_from "${lean##* }" "${nightly##* }"; then
+				echo "main-gate: the full Lean gate is green on a later commit of main, which clears the nightly build"
+			else
+				status=1
+			fi
+			;;
+		*) status=1 ;;
+		esac
+		;;
 	esac
 	rocq=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --branch main --status completed --limit 30 --json conclusion,url --jq "map($skip) | .[0] | \"\\(.conclusion) \\(.url)\"") || {
 		echo "main-gate: the rocq runs of main could not be read" >&2
@@ -145,6 +166,9 @@ case "$*" in
 *"--workflow lean.yml --commit"*) key=lean-head ;;
 *"--workflow rocq.yml --commit"*) key=rocq-head ;;
 *"commits?sha=main"*) key=main-shas ;;
+*"/compare/"*)
+	key=compare-${2#*/compare/}
+	;;
 *"/statuses"*)
 	key=${2#*/commits/}
 	key=status-${key%%/*}
@@ -204,20 +228,60 @@ STUB
 	mkcase rocq-red
 	echo "failure https://x/rocq" >"$tmp/rocq-red/rocq-runs"
 	expect 1 rocq-red
-	# A red nightly build holds, and a green full gate does not clear it.
+	# A red nightly build holds without a full verdict.
 	mkcase nightly-red
-	echo "failure https://x/nightly" >"$tmp/nightly-red/nightly-runs"
-	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-red/status-a"
+	echo "failure https://x/nightly at b" >"$tmp/nightly-red/nightly-runs"
 	expect 1 nightly-red
+	# A full gate green on a later commit, by status or by run, clears it.
+	mkcase nightly-cleared
+	echo "failure https://x/nightly at b" >"$tmp/nightly-cleared/nightly-runs"
+	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-cleared/status-a"
+	echo ahead >"$tmp/nightly-cleared/compare-b...a"
+	expect 0 nightly-cleared
+	mkcase nightly-cleared-by-run
+	echo "failure https://x/nightly at b" >"$tmp/nightly-cleared-by-run/nightly-runs"
+	echo "2026-12-19T00:00:00Z success a https://x/lean" >"$tmp/nightly-cleared-by-run/lean-runs"
+	echo ahead >"$tmp/nightly-cleared-by-run/compare-b...a"
+	expect 0 nightly-cleared-by-run
+	# A full gate green on the same, an older or an unrelated commit does not.
+	for relation in identical behind diverged; do
+		mkcase "nightly-$relation"
+		echo "failure https://x/nightly at b" >"$tmp/nightly-$relation/nightly-runs"
+		echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-$relation/status-a"
+		echo "$relation" >"$tmp/nightly-$relation/compare-b...a"
+		expect 1 "nightly-$relation"
+	done
+	# A full gate red on a later commit does not clear it, nor does a green
+	# verdict that a newer red one follows.
+	mkcase nightly-full-red
+	echo "failure https://x/nightly at b" >"$tmp/nightly-full-red/nightly-runs"
+	echo "2026-12-19T00:00:00Z success b https://x/lean" >"$tmp/nightly-full-red/lean-runs"
+	echo "2026-12-19T01:00:00Z failure" >"$tmp/nightly-full-red/status-a"
+	echo ahead >"$tmp/nightly-full-red/compare-b...a"
+	expect 1 nightly-full-red
+	# A cleared nightly build leaves a red rocq run red.
+	mkcase nightly-cleared-rocq-red
+	echo "failure https://x/nightly at b" >"$tmp/nightly-cleared-rocq-red/nightly-runs"
+	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-cleared-rocq-red/status-a"
+	echo ahead >"$tmp/nightly-cleared-rocq-red/compare-b...a"
+	echo "failure https://x/rocq" >"$tmp/nightly-cleared-rocq-red/rocq-runs"
+	expect 1 nightly-cleared-rocq-red
+	# A failed read of the commit order holds.
+	mkcase nightly-compare-unread
+	echo "failure https://x/nightly at b" >"$tmp/nightly-compare-unread/nightly-runs"
+	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-compare-unread/status-a"
+	echo ahead >"$tmp/nightly-compare-unread/compare-b...a"
+	: >"$tmp/nightly-compare-unread/fail-compare-b...a"
+	expect 1 nightly-compare-unread
 	# A green nightly build does not clear a red full gate.
 	mkcase nightly-green
-	echo "success https://x/nightly" >"$tmp/nightly-green/nightly-runs"
+	echo "success https://x/nightly at b" >"$tmp/nightly-green/nightly-runs"
 	expect 0 nightly-green
 	echo "2026-12-18T06:00:00Z failure" >"$tmp/nightly-green/status-a"
 	expect 1 nightly-green
 	# A head green in both halves repairs a red nightly build.
 	mkcase nightly-repair
-	echo "failure https://x/nightly" >"$tmp/nightly-repair/nightly-runs"
+	echo "failure https://x/nightly at b" >"$tmp/nightly-repair/nightly-runs"
 	echo "2026-12-18T07:00:00Z success" >"$tmp/nightly-repair/status-h"
 	echo success >"$tmp/nightly-repair/rocq-head"
 	expect 0 nightly-repair
