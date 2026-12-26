@@ -11,29 +11,30 @@ public import GororobaMath.CayleyDickson.AlternativityDefect
 /-!
 # The unit eigenspace of left multiplication
 
-For a doubly pure element `a` of level `k + 1`, with `u` the newest doubling unit and
-`|a|² = dot a a`, the span `H_a` of `1`, `a`, `a * u` and `u` lies in the eigenspace
-`a * (a * x) = -|a|² x` of the square of left multiplication (`Tower.mul_mul_eq_of_mem_unitPlane`).
-The trace of that square on a pure element is `-2^k |a|²`
-(`Tower.trace_mulLeft_comp_mulLeft_of_re_eq_zero`), so `|a|²` is the mean of the eigenvalues of
-`-L_a²`.
+Convention: the product of `Tower ℝ k` is that of `GororobaMath.CayleyDickson.Tower`, `(p, q) (c,
+d) = (p c - star d q, d p + q star c)`, and `e_i` is `Tower.e ℝ k` at index `i`, the basis index of
+`cd_core.cd_sign`; `u = (0, 1)` is `Tower.newest`, `e_16` at level 5.
+
+For a doubly pure element `a` of level `k + 1`, with `u` the newest doubling unit and `|a|² = dot a
+a`, the span `H_a` of `1`, `a`, `a * u` and `u` lies in the eigenspace `a * (a * x) = -|a|² x` of
+the square of left multiplication (`Tower.mul_mul_eq_of_mem_unitPlane`). The trace of that square
+on a pure element is `-2^k |a|²` (`Tower.trace_mulLeft_comp_mulLeft_of_re_eq_zero`), so `|a|²` is
+the mean of the eigenvalues of `-L_a²`.
 
 For `a = e_1 + e_2 + e_12 + e_25` of level 5 the eigenspace is `H_a` and no larger. Moreno,
 math/0512517, Theorem 3.5, states that every doubly pure `a` of level `n ≥ 3` has a nonzero `x`
 orthogonal to `H_a` with `a * (a * x) = -|a|² x`; it fails at `n = 5` for this `a`, and with it the
 bound `8 ≤ dim` of Corollary 3.6, since the dimension is `4`. The proof of the theorem passes from
-a symmetric map `S` without kernel on the orthogonal complement of `H_a` to `⟪S x, x⟫ ≠ 0` for every
-nonzero `x` there; an indefinite `S` has nonzero `x` with `⟪S x, x⟫ = 0`. The step of the proof of
-Corollary 4.5 that makes `(a, ±e_16)`, scaled to `(a, ±2 e_16)`, a zero divisor of level 6 fails as
-well: left multiplication by either is injective.
+a symmetric map `S` without kernel on the orthogonal complement of `H_a` to `⟪S x, x⟫ ≠ 0` for
+every nonzero `x` there; an indefinite `S` has nonzero `x` with `⟪S x, x⟫ = 0`. The step of the
+proof of Corollary 4.5 that makes `(a, ±e_16)`, scaled to `(a, ±2 e_16)`, a zero divisor of level 6
+fails as well: left multiplication by either is injective.
 
-The certificate is an identity of integer matrices of order 32: with `L` the matrix of `L_a`,
-`S = L² + 4` and `b = a * u`, a matrix `T` satisfies
-`T S = 16 - 4 (a aᵀ + b bᵀ + 4 e₀ e₀ᵀ + 4 e₁₆ e₁₆ᵀ)`. The entries of `L` sit at four index shifts
-and those of `T` at eight. The kernel makes five checks of 1024 entries: the matrix of `L_a`, the
-zero
-entries of two tables, and two products. The tables pack ten bits an entry. The level-6 statement
-needs no further table. The module
+The certificate is an identity of integer matrices of order 32: with `L` the matrix of `L_a`, `S =
+L² + 4` and `b = a * u`, a matrix `T` satisfies `T S = 16 - 4 (a aᵀ + b bᵀ + 4 e₀ e₀ᵀ + 4 e₁₆
+e₁₆ᵀ)`. The entries of `L` sit at four index shifts and those of `T` at eight. The kernel makes
+five checks of 1024 entries: the matrix of `L_a`, the zero entries of two tables, and two products.
+The tables pack ten bits an entry. The level-6 statement needs no further table. The module
 compiles in 9 s (one run, Lean 4.38.0-rc2).
 
 ## Main results
