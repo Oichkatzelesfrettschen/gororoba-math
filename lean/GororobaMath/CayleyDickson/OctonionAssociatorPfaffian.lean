@@ -140,7 +140,7 @@ private theorem sorted_triples : ∀ p q r : Fin 8, 0 < p → p < q → q < r �
 set_option synthInstance.maxSize 1000 in
 -- The instance of the 35 cases exceeds the default size.
 /-- The increasing quadruples of imaginary indices, by evaluation over the 4096 quadruples of
-`Fin 8`; the kernel checks it in 1.01 s (Lean 4.38.0-rc2, four-core cloud host). -/
+`Fin 8`; the kernel checks it in 0.58 s (Lean 4.38.0-rc2, four-core cloud host). -/
 private theorem sorted_quadruples : ∀ i j k l : Fin 8, 0 < i → i < j → j < k → k < l →
       (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 4) ∨ (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 5) ∨
       (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 6) ∨ (i = 1 ∧ j = 2 ∧ k = 3 ∧ l = 7) ∨

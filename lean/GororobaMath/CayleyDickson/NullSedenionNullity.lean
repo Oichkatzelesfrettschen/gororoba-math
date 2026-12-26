@@ -29,11 +29,10 @@ kernel element lie in their span, and comparing coefficients leaves the four gen
 
 So the nullity is `4` whenever `1`, `a'`, `b'`, `a' b'` are independent, and `6` when `1`, `a'`,
 `b'` are independent, `a' b'` lies in their span and one of `re a`, `re b`, `N(a)`, `dot a b` is
-nonzero. These are the rows of nullity `4` and `6` of rows A5-794 and A5-798 of
-gororoba-quantum. The last condition cannot be dropped: over `F_3`, `F_5` and `F_7`
-every sampled operand of the second kind with `a`, `b` pure and `N(a) = N(b) = dot a b = 0` has
-nullity `8`, a finite check in `docs/archive/reviews/null-sedenion-nullity/checks.py` and not a
-proof.
+nonzero. These are the cases of nullity `4` and `6` of rows A5-794 and A5-798 of gororoba-quantum.
+The last condition cannot be dropped: those rows give nullity `8`, proved by hand, when `x` is pure
+and `a'`, `b'` span an isotropic plane, and `docs/archive/reviews/null-sedenion-nullity/checks.py`
+finds `8` there on each such sample over `F_3`, `F_5` and `F_7`. This module does not prove it.
 
 ## Main results
 
