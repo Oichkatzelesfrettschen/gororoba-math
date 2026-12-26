@@ -814,6 +814,9 @@ quantum	CdTowerOrderThreeBridge.v	deprecated-transitive-library-file-since-Stdli
 quantum	CdTowerOrderThreeMap.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerOrderThreeMap.v	disj-pattern-notation
 quantum	CdTowerOrderThreeMap.v	using-fallback-loc
+quantum	CdTowerPairCount128.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerPairCount128.v	disj-pattern-notation
+quantum	CdTowerPairCount128.v	using-fallback-loc
 quantum	CdTowerReal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerReal.v	disj-pattern-notation
 quantum	CdTowerRealKernels.v	deprecated-transitive-library-file-since-Stdlib-9.0
