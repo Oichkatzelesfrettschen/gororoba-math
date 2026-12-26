@@ -64,11 +64,159 @@ variable [StarRing R] [TrivialStar R]
 omit [TrivialStar R] in
 theorem ofBase_smul (r a : R) : r • ofBase a = ofBase (r * a) := rfl
 
-set_option maxHeartbeats 3000000 in
--- `ring` closes the eight coordinate identities in 2180352 heartbeats (Lean 4.38.0-rc2).
+/-- The left side of `Tower.associator_associator_coords`. -/
+private def assocSquareLeft (a b u : Fin 8 → R) : Tower R 3 :=
+  associator (octOfCoords a) (associator (octOfCoords a) (octOfCoords u) (octOfCoords b))
+    (octOfCoords b)
+
+/-- The right side of `Tower.associator_associator_coords`. -/
+private def assocSquareRight (a b u : Fin 8 → R) : Tower R 3 :=
+  -(4 * (dot 3 (octOfCoords a) (octOfCoords a) * dot 3 (octOfCoords b) (octOfCoords b) -
+          dot 3 (octOfCoords a) (octOfCoords b) ^ 2)) • octOfCoords u +
+        (4 * (u 0 * dot 3 (octOfCoords a) (octOfCoords a) * dot 3 (octOfCoords b) (octOfCoords b) +
+          dot 3 (octOfCoords a) (octOfCoords b) *
+            dot 3 (octOfCoords u) (octOfCoords a * octOfCoords b))) • oneCoords +
+        (4 * (dot 3 (octOfCoords b) (octOfCoords b) * dot 3 (octOfCoords u) (octOfCoords a) -
+          dot 3 (octOfCoords a) (octOfCoords b) * dot 3 (octOfCoords u) (octOfCoords b))) •
+            octOfCoords a +
+        (4 * (dot 3 (octOfCoords a) (octOfCoords a) * dot 3 (octOfCoords u) (octOfCoords b) -
+          dot 3 (octOfCoords a) (octOfCoords b) * dot 3 (octOfCoords u) (octOfCoords a))) •
+            octOfCoords b +
+        (4 * (dot 3 (octOfCoords u) (octOfCoords a * octOfCoords b) +
+          dot 3 (octOfCoords a) (octOfCoords b) * u 0)) • (octOfCoords a * octOfCoords b)
+
+-- Each coordinate is its own declaration, elaborated without `Elab.async` so that one `ring` call
+-- runs at a time. Measured on Lean 4.38.0-rc2 with four threads: the eight calls in one proof
+-- peaked at 20.45 GB, eight declarations elaborated in parallel reached 14.45 GB before the kernel
+-- stopped the build on a 16 GB host, and one at a time the module peaks at 11.81 GB.
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 302469 heartbeats (Lean 4.38.0-rc2).
 set_option linter.unusedSimpArgs false in
 -- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
 -- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_0 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.re (CayleyDickson.re (CayleyDickson.re (assocSquareLeft a b u))) =
+      CayleyDickson.re (CayleyDickson.re (CayleyDickson.re (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 304121 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_1 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.im (CayleyDickson.re (CayleyDickson.re (assocSquareLeft a b u))) =
+      CayleyDickson.im (CayleyDickson.re (CayleyDickson.re (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 304378 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_2 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.re (CayleyDickson.im (CayleyDickson.re (assocSquareLeft a b u))) =
+      CayleyDickson.re (CayleyDickson.im (CayleyDickson.re (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 303449 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_3 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.im (CayleyDickson.im (CayleyDickson.re (assocSquareLeft a b u))) =
+      CayleyDickson.im (CayleyDickson.im (CayleyDickson.re (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 304516 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_4 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.re (CayleyDickson.re (CayleyDickson.im (assocSquareLeft a b u))) =
+      CayleyDickson.re (CayleyDickson.re (CayleyDickson.im (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 303460 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_5 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.im (CayleyDickson.re (CayleyDickson.im (assocSquareLeft a b u))) =
+      CayleyDickson.im (CayleyDickson.re (CayleyDickson.im (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 303783 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_6 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.re (CayleyDickson.im (CayleyDickson.im (assocSquareLeft a b u))) =
+      CayleyDickson.re (CayleyDickson.im (CayleyDickson.im (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
+set_option Elab.async false in
+set_option maxHeartbeats 400000 in
+-- `ring` closes this coordinate in 304484 heartbeats (Lean 4.38.0-rc2).
+set_option linter.unusedSimpArgs false in
+-- The rfl lemmas `ofBase_mul`, `ofBase_add`, `ofBase_sub`, `ofBase_neg` and `ofBase_smul` move
+-- the level-0 arithmetic into `R`, and `linter.unusedSimpArgs` reports some of them as unused.
+private theorem assocSquare_coord_7 (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
+    CayleyDickson.im (CayleyDickson.im (CayleyDickson.im (assocSquareLeft a b u))) =
+      CayleyDickson.im (CayleyDickson.im (CayleyDickson.im (assocSquareRight a b u))) := by
+  simp only [assocSquareLeft, assocSquareRight, associator, octOfCoords, oneCoords, mk_mul_mk,
+    star_mk, mk_sub_mk, mk_add_mk, neg_mk, smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub,
+    ofBase_neg, star_ofBase, dot_ofBase, ofBase_smul, ha, hb]
+  dsimp only [mk]
+  rw [ofBase_inj]
+  ring
+
 theorem associator_associator_coords (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : b 0 = 0) :
     associator (octOfCoords a)
         (associator (octOfCoords a) (octOfCoords u) (octOfCoords b)) (octOfCoords b) =
@@ -85,10 +233,14 @@ theorem associator_associator_coords (a b u : Fin 8 → R) (ha : a 0 = 0) (hb : 
             octOfCoords b +
         (4 * (dot 3 (octOfCoords u) (octOfCoords a * octOfCoords b) +
           dot 3 (octOfCoords a) (octOfCoords b) * u 0)) • (octOfCoords a * octOfCoords b) := by
-  simp only [associator, octOfCoords, oneCoords, mk_mul_mk, star_mk, mk_sub_mk, mk_add_mk, neg_mk,
-    smul_mk, dot_mk, ofBase_mul, ofBase_add, ofBase_sub, ofBase_neg, star_ofBase, dot_ofBase,
-    ofBase_smul, ha, hb, mk_inj, ofBase_inj]
-  refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> ring
+  change assocSquareLeft a b u = assocSquareRight a b u
+  exact CayleyDickson.ext
+    (CayleyDickson.ext
+      (CayleyDickson.ext (assocSquare_coord_0 a b u ha hb) (assocSquare_coord_1 a b u ha hb))
+      (CayleyDickson.ext (assocSquare_coord_2 a b u ha hb) (assocSquare_coord_3 a b u ha hb)))
+    (CayleyDickson.ext
+      (CayleyDickson.ext (assocSquare_coord_4 a b u ha hb) (assocSquare_coord_5 a b u ha hb))
+      (CayleyDickson.ext (assocSquare_coord_6 a b u ha hb) (assocSquare_coord_7 a b u ha hb)))
 
 theorem associator_associator_of_re_eq_zero (a b u : Tower R 3) (ha : re 3 a = 0)
     (hb : re 3 b = 0) :
