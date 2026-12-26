@@ -52,8 +52,11 @@ theorem flux_eq_energy_add_stress (e : ℝ) (E v : Fin 3 → ℝ) :
     e • E ⨯₃ (v ⨯₃ E) = (e * (E ⬝ᵥ E) / 2) • v + stress e E *ᵥ v := by
   ext i
   fin_cases i <;>
-    simp [stress, cross_apply, dotProduct, Fin.sum_univ_three, mulVec, vecMulVec_apply,
-      Matrix.one_apply] <;> ring
+    simp only [cross_apply, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Matrix.cons_val,
+      cons_val_one, cons_val_zero, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Pi.smul_apply,
+      smul_eq_mul, dotProduct, Fin.sum_univ_three, stress, Pi.add_apply, mulVec, Matrix.sub_apply,
+      Matrix.smul_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero, vecMulVec_apply,
+      ↓reduceIte, zero_ne_one, one_ne_zero, zero_sub, neg_mul, Fin.reduceEq] <;> ring
 
 variable {ι : Type*}
 

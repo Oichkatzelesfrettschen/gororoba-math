@@ -15,6 +15,11 @@ GLM 5.3 (high) and Mistral 5 Flash (max) read the module without a Lean toolchai
 
 The Advisor read the module and asked for the note on the signed speed and for this record.
 
-The module builds with `--wfail` on Lean 4.38.0-rc2, passes the kernel replay, and its 32 declarations rest on `propext`,
-`Classical.choice` and `Quot.sound`. The docstring note on the signed speed came after that build. The build of the root
-file and the full Lean gate are not run.
+The hosted Codex round read commit 88a2a7e19.
+
+| Finding | Verdict | Action |
+|---|---|---|
+| A `simp` that leaves goals for `ring` depends on the ambient simp set | survives | replaced by the `simp only` list that `simp?` prints |
+
+The final module builds with `--wfail` on Lean 4.38.0-rc2, passes the kernel replay, and its 34 declarations rest on
+`propext`, `Classical.choice` and `Quot.sound`. The build of the root file and the full Lean gate are not run.
