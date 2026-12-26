@@ -13,18 +13,21 @@ kernel. For pure `a` and `b` with `1`, `a`, `b` independent, the row of nullity 
 A5-794 and A5-798 of gororoba-quantum is the condition that the pure part of `a b` lies in the span
 of `a` and `b`: `a b = l a + m b + r 1`. Expanding `a (a b) = (a a) b` and `(a b) b = a (b b)` and
 comparing coefficients against `1`, `a`, `b` gives `m ^ 2 = -N(a)`, `l ^ 2 = -N(b)` and
-`l m = -r`, and `re (a b) = -dot a b` for pure operands. Every coefficient of the closed form
-`Tower.associator_associator_of_re_eq_zero` then vanishes: `T ∘ T = 0` on that row, so the range of
+`l m = -r`, and `re (a b) = -dot a b` for pure operands. Substituting `a b` and these relations
+into the closed form `Tower.associator_associator_of_re_eq_zero`, its terms cancel in sum (no single
+coefficient vanishes alone): `T ∘ T = 0` on that row, so the range of
 `T` lies in its kernel and, by rank-nullity on the octonions, `dim assocSpace K 3 a b ≥ 4`. With
 `Tower.finrank_ker_mulLeft_mk_eq_finrank_assocSpace` a null sedenion on that row with `re a ≠ 0` has
-nullity at least `4`, when `2 ≠ 0`. The value `6` and the generic row at `G = 0` are not proved
-here; `Tower.associator_associator_mem_span` records that at `G = 0` the square of `T` lands in
-`span {1, a, b, a b}`.
+nullity at least `4`, when `2 ≠ 0`. With `G = N(a) N(b) - dot a b ^ 2`, the value `6`, the generic
+row at `G = 0` and the operands with `re a = 0` (where an isotropic plane of pure parts gives
+nullity `8`) are not proved here; `Tower.associator_associator_mem_span` records that at `G = 0`
+the square of `T` lands in `span {1, a, b, a b}`.
 
 ## Main results
 
 * `Tower.span_le_assocSpace`: `span {1, a, b} ≤ assocSpace K 3 a b`.
-* `Tower.associator_associator_mem_span`: at `G = 0`, `T (T u) ∈ span {1, a, b, a b}`.
+* `Tower.associator_associator_mem_span`: for pure `a`, `b` at `G = 0`,
+  `T (T u) ∈ span {1, a, b, a b}`.
 * `Tower.associator_associator_eq_zero_of_row`: `T ∘ T = 0` on the row of nullity 6.
 * `Tower.four_le_finrank_assocSpace_of_row`: `dim assocSpace K 3 a b ≥ 4` on that row.
 * `Tower.four_le_finrank_ker_mulLeft_of_row`: the nullity of a null sedenion on that row with

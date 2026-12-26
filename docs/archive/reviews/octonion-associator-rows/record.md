@@ -15,3 +15,8 @@ span {1, a, b, a b} for every u and leaves `finrank (assocSpace K 3 a b) ≤ 4`.
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| "Every coefficient of the closed form then vanishes" is false; only the sum cancels after substituting a b | Sonnet reader (free opencode rows at their limit), on 2206f104 | survives | the docstring says the terms cancel in sum |
+| The not-proved list omits re a = 0, where an isotropic plane of pure parts gives nullity 8 | same | survives | added |
+| G is not defined in the file; a main-results line omits that a, b are pure | same | survives | both added |
+
+The reader confirmed T ∘ T = 0 on every sampled row pair over F_2, F_3, F_5 and F_7, dim ker T = 6 in odd characteristic (the bound 4 holds and is not sharp), and nullity 6 for 40 null sedenions on the row at each of p = 3, 5, 7. The fixes change only the module docstring, so the build, audit and replay verdict of 2206f104 stands.
