@@ -21,20 +21,22 @@ coordinate identities with `ring`. The associator depends only on the pure parts
 `a` and `b` over a field with `2 ≠ 0` whose pure parts `a'`, `b'` have `G ≠ 0`, a `u` with
 `T u = 0` satisfies `4 G u ∈ span {1, a', b', a' b'}`: the associator space of `a` and `b` lies in
 that span and has dimension at most `4`. With `Tower.finrank_ker_mulLeft_mk_eq_finrank_assocSpace`
-this bounds the nullity of a null sedenion `(a, b)` with `re a ≠ 0` and `G ≠ 0` by `4`, the upper
+this bounds the nullity of a null sedenion `(a, b)` with `re a ≠ 0` and `G ≠ 0` by `4`, when
+`2 ≠ 0`, the upper
 bound of the generic row of rows A5-794 and A5-798 of gororoba-quantum. The case `G = 0`, which
 the generic row allows over a field where `a' b'` can have a null pure part, the case
 `re a = 0`, and the row of nullity `6` are not proved here.
 
 ## Main results
 
+* `Tower.associator_associator_coords`: the closed form in the eight coordinates.
 * `Tower.associator_associator_of_re_eq_zero`: the closed form of `T (T u)` for pure `a`, `b`.
 * `Tower.associator_sub_re_smul_one`: the associator sees only the pure parts.
-* `Tower.assocSpace_le_span`: the associator space lies in `span {1, a', b', a' b'}` when
-  `G ≠ 0` and `2 ≠ 0`.
-* `Tower.finrank_assocSpace_le_four`: its dimension is at most `4`.
-* `Tower.finrank_ker_mulLeft_mk_le_four`: the nullity of a null sedenion with `re a ≠ 0` and
-  `G ≠ 0` is at most `4`.
+* `Tower.assocSpace_le_span`: for pure `a`, `b`, the associator space lies in `span {1, a, b, a b}`
+  when `G ≠ 0` and `2 ≠ 0`; `Tower.assocSpace_sub_re` carries it to every `a`, `b`.
+* `Tower.finrank_assocSpace_le_four`: its dimension is then at most `4`.
+* `Tower.finrank_ker_mulLeft_mk_le_four`: the nullity of a null sedenion with `re a ≠ 0`, `G ≠ 0`
+  and `2 ≠ 0` is at most `4`; over `F_2` the point `(1 + e_1, 1 + e_2)` has nullity `8`.
 -/
 
 @[expose] public section

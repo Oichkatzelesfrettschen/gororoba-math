@@ -18,3 +18,8 @@ leaves `finrank (range (associatorMap K 3 a b)) ≤ 2`.
 
 | Finding | Reader and commit | Verdict | Disposition |
 |---|---|---|---|
+| The nullity bullet omits 2 != 0; over F_2, x = (1 + e_1, 1 + e_2) is null with re a = 1 and G = 1 and has nullity 8 | Sonnet reader (free opencode rows at their limit), on b8eb6c2d | survives | the bullet and the prose state 2 != 0 and name the F_2 point |
+| The span and dimension bullets do not say that a and b are pure | same | survives | the bullets say so and name assocSpace_sub_re for the general case |
+| The main results omit associator_associator_coords | same | survives | listed |
+
+The reader confirmed the closed form at 3000 random triples over the integers and each of F_2, F_3, F_5, F_7 and F_101, and G = N(pure part of a' b') at every sample. The fixes change only the module docstring, so the build, audit and replay verdict of b8eb6c2d stands.
