@@ -92,7 +92,7 @@ weekly).
     commits of `main`, the newest of either kind deciding, and `main`
     with none passes the Lean half. The newest nightly `lean` run with a
     verdict must be green as well, or the newest Lean verdict must be green
-    on a commit of `main` that descends from the nightly run's commit
+    on a later commit of `main`, a proper descendant of the nightly run's
     (owner, 2026-12-26). The commits give the order, since a rerun gives an
     old commit a new time. A full gate run off the hosted runner can clear a
     nightly build that failed for memory on the 16 GB runner; the next
