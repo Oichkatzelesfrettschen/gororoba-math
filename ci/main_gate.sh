@@ -91,15 +91,6 @@ head_rocq_green() {
 	[ "$conclusion" = success ]
 }
 
-# descends_from NEW OLD succeeds when commit NEW has OLD as a proper ancestor.
-descends_from() {
-	relation=$(gh_call api "repos/$REPOSITORY/compare/$2...$1" --jq .status) || {
-		echo "main-gate: the order of the full and the nightly commit could not be read" >&2
-		return 1
-	}
-	[ "$relation" = ahead ]
-}
-
 gate() {
 	status=0
 	lean=$(main_lean_verdict) || {
@@ -122,7 +113,11 @@ gate() {
 		# Both lines end in the commit of their verdict.
 		case $lean in
 		*" success "*)
-			if descends_from "${lean##* }" "${nightly##* }"; then
+			relation=$(gh_call api "repos/$REPOSITORY/compare/${nightly##* }...${lean##* }" --jq .status) || {
+				echo "main-gate: the order of the full and the nightly commit could not be read" >&2
+				return 1
+			}
+			if [ "$relation" = ahead ]; then
 				echo "main-gate: the full Lean gate is green on a later commit of main, which clears the nightly build"
 			else
 				status=1
@@ -278,11 +273,13 @@ STUB
 	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-behind-repair/status-h"
 	echo success >"$tmp/nightly-behind-repair/rocq-head"
 	expect 0 nightly-behind-repair
-	# A failed read of the commit order holds.
+	# A failed read of the commit order holds, also for a green head.
 	mkcase nightly-compare-unread
 	echo "failure https://x/nightly at b" >"$tmp/nightly-compare-unread/nightly-runs"
 	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-compare-unread/status-a"
 	echo ahead >"$tmp/nightly-compare-unread/compare-b...a"
+	echo "2026-12-19T00:00:00Z success" >"$tmp/nightly-compare-unread/status-h"
+	echo success >"$tmp/nightly-compare-unread/rocq-head"
 	: >"$tmp/nightly-compare-unread/fail-compare-b...a"
 	expect 1 nightly-compare-unread
 	# A green nightly build does not clear a red full gate.
