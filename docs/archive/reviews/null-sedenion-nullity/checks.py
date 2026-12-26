@@ -68,7 +68,7 @@ def sample(rng, p):
 
 
 def check(p, count, seed):
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - reproducible samples, not a secret
     seen = Counter()
     for _ in range(count):
         a, b = sample(rng, p)
