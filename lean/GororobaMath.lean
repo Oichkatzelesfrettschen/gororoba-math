@@ -121,6 +121,8 @@ public import GororobaMath.CayleyDickson.OctonionAssociatorSquareIm
 public import GororobaMath.CayleyDickson.OctonionAssociatorSquare
 public import GororobaMath.CayleyDickson.OctonionAssociatorRows
 public import GororobaMath.CayleyDickson.OctonionAssociatorKernel
+import GororobaMath.CayleyDickson.OctonionAssociatorPfaffian
+import GororobaMath.CayleyDickson.NullSedenionNullity
 public import GororobaMath.CayleyDickson.NullOperandPure
 public import GororobaMath.CayleyDickson.NormMultiplicativeSubspace
 public import GororobaMath.CayleyDickson.NormMultiplicativeForm
