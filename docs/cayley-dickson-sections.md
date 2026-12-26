@@ -114,8 +114,9 @@ Write N = a² + c² + b² + d². Then Q = a² + c² − b² − d² and
 proves G = h₁h₂h₃h₄, 2Q = h₁h₂ + h₃h₄ and Σhᵢ² = 4N.
 On N = 1 the quadric gives the Clifford torus of radii 1/√2.
 Each hᵢ = 0 gives a great two-sphere. The normals are mutually orthogonal.
-The intersection consists of four great circles, one equation from
-each pair. The theorem `intersection` proves the factor condition over
+On the unit sphere the intersection of Q = 0 and G = 0 consists of
+four great circles, one equation from each pair.
+The theorem `intersection` proves the factor condition over
 fields under Q = 0. The theorem `vesica` replaces G = 0 by Δ = 0 under
 the additional hypothesis 4 ≠ 0. In characteristic two, (1,1,0,0)
 has Q = G = 0 and Δ = 1. The geometry uses the real unit sphere.
