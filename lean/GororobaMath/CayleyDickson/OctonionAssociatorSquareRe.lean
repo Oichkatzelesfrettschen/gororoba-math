@@ -63,8 +63,8 @@ def assocSquareRight (a b u : Fin 8 → R) : Tower R 3 :=
           dot 3 (octOfCoords a) (octOfCoords b) * u 0)) • (octOfCoords a * octOfCoords b)
 
 -- Each coordinate is its own declaration, elaborated without `Elab.async` so that one `ring` call
--- runs at a time, and the eight coordinates sit in two modules of four: the memory of each call
--- stays with its process, while the compiled module is 84 KB. Measured on Lean 4.38.0-rc2 with
+-- runs at a time, and the eight coordinates sit in two modules of four: one process grew with each
+-- call it ran, while the compiled module is 84 KB. Measured on Lean 4.38.0-rc2 with
 -- four threads: the eight calls in one proof peaked at 20.45 GB, eight declarations in parallel
 -- reached 14.45 GB before the out-of-memory killer stopped the build on a 16 GB host, eight one at
 -- a time peaked at 11.81 GB, and each module of four peaks at 7.75 GB in `lake build`.
