@@ -11,9 +11,9 @@
     positive_count_eq_singular_bit decides that positivity at every level
     by a recursion on the top index bit, which pair_counts evaluates.
 
-    The functor PairZeroDivisors reads the counts in any commutative ring
-    with the identity as conjugation, in which 2 is a non-zero-divisor and
-    1 differs from 0:
+    The functor PairZeroDivisors reads the counts in the tower over any
+    commutative ring in which 2 is a non-zero-divisor and 1 differs from
+    0; the conjugation of level 0, the ring itself, is the identity:
 
     - positive_count_iff_kernel: for i <> j below 2^k, the count is
       positive exactly when left multiplication by the operand has a
