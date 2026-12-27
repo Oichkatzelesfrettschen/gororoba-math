@@ -75,6 +75,7 @@ CdTowerRingDomain.v
 CdTowerShiftEquation.v
 CdTowerTwoTermBins.v
 CdTowerTwoTermBridge.v
+CdTowerPairCount128.v
 CdTowerTwoTermNullity.v
 CdTowerTwoTermRecursion.v
 CdTwistedProduct.v
