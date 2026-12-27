@@ -4,7 +4,8 @@
 |---|---|---|
 | agy, tier T3 | bd5d3c8f1 | accept |
 | opencode iceman-contributor-free (`auto-t3`) | 2934cfd7c | revise |
-| Advisor | bd5d3c8f1 | accept, on the condition that the second reader adds nothing substantive |
+| Advisor | a0ea5eb | accept |
+| hosted Codex round | a0ea5eb | no finding |
 
 | Finding | Reader | Disposition |
 |---|---|---|
@@ -14,3 +15,5 @@
 | "Identity conjugation" reads as a hypothesis on the whole tower | iceman | fixed: the comment and the ledger note name the base ring, level 0 |
 | Every-level lemmas stand in Rocq without a Lean partner | iceman | no change: `docs/statements-and-proofs.md` places a helper lemma where its result is, and the result is the count at 128D; agy reads the rule the same way |
 | `_RocqProject` lists the module before one that it imports | iceman | no change: the list is not ordered by dependency, and the build computes the order |
+
+The hosted `rocq-changed` job compiled and checked the module on a0ea5eb (run 52033001578, by dispatch, since the job skips on a pull request).
