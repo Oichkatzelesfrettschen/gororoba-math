@@ -108,7 +108,7 @@ theorem positive_overlap (C : ℂ) {a : ℝ} (ha : 0 < a) (S : ℂ → RayOp) :
   obtain ⟨hc, hu, eq⟩ := row_ray C h k (half_pos ha) (resolved S k) (resolved S k)
     ker.1 (fun x => by
       have e := congrArg (fun w : TailData => w x) fix
-      rw [ContinuousMap.add_apply, ContinuousMap.one_apply, act _ x] at e
+      rw [_root_.add_apply, one_apply, act _ x] at e
       exact e)
   have jet := ray_flux C h k u (half_pos ha) hc reg eq
   have ray : NormalizedRay C k (a / k) v := pull_flux ha pos hu

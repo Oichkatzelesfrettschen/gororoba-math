@@ -2,8 +2,8 @@ name: iso-lift-columns
 
 # The gate of rocq/iso-lift-columns, ci/check_iso_lift_columns.sh: the 16
 # rendered modules that certify columns 2 to 17 of the Iso -> N- lift over
-# Q(i). It runs nightly on main with the bytecode machine, weekly on main with
-# the checker's own reduction, and on manual dispatch on a named ref (gh
+# Q(i). It runs each Wednesday on main with the bytecode machine, each Sunday with
+# the checker's own reduction (owner, 2026-12-25: slow checks run weekly), and on manual dispatch on a named ref (gh
 # workflow run iso-lift-columns.yml --ref BRANCH, with -f kernel=pure for the
 # checker's own reduction) and is no part of the rocq workflow: the modules
 # hold 9.6 MB of source and one kernel check with the checker's own reduction
@@ -11,7 +11,7 @@ name: iso-lift-columns
 # workflow, and the main-gate job of quick.yml reads lean and rocq only.
 on:
   schedule:
-    - cron: "37 12 * * *"
+    - cron: "37 12 * * 3"
     # The weekly run with the checker's own reduction; the ROCQ_CHECK_VM
     # expression below compares github.event.schedule with this string.
     - cron: "53 15 * * 0"
@@ -24,8 +24,8 @@ on:
         default: vm
 
 # A concurrency group holds one running and one pending run, and a newer
-# pending run replaces an older one, so the weekly run with the checker's own
-# reduction has a group of its own, which a nightly run or a bytecode dispatch
+# pending run replaces an older one, so the Sunday run with the checker's own
+# reduction has a group of its own, which a Wednesday run or a bytecode dispatch
 # cannot displace.
 concurrency:
   group: iso-lift-columns-${{ github.ref }}-${{ (inputs.kernel == 'pure' || github.event.schedule == '53 15 * * 0') && 'pure' || 'vm' }}

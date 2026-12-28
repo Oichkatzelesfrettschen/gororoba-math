@@ -92,7 +92,7 @@ private theorem denom {μ : ℂ} (hs : GapBound μ) (n : ℕ) :
 private theorem coef_diff {μ : ℂ} (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBound μ)
     (n : ℕ) : Differentiable ℂ (fun κ => coef μ κ n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp only [coef_zero hg]; exact differentiable_const _
     | succ n =>
@@ -112,7 +112,7 @@ private theorem coef_diff {μ : ℂ} (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBo
 private theorem coef_bound {μ : ℂ} (hg : Gamma (1 + 2 * μ) ≠ 0) (hs : GapBound μ)
     {κ : ℂ} (hk : ‖κ‖ ≤ 1) (n : ℕ) : ‖coef μ κ n‖ ≤ 60 ^ n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [coef_zero hg]
     | succ n =>
@@ -200,7 +200,7 @@ private theorem scaled_rows {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase 
   refine ⟨d,e,?_⟩
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero =>
       simp [a,b,first,coef_zero hg]
@@ -213,7 +213,6 @@ private theorem scaled_rows {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase 
         | zero => simp [c,prev]
         | succ k =>
           have he := (h k).1
-          dsimp only at he
           rw [(ih k (by omega)).1] at he
           simp only [Nat.cast_succ, prev, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel_right,
             mul_zero, zero_mul, add_zero, pow_succ]
@@ -221,7 +220,6 @@ private theorem scaled_rows {μ C ρ : ℂ} {u H D : Bidisk} (hb : indicialBase 
       · apply mul_left_cancel₀ (denom hs n)
         rw [← mul_assoc, mul_right_comm _ (ρ ^ _), first_rec hg hs]
         have he := (h n).2
-        dsimp only at he
         rw [(ih n (by omega)).1] at he
         cases n with
         | zero =>

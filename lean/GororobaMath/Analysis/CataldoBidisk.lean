@@ -64,11 +64,11 @@ noncomputable def liftFamily (h : ∀ i, ‖K i‖ ≤ B) : Bidisk →L[ℂ] F :
     { toFun := fun f => ∑' i, f i • K i
       map_add' := by
         intro f g
-        simp only [lp.coeFn_add, Pi.add_apply, add_smul]
+        simp only [FunLike.coe_add, Pi.add_apply, add_smul]
         exact (lift_summable K h f).tsum_add (lift_summable K h g)
       map_smul' := by
         intro c f
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_assoc, RingHom.id_apply]
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_assoc, RingHom.id_apply]
         exact (lift_summable K h f).tsum_const_smul c }
     B (lift_norm K h)
 

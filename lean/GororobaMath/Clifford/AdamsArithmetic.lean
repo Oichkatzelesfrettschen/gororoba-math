@@ -64,7 +64,7 @@ theorem adams_index {n p q r : ℕ} (hn : 0 < n) (hp : Odd p) (h : 2 * n ∣ q *
       rw [← even_iff_two_dvd]
       exact Nat.not_even_iff_odd.mpr hodd)
   rw [← Nat.sub_mul, hurwitzRadon, hurwitzRadon,
-    Nat.factorization_mul (by omega) hn.ne', Finsupp.add_apply, hz, zero_add]
+    Nat.factorization_mul (by omega) hn.ne', add_apply, hz, zero_add]
 
 theorem operation_obstruction {A : Type*} [AddCommGroup A] (u v : A) (a f : ℕ)
     (N : ℤ) (ord : addOrderOf v = 2 ^ (f + 3)) :

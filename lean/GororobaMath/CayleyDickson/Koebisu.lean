@@ -82,7 +82,7 @@ theorem newton_eval (s : Multiset ℝ) (n : ℕ) :
     newton (powerSum s) n =
       MvPolynomial.eval (fun i : s => (i : ℝ)) (MvPolynomial.esymm s ℝ n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     rw [newton]
     split
     · subst n

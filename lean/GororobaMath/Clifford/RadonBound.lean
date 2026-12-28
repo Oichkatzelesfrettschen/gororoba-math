@@ -58,13 +58,13 @@ private theorem compare (a : stable W A) (aa : A * A = -1) (h : anti A B) :
     obtain ⟨hw, hx⟩ := mem.mp hx
     refine mem.mpr ⟨a _ hw, ?_⟩
     change -(B * A) x = _
-    rw [← LinearMap.neg_apply, ← h, End.mul_apply, hx]
+    rw [← LinearMap.neg_apply, ← h, _root_.mul_apply_eq_comp, hx]
   let f := (A.comp (fixed W B).subtype).codRestrict (fixed W (-B)) (fun x => step x x.property)
   apply LinearMap.finrank_le_finrank_of_injective (f := f)
   intro x y e
   have he : A x.val = A y.val := congrArg Subtype.val e
   have t := congrArg A he
-  rw [← End.mul_apply, ← End.mul_apply, aa] at t
+  rw [← _root_.mul_apply_eq_comp, ← _root_.mul_apply_eq_comp, aa] at t
   exact Subtype.ext (by simpa using t)
 
 theorem halve (a : stable W A) (b : stable W B) (aa : A * A = -1) (bb : B * B = 1)
@@ -79,7 +79,7 @@ theorem halve (a : stable W A) (b : stable W B) (aa : A * A = -1) (bb : B * B = 
     have top : fixed W B ⊔ fixed W (-B) = W := by
       refine le_antisymm (sup_le inf_le_left inf_le_left) ?_
       intro x hx
-      have e : B (B x) = x := by rw [← End.mul_apply, bb, End.one_apply]
+      have e : B (B x) = x := by rw [← _root_.mul_apply_eq_comp, bb, _root_.one_apply_eq_self]
       have hp : x + B x ∈ fixed W B := mem.mpr ⟨W.add_mem hx (b _ hx), by
         rw [map_add, e, add_comm]⟩
       have hm : x - B x ∈ fixed W (-B) := mem.mpr ⟨W.sub_mem hx (b _ hx), by
@@ -101,7 +101,7 @@ theorem halve (a : stable W A) (b : stable W B) (aa : A * A = -1) (bb : B * B = 
   · intro T t c x hx
     obtain ⟨hw, hx⟩ := mem.mp hx
     refine mem.mpr ⟨t _ hw, ?_⟩
-    rw [← End.mul_apply, ← c.eq, End.mul_apply, hx]
+    rw [← _root_.mul_apply_eq_comp, ← c.eq, _root_.mul_apply_eq_comp, hx]
 
 structure Pair (W : Submodule ℝ V) (A B : End ℝ V) : Prop where
   left : stable W A
@@ -317,13 +317,18 @@ theorem sharp {n : ℕ} (hn : n ≠ 0) :
     have h := upper (V := Fin n → ℝ) (by simpa using hn) (fun i => toLin' (M i))
       (by
         intro i
-        change toLin' (M i) ∘ₗ toLin' (M i) = _
-        rw [← toLin'_mul, sq, map_neg, toLin'_one]
-        rfl)
+        change (M i).mulVecLin ∘ₗ (M i).mulVecLin = _
+        rw [← Matrix.mulVecLin_mul, sq]
+        change toLin' (-1 : Matrix (Fin n) (Fin n) ℝ) = -1
+        rw [map_neg]
+        exact congrArg Neg.neg Matrix.mulVecLin_one)
       (by
         intro i j e
-        change toLin' (M i) ∘ₗ toLin' (M j) = -(toLin' (M j) ∘ₗ toLin' (M i))
-        rw [← toLin'_mul, ← toLin'_mul, ac i j e, map_neg])
+        change (M i).mulVecLin ∘ₗ (M j).mulVecLin = -((M j).mulVecLin ∘ₗ (M i).mulVecLin)
+        rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, ac i j e]
+        change toLin' (-(M j * M i)) = _
+        rw [map_neg]
+        rfl)
     rw [finrank_pi, Fintype.card_fin] at h
     omega
 

@@ -513,12 +513,16 @@ open	verified/C1636_ScheduleProductCount.v	deprecated-transitive-library-file-si
 open	verified/C1636_ScheduleProductCount.v	disj-pattern-notation
 open	verified/C1636_ScheduleProgramCount.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C1636_ScheduleProgramCount.v	disj-pattern-notation
+open	verified/C1636_TrigintaduonionDoubling.v	deprecated-transitive-library-file-since-Stdlib-9.0
+open	verified/C1636_TrigintaduonionDoubling.v	disj-pattern-notation
 open	verified/C1637_R300SedenionZeroDivisor.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C1637_R300SedenionZeroDivisor.v	disj-pattern-notation
 open	verified/C1638_OctonionDowncastNoZeroDivisors.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C1638_OctonionDowncastNoZeroDivisors.v	disj-pattern-notation
 open	verified/C1760_ParallelHalvesBridge.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C1760_ParallelHalvesBridge.v	disj-pattern-notation
+open	verified/C1802_TwistedDyadicSchedules.v	deprecated-transitive-library-file-since-Stdlib-9.0
+open	verified/C1802_TwistedDyadicSchedules.v	disj-pattern-notation
 open	verified/C468_EmanationTable.v	deprecated-transitive-library-file-since-Stdlib-9.0
 open	verified/C468_EmanationTable.v	disj-pattern-notation
 open	verified/C582_IndexPlaneIncidence.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -810,6 +814,9 @@ quantum	CdTowerOrderThreeBridge.v	deprecated-transitive-library-file-since-Stdli
 quantum	CdTowerOrderThreeMap.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerOrderThreeMap.v	disj-pattern-notation
 quantum	CdTowerOrderThreeMap.v	using-fallback-loc
+quantum	CdTowerPairCount128.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	CdTowerPairCount128.v	disj-pattern-notation
+quantum	CdTowerPairCount128.v	using-fallback-loc
 quantum	CdTowerReal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	CdTowerReal.v	disj-pattern-notation
 quantum	CdTowerRealKernels.v	deprecated-transitive-library-file-since-Stdlib-9.0
@@ -856,7 +863,10 @@ quantum	E8ConjugationIdealBridge.v	using-fallback-loc
 quantum	E8ConjugationMap.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8ConjugationMap.v	disj-pattern-notation
 quantum	E8ConjugationMap.v	using-fallback-loc
+quantum	Determinant.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8ReesPfaffian.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	E8ReesSchur.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	E8ReesSchur.v	using-fallback-loc
 quantum	E8RootExchange.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	E8RootExchange.v	disj-pattern-notation
 quantum	E8RootExchange.v	using-fallback-loc
@@ -871,6 +881,8 @@ quantum	GramComparison.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramComparison.v	disj-pattern-notation
 quantum	GramDiagonal.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramDiagonal.v	disj-pattern-notation
+quantum	GramGap.v	deprecated-transitive-library-file-since-Stdlib-9.0
+quantum	GramGap.v	disj-pattern-notation
 quantum	GramIntegrated.v	deprecated-transitive-library-file-since-Stdlib-9.0
 quantum	GramIntegrated.v	disj-pattern-notation
 quantum	GramOrders.v	deprecated-transitive-library-file-since-Stdlib-9.0

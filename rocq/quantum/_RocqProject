@@ -75,6 +75,7 @@ CdTowerRingDomain.v
 CdTowerShiftEquation.v
 CdTowerTwoTermBins.v
 CdTowerTwoTermBridge.v
+CdTowerPairCount128.v
 CdTowerTwoTermNullity.v
 CdTowerTwoTermRecursion.v
 CdTwistedProduct.v
@@ -83,13 +84,16 @@ CdSplitKernelBlocks.v
 E8ConjugationIdeal.v
 E8ConjugationIdealBridge.v
 E8ConjugationMap.v
+Determinant.v
 E8ReesPfaffian.v
+E8ReesSchur.v
 E8RootExchange.v
 FoldAverageDescent.v
 FrameComponents.v
 FrameKernel.v
 GaussianIntegerHom.v
 GramDiagonal.v
+GramGap.v
 GramOrbitCount.v
 GramOrbitSums.v
 GramOrders.v

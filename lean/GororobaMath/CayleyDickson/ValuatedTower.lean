@@ -228,7 +228,7 @@ theorem nrm_ne_zero {n : ℕ} {x : Tower K n} (hx : x ≠ 0) : nrm v n x ≠ 0 :
 
 /-- Multiplying by an element of norm at most one gives `a * t < a` exactly when `t < 1`. -/
 theorem mul_lt_self_iff_lt_one {a t : Γ} (ha : a ≠ 0) : a * t < a ↔ t < 1 := by
-  have ha' : 0 < a := zero_lt_iff.mpr ha
+  have ha' : 0 < a := pos_iff_ne_zero.mpr ha
   have := mul_lt_mul_iff_right₀ (b := t) (c := 1) ha'
   rwa [mul_one] at this
 

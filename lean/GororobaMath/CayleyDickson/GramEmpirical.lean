@@ -27,20 +27,20 @@ noncomputable def gramMeasure (a : Tower ℝ n) : Measure ℝ :=
 instance (a : Tower ℝ n) : IsFiniteMeasure (gramMeasure a) := by
   unfold gramMeasure
   constructor
-  rw [Measure.smul_apply, smul_eq_mul]
+  rw [_root_.smul_apply, smul_eq_mul]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
 
 theorem gramMeasure_integrable (a : Tower ℝ n) (f : ℝ → ℝ) :
     Integrable f (gramMeasure a) := by
   apply Integrable.smul_measure _ ENNReal.ofReal_ne_top
-  exact integrable_finsetSum_measure.mpr fun _ _ => integrable_dirac (enorm_lt_top)
+  exact integrable_finsetSum_measure.mpr fun _ _ => integrable_dirac (eNorm_lt_top)
 
 theorem gramMeasure_integral (a : Tower ℝ n) (f : ℝ → ℝ) :
     (∫ y, f y ∂gramMeasure a) =
       (∑ i, f ((gram_isHermitian a).eigenvalues i)) / 2 ^ n := by
   rw [gramMeasure, integral_smul_measure, ENNReal.toReal_ofReal (by positivity),
     smul_eq_mul, div_eq_inv_mul, integral_finsetSum_measure (fun _ _ =>
-      integrable_dirac enorm_lt_top)]
+      integrable_dirac eNorm_lt_top)]
   simp only [integral_dirac]
 
 theorem gramMeasure_power (a : Tower ℝ n) (k : ℕ) :

@@ -106,7 +106,7 @@ private theorem read (p q : P) (t : Bool) (i : I) :
   change (basis ℝ 3).repr (innerOperator (e ℝ 3 a) (e ℝ 3 (a ^^^ q.val))
     (e ℝ 3 i)) _ = _
   rw [innerOperator_eq (le_refl 3), innerDer_e_e_e, ← BitVec.xor_assoc a a,
-    BitVec.xor_self, BitVec.zero_xor, map_zsmul, Finsupp.smul_apply, repr_e, zsmul_eq_mul]
+    BitVec.xor_self, BitVec.zero_xor, map_zsmul, smul_apply, repr_e, zsmul_eq_mul]
   simp [coeff, a, Subtype.ext_iff]
 
 private theorem independent : LinearIndependent ℝ family := by
@@ -118,7 +118,7 @@ private theorem independent : LinearIndependent ℝ family := by
     have h := congrArg (fun D : Module.End ℝ (Tower ℝ 3) =>
       (basis ℝ 3).repr (D (e ℝ 3 i)) (p.val ^^^ i)) hc
     simpa [Fintype.sum_prod_type, Fintype.sum_bool, LinearMap.sum_apply,
-      Finsupp.finsetSum_apply, read, Finset.sum_add_distrib, add_comm] using h
+      sum_apply, read, Finset.sum_add_distrib, add_comm] using h
   have det : (coeff p.val false (axis p.val false) : ℝ) * coeff p.val true (axis p.val true) -
       coeff p.val true (axis p.val false) * coeff p.val false (axis p.val true) ≠ 0 := by
     exact_mod_cast minor p.val p.property

@@ -71,7 +71,7 @@ private theorem coordinates {p : ℂ × ℂ} (hp : Regular p) :
     apply h.congr_of_eventuallyEq
     filter_upwards [hl.eventually hp.2.1] with z hq
     rw [along, eval _ (hq _), eval p (hp.2.1.self_of_nhds _)]
-    simp only [orbit, mul_pow, ← Complex.exp_nat_mul, k, Int.cast_sub, Int.cast_natCast]
+    simp only [orbit, mul_pow, ← Complex.exp_natCast_mul, k, Int.cast_sub, Int.cast_natCast]
     rw [sub_mul, sub_eq_add_neg, exp_add, mul_neg]
     ring
   · have h₁ := (continuous_fst.tendsto p).norm.eventually (gt_mem_nhds hp.2.2.1)

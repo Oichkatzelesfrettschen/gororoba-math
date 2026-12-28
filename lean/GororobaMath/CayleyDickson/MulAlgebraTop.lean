@@ -85,7 +85,7 @@ theorem sandwichMap_mem (i : BitVec k) : sandwichMap R i ∈ mulAlgebra R k :=
 
 theorem sandwichMap_apply_e {i : BitVec k} (hi : i ≠ 0#k) (c : BitVec k) :
     sandwichMap R i (e R k c) = if c = 0#k ∨ c = i then e R k c else -e R k c := by
-  simp only [sandwichMap, LinearMap.neg_apply, Module.End.mul_apply, mulLeft_apply,
+  simp only [sandwichMap, LinearMap.neg_apply, mul_apply_eq_comp, mulLeft_apply,
     mulRight_apply, e_sandwich hi]
   split_ifs <;> simp
 
@@ -98,7 +98,7 @@ theorem doubler_mem (i : BitVec k) : doubler R i ∈ mulAlgebra R k :=
 
 theorem doubler_apply_e {i : BitVec k} (hi : i ≠ 0#k) (c : BitVec k) :
     doubler R i (e R k c) = if c = 0#k ∨ c = i then (2 : R) • e R k c else 0 := by
-  simp only [doubler, LinearMap.add_apply, Module.End.one_apply, sandwichMap_apply_e hi]
+  simp only [doubler, LinearMap.add_apply, one_apply_eq_self, sandwichMap_apply_e hi]
   split_ifs
   · rw [two_smul]
   · rw [add_neg_cancel]
@@ -121,7 +121,7 @@ theorem projZero_apply_e (hk : 2 ≤ k) (h2 : IsUnit (2 : R)) (c : BitVec k) :
   have hj : (2#k : BitVec k) ≠ 0#k := ofNat_ne_ofNat (by omega) (by omega) (by norm_num)
   have hji : (2#k : BitVec k) ≠ 1#k := ofNat_ne_ofNat (by omega) (by omega) (by norm_num)
   have hu : ((h2.unit⁻¹ : Rˣ) : R) * 2 = 1 := h2.val_inv_mul
-  simp only [projZero, LinearMap.smul_apply, Module.End.mul_apply, doubler_apply_e hj]
+  simp only [projZero, LinearMap.smul_apply, mul_apply_eq_comp, doubler_apply_e hj]
   by_cases hc0 : c = 0#k
   · subst hc0
     rw [ite_eq_left (Or.inl rfl), map_smul, doubler_apply_e hi, ite_eq_left (Or.inl rfl), smul_smul,
@@ -156,7 +156,7 @@ theorem matrixUnit_mem (h2 : IsUnit (2 : R)) (a b : BitVec k) :
 /-- The matrix unit sends `e b` to `e a` and every other basis unit to `0`. -/
 theorem matrixUnit_apply_e (hk : 2 ≤ k) (h2 : IsUnit (2 : R)) (a b c : BitVec k) :
     matrixUnit h2 a b (e R k c) = if c = b then e R k a else 0 := by
-  simp only [matrixUnit, Module.End.mul_apply, mulLeft_apply]
+  simp only [matrixUnit, mul_apply_eq_comp, mulLeft_apply]
   by_cases hcb : c = b
   · subst hcb
     rw [star_e_mul_self, ← e_zero (R := R) k, projZero_apply_e hk, ite_eq_left rfl, ite_eq_left rfl,

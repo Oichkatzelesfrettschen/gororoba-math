@@ -1,12 +1,14 @@
 #!/bin/sh
-# Usage: sh ci/check.sh [--quick | --build]
+# Usage: sh ci/check.sh [--quick | --quick=lints | --quick=records | --build]
 # The Lean half of the admission gate of gororoba-math. Without an option it
 # is the full gate. With --quick it runs the checks that need no Lean
 # toolchain and no build (step 1 and steps 8 to 10, in the order the script
 # reaches them) and stops. With --build it runs every step but the kernel
 # replay of step 7: Lake compares content hashes, so over a restored build
 # tree the build of step 2 compiles the changed modules and the modules that
-# import them. The quick workflow runs both modes on every pull request.
+# import them. The quick workflow runs --quick=lints and --quick=records, the two halves of
+# --quick, as two jobs on every pull request, and the
+# lean workflow runs --build on main each night.
 # From any directory of the checkout:
 #   1. every tracked shell script passes the lint at severity error, every
 #      tracked Python file passes ruff check and ruff format --check under
@@ -34,8 +36,8 @@
 #      object of another library of this package, so the replay of step 7
 #      assumes only the package's dependencies (Mathlib and what it
 #      requires); each rule rejects a known-bad input;
-#   7. ci/replay_modules.lean, which runs the replay function of
-#      leanchecker: it reads the compiled objects in another process
+#   7. ci/replay_modules.lean, which runs the module replay that
+#      leanchecker held until 2026-11-23: it reads the compiled objects in another process
 #      and type-checks their theorems and definitions in the kernel again
 #      (it skips unsafe and partial declarations; the kernel rejects a
 #      theorem that uses one, measured under Lean 4.35.0), accepts each
@@ -52,7 +54,8 @@
 #      with its tracking issue or to name a theorem of a project-listed Rocq
 #      source.
 #   9. ci/check_claims_ledger.py calibrates itself on known-bad copies of its
-#      inputs and then requires every row of ci/claims/ledger.tsv to hold the
+#      inputs and then requires every row of ci/claims/ledger.tsv and of
+#      ledger_resolved.tsv beside it to sit in the file of its status, with the
 #      columns, enumerations and status rules of ci/claims/README.md and every
 #      proof entry to name a declaration of the library or of a project-listed
 #      Rocq source, and the ledger sources to equal those of
@@ -60,7 +63,9 @@
 #  10. ci/gram_quartic_lean.py --self-test requires its identity check, byte
 #      comparison, line wrapper and write confinement to refuse known-bad
 #      inputs, and --check requires the five generated modules of the
-#      level-five Gram quartic to equal their rendering byte for byte.
+#      level-five Gram quartic to equal their rendering byte for byte;
+#      ci/gram_stationary_dim32.py checks its exact stationary points by two
+#      products and rejects changed points, values and signs.
 # Needs git, shellcheck, ruff at the version ci/ruff-version names (the
 # workflows install that version), actionlint, lake (elan, with the toolchain
 # of lean/lean-toolchain; not needed with --quick) and Python 3 (PYTHON,
@@ -71,21 +76,32 @@
 set -eu
 
 quick=
+# The quick workflow runs the quick checks as two jobs, each under 45 s: lints (the shell, Python and workflow
+# lints and the signal-trap check) and records (the registry, ledger and generated-file comparisons).
+part=
 build_only=
 case $# in
 0) ;;
 1)
   case $1 in
   --quick) quick=1 ;;
+  --quick=lints)
+    quick=1
+    part=lints
+    ;;
+  --quick=records)
+    quick=1
+    part=records
+    ;;
   --build) build_only=1 ;;
   *)
-    echo "usage: check.sh [--quick | --build]" >&2
+    echo "usage: check.sh [--quick | --quick=lints | --quick=records | --build]" >&2
     exit 2
     ;;
   esac
   ;;
 *)
-  echo "usage: check.sh [--quick | --build]" >&2
+  echo "usage: check.sh [--quick | --quick=lints | --quick=records | --build]" >&2
   exit 2
   ;;
 esac
@@ -94,7 +110,10 @@ PYTHON=${PYTHON:-python3}
 export PYTHON
 build_tool=lake
 [ -z "$quick" ] || build_tool=git
-for tool in git "$build_tool" shellcheck ruff actionlint "$PYTHON"; do
+lint_tools="shellcheck ruff actionlint"
+[ "$part" != records ] || lint_tools=
+# shellcheck disable=SC2086 # lint_tools is a list of tool names
+for tool in git "$build_tool" $lint_tools "$PYTHON"; do
   command -v "$tool" >/dev/null || {
     echo "check: $tool is not on PATH (README.md, Toolchain)" >&2
     exit 2
@@ -105,6 +124,7 @@ done
 # releases (a newer ruff reports I001 on ci/claims/expected_sources.py, which
 # the pinned one accepts). ci/ruff-version holds it; another version stops the
 # gate before any check runs, and the gate neither falls back nor installs.
+if [ "$part" != records ]; then
 ruff_pin_file=$(dirname "$0")/ruff-version
 ruff_pin=$(cat "$ruff_pin_file" 2>/dev/null) || ruff_pin=
 [ -n "$ruff_pin" ] || {
@@ -116,6 +136,7 @@ ruff_found=$(ruff --version 2>/dev/null | sed -n 's/^ruff \([^ ][^ ]*\).*$/\1/p'
   echo "check: found ruff ${ruff_found:-(version unreadable)}, but the gate is pinned to ruff $ruff_pin (ci/ruff-version); install it with: pipx install ruff==$ruff_pin" >&2
   exit 2
 }
+fi
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 # A signal ends the script through the EXIT cleanup: a trap action that
@@ -129,6 +150,7 @@ trap 'exit 143' TERM
 work=$(mktemp -d)
 
 cd "$root"
+if [ "$part" != records ]; then
 git ls-files -- '*.sh' >"$work/scripts.txt"
 [ -s "$work/scripts.txt" ] || {
   echo "check: git tracks no shell script; this script is one, so commit before the gate" >&2
@@ -200,7 +222,9 @@ if [ -s "$work/python.txt" ]; then
   done <"$work/python.txt"
   echo "check: ruff passed on $(wc -l <"$work/python.txt") Python file(s)"
 fi
+fi
 
+if [ "$part" != lints ]; then
 "$PYTHON" -I ci/check_headline_results.py
 "$PYTHON" -I ci/check_claims_ledger.py
 "$PYTHON" -I ci/check_cataldo.py
@@ -216,6 +240,8 @@ cmp "$work/fifth.v" rocq/quantum/GramFifthRows.v
 "$PYTHON" -I -B -Werror ci/gram_sixth.py
 "$PYTHON" -I -B -Werror ci/gram_fold.py --assemble >"$work/GramFoldAll.lean"
 cmp "$work/GramFoldAll.lean" lean/certificates/GramFoldAll.lean
+"$PYTHON" -I -B -Werror ci/gram_stationary_dim32.py --self-test
+"$PYTHON" -I -B -Werror ci/gram_stationary_dim32.py --check
 "$PYTHON" -I -B -Werror ci/gram_contact.py >"$work/GramContact.lean"
 cmp "$work/GramContact.lean" lean/certificates/GramContact.lean
 sha256sum -c --quiet docs/archive/measurements/gram-pencil.sha256
@@ -230,7 +256,9 @@ done
 sh ci/check_agents_chain_size.sh --self-test
 sh ci/check_agents_chain_size.sh
 sh ci/main_gate.sh --self-test
+fi
 
+if [ "$part" != records ]; then
 git ls-files -- '.github/workflows/*.yml' >"$work/workflows.txt"
 if [ -s "$work/workflows.txt" ]; then
   while IFS= read -r workflow; do
@@ -238,9 +266,10 @@ if [ -s "$work/workflows.txt" ]; then
   done <"$work/workflows.txt"
   echo "check: actionlint passed on $(wc -l <"$work/workflows.txt") workflow(s)"
 fi
+fi
 
 [ -z "$quick" ] || {
-  echo "check: the quick checks passed; the build, the audit and the replay did not run"
+  echo "check: the quick checks${part:+ ($part)} passed; the build, the audit and the replay did not run"
   exit 0
 }
 
@@ -401,8 +430,8 @@ done <"$work/sources.txt"
 echo "check: $(wc -l <"$work/sources.txt") library source(s) import only the library and its dependencies"
 
 # ci/replay_modules.lean replays each module it is given from its imports with
-# the kernel, by the function `replayFromImports` that leanchecker runs (copied
-# verbatim from Lean v4.35.0), and assumes their imports, so every library
+# the kernel, by the function `replayFromImports` of leanchecker at Lean commit 4e48c961a
+# (copied verbatim; a later leanchecker reads export files alone), and assumes their imports, so every library
 # module is named; Mathlib's objects are assumed, as its prebuilt cache already
 # is. leanchecker resolves each argument as a module-name prefix by listing
 # every object file of the search path, and its call per module paid that walk
@@ -483,39 +512,58 @@ if [ "$(wc -l <"$work/passed.mutant")" -ne "$(wc -l <"$work/modules.sorted")" ] 
   exit 1
 fi
 echo "check: the modules that passed the replay equal the $(wc -l <"$work/modules.sorted") tracked modules by name, and a list with a dropped and a duplicated module is rejected"
-# replayFromImports of the driver equals that of the installed toolchain's
-# leanchecker source, byte for byte: a toolchain bump that changes the
-# function fails here until the driver copies it. The source is part of the
-# release archive elan installs, hosted runners included; a missing file
-# fails the gate.
+# leanchecker replayed modules until 2026-11-23; at Lean 4.38 it reads an export
+# file alone, so the driver keeps the last upstream version of the function, Lean
+# commit 4e48c961a. Its body equals the digest recorded here, and where the
+# toolchain's LeanChecker.lean holds replayFromImports again, the two bodies are
+# equal byte for byte.
+replay_pin=c923155d4bb7b33f90d9e2b9a352c711022ccccf79c187bb98740cf54700f624
+# Prints the function through the last line before the next declaration, since a
+# do block runs on past a blank line; blank lines are held back until a line of
+# the body follows.
 replay_body() {
-  awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { exit } on' "$1"
+  awk '
+    /^unsafe def replayFromImports/ { on = 1; print; next }
+    on && /^$/ { blank = blank "\n"; next }
+    on && /^[^ ]/ { exit }
+    on { printf "%s%s\n", blank, $0; blank = "" }' "$1"
+}
+# Succeeds when the function in the file $1 has the recorded digest and the file
+# holds no attribute, which could replace the compiled function.
+replay_pinned() {
+  [ "$(replay_body "$1" | sha256sum | cut -d' ' -f1)" = "$replay_pin" ] &&
+    ! grep -Eq '@\[|^ *(local |scoped )?attribute|^ *(local |scoped )?(macro|elab|syntax|notation)' "$1"
 }
 sysroot=$(lake env lean --print-prefix)
 upstream="$sysroot/src/lean/LeanChecker.lean"
 [ -f "$upstream" ] || {
-  echo "check: $upstream is absent: the toolchain $(cat lean-toolchain) lacks the source of leanchecker the driver is compared with" >&2
+  echo "check: $upstream is absent: the toolchain $(cat lean-toolchain) lacks the source of leanchecker" >&2
   exit 1
 }
 replay_body "$upstream" >"$work/replay-upstream.txt"
 replay_body "$root/ci/replay_modules.lean" >"$work/replay-driver.txt"
-[ -s "$work/replay-upstream.txt" ] && [ -s "$work/replay-driver.txt" ] || {
-  echo "check: replayFromImports was not found in $upstream or in ci/replay_modules.lean" >&2
+replay_pinned "$root/ci/replay_modules.lean" || {
+  echo "check: replayFromImports of ci/replay_modules.lean lacks the digest recorded for Lean commit 4e48c961a, or the file holds an attribute or a syntax extension" >&2
   exit 1
 }
-if ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
+if [ -s "$work/replay-upstream.txt" ] && ! cmp -s "$work/replay-upstream.txt" "$work/replay-driver.txt"; then
   diff "$work/replay-upstream.txt" "$work/replay-driver.txt" >&2 || :
   echo "check: replayFromImports of ci/replay_modules.lean differs from $upstream" >&2
   exit 1
 fi
-# Known-bad input: the driver's body with one character changed must differ.
-sed '3s/mFile/nFile/' "$work/replay-driver.txt" >"$work/replay-driver.mutant"
-if cmp -s "$work/replay-upstream.txt" "$work/replay-driver.mutant" ||
-  cmp -s "$work/replay-driver.txt" "$work/replay-driver.mutant"; then
-  echo "check: the replayFromImports comparison accepted a copy with one character changed" >&2
-  exit 1
-fi
-echo "check: replayFromImports of ci/replay_modules.lean equals $upstream, and a copy with one character changed is rejected"
+# Known-bad inputs: one character changed, a statement after a blank line of the
+# function, and an attribute on it are each rejected.
+driver="$root/ci/replay_modules.lean"
+sed 's/^  let mFile /  let nFile /' "$driver" >"$work/replay-mutant-1.lean"
+awk '/^unsafe def replayFromImports/ { on = 1 } on && /^$/ { print "\n  return"; on = 0 } 1' "$driver" >"$work/replay-mutant-2.lean"
+sed 's/^unsafe def replayFromImports/@[implemented_by other]\n&/' "$driver" >"$work/replay-mutant-3.lean"
+for i in 1 2 3; do
+  if cmp -s "$driver" "$work/replay-mutant-$i.lean" || replay_pinned "$work/replay-mutant-$i.lean"; then
+    echo "check: the replayFromImports check accepted changed copy $i" >&2
+    exit 1
+  fi
+done
+echo "check: replayFromImports of ci/replay_modules.lean has its recorded digest, and three changed copies are rejected"
 lake build --wfail ReplayFixture >"$work/replay-fixture-build.log" 2>&1 || {
   cat "$work/replay-fixture-build.log" >&2
   echo "check: the replay fixture failed to build" >&2
@@ -552,5 +600,37 @@ grep -q -x -F "PASS $good" "$work/replay-batch.out" &&
   exit 1
 }
 echo "check: a batch of $good and the fixture exits nonzero, passes $good and names ReplayFixture.bogus"
+# A file of the module system keeps its proofs in .olean.private, and its .olean holds each theorem as an axiom, so the
+# driver has to refuse such a module when that part, or the .olean.server part read before it, is missing.
+mkdir "$work/parts"
+replay_part() {
+  lake env env LEAN_PATH="$work/parts" lean --run "$root/ci/replay_modules.lean" PartFixture >"$work/parts/out" 2>&1
+}
+printf 'module\npublic theorem part : 2 + 2 = 4 := rfl\n' >"$work/parts/PartFixture.lean"
+lake env lean --root="$work/parts" -o "$work/parts/PartFixture.olean" "$work/parts/PartFixture.lean" >"$work/parts/out" 2>&1 &&
+  [ -f "$work/parts/PartFixture.olean.private" ] && [ -f "$work/parts/PartFixture.olean.server" ] || {
+  cat "$work/parts/out" >&2
+  echo "check: the module-system fixture did not compile to its private and server parts" >&2
+  exit 1
+}
+if ! replay_part || ! grep -q -x -F "PASS PartFixture" "$work/parts/out"; then
+  cat "$work/parts/out" >&2
+  echo "check: the kernel replay did not pass a good file of the module system" >&2
+  exit 1
+fi
+for level in private server; do
+  mv "$work/parts/PartFixture.olean.$level" "$work/parts/moved"
+  if replay_part; then
+    echo "check: the kernel replay passed a module without its $level part" >&2
+    exit 1
+  fi
+  grep -q -F "PartFixture.olean.$level' of module PartFixture does not exist" "$work/parts/out" || {
+    cat "$work/parts/out" >&2
+    echo "check: the kernel replay failed on a missing $level part without naming it" >&2
+    exit 1
+  }
+  mv "$work/parts/moved" "$work/parts/PartFixture.olean.$level"
+done
+echo "check: the replay refuses a module whose private or server part is missing"
 echo "check: kernel replay accepted $(wc -l <"$work/modules.txt") tracked module(s) and rejected the fixture"
 echo "check: passed"

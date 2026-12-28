@@ -57,13 +57,13 @@ noncomputable def restrict : derivationLie K 2 →ₗ[K] so Axis K where
     apply Subtype.ext
     ext i j
     change (basis K 2).repr (D.val _ + E.val _) _ = _ + _
-    rw [map_add, Finsupp.add_apply]
+    rw [map_add, add_apply]
     rfl
   map_smul' c D := by
     apply Subtype.ext
     ext i j
     change (basis K 2).repr (c • D.val _) _ = c • _
-    rw [map_smul, Finsupp.smul_apply]
+    rw [map_smul, smul_apply]
     rfl
 
 omit [StarRing K] [TrivialStar K] [NeZero (2 : K)] in
@@ -79,10 +79,10 @@ private theorem composition (D E : derivationLie K 2) (i j : Axis) :
       (entry D * entry E) i j := by
   have hD : D.val 1 = 0 := derivation_one (⟨D.val,D.property⟩ : leibnizSubmodule K 2)
   conv_lhs => rw [← (basis K 2).sum_repr (E.val (e K 2 (ix j)))]
-  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul,
     basis_apply]
   rw [sum_axes, e_zero, hD,
-    map_zero, Finsupp.zero_apply, mul_zero, zero_add, Matrix.mul_apply]
+    map_zero, zero_apply, mul_zero, zero_add, Matrix.mul_apply]
   exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
 noncomputable def rotationHom : derivationLie K 2 →ₗ⁅K⁆ so Axis K where
@@ -94,7 +94,7 @@ noncomputable def rotationHom : derivationLie K 2 →ₗ⁅K⁆ so Axis K where
     change (basis K 2).repr (D.val (E.val (e K 2 (ix j))) -
       E.val (D.val (e K 2 (ix j)))) (ix i) =
       (entry D * entry E) i j - (entry E * entry D) i j
-    rw [map_sub, Finsupp.sub_apply, composition, composition]
+    rw [map_sub, sub_apply, composition, composition]
 
 private theorem index_cases (i : BitVec 2) : i = 0#2 ∨ ∃ a : Axis, i = ix a := by
   revert i
@@ -113,9 +113,9 @@ theorem injective : Function.Injective (rotationHom (K := K)) := by
   · rwa [e_zero]
   apply (basis K 2).repr.injective
   ext i
-  rw [map_zero, Finsupp.zero_apply]
+  rw [map_zero, zero_apply]
   rcases index_cases i with rfl | ⟨a,rfl⟩
-  · rw [skew_entry, e_zero, hD, map_zero, Finsupp.zero_apply, neg_zero]
+  · rw [skew_entry, e_zero, hD, map_zero, zero_apply, neg_zero]
   · have he := congrArg (fun A : so Axis K => A.val a b) h
     change entry D a b = (0 : Matrix Axis Axis K) a b at he
     exact he

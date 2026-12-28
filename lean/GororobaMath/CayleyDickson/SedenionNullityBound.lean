@@ -113,7 +113,7 @@ omit [TrivialStar K] in
 theorem exists_dot_e_ne_zero {a : Tower K k} (ha : a ≠ 0) : ∃ i, dot k (e K k i) a ≠ 0 := by
   by_contra! h
   refine ha ((basis K k).ext_elem fun i => ?_)
-  rw [← dot_e_right, dot_comm, h i, _root_.map_zero, Finsupp.zero_apply]
+  rw [← dot_e_right, dot_comm, h i, _root_.map_zero, _root_.zero_apply]
 
 /-! ### The pure elements that left multiplication by a pure element sends to scalars -/
 

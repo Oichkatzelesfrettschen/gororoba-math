@@ -134,7 +134,7 @@ theorem rank_labels : (flatten C K).rank = Nat.card (labels C) := by
       · rintro rfl
         exact (rep C l).property
     simp [flatten, Matrix.one_apply, e]
-  simpa only [id, Matrix.rank_one] using (flatten C K).rank_submatrix_le
+  simpa only [id, Matrix.rank_one] using (flatten C K).rank_submatrix_le_of_finite_width
     (fun l => (rep C l).val.1) (fun l => (rep C l).val.2)
 
 theorem rank_quotient : (flatten C K).rank =
@@ -159,7 +159,7 @@ def lastCut : Matrix (Bit × Bit × Bit) Bit K :=
 private theorem rowRank {α β : Type} [Fintype α] [Fintype β] [DecidableEq α]
     (M : Matrix α β K) (f : α → β) (h : M.submatrix id f = 1) : M.rank = Fintype.card α :=
   le_antisymm M.rank_le_card_height (by
-    simpa only [h, Matrix.rank_one] using M.rank_submatrix_le id f)
+    simpa only [h, Matrix.rank_one] using M.rank_submatrix_le_of_finite_width id f)
 
 theorem prefix_ranks : (first K).rank = 2 ∧ (middle K).rank = 4 ∧ (lastCut K).rank = 2 := by
   have a : (first K).rank = Fintype.card Bit := by
@@ -176,7 +176,7 @@ theorem prefix_ranks : (first K).rank = 2 ∧ (middle K).rank = 4 ∧ (lastCut K
     rw [← Matrix.rank_transpose]
     apply rowRank K _ (fun i => (0, i, 0))
     ext i j
-    simp [lastCut, Matrix.one_apply]
+    simp [lastCut, Matrix.one_apply, Function.swap]
   simp [a, b, c, Bit, ZMod.card]
 
 end Example

@@ -244,8 +244,8 @@ entry of `E * P - E * P'` is a sum of entries of `E` times entries of `P - P'`. 
 private theorem mul_apply_sub_mem_of_sub_mem {α β γ : Type*} [Fintype β] (m : Ideal R)
     (E : Matrix α β R) {P P' : Matrix β γ R} (hP : ∀ b c, P b c - P' b c ∈ m) (a : α) (c : γ) :
     (E * P) a c - (E * P') a c ∈ m := by
-  rw [← sub_apply, ← Matrix.mul_sub, mul_apply]
-  exact sum_mem fun b _ => Ideal.mul_mem_left _ _ (by rw [sub_apply]; exact hP b c)
+  rw [← Matrix.sub_apply, ← Matrix.mul_sub, Matrix.mul_apply]
+  exact sum_mem fun b _ => Ideal.mul_mem_left _ _ (by rw [Matrix.sub_apply]; exact hP b c)
 
 /-- The class of the Schur reduction depends on `P'` only modulo `m`: with the hypotheses of
 `pfaffianFourClass_mul_fromBlocks_mul`, `T = [[B, X], [-Xᵀ, D]]` and the Schur complement

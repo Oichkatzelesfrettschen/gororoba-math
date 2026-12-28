@@ -63,7 +63,7 @@ theorem assocSpace_inf_antiAssocSpace_e (h2 : IsLeftRegular (2 : R)) (a b : BitV
     e R k a * x * e R k b + e R k a * x * e R k b = 0)
   apply (basis R k).repr.injective
   ext i
-  rw [map_zero, Finsupp.zero_apply, ← dot_e_right, ← dot_e_mul_e_mul a,
+  rw [map_zero, _root_.zero_apply, ← dot_e_right, ← dot_e_mul_e_mul a,
     ← dot_mul_e_mul_e b, hz, dot_zero_left]
 
 variable {K : Type*} [Field K] [StarRing K] [TrivialStar K]

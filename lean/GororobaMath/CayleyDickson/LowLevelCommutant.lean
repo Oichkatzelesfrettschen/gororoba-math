@@ -81,7 +81,7 @@ theorem mem_leftCommutant_iff {k : ℕ} (f : Module.End R (Tower R k)) :
   refine forall_congr' fun i => ?_
   rw [LinearMap.ext_iff]
   refine forall_congr' fun y => ?_
-  simp only [Module.End.mul_apply, mulLeft_apply]
+  simp only [mul_apply_eq_comp, mulLeft_apply]
   exact eq_comm
 
 /-- At levels `k ≤ 2` an endomorphism lies in the commutant iff it is right multiplication by its

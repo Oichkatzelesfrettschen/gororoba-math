@@ -65,7 +65,7 @@ theorem _root_.Matrix.rank_add_finrank_ker_toLin' {K : Type*} [Field K] {n : Typ
     M.rank + finrank K (LinearMap.ker (Matrix.toLin' M)) = Fintype.card n := by
   have h := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
   rw [Module.finrank_fintype_fun_eq_card] at h
-  rw [Matrix.toLin'_apply']
+  rw [Matrix.toLin'_apply', ← Matrix.finrank_range_mulVecLin]
   exact h
 
 variable {K : Type u} [Field K] [StarRing K] [TrivialStar K] {k : ℕ}

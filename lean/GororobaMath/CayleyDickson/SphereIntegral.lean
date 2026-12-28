@@ -40,7 +40,7 @@ def surfaceIntegral (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 def pull (f : E ≃ₗᵢ[ℝ] E) : C(Surface E, ℝ) →+* C(Surface E, ℝ) where
   toFun g := g.comp ⟨sphereEquiv f,
-    (f.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    (f.continuous.comp continuous_subtypeVal).subtype_mk _⟩
   map_zero' := rfl
   map_add' _ _ := rfl
   map_one' := rfl
@@ -109,7 +109,7 @@ theorem surface_even (m : Fin d → ℕ) :
       (sphereMeasure E).real Set.univ * ∏ j, pairCount (m j) := by
   have hu : ∑ j, coord (b j) ^ 2 = 1 := by
     ext x
-    simp only [ContinuousMap.sum_apply, ContinuousMap.pow_apply, ContinuousMap.one_apply]
+    simp only [sum_apply, pow_apply, one_apply]
     exact sum_inner_sq_eq_one b x
   have h := even_monomial (surfaceIntegral E) (fun j => coord (b j)) hu
     (rotates_of_symmetry _ _ (plane b)) m
@@ -118,7 +118,7 @@ theorem surface_even (m : Fin d → ℕ) :
   rw [← h]
   congr 1
   change _ = ∫ x : Surface E, (∏ j, coord (b j) ^ (2 * m j)) x ∂sphereMeasure E
-  simp only [ContinuousMap.prod_apply, ContinuousMap.pow_apply]
+  simp only [prod_apply, pow_apply]
   rfl
 
 theorem surface_odd (m : Fin d → ℕ) (i : Fin d) (hi : Odd (m i)) :
@@ -141,7 +141,7 @@ theorem surface_odd (m : Fin d → ℕ) (i : Fin d) (hi : Odd (m i)) :
   have h := odd_monomial (surfaceIntegral E) (fun j => coord (b j)) m i hi
     (pull f) (preserves f) flip fix
   change (∫ x : Surface E, (∏ j, coord (b j) ^ m j) x ∂sphereMeasure E) = 0 at h
-  simp only [ContinuousMap.prod_apply, ContinuousMap.pow_apply] at h
+  simp only [prod_apply, pow_apply] at h
   exact h
 
 end GramLimit

@@ -144,7 +144,7 @@ theorem lip (data : Samples M) :
     ((hasDerivAt_id' x).sub
       ((h.analytic.differentiableAt (isOpen_ball.mem_nhds (near (small hx)))).hasDerivAt.div_const
         2)).hasDerivWithinAt
-  apply (convex_closedBall q radius).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hd
+  apply (convex_closedBall q radius).lipschitzOnWith_of_nnNorm_hasDerivWithin_le hd
   intro x hx
   change ‖1 - deriv M x / 2‖ ≤ ((1 / 2 : ℝ≥0) : ℝ)
   rw [show 1 - deriv M x / 2 = -(deriv M x - 2) / 2 by ring, norm_div, norm_neg]

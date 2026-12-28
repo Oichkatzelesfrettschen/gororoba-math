@@ -77,7 +77,7 @@ theorem two_ne_zero_of_sq_nonneg (hsq : ∀ x : F, 0 ≤ x * x) : (2 : F) ≠ 0 
   intro h
   have h1 : (1 : F) + 1 = 0 := by rw [one_add_one_eq_two]; exact h
   have h0 : (0 : F) ≤ 1 := by simpa using hsq 1
-  exact one_ne_zero ((add_eq_zero_iff_of_nonneg h0 h0).1 h1).1
+  exact one_ne_zero ((add_eq_zero_iff_of_nonneg_left h0 h0).1 h1).1
 
 /-- A zero divisor of the sedenions satisfies the criterion of Proposition 12.1: the halves of
 `mk a b` are imaginary, orthogonal, and of equal nonzero squared norm. -/
@@ -140,7 +140,8 @@ theorem criterion_of_mk_mul_mk_eq_zero (hsq : ∀ x : F, 0 ≤ x * x) {a b c d :
     have key : (dot 3 a a - dot 3 b b) * (dot 3 a a + dot 3 b b) * (dot 3 c c * dot 3 d d) = 0 := by
       linear_combination (dot 3 d d * dot 3 a a) * n1 + (dot 3 d d * dot 3 b b) * n2
     have hs : dot 3 a a + dot 3 b b ≠ 0 := fun h0 =>
-      hA ((add_eq_zero_iff_of_nonneg (dot_self_nonneg hsq 3 a) (dot_self_nonneg hsq 3 b)).1 h0).1
+      hA ((add_eq_zero_iff_of_nonneg_left (dot_self_nonneg hsq 3 a)
+        (dot_self_nonneg hsq 3 b)).1 h0).1
     rcases mul_eq_zero.1 key with k1 | k1
     · rcases mul_eq_zero.1 k1 with k2 | k2
       · exact sub_eq_zero.1 k2
@@ -164,7 +165,7 @@ theorem criterion_of_mk_mul_mk_eq_zero (hsq : ∀ x : F, 0 ≤ x * x) {a b c d :
     rw [← dot_smul_left, f3]
     exact dot_associator_mid d b c
   have hCD : dot 3 c c + dot 3 d d ≠ 0 := fun h0 =>
-    hC ((add_eq_zero_iff_of_nonneg (dot_self_nonneg hsq 3 c) (dot_self_nonneg hsq 3 d)).1 h0).1
+    hC ((add_eq_zero_iff_of_nonneg_left (dot_self_nonneg hsq 3 c) (dot_self_nonneg hsq 3 d)).1 h0).1
   exact ⟨ra, rb, (mul_eq_zero.1 f4).resolve_left hCD, hAB, hA⟩
 
 /-- The nonzero kernel of `SingularKernel` makes `mk a b` a left zero divisor when the criterion

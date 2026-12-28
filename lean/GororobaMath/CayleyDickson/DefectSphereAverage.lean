@@ -201,7 +201,7 @@ theorem repr_defect {k : ℕ} (a : Tower ℝ k) (x : EuclideanSpace ℝ (BitVec 
       ∑ q, defectMatrix a p q * x q := by
   have hF : a * (a * ofEuclidean x) - a * a * ofEuclidean x =
       (mulLeft ℝ k a * mulLeft ℝ k a - mulLeft ℝ k (a * a)) (ofEuclidean x) := by
-    simp only [LinearMap.sub_apply, Module.End.mul_apply, mulLeft_apply]
+    simp only [LinearMap.sub_apply, mul_apply_eq_comp, mulLeft_apply]
   rw [hF, ← LinearMap.toMatrix_mulVec_repr (basis ℝ k) (basis ℝ k)]
   simp only [defectMatrix, Matrix.mulVec, dotProduct, repr_ofEuclidean]
 

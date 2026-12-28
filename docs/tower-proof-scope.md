@@ -121,7 +121,10 @@ columns and spanning relations for both parts.
    values gives D₁₄. [KoebisuPolynomial](../lean/GororobaMath/CayleyDickson/KoebisuPolynomial.lean)
    proves det L = N² D₁₄² in 32 polynomial variables. The total degree
    of D₁₄ is fourteen, D₁₄(1) = 1 and a nonzero operand of nullity
-   sixteen lies on its zero locus. The Rocq proof needs both the
+   sixteen lies on its zero locus.
+   [KoebisuDoublyPure](../lean/GororobaMath/CayleyDickson/KoebisuDoublyPure.lean)
+   evaluates it on doubly pure elements: D₁₄ = N |Q G|² with z = p + i q.
+   The Rocq proof needs both the
    multiplicity argument and the coordinate polynomial identity.
 6. **Moreno and BCDI (partial).** [GramPlane](../lean/GororobaMath/CayleyDickson/GramPlane.lean)
    splits the fixed space of the unnormalized operator LₐᵀLₐ for a

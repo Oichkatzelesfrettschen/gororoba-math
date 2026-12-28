@@ -40,7 +40,7 @@ factors contract to `b ⬝ᵥ D *ᵥ c`. -/
 theorem vecMulVec_mul_mul_vecMulVec (a b c e : ι → R) (D : Matrix ι ι R) :
     vecMulVec a b * D * vecMulVec c e = (b ⬝ᵥ D *ᵥ c) • vecMulVec a e := by
   ext i j
-  simp only [Matrix.mul_apply, vecMulVec_apply, smul_apply, smul_eq_mul, dotProduct, mulVec,
+  simp only [Matrix.mul_apply, vecMulVec_apply, Matrix.smul_apply, smul_eq_mul, dotProduct, mulVec,
     Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring

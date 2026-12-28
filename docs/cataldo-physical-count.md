@@ -119,7 +119,7 @@ From the math repository run
 
 ```sh
 (cd lean && lake build --wfail GororobaMath.Analysis.CataldoPhysicalCount)
-(cd lean && lake env leanchecker GororobaMath.Analysis.CataldoPhysicalCount)
+(cd lean && lake env lean --run ../ci/replay_modules.lean GororobaMath.Analysis.CataldoPhysicalCount)
 PYTHON=${PYTHON:-python3}
 "$PYTHON" -I ci/cataldo_physical_count.py
 ```

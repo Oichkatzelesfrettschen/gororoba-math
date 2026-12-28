@@ -97,7 +97,7 @@ theorem radial_direction (u₀ : sphere (0 : E) 1) (φ : ℝ → ℝ≥0∞) (h�
   let G : sphere (0 : E) 1 × Ioi (0 : ℝ) → ℝ≥0∞ := fun p => s.indicator 1 p.1 * φ p.2.1
   have hG : Measurable G :=
     ((measurable_const.indicator hs).comp measurable_fst).mul
-      (hφ.comp (measurable_subtype_coe.comp measurable_snd))
+      (hφ.comp (measurable_subtypeVal.comp measurable_snd))
   have eq : (fun x : ({0}ᶜ : Set E) => g x) = G ∘ homeomorphUnitSphereProd E := by
     funext x
     simp only [g, G, Function.comp_apply, direction_polar u₀ x,
@@ -108,7 +108,7 @@ theorem radial_direction (u₀ : sphere (0 : E) 1) (φ : ℝ → ℝ≥0∞) (h�
   have hp := lintegral_prod_mul (μ := (volume : Measure E).toSphere)
     (ν := Measure.volumeIoiPow (Module.finrank ℝ E - 1))
     (f := fun x : sphere (0 : E) 1 => s.indicator 1 x) (g := fun r : Ioi (0 : ℝ) => φ r.1)
-    ((measurable_const.indicator hs).aemeasurable) ((hφ.comp measurable_subtype_coe).aemeasurable)
+    ((measurable_const.indicator hs).aemeasurable) ((hφ.comp measurable_subtypeVal).aemeasurable)
   rw [lintegral_indicator_one hs] at hp
   exact hp
 
@@ -177,7 +177,7 @@ theorem gaussian_direction {ι : Type*} [Fintype ι] [Nonempty ι]
       ENNReal.ofReal_toReal hTt]
     exact ENNReal.eq_inv_of_mul_eq_one_left (by rwa [mul_comm] at hone)
   refine ⟨hf, Measure.ext fun s hs => ?_⟩
-  rw [key s hs, CayleyDickson.Tower.uniformSphere, Measure.smul_apply, smul_eq_mul, ← hC,
+  rw [key s hs, CayleyDickson.Tower.uniformSphere, _root_.smul_apply, smul_eq_mul, ← hC,
     mul_comm]
 
 end GramLimit

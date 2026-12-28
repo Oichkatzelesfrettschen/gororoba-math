@@ -137,7 +137,7 @@ theorem eq_zero_of_leftPow_eq_zero (hsq : ∀ x : R, 0 ≤ x * x) {x : Tower R k
     linear_combination -this
   rw [hα, hβ, mul_zero, zero_add] at hpn
   have hrm : r * r + dot k v v = 0 := pow_eq_zero_iff hn |>.1 hpn.symm
-  obtain ⟨hr0, hm0⟩ := (add_eq_zero_iff_of_nonneg (hsq r) (dot_self_nonneg hsq k v)).1 hrm
+  obtain ⟨hr0, hm0⟩ := (add_eq_zero_iff_of_nonneg_left (hsq r) (dot_self_nonneg hsq k v)).1 hrm
   have hv0 : v = 0 := eq_zero_of_dot_self_eq_zero hsq hm0
   rw [hx, hv0, mul_self_eq_zero.1 hr0, zero_smul, add_zero]
 

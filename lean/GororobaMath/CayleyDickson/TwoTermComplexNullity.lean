@@ -124,7 +124,7 @@ theorem repr_e_add_smul_e_mul (I : R) {k : ℕ} (i j x : BitVec k) (y : Tower R 
       (if negSign k i x then -(basis R k).repr y x else (basis R k).repr y x) +
         I * (if negSign k j (partner i j x) then -(basis R k).repr y (partner i j x)
           else (basis R k).repr y (partner i j x)) := by
-  rw [add_mul, map_add, Finsupp.add_apply, smul_mul_assoc', map_smul, Finsupp.smul_apply,
+  rw [add_mul, map_add, _root_.add_apply, smul_mul_assoc', map_smul, _root_.smul_apply,
     smul_eq_mul, repr_e_mul, repr_e_mul, xor_xor_cancel_left, xor_xor_eq_partner]
 
 /-- The kernel of left multiplication by `e i + I • e j`, `i ≠ j`, in scaled coordinates. -/

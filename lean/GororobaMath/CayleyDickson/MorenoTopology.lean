@@ -263,9 +263,9 @@ private theorem plane_cont (x : H) :
   unfold axis
   split_ifs
   · exact continuous_const
-  · exact continuous_subtype_val.fst.fst
-  · exact continuous_subtype_val.fst.snd
-  · exact product_cont continuous_subtype_val.fst.fst continuous_subtype_val.fst.snd
+  · exact continuous_subtypeVal.fst.fst
+  · exact continuous_subtypeVal.fst.snd
+  · exact product_cont continuous_subtypeVal.fst.fst continuous_subtypeVal.fst.snd
 
 def morenoHomeo : Pairs ≃ₜ AutO where
   toFun := forward
@@ -277,10 +277,10 @@ def morenoHomeo : Pairs ≃ₜ AutO where
     apply continuous_pi
     intro x
     exact (plane_cont (reHalf ℝ 2 x)).add (product_cont
-      (plane_cont (imHalf ℝ 2 x)) continuous_subtype_val.snd.fst)
+      (plane_cont (imHalf ℝ 2 x)) continuous_subtypeVal.snd.fst)
   continuous_invFun := by
     have ev (x : O) : Continuous (fun f : AutO => linear f x) :=
-      (continuous_apply x).comp continuous_subtype_val
+      (continuous_apply x).comp continuous_subtypeVal
     exact ((ev A |>.prodMk (ev B)).prodMk ((ev C).prodMk (ev D))).subtype_mk _
 
 /-- Opposite annihilating partners give distinct automorphisms over the same first factor. -/

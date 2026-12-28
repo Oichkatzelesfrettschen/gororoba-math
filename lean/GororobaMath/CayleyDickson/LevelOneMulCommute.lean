@@ -223,7 +223,7 @@ theorem linearIndependent_one_mulLeft [Nontrivial R] :
   intro s t h
   have h1 := LinearMap.congr_fun h (1 : Tower R 1)
   have he : e R 1 1#1 = Tower.mk 0 1 := rfl
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, mulLeft_apply, he,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, mulLeft_apply, he,
     mul_one, LinearMap.zero_apply] at h1
   have h3 : s • (1 : Tower R 1) + t • Tower.mk 0 1 = Tower.mk s t := by
     change s • (1 : CayleyDickson R) + t • (⟨0, 1⟩ : CayleyDickson R) = (⟨s, t⟩ : CayleyDickson R)
@@ -261,7 +261,7 @@ theorem mulAlgebra_one_ne_top [Nontrivial R] : mulAlgebra R 1 ≠ ⊤ := by
   have hc := mulAlgebra_mul_comm_of_le_one le_rfl hf (mulLeft_mem_mulAlgebra (e R 1 1#1))
   have h1 := LinearMap.congr_fun hc (1 : Tower R 1)
   have he : e R 1 1#1 = Tower.mk 0 1 := rfl
-  simp only [Module.End.mul_apply, mulLeft_apply, he, mul_one] at h1
+  simp only [mul_apply_eq_comp, mulLeft_apply, he, mul_one] at h1
   change (⟨0, 0⟩ : CayleyDickson R) =
     (⟨0 * 1 - star 0 * 1, 0 * 0 + 1 * star 1⟩ : CayleyDickson R) at h1
   have h2 := congrArg CayleyDickson.im h1

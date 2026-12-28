@@ -28,7 +28,7 @@ theorem arithmetic (n : ℕ) (hn : n ≠ 0) (h : n ≤ hurwitzRadon (2 * n)) :
   let b := n.factorization 2
   have e : hurwitzRadon (2 * n) = hurwitzRadon (2 ^ (b + 1)) := by
     rw [hurwitzRadon_two_pow, hurwitzRadon, Nat.factorization_mul (by decide) hn,
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, add_comm 1]
+      _root_.add_apply, Nat.Prime.factorization_self Nat.prime_two, add_comm 1]
   rw [e] at h
   have l : 2 ^ b ≤ n := Nat.le_of_dvd (by omega) (Nat.ordProj_dvd n 2)
   have low : b < 4 := by
@@ -134,7 +134,7 @@ theorem dimension [FiniteDimensional ℝ V] (symm : B.IsSymm)
     simp [u, h]
   have skew (i) (x y : V) : B (L (u i) x) y = -B x (L (u i) y) := by
     have z := polar B L symm comp e (u i) x y
-    rw [unit, End.one_apply, End.one_apply, per, mul_zero, zero_mul] at z
+    rw [unit, _root_.one_apply_eq_self, _root_.one_apply_eq_self, per, mul_zero, zero_mul] at z
     exact eq_neg_of_add_eq_zero_left ((add_comm _ _).trans z)
   have sq (i) (x : V) : L (u i) (L (u i) x) = if 0 < d i then -x else x := by
     apply sub_eq_zero.mp

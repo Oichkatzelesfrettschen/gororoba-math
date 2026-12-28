@@ -116,6 +116,7 @@ theorem repr_map (φ : R →+* S) {k : ℕ} (z : Tower R k) (b : BitVec k) :
   rw [h]
   have he : ∀ x, (basis S k).repr (e S k x) b = if x = b then 1 else 0 := fun x => by
     rw [← basis_apply, Module.Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   simp only [map_smul, basis_apply, map_e, map_sum]
   simp [he]
 
@@ -151,7 +152,7 @@ theorem stiefel_zero_divisor_real {p q : Tower ℝ 4} (hp : re 4 p = 0) (hq : re
   have hxi : ∀ b, (basis ℝ 5).repr xi b = fi b := fun b => by simp [xi]
   have hdec : x = map ofReal 5 xr + I • map ofReal 5 xi := by
     refine (basis TrivStarComplex 5).ext_elem fun b => ?_
-    rw [_root_.map_add, _root_.map_smul, Finsupp.add_apply, Finsupp.smul_apply, repr_map,
+    rw [_root_.map_add, _root_.map_smul, add_apply, smul_apply, repr_map,
       repr_map, hxr, hxi, smul_eq_mul]
     exact eq_ofReal_add_I_mul _
   have hy : map ofReal 5 (mk p q) = mk (map ofReal 4 p) (map ofReal 4 q) := rfl
@@ -163,8 +164,8 @@ theorem stiefel_zero_divisor_real {p q : Tower ℝ 4} (hp : re 4 p = 0) (hq : re
   have hcoord : ∀ b, ofReal ((basis ℝ 5).repr (mk p q * xr) b) +
       I * ofReal ((basis ℝ 5).repr (mk p q * xi) b) = 0 := fun b => by
     have := congrArg (fun z => (basis TrivStarComplex 5).repr z b) hsum
-    simpa only [_root_.map_add, _root_.map_smul, Finsupp.add_apply, Finsupp.smul_apply, repr_map,
-      smul_eq_mul, _root_.map_zero, Finsupp.zero_apply] using this
+    simpa only [_root_.map_add, _root_.map_smul, add_apply, smul_apply, repr_map,
+      smul_eq_mul, _root_.map_zero, zero_apply] using this
   have hzr : mk p q * xr = 0 := by
     refine (basis ℝ 5).ext_elem fun b => ?_
     have := congrArg reC (hcoord b)

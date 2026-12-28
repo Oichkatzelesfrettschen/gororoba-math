@@ -152,7 +152,7 @@ private theorem real_sum {u : Bidisk} {F : ℂ → ℂ → ℂ} {t y : ℂ}
   rw [show (1 / 2 : ℂ) * (F t y + F t y) = F t y by ring] at h
   apply h.congr_fun
   intro i
-  simp only [conjAverage, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply,
+  simp only [conjAverage, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_add, Pi.add_apply,
     smul_eq_mul, lp.star_apply, Complex.star_def, map_mul, map_pow, Complex.conj_conj]
   ring
 
@@ -205,7 +205,7 @@ theorem translated_reality {C μ : ℝ} (lo : 327 / 100 ≤ C) (hi : C ≤ 105 /
   obtain ⟨d1, d2⟩ := d hreal
   refine ⟨hreal, hrefl, ?_, p, n, c1, c2, d1, d2, a.1.symm, a.2.symm, b.1.symm, b.2.symm, ?_⟩
   · rw [hvdef]
-    simp only [conjAverage, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply,
+    simp only [conjAverage, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_add, Pi.add_apply,
       lp.star_apply, h00, star_zero, add_zero, smul_zero]
   · intro t y ht hy
     rw [hvdef]

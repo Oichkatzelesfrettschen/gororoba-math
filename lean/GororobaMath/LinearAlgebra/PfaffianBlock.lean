@@ -440,8 +440,10 @@ theorem schur_pfaffian_six [IsDomain R] (h2 : (2 : R) ≠ 0) (B : Matrix (Fin 6)
     pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [a, b, c, d] =
       pfaffian B ^ 3 * pfaffianAux (Matrix.fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr a, Sum.inr b, Sum.inr c, Sum.inr d]) := by
-  have hB : Bᵀ = -B := Matrix.ext fun i j => by simp only [transpose_apply, hBs j i, neg_apply]
-  have hD : Dᵀ = -D := Matrix.ext fun i j => by simp only [transpose_apply, hDs j i, neg_apply]
+  have hB : Bᵀ = -B := Matrix.ext fun i j => by
+    simp only [transpose_apply, hBs j i, Matrix.neg_apply]
+  have hD : Dᵀ = -D := Matrix.ext fun i j => by
+    simp only [transpose_apply, hDs j i, Matrix.neg_apply]
   have h0 := schur_cleared (mul_right_injective₀ h2) B X D hB hD [a, b, c, d] (by simp only [
       List.length_cons, List.length_nil, zero_add, Nat.reduceAdd, Nat.reduceMod])
   have e2 : [a, b, c, d].length / 2 = 2 := by simp only [List.length_cons, List.length_nil,

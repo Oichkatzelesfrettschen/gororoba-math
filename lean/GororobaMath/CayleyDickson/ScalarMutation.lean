@@ -290,7 +290,7 @@ theorem mutMul_eq_zero_iff (hsq : ∀ x : R, 0 ≤ x * x) {t : R} (ht : t ≠ 0)
   by_cases h2 : (2 : R) = 0
   · have h0 : (0 : R) ≤ 1 := by simpa using hsq 1
     have h1 : (1 : R) = 0 :=
-      ((add_eq_zero_iff_of_nonneg h0 h0).1 (by rw [one_add_one_eq_two]; exact h2)).1
+      ((add_eq_zero_iff_of_nonneg_left h0 h0).1 (by rw [one_add_one_eq_two]; exact h2)).1
     have hz : ∀ z : Tower R k, z = 0 := fun z => by rw [← one_smul R z, h1, zero_smul]
     exact ⟨fun _ => hz _, fun _ => hz _⟩
   constructor

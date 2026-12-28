@@ -322,7 +322,7 @@ theorem compact_majorant {s K : ℝ} {p a : ℕ → ℝ} (hs : -1 / 4 ≤ s)
   have hk : 0 ≤ K := le_trans (by positivity) (ini 0 (by decide))
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n < 24
     · exact ini n hn
     have nn : (24 : ℝ) ≤ n := by exact_mod_cast le_of_not_gt hn
@@ -446,7 +446,7 @@ private theorem coefficient_continuous {s : ℝ → ℝ} {p : ℝ → ℕ → �
     (hs : ∀ C, s C = -1 / 4 ∨ 2 < s C) (n : ℕ) :
     Continuous (fun C => compactCoeff (s C) (p C) n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n = 0
     · simp only [hn, (compact_recurrence (hs _) _).1]
       exact continuous_const

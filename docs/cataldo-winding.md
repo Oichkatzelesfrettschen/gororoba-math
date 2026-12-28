@@ -94,7 +94,7 @@ both signed counts and an opposite-sector control, and prints the axioms.
 PYTHON=${PYTHON:-python3}
 cd lean
 lake build --wfail GororobaMath.Analysis.CataldoWinding
-lake env leanchecker GororobaMath.Analysis.CataldoWinding
+lake env lean --run ../ci/replay_modules.lean GororobaMath.Analysis.CataldoWinding
 cd ..
 PYTHONPATH="$GOROROBA_QUANTUM/scripts" "$PYTHON" ci/cataldo_winding.py
 ```

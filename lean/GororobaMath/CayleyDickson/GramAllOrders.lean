@@ -224,7 +224,7 @@ theorem uniform_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbab
 theorem sphere_probability (n : ℕ) : IsProbabilityMeasure (uniformSphere (Ambient n)) := by
   constructor
   have hp : 0 < (sphereMeasure (Ambient n)).real Set.univ := sphereMeasure_real_univ_pos
-  rw [uniformSphere, Measure.smul_apply, smul_eq_mul, ENNReal.ofReal_inv_of_pos hp,
+  rw [uniformSphere, _root_.smul_apply, smul_eq_mul, ENNReal.ofReal_inv_of_pos hp,
     Measure.real, ENNReal.ofReal_toReal (measure_ne_top _ _)]
   exact ENNReal.inv_mul_cancel (by intro h; simp [Measure.real, h] at hp) (measure_ne_top _ _)
 

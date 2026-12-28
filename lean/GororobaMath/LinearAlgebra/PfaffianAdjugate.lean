@@ -67,13 +67,15 @@ theorem mul_pfAdj_six (B : Matrix (Fin 6) (Fin 6) R) (hBs : ∀ i j, B i j = -B 
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp +decide only [pfAdj, show List.finRange 6 = [0, 1, 2, 3, 4, 5] from rfl, Fin.isValue,
-      Fin.zero_eta, mul_apply, of_apply, Fin.coe_ofNat_eq_mod, Nat.zero_mod, add_zero, mul_ite,
+      Fin.zero_eta, Matrix.mul_apply, of_apply, Fin.coe_ofNat_eq_mod, Nat.zero_mod, add_zero,
+      mul_ite,
       mul_zero, Fin.sum_univ_succ, ↓reduceIte, Fin.succ_ne_zero, Fin.val_succ, Fin.succ_pos,
       Fin.succ_zero_eq_one, zero_add, Nat.reduceAdd, even_two, Even.neg_pow, one_pow, Fin.reduceBEq,
       Bool.false_eq_true, not_false_eq_true, List.erase_cons_tail, List.erase_cons_head,
       pfaffianAux_four, one_mul, Fin.succ_one_eq_two, Odd.neg_one_pow, neg_mul, neg_add_rev,
       neg_sub, Fin.reduceSucc, Finset.univ_unique, Fin.default_eq_zero, Fin.val_eq_zero,
-      Finset.sum_singleton, smul_apply, one_apply_eq, smul_eq_mul, mul_one, Fin.mk_one, Nat.one_mod,
+      Finset.sum_singleton, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one, Fin.mk_one,
+      Nat.one_mod,
       hBd, pow_one, zero_mul, ne_eq, one_apply_ne, Fin.reduceFinMk, Nat.reduceMod, Nat.mod_succ,
       hBs 1 0, hBs 2 1, hBs 2 0, hBs 3 1, hBs 3 2, hBs 3 0, hBs 4 1, hBs 4 2, hBs 4 3, hBs 4 0,
       hBs 5 1, hBs 5 2, hBs 5 3, hBs 5 4, hBs 5 0] <;>
@@ -136,7 +138,7 @@ theorem adjugate_gen :
     exact pow_ne_zero 2 pfaffian_gen_ne_zero
   refine Matrix.ext fun i j => ?_
   have h := congrFun (congrFun h0 i) j
-  rw [smul_apply, smul_eq_mul, sub_apply, zero_apply] at h
+  rw [Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply, Matrix.zero_apply] at h
   exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hne)
 
 end PfaffianAdjugate
@@ -153,11 +155,12 @@ theorem adjugate_eq_pfaffian_smul_pfAdj_six (B : Matrix (Fin 6) (Fin 6) R)
     rintro (i | i) (j | j)
     · simp only [hT, fromBlocks_apply₁₁]
       exact hBs i j
-    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, zero_apply, neg_zero]
-    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, zero_apply, neg_zero]
-    · simp only [hT, fromBlocks_apply₂₂, zero_apply, neg_zero]
+    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, Matrix.zero_apply, neg_zero]
+    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, Matrix.zero_apply, neg_zero]
+    · simp only [hT, fromBlocks_apply₂₂, Matrix.zero_apply, neg_zero]
   have hTd : ∀ a, T a a = 0 := by
-    rintro (i | i) <;> simp only [hT, fromBlocks_apply₁₁, fromBlocks_apply₂₂, hBd, zero_apply]
+    rintro (i | i) <;> simp only [hT, fromBlocks_apply₁₁, fromBlocks_apply₂₂, hBd,
+      Matrix.zero_apply]
   have hB : gen.toBlocks₁₁.map (evalAt T) = B := by
     rw [show gen.toBlocks₁₁.map (evalAt T) = (gen.map (evalAt T)).toBlocks₁₁ from rfl,
       map_gen_evalAt T hTs hTd, hT, toBlocks_fromBlocks₁₁]
@@ -179,9 +182,9 @@ theorem generic_pfAdj :
       pfaffian gen.toBlocks₁₁ * pfaffianAux gen
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) := by
   have hB : gen.toBlocks₁₁ᵀ = -gen.toBlocks₁₁ := Matrix.ext fun i j => by
-    rw [transpose_apply, neg_apply, gen_toBlocks₁₁_skew j i]
+    rw [transpose_apply, Matrix.neg_apply, gen_toBlocks₁₁_skew j i]
   have hD : gen.toBlocks₂₂ᵀ = -gen.toBlocks₂₂ := Matrix.ext fun i j => by
-    rw [transpose_apply, neg_apply]
+    rw [transpose_apply, Matrix.neg_apply]
     exact gen_skew (Sum.inr j) (Sum.inr i)
   have h := schur_cleared_of_mul (mul_right_injective₀ two_ne_zero_poly) gen.toBlocks₁₁
     gen.toBlocks₁₂ gen.toBlocks₂₂ hB hD (pfaffian gen.toBlocks₁₁)
@@ -210,8 +213,9 @@ private theorem fin4_pfAdj_of_alternating (B : Matrix (Fin 6) (Fin 6) R)
     rintro (i | i) (j | j)
     · simp only [hT, fromBlocks_apply₁₁]
       exact hBs i j
-    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, neg_apply, transpose_apply, neg_neg]
-    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, neg_apply, transpose_apply]
+    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
+        Matrix.neg_apply, transpose_apply, neg_neg]
+    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, Matrix.neg_apply, transpose_apply]
     · simp only [hT, fromBlocks_apply₂₂]
       exact hDs i j
   have hTd : ∀ a, T a a = 0 := by
@@ -248,7 +252,7 @@ private theorem fin4_pfAdj (B : Matrix (Fin 6) (Fin 6) R) (X : Matrix (Fin 6) (F
   have hW : pfaffianAux (pfaffian B • D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] =
       pfaffianAux (pfaffian B • upperAlt D + Xᵀ * pfAdj B * X) [0, 1, 2, 3] :=
     pfaffianAux_congr_pairwise _ _ _ (pairwise_lt_four.imp fun hab => by
-      simp only [add_apply, smul_apply, upperAlt_of_lt D hab])
+      simp only [Matrix.add_apply, Matrix.smul_apply, upperAlt_of_lt D hab])
   have hT : pfaffianAux (fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) =
       pfaffianAux (fromBlocks B X (-Xᵀ) (upperAlt D))
@@ -288,14 +292,15 @@ theorem schur_pfaffian_six_pfAdj {κ : Type*} (B : Matrix (Fin 6) (Fin 6) R)
       (pfaffian B • D.submatrix f f + (X.submatrix id f)ᵀ * pfAdj B * X.submatrix id f :
         Fin 4 → Fin 4 → R) := by
     funext i j
-    simp only [add_apply, smul_apply, mul_apply, transpose_apply, submatrix_apply, id]
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, transpose_apply,
+      submatrix_apply, id]
   have eT : (fun p q => fromBlocks B X (-Xᵀ) D (g p) (g q)) =
       (fromBlocks B (X.submatrix id f) (-(X.submatrix id f)ᵀ) (D.submatrix f f) :
         Fin 6 ⊕ Fin 4 → Fin 6 ⊕ Fin 4 → R) := by
     funext p q
     rcases p with i | i <;> rcases q with j | j <;>
       simp only [g, Sum.map_inl, Sum.map_inr, id, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
-        fromBlocks_apply₂₁, fromBlocks_apply₂₂, submatrix_apply, neg_apply, transpose_apply]
+        fromBlocks_apply₂₁, fromBlocks_apply₂₂, submatrix_apply, Matrix.neg_apply, transpose_apply]
   rw [← hl, ← hm, ← pfaffianAux_reindex_matrix, ← pfaffianAux_reindex_matrix, eW, eT]
   exact h
 

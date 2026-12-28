@@ -14,8 +14,8 @@ weight count and the basis are adapted from `lattices/proof/QL/P01/Claims/Lattic
 `lattices/proof/QLStatement/P01/Side/Eleven.lean` of https://github.com/anthropics/formal-math at
 commit 6bb031d7. This file modifies them for Lean 4.35.0 and Mathlib v4.35.0: it keeps the finite
 part, makes the integer statements public and derives the minimum without that project's covolume
-library. Date of the change: 2026-12-21. The header of the source and the lines of its `NOTICE` that
-concern it read:
+library. Dates of changes: 2026-12-21; 2026-12-23 (export `mem_leechInt`). The header of the source
+and the lines of its `NOTICE` that concern it read:
 
     Copyright (c) 2026 Anthropic, PBC. All rights reserved.
     Released under Apache 2.0 license as described in the file LICENSE.
@@ -94,6 +94,9 @@ def leechInt : Submodule ℤ (Fin 24 → ℤ) where
     refine ⟨c * m, c • y, fun i => by simp only [Pi.smul_apply, h₁, smul_eq_mul]; ring, ?_, ?_⟩
     · simpa [Pi.smul_def] using golay.smul_mem (c : ZMod 2) h₂
     · simpa [← Finset.mul_sum, mul_left_comm] using h₃.mul_left c
+
+/-- Membership in `leechInt` is `IsLeechWord`. -/
+theorem mem_leechInt {x : Fin 24 → ℤ} : x ∈ leechInt ↔ IsLeechWord x := Iff.rfl
 
 /-- The number of digits `1` among the first `k` binary digits of `w`. -/
 private def ones (w : ℕ) : ℕ → ℕ := Nat.rec 0 fun k n => n + w / 2 ^ k % 2

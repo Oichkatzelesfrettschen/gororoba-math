@@ -68,8 +68,8 @@ noncomputable def sphereEquiv (f : E ≃ₗᵢ[ℝ] E) : sphere (0 : E) 1 ≃ᵐ
   invFun u := ⟨f.symm u, map_mem_sphere f.symm u⟩
   left_inv u := Subtype.ext (f.symm_apply_apply u)
   right_inv u := Subtype.ext (f.apply_symm_apply u)
-  measurable_toFun := (f.continuous.measurable.comp measurable_subtype_coe).subtype_mk
-  measurable_invFun := (f.symm.continuous.measurable.comp measurable_subtype_coe).subtype_mk
+  measurable_toFun := (f.continuous.measurable.comp measurable_subtypeVal).subtype_mk
+  measurable_invFun := (f.symm.continuous.measurable.comp measurable_subtypeVal).subtype_mk
 
 omit [FiniteDimensional ℝ E] in
 theorem coe_sphereEquiv (f : E ≃ₗᵢ[ℝ] E) (u : sphere (0 : E) 1) :
@@ -138,7 +138,7 @@ theorem integrable_of_continuous {g : sphere (0 : E) 1 → ℝ} (hg : Continuous
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem continuous_inner_coe (v : E) : Continuous fun u : sphere (0 : E) 1 => ⟪v, (u : E)⟫ :=
-  continuous_const.inner continuous_subtype_val
+  continuous_const.inner continuous_subtypeVal
 
 /-- A moment of `⟪v, u⟫` is `‖v‖ ^ n` times the moment of a unit vector. -/
 theorem integral_inner_pow (n : ℕ) (v : E) {e : E} (he : ‖e‖ = 1) :

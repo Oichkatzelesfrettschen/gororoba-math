@@ -88,7 +88,7 @@ theorem fromBlocks_gen :
   conv_rhs => rw [← fromBlocks_toBlocks gen]
   congr 1
   ext i j
-  simp only [neg_apply, transpose_apply, toBlocks₁₂, toBlocks₂₁, of_apply]
+  simp only [Matrix.neg_apply, transpose_apply, toBlocks₁₂, toBlocks₂₁, of_apply]
   rw [gen_skew (Sum.inr i) (Sum.inl j)]
 
 /-- The leading block of the generic matrix has a nonzero Pfaffian: at three standard `2 × 2`
@@ -195,8 +195,9 @@ theorem fin4_of_alternating (B : Matrix (Fin 6) (Fin 6) R)
     rintro (i | i) (j | j)
     · simp only [hT, fromBlocks_apply₁₁]
       exact hBs i j
-    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, neg_apply, transpose_apply, neg_neg]
-    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, neg_apply, transpose_apply]
+    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
+        Matrix.neg_apply, transpose_apply, neg_neg]
+    · simp only [hT, fromBlocks_apply₁₂, fromBlocks_apply₂₁, Matrix.neg_apply, transpose_apply]
     · simp only [hT, fromBlocks_apply₂₂]
       exact hDs i j
   have hTd : ∀ a, T a a = 0 := by
@@ -260,7 +261,7 @@ theorem schur_pfaffian_six_universal_fin4 (B : Matrix (Fin 6) (Fin 6) R)
   have hW : pfaffianAux (B.det • D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] =
       pfaffianAux (B.det • upperAlt D + Xᵀ * B.adjugate * X) [0, 1, 2, 3] :=
     pfaffianAux_congr_pairwise _ _ _ (pairwise_lt_four.imp fun hab => by
-      simp only [add_apply, smul_apply, upperAlt_of_lt D hab])
+      simp only [Matrix.add_apply, Matrix.smul_apply, upperAlt_of_lt D hab])
   have hT : pfaffianAux (fromBlocks B X (-Xᵀ) D)
         ((List.finRange 6).map Sum.inl ++ [Sum.inr 0, Sum.inr 1, Sum.inr 2, Sum.inr 3]) =
       pfaffianAux (fromBlocks B X (-Xᵀ) (upperAlt D))
@@ -296,14 +297,15 @@ theorem schur_pfaffian_six_universal {κ : Type*} (B : Matrix (Fin 6) (Fin 6) R)
       (B.det • D.submatrix f f + (X.submatrix id f)ᵀ * B.adjugate * X.submatrix id f :
         Fin 4 → Fin 4 → R) := by
     funext i j
-    simp only [add_apply, smul_apply, mul_apply, transpose_apply, submatrix_apply, id]
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, transpose_apply,
+      submatrix_apply, id]
   have eT : (fun p q => fromBlocks B X (-Xᵀ) D (g p) (g q)) =
       (fromBlocks B (X.submatrix id f) (-(X.submatrix id f)ᵀ) (D.submatrix f f) :
         Fin 6 ⊕ Fin 4 → Fin 6 ⊕ Fin 4 → R) := by
     funext p q
     rcases p with i | i <;> rcases q with j | j <;>
       simp only [g, Sum.map_inl, Sum.map_inr, id, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
-        fromBlocks_apply₂₁, fromBlocks_apply₂₂, submatrix_apply, neg_apply, transpose_apply]
+        fromBlocks_apply₂₁, fromBlocks_apply₂₂, submatrix_apply, Matrix.neg_apply, transpose_apply]
   rw [← hl, ← hm, ← pfaffianAux_reindex_matrix, ← pfaffianAux_reindex_matrix, eW, eT]
   exact h
 
@@ -402,7 +404,7 @@ example : pfaffianAux ((stdBlocks (1 : ℤ) 1 1).det • ctrlD -
   rw [← schur_pfaffian_six_universal_fin4 J ctrlX ctrlD hJs hJd]
   have hJJ : J * J = -1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [hJdef, stdBlocks, mul_apply, Fin.sum_univ_succ]
+    fin_cases i <;> fin_cases j <;> simp [hJdef, stdBlocks, Matrix.mul_apply, Fin.sum_univ_succ]
   have hdet : J.det = 1 := by
     rw [det_eq_pfaffian_sq_fin_six J hJs hJd, hJdef, pfaffian_stdBlocks]
     norm_num

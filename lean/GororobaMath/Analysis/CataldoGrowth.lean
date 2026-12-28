@@ -320,7 +320,7 @@ theorem laplaceBeta_eq {a c : ℂ} (ha : 0 < a.re) (hc : 0 < c.re) {R : ℝ} (hR
   intro x hx
   rw [Set.uIcc_of_le zero_le_one] at hx
   simp only [f, g, mul_div_cancel_right₀ _ hR.ne', ofReal_exp, ofReal_neg, ofReal_mul,
-    ofReal_sub, ofReal_one, sub_sub_cancel, mul_cpow_ofReal_nonneg hx.1 hR.le]
+    ofReal_sub, ofReal_one, sub_sub_cancel, ofReal_mul_cpow hx.1]
   rw [cpow_sub c 1 (ofReal_ne_zero.mpr hR.ne'), cpow_one,
     show -((x : ℂ) * R) = -(R : ℂ) + R * (1 - x : ℂ) by ring, exp_add]
   field_simp [ofReal_ne_zero.mpr hR.ne']
@@ -386,7 +386,7 @@ private theorem rescale (ν κ : ℂ) (f : ℂ → ℂ)
   apply he.congr'
   filter_upwards [eventually_gt_atTop 0] with y hy
   simp only [Function.comp_apply, decay, ofReal_mul]
-  rw [mul_cpow_ofReal_nonneg (by norm_num) hy.le, ofReal_ofNat,
+  rw [ofReal_mul_cpow (by norm_num : (0 : ℝ) ≤ 2), ofReal_ofNat,
     show -(2 * (y : ℂ)) = -y + -(y : ℂ) by ring, exp_add,
     show whittakerShift κ - (1 / 2 + ν) = -c by unfold c; ring, cpow_neg,
     show (y : ℂ) ^ (1 / 2 + ν - whittakerShift κ) =

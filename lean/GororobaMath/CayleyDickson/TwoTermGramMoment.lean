@@ -70,9 +70,9 @@ theorem repr_twoTerm_mul_e (i j c r : BitVec k) (s : Bool) :
   have h : ∀ (p : BitVec k) (b : Bool),
       (basis R k).repr (if b then -e R k p else e R k p) r = if r = p then bsign b else 0 := by
     intro p b
-    cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, map_neg, Finsupp.neg_apply, repr_e,
+    cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, map_neg, neg_apply, repr_e,
       bsign] <;> by_cases hp : r = p <;> simp [hp, eq_comm]
-  rw [twoTerm, add_mul, smul_mul_assoc', map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [twoTerm, add_mul, smul_mul_assoc', map_add, map_smul, add_apply, smul_apply,
     e_mul_e, e_mul_e, h, h, smul_eq_mul, mul_ite, mul_zero]
 
 /-- Entry `(c, d)` of the Gram matrix of left multiplication by `twoTerm i j s` in the standard

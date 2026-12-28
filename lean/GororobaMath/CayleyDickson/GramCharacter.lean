@@ -112,7 +112,7 @@ theorem row_limit (w : List (Edge A)) (row : R → A → Bool)
   have large (u : {u // u ⊆ s}) (h : u ≠ z) : 1 ≤ t.weight u := by
     have hu : u.val ≠ ∅ := fun he => h (Subtype.ext he)
     change (1 : ℝ) ≤ u.val.card
-    exact_mod_cast Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hu)
+    exact_mod_cast Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hu)
   by_cases zero : (∑ i, factor w row ∅ i) = 0
   · refine ⟨0, (tendsto_add_atTop_iff_nat 1).mp ?_, fun _ => rfl⟩
     have ht := t.converges (t.step f) (fun _ => 0) (by ext; simp [Transfer.step]) (by

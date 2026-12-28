@@ -137,7 +137,7 @@ private theorem even_sum {u : Bidisk} {t y z : ℂ}
   rw [show (1 / 2 : ℂ) * (z + z) = z by ring] at h
   apply h.congr_fun
   intro i
-  simp only [evenPart, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply,
+  simp only [evenPart, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_add, Pi.add_apply,
     smul_eq_mul, reflect_mode, neg_eq_neg_one_mul y, mul_pow]
   ring
 
@@ -156,7 +156,7 @@ private theorem scaled_even (C h : ℂ) :
     continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp))
   filter_upwards [unit] with ε he
   refine ⟨even_fixed _, ?_, fun t y ht hy => even_sum (ev ε t y he.le ht hy) ?_⟩
-  · simp only [evenPart, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply,
+  · simp only [evenPart, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_add, Pi.add_apply,
       reflect_mode, scaled_mode u he.le, ite_eq_left (show ((0, 0) : ℕ × ℕ) = 0 from rfl)]
     simp
   simpa only [mul_neg, translated_even] using ev ε t (-y) he.le ht (by simpa)

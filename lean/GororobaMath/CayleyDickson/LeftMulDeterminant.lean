@@ -76,7 +76,8 @@ theorem mulRight_eq_conj_mulLeft_star (a : Tower R k) :
     mulRight R k a = (starLinearEquiv R k : Tower R k →ₗ[R] Tower R k) ∘ₗ mulLeft R k (star a) ∘ₗ
       ((starLinearEquiv R k).symm : Tower R k →ₗ[R] Tower R k) := by
   refine LinearMap.ext fun x => ?_
-  simp only [mulRight_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, starLinearEquiv_symm_apply,
+  simp only [mulRight_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    starLinearEquiv_symm_apply,
     mulLeft_apply, starLinearEquiv_apply, star_mul, star_star]
 
 /-- Left multiplication by `star a` has the determinant of left multiplication by `a`, because its

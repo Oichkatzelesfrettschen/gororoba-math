@@ -286,7 +286,7 @@ private theorem reflect_input {u : Bidisk} {t y z : ℂ}
   rw [show (1 / 2 : ℂ) * (z + z) = z by ring] at h
   apply h.congr_fun
   intro i
-  simp only [evenPart, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add, Pi.add_apply,
+  simp only [evenPart, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_add, Pi.add_apply,
     smul_eq_mul, reflect_mode, neg_eq_neg_one_mul y, mul_pow]
   ring
 

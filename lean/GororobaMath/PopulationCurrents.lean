@@ -37,7 +37,7 @@ theorem dimensions (G : SimpleGraph V) [DecidableRel G.Adj]
       Fintype.card E + Fintype.card G.ConnectedComponent := by
   have eq : (incidence a b)ᵀ.toLin'.ker = (G.lapMatrix ℝ).toLin'.ker := by
     ext x
-    rw [mem_ker, mem_ker, toLin'_apply, toLin'_apply,
+    rw [mem_ker, mem_ker, toLin'_apply', toLin'_apply', mulVecLin_apply, mulVecLin_apply,
       SimpleGraph.lapMatrix_mulVec_eq_zero_iff_forall_adj]
     constructor
     · intro h u v huv
@@ -51,13 +51,14 @@ theorem dimensions (G : SimpleGraph V) [DecidableRel G.Adj]
       funext e
       rw [difference, Pi.zero_apply, sub_eq_zero]
       exact h _ _ ((edges _ _).mpr ⟨e, Or.inr ⟨rfl, rfl⟩⟩)
-  have hv := (incidence a b)ᵀ.toLin'.finrank_range_add_finrank_ker
-  have he := (incidence a b).toLin'.finrank_range_add_finrank_ker
-  rw [eq, ← G.card_connectedComponent_eq_finrank_ker_toLin'_lapMatrix, finrank_pi] at hv
-  rw [finrank_pi] at he
-  change (incidence a b)ᵀ.rank + _ = _ at hv
-  change (incidence a b).rank + _ = _ at he
+  have hv := (incidence a b)ᵀ.mulVecLin.finrank_range_add_finrank_ker
+  have he := (incidence a b).mulVecLin.finrank_range_add_finrank_ker
+  rw [toLin'_apply', toLin'_apply'] at eq
+  rw [eq, ← G.card_connectedComponent_eq_finrank_ker_mulVecLin_lapMatrix, finrank_range_mulVecLin,
+    finrank_pi] at hv
+  rw [finrank_range_mulVecLin, finrank_pi] at he
   rw [rank_transpose] at hv
+  rw [toLin'_apply']
   exact ⟨hv, by omega⟩
 
 /-- Node observations hide any added boundary current in a chain complex. -/

@@ -120,7 +120,7 @@ theorem repr_e_mul_pure {q : Tower ℝ k} (hq : star q = -q) {c r : BitVec k} (h
     rw [this]
     simp [Ne.symm hr]
   have h2 := congrArg (fun x => (basis ℝ k).repr x r) h
-  simp only [map_add, Finsupp.add_apply, map_smul, Finsupp.smul_apply, smul_eq_mul, h1,
+  simp only [map_add, _root_.add_apply, map_smul, _root_.smul_apply, smul_eq_mul, h1,
     mul_zero] at h2
   linarith
 
@@ -196,7 +196,7 @@ theorem czComplex_mulVec {p q : Tower ℝ k} (hp0 : (basis ℝ k).repr p 0#k = 0
     simp [hp0, hq0]
   have hm := congrFun (czMatrix_mulVec_repr hs) r
   simp only [Matrix.mulVec, dotProduct, Pi.zero_apply, czMatrix_add, Matrix.add_apply, map_add,
-    Finsupp.add_apply, add_mul, mul_add, Finset.sum_add_distrib] at hAp hBq hm
+    _root_.add_apply, add_mul, mul_add, Finset.sum_add_distrib] at hAp hBq hm
   apply Complex.ext
   · simp only [Matrix.mulVec, dotProduct, czComplex, czVec, Matrix.of_apply, Complex.re_sum,
       Complex.mul_re, Finset.sum_sub_distrib, Pi.zero_apply, Complex.zero_re]

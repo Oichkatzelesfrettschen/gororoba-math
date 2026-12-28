@@ -175,9 +175,28 @@ def chi (i : Fin 8) (n : ℕ) : ℤ :=
 
 theorem chi_sq : ∀ (i : Fin 8) (n : Fin 256), chi i n.val * chi i n.val = 1 := by decide +kernel
 
+/-- The eight signs of a monomial determine its bits: their product is `-1` to the number of
+bits set, and the sign of `j` leaves out bit `j`. -/
+theorem testBit_eq_chi : ∀ (n : Fin 256) (j : Fin 8), n.val.testBit j.val =
+    decide (chi j n.val * ((List.finRange 8).map fun i => chi i n.val).prod = -1) := by
+  decide +kernel
+
 /-- The commutation signs separate the 256 monomials. -/
 theorem chi_sep :
-    ∀ n m : Fin 256, n ≠ m → ∃ i : Fin 8, chi i n.val * chi i m.val = -1 := by decide +kernel
+    ∀ n m : Fin 256, n ≠ m → ∃ i : Fin 8, chi i n.val * chi i m.val = -1 := by
+  intro n m hne
+  by_contra! h
+  have hs (i : Fin 8) : chi i n.val = chi i m.val := by
+    have hi := h i
+    rcases mul_self_eq_one_iff.mp (chi_sq i n) with hn | hn <;>
+      rcases mul_self_eq_one_iff.mp (chi_sq i m) with hm | hm <;>
+      simp [hn, hm] at hi ⊢
+  refine hne (Fin.ext (Nat.eq_of_testBit_eq fun j => ?_))
+  by_cases hj : j < 8
+  · rw [testBit_eq_chi n ⟨j, hj⟩, testBit_eq_chi m ⟨j, hj⟩]
+    simp only [hs]
+  · have hp : 256 ≤ 2 ^ j := Nat.pow_le_pow_right (n := 2) (i := 8) (by decide) (by omega)
+    rw [Nat.testBit_lt_two_pow (n.isLt.trans_le hp), Nat.testBit_lt_two_pow (m.isLt.trans_le hp)]
 
 theorem list_comm {A ι : Type*} [Ring A] (x : A) (y : ι → A) (c : ι → ℤ) (L : List ι)
     (h : ∀ j ∈ L, x * y j = c j • (y j * x)) :
