@@ -155,7 +155,7 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `TensorAlgebra::structurable_defect`, and rejects a negated `V`-operator output and a shifted defect coordinate.
   `ci/compare_twist_phase.sh` compares `probeVec`, `probZero`, `probPlus`, `probMinus`, `twMul`, `idPureTwist`,
   `negIdPureTwist`, `q1Twist`, `q3Twist` and `qindTwist` of `CayleyDickson/TwistPhaseReadout.lean` with
-  `scripts/a5_twist_phase_reference.py` of gororoba-quantum on all 31 recovered columns (961 entries each), five unit
+  `scripts/a5_twist_phase_reference.py` of gororoba-quantum on all 31 recovered columns (961 entries per twist), five unit
   Gram traces, 32 probe intensities and column-10 contrasts across all five named twists (`I`, `-I`, `q1`, `q3`,
   `qind`), and rejects a negated probe sign and a perturbed coordinate. Each runs on demand and rejects a
   mutated reference; the table

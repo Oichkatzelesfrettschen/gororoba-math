@@ -42,11 +42,16 @@ values and all `32` probe intensities, yet yield opposite phase-referenced readi
 * `Tower.phaseReadout_prob_eq`: normalized probability recovery
   `-(pPlus - pMinus) / (2 * sign n a b * pZero) = dot n (Q (e p)) (e l)` over every field `K`
   with `2 ≠ 0` and `dot n w w ≠ 0`.
+* `Tower.phaseReadout_twMul_eq`, `Tower.exists_probe_phaseReadout_rat`: the same recovery on the
+  product `twMul Q (e a) (e a + e b)` itself, and a probe pair for every column over `ℚ`.
+* `Tower.star_twMul`, `Tower.star_twMul_idPureTwist`: conjugation carries the twist by `Q` onto the
+  twist by `-Q`, so a recovered sign belongs to the labeled basis and not to the isomorphism class.
 * `Tower.twMul_unitGram_diagSignTwist`, `Tower.dot_probeVec_diagSignTwist_sq`: unit Gram trace and
   coordinate intensity invariance under all sign-diagonal involutions.
 * `Tower.qindTwist_unitGram_eq_id`, `Tower.qindTwist_probe_intensities_eq_id`,
-  `Tower.qindTwist_phaseReadout_eq_neg_one`, `Tower.idTwist_phaseReadout_eq_one`: level-5
-  Gram-blind and intensity-blind separation of `I` and `qind` at `10#5` via `(1#5, 11#5)`.
+  `Tower.qindTwist_twMul_intensity_eq_id`, `Tower.qindTwist_phaseReadout_eq_neg_one`,
+  `Tower.idTwist_phaseReadout_eq_one`: level-5 Gram-blind and
+  intensity-blind separation of `I` and `qind` at `10#5` via `(1#5, 11#5)`.
 -/
 
 @[expose] public section
@@ -108,6 +113,20 @@ theorem twMul_probe (Q : Tower R n →ₗ[R] Tower R n) {a b p : BitVec n}
   rw [twMul_add_right, twMul_self, e_mul_self n ha,
     twMul_of_mul_comm_neg Q (e_mul_e_anticomm n ha hb hab), e_mul_e_sign, hxor,
     ← Int.cast_smul_eq_zsmul R, map_smul, smul_smul, smul_neg, ← neg_smul]
+
+/-- Conjugation maps the product twisted by a pure-preserving `Q` onto the product twisted by `-Q`,
+so the sign of `Q` is no invariant of the algebra up to isomorphism. -/
+theorem star_twMul {Q : Tower R n →ₗ[R] Tower R n}
+    (hQ : ∀ v, re n v = 0 → re n (Q v) = 0) (x y : Tower R n) :
+    star (twMul Q x y) = twMul (-Q) (star x) (star y) := by
+  have hre : re n (x * y - y * x) = 0 := by
+    rw [re_sub, re_mul_comm, sub_self]
+  have hc : star x * star y - star y * star x = x * y - y * x := by
+    have h := star_eq_neg_of_re_eq_zero hre
+    rw [star_sub, star_mul, star_mul] at h
+    rw [← neg_sub, h, neg_neg]
+  rw [twMul, twMul, hc, LinearMap.neg_apply, star_add, star_add, star_mul, star_mul,
+    star_eq_neg_of_re_eq_zero (hQ _ hre), add_comm (star y * star x)]
 
 /-- The halved probe product `-1 + sign(a, b) • Q(e (a ^^^ b))`, matching
 `a5_twist_phase_reference.column_product`. -/
@@ -200,6 +219,19 @@ theorem diagSignTwist_e (ε : BitVec n → R) (m : BitVec n) :
     rw [dot_e_e, ite_eq_right (Ne.symm hpm), zero_mul, ite_self, zero_smul]
   · intro hm
     exact absurd (Finset.mem_univ m) hm
+
+omit [TrivialStar R] in
+/-- Negating the diagonal negates the twist. -/
+theorem diagSignTwist_neg (ε : BitVec n → R) :
+    diagSignTwist (fun m => -ε m) = -diagSignTwist ε := by
+  refine LinearMap.ext fun v => ?_
+  change (∑ m : BitVec n, (if m = 0#n then 0 else dot n v (e R n m) * -ε m) • e R n m) =
+    -(∑ m : BitVec n, (if m = 0#n then 0 else dot n v (e R n m) * ε m) • e R n m)
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  by_cases hm : m = 0#n
+  · simp only [ite_eq_left hm, zero_smul, neg_zero]
+  · simp only [ite_eq_right hm, mul_neg, neg_smul]
 
 omit [TrivialStar R] in
 /-- Every sign-diagonal twist maps every vector into the pure subspace. -/
@@ -340,6 +372,41 @@ def probPlus (w : Tower K n) (l : BitVec n) : K :=
 def probMinus (w : Tower K n) (l : BitVec n) : K :=
   (dot n w 1 - dot n w (e K n l)) ^ 2 / (2 * dot n w w)
 
+/-- Normalized intensity `|w_i|^2 / |w|^2` of `w` on the basis unit `e i`. -/
+def intensity (w : Tower K n) (i : BitVec n) : K :=
+  dot n w (e K n i) ^ 2 / dot n w w
+
+omit [TrivialStar K] in
+/-- `probZero` is unchanged when `w` is scaled by a nonzero `c`. -/
+theorem probZero_smul {c : K} (hc : c ≠ 0) (w : Tower K n) : probZero (c • w) = probZero w := by
+  have h : c * (c * dot n w w) = c ^ 2 * dot n w w := by ring
+  rw [probZero, probZero, dot_smul_left, dot_smul_left, dot_smul_right, h, mul_pow,
+    mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
+omit [TrivialStar K] in
+/-- `probPlus` is unchanged when `w` is scaled by a nonzero `c`. -/
+theorem probPlus_smul {c : K} (hc : c ≠ 0) (w : Tower K n) (l : BitVec n) :
+    probPlus (c • w) l = probPlus w l := by
+  have h : 2 * (c * (c * dot n w w)) = c ^ 2 * (2 * dot n w w) := by ring
+  rw [probPlus, probPlus, dot_smul_left, dot_smul_left, dot_smul_left, dot_smul_right, h,
+    ← mul_add, mul_pow, mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
+omit [TrivialStar K] in
+/-- `probMinus` is unchanged when `w` is scaled by a nonzero `c`. -/
+theorem probMinus_smul {c : K} (hc : c ≠ 0) (w : Tower K n) (l : BitVec n) :
+    probMinus (c • w) l = probMinus w l := by
+  have h : 2 * (c * (c * dot n w w)) = c ^ 2 * (2 * dot n w w) := by ring
+  rw [probMinus, probMinus, dot_smul_left, dot_smul_left, dot_smul_left, dot_smul_right, h,
+    ← mul_sub, mul_pow, mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
+omit [TrivialStar K] in
+/-- `intensity` is unchanged when `w` is scaled by a nonzero `c`. -/
+theorem intensity_smul {c : K} (hc : c ≠ 0) (w : Tower K n) (i : BitVec n) :
+    intensity (c • w) i = intensity w i := by
+  have h : c * (c * dot n w w) = c ^ 2 * dot n w w := by ring
+  rw [intensity, intensity, dot_smul_left, dot_smul_left, dot_smul_right, h, mul_pow,
+    mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
 omit [TrivialStar K] in
 /-- Normalized phase-referenced readout recovers `Q[l, a ^^^ b]` directly from `p_0`, `p_+`, `p_-`,
 canceling the common normalization `dot n w w` (`scripts/a5_twist_phase_reference.py`, `A5-755`). -/
@@ -358,6 +425,19 @@ theorem phaseReadout_prob_eq (h2 : (2 : K) ≠ 0) {Q : Tower K n →ₗ[K] Tower
   rw [probPlus, probMinus, probZero, dot_probeVec_one hQ hab, dot_probeVec_e Q hl]
   field_simp [h2, hs, hnorm]
   ring
+
+omit [TrivialStar K] in
+/-- The readout on the twisted product itself: the probabilities of
+`twMul Q (e a) (e a + e b)`, for distinct pure `a` and `b`, recover `Q[l, a ^^^ b]`. -/
+theorem phaseReadout_twMul_eq (h2 : (2 : K) ≠ 0) {Q : Tower K n →ₗ[K] Tower K n}
+    (hQ : ∀ v, re n v = 0 → re n (Q v) = 0) {a b l : BitVec n} (ha : a ≠ 0#n) (hb : b ≠ 0#n)
+    (hab : a ≠ b) (hl : l ≠ 0#n) (hnorm : dot n (probeVec Q a b) (probeVec Q a b) ≠ 0) :
+    -(probPlus (twMul Q (e K n a) (e K n a + e K n b)) l -
+        probMinus (twMul Q (e K n a) (e K n a + e K n b)) l) /
+        (2 * (sign n a b : K) * probZero (twMul Q (e K n a) (e K n a + e K n b))) =
+      dot n (Q (e K n (a ^^^ b))) (e K n l) := by
+  rw [twMul_probe_eq_two_smul Q ha hb hab, probPlus_smul h2, probMinus_smul h2, probZero_smul h2]
+  exact phaseReadout_prob_eq h2 hQ hab hl hnorm
 
 /-- The indefinite involution `qind` of `A_5` (`scripts/a5_twist_moments.py`): `-1` on `e_10` and
 `+1` on the remaining 30 pure basis units. -/
@@ -426,6 +506,18 @@ private theorem re_sq_le_dot_self_rat : ∀ {n : ℕ} (x : Tower ℚ n), re n x 
     have hb := dot_self_nonneg_rat b
     linarith
 
+private theorem dot_probeVec_self_ne_zero_rat {n : ℕ} {Q : Tower ℚ n →ₗ[ℚ] Tower ℚ n}
+    (hQ : ∀ v, re n v = 0 → re n (Q v) = 0) {a b : BitVec n} (hab : a ≠ b) :
+    dot n (probeVec Q a b) (probeVec Q a b) ≠ 0 := by
+  have hre : re n (probeVec Q a b) = -1 := by
+    rw [← dot_one_right, dot_probeVec_one hQ hab]
+  have hge : (1 : ℚ) ≤ dot n (probeVec Q a b) (probeVec Q a b) := by
+    have h := re_sq_le_dot_self_rat (probeVec Q a b)
+    rw [hre] at h
+    norm_num at h
+    exact h
+  linarith
+
 /-- Unconditional rational phase-referenced readout at every level `n`: because
 `re n (probeVec Q a b) = -1` implies `dot n w w ≥ 1 > 0`, every pure-preserving rational linear
 twist `Q` is recovered entrywise without a separate nonvanishing-norm hypothesis (`A5-755`). -/
@@ -434,15 +526,21 @@ theorem phaseReadout_prob_eq_rat {n : ℕ} {Q : Tower ℚ n →ₗ[ℚ] Tower �
     -(probPlus (probeVec Q a b) l - probMinus (probeVec Q a b) l) /
         (2 * (sign n a b : ℚ) * probZero (probeVec Q a b)) =
       dot n (Q (e ℚ n (a ^^^ b))) (e ℚ n l) := by
-  have hre : re n (probeVec Q a b) = -1 := by
-    rw [← dot_one_right, dot_probeVec_one hQ hab]
-  have hge : (1 : ℚ) ≤ dot n (probeVec Q a b) (probeVec Q a b) := by
-    have h := re_sq_le_dot_self_rat (probeVec Q a b)
-    rw [hre] at h
-    norm_num at h
-    exact h
-  have hnorm : dot n (probeVec Q a b) (probeVec Q a b) ≠ 0 := by linarith
-  exact phaseReadout_prob_eq (by norm_num) hQ hab hl hnorm
+  exact phaseReadout_prob_eq (by norm_num) hQ hab hl (dot_probeVec_self_ne_zero_rat hQ hab)
+
+/-- At every level `n ≥ 2` each column `p ≠ 0` of a pure-preserving rational twist `Q` has a probe
+pair whose twisted product returns every entry `Q[l, p]` through the three probabilities. -/
+theorem exists_probe_phaseReadout_rat {n : ℕ} (hn : 2 ≤ n) {Q : Tower ℚ n →ₗ[ℚ] Tower ℚ n}
+    (hQ : ∀ v, re n v = 0 → re n (Q v) = 0) {p : BitVec n} (hp : p ≠ 0#n) :
+    ∃ a b : BitVec n, a ≠ 0#n ∧ b ≠ 0#n ∧ a ≠ b ∧ a ^^^ b = p ∧ ∀ l : BitVec n, l ≠ 0#n →
+      -(probPlus (twMul Q (e ℚ n a) (e ℚ n a + e ℚ n b)) l -
+          probMinus (twMul Q (e ℚ n a) (e ℚ n a + e ℚ n b)) l) /
+          (2 * (sign n a b : ℚ) * probZero (twMul Q (e ℚ n a) (e ℚ n a + e ℚ n b))) =
+        dot n (Q (e ℚ n p)) (e ℚ n l) := by
+  obtain ⟨a, b, ha, hb, hab, hxor⟩ := exists_probe_pair hn hp
+  refine ⟨a, b, ha, hb, hab, hxor, fun l hl => ?_⟩
+  rw [phaseReadout_twMul_eq (by norm_num) hQ ha hb hab hl
+    (dot_probeVec_self_ne_zero_rat hQ hab), hxor]
 
 /-- `A5-755` R1 (`I` arm): exact recovery of all 961 pure entries `(l, a ^^^ b)` of
 `idPureTwist ℚ`. -/
@@ -525,6 +623,35 @@ theorem qindTwist_probe_intensities_eq_id (i : BitVec 5) :
   rw [qindTwist, idPureTwist,
     dot_probeVec_diagSignTwist_sq (fun m _ => qind_sq_eq_one m) hab i,
     dot_probeVec_diagSignTwist_sq (fun _ _ => by ring) hab i]
+
+/-- `A5-755` R2/R3 on the twisted product: for column `10#5` and the probe pair `(1#5, 11#5)`,
+the product twisted by `qind` and the untwisted product (`Q = id`) have equal normalized
+intensities on all 32 basis indices. -/
+theorem qindTwist_twMul_intensity_eq_id (h2 : (2 : K) ≠ 0) (i : BitVec 5) :
+    intensity (twMul (qindTwist K) (e K 5 1#5) (e K 5 1#5 + e K 5 11#5)) i =
+      intensity (twMul (LinearMap.id : Tower K 5 →ₗ[K] Tower K 5)
+        (e K 5 1#5) (e K 5 1#5 + e K 5 11#5)) i := by
+  have h1 : (1#5 : BitVec 5) ≠ 0#5 := by decide
+  have h11 : (11#5 : BitVec 5) ≠ 0#5 := by decide
+  have hab : (1#5 : BitVec 5) ≠ 11#5 := by decide
+  have hid : twMul (LinearMap.id : Tower K 5 →ₗ[K] Tower K 5) (e K 5 1#5)
+      (e K 5 1#5 + e K 5 11#5) = (2 : K) • probeVec (idPureTwist K) 1#5 11#5 := by
+    rw [twMul_id_eq_diagSignTwist_one]
+    exact twMul_probe_eq_two_smul _ h1 h11 hab
+  have hnq : dot 5 (probeVec (qindTwist K) 1#5 11#5) (probeVec (qindTwist K) 1#5 11#5) = 2 :=
+    dot_probeVec_diagSignTwist_self (fun m _ => qind_sq_eq_one m) hab
+  have hni : dot 5 (probeVec (idPureTwist K) 1#5 11#5) (probeVec (idPureTwist K) 1#5 11#5) = 2 :=
+    dot_probeVec_diagSignTwist_self (fun _ _ => by ring) hab
+  rw [hid, twMul_probe_eq_two_smul _ h1 h11 hab, intensity_smul h2, intensity_smul h2,
+    intensity, intensity, hnq, hni, qindTwist_probe_intensities_eq_id]
+
+/-- `A5-755` R5: conjugation is an isomorphism from the product twisted by `I` onto the product
+twisted by `-I`, so the sign that the readout returns belongs to the labeled basis. -/
+theorem star_twMul_idPureTwist (x y : Tower K 5) :
+    star (twMul (idPureTwist K) x y) = twMul (negIdPureTwist K) (star x) (star y) := by
+  have h := star_twMul (Q := idPureTwist K) (fun v _ => re_diagSignTwist_eq_zero _ v) x y
+  have hn : negIdPureTwist K = -idPureTwist K := diagSignTwist_neg fun _ : BitVec 5 => (1 : K)
+  rw [h, hn]
 
 omit [TrivialStar K] in
 /-- `A5-755` R2 (contrast separation, `I` arm): on `(1#5, 11#5)` at row `10#5`, the identity twist

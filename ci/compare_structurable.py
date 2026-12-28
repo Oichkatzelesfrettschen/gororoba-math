@@ -170,6 +170,7 @@ fn main() {{
     let op_cases: &[(usize, usize, usize)] = &[{op_array}];
     for &(x, y, z) in op_cases {{
         let out = structurable_v_operator(&basis16(x), &basis16(y), &basis16(z));
+        assert!(out.coords().iter().all(|v| v.fract() == 0.0), "a basis value is no integer");
         let ints: Vec<String> = out.coords().iter().map(|v| format!("{{}}", v.round() as i64)).collect();
         println!("V_OP {{x}} {{y}} {{z}} {{}}", ints.join(" "));
     }}

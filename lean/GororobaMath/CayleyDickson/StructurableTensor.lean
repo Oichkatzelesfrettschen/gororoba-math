@@ -27,7 +27,7 @@ These mirror `structurable_v_operator` (`crates/gororoba_structurable/src/lib.rs
   every commutative ring `R` (without requiring `Invertible (2 : R)`), all `i ≤ 3`, `j ≤ 3`, and
   arbitrary doubling parameters `γ₁, γ₂ : ℕ → R`, the tensor product
   `ParamTower γ₁ i ⊗[R] ParamTower γ₂ j` satisfies Allison's structurable identity identically.
-  The proof uses the 5-variable bitwise-majority weight factorization (`weight_maj3_pair_eq`) to
+  The proof uses the 5-variable bitwise-majority weight factorization (`weight_maj3_pairs_eq`) to
   strip the doubling parameters into a common scalar factor and factors the 36-term octonion sign
   sum through a rank-17 unimodular `M_36`-isotropic sublattice (`basisB_isotropic`,
   `factor36_eq_sum_pivots`).
@@ -44,11 +44,12 @@ These mirror `structurable_v_operator` (`crates/gororoba_structurable/src/lib.rs
   `n ≥ 4`) nor satisfies the Allison identity even when all five arguments lie in `W_n`
   (`(e 0, e 1, e 2, e 4, e 8) ∈ W_4^5` gives defect `-4 • e 15 ≠ 0`, lifted to every `W_n`,
   `n ≥ 4`).
-* `ParamTower.herm2Matrix_jordan`, `Tower.herm2Matrix_jordan`: by contrast, the `2 × 2` Hermitian
-  matrices `H_2(ParamTower γ n)` and `H_2(Tower R n)` under `SedenionJordan.symMul`
-  (`X * Y + Y * X`) form the `(2 ^ n + 2)`-dimensional spin-factor Jordan algebra at every level
-  `n ≥ 0` over every commutative ring `R`, and restrict cleanly to every `R`-submodule
-  `V ⊆ ParamTower γ n` (including `canonicalNormMulSubspace n`).
+* `ParamTower.herm2Matrix_jordan`, `Tower.herm2Matrix_jordan`: by contrast, the `2 × 2`
+  matrices `!![α • 1, x; star x, β • 1]` with scalar diagonal over `ParamTower γ n` and `Tower R n`
+  satisfy the Jordan identity under `SedenionJordan.symMul` (`X * Y + Y * X`) at every level
+  `n ≥ 0` over every commutative ring `R`, and those with `x` in a submodule `V ⊆ ParamTower γ n`
+  are closed under it. Their `2 ^ n + 2` parameters are those of a spin factor. In characteristic 2
+  the product `symMul X X` is `0` and the identity is trivial.
 -/
 
 @[expose] public section

@@ -39,6 +39,7 @@ This module extends `GororobaMath.CayleyDickson.PadicSplitting` (which settled t
   criterion `Isotropic ⟨1, -a, -b, a b⟩ ↔ hilbertSym a b = 1`.
 * `ParamTower.exists_normSq_eq_zero_two_iff_local`,
   `ParamTower.exists_normSq_eq_zero_two_iff_real_and_padic`,
+  `ParamTower.exists_normSq_eq_zero_two_iff_padic`,
   `ParamTower.exists_mul_eq_zero_two_iff_local`: local-global rational splitting at `k = 2`.
 * `ParamTower.exists_normSq_eq_zero_of_three_le_iff`,
   `ParamTower.exists_normSq_eq_zero_of_three_le_iff_pos`,
@@ -97,7 +98,8 @@ theorem exists_mul_eq_zero_of_normSq_eq_zero {γ : ℕ → K} {k : ℕ} {x : Par
     (hx : x ≠ 0) (h0 : normSq x = 0) : ∃ y : ParamTower γ k, y ≠ 0 ∧ x * y = 0 :=
   ⟨star x, star_ne_zero.2 hx, by rw [(mul_star_eq_normSq x).1, h0, zero_smul]⟩
 
-/-- At level `k = 2` over a field, a nonzero element is a left zero divisor iff its norm is `0`. -/
+/-- At level `k = 2` over a field, nonzero `x`, `y` with `x * y = 0` exist iff a nonzero element of
+norm `0` exists. -/
 theorem exists_mul_eq_zero_two_iff_normSq_eq_zero {γ : ℕ → K} :
     (∃ x y : ParamTower γ 2, x ≠ 0 ∧ y ≠ 0 ∧ x * y = 0) ↔
       ∃ x : ParamTower γ 2, x ≠ 0 ∧ normSq x = 0 := by
@@ -112,7 +114,8 @@ theorem exists_mul_eq_zero_two_iff_normSq_eq_zero {γ : ℕ → K} :
     obtain ⟨y, hy, hxy⟩ := exists_mul_eq_zero_of_normSq_eq_zero hx h0
     exact ⟨x, y, hx, hy, hxy⟩
 
-/-- At level `k = 3` over a field, a nonzero element is a left zero divisor iff its norm is `0`. -/
+/-- At level `k = 3` over a field, nonzero `x`, `y` with `x * y = 0` exist iff a nonzero element of
+norm `0` exists. -/
 theorem exists_mul_eq_zero_three_iff_normSq_eq_zero {γ : ℕ → K} :
     (∃ x y : ParamTower γ 3, x ≠ 0 ∧ y ≠ 0 ∧ x * y = 0) ↔
       ∃ x : ParamTower γ 3, x ≠ 0 ∧ normSq x = 0 := by
