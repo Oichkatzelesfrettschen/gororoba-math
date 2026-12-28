@@ -1,10 +1,11 @@
 # Z_6: line-section points of V(f_6) at A_6 and the degree-2 block ranks
 
-Recorded 2026-12-22 and revised 2026-12-28 (UTC), both before any run of stage p0 or p1. The revision answers a review
-of the producer: P0a counts a direction on V(f_6) instead of failing on it, P0d and P0e state what the validator checks,
-P1e bounds the whole process, and P1f adds the controls on block 1. The bands of P0b and P0c, the primes, the line and
-point counts and P1a to P1d keep their first values. Status: test of derived claims, with one exploratory control (the
-valid index map) whose sign convention is fixed here and kept if it fails.
+Recorded 2026-12-22 and revised 2026-12-28 (UTC), both before any run of stage p0 or p1. The revision answers two
+reviews of the producer. Changed: the line reads D_j for the first moved coordinate and P0a counts a direction on V(f_6)
+instead of failing on it; P0e counts over all 400 points; P1b names block 18 and leaves block 9 out; P1e bounds the
+whole process; P1f is new. P0d and the wording of P1c keep their content. The bands of P0b and P0c, the primes and the
+line and point counts keep their first values. Status: test of derived claims, with one exploratory control (the valid
+index map) whose sign convention is fixed here and kept if it fails.
 
 Objects. The Cayley-Dickson doubling (a, b)(c, d) = (ac - conj(d) b, da + b conj(c)) gives SIGN[p][q] on 32 indices. C_z
 is the 31 x 31 matrix with entry (a, b) = SIGN[a xor b][b] z_(a xor b) for a != b in 1..31 and zero diagonal. For j in
@@ -57,13 +58,15 @@ on average, 108,345 in all). N = 8192 points of P0d (rows), nmod_mat rank over F
   predicted, since the orbit of 16 is {16}. Ranks of 16 and 17 are recorded as measured.
 - P1d (saturation). rank_1 at N = 6144 equals rank_1 at N = 8192.
 - P1e (cost). One rank takes under 4 minutes with 2 threads and the process peaks under 3 GB; the record's meta entry
-  holds the time of each rank and the peak. Falsifier: over 20 minutes for one rank (the slice is then cut to fewer
-  blocks).
+  holds the time of each rank and the peak, and a person reads them, since the validator leaves timing out. Falsifier:
+  over 20 minutes for one rank (the block list of a later record is then shorter).
 - P1f (controls on block 1). The sums of neighboring points, x_i + x_(i-1), are not decomposable, and their rank_1
   exceeds the bound of P1a. The rank_1 of 4096 points with the images of the other 4096 under the valid signed map
-  equals the rank_1 of the 8192 points; with the images under each wrong map of P0f it is larger. Falsifier: sums inside
-  the bound, or a wrong map that keeps the rank (the block rank then does not see the variety, and the producer refuses
-  the record); a valid map that changes the rank is recorded as a finding.
+  equals the rank_1 of the 8192 points. A permuted bivector stays decomposable, so the images under the wrong maps of
+  P0f obey the same bound: with them the rank is larger if rank_1 lies below the bound, and the wrong-map control is
+  void if rank_1 meets it (finding rank_1_below_bound; the block then sees the Plucker quadrics alone, and P0f carries
+  the index-map control). Falsifier: sums inside the bound, or a wrong map that keeps a rank below the bound (the
+  producer refuses either record); a valid map that changes the rank is recorded as a finding.
 
 Not tested here: any claim on rank_c at N above 8192, degree 3, the strata of S6 (the 672 nullity-44 points of S6 are
 not sampled: a line meets a codimension-c stratum with probability O(p^-c)), and gororoba-open claims C-1342 and C-168

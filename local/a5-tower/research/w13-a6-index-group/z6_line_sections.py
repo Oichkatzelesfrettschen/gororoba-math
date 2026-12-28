@@ -379,6 +379,7 @@ def check_bands(st, n, p):
 
 
 def validate_p0(res):
+    """Consistency of a p0 record and the rank and minor of each point; --check recomputes the line statistics."""
     par = res["params"]
     require(res["stage"] == "p0", "stage")
     p0 = par["primes"][0]
@@ -519,8 +520,10 @@ def build_p1(params, points_path, seconds=None):
 
 
 def validate_p1(res):
+    """Consistency of a p1 record with itself; --check recomputes every rank and digest from the point set."""
     require(res["stage"] == "p1", "stage")
     par = res["params"]
+    require(res["prime"] == P0_PARAMS["primes"][0], "P1 prime")
     require(sorted(res["blocks"]) == sorted(map(str, par["blocks"])), "P1 block list")
     for c, blk in res["blocks"].items():
         require(blk["cols"] == int((MCHAR == int(c)).sum()), f"columns of block {c}")
@@ -532,16 +535,21 @@ def validate_p1(res):
     require(0 < sat["rank"] <= own["rank"], "saturation rank")
     if par["n"] >= P1_PARAMS["n"]:
         ctl = res["controls"]
-        require(ctl["sums"] > own["cols"] - own["plucker_quadrics"], "P1f sums keep the bound")
-        require(min(ctl["wrong_swap"], ctl["wrong_signs"]) > own["rank"], "P1f wrong map keeps the rank")
+        bound = own["cols"] - own["plucker_quadrics"]
+        require(ctl["sums"] > bound, "P1f sums keep the bound")
+        # Permuted bivectors stay decomposable, so no map can raise a rank that already meets the bound of P1a.
+        if own["rank"] < bound:
+            require(min(ctl["wrong_swap"], ctl["wrong_signs"]) > own["rank"], "P1f wrong map keeps the rank")
     require(res["findings"] == p1_findings(res), "findings differ from the ranks")
 
 
 def p1_findings(res):
     """The orbit-pair, saturation and valid-map outcomes as data; a mismatch is a counterexample, not a failure."""
     b = {int(k): v["rank"] for k, v in res["blocks"].items()}
-    own = b[res["saturation"]["block"]]
+    sb = res["blocks"][str(res["saturation"]["block"])]
+    own = sb["rank"]
     return {
+        "rank_1_below_bound": own < sb["cols"] - sb["plucker_quadrics"],
         "rank_1_equals_rank_2": b[1] == b[2],
         "rank_17_equals_rank_18": b[17] == b[18],
         "rank_16_equals_rank_17": b[16] == b[17],
@@ -655,6 +663,7 @@ def self_test():
     big["controls"].update(sums=3000, wrong_swap=2000, wrong_signs=2000)
     validate_p1(big)
     for reason, record, mutate in (
+        ("P1 prime", one, lambda r: r.update(prime=7)),
         ("block list", one, lambda r: r.update(blocks={})),
         ("quadrics of block 1", one, lambda r: r["blocks"]["1"].update(plucker_quadrics=0)),
         ("P1a bound", big, lambda r: r["blocks"]["1"].update(rank=2396)),
@@ -663,6 +672,12 @@ def self_test():
         ("P1f wrong map", big, lambda r: r["controls"].update(wrong_signs=r["blocks"]["1"]["rank"])),
     ):
         rejects(validate_p1, record, reason, mutate)
+    # A rank at the bound voids the wrong-map control instead of refusing the record.
+    for name in ("wrong_swap", "wrong_signs"):
+        big["controls"][name] = 2395
+    big["blocks"]["1"]["rank"] = 2395
+    big["findings"] = p1_findings(big)
+    validate_p1(big)
     print("self-test ok")
 
 
