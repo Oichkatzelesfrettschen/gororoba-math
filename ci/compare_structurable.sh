@@ -83,13 +83,18 @@ lake env lean --run "$work/Structurable.lean" >"$work/lean.txt" || {
 
 for mutation in v_sign defect; do
   "$PYTHON" -I -B "$here/compare_structurable.py" mutate "$work/rust.txt" "$work/mutant-$mutation.txt" "$mutation"
+  if cmp -s "$work/rust.txt" "$work/mutant-$mutation.txt"; then
+    echo "compare_structurable: the $mutation mutation did not change the reference output" >&2
+    exit 1
+  fi
   status=0
   "$PYTHON" -I -B "$here/compare_structurable.py" compare "$work/lean.txt" "$work/mutant-$mutation.txt" \
     >/dev/null 2>"$work/mutant.err" || status=$?
-  [ "$status" -eq 1 ] || {
-    echo "compare_structurable: the comparison did not reject the $mutation mutation (status $status)" >&2
+  if [ "$status" -ne 1 ] || ! grep -q '^compare_structurable: ' "$work/mutant.err"; then
+    echo "compare_structurable: the comparison did not reject the $mutation mutation cleanly (status $status)" >&2
+    cat "$work/mutant.err" >&2
     exit 1
-  }
+  fi
   echo "compare_structurable: the $mutation mutation is rejected: $(sed -n '1s/^compare_structurable: //p' "$work/mutant.err")"
 done
 "$PYTHON" -I -B "$here/compare_structurable.py" compare "$work/lean.txt" "$work/rust.txt"

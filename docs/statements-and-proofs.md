@@ -147,14 +147,17 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   `wheel_algebra.py` on 19076 systems of sizes 1 to 4, and rejects a wheel whose reciprocal of zero is bottom, a
   meadow with `0^-1 = 0` and a loop whose elimination passes start one row late.
   `ci/compare_structurable.sh` compares `vTensorCoeff`, `intTensorDefect`, `structurableV` and `structurableDefect`
-  of `CayleyDickson/StructurableTensor.lean` with `TensorAlgebra::v_coefficient`, `TensorAlgebra::structurable_defect`
-  and `structurable_v_operator` of gororoba-open's `crates/gororoba_structurable` on 220 seeded triples across all 10
-  magic-square pairs and `(4, 0)`, 20 `(3, 3)` 5-tuples, and the sedenion witnesses `[0, 1, 0, 2, 12]` and
-  `[0, 1, 2, 4, 8]`, and rejects a negated `V`-operator output and a shifted defect coordinate.
-  `ci/compare_twist_phase.sh` compares `probeVec`, `probZero`, `probPlus`, `probMinus`, `twMul`, `idPureTwist` and
-  `qindTwist` of `CayleyDickson/TwistPhaseReadout.lean` with `scripts/a5_twist_phase_reference.py` of gororoba-quantum
-  on all 31 recovered columns, five unit Gram traces, 32 probe intensities and column-10 contrasts of `I` and `qind`,
-  and rejects a negated probe sign and a perturbed coordinate. Each runs on demand and rejects a
+  of `CayleyDickson/StructurableTensor.lean` with `TensorAlgebra::v_coefficient`, `structurable_v_operator`
+  and `TensorAlgebra::structurable_defect` of gororoba-open's `crates/gororoba_structurable` on 220 seeded
+  `v_coefficient` triples across all 10 magic-square pairs and `(4, 0)`, four 16-coordinate `structurable_v_operator`
+  outputs, 20 `(3, 3)` 5-tuple defect evaluations formed from `v_coefficient`, the sedenion witnesses
+  `[0, 1, 0, 2, 12]` and `[0, 1, 2, 4, 8]`, and the first failing `(4, 0)` tuple (`FIRST_FAIL`) returned by
+  `TensorAlgebra::structurable_defect`, and rejects a negated `V`-operator output and a shifted defect coordinate.
+  `ci/compare_twist_phase.sh` compares `probeVec`, `probZero`, `probPlus`, `probMinus`, `twMul`, `idPureTwist`,
+  `negIdPureTwist`, `q1Twist`, `q3Twist` and `qindTwist` of `CayleyDickson/TwistPhaseReadout.lean` with
+  `scripts/a5_twist_phase_reference.py` of gororoba-quantum on all 31 recovered columns (961 entries each), five unit
+  Gram traces, 32 probe intensities and column-10 contrasts across all five named twists (`I`, `-I`, `q1`, `q3`,
+  `qind`), and rejects a negated probe sign and a perturbed coordinate. Each runs on demand and rejects a
   mutated reference; the table
   after this item names the provers and checkouts each one needs.
   `ci/compare_kernel_map_bins.sh` evaluates `KernelMap.binContract`,

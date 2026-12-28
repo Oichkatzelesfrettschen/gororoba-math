@@ -1,14 +1,16 @@
 #!/bin/sh
 # Usage: GOROROBA_QUANTUM=PATH sh ci/compare_twist_phase.sh
 # Compares the phase-referenced twist readout of lean/GororobaMath/CayleyDickson/TwistPhaseReadout.lean
-# (probeVec, probZero, probPlus, probMinus, twMul, idPureTwist, qindTwist) with scripts/a5_twist_phase_reference.py
-# and scripts/a5_twist_moments.py in the gororoba-quantum checkout at $GOROROBA_QUANTUM
-# (ci/compare_twist_phase.py). Lean runs as a program under lake env lean --run over the rationals and prints:
-#   - all 31 recovered columns (961 entries each) of idPureTwist and qindTwist via probeVec and probZero/Plus/Minus,
+# (probeVec, probZero, probPlus, probMinus, twMul, idPureTwist, negIdPureTwist, q1Twist, q3Twist,
+# qindTwist) with scripts/a5_twist_phase_reference.py and scripts/a5_twist_moments.py in the
+# gororoba-quantum checkout at $GOROROBA_QUANTUM (ci/compare_twist_phase.py). Lean runs as a program
+# under lake env lean --run over the rationals and prints:
+#   - all 31 recovered columns (961 entries each) of all five A5-755 twists (I, -I, q1, q3, qind) via
+#     probeVec and probZero/Plus/Minus,
 #   - the unit Gram trace (divided by 4 to match the halved twisted product) on five pure basis units (1, 2, 10, 15, 31)
-#     for both twists,
+#     for all five twists,
 #   - all 32 coordinate intensities and the phase-referenced contrast (probPlus - probMinus) on column 10 (probe (1, 11))
-#     for both twists.
+#     for all five twists.
 # Python prints the same values from a5_twist_phase_reference.py. Before the verdict counts, the comparison must reject
 # two mutated references: one with the probe sign negated on column 10 of qind, and one with coordinate 10 perturbed on
 # column 10 of the identity twist. Runs on demand, outside ci/check.sh, because it reads another repository and needs a
@@ -60,13 +62,18 @@ lake env lean --run "$work/TwistPhase.lean" >"$work/lean.txt" || {
 for mutation in sign entry; do
   "$PYTHON" -I -B "$here/compare_twist_phase.py" reference "$quantum" "$work/mutant-$mutation.txt" "$mutation" \
     >/dev/null
+  if cmp -s "$work/reference.txt" "$work/mutant-$mutation.txt"; then
+    echo "compare_twist_phase: the $mutation mutation did not change the reference output" >&2
+    exit 1
+  fi
   status=0
   "$PYTHON" -I -B "$here/compare_twist_phase.py" compare "$work/lean.txt" "$work/mutant-$mutation.txt" \
     >/dev/null 2>"$work/mutant.err" || status=$?
-  [ "$status" -eq 1 ] || {
-    echo "compare_twist_phase: the comparison did not reject the $mutation mutation (status $status)" >&2
+  if [ "$status" -ne 1 ] || ! grep -q '^compare_twist_phase: ' "$work/mutant.err"; then
+    echo "compare_twist_phase: the comparison did not reject the $mutation mutation cleanly (status $status)" >&2
+    cat "$work/mutant.err" >&2
     exit 1
-  }
+  fi
   echo "compare_twist_phase: the $mutation mutation is rejected: $(sed -n '1s/^compare_twist_phase: //p' "$work/mutant.err")"
 done
 "$PYTHON" -I -B "$here/compare_twist_phase.py" compare "$work/lean.txt" "$work/reference.txt"

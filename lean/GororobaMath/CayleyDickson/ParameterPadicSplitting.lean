@@ -24,7 +24,8 @@ This module extends `GororobaMath.CayleyDickson.PadicSplitting` (which settled t
 * At level `k = 2` over `ℚ` (`γ 0 ≠ 0`, `γ 1 ≠ 0`), `ParamTower γ 2` has a nonzero norm-zero
   element (equivalently, nonzero zero divisors) if and only if the real Hilbert symbol
   `(γ 0, γ 1)_ℝ = 1` (equivalently `0 < γ 0 ∨ 0 < γ 1`) and every local `p`-adic Hilbert symbol
-  `(γ 0, γ 1)_(ℚ_[p]) = 1`.
+  `(γ 0, γ 1)_(ℚ_[p]) = 1`; by Hilbert reciprocity (`HasseMinkowski.hilbertReciprocity`), the
+  finite `p`-adic conditions alone already force `(γ 0, γ 1)_ℝ = 1`.
 * At every level `k ≥ 3` over `ℚ` (`finrank ℚ (ParamTower γ k) = 2 ^ k ≥ 8 ≥ 5`), `ParamTower γ k`
   has a nonzero norm-zero element if and only if `∃ i < k, 0 ≤ γ i` (equivalently, when
   `∀ i < k, γ i ≠ 0`, `∃ i < k, 0 < γ i`, by `HasseMinkowski.meyer`). At `k = 3`, alternativity
@@ -301,6 +302,22 @@ theorem exists_mul_eq_zero_two_iff_local {γ : ℕ → ℚ} (h0 : γ 0 ≠ 0) (h
       hilbertSym (γ 0 : ℝ) (γ 1 : ℝ) = 1 ∧
         ∀ (p : ℕ) [Fact p.Prime], hilbertSym (γ 0 : ℚ_[p]) (γ 1 : ℚ_[p]) = 1 :=
   exists_mul_eq_zero_two_iff_normSq_eq_zero.trans (exists_normSq_eq_zero_two_iff_local h0 h1)
+
+/-- **Hilbert-reciprocity sharpening at level `k = 2`**: when every finite `p`-adic Hilbert symbol
+`(γ 0, γ 1)_(ℚ_[p]) = 1`, `HasseMinkowski.hilbertReciprocity` forces `(γ 0, γ 1)_ℝ = 1`
+automatically, so the finite `p`-adic splitting conditions alone characterize rational isotropy. -/
+theorem exists_normSq_eq_zero_two_iff_padic {γ : ℕ → ℚ} (h0 : γ 0 ≠ 0) (h1 : γ 1 ≠ 0) :
+    (∃ x : ParamTower γ 2, x ≠ 0 ∧ normSq x = 0) ↔
+      ∀ (p : ℕ) [Fact p.Prime], hilbertSym (γ 0 : ℚ_[p]) (γ 1 : ℚ_[p]) = 1 := by
+  rw [exists_normSq_eq_zero_two_iff_local h0 h1]
+  refine ⟨fun h => h.2, fun hp => ⟨?_, hp⟩⟩
+  have hrec := HasseMinkowski.hilbertReciprocity (γ 0) (γ 1) h0 h1
+  have hfin : (∏ᶠ p : Nat.Primes, hilbertSym (γ 0 : ℚ_[p]) (γ 1 : ℚ_[p])) = 1 := by
+    refine finprod_eq_one_of_forall_eq_one fun p => ?_
+    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
+    exact hp (p : ℕ)
+  rw [hfin, one_mul] at hrec
+  exact hrec
 
 /-- The bit vector with a single bit set at position `i < k`. -/
 private def singleBit (k i : ℕ) : BitVec k := BitVec.ofNat k (2 ^ i)

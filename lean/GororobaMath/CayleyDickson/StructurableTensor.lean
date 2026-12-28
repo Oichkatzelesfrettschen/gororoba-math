@@ -35,16 +35,20 @@ These mirror `structurable_v_operator` (`crates/gororoba_structurable/src/lib.rs
   `Tower R 4`, `(e 0, e 1, e 0, e 2, e 12)` (the first failing basis tuple `[0, 1, 0, 2, 12]` of
   `gororoba_structurable`) has `structurableDefect = (8 : R) • e 15`, nonzero when `(8 : R) ≠ 0`.
 * `Tower.canonicalNormMulSubspace_not_closed_structurableV`,
-  `Tower.canonicalNormMulSubspace_structurableDefect_ne_zero`: on the canonical `(n + 5)`-dim
+  `Tower.canonicalNormMulSubspace_structurableDefect_ne_zero`,
+  `Tower.canonicalNormMulSubspace_not_closed_structurableV_all`,
+  `Tower.canonicalNormMulSubspace_structurableDefect_ne_zero_all`: on the canonical `(n + 5)`-dim
   norm-multiplicative subspace `W_n ⊂ Tower ℝ n` (`n ≥ 4`, attaining the
   `NormMultiplicativeSubspace` bound), ambient `structurableV` neither closes
-  (`V_{e 0, e 1} e 8 = e 9 ∉ W_n`) nor satisfies the Allison identity even when all five arguments
-  lie in `W_n` (`(e 0, e 1, e 2, e 4, e 8) ∈ W_n^5` gives defect `-4 • e 15 ≠ 0`).
+  (`V_{e 0, e 1} e 8 = e 9 ∉ W_4`, lifted via left inclusions `x ↦ mk x 0` to every `W_n`,
+  `n ≥ 4`) nor satisfies the Allison identity even when all five arguments lie in `W_n`
+  (`(e 0, e 1, e 2, e 4, e 8) ∈ W_4^5` gives defect `-4 • e 15 ≠ 0`, lifted to every `W_n`,
+  `n ≥ 4`).
 * `ParamTower.herm2Matrix_jordan`, `Tower.herm2Matrix_jordan`: by contrast, the `2 × 2` Hermitian
-  matrices `H_2(ParamTower γ n)` under `SedenionJordan.symMul X Y = X * Y + Y * X` form the
-  `(2 ^ n + 2)`-dimensional spin-factor Jordan algebra at every level `n ≥ 0` over every
-  commutative ring `R`, and restrict cleanly to every `R`-submodule `V ⊆ ParamTower γ n`
-  (including `canonicalNormMulSubspace n`).
+  matrices `H_2(ParamTower γ n)` and `H_2(Tower R n)` under `SedenionJordan.symMul`
+  (`X * Y + Y * X`) form the `(2 ^ n + 2)`-dimensional spin-factor Jordan algebra at every level
+  `n ≥ 0` over every commutative ring `R`, and restrict cleanly to every `R`-submodule
+  `V ⊆ ParamTower γ n` (including `canonicalNormMulSubspace n`).
 -/
 
 @[expose] public section
@@ -720,7 +724,7 @@ def basisB (s : Fin 17) (r : Fin 36) : ℤ :=
   basisBNat s.val r.val
 
 /-- The 17-dimensional row space of `basisB` is totally isotropic for `m36Sign`: `B M_36 Bᵀ = 0`
-(`17 × 17 = 289` inner products, checked by `decide +kernel`). -/
+(`17 × 17 = 289` inner products; measured kernel check `0.82 s` in Lean 4.38.0-rc2). -/
 theorem basisB_isotropic :
     ∀ s t : Fin 17, (∑ r : Fin 36, m36Sign r * basisB s r * basisB t r) = 0 := by
   decide +kernel
@@ -868,13 +872,22 @@ private theorem octAll_spec {P : Oct → Bool} (h : octAll P = true) (q : Oct) :
 private def check19Slice (x : Oct) : Bool :=
   octAll fun y => octAll fun z => octAll fun w => octAll fun u => check19Oct x y z w u
 
+/-- `Oct` slice `x = o0`: `4,096` 5-tuples (`32,768` across `check19_o0`..`check19_o7`;
+measured combined kernel replay `154 s`, `~19 s` per slice, in Lean 4.38.0-rc2). -/
 private theorem check19_o0 : check19Slice .o0 = true := by decide +kernel
+/-- `Oct` slice `x = o1` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o1 : check19Slice .o1 = true := by decide +kernel
+/-- `Oct` slice `x = o2` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o2 : check19Slice .o2 = true := by decide +kernel
+/-- `Oct` slice `x = o3` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o3 : check19Slice .o3 = true := by decide +kernel
+/-- `Oct` slice `x = o4` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o4 : check19Slice .o4 = true := by decide +kernel
+/-- `Oct` slice `x = o5` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o5 : check19Slice .o5 = true := by decide +kernel
+/-- `Oct` slice `x = o6` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o6 : check19Slice .o6 = true := by decide +kernel
+/-- `Oct` slice `x = o7` (`4,096` 5-tuples; `~19 s` kernel check in Lean 4.38.0-rc2). -/
 private theorem check19_o7 : check19Slice .o7 = true := by decide +kernel
 
 private theorem check19Oct_all (x y z w u : Oct) : check19Oct x y z w u = true := by
@@ -1270,8 +1283,9 @@ theorem ParamTower.structurableDefect_tensor_eq_zero {i j : ℕ} (hi : i ≤ 3) 
   rw [ParamTower.structurableDefect_tensor_e, intTensorDefect_eq_zero hi hj, Int.cast_zero,
     mul_zero, zero_smul]
 
-/-- Specialization to the standard Cayley-Dickson tower (`γ = -1`, all 10 Freudenthal-Tits
-magic-square pairs `i, j ≤ 3`). -/
+/-- Specialization of `ParamTower.structurableDefect_tensor_eq_zero` to the standard parameter
+vector `γ = -1` (`ParamTower (fun _ => (-1 : R))`, star-ring isomorphic to `Tower R` via
+`ParamTower.equivTower`, covering all 10 Freudenthal-Tits magic-square pairs `i, j ≤ 3`). -/
 theorem Tower.structurableDefect_tensor_eq_zero {i j : ℕ} (hi : i ≤ 3) (hj : j ≤ 3)
     (X Y Z W U : TensorAlg R (ParamTower (fun _ => (-1 : R)) i)
       (ParamTower (fun _ => (-1 : R)) j)) :
@@ -1522,6 +1536,107 @@ theorem Tower.canonicalNormMulSubspace_structurableDefect_ne_zero :
   rw [Tower.dot_smul_left, Tower.dot_e_e, ite_eq_left rfl, mul_one, Tower.dot_zero_left] at hd
   norm_num at hd
 
+private theorem Tower.mk_zero_mul {k : ℕ} (a b : Tower ℝ k) :
+    Tower.mk a 0 * Tower.mk b 0 = Tower.mk (a * b) 0 := by
+  rw [Tower.mk_mul_mk, star_zero, zero_mul, sub_zero, zero_mul, zero_mul, add_zero]
+
+private theorem Tower.mk_zero_sub {k : ℕ} (a b : Tower ℝ k) :
+    Tower.mk a 0 - Tower.mk b 0 = Tower.mk (a - b) 0 := by
+  apply CayleyDickson.ext
+  · rfl
+  · change (0 : Tower ℝ k) - 0 = 0
+    exact sub_self 0
+
+private theorem Tower.mk_zero_structurableV {k : ℕ} (a b c : Tower ℝ k) :
+    structurableV (Tower.mk a 0) (Tower.mk b 0) (Tower.mk c 0) =
+      Tower.mk (structurableV a b c) 0 := by
+  simp only [structurableV, Tower.star_mk, neg_zero, Tower.mk_zero_mul, Tower.add_mk, add_zero,
+    Tower.mk_zero_sub]
+
+private theorem Tower.mk_zero_structurableDefect {k : ℕ} (x y z w u : Tower ℝ k) :
+    structurableDefect (Tower.mk x 0) (Tower.mk y 0) (Tower.mk z 0) (Tower.mk w 0)
+      (Tower.mk u 0) = Tower.mk (structurableDefect x y z w u) 0 := by
+  simp only [structurableDefect, Tower.mk_zero_structurableV, Tower.mk_zero_sub]
+
+private theorem Tower.mk_zero_mem_canonicalNormMulSubspace_iff {k : ℕ} (a : Tower ℝ (k + 4)) :
+    Tower.mk a 0 ∈ Tower.canonicalNormMulSubspace (k + 5) ↔
+      a ∈ Tower.canonicalNormMulSubspace (k + 4) := by
+  constructor
+  · rintro ⟨⟨⟨w, hw⟩, _⟩, h⟩
+    have ha : w = a := (Tower.mk_inj.1 h).1
+    exact ha ▸ hw
+  · intro ha
+    exact ⟨⟨⟨a, ha⟩, 0⟩, by change Tower.mk a ((0 : ℝ) • 1) = Tower.mk a 0; rw [zero_smul]⟩
+
+/-- **Non-closure of `W_n` under `structurableV` at every level `n ≥ 4`**: lifting the `W_4`
+witness `(e 0, e 1, e 8) ↦ e 9 ∉ W_4` by iterated left inclusions `x ↦ mk x 0` refutes ambient
+`structurableV` closure on `canonicalNormMulSubspace n` for every `n ≥ 4`. -/
+theorem Tower.canonicalNormMulSubspace_not_closed_structurableV_all :
+    ∀ {n : ℕ}, 4 ≤ n →
+      ∃ a ∈ Tower.canonicalNormMulSubspace n,
+      ∃ b ∈ Tower.canonicalNormMulSubspace n,
+      ∃ c ∈ Tower.canonicalNormMulSubspace n,
+        structurableV a b c ∉ Tower.canonicalNormMulSubspace n := by
+  have hstep : ∀ k : ℕ,
+      ∃ a ∈ Tower.canonicalNormMulSubspace (k + 4),
+      ∃ b ∈ Tower.canonicalNormMulSubspace (k + 4),
+      ∃ c ∈ Tower.canonicalNormMulSubspace (k + 4),
+        structurableV a b c ∉ Tower.canonicalNormMulSubspace (k + 4) := by
+    intro k
+    induction k with
+    | zero =>
+      obtain ⟨h0, h1, h8, hv, hnot⟩ := Tower.canonicalNormMulSubspace_not_closed_structurableV
+      exact ⟨_, h0, _, h1, _, h8, by rw [hv]; exact hnot⟩
+    | succ k ih =>
+      obtain ⟨a, ha, b, hb, c, hc, hnot⟩ := ih
+      refine ⟨Tower.mk a 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff a).2 ha,
+        Tower.mk b 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff b).2 hb,
+        Tower.mk c 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff c).2 hc, ?_⟩
+      rw [Tower.mk_zero_structurableV, Tower.mk_zero_mem_canonicalNormMulSubspace_iff]
+      exact hnot
+  intro n hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  exact hstep k
+
+/-- **Refutation of ambient Allison structurability on `W_n` at every level `n ≥ 4`**: lifting the
+`W_4` 5-tuple `(e 0, e 1, e 2, e 4, e 8)` (`defect = -4 • e 15 ≠ 0`) by iterated left inclusions
+`x ↦ mk x 0` produces a failing 5-tuple inside `(canonicalNormMulSubspace n)^5` for every
+`n ≥ 4`. -/
+theorem Tower.canonicalNormMulSubspace_structurableDefect_ne_zero_all :
+    ∀ {n : ℕ}, 4 ≤ n →
+      ∃ x ∈ Tower.canonicalNormMulSubspace n,
+      ∃ y ∈ Tower.canonicalNormMulSubspace n,
+      ∃ z ∈ Tower.canonicalNormMulSubspace n,
+      ∃ w ∈ Tower.canonicalNormMulSubspace n,
+      ∃ u ∈ Tower.canonicalNormMulSubspace n,
+        structurableDefect x y z w u ≠ 0 := by
+  have hstep : ∀ k : ℕ,
+      ∃ x ∈ Tower.canonicalNormMulSubspace (k + 4),
+      ∃ y ∈ Tower.canonicalNormMulSubspace (k + 4),
+      ∃ z ∈ Tower.canonicalNormMulSubspace (k + 4),
+      ∃ w ∈ Tower.canonicalNormMulSubspace (k + 4),
+      ∃ u ∈ Tower.canonicalNormMulSubspace (k + 4),
+        structurableDefect x y z w u ≠ 0 := by
+    intro k
+    induction k with
+    | zero =>
+      obtain ⟨h0, h1, h2, h4, h8, _, hne⟩ :=
+        Tower.canonicalNormMulSubspace_structurableDefect_ne_zero
+      exact ⟨_, h0, _, h1, _, h2, _, h4, _, h8, hne⟩
+    | succ k ih =>
+      obtain ⟨x, hx, y, hy, z, hz, w, hw, u, hu, hne⟩ := ih
+      refine ⟨Tower.mk x 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff x).2 hx,
+        Tower.mk y 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff y).2 hy,
+        Tower.mk z 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff z).2 hz,
+        Tower.mk w 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff w).2 hw,
+        Tower.mk u 0, (Tower.mk_zero_mem_canonicalNormMulSubspace_iff u).2 hu, ?_⟩
+      rw [Tower.mk_zero_structurableDefect]
+      intro h0
+      exact hne (Tower.mk_inj.1 h0).1
+  intro n hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  exact hstep k
+
 end Obstructions
 
 /-! ### Spin-factor Jordan algebra on `H_2(ParamTower γ n)` at every level `n ≥ 0` -/
@@ -1673,13 +1788,45 @@ theorem ParamTower.herm2Matrix_jordan (α β α' β' : R) (x y : ParamTower γ n
   · ring
   · module
 
-/-- Specialization of the spin-factor Jordan identity to `H_2(Tower R n)` at every level `n ≥ 0`. -/
-theorem Tower.herm2Matrix_jordan (α β α' β' : R) (x y : ParamTower (fun _ => (-1 : R)) n) :
-    let X := ParamTower.herm2Matrix (γ := fun _ => (-1 : R)) (n := n) α β x
-    let Y := ParamTower.herm2Matrix (γ := fun _ => (-1 : R)) (n := n) α' β' y
+/-- A `2 × 2` Hermitian matrix over the standard tower `Tower R n` with scalar diagonal `(α, β)`
+and off-diagonal `x`. -/
+def Tower.herm2Matrix (α β : R) (x : Tower R n) : Matrix (Fin 2) (Fin 2) (Tower R n) :=
+  !![α • (1 : Tower R n), x; star x, β • (1 : Tower R n)]
+
+private theorem map_symMul_equivTower {n : ℕ}
+    (M N : Matrix (Fin 2) (Fin 2) (ParamTower (fun _ => (-1 : R)) n)) :
+    let e := ParamTower.equivTower (R := R) (γ := fun _ => (-1 : R)) (k := n) (fun _ _ => rfl)
+    SedenionJordan.symMul (M.map e) (N.map e) = (SedenionJordan.symMul M N).map e := by
+  intro e
+  ext i j
+  simp only [SedenionJordan.symMul, Matrix.add_apply, Matrix.mul_apply, Matrix.map_apply,
+    Fin.sum_univ_two, map_add, map_mul]
+
+private theorem map_herm2Matrix_equivTower (α β : R) (x : Tower R n) :
+    let e := ParamTower.equivTower (R := R) (γ := fun _ => (-1 : R)) (k := n) (fun _ _ => rfl)
+    (ParamTower.herm2Matrix (γ := fun _ => (-1 : R)) (n := n) α β (e.symm x)).map e =
+      Tower.herm2Matrix α β x := by
+  intro e
+  ext i j
+  revert i j
+  refine fin2_cases ?_ ?_ <;> refine fin2_cases ?_ ?_ <;>
+    simp only [Matrix.map_apply, ParamTower.herm2Matrix, Tower.herm2Matrix, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+    rfl
+
+/-- **Spin-factor Jordan identity on `H_2(Tower R n)` at every level `n ≥ 0`**: transported
+directly from `ParamTower.herm2Matrix_jordan` along `ParamTower.equivTower`. -/
+theorem Tower.herm2Matrix_jordan (α β α' β' : R) (x y : Tower R n) :
+    let X := Tower.herm2Matrix (R := R) (n := n) α β x
+    let Y := Tower.herm2Matrix (R := R) (n := n) α' β' y
     SedenionJordan.symMul (SedenionJordan.symMul (SedenionJordan.symMul X X) Y) X =
-      SedenionJordan.symMul (SedenionJordan.symMul X X) (SedenionJordan.symMul Y X) :=
-  ParamTower.herm2Matrix_jordan α β α' β' x y
+      SedenionJordan.symMul (SedenionJordan.symMul X X) (SedenionJordan.symMul Y X) := by
+  dsimp only
+  let e := ParamTower.equivTower (R := R) (γ := fun _ => (-1 : R)) (k := n) (fun _ _ => rfl)
+  rw [← map_herm2Matrix_equivTower α β x, ← map_herm2Matrix_equivTower α' β' y]
+  simp only [map_symMul_equivTower]
+  exact congrArg (fun M => M.map e)
+    (ParamTower.herm2Matrix_jordan (γ := fun _ => (-1 : R)) α β α' β' (e.symm x) (e.symm y))
 
 end SpinFactorJordan
 

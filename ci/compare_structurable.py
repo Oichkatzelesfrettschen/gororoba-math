@@ -262,8 +262,12 @@ def compare(lean_path: Path, rust_path: Path) -> int:
 def main() -> int:
     args = sys.argv[1:]
     if len(args) == 3 and args[0] == "cases":
-        Path(args[1]).write_text(render_lean(), encoding="utf-8")
-        Path(args[2]).write_text(render_rust(), encoding="utf-8")
+        try:
+            Path(args[1]).write_text(render_lean(), encoding="utf-8")
+            Path(args[2]).write_text(render_rust(), encoding="utf-8")
+        except OSError as error:
+            print(f"compare_structurable: {error}", file=sys.stderr)
+            return 2
         return 0
     if len(args) == 4 and args[0] == "mutate" and args[3] in ("v_sign", "defect"):
         try:

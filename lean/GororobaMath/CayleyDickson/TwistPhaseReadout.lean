@@ -370,6 +370,127 @@ def idPureTwist (K : Type u) [Field K] [StarRing K] :
     Tower K 5 →ₗ[K] Tower K 5 :=
   diagSignTwist fun _ : BitVec 5 => (1 : K)
 
+/-- The negated identity twist `-I` on the pure subspace of `A_5` (`scalar:-1` of
+`scripts/a5_twist_moments.py`). -/
+def negIdPureTwist (K : Type u) [Field K] [StarRing K] :
+    Tower K 5 →ₗ[K] Tower K 5 :=
+  diagSignTwist fun _ : BitVec 5 => (-1 : K)
+
+/-- The diagonal perturbation `q1` of `scripts/a5_twist_moments.py`: `7/5` on `e_2`, `1/5` on
+`e_3`, and `1` on the remaining 29 pure basis units of `A_5`. -/
+def q1Twist (K : Type u) [Field K] [StarRing K] :
+    Tower K 5 →ₗ[K] Tower K 5 :=
+  diagSignTwist fun m : BitVec 5 =>
+    if m = 2#5 then (7 : K) / 5 else if m = 3#5 then (1 : K) / 5 else 1
+
+/-- The symmetric off-diagonal twist `q3` of `scripts/a5_twist_moments.py`:
+`I + (1/5)(E_{2,3} + E_{3,2})` on the pure subspace of `A_5`. -/
+def q3Twist (K : Type u) [Field K] [StarRing K] :
+    Tower K 5 →ₗ[K] Tower K 5 where
+  toFun v :=
+    idPureTwist K v +
+      ((1 : K) / 5 * dot 5 v (e K 5 2#5)) • e K 5 3#5 +
+      ((1 : K) / 5 * dot 5 v (e K 5 3#5)) • e K 5 2#5
+  map_add' x y := by
+    simp only [map_add, dot_add_left, mul_add, add_smul]
+    abel
+  map_smul' r x := by
+    simp only [map_smul, dot_smul_left, RingHom.id_apply, smul_add, smul_smul]
+    congr 1
+    · congr 1
+      congr 1
+      ring
+    · congr 1
+      ring
+
+omit [TrivialStar K] in
+theorem re_q3Twist_eq_zero (v : Tower K 5) : re 5 (q3Twist K v) = 0 := by
+  have h2 : (2#5 : BitVec 5) ≠ 0#5 := by decide
+  have h3 : (3#5 : BitVec 5) ≠ 0#5 := by decide
+  change re 5 (idPureTwist K v + ((1 : K) / 5 * dot 5 v (e K 5 2#5)) • e K 5 3#5 +
+      ((1 : K) / 5 * dot 5 v (e K 5 3#5)) • e K 5 2#5) = 0
+  rw [re_add, re_add, idPureTwist, re_diagSignTwist_eq_zero, re_smul, re_smul, re_e, re_e,
+    ite_eq_right h3, ite_eq_right h2, mul_zero, mul_zero, add_zero, add_zero]
+
+private theorem dot_self_nonneg_rat : ∀ {n : ℕ} (x : Tower ℚ n), (0 : ℚ) ≤ dot n x x
+  | 0, x => mul_self_nonneg (show ℚ from x)
+  | _ + 1, ⟨a, b⟩ => add_nonneg (dot_self_nonneg_rat a) (dot_self_nonneg_rat b)
+
+private theorem re_sq_le_dot_self_rat : ∀ {n : ℕ} (x : Tower ℚ n), re n x ^ 2 ≤ dot n x x
+  | 0, x => by
+    change (show ℚ from x) ^ 2 ≤ (show ℚ from x) * (show ℚ from x)
+    rw [sq]
+  | n + 1, ⟨a, b⟩ => by
+    change re n a ^ 2 ≤ dot n a a + dot n b b
+    have ha := re_sq_le_dot_self_rat a
+    have hb := dot_self_nonneg_rat b
+    linarith
+
+/-- Unconditional rational phase-referenced readout at every level `n`: because
+`re n (probeVec Q a b) = -1` implies `dot n w w ≥ 1 > 0`, every pure-preserving rational linear
+twist `Q` is recovered entrywise without a separate nonvanishing-norm hypothesis (`A5-755`). -/
+theorem phaseReadout_prob_eq_rat {n : ℕ} {Q : Tower ℚ n →ₗ[ℚ] Tower ℚ n}
+    (hQ : ∀ v, re n v = 0 → re n (Q v) = 0) {a b l : BitVec n} (hab : a ≠ b) (hl : l ≠ 0#n) :
+    -(probPlus (probeVec Q a b) l - probMinus (probeVec Q a b) l) /
+        (2 * (sign n a b : ℚ) * probZero (probeVec Q a b)) =
+      dot n (Q (e ℚ n (a ^^^ b))) (e ℚ n l) := by
+  have hre : re n (probeVec Q a b) = -1 := by
+    rw [← dot_one_right, dot_probeVec_one hQ hab]
+  have hge : (1 : ℚ) ≤ dot n (probeVec Q a b) (probeVec Q a b) := by
+    have h := re_sq_le_dot_self_rat (probeVec Q a b)
+    rw [hre] at h
+    norm_num at h
+    exact h
+  have hnorm : dot n (probeVec Q a b) (probeVec Q a b) ≠ 0 := by linarith
+  exact phaseReadout_prob_eq (by norm_num) hQ hab hl hnorm
+
+/-- `A5-755` R1 (`I` arm): exact recovery of all 961 pure entries `(l, a ^^^ b)` of
+`idPureTwist ℚ`. -/
+theorem idPureTwist_phaseReadout {a b l : BitVec 5} (hab : a ≠ b) (hl : l ≠ 0#5) :
+    -(probPlus (probeVec (idPureTwist ℚ) a b) l - probMinus (probeVec (idPureTwist ℚ) a b) l) /
+        (2 * (sign 5 a b : ℚ) * probZero (probeVec (idPureTwist ℚ) a b)) =
+      dot 5 (idPureTwist ℚ (e ℚ 5 (a ^^^ b))) (e ℚ 5 l) :=
+  phaseReadout_prob_eq_rat (fun v _ => re_diagSignTwist_eq_zero _ v) hab hl
+
+/-- `A5-755` R1 (`-I` arm): exact recovery of all 961 pure entries of `negIdPureTwist ℚ`. -/
+theorem negIdPureTwist_phaseReadout {a b l : BitVec 5} (hab : a ≠ b) (hl : l ≠ 0#5) :
+    -(probPlus (probeVec (negIdPureTwist ℚ) a b) l -
+        probMinus (probeVec (negIdPureTwist ℚ) a b) l) /
+        (2 * (sign 5 a b : ℚ) * probZero (probeVec (negIdPureTwist ℚ) a b)) =
+      dot 5 (negIdPureTwist ℚ (e ℚ 5 (a ^^^ b))) (e ℚ 5 l) :=
+  phaseReadout_prob_eq_rat (fun v _ => re_diagSignTwist_eq_zero _ v) hab hl
+
+/-- `A5-755` R5 (labelled basis sign): `negIdPureTwist ℚ` reads `-1` on every pure diagonal
+entry `(a ^^^ b, a ^^^ b)` in the labelled basis, separating `-I` from `I`. -/
+theorem negIdPureTwist_phaseReadout_diag {a b : BitVec 5} (hab : a ≠ b) :
+    -(probPlus (probeVec (negIdPureTwist ℚ) a b) (a ^^^ b) -
+        probMinus (probeVec (negIdPureTwist ℚ) a b) (a ^^^ b)) /
+        (2 * (sign 5 a b : ℚ) * probZero (probeVec (negIdPureTwist ℚ) a b)) = -1 := by
+  have hp : a ^^^ b ≠ 0#5 := fun h => hab (BitVec.xor_eq_zero_iff.1 h)
+  rw [negIdPureTwist_phaseReadout hab hp, negIdPureTwist, diagSignTwist_e, ite_eq_right hp,
+    dot_smul_left, dot_e_e, ite_eq_left rfl, mul_one]
+
+/-- `A5-755` R1 (`q1` arm): exact recovery of all 961 pure entries of `q1Twist ℚ`. -/
+theorem q1Twist_phaseReadout {a b l : BitVec 5} (hab : a ≠ b) (hl : l ≠ 0#5) :
+    -(probPlus (probeVec (q1Twist ℚ) a b) l - probMinus (probeVec (q1Twist ℚ) a b) l) /
+        (2 * (sign 5 a b : ℚ) * probZero (probeVec (q1Twist ℚ) a b)) =
+      dot 5 (q1Twist ℚ (e ℚ 5 (a ^^^ b))) (e ℚ 5 l) :=
+  phaseReadout_prob_eq_rat (fun v _ => re_diagSignTwist_eq_zero _ v) hab hl
+
+/-- `A5-755` R1 (`q3` arm): exact recovery of all 961 pure entries of `q3Twist ℚ`. -/
+theorem q3Twist_phaseReadout {a b l : BitVec 5} (hab : a ≠ b) (hl : l ≠ 0#5) :
+    -(probPlus (probeVec (q3Twist ℚ) a b) l - probMinus (probeVec (q3Twist ℚ) a b) l) /
+        (2 * (sign 5 a b : ℚ) * probZero (probeVec (q3Twist ℚ) a b)) =
+      dot 5 (q3Twist ℚ (e ℚ 5 (a ^^^ b))) (e ℚ 5 l) :=
+  phaseReadout_prob_eq_rat (fun v _ => re_q3Twist_eq_zero v) hab hl
+
+/-- `A5-755` R1 (`qind` arm): exact recovery of all 961 pure entries of `qindTwist ℚ`. -/
+theorem qindTwist_phaseReadout {a b l : BitVec 5} (hab : a ≠ b) (hl : l ≠ 0#5) :
+    -(probPlus (probeVec (qindTwist ℚ) a b) l - probMinus (probeVec (qindTwist ℚ) a b) l) /
+        (2 * (sign 5 a b : ℚ) * probZero (probeVec (qindTwist ℚ) a b)) =
+      dot 5 (qindTwist ℚ (e ℚ 5 (a ^^^ b))) (e ℚ 5 l) :=
+  phaseReadout_prob_eq_rat (fun v _ => re_diagSignTwist_eq_zero _ v) hab hl
+
 omit [StarRing K] [TrivialStar K] in
 private theorem qind_sq_eq_one (m : BitVec 5) :
     ((if m = 10#5 then (-1 : K) else 1) ^ 2) = 1 := by

@@ -7,7 +7,8 @@ Usage:
     "$PYTHON" -I -B ci/compare_twist_phase.py compare LEAN_OUTPUT REFERENCE_OUTPUT
 
 `cases` writes a Lean program evaluating `probeVec`, `probZero`, `probPlus`, `probMinus`, `twMul`,
-`idPureTwist`, and `qindTwist` of `lean/GororobaMath/CayleyDickson/TwistPhaseReadout.lean` over `ℚ`.
+`idPureTwist`, `negIdPureTwist`, `q1Twist`, `q3Twist`, and `qindTwist` of
+`lean/GororobaMath/CayleyDickson/TwistPhaseReadout.lean` over `ℚ`.
 `reference` evaluates the same quantities via `scripts/a5_twist_phase_reference.py` and
 `scripts/a5_twist_moments.py` in `QUANTUM_CHECKOUT`. Mutation `sign` negates `sigma` on column 10
 of `qind`; mutation `entry` adds 1 to coordinate 10 of `w` on column 10 of `id`.
@@ -73,6 +74,9 @@ def runTwist (name : String) (Q : Tower ℚ 5 →ₗ[ℚ] Tower ℚ 5) : IO Unit
 
 def main : IO Unit := do
   runTwist "id" (idPureTwist ℚ)
+  runTwist "neg_id" (negIdPureTwist ℚ)
+  runTwist "q1" (q1Twist ℚ)
+  runTwist "q3" (q3Twist ℚ)
   runTwist "qind" (qindTwist ℚ)
 """
 
@@ -107,7 +111,13 @@ def load_reference_module(checkout: Path) -> tuple[types.ModuleType, types.Modul
 
 def write_reference(checkout: Path, out_file: Path, mutation: str) -> None:
     pr, tm = load_reference_module(checkout)
-    twists = [("id", tm.twist_matrix("scalar:1")), ("qind", tm.twist_matrix("qind"))]
+    twists = [
+        ("id", tm.twist_matrix("scalar:1")),
+        ("neg_id", tm.twist_matrix("scalar:-1")),
+        ("q1", tm.twist_matrix("q1")),
+        ("q3", tm.twist_matrix("q3")),
+        ("qind", tm.twist_matrix("qind")),
+    ]
     lines: list[str] = []
     for name, q_mat in twists:
         for k in range(1, 32):
@@ -141,7 +151,7 @@ def compare(lean_path: Path, ref_path: Path) -> int:
     except OSError as error:
         print(f"compare_twist_phase: {error}", file=sys.stderr)
         return 2
-    expected_lines = 2 * (31 + 3)
+    expected_lines = 5 * (31 + 3)
     if len(lean_lines) != expected_lines or len(ref_lines) != expected_lines:
         print(
             f"compare_twist_phase: expected {expected_lines} lines, got Lean {len(lean_lines)}, ref {len(ref_lines)}",
@@ -158,8 +168,8 @@ def compare(lean_path: Path, ref_path: Path) -> int:
         )
         return 1
     print(
-        f"compare_twist_phase: all {expected_lines} rows (1922 column entries, 10 unit Gram traces, "
-        f"64 intensities, 2 contrasts) agree between Lean and gororoba-quantum"
+        f"compare_twist_phase: all {expected_lines} rows (4805 column entries across I/-I/q1/q3/qind, "
+        f"25 unit Gram traces, 160 intensities, 5 contrasts) agree between Lean and gororoba-quantum"
     )
     return 0
 
@@ -167,7 +177,11 @@ def compare(lean_path: Path, ref_path: Path) -> int:
 def main() -> int:
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "cases":
-        Path(args[1]).write_text(LEAN_PROGRAM, encoding="utf-8")
+        try:
+            Path(args[1]).write_text(LEAN_PROGRAM, encoding="utf-8")
+        except OSError as error:
+            print(f"compare_twist_phase: {error}", file=sys.stderr)
+            return 2
         return 0
     if len(args) in (3, 4) and args[0] == "reference" and (args[3:] or ["none"])[0] in ("none", "sign", "entry"):
         try:
