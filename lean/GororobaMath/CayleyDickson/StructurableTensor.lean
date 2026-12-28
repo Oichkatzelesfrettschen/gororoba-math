@@ -27,6 +27,7 @@ These mirror `structurable_v_operator` (`crates/gororoba_structurable/src/lib.rs
   every commutative ring `R` (without requiring `Invertible (2 : R)`), all `i ≤ 3`, `j ≤ 3`, and
   arbitrary doubling parameters `γ₁, γ₂ : ℕ → R`, the tensor product
   `ParamTower γ₁ i ⊗[R] ParamTower γ₂ j` satisfies Allison's structurable identity identically.
+  The second theorem is the case `γ = -1`, stated on `ParamTower`.
   The proof uses the 5-variable bitwise-majority weight factorization (`weight_maj3_pairs_eq`) to
   strip the doubling parameters into a common scalar factor and factors the 36-term octonion sign
   sum through a rank-17 unimodular `M_36`-isotropic sublattice (`basisB_isotropic`,
@@ -1285,8 +1286,9 @@ theorem ParamTower.structurableDefect_tensor_eq_zero {i j : ℕ} (hi : i ≤ 3) 
     mul_zero, zero_smul]
 
 /-- Specialization of `ParamTower.structurableDefect_tensor_eq_zero` to the standard parameter
-vector `γ = -1` (`ParamTower (fun _ => (-1 : R))`, star-ring isomorphic to `Tower R` via
-`ParamTower.equivTower`, covering all 10 Freudenthal-Tits magic-square pairs `i, j ≤ 3`). -/
+vector `γ = -1`, covering all 10 Freudenthal-Tits magic-square pairs `i, j ≤ 3`. The statement is
+about `ParamTower (fun _ => (-1 : R))`, which `ParamTower.equivTower` identifies with `Tower R`;
+the transport of the tensor product along that map is not proved here. -/
 theorem Tower.structurableDefect_tensor_eq_zero {i j : ℕ} (hi : i ≤ 3) (hj : j ≤ 3)
     (X Y Z W U : TensorAlg R (ParamTower (fun _ => (-1 : R)) i)
       (ParamTower (fun _ => (-1 : R)) j)) :

@@ -150,9 +150,9 @@ The section below is the binding expansion of the root `AGENTS.md` heading of th
   of `CayleyDickson/StructurableTensor.lean` with `TensorAlgebra::v_coefficient`, `structurable_v_operator`
   and `TensorAlgebra::structurable_defect` of gororoba-open's `crates/gororoba_structurable` on 220 seeded
   `v_coefficient` triples across all 10 magic-square pairs and `(4, 0)`, four 16-coordinate `structurable_v_operator`
-  outputs, 20 `(3, 3)` 5-tuple defect evaluations formed from `v_coefficient`, the sedenion witnesses
-  `[0, 1, 0, 2, 12]` and `[0, 1, 2, 4, 8]`, and the first failing `(4, 0)` tuple (`FIRST_FAIL`) returned by
-  `TensorAlgebra::structurable_defect`, and rejects a negated `V`-operator output and a shifted defect coordinate.
+  outputs, 20 `(3, 3)` 5-tuple defects that the Rust side forms from `v_coefficient`, the sedenion witnesses
+  `[0, 1, 0, 2, 12]` and `[0, 1, 2, 4, 8]`, and the first failing `(4, 0)` tuple (`FIRST_FAIL`), which
+  `TensorAlgebra::structurable_defect` returns and a scan over `vCoeff` finds in Lean, and rejects a negated `V`-operator output and a shifted defect coordinate.
   `ci/compare_twist_phase.sh` compares `probeVec`, `probZero`, `probPlus`, `probMinus`, `twMul`, `idPureTwist`,
   `negIdPureTwist`, `q1Twist`, `q3Twist` and `qindTwist` of `CayleyDickson/TwistPhaseReadout.lean` with
   `scripts/a5_twist_phase_reference.py` of gororoba-quantum on all 31 recovered columns (961 entries per twist), five unit

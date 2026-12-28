@@ -427,8 +427,9 @@ theorem phaseReadout_prob_eq (h2 : (2 : K) ≠ 0) {Q : Tower K n →ₗ[K] Tower
   ring
 
 omit [TrivialStar K] in
-/-- The readout on the twisted product itself: the probabilities of
-`twMul Q (e a) (e a + e b)`, for distinct pure `a` and `b`, recover `Q[l, a ^^^ b]`. -/
+/-- The readout on the twisted product itself: where `2 ≠ 0` and the halved product has nonzero
+norm, the probabilities of `twMul Q (e a) (e a + e b)`, for distinct pure `a` and `b`, recover
+`Q[l, a ^^^ b]` at every pure `l`. -/
 theorem phaseReadout_twMul_eq (h2 : (2 : K) ≠ 0) {Q : Tower K n →ₗ[K] Tower K n}
     (hQ : ∀ v, re n v = 0 → re n (Q v) = 0) {a b l : BitVec n} (ha : a ≠ 0#n) (hb : b ≠ 0#n)
     (hab : a ≠ b) (hl : l ≠ 0#n) (hnorm : dot n (probeVec Q a b) (probeVec Q a b) ≠ 0) :
@@ -625,8 +626,8 @@ theorem qindTwist_probe_intensities_eq_id (i : BitVec 5) :
     dot_probeVec_diagSignTwist_sq (fun _ _ => by ring) hab i]
 
 /-- `A5-755` R2/R3 on the twisted product: for column `10#5` and the probe pair `(1#5, 11#5)`,
-the product twisted by `qind` and the untwisted product (`Q = id`) have equal normalized
-intensities on all 32 basis indices. -/
+the product twisted by `qind` and twice the ordinary product (`Q = id`) have equal normalized
+intensities on all 32 basis indices, where `2 ≠ 0`. -/
 theorem qindTwist_twMul_intensity_eq_id (h2 : (2 : K) ≠ 0) (i : BitVec 5) :
     intensity (twMul (qindTwist K) (e K 5 1#5) (e K 5 1#5 + e K 5 11#5)) i =
       intensity (twMul (LinearMap.id : Tower K 5 →ₗ[K] Tower K 5)

@@ -14,3 +14,17 @@ Tier T3. First reader: agy, Neon high, on `e77052f09`.
 
 The reader confirmed Allison's identity for `i, j <= 3`, the sedenion witness, and both splitting criteria with zero
 parameters, by its own exact computation.
+
+## Second reader: opencode, DeepSeek high, on `7acbec472`
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `Tower.structurableDefect_tensor_eq_zero` is stated on the parameter `-1` tower, and no theorem transports it along `equivTower` | Fixed in the text: the docstring and header say that the transport is not proved. |
+| 2 | The document pairs `structurableDefect` with a crate method that returns the first failing tuple alone | Fixed: the text names what each side computes. |
+| 3 | Two docstrings and row A5-755 leave out `2 ≠ 0`, the norm hypothesis, the factor 2 and the exclusion of column 0 | Fixed. |
+| 4 | The level-2 criteria need nonzero parameters | Confirmed as stated; the hypotheses are in the theorems. |
+
+The reader reproduced all 170 reference rows, the 32,768 octonion relations and the sedenion witness, and found the five
+new theorems correct and not vacuous. The edits after this reading change prose alone.
+
+Not run: the Advisor (the tool is absent from the session).
