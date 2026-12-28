@@ -37,7 +37,7 @@ These rules bind every edit, read or not; where the wording differs, the file's 
   `ci/quantum-sources/` renders.
 - The admission gate compiles none of `agda/`, `cuda/`, `rocq/analysis/`,
   `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
-  leaves their proofs unchecked. The last two have nightly workflows. In
+  leaves their proofs unchecked. The last two have weekly workflows. In
   `rocq/analysis/` the pull-request scan, a textual one, rejects an
   `Admitted`, a declared assumption, a kernel check switched off and a
   source `modules.order` omits. A proof that fails to compile or that the
@@ -217,7 +217,7 @@ Read [`docs/statements-and-proofs.md`](docs/statements-and-proofs.md#statements-
 The shared skills `write-lean-proofs`, `write-rocq-proofs` and
 `extract-verified-rocq-code`
 (`agent-config/skills/` in gororoba-infrastructure) hold the toolchain,
-trust, tactic, performance, version and library references for Lean 4.35
+trust, tactic, performance, version and library references for Lean 4.38
 and Rocq 9.3, and the extraction routes with their trusted bases. Load the matching one before proof work here. Each carries
 `scripts/check-examples.sh`, which replays its measured rows on the
 installed toolchain; run it after a toolchain bump, and send the row it
@@ -246,15 +246,20 @@ These rules bind every landing, read or not; where the wording differs, the file
 - A pull request merges with the `quick` workflow green. Before
   `gh pr merge`, run `REPOSITORY=OWNER/REPO HEAD_SHA=SHA sh ci/main_gate.sh`
   from the build host, and wait for the repair when it exits 1.
+- `quick` ends within two minutes and compiles no proof (owner, 2026-12-24).
+  Compile a changed proof before its merge, locally or with `gh workflow run
+  quick.yml --ref BRANCH`. The `lean` workflow compiles `main` each night.
 - A green `quick` is not a full gate. The full Lean gate, `sh ci/check.sh`,
   runs on the compute workstation on demand or by manual dispatch of the
   `lean` workflow, and no scheduled run produces its verdict. The full Rocq
-  gate, `sh ci/check_rocq.sh`, runs nightly on `main`, on every push to
-  `main` and on manual dispatch; only the nightly run, or a dispatch with
-  `-f kernel=pure`, re-checks with the checker's own reduction.
+  gate, `sh ci/check_rocq.sh`, runs nightly on `main` and on manual dispatch;
+  only the nightly run, or a dispatch with `-f kernel=pure`, re-checks with
+  the checker's own reduction.
 - A commit of `main` is fully gated when its newest Lean verdict (a
-  `lean-full-gate` status or a `lean` run) and its `rocq` run are green;
-  a record that cites a proof by commit and digest names such a commit.
+  `lean-full-gate` status or a dispatched `lean` run) and its `rocq` run are
+  green; a record that cites a proof by commit and digest names such a commit.
+  No push starts a `rocq` run, so name the commit of a green nightly run, or
+  dispatch `rocq.yml` on `main` for the newest one.
 
 ## Text
 

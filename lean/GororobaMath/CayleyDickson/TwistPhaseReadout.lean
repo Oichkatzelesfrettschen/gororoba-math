@@ -460,8 +460,8 @@ theorem negIdPureTwist_phaseReadout {a b l : BitVec 5} (hab : a ≠ b) (hl : l �
       dot 5 (negIdPureTwist ℚ (e ℚ 5 (a ^^^ b))) (e ℚ 5 l) :=
   phaseReadout_prob_eq_rat (fun v _ => re_diagSignTwist_eq_zero _ v) hab hl
 
-/-- `A5-755` R5 (labelled basis sign): `negIdPureTwist ℚ` reads `-1` on every pure diagonal
-entry `(a ^^^ b, a ^^^ b)` in the labelled basis, separating `-I` from `I`. -/
+/-- `A5-755` R5 (labeled basis sign): `negIdPureTwist ℚ` reads `-1` on every pure diagonal
+entry `(a ^^^ b, a ^^^ b)` in the labeled basis, separating `-I` from `I`. -/
 theorem negIdPureTwist_phaseReadout_diag {a b : BitVec 5} (hab : a ≠ b) :
     -(probPlus (probeVec (negIdPureTwist ℚ) a b) (a ^^^ b) -
         probMinus (probeVec (negIdPureTwist ℚ) a b) (a ^^^ b)) /

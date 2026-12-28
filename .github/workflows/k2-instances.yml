@@ -2,8 +2,8 @@ name: k2-instances
 
 # The gate of rocq/k2-instances, ci/check_k2_instances.sh: the 65 rendered
 # modules that certify the 21 quadrics of K2 for the fiber E8-bar to VB. It
-# runs nightly on main with the bytecode machine, weekly on main with the
-# checker's own reduction, and on manual dispatch on a named ref (gh workflow
+# runs each Wednesday on main with the bytecode machine, each Sunday with the
+# checker's own reduction (owner, 2026-12-25: hours-long checks run weekly), and on manual dispatch on a named ref (gh workflow
 # run k2-instances.yml --ref BRANCH, with -f kernel=pure for the checker's own
 # reduction) and is no part of the rocq workflow: the
 # compile alone took 15 min 49 s at three jobs on a 32-thread host and one
@@ -12,7 +12,7 @@ name: k2-instances
 # this workflow, and the main-gate job of quick.yml reads lean and rocq only.
 on:
   schedule:
-    - cron: "17 11 * * *"
+    - cron: "17 11 * * 3"
     # The weekly run with the checker's own reduction; the ROCQ_CHECK_VM
     # expression below compares github.event.schedule with this string.
     - cron: "43 14 * * 0"
@@ -25,8 +25,8 @@ on:
         default: vm
 
 # A concurrency group holds one running and one pending run, and a newer
-# pending run replaces an older one, so the weekly run with the checker's own
-# reduction has a group of its own, which a nightly run or a bytecode dispatch
+# pending run replaces an older one, so the Sunday run with the checker's own
+# reduction has a group of its own, which a Wednesday run or a bytecode dispatch
 # cannot displace.
 concurrency:
   group: k2-instances-${{ github.ref }}-${{ (inputs.kernel == 'pure' || github.event.schedule == '43 14 * * 0') && 'pure' || 'vm' }}

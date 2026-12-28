@@ -2,7 +2,7 @@
 # Usage: sh ci/check_iso_lift_columns.sh
 # The gate of rocq/iso-lift-columns, the 16 rendered modules that certify
 # columns 2 to 17 of the Iso -> N- lift over Q(i) (IsoLiftColumns.order lists
-# them). It runs nightly, weekly with the checker's own reduction, and on
+# them). It runs twice a week, once with the checker's own reduction, and on
 # dispatch (the iso-lift-columns workflow) and is no part of ci/check_rocq.sh:
 # the 16 modules hold 9.6 MB of source, compile in 19.5 to 40.5 s and 1.33
 # to 2.00 GB each, and one kernel check with the checker's own reduction

@@ -4,15 +4,17 @@ Usage:
 
     GOROROBA_OPEN=PATH GOROROBA_QUANTUM=PATH "$PYTHON" -I ci/claims/expected_sources.py [--write]
 
-ci/claims/expected-sources.tsv lists the claims that ci/claims/ledger.tsv must
+ci/claims/expected-sources.tsv lists the claims that the ledger files must
 hold: the source locator, the commit of its repository at which the claim was
 read, and the sha256 of the source text there. ci/check_claims_ledger.py, in the
 admission gate, requires the ledger sources to equal the listed ones. This
 script runs on demand, because it reads two other repositories; it reads each
 file with `git show COMMIT:PATH`, never the working tree of a checkout.
 
-Source text. `gororoba-open:C-NNN` is the `statement` of that claim in
-registry/claims.toml; `gororoba-open:doc:PATH.md:LINE` is line LINE of
+Source text. `gororoba-open:C-NNN` is the `statement` of that claim in the claims
+registry, which is registry/claims.toml or, at a later commit, the pair
+registry/claims.tsv and registry/claims_resolved.tsv;
+`gororoba-open:doc:PATH.md:LINE` is line LINE of
 docs/PATH.md; `gororoba-quantum:docs/PATH:LINE#LABEL` is line LINE of
 docs/PATH. The digest is the sha256 of the UTF-8 text without a line end.
 
@@ -60,24 +62,24 @@ from pathlib import Path
 import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-LEDGER = ROOT / "ci" / "claims" / "ledger.tsv"
+LEDGERS = tuple(ROOT / "ci" / "claims" / name for name in ("ledger.tsv", "ledger_resolved.tsv"))
 EXPECTED = ROOT / "ci" / "claims" / "expected-sources.tsv"
 HEADER = ["source", "commit", "sha256"]
-OPEN_COMMIT = "3c04c2eb0cb0580cd0eaab26992e092e7d6fa283"
-TOWER_COMMIT = "4bdaf9c33c4ae9e3560c5211757b4f8af460956b"
+OPEN_COMMIT = "fab09ab0a25fadf9ba3b28ec362ce97acaf3e263"
+TOWER_COMMIT = "7ada2b77e1403321038b152f6af1057791cf84fe"
 TOWER_CLAIMS = {"C-203", "C-221", "C-224", "C-337", "C-416", "C-1800"}
 # The nullity rule of the null cone, read at the merge that registers it.
-NULL_CONE_COMMIT = "2db85464d2d1633db24b220f170917b09c174289"
+NULL_CONE_COMMIT = "42af21c5f5c3297f90ab4f12fe72d1eac0419f84"
 NULL_CONE_CLAIMS = {"C-1805"}
 # The merge that marks C-168 and C-1342 Superseded and registers their successors C-1795 and C-1796.
-SUPERSESSION_COMMIT = "924cf1da98e3247e946abcc12c7ce48c55ff59d1"
+SUPERSESSION_COMMIT = "c3fe47a54b6dc0a2ccbdbf82a68e19e1eaf77560"
 SUPERSESSION_CLAIMS = {"C-168", "C-1342", "C-1795", "C-1796"}
 QUANTUM_COMMIT = "78c780bc6993dcb1f14e72c3d9dd1e4e23da4ba3"
 QUANTUM_LATER = "b7c2b373ca05be1f7096694d50f0c4638231b778"
 # Files of gororoba-quantum read at later commits: the two topic notes of the second pass at
-# QUANTUM_LATER, the findings ledger (744 rows to A5-770) at QUANTUM_FINDINGS, and the analysis
+# QUANTUM_LATER, the findings ledger (761 rows to A5-793) at QUANTUM_FINDINGS, and the analysis
 # of the scratch runs at QUANTUM_SCRATCH, which the earlier commits lack.
-QUANTUM_FINDINGS = "4624010671453c6b64db1d8405db5593364d870b"
+QUANTUM_FINDINGS = "7212ebfb5f6077344ecb8e8eb8da756c444b1ca2"
 QUANTUM_SCRATCH = "5f6107278075d8c967ec375df5591cd0b9b9a061"
 # The Casimir-like wormhole reconciliation note, read at the commit that cites the general-omega
 # Lean successor by digest.
@@ -100,7 +102,17 @@ QUANTUM_GRAM_TAIL = "4d1251ce5c5e780e1dd97eb6533c72c83dbcb7bb"
 # The three-plane INT8 product of the GPU modular GEMM, read at the last commit that changes its README, whose exactness
 # claim the Lean digit arithmetic proves for the product and leaves measured for the elimination.
 QUANTUM_THREE_PLANE = "7f4667d694424315f0e0094c36f6f3c8e4e56ec6"
+# The Stiefel record over every dimension, read at the commit that states the shape of f_n modulo Q.
+QUANTUM_STIEFEL = "9c85454a7bf71fe31dde0f78897455fe77601684"
+# The note on coordinate valuations of zero divisors, read at the merge that states its sample counts; its statements D4
+# to D6 are proved in the Lean modules on level 4 and level 5 except the rows that read owed or partial.
+QUANTUM_VALUATIONS = "ab6ca6806dd82ce2d1f0587baaae45e7f0ad07b4"
+# gororoba-quantum splits the findings ledger into ledger.tsv, the open rows, and ledger_resolved.tsv, the resolved
+# ones. A pin past that split needs an entry for each file, and first a new path or line in the locator of every row
+# here that cites a finding, since `--write` keeps the locators it reads.
 PINS = {
+    "docs/notes/topics/surreal-number-core-and-valuation-law.md": QUANTUM_VALUATIONS,
+    "docs/evidence/stiefel-pfaffian-higher/README.md": QUANTUM_STIEFEL,
     "docs/evidence/a5-exceptional-fibers/memory-bounded/gpu-three-plane-product/README.md": QUANTUM_THREE_PLANE,
     "docs/evidence/cataldo-stability-continuation/finite-part-comparison.md": QUANTUM_CATALDO,
     "docs/evidence/cataldo-stability-continuation/impedance.md": QUANTUM_CATALDO,
@@ -122,6 +134,10 @@ DOCUMENT = re.compile(r"^gororoba-open:doc:([A-Za-z0-9_./-]+\.md):([1-9][0-9]*)$
 QUANTUM = re.compile(r"^gororoba-quantum:(docs/[A-Za-z0-9_./-]+\.(?:md|tsv)):([1-9][0-9]*)#(\S(?:.*\S)?)$")
 FINDING = re.compile(r"^A5-[0-9]+$")
 NOT_ASSERTED = ("Refuted", "Superseded")
+REGISTRY_TOML = "registry/claims.toml"
+REGISTRY_PAIR = ("registry/claims.tsv", "registry/claims_resolved.tsv")
+ESCAPE = re.compile(r"\\(.?)")
+ESCAPED = {"\\": "\\", "t": "\t", "n": "\n", "r": "\r"}
 MAX_WORDS = 30
 
 
@@ -150,6 +166,41 @@ def show(repository: Path, commit: str, path: str) -> str:
     return done.stdout.decode("utf-8")
 
 
+@cache
+def tree_paths(repository: Path, commit: str, *paths: str) -> frozenset[str]:
+    """Those of the paths that the commit holds."""
+    done = subprocess.run(  # noqa: S603
+        ["git", "-C", str(repository), "ls-tree", "--name-only", commit, "--", *paths],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise SourceError(f"{repository.name} holds no commit {commit}: {done.stderr.strip()}")
+    return frozenset(done.stdout.splitlines())
+
+
+def unescape(cell: str) -> str:
+    """The text of a registry cell, in which a backslash escapes a tab, a line end and itself."""
+    return ESCAPE.sub(lambda match: ESCAPED[match.group(1)], cell)
+
+
+def registry_claims(repository: Path, commit: str) -> list[dict[str, str]]:
+    """The claims of gororoba-open at a commit, each with its id, status and statement."""
+    if REGISTRY_TOML in tree_paths(repository, commit, REGISTRY_TOML, *REGISTRY_PAIR):
+        return tomllib.loads(show(repository, commit, REGISTRY_TOML))["claim"]
+    claims = []
+    for path in REGISTRY_PAIR:
+        header, *rows = show(repository, commit, path).removesuffix("\n").split("\n")
+        names = header.split("\t")
+        for row in rows:
+            cells = dict(zip(names, row.split("\t"), strict=True))
+            claims.append({name: unescape(cells[name]) for name in ("id", "status", "statement")})
+    if len({claim["id"] for claim in claims}) != len(claims):
+        raise SourceError(f"a claim id stands twice in {' and '.join(REGISTRY_PAIR)} at {commit}")
+    return claims
+
+
 def registry_pin(claim_id: str) -> str:
     """Keep unrelated claims and document locators at the original revision."""
     if claim_id in NULL_CONE_CLAIMS:
@@ -170,8 +221,7 @@ class Repositories:
     def claims(self) -> dict[str, dict[str, str]]:
         claims = {}
         for commit in (OPEN_COMMIT, TOWER_COMMIT, NULL_CONE_COMMIT, SUPERSESSION_COMMIT):
-            table = tomllib.loads(show(self.open, commit, "registry/claims.toml"))
-            for claim in table["claim"]:
+            for claim in registry_claims(self.open, commit):
                 if registry_pin(claim["id"]) == commit:
                     claims[claim["id"]] = claim
         return claims
@@ -184,7 +234,7 @@ class Repositories:
         if match := CLAIM.match(source):
             claim = self.claims().get(match.group(1))
             if claim is None or "statement" not in claim:
-                raise SourceError(f"{source}: registry/claims.toml holds no such claim with a statement")
+                raise SourceError(f"{source}: the claims registry holds no such claim with a statement")
             return registry_pin(match.group(1)), claim["statement"]
         if match := DOCUMENT.match(source):
             return OPEN_COMMIT, self.line(self.open, OPEN_COMMIT, "docs/" + match.group(1), int(match.group(2)), source)
@@ -214,6 +264,14 @@ def ledger_statement(registry_statement: str) -> str:
 
 def read_table(path: Path) -> list[list[str]]:
     return [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def read_ledger() -> list[list[str]]:
+    """The header and the rows of the open and the resolved ledger file, in source order."""
+    tables = [read_table(path) for path in LEDGERS]
+    if not all(tables) or tables[0][0] != tables[1][0]:
+        raise SourceError("a ledger file is empty, or the headers of the two differ")
+    return [tables[0][0], *sorted((row for table in tables for row in table[1:]), key=lambda row: row[0])]
 
 
 def check(repositories: Repositories, expected: list[list[str]], ledger: list[list[str]]) -> list[str]:
@@ -314,7 +372,7 @@ def mutants(expected: list[list[str]], ledger: list[list[str]]) -> dict[str, tup
 
 def run(write: bool) -> int:
     repositories = Repositories(checkout("GOROROBA_OPEN"), checkout("GOROROBA_QUANTUM"))
-    ledger = read_table(LEDGER)
+    ledger = read_ledger()
     if write:
         table = build(repositories, ledger)
         EXPECTED.write_text("".join("\t".join(row) + "\n" for row in table), encoding="utf-8")

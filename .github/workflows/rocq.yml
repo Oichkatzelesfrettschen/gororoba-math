@@ -1,7 +1,7 @@
 name: rocq
 
 # The Rocq half of the admission gate, ci/check_rocq.sh. It runs nightly on
-# main, on every push to main and on manual dispatch on a named ref (gh workflow run rocq.yml --ref
+# main and on manual dispatch on a named ref (gh workflow run rocq.yml --ref
 # BRANCH), which a pull request that adds a vm_compute certificate or changes
 # the toolchain or a _RocqProject may get by hand (AGENTS.md, "Landing"); a run takes
 # about 43 minutes with a restored switch (measured 2026-11-23). After a green
@@ -12,8 +12,6 @@ name: rocq
 on:
   schedule:
     - cron: "47 9 * * *"
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       kernel:
@@ -45,7 +43,7 @@ jobs:
     env:
       OPAMROOT: ${{ github.workspace }}/.opam
       # The nightly run and a dispatch with kernel=pure re-check with the
-      # checker's own reduction; a push to main and a default dispatch let
+      # checker's own reduction; a default dispatch lets
       # the checker use the bytecode machine (ci/check_rocq.sh).
       ROCQ_CHECK_VM: ${{ (github.event_name == 'schedule' || inputs.kernel == 'pure') && '0' || '1' }}
     steps:

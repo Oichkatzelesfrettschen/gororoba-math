@@ -43,14 +43,14 @@ relative to the repository root.
   fiber E8-bar to VB (65 modules, `K2Split.order` as its inventory,
   `kernel-assumptions.txt` as its axiom ledger);
   `ci/quantum-sources/k2_cofactor_split.py` renders it,
-  `ci/check_k2_instances.sh` is its gate (nightly, the `k2-instances`
+  `ci/check_k2_instances.sh` is its gate (twice a week, the `k2-instances`
   workflow), and the admission gate holds its inventory and compiles none
   of it.
 - `rocq/iso-lift-columns/` holds the rendered columns 2 to 17 of the Iso
   lift certificate over Q(i) (16 modules, `IsoLiftColumns.order` as its
   inventory, `kernel-assumptions.txt` as its axiom ledger);
   `ci/quantum-sources/iso_lift_columns.py` renders it,
-  `ci/check_iso_lift_columns.sh` is its gate (nightly, the
+  `ci/check_iso_lift_columns.sh` is its gate (twice a week, the
   `iso-lift-columns` workflow), and the admission gate holds its inventory
   and compiles none of it. `rocq/quantum` holds the data module and
   column 1.
