@@ -37,7 +37,9 @@ These rules bind every edit, read or not; where the wording differs, the file's 
   `ci/quantum-sources/` renders.
 - The admission gate compiles none of `agda/`, `cuda/`, `rocq/analysis/`,
   `rocq/k2-instances/` and `rocq/iso-lift-columns/`, so a green pull request
-  leaves their proofs unchecked. The last two have weekly workflows. In
+  leaves their proofs unchecked. The last two have weekly workflows; the
+  `k2-instances` workflow runs twice a week, and its Sunday run re-checks
+  with the checker's own reduction. In
   `rocq/analysis/` the pull-request scan, a textual one, rejects an
   `Admitted`, a declared assumption, a kernel check switched off and a
   source `modules.order` omits. A proof that fails to compile or that the
@@ -260,6 +262,14 @@ These rules bind every landing, read or not; where the wording differs, the file
   green; a record that cites a proof by commit and digest names such a commit.
   No push starts a `rocq` run, so name the commit of a green nightly run, or
   dispatch `rocq.yml` on `main` for the newest one.
+
+`docs/landing.md` holds the table of checks that run after a
+merge, with the longest time a failure of each class stays on `main`. Its
+K2 bound:
+
+| Failure | Caught by | Stays on `main` at most |
+|---|---|---|
+| a K2 `vm_compute` certificate that only the pure kernel rejects | the Sunday `k2-instances` run | 7 days |
 
 ## Text
 
