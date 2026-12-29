@@ -29,6 +29,22 @@ notes that the twice-a-week fact also stands in
 `rocq/k2-instances/README.md` and in the header of
 `ci/check_k2_instances.sh`; the guide restates that one fact.
 
+## Hosted round
+
+Codex reads a061c9140, before the ruling below, and reports no finding.
+
+## Advisor ruling
+
+The Advisor reads a061c9140 and finds what both readers passed over:
+`docs/landing.md` already holds a table of the checks that run after a
+merge, with a K2 row of 5 days, and 7 days for what only the Sunday
+pure-kernel run rejects. The guide says that file's wording decides, so
+a second table in the guide would stand beside it. Fixed: the guide
+names `docs/landing.md` as the home of the table and carries its K2
+bound as one row in the same words. The question the owner answered
+said the guide had no such table and did not name the one in
+`docs/landing.md`.
+
 ## Checks
 
 - `sh ci/check_agents_chain_size.sh`: exit 0, 17205 bytes.
