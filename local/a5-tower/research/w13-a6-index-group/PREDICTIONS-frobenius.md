@@ -85,22 +85,29 @@ lexicographic order.
 | 65537 | 8223 | 782 | 67/4096 | 29/3072 | 78799/184320 |
 
 The product model is closer on both samples, as registered. That
-comparison cannot fail. S₆ puts 1/6 + 1/5 + 1/18 = 19/45 on the types
+comparison cannot reverse. The product model gives every union type at
+least the probability of S₆, with equality on 1+1+4, 1+2+3 and 2+4, so
+its distance never exceeds the one to S₆. A tie, which fails the
+registered prediction, needs a sample whose frequencies stay at or below
+those of S₆ on the other five union types. S₆ puts 1/6 + 1/5 + 1/18 = 19/45 on the types
 6, 1+5 and 3+3, which no union of a type of S₂ and a type of S₄ has.
 Every sample of good sections, whatever its distribution, is therefore
 at least 19/45 from S₆, and the product model is at exactly 19/45.
-The measured 0.4271 and 0.4275 sit on that floor of 0.4222.
+The measured 0.4271 and 0.4275 sit near that floor of 0.4222, so they
+say little about S₆.
 
 The ordered counts exclude one alternative. If the two sign characters
 agreed on every Frobenius class, the group would have index two and
 the cells 11 with 112, 11 with 4, and 2 with 1111, 13 or 22 would be
-empty. The first two hold 994 and 1040 lines. This check was read
+empty. The first two together hold 994 lines at 65521 and 1040 at
+65537, and all five hold 2057 and 2032. This check was read
 after the counts, so it is exploratory.
 
 For A_6 the 14,000-line samples of the producer
 `z6_line_sections.py` (stage p0) give 13,779 and 13,937 roots and 5184
-and 5170 rootless lines, respectively. Both fractions lie in the registered
-band 0.36788 ± 0.017. Neither is a full type comparison.
+and 5170 rootless lines, respectively. Both fractions lie in the band
+0.36788 ± 0.017 that [P0c](PREDICTIONS-z6.md) registers. Stage p0
+recomputes the four counts, which this directory does not retain. Neither is a full type comparison.
 
 ### Replay of A_5
 
