@@ -303,7 +303,7 @@ report a computer calculation for another level-five example.
 
 The proof on pp. 22-23 uses the failed theorem. For example, the pair
 (3a + 8u, 4a − 6u) divided by 10 is left regular by
-`injective_mulLeft_rotated_pair`. The assertion allows a different
+`injective_mulLeft_rotated_pair` at r = 3/5 and s = 4/5, scaled by 1/2. The assertion allows a different
 partner. Here is a written argument, pending independent review and
 formalization.
 
@@ -321,7 +321,8 @@ product linearly and bilinearly, respectively. Write i for the scalar
 imaginary unit, u = (0,1), F(p) = (p,ip), G(p) = (p,−ip).
 Put X = x−iy. Then z = α+iβ = F(X)+s(u+i(b,0)).
 Take R = X if X ≠ 0, and otherwise take any nonzero real pure R
-perpendicular to b. Put T = bR and w = F(R)+G(T).
+perpendicular to b, which exists since A_(n−1) has at least three pure
+coordinates. Put T = bR and w = F(R)+G(T).
 
 The vectors R and T are pure and perpendicular to each other and
 to b, by skew symmetry of multiplication by a pure element.
@@ -332,11 +333,13 @@ Also bT = −R, so T ≠ 0. Doubling gives
     (b,0) w = G(bR) + F(bT) = G(T) − F(R).
 
 The first line uses X = 0 or X = R, with F(R)² = 0 and
-RT + TR = 0. Thus zw = 0. If s ≠ 0, only z has a nonzero u
+RT + TR = −2 R·T = 0. Thus zw = 0. If s ≠ 0, only z has a nonzero u
 coordinate. If s = 0, z lies in the image of F while w has a
 nonzero G component. In either case z and w are independent.
 
-Taking pure parts of products gives C_z z = C_z w = 0.
+Also z² = 0, since z is pure and z·z = 0 by the equal norms of α and β
+and their orthogonality. Taking pure parts of products gives
+C_z z = C_z w = 0.
 The matrix has size 2ⁿ−1, so its rank is at most 2ⁿ−3.
 By [CzComplexKernel](../lean/GororobaMath/CayleyDickson/CzComplexKernel.lean),
 `rank_czComplexPlus` and `nullity_mk_add_two_rank_add_four`,
@@ -373,8 +376,10 @@ The construction supplies one partner and leaves the stronger assertion
 for every alternative unit open.
 
 The following check uses the doubling routine in
-`local/a5-tower/research/w13-a6-index-group`. It passes 55 cases
-including X = 0, s = 0 and a nonzero newest coordinate. Reversing
+`local/a5-tower/research/w13-a6-index-group`, which PYTHONPATH must
+name. It takes b of norm three to keep integers and passes 70 cases,
+including X = 0, a nonzero isotropic X, s = 0 and a nonzero newest
+coordinate. Reversing
 the G term fails exactly when s is nonzero. Using w in place of W
 fails exactly when bar z · w is nonzero. The final real products
 use integers. The intermediate complex coordinates are small Gaussian
@@ -388,11 +393,13 @@ for n in range(3,8):
     d=2**(n-1)
     b=[0,1,2,2]+[0]*(d-4)
     for s in (0,3,-6):
-        for j in range(4):
+        for j in range(5):
             x,y=([0,2*k,-k,0]+[(l*l+k*l)%7-3 for l in range(4,d)] for k in (j,j+1))
             if j==0:x=y=[0]*d
+            if j==4:x,y=([0,6,-3,0]+[0]*(d-4),[0,2,4,-5]+[0]*(d-4))
             if not s and not any(x+y):continue
             X=add(x,scale(-1j,y))
+            assert (sum(a*a for a in X)==0)==(j in (0,4))
             R=X if any(X) else [0,2,-1,0]+[0]*(d-4)
             U=cd_mul(b,R)
             T=U
@@ -401,6 +408,7 @@ for n in range(3,8):
             z=add(alpha,scale(1j,beta))
             assert sum(a*a for a in z)==0
             w=add(scale(3,R+scale(1j,R)),T+scale(-1j,T))
+            assert not any(cd_mul(z,w))
             bad=add(scale(3,R+scale(1j,R)),scale(-1,T+scale(-1j,T)))
             assert bool(any(cd_mul(z,bad)))==bool(s)
             norm=sum(int(a.real)**2+int(a.imag)**2 for a in z)
