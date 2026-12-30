@@ -64,3 +64,69 @@ degrees after halving the square multiplicities, recording degree drops
 and repeated factors separately. These are conditional equidistribution
 models. Neither agreement nor disagreement at two primes determines
 generic monodromy or constructs a number-field Galois representation.
+
+## Measured comparison after registration
+
+The registration is commit `39e299ce2687de55f31b13fb2252ab2689572c01`.
+All 4096 lines per prime passed all three filters. In the table each
+entry counts a pair of degree lists. The five columns for G are in
+lexicographic order.
+
+| p | Q | 1111 | 112 | 13 | 22 | 4 |
+|---|---|---:|---:|---:|---:|---:|
+| 65521 | 11 | 81 | 502 | 674 | 267 | 492 |
+| 65521 | 2 | 97 | 476 | 706 | 260 | 541 |
+| 65537 | 11 | 88 | 529 | 699 | 273 | 511 |
+| 65537 | 2 | 74 | 478 | 662 | 256 | 526 |
+
+| p | Roots | Rootless lines | Ordered TV | Union TV to product | Union TV to S₆ |
+|---|---:|---:|---:|---:|---:|
+| 65521 | 8080 | 801 | 79/4096 | 29/2048 | 19681/46080 |
+| 65537 | 8223 | 782 | 67/4096 | 29/3072 | 78799/184320 |
+
+The product model is closer on both samples. For A_6 the existing
+14,000-line samples give 13,779 and 13,937 roots and 5184 and 5170
+rootless lines, respectively. Both fractions lie in the registered
+band 0.36788 ± 0.017. Neither is a full type comparison.
+
+### Replay of A_5
+
+Run in this directory with Python 3.12.16, NumPy and python-flint 0.9.0.
+
+```python
+from z6_line_sections import draw, nmod_poly
+from fractions import Fraction as F
+from collections import Counter
+from math import factorial,prod
+def parts(n,b=1):
+    if not n: yield ()
+    for j in range(b,n+1):
+        for t in parts(n-j,j):yield (j,)+t
+def prob(t):
+    return F(1,prod(j**m*factorial(m) for j,m in Counter(t).items()))
+def dot(x,y):return sum(a*b for a,b in zip(x,y))
+def degrees(f):return tuple(sorted(g.degree() for g,m in f.factor()[1]))
+def tv(h,q):return sum(abs(F(h[t],h.total())-q[t]) for t in h.keys()|q.keys())/2
+ordered=Counter({(a,b):prob(a)*prob(b) for a in parts(2) for b in parts(4)})
+model=Counter()
+for (a,b),w in ordered.items():model[tuple(sorted(a+b))]+=w
+sextic=Counter({t:prob(t) for t in parts(6)})
+for p in (65521,65537):
+    h,k,e=Counter(),Counter(),Counter()
+    for j in range(4096):
+        d=draw(f"a5fg/{p}/{j}",30,p)
+        z=[nmod_poly([d[i],d[i+15]],p) for i in range(15)]
+        u,m,v=z[:7],z[7],z[8:]
+        a,b,c=dot(u,u),dot(v,v),dot(u,v)
+        q=a+b+m*m
+        g=q*q-4*(a*b-c*c)
+        if (q.degree(),g.degree())!=(2,4):e['degree']+=1
+        elif any(f.gcd(f.derivative()).degree()>0 for f in (q,g)):e['repeat']+=1
+        elif q.gcd(g).degree()>0:e['shared']+=1
+        else:
+            x,y=degrees(q),degrees(g)
+            h[x,y]+=1
+            k[tuple(sorted(x+y))]+=1
+    print(p,e,[h[t] for t in sorted(ordered)],sum(t.count(1)*n for t,n in k.items()),sum(n for t,n in k.items() if 1 not in t),tv(h,ordered),tv(k,model),tv(k,sextic))
+print(sorted(ordered))
+```
