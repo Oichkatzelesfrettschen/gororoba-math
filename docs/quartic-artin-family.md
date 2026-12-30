@@ -30,7 +30,7 @@ nullities 3,5,9 at quartic roots. The last prediction needs a
 qualification. At t = 3 modulo 13 the measured nullities are 5,11,23.
 Here Q also vanishes, so z² = 0 and z lies in its own annihilator. The
 pattern 3·2^(j+1) − 1 predicts 47 at the next size, which the replay
-confirms. It has no proof here. At t = 35 and 39 modulo 41, Q takes values 37
+confirms. The section on kernel dimensions proves it for every j. At t = 35 and 39 modulo 41, Q takes values 37
 and 15 and both rows give 3,5,9. All three tests use m = 2.
 
 ## Arithmetic over the two base fields
@@ -81,8 +81,8 @@ one constant summand. No count of the ambient strata is used.
 
 By the [restriction identity](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/main/docs/evidence/stiefel-pfaffian-higher/README.md#shape-modulo-q),
 f_(n+1) = ±Q f_n(u+iv) f_n(u−iv) at z = (u,v) with the newest
-coordinate zero (step 3 there). Setting every added coordinate to zero
-is the case v = 0, which gives the polynomial identity
+coordinate zero (step 3 there). With all other added coordinates zero
+too, v = 0 and Q is the Q of u, which gives the polynomial identity
 f_(n+1) = ±Q f_n².
 Starting at f₅ = ±QG, induction gives
 
@@ -114,6 +114,17 @@ right multiplication on the new pure space. Thus h becomes 2h−1,
 giving 1+2^(j+1) at level 5+j. This identifies the quartic orbit
 on a prescribed nullity stratum along the family.
 
+At a point with Q = 0 suppose that z is orthogonal to the kernel of
+C_z. Full left multiplication sends a+v to az + C_z v − z·v. The image
+of the skew matrix C_z is the orthogonal complement of its kernel, so
+C_z v₀ = −z has a solution, and z·v₀ = −(C_z v₀)·v₀ = 0. The full nullity
+is therefore h+1, and h becomes 2h+1 in place of 2h−1. The new kernel is
+the sum of the kernel of C_z and one in the new coordinates, where the
+doubled z is zero, so the orthogonality persists. At t = 3 modulo 13 the
+kernel at level five has dimension 5 and is orthogonal to z, by a finite
+check in the replay. The nullity at level 5+j is then 3·2^(j+1) − 1.
+The replay finds 47 and 95 at the next two sizes.
+
 For z₁₆ = 1 with the other added entries zero the level-six
 remainder modulo G has coefficients in ascending order
 (24,0,13,7) modulo 29 and (15,2,30,12) modulo 37. The first
@@ -124,10 +135,10 @@ for any integral z₁₆ congruent to one modulo 29.
 ## Exact replay
 
 Run the Python block with SymPy 1.14.0 and assertions enabled. It passes
-under Python 3.12.16 and 3.14.10. The deleted minor has size n−2 for a basis of size n.
-The size parameter n of the code is 2^(level−1).
-Rational Pfaffian elimination and interpolation use the degree bound
-n/2−2 from z₁ = 1. Values at 15 and 16 are held out.
+under Python 3.12.16 and 3.14.10. In the code n is the basis size
+2^(level−1) and the deleted minor has size n−2. Its Pfaffian is z₁
+times a polynomial of degree n/2−2, and z₁ = 1, so rational elimination
+at n/2−1 points fixes it. Values at 15 and 16 are held out.
 
 ```python
 from functools import cache
@@ -201,8 +212,11 @@ def check():
         assert G.diff().eval(a)%p
         assert [n-1-DomainMatrix.from_list(matrix(n,a,2),GF(p)).rank()
                 for n in (16,32,64)]==want
-    # Prediction 3*2^(j+1)-1 at the shared root, made at sizes 16 to 64.
-    assert 127-DomainMatrix.from_list(matrix(128,3,2),GF(13)).rank()==47
+    # The shared root: z is orthogonal to the kernel, and the nullity is 3*2^(j+1)-1.
+    kernel=DomainMatrix.from_list(matrix(16,3,2),GF(13)).nullspace().to_Matrix().tolist()
+    z=[1,3,2,0,0,0,0,5,4,1,3,0,0,0,0]
+    assert len(kernel)==5 and not any(sum(int(a)*b for a,b in zip(row,z))%13 for row in kernel)
+    assert [n-1-DomainMatrix.from_list(matrix(n,3,2),GF(13)).rank() for n in (128,256)]==[47,95]
     print("section checks pass")
 
 check()
@@ -219,9 +233,9 @@ The exact degrees are 2 and 12. The checks below pass.
 First G is irreducible over C(m). Regard it initially as a polynomial
 in m over C(t). Put D = UV − W². A root yields √D up to sign, and
 then m+t is a square root of −(U+V)+2√D for one choice of sign.
-D has four simple roots. The norm of this last radicand is
-(U−V)²+4W², also with four simple roots. Neither rational function
-is a square. Thus the field degree is four by two successive quadratic
+D has four simple roots, so √D lies outside C(t). The norm of this last
+radicand from C(t,√D) to C(t) is (U−V)²+4W², also with four simple
+roots. The norm of a square is a square, so the radicand is none. Thus the field degree is four by two successive quadratic
 extensions. Gauss's lemma in both directions applies since the
 leading coefficients in m and t are nonzero constants.
 
@@ -232,20 +246,22 @@ The latter form a finite set since Q and G are coprime at m = 2.
 The quartic cover is connected by irreducibility, so its action on
 the four sheets is transitive. Loops about finite punctures generate
 the fundamental group. A simple discriminant zero gives a single
-double root and a transposition. Indeed a gcd with the derivative
-of degree at least two forces at least a double determinant zero in
-the Sylvester matrix. The two colliding roots then form a local
+double root and a transposition. Indeed the degree of the gcd with the
+derivative is the corank of the Sylvester matrix there, and a
+determinant vanishes at least to the order of the corank. A simple zero
+leaves a gcd of degree one. The two colliding roots then form a local
 quadratic with simple discriminant zero, so its square root changes
 sign around the loop. Disjoint discriminants keep the other factor
-unramified there. A puncture due solely to the resultant gives
-identity on each set of sheets.
+unramified there. At a zero of the resultant alone a root of Q meets a
+root of G while each polynomial keeps distinct roots, so the loop gives
+the identity on each set of sheets.
 
 The quartic transpositions therefore act alone and generate S₄,
 since their edge graph is connected by transitivity and swaps along
 paths generate all swaps. The independent quadratic swap supplies
 S₂. These same loops occur inside the space of all ordered affine
 lines a+tb of full, separable, coprime degrees. Its monodromy cannot
-exceed the product because Q and G are labeled globally. Thus that
+exceed the product because A5-357 defines Q and G on the whole space. Thus that
 larger family has the same geometric group in characteristic zero.
 
 This does not fix a single number field across specializations or
@@ -255,7 +271,7 @@ family, since division by G uses only the constant leading coefficient
 8. It does not exclude other special fibers or determine the A₆ group.
 
 ```python
-from sympy import symbols,discriminant,Poly
+from sympy import symbols,discriminant,resultant,Poly
 m,t=symbols('m t')
 U,V,W=t*t+5,2*t*t+2*t+2,4*t+1
 Q=U+V+(t+m)**2
@@ -269,5 +285,6 @@ for A in [U*V-W**2,(U-V)**2+4*W**2]:
     assert f.degree()==4 and f.gcd(f.diff()).degree()==0
 assert D.degree()==12 and E.degree()==2
 assert all(g.degree()==0 for g in (D.gcd(D.diff()),D.gcd(E),E.gcd(E.diff())))
+assert resultant(Q,G,t).subs(m,2)==3906240
 print("all branch checks pass")
 ```
