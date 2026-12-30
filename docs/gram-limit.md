@@ -1391,3 +1391,158 @@ give converging endpoints. With t = 2⁻ⁿ the window costs at most 41t²
 by cubing. Taking m = 1/(4t⁸) leaves the full width at most 64t²
 under the stated comparisons. The module supplies
 neither the Gaussian integrals nor a numerical value of the strict tail.
+
+## A shifted lower bound for all moments
+
+This is a written argument. It has no machine-checked proof, and a
+README table, a record or a claim row may cite it only after a Lean proof
+([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
+Let m_k be the moments of limitingLaw. For every integer k ≥ 0,
+
+    m_k ≥ 1/4 + (1 + Σ_{j=0}^k binom(k,j) (j+2)!) / 4^(k+1).
+
+In particular m_k ≥ (k+2)! / 4^(k+1). The moment roots tend to
+infinity, so no bounded interval carries the law. Its exponential
+moment diverges at 4 by monotone convergence. Together with
+`factorial_bound` above, this puts the radius of the exponential
+generating function in [1,4]. The argument leaves its value open.
+
+Take d = 4h, h a power of two at least two. Use independent real
+Gaussian operand coordinates of variance 1/d and mean zero.
+Write L for left multiplication. Retain input and output indices with
+nonzero low two bits as in [Compressed Walsh coordinates](#compressed-walsh-coordinates).
+On this submatrix write L as A + B by separating operand labels with
+nonzero and zero low two bits, respectively.
+
+Condition on A. The independent centered B satisfies E[B*B] = I/4.
+Each of its h labels acts by a signed permutation of the retained
+indices, and mixed products have mean zero. Thus the conditional
+expected compressed Gram matrix is A*A + I/4. This shift keeps the
+mean energy of the omitted operand labels.
+
+Use an orthonormal eigenbasis of A*A on the retained input and the
+coordinate basis on the h remaining inputs. For each such unit vector v,
+scalar Jensen on the spectral weights gives
+
+    ⟨v,(L*L)^k v⟩ ≥ ‖L v‖^(2k).
+
+For retained inputs project the output to the retained rows, then
+apply conditional scalar Jensen to the squared norm. For the other
+inputs apply unconditional Jensen. There E ‖L v‖² = 1, since each of
+the d operand labels acts on a basis vector by a signed permutation and
+has variance 1/d. Equivalently, for each fixed A integrate over B in the first
+inequality before taking the trace in the chosen basis. This avoids
+any measurable choice of eigenvectors. Hence for k ≥ 1,
+
+    E tr((L*L)^k)/d ≥ 1/4 + E tr((A*A + I/4)^k)/d.
+
+For distinct nonzero low operand and input labels, each high bit
+pair p,q contributes (−1)^(p OR q) by doubling, since the lower
+operands are distinct and pure. Thus for an operand string u and an
+input string s the sign factor is i^(wt(u)+wt(s)+wt(u XOR s)), a real
+sign. Multiply the input s by i^(−wt(s)) and the output r = u XOR s by
+i^(−wt(r)). The entry left is i^wt(u) g_(a,u) times the sign of the low
+labels, which depends on neither s nor r. The orthonormal Walsh
+transform on both sides sums (−1)^(η·r+ξ·s) = (−1)^(η·u) (−1)^((η+ξ)·s)
+over s and u. The sum over s vanishes unless η = ξ, so the matrix has one
+block per frequency. That block is, up to one overall sign, the cross
+product matrix of [GramQuaternionTail](../lean/GororobaMath/CayleyDickson/GramQuaternionTail.lean)
+at ξ, with entries built from the three amplitudes
+
+    z_a = Σ_u (−1)^(ξ·u) i^wt(u) g_(a,u).
+
+Half the strings have even weight. The six real components at one
+frequency are independent normals of variance 1/8. No independence
+between frequencies is needed. By `block_gram`, the three eigenvalues
+before the shift are 0,S,S with S = Σ_a |z_a|². Since 8S has the
+chi-square law with six degrees of freedom, E S^j = (j+2)!/(2·4^j).
+Summing h blocks and expanding (S+1/4)^k gives the stated bound for
+the Gaussian trace. Its mean equals the sphere mean times
+E ‖g‖^(2k) = ∏_{j=0}^{k−1}(1+2j/d), by independent radius and direction
+and the chi-square law of d‖g‖². So the sphere mean is at least the
+bound divided by this factor, which tends to one at fixed k.
+Let d = 4h run through the powers of two from 8. The sphere means
+converge to the m_k along all levels, so along these, by `sphere_moments`
+([GramMeanWindow](../lean/GororobaMath/CayleyDickson/GramMeanWindow.lean)),
+and `represents` makes the m_k the moments of the law
+([GramAllOrders](../lean/GororobaMath/CayleyDickson/GramAllOrders.lean)).
+Order zero holds by total mass.
+
+The first four lower bounds, starting at order zero, are 1, 13/16,
+55/64 and 277/256. At orders one and two they lie below the Jensen
+bound m_k ≥ m_1^k = 1 ([`moments_small`](../lean/GororobaMath/CayleyDickson/GramMomentRecurrence.lean) gives m_1 = 1), so the
+comparison improves on it from order three. The comparison applies to convex increasing powers. A strict count would require a separate argument.
+
+### Exponential moments and endpoints
+
+For real t ≥ 0 let M(t) be the integral of exp(tx) against the limit.
+Monotone convergence identifies it with the exponential generating
+series, allowing infinity. The comparison above is the moment sequence
+of a probability law with weights 1/4, 1/4 and 1/2 on 1, 1/4 and
+1/4 + S respectively. Thus for 0 ≤ t < 4,
+
+    M(t) ≥ exp(t)/4 + exp(t/4)/4 + exp(t/4)/(2(1−t/4)³).
+
+At t = 4 the kth summand is at least (k+1)(k+2)/4. Divergence
+holds also for larger t. The [factorial bound](../lean/GororobaMath/CayleyDickson/GramFactorial.lean)
+gives M(t) ≤ 1/(1−t) for 0 ≤ t < 1. Neither estimate decides
+M(1) or the exact radius R. For real negative t the integral is
+finite, even where the Taylor series diverges. At every complex
+argument of modulus 4 the terms fail to tend to zero.
+
+A second check conditions on the retained operand coordinates and
+pairs each B with −B. The average of the two compressed Gram matrices
+is A*A + B*B. On each eigenvector of A*A average the squared image
+lengths over the two signs and then the omitted Gaussian coordinates.
+The result is the eigenvalue plus 1/4. Scalar convexity gives the
+same power bound without any matrix convexity assumption. Conditioning
+on the full operand instead would lose the independent variance step.
+
+The replay convolves six Gaussian square moments independently of
+the radial integral. Orders 0 through 32 agree. The final inequality
+checks against the dimension-eight Gaussian mean from norm composition.
+It tests a finite case of the comparison, separate from passage to
+the limit.
+
+```python
+from fractions import Fraction as F
+from math import prod,comb,factorial as fac
+# Six squares of independent N(0,1/8) variables, shifted by 1/4.
+mom=[F(1,4**k) for k in range(33)]
+for _ in range(6):
+    mom=[sum(comb(k,j)*mom[k-j]*F(prod(range(1,2*j,2)),8**j) for j in range(k+1)) for k in range(33)]
+for k,v in enumerate(mom):
+    L=F(1,4)+F(1,4**(k+1))+v/2
+    assert L==F(1,4)+F(1+sum(comb(k,j)*fac(j+2) for j in range(k+1)),4**(k+1))
+    assert L*4**k/fac(k)>=F((k+1)*(k+2),4)
+    assert L<=F(prod(range(8,8+2*k,2)),8**k)
+print("33 orders pass")
+```
+
+A third replay builds the part A of the retained submatrix entry by
+entry from a doubling routine, with seeded integer coordinates of
+nonzero low bits.
+After the phases and an unnormalized Walsh transform every block between
+two frequencies is zero, and every diagonal block is h times the cross
+product matrix of z_a up to sign, at d = 8, 16 and 32. The arithmetic is
+exact. PYTHONPATH names `local/a5-tower/research/w13-a6-index-group`.
+
+```python
+import random
+from z6_line_sections import cd_mul
+wt=lambda n:n.bit_count()
+phase=lambda n:(1,1j,-1,-1j)[n%4]
+low=(1,2,3)
+random.seed(0)
+for h in (2,4,8):
+    g=[random.randrange(-9,10) if i%4 else 0 for i in range(4*h)]
+    col={(s,c):cd_mul(g,[int(i==4*s+c) for i in range(4*h)]) for s in range(h) for c in low}
+    for x in range(h):
+        z=[sum((-1)**wt(x&u)*phase(wt(u))*g[4*u+a] for u in range(h)) for a in low]
+        cross=[[0,-z[2],z[1]],[z[2],0,-z[0]],[-z[1],z[0],0]]
+        for e in range(h):
+            got=[[sum((-1)**(wt(e&r)+wt(x&s))*phase(-wt(r)-wt(s))*col[s,c][4*r+b]
+                for r in range(h) for s in range(h)) for c in low] for b in low]
+            assert got in [[[k*v for v in row] for row in cross] for k in ((h,-h) if e==x else (0,))]
+print("one cross product block per frequency")
+```
