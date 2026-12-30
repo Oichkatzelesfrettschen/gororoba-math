@@ -61,14 +61,14 @@ The five block times in table order are 19.5, 19.6, 19.3, 17.8 and
 18.5 seconds. The smaller sample takes 13.9 seconds. The valid map,
 bit swap, wrong signs and sums take 16.8, 17.3, 21.9 and 23.5 seconds.
 This is within P1e on the host of the run. On a second host the first
-replay block takes 288.2 seconds with 2137 MiB peak RSS and gives the
-same ranks and the same exception. No conclusion on higher degrees,
+Python snippet under Replay takes 288.2 seconds with 2137 MiB peak RSS
+and gives the same ranks and the same exception. No conclusion on higher degrees,
 rare strata or ranks at larger sample sizes follows.
 
 ## Replay
 
 Linux, Python 3.12.16, NumPy 2.3.5, python-flint 0.9.0; the second host
-runs Python 3.14.10 and NumPy 2.5.5. In this directory
+runs Python 3.14.10, NumPy 2.5.5 and python-flint 0.9.0. In this directory
 choose a fresh scratch directory for the records.
 
 ```sh
@@ -158,4 +158,57 @@ for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),
         P[np.triu_indices(31,1)]=row
         accepted+=int(not ((np.array(cz_rows(w,p))@(P-P.T))%p).any())
     print(accepted)
+```
+
+## The relation behind the equal ranks
+
+Block 1 has one relation beyond the Plucker quadrics. Write a point as
+P = uvᵀ − vuᵀ with u and v in ker C_z. The relation is the entry of P²
+at 16 and 17, the sum of p_(a,16) p_(a,17) over the other indices a.
+The whole row 16 of P² vanishes off the diagonal.
+
+It follows from one property of the kernel. If the bilinear dot product
+of ker C_z is c u₁₆v₁₆ for some scalar c, then for j ≠ 16
+
+    (P²)_(16,j) = (u·v)(u₁₆v_j + v₁₆u_j) − (u·u)v₁₆v_j − (v·v)u₁₆u_j = 0.
+
+The dot-product property is a hypothesis for this hypersurface. A point
+of it with a nonzero entry in row 16 refutes it.
+
+Every signed permutation that fixes index 16 changes the relation by a
+sign alone, since the signs of a occur squared. Both wrong maps of P1f
+fix 16, so neither could raise the rank of block 1. The control was
+blind to them by construction. Block 16 pairs no index with 16, holds
+no such relation and meets its bound of 2395.
+
+Two predictions preceded the replay below, made after the ranks above.
+Row 16 vanishes on all 8192 points while row 17 does not, and an image
+under a map that moves 16 lifts the rank of block 1 to 2395 while a
+transposition of 1 and 2 leaves it at 2394. All hold: row 16 has a
+nonzero entry on 0 points, row 17 on 8190, and the ranks are 2395 for
+the transposition of 1 and 16, 2394 for that of 1 and 2, and 2394 for
+the bit swap. A control for a later registration therefore needs a wrong
+map that moves 16. P1f stays failed.
+
+```python
+from z6_line_sections import *
+p=65521
+r=json.load(open('/tmp/math-section-p0.json'))
+pl=plucker_points([list(map(int,pt['z'].split())) for pt in r['points']],p)
+rows=[0,0]
+for row in pl:
+    P=np.zeros((31,31),dtype=np.int64)
+    P[np.triu_indices(31,1)]=row
+    P=(P-P.T)%p
+    for k,i in enumerate((15,16)):
+        rows[k]+=int(np.delete((P[i]@P)%p,[15,16] if k else 15).any())
+require(rows[0]==0 and rows[1]>8000,'row 16 of the square')
+def swapped(i,j):
+    m=list(range(32))
+    m[i],m[j]=j,i
+    return m
+for m,want in ((swapped(1,16),2395),(swapped(1,2),2394),(bit_swap_map(),2394)):
+    mixed=np.concatenate([pl[:4096],transport_bivectors(pl[4096:],m,[1]*32,p)])
+    require(block_rank(mixed,1,8192,p)[0]==want,'rank of block 1')
+print(rows,'ranks agree')
 ```
