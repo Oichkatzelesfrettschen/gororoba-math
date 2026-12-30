@@ -282,3 +282,67 @@ citations, and their proofs were not replayed here.
 The search covered the Mathlib tree and open pull requests, the repositories
 above, the Archive of Formal Proofs and GitHub code search. The Lean
 Reservoir index was not searched.
+
+## A partner for a pure unit
+
+[Moreno, Theorem 3.5 and Corollary 3.6](https://arxiv.org/pdf/math/0512517)
+fail at level five. For a = e₁ + e₂ + e₁₂ + e₂₅ and u = e₁₆,
+ker(L_a² + 4I) is the span of 1, a, au and u. No nonzero kernel vector is
+perpendicular to that span. The kernel dimension is four, below eight. See [UnitEigenspace](../lean/GororobaMath/CayleyDickson/UnitEigenspace.lean),
+`exists_doublyPure_without_perp_eigenvector` and `finrank_unit_eigenspace`.
+
+Existence predates this certificate. [Pixton, Lemmas 2.7 and 4.3,
+pp. 862-863 for the latter proof](https://doi.org/10.1515/FORUM.2009.042)
+gives minimum alternator dimension four at every level from five and
+allows removal of the component in the span of 1 and u.
+[Biss, Christensen, Dugger and Isaksen, Question 9.2](https://arxiv.org/pdf/0905.2987#page=17)
+report a computer calculation for another level-five example.
+
+### Corollary 4.5
+
+The proof on pp. 22-23 uses the failed theorem. For example, the pair
+(3a + 8u, 4a − 6u) divided by 10 is left regular by
+`injective_mulLeft_rotated_pair`. The assertion allows a different
+partner. Here is a written argument, pending independent review and
+formalization.
+
+Use (p,q)(c,d) = (pc − d* q, dp + q c*). Write a pure unit of A_n,
+n ≥ 3, as α = (x,s+y) with x,y pure in A_(n−1) and s real.
+Choose a unit b in the imaginary part of the embedded quaternions
+perpendicular to x and y. Two linear constraints leave at least one
+dimension. Both left and right multiplication by b square to −I.
+Indeed this holds in the quaternions, and lifting b to (b,0) acts
+on the left by (L_b,R_b) and on the right by (R_b,−R_b).
+Then β = (−y+s b,x) is pure, perpendicular to α and of norm one.
+
+Extend scalars to the complex numbers, extending star and the dot
+product linearly and bilinearly, respectively. Write i for the scalar
+imaginary unit, u = (0,1), F(p) = (p,ip), G(p) = (p,−ip).
+Put X = x−iy. Then z = α+iβ = F(X)+s(u+i(b,0)).
+Take R = X if X ≠ 0, and otherwise take any nonzero real pure R
+perpendicular to b. Put T = bR and w = F(R)+G(T).
+
+The vectors R and T are pure and perpendicular to each other and
+to b, by skew symmetry of multiplication by a pure element.
+Also bT = −R, so T ≠ 0. Doubling gives
+
+    F(X)F(R) = 0,       F(X)G(T) = 0,
+    u w = i F(R) − i G(T),
+    (b,0) w = G(bR) + F(bT) = G(T) − F(R).
+
+The first line uses X = 0 or X = R, with F(R)² = 0 and
+RT + TR = 0. Thus zw = 0. If s ≠ 0, only z has a nonzero u
+coordinate. If s = 0, z lies in the image of F while w has a
+nonzero G component. In either case z and w are independent.
+
+Taking pure parts of products gives C_z z = C_z w = 0.
+The matrix has size 2ⁿ−1, so its rank is at most 2ⁿ−3.
+By [CzComplexKernel](../lean/GororobaMath/CayleyDickson/CzComplexKernel.lean),
+`rank_czComplexPlus` and `nullity_mk_add_two_rank_add_four`,
+the real left nullity of (α,β) is at least two. This supplies the
+zero divisor required by Corollary 4.5.
+
+For an integer check take α = a+u and β = au+e₃, omitting their
+common divisor √5. Left multiplication has rank 60. Changing the
+sign of G(T) in w gives a nonzero product when s ≠ 0, since the
+two contributions of u and i(b,0) then add.
