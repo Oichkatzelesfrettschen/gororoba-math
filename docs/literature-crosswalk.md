@@ -287,8 +287,9 @@ Reservoir index was not searched.
 
 [Moreno, Theorem 3.5 and Corollary 3.6](https://arxiv.org/pdf/math/0512517)
 fail at level five. For a = e₁ + e₂ + e₁₂ + e₂₅ and u = e₁₆,
-ker(L_a² + 4I) is the span of 1, a, au and u. No nonzero kernel vector is
-perpendicular to that span. The kernel dimension is four, below eight. See [UnitEigenspace](../lean/GororobaMath/CayleyDickson/UnitEigenspace.lean),
+ker(L_a² + 4I) is the span of 1, a, au and u. The kernel equals that
+span, so the perpendicular eigenvector of Theorem 3.5 does not exist.
+The kernel dimension is four, below eight. See [UnitEigenspace](../lean/GororobaMath/CayleyDickson/UnitEigenspace.lean),
 `exists_doublyPure_without_perp_eigenvector` and `finrank_unit_eigenspace`.
 
 Existence predates this certificate. [Pixton, Lemmas 2.7 and 4.3,
@@ -364,7 +365,9 @@ projection of multiplication. The equality bar z · W = 0 gives
     (α,β)(c,d) = (αc + dβ, dα − βc) = (0,0).
 
 All four inputs are pure. This step needs the conjugated dot constraint
-even though zW vanishes. The choice of b uses only two real equations
+even though zW vanishes. The vector iW meets the same constraints, so
+(−d,c) is a second annihilator, independent of (c,d) over the reals.
+The real left nullity is at least two without the rank formula. The choice of b uses only two real equations
 in three quaternion coordinates, including when x and y are dependent.
 The construction supplies one partner and leaves the stronger assertion
 for every alternative unit open.
@@ -372,8 +375,8 @@ for every alternative unit open.
 The following check uses the doubling routine in
 `local/a5-tower/research/w13-a6-index-group`. It passes 55 cases
 including X = 0, s = 0 and a nonzero newest coordinate. Reversing
-the G term fails exactly when s is nonzero. Adding the real unit to
-the annihilator always breaks the product. The final real products
+the G term fails exactly when s is nonzero. Using w in place of W
+fails exactly when bar z · w is nonzero. The final real products
 use integers. The intermediate complex coordinates are small Gaussian
 integers exactly representable in binary64.
 
@@ -405,6 +408,9 @@ for n in range(3,8):
             W=add(scale(norm,w),scale(-h,z))
             y0=[int(a.real) for a in W]+[int(a.imag) for a in W]
             assert any(y0) and not any(cd_mul(alpha+beta,y0))
-            assert any(cd_mul(alpha+beta,add(y0,[1]+[0]*(len(y0)-1))))
+            y1=[-int(a.imag) for a in W]+[int(a.real) for a in W]
+            assert not any(cd_mul(alpha+beta,y1))
+            raw=[int(a.real) for a in w]+[int(a.imag) for a in w]
+            assert bool(any(cd_mul(alpha+beta,raw)))==bool(h)
     print(n,'ok')
 ```
