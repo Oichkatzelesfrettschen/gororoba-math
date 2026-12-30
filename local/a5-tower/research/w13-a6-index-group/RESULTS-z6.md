@@ -98,7 +98,7 @@ If u and v belong to ker C_z for a nonzero z, skew multiplication
 gives C_u z = C_v z = 0. The stacked matrix must have rank below 31.
 For the first 200 planes of the transported half, the joint nullity
 is one on all originals and all valid images. It is zero for all 200
-images under each wrong map. Thus both wrong maps leave the incidence
+images under each wrong map. Thus both wrong maps break the incidence
 condition on this sample, even when a degree-two rank fails to detect
 it. This later check leaves the registered failure in place.
 
@@ -136,8 +136,8 @@ For a nonzero decomposable bivector form P = uvᵀ − vuᵀ. Its image is
 the plane spanned by u and v. Directly test C_(gz) P' = 0 where P'
 comes from the transported bivector and gz is the transported source.
 This tests the actual incidence without a block rank comparison.
-Unlike the earlier joint kernel calculation it does not rule out a
-different source on the extra rows. The two tests agree on the first
+It fixes the source to gz, so unlike the earlier joint kernel
+calculation it does not rule out a different source on the extra rows. The two tests agree on the first
 200. The largest dot product is bounded by 31·65520², inside int64.
 The result leaves P1f failed.
 
@@ -162,29 +162,34 @@ for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),
 
 ## The relation behind the equal ranks
 
-Block 1 has one relation beyond the Plucker quadrics. Write a point as
-P = uvᵀ − vuᵀ with u and v in ker C_z. The relation is the entry of P²
-at 16 and 17, the sum of p_(a,16) p_(a,17) over the other indices a.
-The whole row 16 of P² vanishes off the diagonal.
+On the 8192 points block 1 has one relation beyond the Plucker
+quadrics. Write a point as P = uvᵀ − vuᵀ with u and v in ker C_z. On
+every point the row 16 of P² vanishes off the diagonal. Its entry at 17,
+the sum of p_(a,16) p_(a,17) over the other indices a, is the relation
+that block 1 holds.
 
-It follows from one property of the kernel. If the bilinear dot product
-of ker C_z is c u₁₆v₁₆ for some scalar c, then for j ≠ 16
+The row follows from one property of the kernel. If the bilinear dot
+product of ker C_z is c u₁₆v₁₆ for some scalar c, then for j ≠ 16
 
     (P²)_(16,j) = (u·v)(u₁₆v_j + v₁₆u_j) − (u·u)v₁₆v_j − (v·v)u₁₆u_j = 0.
 
-The dot-product property is a hypothesis for this hypersurface. A point
-of it with a nonzero entry in row 16 refutes it.
+On 8191 of the points the property holds with c = (z·z)/z₁₆². On the
+last one z₁₆ and coordinate 16 of the whole kernel are zero, so the row
+of P itself is zero. For the whole hypersurface the property is a
+hypothesis. A point of it with a nonzero entry in row 16 refutes it.
 
-Every signed permutation that fixes index 16 changes the relation by a
-sign alone, since the signs of a occur squared. Both wrong maps of P1f
-fix 16, so neither could raise the rank of block 1. The control was
+A signed permutation π that fixes 16 sends the entry (16,j) of P² to the
+entry (16,π(j)) up to sign, so it carries a vanishing row 16 to a
+vanishing row 16. Both wrong maps of P1f fix 16, though they move 17, so
+neither could raise the rank of block 1 on these points. The control was
 blind to them by construction. Block 16 pairs no index with 16, holds
 no such relation and meets its bound of 2395.
 
 Two predictions preceded the replay below, made after the ranks above.
-Row 16 vanishes on all 8192 points while row 17 does not, and an image
-under a map that moves 16 lifts the rank of block 1 to 2395 while a
-transposition of 1 and 2 leaves it at 2394. All hold: row 16 has a
+Row 16 vanishes on all 8192 points while row 17 does not, apart from its
+entry at 16, which row 16 shares. An image under a map that moves 16
+lifts the rank of block 1 to 2395 while a transposition of 1 and 2
+leaves it at 2394. All hold: row 16 has a
 nonzero entry on 0 points, row 17 on 8190, and the ranks are 2395 for
 the transposition of 1 and 16, 2394 for that of 1 and 2, and 2394 for
 the bit swap. A control for a later registration therefore needs a wrong
@@ -194,6 +199,17 @@ map that moves 16. P1f stays failed.
 from z6_line_sections import *
 p=65521
 r=json.load(open('/tmp/math-section-p0.json'))
+seen=0
+for pt in r['points']:
+    z=[int(v) for v in pt['z'].split()]
+    x,nl=nmod_mat(NZ,NZ,[v for row in cz_rows(z,p) for v in row],p).nullspace()
+    B=np.array([[int(x[j,k]) for j in range(NZ)] for k in range(3)],dtype=np.int64)
+    # The Gram matrix of the kernel, cleared of the denominator z16 squared.
+    left=(B@B.T)%p*(z[15]**2%p)%p
+    require(((left-sum(v*v for v in z)%p*(np.outer(B[:,15],B[:,15])%p))%p==0).all(),'dot product of the kernel')
+    require(z[15]%p!=0 or not B[:,15].any(),'kernel at z16 = 0')
+    seen+=z[15]%p!=0
+require(seen==8191,'points with z16 nonzero')
 pl=plucker_points([list(map(int,pt['z'].split())) for pt in r['points']],p)
 rows=[0,0]
 for row in pl:
