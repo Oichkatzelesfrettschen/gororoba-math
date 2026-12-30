@@ -1456,3 +1456,49 @@ factor tends to one at fixed k. Order zero holds by total mass.
 The first four lower bounds, starting at order zero, are 1, 13/16,
 55/64 and 277/256. The comparison applies to convex increasing
 powers. A strict count would require a separate argument.
+
+### Exponential moments and endpoints
+
+For real t ≥ 0 let M(t) be the integral of exp(tx) against the limit.
+Monotone convergence identifies it with the exponential generating
+series, allowing infinity. The comparison above is the moment sequence
+of a probability law with weights 1/4, 1/4 and 1/2 on 1, 1/4 and
+1/4 + S respectively. Thus for 0 ≤ t < 4,
+
+    M(t) ≥ exp(t)/4 + exp(t/4)/4 + exp(t/4)/(2(1−t/4)³).
+
+At t = 4 the kth summand is at least (k+1)(k+2)/4. Divergence
+holds also for larger t. The [factorial bound](../lean/GororobaMath/CayleyDickson/GramFactorial.lean)
+gives M(t) ≤ 1/(1−t) for 0 ≤ t < 1. Neither estimate decides
+M(1) or the exact radius R. For real negative t the integral is
+finite, even where the Taylor series diverges. At every complex
+argument of modulus 4 the terms fail to tend to zero.
+
+A second check conditions on the retained operand coordinates and
+pairs each B with −B. The average of the two compressed Gram matrices
+is A*A + B*B. On each eigenvector of A*A average the squared image
+lengths over the two signs and then the omitted Gaussian coordinates.
+The result is the eigenvalue plus 1/4. Scalar convexity gives the
+same power bound without any matrix convexity assumption. Conditioning
+on the full operand instead would lose the independent variance step.
+
+The replay convolves six Gaussian square moments independently of
+the radial integral. Orders 0 through 32 agree. The final inequality
+checks against the dimension-eight Gaussian mean from norm composition.
+It tests a finite case of the comparison, separate from passage to
+the limit.
+
+```python
+from fractions import Fraction as F
+from math import prod,comb,factorial as fac
+# Six squares of independent N(0,1/8) variables, shifted by 1/4.
+mom=[F(1,4**k) for k in range(33)]
+for _ in range(6):
+    mom=[sum(comb(k,j)*mom[k-j]*F(prod(range(1,2*j,2)),8**j) for j in range(k+1)) for k in range(33)]
+for k,v in enumerate(mom):
+    L=F(1,4)+F(1,4**(k+1))+v/2
+    assert L==F(1,4)+F(1+sum(comb(k,j)*fac(j+2) for j in range(k+1)),4**(k+1))
+    assert L*4**k/fac(k)>=F((k+1)*(k+2),4)
+    assert L<=F(prod(range(8,8+2*k,2)),8**k)
+print("33 orders pass")
+```
