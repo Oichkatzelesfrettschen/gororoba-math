@@ -1436,9 +1436,10 @@ any measurable choice of eigenvectors. Hence for k ≥ 1,
 For distinct nonzero low operand and input labels, each high bit
 pair p,q contributes (−1)^(p OR q) by doubling, since the lower
 operands are distinct and pure. Thus for high strings u,v the sign
-factor is i^(wt(u)+wt(v)+wt(u XOR v)). Removing input and output
-phases and applying the Walsh transform gives the cross product
-matrix of [GramQuaternionTail](../lean/GororobaMath/CayleyDickson/GramQuaternionTail.lean)
+factor is i^(wt(u)+wt(v)+wt(u XOR v)), a real sign. Multiplying the
+input v by i^(−wt(v)) and the output w = u XOR v by i^(−wt(w)), then
+applying the orthonormal Walsh transform on both sides, gives the cross
+product matrix of [GramQuaternionTail](../lean/GororobaMath/CayleyDickson/GramQuaternionTail.lean)
 at each frequency ξ, with entries built from the three amplitudes
 
     z_a = Σ_u (−1)^(ξ·u) i^wt(u) g_(a,u).
@@ -1450,14 +1451,17 @@ before the shift are 0,S,S with S = Σ_a |z_a|². Since 8S has the
 chi-square law with six degrees of freedom, E S^j = (j+2)!/(2·4^j).
 Summing h blocks and expanding (S+1/4)^k gives the stated bound for
 the Gaussian trace. Its mean equals the sphere mean times
-∏_{j=0}^{k−1}(1+2j/d) by independent radius and direction. This
-factor tends to one at fixed k. The sphere means converge to m_k by
-`GramLimit.limitMoments`. Order zero holds by total mass.
+E ‖g‖^(2k) = ∏_{j=0}^{k−1}(1+2j/d), by independent radius and direction
+and the chi-square law of d‖g‖². This factor tends to one at fixed k.
+The sphere means converge by `target_limit`, and `represents`
+identifies their limits with the m_k
+([GramAllOrders](../lean/GororobaMath/CayleyDickson/GramAllOrders.lean)).
+Order zero holds by total mass.
 
 The first four lower bounds, starting at order zero, are 1, 13/16,
 55/64 and 277/256. At orders one and two they lie below the Jensen
-bound m_k ≥ m_1^k = 1, so the comparison improves on it from order
-three. The comparison applies to convex increasing powers. A strict count would require a separate argument.
+bound m_k ≥ m_1^k = 1 (`moments_small` gives m_1 = 1), so the
+comparison improves on it from order three. The comparison applies to convex increasing powers. A strict count would require a separate argument.
 
 ### Exponential moments and endpoints
 
