@@ -1391,3 +1391,68 @@ give converging endpoints. With t = 2⁻ⁿ the window costs at most 41t²
 by cubing. Taking m = 1/(4t⁸) leaves the full width at most 64t²
 under the stated comparisons. The module supplies
 neither the Gaussian integrals nor a numerical value of the strict tail.
+
+## A shifted lower bound for all moments
+
+Here is a written argument pending independent review and formalization.
+Let m_k be the moments of limitingLaw. For every integer k ≥ 0,
+
+    m_k ≥ 1/4 + (1 + Σ_{j=0}^k binom(k,j) (j+2)!) / 4^(k+1).
+
+In particular m_k ≥ (k+2)! / 4^(k+1). The moment roots tend to
+infinity, so no bounded interval carries the law. Its exponential
+moment diverges at 4 by monotone convergence. Together with
+`factorial_bound` above, this puts the radius of the exponential
+generating function in [1,4]. The argument leaves its value open.
+
+Take d = 4h, h a power of two at least two. Use independent real
+Gaussian operand coordinates of variance 1/d and mean zero.
+Write L for left multiplication. Retain input and output indices with
+nonzero low two bits as in [Compressed Walsh coordinates](#compressed-walsh-coordinates).
+On this submatrix write L as A + B by separating operand labels with
+nonzero and zero low two bits, respectively.
+
+Condition on A. The independent centered B satisfies E[B*B] = I/4.
+Each of its h labels acts by a signed permutation of the retained
+indices, and mixed products have mean zero. Thus the conditional
+expected compressed Gram matrix is A*A + I/4. This shift keeps the
+mean energy of the omitted operand labels.
+
+Use an orthonormal eigenbasis of A*A on the retained input and the
+coordinate basis on the h remaining inputs. For each such unit vector v,
+scalar Jensen on the spectral weights gives
+
+    ⟨v,(L*L)^k v⟩ ≥ ‖L v‖^(2k).
+
+For retained inputs project the output to the retained rows, then
+apply conditional scalar Jensen to the squared norm. For the other
+inputs apply unconditional Jensen, using E ‖L v‖² = 1 for a basis
+vector. Equivalently, for each fixed A integrate over B in the first
+inequality before taking the trace in the chosen basis. This avoids
+any measurable choice of eigenvectors. Hence for k ≥ 1,
+
+    E tr((L*L)^k)/d ≥ 1/4 + E tr((A*A + I/4)^k)/d.
+
+For distinct nonzero low operand and input labels, each high bit
+pair p,q contributes (−1)^(p OR q) by doubling, since the lower
+operands are distinct and pure. Thus for high strings u,v the sign
+factor is i^(wt(u)+wt(v)+wt(u XOR v)). Removing input and output
+phases and applying the Walsh transform gives the cross product
+matrix of [GramQuaternionTail](../lean/GororobaMath/CayleyDickson/GramQuaternionTail.lean)
+at each frequency ξ, with entries built from the three amplitudes
+
+    z_a = Σ_u (−1)^(ξ·u) i^wt(u) g_(a,u).
+
+Half the strings have even weight. The six real components at one
+frequency are independent normals of variance 1/8. No independence
+between frequencies is needed. By `block_gram`, the three eigenvalues
+before the shift are 0,S,S with S = Σ_a |z_a|². Since 8S has the
+chi-square law with six degrees of freedom, E S^j = (j+2)!/(2·4^j).
+Summing h blocks and expanding (S+1/4)^k gives the stated bound for
+the Gaussian trace. Its mean equals the sphere mean times
+∏_{j=0}^{k−1}(1+2j/d) by independent radius and direction. This
+factor tends to one at fixed k. Order zero holds by total mass.
+
+The first four lower bounds, starting at order zero, are 1, 13/16,
+55/64 and 277/256. The comparison applies to convex increasing
+powers. A strict count would require a separate argument.
