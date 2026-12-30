@@ -37,6 +37,20 @@ Iceman, Iceman contributor and Mistral 5 Flash read 2ad34fffb. Mistral answered 
 | 9 | Iceman: list addition concatenates in the replay | Boundary: the block runs as printed |
 | 10 | Iceman contributor: all four dot products may vanish | Boundary: a hypothesis on sampled cases, outside the three claims |
 
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read 04b585e4f and answered "fix first".
+It let all 16 dispositions stand.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the replay accepts a zero or a repeated second annihilator | Fixed: it asserts that the two are orthogonal and of equal length |
+| 2 | the rank 60 has no computation in the change | Fixed: the replay computes it over the integers |
+| 3 | the two named theorems do not state the span | Fixed: `mul_mul_eq_iff_mem_unitPlane` is named |
+| 4 | the replay tests z·z in place of z² | Fixed: it tests both |
+| 5 | hypothesis: the construction holds for every nonzero norm | Boundary: scaling carries the unit case over, and the page states the case Corollary 4.5 needs |
+
 ## Replay
 
 The printed block passes its 70 cases at levels 3 to 7 with the added assertion. The written argument has no Lean proof.

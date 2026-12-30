@@ -290,6 +290,7 @@ fail at level five. For a = e₁ + e₂ + e₁₂ + e₂₅ and u = e₁₆,
 ker(L_a² + 4I) is the span of 1, a, au and u. The kernel equals that
 span, so the perpendicular eigenvector of Theorem 3.5 does not exist.
 The kernel dimension is four, below eight. See [UnitEigenspace](../lean/GororobaMath/CayleyDickson/UnitEigenspace.lean),
+`mul_mul_eq_iff_mem_unitPlane` for the span,
 `exists_doublyPure_without_perp_eigenvector` and `finrank_unit_eigenspace`.
 
 Existence predates this certificate. [Pixton, Lemmas 2.7 and 4.3,
@@ -304,8 +305,10 @@ report a computer calculation for another level-five example.
 The proof on pp. 22-23 uses the failed theorem. For example, the pair
 (3a + 8u, 4a − 6u) divided by 10 is left regular by
 `injective_mulLeft_rotated_pair` at r = 3/5 and s = 4/5, scaled by 1/2. The assertion allows a different
-partner. Here is a written argument, pending independent review and
-formalization.
+partner. The rest of this section is a written argument. It has no
+machine-checked proof, and a README table, a record or a claim row
+may cite it only after a Lean proof
+([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
 
 Use (p,q)(c,d) = (pc − d* q, dp + q c*). Write a pure unit of A_n,
 n ≥ 3, as α = (x,s+y) with x,y pure in A_(n−1) and s real.
@@ -348,7 +351,8 @@ the real left nullity of (α,β) is at least two. This supplies the
 zero divisor required by Corollary 4.5.
 
 For an integer check take α = a+u and β = au+e₃, omitting their
-common divisor √5. Left multiplication has rank 60. Changing the
+common divisor √5. Left multiplication has rank 60 of 64, which the
+check below computes. Changing the
 sign of G(T) in w gives a nonzero product when s ≠ 0, since the
 two contributions of u and i(b,0) then add.
 
@@ -371,7 +375,8 @@ pq is −p · q, and pq + qp = −2 p · q has pure part zero. Hence
 
 All four inputs are pure. This step needs the conjugated dot constraint
 even though zW vanishes. The vector iW meets the same constraints, so
-(−d,c) is a second annihilator, independent of (c,d) over the reals.
+(−d,c) is a second annihilator. It is orthogonal to (c,d) and as long,
+so the two are independent over the reals.
 The real left nullity is at least two without the rank formula. The choice of b uses only two real equations
 in three quaternion coordinates, including when x and y are dependent.
 The construction supplies one partner and leaves the stronger assertion
@@ -412,7 +417,7 @@ for n in range(3,8):
             z=add(alpha,scale(1j,beta))
             assert sum(a*a for a in z)==0
             w=add(scale(3,R+scale(1j,R)),T+scale(-1j,T))
-            assert not any(cd_mul(z,w))
+            assert not any(cd_mul(z,w)) and not any(cd_mul(z,z))
             bad=add(scale(3,R+scale(1j,R)),scale(-1,T+scale(-1j,T)))
             assert bool(any(cd_mul(z,bad)))==bool(s)
             norm=sum(int(a.real)**2+int(a.imag)**2 for a in z)
@@ -422,7 +427,15 @@ for n in range(3,8):
             assert any(y0) and not any(cd_mul(alpha+beta,y0))
             y1=[-int(a.imag) for a in W]+[int(a.real) for a in W]
             assert not any(cd_mul(alpha+beta,y1))
+            assert sum(map(int.__mul__,y1,y1))==sum(map(int.__mul__,y0,y0)) and not sum(map(int.__mul__,y0,y1))
             raw=[int(a.real) for a in w]+[int(a.imag) for a in w]
             assert bool(any(cd_mul(alpha+beta,raw)))==bool(h)
     print(n,'ok')
+from flint import fmpz_mat
+def unit(*places):return [int(i in places) for i in range(32)]
+a,u=unit(1,2,12,25),unit(16)
+pair=add(a,u)+add(cd_mul(a,u),unit(3))
+rows=[cd_mul(pair,[int(i==j) for i in range(64)]) for j in range(64)]
+assert fmpz_mat([[int(v) for v in row] for row in rows]).rank()==60
+print('rank 60 of 64')
 ```
