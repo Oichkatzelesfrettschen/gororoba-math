@@ -1451,11 +1451,13 @@ chi-square law with six degrees of freedom, E S^j = (j+2)!/(2·4^j).
 Summing h blocks and expanding (S+1/4)^k gives the stated bound for
 the Gaussian trace. Its mean equals the sphere mean times
 ∏_{j=0}^{k−1}(1+2j/d) by independent radius and direction. This
-factor tends to one at fixed k. Order zero holds by total mass.
+factor tends to one at fixed k. The sphere means converge to m_k by
+`GramLimit.limitMoments`. Order zero holds by total mass.
 
 The first four lower bounds, starting at order zero, are 1, 13/16,
-55/64 and 277/256. The comparison applies to convex increasing
-powers. A strict count would require a separate argument.
+55/64 and 277/256. At orders one and two they lie below the Jensen
+bound m_k ≥ m_1^k = 1, so the comparison improves on it from order
+three. The comparison applies to convex increasing powers. A strict count would require a separate argument.
 
 ### Exponential moments and endpoints
 
