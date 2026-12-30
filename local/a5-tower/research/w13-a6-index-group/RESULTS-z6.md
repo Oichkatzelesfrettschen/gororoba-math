@@ -29,7 +29,8 @@ controls and 200 bumped points all had rank 30. The signed map kept
 the saved record succeeded and a zeroed first point failed the shape
 check. The digest of `dump(strip_meta(p0))` is
 `31436b0d2cad5d1e109a10292f80d0fa34b765f26bcd03dd4d78ffdbcfc68f50`.
-The producer reports 454.3 seconds and 60 MiB peak RSS.
+The producer reports 454.3 seconds and 60 MiB peak RSS on the host of
+the run. A second host takes 208.8 seconds and 73 MiB.
 
 ## P1 did not pass
 
@@ -59,12 +60,15 @@ The diagnostic run takes 218.3 seconds with 1968 MiB peak RSS.
 The five block times in table order are 19.5, 19.6, 19.3, 17.8 and
 18.5 seconds. The smaller sample takes 13.9 seconds. The valid map,
 bit swap, wrong signs and sums take 16.8, 17.3, 21.9 and 23.5 seconds.
-This is within P1e on this host. No conclusion on higher degrees,
+This is within P1e on the host of the run. On a second host the first
+replay block takes 288.2 seconds with 2137 MiB peak RSS and gives the
+same ranks and the same exception. No conclusion on higher degrees,
 rare strata or ranks at larger sample sizes follows.
 
 ## Replay
 
-Linux, Python 3.12.16, NumPy 2.3.5, python-flint 0.9.0. In this directory
+Linux, Python 3.12.16, NumPy 2.3.5, python-flint 0.9.0; the second host
+runs Python 3.14.10 and NumPy 2.5.5. In this directory
 choose a fresh scratch directory for the records.
 
 ```sh
