@@ -28,13 +28,16 @@ The prospective checks were persistence and quadratic separation for
 m = 2 + 13·29·37 k, k any integer, loss off the slice, and skew
 nullities 3,5,9 at quartic roots. The last prediction needs a
 qualification. At t = 3 modulo 13 the measured nullities are 5,11,23.
-Here Q also vanishes. At t = 35 and 39 modulo 41, Q takes values 37
+Here Q also vanishes, so z² = 0 and z lies in its own annihilator. The
+pattern 3·2^(j+1) − 1 predicts 47 at the next size, which the replay
+confirms. It has no proof here. At t = 35 and 39 modulo 41, Q takes values 37
 and 15 and both rows give 3,5,9. All three tests use m = 2.
 
 ## Arithmetic over the two base fields
 
 The following squarefree factor degrees hold throughout the progression
-because reduction at the three primes removes k.
+because reduction at the three primes removes k. The leading
+coefficients 4 of Q and 8 of G are units there, so no degree drops.
 
 | Prime | Q | G |
 |---|---|---|
@@ -88,18 +91,19 @@ Starting at f₅ = ±QG, induction gives
 Reduction preserves the same two root orbits at every level.
 Multiplicities do not create extra points.
 
-Over characteristic zero fix a quartic root. Q is nonzero there by
-irreducibility and degree. Let C_z be the pure projection of left
+Over characteristic zero fix a quartic root. It is simple since G is
+irreducible, and Q is nonzero there by irreducibility and degree. Let C_z be the pure projection of left
 multiplication on pure inputs. Its nullity at level five is three.
 Indeed z is in its kernel, and deleting index 1 gives a Pfaffian
 ±QG since z₁ = 1. At a simple root the even minor has corank two,
 since corank at least four would kill every Pfaffian derivative by
-expansion in entries. So this minor has rank n−2 for its even size n,
-and C_z has rank n−2 or n. In the second case its kernel is the line
-of z, and the signed Pfaffians of its n×n principal minors form a
-nonzero kernel vector, hence a nonzero multiple of z. Its entry at
-index 1 is ±QG = 0 while z₁ = 1, a contradiction. The rank is n−2 and
-the nullity is three. The same argument works at the two roots modulo 41.
+expansion in entries. So this 14 by 14 minor has rank 12, and the skew
+matrix C_z has rank 12 or 14. Suppose it is 14, so that the kernel is
+the line of z. Take v with v₁ = 0 whose image C_z v vanishes off index
+1. Then 0 = zᵀC_z v = (C_z v)₁, so v lies in the kernel and v = 0 since
+z₁ = 1. The minor would be invertible, a contradiction. The rank is 12
+and the nullity is three. The same argument works at the two roots
+modulo 41, which are simple.
 
 If the skew nullity is h, full left multiplication has nullity h−1.
 On the span of 1 and z it is invertible since z² = −Q. On the pure
@@ -121,6 +125,7 @@ for any integral z₁₆ congruent to one modulo 29.
 
 Run the Python block with SymPy 1.14.0 and assertions enabled. It passes
 under Python 3.12.16 and 3.14.10. The deleted minor has size n−2 for a basis of size n.
+The size parameter n of the code is 2^(level−1).
 Rational Pfaffian elimination and interpolation use the degree bound
 n/2−2 from z₁ = 1. Values at 15 and 16 are held out.
 
@@ -193,8 +198,11 @@ def check():
         assert [int(r.nth(j))%p for j in range(4)]==want
     for p,a,want in [(13,3,[5,11,23]),(41,35,[3,5,9]),(41,39,[3,5,9])]:
         assert G.eval(a)%p==0 and (Q.eval(a)%p==0)==(p==13)
+        assert G.diff().eval(a)%p
         assert [n-1-DomainMatrix.from_list(matrix(n,a,2),GF(p)).rank()
                 for n in (16,32,64)]==want
+    # Prediction 3*2^(j+1)-1 at the shared root, made at sizes 16 to 64.
+    assert 127-DomainMatrix.from_list(matrix(128,3,2),GF(13)).rank()==47
     print("section checks pass")
 
 check()
@@ -217,7 +225,9 @@ is a square. Thus the field degree is four by two successive quadratic
 extensions. Gauss's lemma in both directions applies since the
 leading coefficients in m and t are nonzero constants.
 
-Remove from the complex m-line the discriminant and resultant zeros.
+Both leading coefficients in t are constants, so no root goes to
+infinity at a finite m. Remove from the complex m-line the
+discriminant and resultant zeros.
 The latter form a finite set since Q and G are coprime at m = 2.
 The quartic cover is connected by irreducibility, so its action on
 the four sheets is transitive. Loops about finite punctures generate
