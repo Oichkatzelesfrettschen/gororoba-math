@@ -282,3 +282,160 @@ citations, and their proofs were not replayed here.
 The search covered the Mathlib tree and open pull requests, the repositories
 above, the Archive of Formal Proofs and GitHub code search. The Lean
 Reservoir index was not searched.
+
+## A partner for a pure unit
+
+[Moreno, Theorem 3.5 and Corollary 3.6](https://arxiv.org/pdf/math/0512517)
+fail at level five. For a = e₁ + e₂ + e₁₂ + e₂₅ and u = e₁₆,
+ker(L_a² + 4I) is the span of 1, a, au and u. The kernel equals that
+span, so the perpendicular eigenvector of Theorem 3.5 does not exist.
+The kernel dimension is four, below eight. See [UnitEigenspace](../lean/GororobaMath/CayleyDickson/UnitEigenspace.lean),
+`mul_mul_eq_iff_mem_unitPlane` for the span,
+`exists_doublyPure_without_perp_eigenvector` and `finrank_unit_eigenspace`.
+
+Existence predates this certificate. [Pixton, Lemmas 2.7 and 4.3,
+pp. 862-863 for the latter proof](https://doi.org/10.1515/FORUM.2009.042)
+gives minimum alternator dimension four at every level from five and
+allows removal of the component in the span of 1 and u.
+[Biss, Christensen, Dugger and Isaksen, Question 9.2](https://arxiv.org/pdf/0905.2987#page=17)
+report a computer calculation for another level-five example.
+
+### Corollary 4.5
+
+The proof on pp. 22-23 uses the failed theorem. For example, the pair
+(3a + 8u, 4a − 6u) divided by 10 is left regular by
+`injective_mulLeft_rotated_pair` at r = 3/5 and s = 4/5, scaled by 1/2. The assertion allows a different
+partner. The rest of this section is a written argument. It has no
+machine-checked proof, and a README table, a record or a claim row
+may cite it only after a Lean proof
+([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
+
+Use (p,q)(c,d) = (pc − d* q, dp + q c*). Write a pure unit of A_n,
+n ≥ 3, as α = (x,s+y) with x,y pure in A_(n−1) and s real.
+Choose a unit b in the imaginary part of the embedded quaternions
+perpendicular to x and y. Two linear constraints leave at least one
+dimension. Both left and right multiplication by b square to −I.
+Indeed this holds in the quaternions, and the lift gives
+(b,0)(c,d) = (bc, db) and (c,d)(b,0) = (cb, −db), so the squares stay
+−I at each level by induction.
+Then β = (−y+s b,x) is pure, perpendicular to α and of norm one.
+
+Extend scalars to the complex numbers, extending star and the dot
+product linearly and bilinearly, respectively. Write i for the scalar
+imaginary unit, u = (0,1), F(p) = (p,ip), G(p) = (p,−ip).
+Put X = x−iy. Then z = α+iβ = F(X)+s(u+i(b,0)).
+Take R = X if X ≠ 0, and otherwise take any nonzero real pure R
+perpendicular to b, which exists since A_(n−1) has at least three pure
+coordinates. Put T = bR and w = F(R)+G(T).
+
+The vectors R and T are pure and perpendicular to each other and
+to b, by skew symmetry of multiplication by a pure element.
+Also bT = −R, so T ≠ 0. Doubling gives
+
+    F(X)F(R) = 0,       F(X)G(T) = 0,
+    u w = i F(R) − i G(T),
+    (b,0) w = G(bR) + F(bT) = G(T) − F(R).
+
+The first line uses X = 0 or X = R, with F(R)² = 0 and
+RT + TR = −2 R·T = 0. Thus zw = 0. If s ≠ 0, only z has a nonzero u
+coordinate. If s = 0, z lies in the image of F while w has a
+nonzero G component. In either case z and w are independent.
+
+Also z² = 0, since z is pure and z·z = 0 by the equal norms of α and β
+and their orthogonality. Taking pure parts of products gives
+C_z z = C_z w = 0, where C_z is the matrix `czComplexPlus α β`.
+The matrix has size 2ⁿ−1, so its rank is at most 2ⁿ−3.
+By [CzComplexKernel](../lean/GororobaMath/CayleyDickson/CzComplexKernel.lean),
+`rank_czComplexPlus` and `nullity_mk_add_two_rank_add_four`,
+the real left nullity of (α,β) is at least two. This supplies the
+zero divisor required by Corollary 4.5.
+
+For an integer check take α = a+u and β = au+e₃, omitting their
+common divisor √5. Left multiplication has rank 60 of 64, which the
+check below computes. Changing the
+sign of G(T) in w gives a nonzero product when s ≠ 0, since the
+two contributions of u and i(b,0) then add.
+
+### Direct real check of the partner
+
+The complex argument also gives an explicit nonzero real annihilator
+without a rank formula. Use the bilinear dot above and write a bar for
+scalar complex conjugation. Set
+
+    W = (bar z · z) w − (bar z · w) z = c + i d.
+
+Here bar z · z is positive, so independence makes W nonzero even if X
+is isotropic. Since z² = 0 and zw = 0, also zW = 0. Its pure part
+gives α × c = β × d and α × d = −β × c, where × is the pure
+projection of multiplication. The equality bar z · W = 0 gives
+α · c = −β · d and α · d = β · c. For pure p and q the scalar part of
+pq is −p · q, and pq + qp = −2 p · q has pure part zero. Hence
+
+    (α,β)(c,d) = (αc + dβ, dα − βc) = (0,0).
+
+All four inputs are pure. This step needs the conjugated dot constraint
+even though zW vanishes. The vector iW meets the same constraints, so
+(−d,c) is a second annihilator. It is orthogonal to (c,d) and as long,
+so the two are independent over the reals.
+The real left nullity is at least two without the rank formula. The choice of b uses only two real equations
+in three quaternion coordinates, including when x and y are dependent.
+The construction supplies one partner and leaves the stronger assertion
+for every alternative unit open.
+
+The following check uses the doubling routine in
+`local/a5-tower/research/w13-a6-index-group`, which PYTHONPATH must
+name. It takes b of norm three, and with it three times the w above, to
+keep integers. It passes 70 cases,
+including X = 0, a nonzero isotropic X, s = 0 and a nonzero newest
+coordinate. Reversing
+the G term fails exactly when s is nonzero. Using w in place of W
+fails exactly when bar z · w is nonzero. The final real products
+use integers. The intermediate complex coordinates are small Gaussian
+integers exactly representable in binary64.
+
+```python
+from z6_line_sections import cd_mul
+def add(x,y):return [a+b for a,b in zip(x,y,strict=True)]
+def scale(c,x):return [c*a for a in x]
+for n in range(3,8):
+    d=2**(n-1)
+    b=[0,1,2,2]+[0]*(d-4)
+    for s in (0,3,-6):
+        for j in range(5):
+            x,y=([0,2*k,-k,0]+[(l*l+k*l)%7-3 for l in range(4,d)] for k in (j,j+1))
+            if j==0:x=y=[0]*d
+            if j==4:x,y=([0,6,-3,0]+[0]*(d-4),[0,2,4,-5]+[0]*(d-4))
+            if not s and not any(x+y):continue
+            assert not sum(map(int.__mul__,x,b)) and not sum(map(int.__mul__,y,b))
+            X=add(x,scale(-1j,y))
+            assert (sum(a*a for a in X)==0)==(j in (0,4))
+            R=X if any(X) else [0,2,-1,0]+[0]*(d-4)
+            U=cd_mul(b,R)
+            T=U
+            alpha=x+[s]+y[1:]
+            beta=add(scale(-1,y),scale(s//3,b))+x
+            z=add(alpha,scale(1j,beta))
+            assert sum(a*a for a in z)==0
+            w=add(scale(3,R+scale(1j,R)),T+scale(-1j,T))
+            assert not any(cd_mul(z,w)) and not any(cd_mul(z,z))
+            bad=add(scale(3,R+scale(1j,R)),scale(-1,T+scale(-1j,T)))
+            assert bool(any(cd_mul(z,bad)))==bool(s)
+            norm=sum(int(a.real)**2+int(a.imag)**2 for a in z)
+            h=sum(a.conjugate()*b for a,b in zip(z,w))
+            W=add(scale(norm,w),scale(-h,z))
+            y0=[int(a.real) for a in W]+[int(a.imag) for a in W]
+            assert any(y0) and not any(cd_mul(alpha+beta,y0))
+            y1=[-int(a.imag) for a in W]+[int(a.real) for a in W]
+            assert not any(cd_mul(alpha+beta,y1))
+            assert sum(map(int.__mul__,y1,y1))==sum(map(int.__mul__,y0,y0)) and not sum(map(int.__mul__,y0,y1))
+            raw=[int(a.real) for a in w]+[int(a.imag) for a in w]
+            assert bool(any(cd_mul(alpha+beta,raw)))==bool(h)
+    print(n,'ok')
+from flint import fmpz_mat
+def unit(*places):return [int(i in places) for i in range(32)]
+a,u=unit(1,2,12,25),unit(16)
+pair=add(a,u)+add(cd_mul(a,u),unit(3))
+rows=[cd_mul(pair,[int(i==j) for i in range(64)]) for j in range(64)]
+assert fmpz_mat([[int(v) for v in row] for row in rows]).rank()==60
+print('rank 60 of 64')
+```
