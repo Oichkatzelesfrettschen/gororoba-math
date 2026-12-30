@@ -189,3 +189,65 @@ def check():
 
 check()
 ```
+
+## Varying the intercept over the complex numbers
+
+A separate argument gives geometric monodromy S₂ × S₄ for the A₅
+line sections. This uses the polynomials themselves, independently
+of the finite histograms. The predicted test was that the two
+discriminants in t have simple, disjoint zeros as functions of m.
+The exact degrees are 2 and 12. The checks below pass.
+
+First G is irreducible over C(m). Regard it initially as a polynomial
+in m over C(t). Put D = UV − W². A root yields √D up to sign, and
+then m+t is a square root of −(U+V)+2√D for one choice of sign.
+D has four simple roots. The norm of this last radicand is
+(U−V)²+4W², also with four simple roots. Neither rational function
+is a square. Thus the field degree is four by two successive quadratic
+extensions. Gauss's lemma in both directions applies since the
+leading coefficients in m and t are nonzero constants.
+
+Remove from the complex m-line the discriminant and resultant zeros.
+The latter form a finite set since Q and G are coprime at m = 2.
+The quartic cover is connected by irreducibility, so its action on
+the four sheets is transitive. Loops about finite punctures generate
+the fundamental group. A simple discriminant zero gives a single
+double root and a transposition. Indeed a gcd with the derivative
+of degree at least two forces at least a double determinant zero in
+the Sylvester matrix. The two colliding roots then form a local
+quadratic with simple discriminant zero, so its square root changes
+sign around the loop. Disjoint discriminants keep the other factor
+unramified there. A puncture due solely to the resultant gives
+identity on each set of sheets.
+
+The quartic transpositions therefore act alone and generate S₄,
+since their edge graph is connected by transitivity and swaps along
+paths generate all swaps. The independent quadratic swap supplies
+S₂. These same loops occur inside the space of all ordered affine
+lines a+tb of full, separable, coprime degrees. Its monodromy cannot
+exceed the product because Q and G are labeled globally. Thus that
+larger family has the same geometric group in characteristic zero.
+
+This does not fix a single number field across specializations or
+imply a finite-prime distribution. At A₆ the nonzero remainder at
+z₁₆ = 1 rules out generic divisibility by this G in the transverse
+family, since division by G uses only the constant leading coefficient
+8. It does not exclude other special fibers or determine the A₆ group.
+
+```python
+from sympy import symbols,discriminant,Poly
+m,t=symbols('m t')
+U,V,W=t*t+5,2*t*t+2*t+2,4*t+1
+Q=U+V+(t+m)**2
+G=Q**2-4*(U*V-W**2)
+D=Poly(discriminant(G,t),m)
+E=Poly(discriminant(Q,t),m)
+print(D.degree(),D.gcd(D.diff()),D.gcd(E),E.gcd(E.diff()))
+print(D.factor_list())
+for A in [U*V-W**2,(U-V)**2+4*W**2]:
+    f=Poly(A,t)
+    assert f.degree()==4 and f.gcd(f.diff()).degree()==0
+assert D.degree()==12 and E.degree()==2
+assert all(g.degree()==0 for g in (D.gcd(D.diff()),D.gcd(E),E.gcd(E.diff())))
+print("all branch checks pass")
+```
