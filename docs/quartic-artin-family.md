@@ -2,7 +2,10 @@
 
 This written argument awaits independent review. It concerns the
 reduced roots on specified lines. It gives no factorization of the
-ambient hypersurface and no automorphy claim.
+ambient hypersurface and no automorphy claim. Level n means A_n of
+dimension 2^n. A doubly pure element (p,q) of A_n is the complex vector
+z = p + iq on the 2^(n−1) − 1 pure coordinates of A_(n−1), so level
+five has 15 coordinates and concerns zero divisors of A₅.
 
 ## Section and predictions
 
@@ -74,7 +77,10 @@ one constant summand. No count of the ambient strata is used.
 ## Persistence and kernel dimension
 
 By the [restriction identity](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/main/docs/evidence/stiefel-pfaffian-higher/README.md#shape-modulo-q),
-setting every added coordinate to zero gives f_(n+1) = ±Q f_n².
+f_(n+1) = ±Q f_n(u+iv) f_n(u−iv) at z = (u,v) with the newest
+coordinate zero (step 3 there). Setting every added coordinate to zero
+is the case v = 0, which gives the polynomial identity
+f_(n+1) = ±Q f_n².
 Starting at f₅ = ±QG, induction gives
 
     f_(5+j) = ± Q^(2^(j+1)−1) G^(2^j).
@@ -88,8 +94,12 @@ multiplication on pure inputs. Its nullity at level five is three.
 Indeed z is in its kernel, and deleting index 1 gives a Pfaffian
 ±QG since z₁ = 1. At a simple root the even minor has corank two,
 since corank at least four would kill every Pfaffian derivative by
-expansion in entries. Adding back index 1 adds one kernel dimension
-because z₁ = 1. The same argument works at the two roots modulo 41.
+expansion in entries. So this minor has rank n−2 for its even size n,
+and C_z has rank n−2 or n. In the second case its kernel is the line
+of z, and the signed Pfaffians of its n×n principal minors form a
+nonzero kernel vector, hence a nonzero multiple of z. Its entry at
+index 1 is ±QG = 0 while z₁ = 1, a contradiction. The rank is n−2 and
+the nullity is three. The same argument works at the two roots modulo 41.
 
 If the skew nullity is h, full left multiplication has nullity h−1.
 On the span of 1 and z it is invertible since z² = −Q. On the pure
@@ -109,8 +119,8 @@ for any integral z₁₆ congruent to one modulo 29.
 
 ## Exact replay
 
-Run the Python block with Python 3.12.16 and SymPy 1.14.0, assertions
-enabled. The deleted minor has size n−2 for a basis of size n.
+Run the Python block with SymPy 1.14.0 and assertions enabled. It passes
+under Python 3.12.16 and 3.14.10. The deleted minor has size n−2 for a basis of size n.
 Rational Pfaffian elimination and interpolation use the degree bound
 n/2−2 from z₁ = 1. Values at 15 and 16 are held out.
 
