@@ -123,3 +123,35 @@ for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),
         hist[31-nmod_mat(62,31,[x for row in rows for x in row],p).rank()]+=1
     print(hist)
 ```
+
+## Direct incidence on the full transported half
+
+The follow-up prediction was 4096 passes each for the identity and
+the signed map, zero each for the wrong maps. All four counts agree.
+For a nonzero decomposable bivector form P = uvᵀ − vuᵀ. Its image is
+the plane spanned by u and v. Directly test C_(gz) P' = 0 where P'
+comes from the transported bivector and gz is the transported source.
+This tests the actual incidence without a block rank comparison.
+Unlike the earlier joint kernel calculation it does not rule out a
+different source on the extra rows. The two tests agree on the first
+200. The largest dot product is bounded by 31·65520², inside int64.
+The result leaves P1f failed.
+
+```python
+from z6_line_sections import *
+p=65521
+r=json.load(open('/tmp/math-section-p0.json'))
+zs=[list(map(int,pt['z'].split())) for pt in r['points']]
+pl=plucker_points(zs,p)[4096:]
+pi=order7_map()
+for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),[1]*32),(pi,[1]*32)]:
+    images=transport_bivectors(pl,perm,sg,p)
+    accepted=0
+    for z,row in zip(zs[4096:],images,strict=True):
+        w=[0]*31
+        for j in range(1,32):w[perm[j]-1]=sg[j]*z[j-1]%p
+        P=np.zeros((31,31),dtype=np.int64)
+        P[np.triu_indices(31,1)]=row
+        accepted+=int(not ((np.array(cz_rows(w,p))@(P-P.T))%p).any())
+    print(accepted)
+```
