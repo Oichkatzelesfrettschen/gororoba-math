@@ -31,7 +31,21 @@ Iceman, Iceman contributor and Mistral 5 Flash read e01f75636. Iceman answered "
 | 6 | Iceman contributor: the trace on the retained space can be misread | Boundary: the text places A on the retained submatrix and counts the remaining inputs apart |
 | 7 | Mistral: a blow-up rate of 32e/(4−t)³ follows | Boundary: it follows from the closed form in the text |
 
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read 0af1e09c5 and answered "proceed".
+It let all 11 dispositions stand.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | "no Lean proof" is too wide for the block step and the spectrum | Fixed below |
+| 2 | the third replay builds the part A alone | Fixed: the page says so |
+| 3 | its coordinates are unseeded | Fixed |
+| 4 | the passage to the limit along d = 4h is implicit | Fixed |
+| 5 | consequence: A has rank at most 2h | Boundary: it follows from `block_gram`, and the bound does not need it |
+
 ## Replays
 
-The convolution block prints "33 orders pass". The block replay prints "one cross product block per frequency". The argument
-has no Lean proof.
+The convolution block prints "33 orders pass". The block replay prints "one cross product block per frequency". The bound has
+no Lean proof. The block step and the spectrum have one each, `retained_action` and `block_gram`.

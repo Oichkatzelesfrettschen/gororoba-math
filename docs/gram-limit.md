@@ -1394,7 +1394,9 @@ neither the Gaussian integrals nor a numerical value of the strict tail.
 
 ## A shifted lower bound for all moments
 
-Here is a written argument pending independent review and formalization.
+This is a written argument. It has no machine-checked proof, and a
+README table, a record or a claim row may cite it only after a Lean proof
+([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
 Let m_k be the moments of limitingLaw. For every integer k ≥ 0,
 
     m_k ≥ 1/4 + (1 + Σ_{j=0}^k binom(k,j) (j+2)!) / 4^(k+1).
@@ -1459,7 +1461,8 @@ the Gaussian trace. Its mean equals the sphere mean times
 E ‖g‖^(2k) = ∏_{j=0}^{k−1}(1+2j/d), by independent radius and direction
 and the chi-square law of d‖g‖². So the sphere mean is at least the
 bound divided by this factor, which tends to one at fixed k.
-The sphere means converge to the m_k by `sphere_moments`
+Let d = 4h run through the powers of two from 8. The sphere means
+converge to the m_k along all levels, so along these, by `sphere_moments`
 ([GramMeanWindow](../lean/GororobaMath/CayleyDickson/GramMeanWindow.lean)),
 and `represents` makes the m_k the moments of the law
 ([GramAllOrders](../lean/GororobaMath/CayleyDickson/GramAllOrders.lean)).
@@ -1516,8 +1519,9 @@ for k,v in enumerate(mom):
 print("33 orders pass")
 ```
 
-A third replay builds the retained submatrix entry by entry from a
-doubling routine, with random integer coordinates of nonzero low bits.
+A third replay builds the part A of the retained submatrix entry by
+entry from a doubling routine, with seeded integer coordinates of
+nonzero low bits.
 After the phases and an unnormalized Walsh transform every block between
 two frequencies is zero, and every diagonal block is h times the cross
 product matrix of z_a up to sign, at d = 8, 16 and 32. The arithmetic is
@@ -1529,6 +1533,7 @@ from z6_line_sections import cd_mul
 wt=lambda n:n.bit_count()
 phase=lambda n:(1,1j,-1,-1j)[n%4]
 low=(1,2,3)
+random.seed(0)
 for h in (2,4,8):
     g=[random.randrange(-9,10) if i%4 else 0 for i in range(4*h)]
     col={(s,c):cd_mul(g,[int(i==4*s+c) for i in range(4*h)]) for s in range(h) for c in low}
