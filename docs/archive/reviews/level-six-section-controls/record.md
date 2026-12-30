@@ -29,6 +29,20 @@ Iceman and Iceman contributor answered "fix first" and Mistral 5 Flash "proceed"
 | 7 | the contrast with the joint kernel test reads inverted | Fixed |
 | 8 | the findings list of the validator is not reported | Boundary: a refused run writes no record, and the page gives the ranks the list derives from |
 
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read a57046f00 and answered "fix first".
+It let all 12 dispositions stand and recomputed every number of the page from the p0 record.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | "row 16" in the falsifier can read as a row of P | Fixed: it names P² and the diagonal |
+| 2 | three replays print counts they do not assert | Fixed: each asserts its counts |
+| 3 | the memory of the retained p0 record is a third figure | Boundary: the digest leaves the timing and the memory out, and the page names the host of each figure |
+| 4 | the second pass names no commit | Fixed: its fixes stand in a57046f00 |
+| 5 | consequence: the vanishing row caps every block other than 0 and 16 | Fixed: the page says so, for the sampled points |
+
 ## Replay
 
 The last Python block of the page ends with `[0, 8190] ranks agree`.

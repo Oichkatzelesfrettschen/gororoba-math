@@ -125,6 +125,7 @@ for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),
             for j in range(1,32):w[perm[j]-1]=sg[j]*v[j-1]%p
             rows.extend(cz_rows(w,p))
         hist[31-nmod_mat(62,31,[x for row in rows for x in row],p).rank()]+=1
+    require(hist=={(1 if sg!=[1]*32 or perm==list(range(32)) else 0):200},'joint nullity')
     print(hist)
 ```
 
@@ -137,8 +138,9 @@ the plane spanned by u and v. Directly test C_(gz) P' = 0 where P'
 comes from the transported bivector and gz is the transported source.
 This tests the actual incidence without a block rank comparison.
 It fixes the source to gz, so unlike the earlier joint kernel
-calculation it does not rule out a different source on the extra rows. The two tests agree on the first
-200. The largest dot product is bounded by 31·65520², inside int64.
+calculation it does not rule out a different source on the extra rows.
+The two tests agree on the first 200. The largest dot product is bounded
+by 31·65520², inside int64.
 The result leaves P1f failed.
 
 ```python
@@ -157,6 +159,7 @@ for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),
         P=np.zeros((31,31),dtype=np.int64)
         P[np.triu_indices(31,1)]=row
         accepted+=int(not ((np.array(cz_rows(w,p))@(P-P.T))%p).any())
+    require(accepted==(4096 if sg!=[1]*32 or perm==list(range(32)) else 0),'direct incidence')
     print(accepted)
 ```
 
@@ -176,14 +179,21 @@ product of ker C_z is c u₁₆v₁₆ for some scalar c, then for j ≠ 16
 On 8191 of the points the property holds with c = (z·z)/z₁₆². On the
 last one z₁₆ and coordinate 16 of the whole kernel are zero, so the row
 of P itself is zero. For the whole hypersurface the property is a
-hypothesis. A point of it with a nonzero entry in row 16 refutes it.
+hypothesis. A point of it with a nonzero entry off the diagonal in
+row 16 of P² refutes it.
+
+The entry (16, 16 XOR c) of P² lies in block c. So on these points each
+block c other than 0 and 16 holds a relation of this kind. The measured
+blocks 1, 2, 17 and 18 all read one below their bound, and block 16
+meets it. The equal ranks within the orbits of P1b follow from the row
+as well and are no separate sign of a symmetry.
 
 A signed permutation π that fixes 16 sends the entry (16,j) of P² to the
 entry (16,π(j)) up to sign, so it carries a vanishing row 16 to a
 vanishing row 16. Both wrong maps of P1f fix 16, though they move 17, so
 neither could raise the rank of block 1 on these points. The control was
-blind to them by construction. Block 16 pairs no index with 16, holds
-no such relation and meets its bound of 2395.
+blind to them by construction. Block 16 pairs no index with 16 and
+holds no such relation.
 
 Two predictions preceded the replay below, made after the ranks above.
 Row 16 vanishes on all 8192 points while row 17 does not, apart from its
@@ -218,7 +228,7 @@ for row in pl:
     P=(P-P.T)%p
     for k,i in enumerate((15,16)):
         rows[k]+=int(np.delete((P[i]@P)%p,[15,16] if k else 15).any())
-require(rows[0]==0 and rows[1]>8000,'row 16 of the square')
+require(rows==[0,8190],'rows 16 and 17 of the square')
 def swapped(i,j):
     m=list(range(32))
     m[i],m[j]=j,i
