@@ -1,0 +1,125 @@
+# Level-six line sections over two prime fields
+
+This run uses [the predictions](PREDICTIONS-z6.md) and
+[the producer](z6_line_sections.py) on main at
+`e8683196982163312135ec3450c3ab52ae65fe69`. Their SHA-256 digests are
+`96263ce2e38a29fba64f1faab6a4d6a9a8062794dc77dcfcac4ff3c406c9944d`
+and `261111b463ecc3567be828954fe9e071164726ddd892c4b2a68265c599ec2634`.
+The predictions name blocks 1, 2, 16, 17 and 18. Block 16 is fixed,
+and 18 is the orbit partner of 17.
+
+## P0
+
+Each row counts 14,000 lines. The last eight columns count lines by
+their number of distinct roots in the field.
+
+| p | Total roots | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 65521 | 13779 | 5184 | 5206 | 2534 | 852 | 181 | 35 | 6 | 2 |
+| 65537 | 13937 | 5170 | 5119 | 2637 | 824 | 187 | 54 | 9 | 0 |
+
+No identity failure or degree drop occurred. Both means fall within
+1 ± 0.035 and both rootless fractions within 0.36788 ± 0.017.
+These two statistics leave the monodromy group undetermined.
+
+All 8192 points from the first field passed the integer rank-28 and
+vanishing minor checks with no exclusions. The 200 linear-factor
+controls and 200 bumped points all had rank 30. The signed map kept
+200 of 200 points. Each wrong map kept zero. A second validation of
+the saved record succeeded and a zeroed first point failed the shape
+check. The digest of `dump(strip_meta(p0))` is
+`31436b0d2cad5d1e109a10292f80d0fa34b765f26bcd03dd4d78ffdbcfc68f50`.
+The producer reports 454.3 seconds and 60 MiB peak RSS.
+
+## P1 did not pass
+
+The command below reached the last wrong-map check in
+`validate_p1` and raised `ValueError: P1f wrong map keeps the rank`.
+It wrote no P1 record. That check applies only when block 1 has rank
+strictly below the Plucker bound. The diagnostic replay prints the
+raw values before invoking the same validator. These measurements
+do not constitute a validated P1 record.
+
+At 65521 every measured block has 3375 columns and 980 Plucker
+quadrics, giving the upper bound 2395. The ranks at 8192 points are
+
+| Block | 1 | 2 | 16 | 17 | 18 |
+|---|---:|---:|---:|---:|---:|
+| Rank | 2394 | 2394 | 2395 | 2394 | 2394 |
+
+Both predicted orbit pairs agree. Block 1 already has rank 2394 at
+6144 rows. The neighboring sums give 3375. Replacing the last 4096
+rows by the valid images gives 2394. **Both** wrong maps also give
+2394, below 2395. Thus P1f fails even though the sums break the
+bound. Equality of sampled ranks alone does not identify a symmetry.
+The Plucker array digest in the diagnostic run is
+`df297f00c6d8ea059a99584304cb98206bc86defcd19b49987d265c2d9cb8273`.
+
+The diagnostic run takes 218.3 seconds with 1968 MiB peak RSS.
+The five block times in table order are 19.5, 19.6, 19.3, 17.8 and
+18.5 seconds. The smaller sample takes 13.9 seconds. The valid map,
+bit swap, wrong signs and sums take 16.8, 17.3, 21.9 and 23.5 seconds.
+This is within P1e on this host. No conclusion on higher degrees,
+rare strata or ranks at larger sample sizes follows.
+
+## Replay
+
+Linux, Python 3.12.16, NumPy 2.3.5, python-flint 0.9.0. In this directory
+choose a fresh scratch directory for the records.
+
+```sh
+sha256sum -c PREDICTIONS-z6.sha256
+python3 -B z6_line_sections.py --self-test
+python3 -B z6_line_sections.py --out /tmp/math-section-p0.json --stage p0
+python3 -B z6_line_sections.py --out /tmp/math-section-p1.json --stage p1 --points /tmp/math-section-p0.json
+```
+
+The last command fails as described above. To inspect the ranks use
+
+```python
+import z6_line_sections as z
+from time import time
+import resource
+clock={}
+start=time()
+r=z.build_p1(z.P1_PARAMS,"/tmp/math-section-p0.json",clock)
+print(z.dump(r),flush=True)
+print(clock,time()-start,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024,flush=True)
+z.validate_p1(r)
+```
+
+## Exploratory check after P1f
+
+If u and v belong to ker C_z for a nonzero z, skew multiplication
+gives C_u z = C_v z = 0. The stacked matrix must have rank below 31.
+For the first 200 planes of the transported half, the joint nullity
+is one on all originals and all valid images. It is zero for all 200
+images under each wrong map. Thus both wrong maps leave the incidence
+condition on this sample, even when a degree-two rank fails to detect
+it. This later check leaves the registered failure in place.
+
+```python
+from z6_line_sections import *
+from collections import Counter
+p=65521
+r=json.load(open('/tmp/math-section-p0.json'))
+zs=[list(map(int,pt['z'].split())) for pt in r['points'][4096:4296]]
+# Reconstruct using the actual global counters.
+raw=[]
+for i,z in enumerate(zs,4096):
+    x,nl=nmod_mat(NZ,NZ,[v for row in cz_rows(z,p) for v in row],p).nullspace()
+    assert nl==3
+    cu=draw(f"a6z6p1/{i}",6,p)
+    raw.append([[sum(cu[k+off]*int(x[j,k]) for k in range(3))%p for j in range(NZ)] for off in (0,3)])
+pi=order7_map()
+for perm,sg in [(list(range(32)),[1]*32),(pi,sign_solution(pi)),(bit_swap_map(),[1]*32),(pi,[1]*32)]:
+    hist=Counter()
+    for pair in raw:
+        rows=[]
+        for v in pair:
+            w=[0]*31
+            for j in range(1,32):w[perm[j]-1]=sg[j]*v[j-1]%p
+            rows.extend(cz_rows(w,p))
+        hist[31-nmod_mat(62,31,[x for row in rows for x in row],p).rank()]+=1
+    print(hist)
+```
