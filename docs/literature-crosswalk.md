@@ -312,9 +312,9 @@ n ≥ 3, as α = (x,s+y) with x,y pure in A_(n−1) and s real.
 Choose a unit b in the imaginary part of the embedded quaternions
 perpendicular to x and y. Two linear constraints leave at least one
 dimension. Both left and right multiplication by b square to −I.
-Indeed this holds in the quaternions, and lifting b to (b,0) acts
-on the left by (L_b,R_b) and on the right by (R_b,−R_b), so the squares
-stay −I at each level by induction.
+Indeed this holds in the quaternions, and the lift gives
+(b,0)(c,d) = (bc, db) and (c,d)(b,0) = (cb, −db), so the squares stay
+−I at each level by induction.
 Then β = (−y+s b,x) is pure, perpendicular to α and of norm one.
 
 Extend scalars to the complex numbers, extending star and the dot
