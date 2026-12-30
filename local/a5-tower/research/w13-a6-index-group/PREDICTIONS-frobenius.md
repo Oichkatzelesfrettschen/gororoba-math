@@ -84,14 +84,29 @@ lexicographic order.
 | 65521 | 8080 | 801 | 79/4096 | 29/2048 | 19681/46080 |
 | 65537 | 8223 | 782 | 67/4096 | 29/3072 | 78799/184320 |
 
-The product model is closer on both samples. For A_6 the existing
-14,000-line samples give 13,779 and 13,937 roots and 5184 and 5170
-rootless lines, respectively. Both fractions lie in the registered
+The product model is closer on both samples, as registered. That
+comparison cannot fail. S₆ puts 1/6 + 1/5 + 1/18 = 19/45 on the types
+6, 1+5 and 3+3, which no union of a type of S₂ and a type of S₄ has.
+Every sample of good sections, whatever its distribution, is therefore
+at least 19/45 from S₆, and the product model is at exactly 19/45.
+The measured 0.4271 and 0.4275 sit on that floor of 0.4222.
+
+The ordered counts exclude one alternative. If the two sign characters
+agreed on every Frobenius class, the group would have index two and
+the cells 11 with 112, 11 with 4, and 2 with 1111, 13 or 22 would be
+empty. The first two hold 994 and 1040 lines. This check was read
+after the counts, so it is exploratory.
+
+For A_6 the 14,000-line samples of the producer
+`z6_line_sections.py` (stage p0) give 13,779 and 13,937 roots and 5184
+and 5170 rootless lines, respectively. Both fractions lie in the registered
 band 0.36788 ± 0.017. Neither is a full type comparison.
 
 ### Replay of A_5
 
-Run in this directory with Python 3.12.16, NumPy and python-flint 0.9.0.
+Run in this directory with NumPy and python-flint 0.9.0. The original run
+used Python 3.12.16, and a second run under Python 3.14.10 and NumPy 2.5.5
+prints the same counts. The block prints the table and asserts nothing.
 
 ```python
 from z6_line_sections import draw, nmod_poly
