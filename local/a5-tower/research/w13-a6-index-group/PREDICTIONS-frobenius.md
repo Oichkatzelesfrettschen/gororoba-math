@@ -18,8 +18,9 @@ vertex counted once, and the plane give by inclusion-exclusion
     N(t) = (t+1)(t²+t+1) + 1 + t(t+1)² − (t²+t+1)
          = 2t³ + 3t² + 2t + 1.
 
-The base counts 4928 at q = 13 and 10728 at q = 17 agree. Only under
-the extension-count hypothesis does the logarithmic series give
+The base counts 4928 at q = 13 and 10728 at q = 17 agree. If the
+count N(t) holds over every extension F_t of F_q, the logarithmic
+series gives
 
     exp(Σ_{r≥1} N(q^r) T^r/r) = 1/[(1−T)(1−qT)²(1−q²T)³(1−q³T)²].
 
@@ -98,13 +99,15 @@ since each term of the sum over the eight types is at most m − s. A tie,
 which fails the registered prediction, needs k ≤ s on the five types
 where m exceeds s. Every sample of good sections, whatever its
 distribution, is at least 19/45 from S₆, and the product model is at
-exactly 19/45.
+exactly 19/45. For the first bound, the three types give 19/45 to
+Σ|k − s|, and the eight others at least 1 − 26/45 = 19/45, since k has
+mass 1 there and s has 26/45. Half the sum is at least 19/45.
 The measured 0.4271 and 0.4275 sit near that floor of 0.4222, so they
 say little about S₆.
 
 The ordered counts exclude one alternative. If the two sign characters
-agreed on every Frobenius class, the group would lie in a subgroup of
-index two and the cells 11 with 112, 11 with 4, and 2 with 1111, 13 or
+agreed on every Frobenius class, the group they generate would lie in the
+subgroup of index two of S₂ × S₄ where the signs agree, and the cells 11 with 112, 11 with 4, and 2 with 1111, 13 or
 22 would be empty. The first two together hold 994 lines at 65521 and
 1040 at 65537, and all five hold 2057 and 2032. This check was read
 after the counts, so it is exploratory.
@@ -120,7 +123,7 @@ recomputes the four counts, which this directory does not retain. Neither is a f
 Run in this directory with NumPy and python-flint 0.9.0. The original run
 used Python 3.12.16, and a second run under Python 3.14.10 and NumPy 2.5.5
 prints the same counts. The block prints the table and asserts the
-three distances of each prime.
+three distances and the count of lines with unequal signs of each prime.
 
 ```python
 from z6_line_sections import draw, nmod_poly
@@ -158,6 +161,8 @@ for p in (65521,65537):
             h[x,y]+=1
             k[tuple(sorted(x+y))]+=1
     assert (tv(h,ordered),tv(k,model),tv(k,sextic))==want[p] and not e
+    unequal=sum(n for (a,b),n in h.items() if (len(a)+len(b))%2)
+    assert unequal=={65521:2057,65537:2032}[p]
     print(p,e,[h[t] for t in sorted(ordered)],sum(t.count(1)*n for t,n in k.items()),sum(n for t,n in k.items() if 1 not in t),tv(h,ordered),tv(k,model),tv(k,sextic))
 print(sorted(ordered))
 ```
