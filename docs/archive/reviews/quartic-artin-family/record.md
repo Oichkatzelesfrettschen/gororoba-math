@@ -52,6 +52,12 @@ on 351fe8f43 and answered "fix first". It let 15 of the 16 dispositions stand.
 | 4 | the factorizations modulo 13 and 29 and two values of Q have no assertion | Fixed |
 | 5 | hypothesis: at z₁₆ = 1 the cofactor is (Q+1)³(G+2Q+1)² | Proved: the A₆ cofactor formula at s = 1. The page states it for every s, and the replay asserts the case s = 1 |
 
+## Hosted round
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | statements for every level lack Lean proofs | Boundary: the rule places a result that the README or a record cites, and none cites this page. The page now says that it holds a written argument and that a citation waits for Lean |
+
 ## Replays
 
 Both blocks pass under Python 3.14.10 and SymPy 1.14.0. The argument has no Lean proof.

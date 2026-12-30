@@ -1,7 +1,11 @@
 # A quartic Artin factor on a family of tower sections
 
-This written argument awaits independent review. It concerns the
-reduced roots on specified lines. It gives no factorization of the
+This is a written argument with finite replays and no machine-checked
+proof. Its statements for every level, the restriction identity and the
+two nullity recurrences, belong in Lean before a README table, a record
+or a claim row cites them
+([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
+The page concerns the reduced roots on specified lines. It gives no factorization of the
 ambient hypersurface and no automorphy claim. Level n means A_n of
 dimension 2^n. A doubly pure element (p,q) of A_n is the complex vector
 z = p + iq on the 2^(n−1) − 1 pure coordinates of A_(n−1), so level
