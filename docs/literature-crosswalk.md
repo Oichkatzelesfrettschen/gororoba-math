@@ -346,3 +346,65 @@ For an integer check take α = a+u and β = au+e₃, omitting their
 common divisor √5. Left multiplication has rank 60. Changing the
 sign of G(T) in w gives a nonzero product when s ≠ 0, since the
 two contributions of u and i(b,0) then add.
+
+### Direct real check of the partner
+
+The complex argument also gives an explicit nonzero real annihilator
+without a rank formula. Use the bilinear dot above and write a bar for
+scalar complex conjugation. Set
+
+    W = (bar z · z) w − (bar z · w) z = c + i d.
+
+Here bar z · z is positive, so independence makes W nonzero even if X
+is isotropic. Since z² = 0 and zw = 0, also zW = 0. Its pure part
+gives α × c = β × d and α × d = −β × c, where × is the pure
+projection of multiplication. The equality bar z · W = 0 gives
+α · c = −β · d and α · d = β · c. Hence
+
+    (α,β)(c,d) = (αc + dβ, dα − βc) = (0,0).
+
+All four inputs are pure. This step needs the conjugated dot constraint
+even though zW vanishes. The choice of b uses only two real equations
+in three quaternion coordinates, including when x and y are dependent.
+The construction supplies one partner and leaves the stronger assertion
+for every alternative unit open.
+
+The following check uses the doubling routine in
+`local/a5-tower/research/w13-a6-index-group`. It passes 55 cases
+including X = 0, s = 0 and a nonzero newest coordinate. Reversing
+the G term fails exactly when s is nonzero. Adding the real unit to
+the annihilator always breaks the product. The final real products
+use integers. The intermediate complex coordinates are small Gaussian
+integers exactly representable in binary64.
+
+```python
+from z6_line_sections import cd_mul
+def add(x,y):return [a+b for a,b in zip(x,y,strict=True)]
+def scale(c,x):return [c*a for a in x]
+for n in range(3,8):
+    d=2**(n-1)
+    b=[0,1,2,2]+[0]*(d-4)
+    for s in (0,3,-6):
+        for j in range(4):
+            x,y=([0,2*k,-k,0]+[(l*l+k*l)%7-3 for l in range(4,d)] for k in (j,j+1))
+            if j==0:x=y=[0]*d
+            if not s and not any(x+y):continue
+            X=add(x,scale(-1j,y))
+            R=X if any(X) else [0,2,-1,0]+[0]*(d-4)
+            U=cd_mul(b,R)
+            T=U
+            alpha=x+[s]+y[1:]
+            beta=add(scale(-1,y),scale(s//3,b))+x
+            z=add(alpha,scale(1j,beta))
+            assert sum(a*a for a in z)==0
+            w=add(scale(3,R+scale(1j,R)),T+scale(-1j,T))
+            bad=add(scale(3,R+scale(1j,R)),scale(-1,T+scale(-1j,T)))
+            assert bool(any(cd_mul(z,bad)))==bool(s)
+            norm=sum(int(a.real)**2+int(a.imag)**2 for a in z)
+            h=sum(a.conjugate()*b for a,b in zip(z,w))
+            W=add(scale(norm,w),scale(-h,z))
+            y0=[int(a.real) for a in W]+[int(a.imag) for a in W]
+            assert any(y0) and not any(cd_mul(alpha+beta,y0))
+            assert any(cd_mul(alpha+beta,add(y0,[1]+[0]*(len(y0)-1))))
+    print(n,'ok')
+```
