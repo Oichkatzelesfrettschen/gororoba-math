@@ -85,22 +85,28 @@ lexicographic order.
 | 65537 | 8223 | 782 | 67/4096 | 29/3072 | 78799/184320 |
 
 The product model is closer on both samples, as registered. That
-comparison cannot reverse. The product model gives every union type at
-least the probability of S₆, with equality on 1+1+4, 1+2+3 and 2+4, so
-its distance never exceeds the one to S₆. A tie, which fails the
-registered prediction, needs a sample whose frequencies stay at or below
-those of S₆ on the other five union types. S₆ puts 1/6 + 1/5 + 1/18 = 19/45 on the types
-6, 1+5 and 3+3, which no union of a type of S₂ and a type of S₄ has.
-Every sample of good sections, whatever its distribution, is therefore
-at least 19/45 from S₆, and the product model is at exactly 19/45.
+comparison cannot reverse. S₆ puts 1/6 + 1/5 + 1/18 = 19/45 on the types
+6, 1+5 and 3+3, which no union of a type of S₂ and a type of S₄ has, so
+neither a sample of good sections nor the product model puts mass there.
+On each of the other eight types the product model m is at least S₆'s
+probability s, with equality on 1+1+4, 1+2+3 and 2+4, and the differences
+m − s sum to 19/45. For a sample with frequencies k,
+
+    TV(k,m) − TV(k,s) = ½ [Σ(|k−m| − |k−s|) − 19/45] ≤ 0,
+
+since each term of the sum over the eight types is at most m − s. A tie,
+which fails the registered prediction, needs k ≤ s on the five types
+where m exceeds s. Every sample of good sections, whatever its
+distribution, is at least 19/45 from S₆, and the product model is at
+exactly 19/45.
 The measured 0.4271 and 0.4275 sit near that floor of 0.4222, so they
 say little about S₆.
 
 The ordered counts exclude one alternative. If the two sign characters
-agreed on every Frobenius class, the group would have index two and
-the cells 11 with 112, 11 with 4, and 2 with 1111, 13 or 22 would be
-empty. The first two together hold 994 lines at 65521 and 1040 at
-65537, and all five hold 2057 and 2032. This check was read
+agreed on every Frobenius class, the group would lie in a subgroup of
+index two and the cells 11 with 112, 11 with 4, and 2 with 1111, 13 or
+22 would be empty. The first two together hold 994 lines at 65521 and
+1040 at 65537, and all five hold 2057 and 2032. This check was read
 after the counts, so it is exploratory.
 
 For A_6 the 14,000-line samples of the producer
@@ -113,7 +119,8 @@ recomputes the four counts, which this directory does not retain. Neither is a f
 
 Run in this directory with NumPy and python-flint 0.9.0. The original run
 used Python 3.12.16, and a second run under Python 3.14.10 and NumPy 2.5.5
-prints the same counts. The block prints the table and asserts nothing.
+prints the same counts. The block prints the table and asserts the
+three distances of each prime.
 
 ```python
 from z6_line_sections import draw, nmod_poly
@@ -133,6 +140,7 @@ ordered=Counter({(a,b):prob(a)*prob(b) for a in parts(2) for b in parts(4)})
 model=Counter()
 for (a,b),w in ordered.items():model[tuple(sorted(a+b))]+=w
 sextic=Counter({t:prob(t) for t in parts(6)})
+want={65521:(F(79,4096),F(29,2048),F(19681,46080)),65537:(F(67,4096),F(29,3072),F(78799,184320))}
 for p in (65521,65537):
     h,k,e=Counter(),Counter(),Counter()
     for j in range(4096):
@@ -149,6 +157,7 @@ for p in (65521,65537):
             x,y=degrees(q),degrees(g)
             h[x,y]+=1
             k[tuple(sorted(x+y))]+=1
+    assert (tv(h,ordered),tv(k,model),tv(k,sextic))==want[p] and not e
     print(p,e,[h[t] for t in sorted(ordered)],sum(t.count(1)*n for t,n in k.items()),sum(n for t,n in k.items() if 1 not in t),tv(h,ordered),tv(k,model),tv(k,sextic))
 print(sorted(ordered))
 ```
