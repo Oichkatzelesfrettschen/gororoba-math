@@ -1,0 +1,191 @@
+# A quartic Artin factor on a family of tower sections
+
+This written argument awaits independent review. It concerns the
+reduced roots on specified lines. It gives no factorization of the
+ambient hypersurface and no automorphy claim.
+
+## Section and predictions
+
+Use [A5-357](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/main/docs/evidence/a5-exceptional-fibers/ledger_resolved.tsv)
+with z₁ through z₇ equal to u = (1,t,2,0,0,0,0), z₈ = t+m,
+and z₉ through z₁₅ equal to v = (t+1,1,t,0,0,0,0).
+Write U = t²+5, V = 2t²+2t+2, W = 4t+1 for the two squares and
+the dot product. Then
+
+    Q = U + V + (t+m)²
+    G = Q² − 4(UV − W²).
+
+The initial calculation supplied the following results before this
+replay. At m = 2, Q = 4t²+6t+11 and
+G = 8t⁴+40t³+140t²+124t+85. The quartic has types 4 and 1+3
+at 29 and 13. The next level gives Q³G² up to sign on the low
+slice and loses G when z₁₆ changes to one.
+
+The prospective checks were persistence and quadratic separation for
+m = 2 + 13·29·37 k, k any integer, loss off the slice, and skew
+nullities 3,5,9 at quartic roots. The last prediction needs a
+qualification. At t = 3 modulo 13 the measured nullities are 5,11,23.
+Here Q also vanishes. At t = 35 and 39 modulo 41, Q takes values 37
+and 15 and both rows give 3,5,9. All three tests use m = 2.
+
+## Arithmetic over the two base fields
+
+The following squarefree factor degrees hold throughout the progression
+because reduction at the three primes removes k.
+
+| Prime | Q | G |
+|---|---|---|
+| 13 | 1+1 | 1+3 |
+| 29 | 1+1 | 4 |
+| 37 | 2 | 2+2 |
+
+Modulo 13 the monic quartic is (t+10)(t³+8t²+9t+10), with no
+linear factor in the cubic. Modulo 29 it is t⁴+5t³+3t²+t+7.
+The remainder of t^841−t is 24+13t+4t²+24t³, coprime to it,
+which excludes factors of degrees one and two.
+
+Work over either the rationals or Q(i). The three primes split in
+Q(i), so their residue fields are unchanged. For each polynomial
+separately its distinct roots modulo the prime lift uniquely over
+unramified extensions by Hensel's lemma. Frobenius permutes the
+lifts with cycle lengths given by the factor degrees. At 13 use
+only the quartic since the two polynomials share a reduced root.
+The quartic group contains a 4-cycle and a 3-cycle. Its order is
+divisible by 12 and the only index-two subgroup of S₄ is A₄,
+which lacks a 4-cycle. Thus the group is S₄.
+
+The quadratic is irreducible by 37. Its field differs from the
+unique quadratic subfield of the quartic splitting field because
+at 29 it splits while the quartic Frobenius is odd. The joint group
+is therefore S₂ × S₄. This is an arithmetic statement about these
+lines, separate from [the histogram](https://github.com/Oichkatzelesfrettschen/gororoba-math/blob/8b5784388d812a88b74356933d14c6f7aa2c16b6/local/a5-tower/research/w13-a6-index-group/PREDICTIONS-frobenius.md).
+
+On the quartic roots the permutation representation splits into
+constants and the three-dimensional sum-zero space. The latter has
+trace equal to the fixed-point count minus one, hence −1 at 29 and
+zero at 13. It is irreducible in characteristic zero since subtracting
+a transposition from any vector with unequal entries gives a multiple
+of a coordinate difference, whose orbit spans the space. Its local
+factor at an unramified place of cycle lengths d_j is
+(1−T)/∏_j(1−T^d_j). The quadratic contributes a separate sign
+character after removing its constants. The two orbits each supply
+one constant summand. No count of the ambient strata is used.
+
+## Persistence and kernel dimension
+
+By the [restriction identity](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/main/docs/evidence/stiefel-pfaffian-higher/README.md#shape-modulo-q),
+setting every added coordinate to zero gives f_(n+1) = ±Q f_n².
+Starting at f₅ = ±QG, induction gives
+
+    f_(5+j) = ± Q^(2^(j+1)−1) G^(2^j).
+
+Reduction preserves the same two root orbits at every level.
+Multiplicities do not create extra points.
+
+Over characteristic zero fix a quartic root. Q is nonzero there by
+irreducibility and degree. Let C_z be the pure projection of left
+multiplication on pure inputs. Its nullity at level five is three.
+Indeed z is in its kernel, and deleting index 1 gives a Pfaffian
+±QG since z₁ = 1. At a simple root the even minor has corank two,
+since corank at least four would kill every Pfaffian derivative by
+expansion in entries. Adding back index 1 adds one kernel dimension
+because z₁ = 1. The same argument works at the two roots modulo 41.
+
+If the skew nullity is h, full left multiplication has nullity h−1.
+On the span of 1 and z it is invertible since z² = −Q. On the pure
+orthogonal complement of z it acts by C_z and stays there by skew
+symmetry. Right multiplication has the same nullity by conjugation.
+Doubling with zero high half gives the direct sum of C_z and full
+right multiplication on the new pure space. Thus h becomes 2h−1,
+giving 1+2^(j+1) at level 5+j. This identifies the quartic orbit
+on a prescribed nullity stratum along the family.
+
+For z₁₆ = 1 with the other added entries zero the level-six
+remainder modulo G has coefficients in ascending order
+(24,0,13,7) modulo 29 and (15,2,30,12) modulo 37. The first
+already rules out divisibility throughout the progression, since
+the leading coefficient 8 is a unit there. This control also works
+for any integral z₁₆ congruent to one modulo 29.
+
+## Exact replay
+
+Run the Python block with Python 3.12.16 and SymPy 1.14.0, assertions
+enabled. The deleted minor has size n−2 for a basis of size n.
+Rational Pfaffian elimination and interpolation use the degree bound
+n/2−2 from z₁ = 1. Values at 15 and 16 are held out.
+
+```python
+from functools import cache
+from sympy import Poly, symbols, interpolate
+t=symbols("t")
+@cache
+def sign(a,b,n):
+    if n==1:return 1
+    h=n//2
+    if a<h:return sign(a,b,h) if b<h else sign(b-h,a,h)
+    return (-1 if b else 1)*sign(a-h,b,h) if b<h else (1 if b>h else -1)*sign(b-h,a-h,h)
+
+def matrix(n,x,m,w=0):
+    z=[0,1,x,2,0,0,0,0,x+m,x+1,1,x,0,0,0,0]+[w]+[0]*n
+    return [[0 if i==j else sign(i^j,j,n)*z[i^j] for j in range(1,n)] for i in range(1,n)]
+
+def pf(A):
+    # Integer input, rational Schur complements.
+    from fractions import Fraction
+    v=Fraction(1)
+    while A:
+        j=next((i for i,x in enumerate(A[0]) if x),None)
+        if j is None:return 0
+        if j!=1:
+            A[1],A[j]=A[j],A[1]
+            for row in A:row[1],row[j]=row[j],row[1]
+            v=-v
+        d=Fraction(A[0][1])
+        v*=d
+        A=[[A[i][k]+(A[1][i]*A[0][k]-A[0][i]*A[1][k])/d
+            for k in range(2,len(A))] for i in range(2,len(A))]
+    assert v.denominator==1
+    return int(v)
+
+def section(n,w):
+    def value(x):return pf([row[1:] for row in matrix(n,x,2,w)[1:]])
+    f=Poly(interpolate([(j,value(j)) for j in range(n//2-1)],t),t)
+    assert all(f.eval(j)==value(j) for j in (15,16))
+    return f
+
+def factors(f,p):
+    h=Poly(f.as_expr(),t,modulus=p).monic()
+    return sorted((g.degree(),e) for g,e in h.factor_list()[1])
+
+from sympy.polys.matrices import DomainMatrix
+from sympy import GF
+
+def check():
+    for m in (13951,2):
+        U=t*t+5
+        V=2*t*t+2*t+2
+        W=4*t+1
+        Q=Poly(U+V+(t+m)**2,t)
+        G=Q**2-4*Poly(U*V-W**2,t)
+        for p,a,b in [(13,[1,1],[1,3]),(29,[1,1],[4]),(37,[2],[2,2])]:
+            assert factors(Q,p)==[(j,1) for j in a]
+            assert factors(G,p)==[(j,1) for j in b]
+    assert G==Poly(8*t**4+40*t**3+140*t**2+124*t+85,t)
+    g=Poly(G.as_expr(),t,modulus=29).monic()
+    r=Poly(t**841-t,t,modulus=29)%g
+    assert [int(r.nth(j))%29 for j in range(4)]==[24,13,4,24]
+    assert r.gcd(g).degree()==0
+    assert section(16,0)==Q*G
+    assert section(32,0)==Q**3*G**2
+    f=section(32,1)
+    for p,want in [(29,[24,0,13,7]),(37,[15,2,30,12])]:
+        r=Poly(f.as_expr(),t,modulus=p)%Poly(G.as_expr(),t,modulus=p)
+        assert [int(r.nth(j))%p for j in range(4)]==want
+    for p,a,want in [(13,3,[5,11,23]),(41,35,[3,5,9]),(41,39,[3,5,9])]:
+        assert G.eval(a)%p==0 and (Q.eval(a)%p==0)==(p==13)
+        assert [n-1-DomainMatrix.from_list(matrix(n,a,2),GF(p)).rank()
+                for n in (16,32,64)]==want
+    print("section checks pass")
+
+check()
+```
