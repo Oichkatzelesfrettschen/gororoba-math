@@ -313,7 +313,8 @@ Choose a unit b in the imaginary part of the embedded quaternions
 perpendicular to x and y. Two linear constraints leave at least one
 dimension. Both left and right multiplication by b square to −I.
 Indeed this holds in the quaternions, and lifting b to (b,0) acts
-on the left by (L_b,R_b) and on the right by (R_b,−R_b).
+on the left by (L_b,R_b) and on the right by (R_b,−R_b), so the squares
+stay −I at each level by induction.
 Then β = (−y+s b,x) is pure, perpendicular to α and of norm one.
 
 Extend scalars to the complex numbers, extending star and the dot
@@ -339,7 +340,7 @@ nonzero G component. In either case z and w are independent.
 
 Also z² = 0, since z is pure and z·z = 0 by the equal norms of α and β
 and their orthogonality. Taking pure parts of products gives
-C_z z = C_z w = 0.
+C_z z = C_z w = 0, where C_z is the matrix `czComplexPlus α β`.
 The matrix has size 2ⁿ−1, so its rank is at most 2ⁿ−3.
 By [CzComplexKernel](../lean/GororobaMath/CayleyDickson/CzComplexKernel.lean),
 `rank_czComplexPlus` and `nullity_mk_add_two_rank_add_four`,
@@ -363,7 +364,8 @@ Here bar z · z is positive, so independence makes W nonzero even if X
 is isotropic. Since z² = 0 and zw = 0, also zW = 0. Its pure part
 gives α × c = β × d and α × d = −β × c, where × is the pure
 projection of multiplication. The equality bar z · W = 0 gives
-α · c = −β · d and α · d = β · c. Hence
+α · c = −β · d and α · d = β · c. For pure p and q the scalar part of
+pq is −p · q, and pq + qp = −2 p · q has pure part zero. Hence
 
     (α,β)(c,d) = (αc + dβ, dα − βc) = (0,0).
 
@@ -377,7 +379,8 @@ for every alternative unit open.
 
 The following check uses the doubling routine in
 `local/a5-tower/research/w13-a6-index-group`, which PYTHONPATH must
-name. It takes b of norm three to keep integers and passes 70 cases,
+name. It takes b of norm three, and with it three times the w above, to
+keep integers. It passes 70 cases,
 including X = 0, a nonzero isotropic X, s = 0 and a nonzero newest
 coordinate. Reversing
 the G term fails exactly when s is nonzero. Using w in place of W
@@ -398,6 +401,7 @@ for n in range(3,8):
             if j==0:x=y=[0]*d
             if j==4:x,y=([0,6,-3,0]+[0]*(d-4),[0,2,4,-5]+[0]*(d-4))
             if not s and not any(x+y):continue
+            assert not sum(map(int.__mul__,x,b)) and not sum(map(int.__mul__,y,b))
             X=add(x,scale(-1j,y))
             assert (sum(a*a for a in X)==0)==(j in (0,4))
             R=X if any(X) else [0,2,-1,0]+[0]*(d-4)
