@@ -106,9 +106,10 @@ and the nullity is three. The same argument works at the two roots
 modulo 41, which are simple.
 
 If the skew nullity is h, full left multiplication has nullity h−1.
-On the span of 1 and z it is invertible since z² = −Q. On the pure
-orthogonal complement of z it acts by C_z and stays there by skew
-symmetry. Right multiplication has the same nullity by conjugation.
+On the span of 1 and z it is invertible since z² = −Q and Q ≠ 0. On the
+pure orthogonal complement of z it acts by C_z and stays there by skew
+symmetry. Since z·z = Q ≠ 0, z lies in ker C_z and off its own
+complement, so that complement meets ker C_z in dimension h−1. Right multiplication has the same nullity by conjugation.
 Doubling with zero high half gives the direct sum of C_z and full
 right multiplication on the new pure space. Thus h becomes 2h−1,
 giving 1+2^(j+1) at level 5+j. This identifies the quartic orbit
@@ -119,8 +120,9 @@ C_z. Full left multiplication sends a+v to az + C_z v − z·v. The image
 of the skew matrix C_z is the orthogonal complement of its kernel, so
 C_z v₀ = −z has a solution, and z·v₀ = −(C_z v₀)·v₀ = 0. The full nullity
 is therefore h+1, and h becomes 2h+1 in place of 2h−1. The new kernel is
-the sum of the kernel of C_z and one in the new coordinates, where the
-doubled z is zero, so the orthogonality persists. At t = 3 modulo 13 the
+the sum of the kernel of C_z, of dimension h, and the kernel of full
+right multiplication in the new coordinates, of dimension h+1. The
+doubled z is zero in the new coordinates, so the orthogonality persists. At t = 3 modulo 13 the
 kernel at level five has dimension 5 and is orthogonal to z, by a finite
 check in the replay. The nullity at level 5+j is then 3·2^(j+1) − 1.
 The replay finds 47 and 95 at the next two sizes.
@@ -131,6 +133,17 @@ remainder modulo G has coefficients in ascending order
 already rules out divisibility throughout the progression, since
 the leading coefficient 8 is a unit there. This control also works
 for any integral z₁₆ congruent to one modulo 29.
+
+The [A₆ cofactor formula](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/main/docs/evidence/a5-zero-divisor-cohomology/plane.md#the-a_6-cofactor-beside-the-embedded-a_5-space)
+gives the reason. With z₁₆ = s and the other added entries zero,
+
+    f₆ = ±(Q+s²)³ (G+2s²Q+s⁴)²,
+
+so at s = 1 the remainder modulo G is that of (Q+1)³(2Q+1)². An
+irreducible quartic divides no product of quadratics, so G is lost at
+every nonzero rational s: there G+2s²Q+s⁴ reduces to s²(2Q+s²). The
+multiplicities three and two persist, on a shifted quadratic and quartic.
+The replay checks the formula at s = 1 and m = 2 as an identity in t.
 
 ## Exact replay
 
@@ -201,15 +214,18 @@ def check():
     r=Poly(t**841-t,t,modulus=29)%g
     assert [int(r.nth(j))%29 for j in range(4)]==[24,13,4,24]
     assert r.gcd(g).degree()==0
+    assert g==Poly(t**4+5*t**3+3*t**2+t+7,t,modulus=29)
+    assert Poly(G.as_expr(),t,modulus=13).monic()==Poly((t+10)*(t**3+8*t**2+9*t+10),t,modulus=13)
     assert section(16,0)==Q*G
     assert section(32,0)==Q**3*G**2
     f=section(32,1)
+    assert f==(Q+1)**3*(G+2*Q+1)**2
     for p,want in [(29,[24,0,13,7]),(37,[15,2,30,12])]:
         r=Poly(f.as_expr(),t,modulus=p)%Poly(G.as_expr(),t,modulus=p)
         assert [int(r.nth(j))%p for j in range(4)]==want
     for p,a,want in [(13,3,[5,11,23]),(41,35,[3,5,9]),(41,39,[3,5,9])]:
         assert G.eval(a)%p==0 and (Q.eval(a)%p==0)==(p==13)
-        assert G.diff().eval(a)%p
+        assert G.diff().eval(a)%p and (p==13 or Q.eval(a)%p=={35:37,39:15}[a])
         assert [n-1-DomainMatrix.from_list(matrix(n,a,2),GF(p)).rank()
                 for n in (16,32,64)]==want
     # The shared root: z is orthogonal to the kernel, and the nullity is 3*2^(j+1)-1.
