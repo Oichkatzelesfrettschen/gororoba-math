@@ -472,6 +472,8 @@ public import GororobaMath.CayleyDickson.NewestLiftOperator
 public import GororobaMath.CayleyDickson.NewestLiftStationary
 public import GororobaMath.CayleyDickson.GramStationaryPathion
 public import GororobaMath.CayleyDickson.GramUpperExact
+public import GororobaMath.CayleyDickson.GramGaussianMoments
+public import GororobaMath.CayleyDickson.GramTangentTrace
 public import GororobaMath.CayleyDickson.GramShiftedMoments
 public import GororobaMath.Analysis.CataldoImpedance
 public import GororobaMath.Analysis.CataldoWigner
