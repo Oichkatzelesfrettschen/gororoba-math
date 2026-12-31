@@ -137,7 +137,7 @@ theorem words_mean (r k : ℕ) (c : ℝ) (f : List (BitVec n) → (Fin d → ℝ
   | zero => simpa [words] using hf u (by omega)
   | succ k ih =>
     have step (p q : BitVec n) := ih (r + 1) (fun w hw => hf w (by omega)) (u ++ [p, q])
-      (by simp; omega)
+      (by rw [List.length_append, hu]; simp only [List.length_cons, List.length_nil]; omega)
     simp only [List.append_assoc, List.cons_append, List.nil_append] at step
     simp only [words]
     refine ⟨integrable_finsetSum _ fun p _ => integrable_finsetSum _ fun q _ => (step p q).1, ?_⟩

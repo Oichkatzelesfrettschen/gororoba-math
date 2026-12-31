@@ -274,11 +274,13 @@ theorem finrank_pureKernel_double_of_orthogonal {z : Tower K k} (hz : re k z = 0
   rw [← nullity_eq_finrank_pureKernel_add_one hz ho, ← nullity_eq_finrank_pureKernel_add_one
     (re_double hz j) (dot_double_eq_zero ho j), nullity_double hz]
 
-/-- One doubling takes the skew nullity `h` to `2 h - 1` for `z . z ≠ 0`. -/
-theorem finrank_pureKernel_mk_zero {z : Tower K k} (hz : re k z = 0) (hq : dot k z z ≠ 0) :
+/-- One doubling takes the skew nullity `h` to `2 h - 1` if a kernel vector is not orthogonal to
+`z`. -/
+theorem finrank_pureKernel_mk_zero {z : Tower K k} (hz : re k z = 0)
+    (hx : ∃ x, InPureKernel z x ∧ dot k z x ≠ 0) :
     finrank K (pureKernel (mk z 0)) + 1 = 2 * finrank K (pureKernel z) := by
   have h : finrank K (pureKernel (mk z 0)) + 2 ^ 1 = 2 ^ 1 * finrank K (pureKernel z) + 1 :=
-    finrank_pureKernel_double hz ⟨z, inPureKernel_self hz, hq⟩ 1
+    finrank_pureKernel_double hz hx 1
   omega
 
 /-- One doubling takes the skew nullity `h` to `2 h + 1` for `z` orthogonal to the kernel. -/

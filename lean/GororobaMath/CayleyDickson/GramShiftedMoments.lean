@@ -15,7 +15,8 @@ length of the image of each unit vector. Tangent lines of the power then bound t
 
 ## Main results
 
-* `GramLimit.gaussian_trace_bound`: the bound for the Gaussian operand at every level from three on.
+* `GramLimit.gaussian_trace_bound`: the bound for the Gaussian operand at every level from
+  three on and every order from one on.
 * `GramLimit.shifted_moments`: for the moments `m_k` of the limiting law,
   `m_k ≥ 1 / 4 + (1 + ∑ j ≤ k, k.choose j (j + 2)!) / 4 ^ (k + 1)`.
 * `GramLimit.factorial_moments`: `m_k ≥ (k + 2)! / 4 ^ (k + 1)`.
@@ -210,7 +211,7 @@ theorem cross_le_cmul (a : Tower ℝ (2 + h)) (ha : ∀ u, coeff a 0#2 u = 0) (t
   simp only [cmul_spread a f (planeWave_zero t e), f]
   exact le_add_of_nonneg_left (sum_nonneg fun _ _ => sq_nonneg _)
 
-/-- A frame of the three low labels whose first vector spans the kernel of the cross product. -/
+/-- A frame of the three low labels whose first vector the cross product annihilates. -/
 theorem exists_frame (z : Triple) : ∃ e : OrthonormalBasis (Fin 3) ℂ Triple,
     ‖cross z (e 0)‖ ^ 2 = 0 ∧ ‖cross z (e 1)‖ ^ 2 = ‖z‖ ^ 2 ∧ ‖cross z (e 2)‖ ^ 2 = ‖z‖ ^ 2 := by
   by_cases hz : z = 0
@@ -743,21 +744,6 @@ section Limit
 
 open CayleyDickson.Tower.Projection.AllOrders SphereMoment
 
-theorem den_limit (k : ℕ) :
-    Tendsto (fun n : ℕ => sphereDen (2 ^ n) k / ((2 : ℝ) ^ n) ^ k) atTop (𝓝 1) := by
-  induction k with
-  | zero => simp [sphereDen]
-  | succ k ih =>
-    have p : Tendsto (fun n : ℕ => 1 + 2 * (k : ℝ) * (1 / 2) ^ n) atTop (𝓝 1) := by
-      simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-        (by norm_num)).const_mul (2 * (k : ℝ))).const_add 1
-    have m := ih.mul p
-    rw [mul_one] at m
-    refine m.congr fun n => ?_
-    rw [sphereDen, pow_succ, one_div, inv_pow]
-    push_cast
-    field_simp
-
 /-- The moments of the limiting law of the Gram spectra exceed the shifted Gaussian moments. -/
 theorem shifted_moments (k : ℕ) : shiftedBound k ≤ moments k := by
   have lim : Tendsto (fun n => CayleyDickson.Tower.target k n) atTop (𝓝 (moments k)) :=
@@ -769,7 +755,7 @@ theorem shifted_moments (k : ℕ) : shiftedBound k ≤ moments k := by
     rw [one, shiftedBound]
     norm_num
   | succ k =>
-    have m := (den_limit (k + 1)).mul lim
+    have m := (normalization (k + 1)).mul lim
     rw [one_mul] at m
     have s : Tendsto (fun h : ℕ => 2 + (h + 1)) atTop atTop :=
       tendsto_atTop_mono (fun h => (by omega : h ≤ 2 + (h + 1))) tendsto_id

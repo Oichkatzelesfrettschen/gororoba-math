@@ -1416,11 +1416,13 @@ nonzero low two bits as in [Compressed Walsh coordinates](#compressed-walsh-coor
 On this submatrix write L as A + B by separating operand labels with
 nonzero and zero low two bits, respectively.
 
-The Lean proof replaces both uses of Jensen by the tangent line of x^k at
-the conditional mean (`tangent_trace` of
+The Lean proof replaces both uses of Jensen by a tangent line of x^k, at the
+lower bound of the conditional mean for the retained waves and at one for
+the h remaining inputs (`tangent_trace` of
 [GramTangentTrace](../lean/GororobaMath/CayleyDickson/GramTangentTrace.lean)),
-so it needs no eigenbasis of A*A: at each frequency a frame whose first
-vector is parallel to the three amplitudes does the same work. The Gaussian
+so it uses the eigenbasis of L*L at a fixed operand and none of A*A: at
+each frequency a frame whose first vector is parallel to the three
+amplitudes does the same work. The Gaussian
 moments and the passage to the sphere are in
 [GramGaussianMoments](../lean/GororobaMath/CayleyDickson/GramGaussianMoments.lean).
 
