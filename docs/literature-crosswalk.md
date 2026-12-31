@@ -101,7 +101,7 @@ belong to the real span of 1 and i at the level of a.
 | MaximalTopology | frameHomeo, splitHomeo, maximalHomeo | BDI v1 Corollary 14.7 and Theorem 15.7. The unit maximal locus at level m + 4 is homeomorphic to a discrete set of size 2^m times the ordered orthonormal two-frames in seven real coordinates. |
 | FrameComponents | frames_joined, maximal_component, maximal_component_count | The sign label classifies connected components. Each of the 2^m sheets is path connected. |
 | MorenoTopology | morenoHomeo | Interpretation of Moreno (1997), Corollary 2.14 with both factors retained. Ordered sedenion zero products with all four octonions of norm one correspond homeomorphically to real octonion automorphisms in the pointwise topology. |
-| PureUnitPartner | exists_partner, exists_partner_zero_divisor | Moreno, arXiv:math/0512517, Corollary 4.5: some partner for each unit it treats. Existence holds for every pure unit from level three, by another construction. The assertion for every alternative unit v that a v is a partner stays open. |
+| PureUnitPartner | exists_partner, exists_partner_zero_divisor | Moreno, arXiv:math/0512517, Corollary 4.5: some partner for each unit it treats. Existence holds for every pure unit from level three, by another construction. The assertion for every pure alternative unit v orthogonal to a, that a v is a partner, stays open. |
 | MorenoTopology | forget_partner, unit_entries | The first-factor projection fails injectivity. Unit sedenion factors with zero product have entry squared norms 1/2. |
 | SignTableQuadratic | mul_self, mul_self_eq_zero_of_lpow_eq_zero, mul_self_eq_zero_of_rpow_eq_zero | Flaut and Baias, arXiv 2403.18645v2, eq. (1.) and Remark 3(iv). The quadratic law over every commutative ring, and x x = 0 from a vanishing left or right power over every field, for every table on (ℤ/2)ⁿ with a unit, squares −1 and anticommuting imaginary units; the source takes algebras with a scalar involution, and for the nilpotents the parameters −1 over ℤ_p. |
 | SignTableCounts | mul_self_eq_mul_self, mul_self_eq_zero_iff, mul_self_eq_self_iff | Two such tables of one size have the same squares. Aristidou, Brown and Chailos (2024, doi 10.24193/subbmath.2024.1.01), Theorems 3.1 and 3.9, state the two characterizations for the octonions over ℤ_p; the wording of 3.1 leaves out the idempotents 0 and 1. |
@@ -384,7 +384,7 @@ so the two are independent over the reals.
 The real left nullity is at least two without the rank formula. The choice of b uses only two real equations
 in three quaternion coordinates, including when x and y are dependent.
 The construction supplies one partner and leaves the stronger assertion
-for every alternative unit open.
+for every pure alternative unit orthogonal to a open.
 
 The following check uses the doubling routine in
 `local/a5-tower/research/w13-a6-index-group`, which PYTHONPATH must

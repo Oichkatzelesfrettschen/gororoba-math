@@ -83,8 +83,6 @@ theorem mk_mul_eq_zero_of_isotropic {α β w₁ w₂ : Tower ℝ k} (ha : re k �
   have qb := mul_self_of_star_eq_neg sb
   have ab : β * α = -(α * β) := by
     rw [mul_eq_neg_mul hb ha (by rw [dot_comm, hab])]
-  have w1a : w₁ * α = (-2 * dot k α w₁) • (1 : Tower ℝ k) - α * w₁ :=
-    eq_sub_of_add_eq' (pw sa s1)
   have w2a : w₂ * α = (-2 * dot k α w₂) • (1 : Tower ℝ k) - α * w₂ :=
     eq_sub_of_add_eq' (pw sa s2)
   have w2b : w₂ * β = (-2 * dot k β w₂) • (1 : Tower ℝ k) - β * w₂ :=
