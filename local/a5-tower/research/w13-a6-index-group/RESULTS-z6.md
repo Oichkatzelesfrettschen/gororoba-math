@@ -299,10 +299,12 @@ of P² is −4 v₁₆ v, with the entries 4i, 4i and 4 at 2, 8 and 9. Its diago
 entry is −4, and d₊ = d₋ = 3.
 
 **The diagonal entry.** It vanishes at z₁₆ = 0 when d₊ or d₋ is one, so at every
-point of nullity five. This too is a written argument. Let some t be nonzero and
-d₋ = 1. The last equation then holds on all vectors with t = 0, and with
-v₋ = 0 it gives w₋·v₊ = 0 for every v₊ in the kernel of C(w₊). Such a
-vector has v₋ = μ w₋, so its dot square v₊·v₋ is zero. The diagonal entry is
+point of nullity five. This too is a written argument over any field with 2 ≠ 0.
+If all t vanish, the row is zero. Let some t be nonzero and d₋ = 1, so that w₋
+is nonzero and spans the kernel of C(w₋). The last equation then holds for all
+pairs from the two kernels, and with v₋ = 0 it gives w₋·v₊ = 0 for every v₊ in
+the kernel of C(w₊). Every kernel vector with t = 0 has v₋ = μ w₋, so its dot
+square v₊·v₋ is zero. The diagonal entry is
 −(r·r) for r = u₁₆v − v₁₆u, which has t = 0. The case d₊ = 1 is the same.
 
 The replay checks both points and their d± over the Gaussian integers.

@@ -17,14 +17,14 @@ doublings. The skew nullity of a pure `z` is the dimension of the kernel of `C_z
 
 ## Main results
 
-* `Tower.cofactorAt_double`: with `Q = z . z ≠ 0`, `Q f(double j z) = ± (Q f(z)) ^ (2 ^ j)` for the
+* `Tower.cofactorAt_double`: with `Q = z . z`, `Q f(double j z) = ± (Q f(z)) ^ (2 ^ j)` for the
   cofactor polynomial `f` of each level.
 * `Tower.cofactorAt_double_four`: from a sedenion `z`, where `f = Q G`, the value `j` levels up is
   `± Q ^ (2 ^ (j + 1) - 1) G ^ (2 ^ j)`.
-* `Tower.finrank_pureKernel_eq_nullity_add_one`: for `Q ≠ 0` the skew nullity is the nullity plus
-  one.
+* `Tower.finrank_pureKernel_eq_nullity_add_one`: if some kernel vector of `C_z` is not orthogonal
+  to `z`, which holds for `Q ≠ 0`, the skew nullity is the nullity plus one.
 * `Tower.nullity_eq_finrank_pureKernel_add_one`: if `z` is orthogonal to the kernel of `C_z`, the
-  nullity is the skew nullity plus one.
+  nullity is the skew nullity plus one. The two cases exhaust the pure elements.
 * `Tower.finrank_pureKernel_mk_zero`, `Tower.finrank_pureKernel_mk_zero_of_orthogonal`: one
   doubling takes the skew nullity `h` to `2 h - 1` in the first case and to `2 h + 1` in the second.
 * `Tower.finrank_pureKernel_double`, `Tower.finrank_pureKernel_double_of_orthogonal`: the closed
@@ -81,6 +81,32 @@ theorem dot_double_eq_zero {z : Tower R k} (ho : ∀ v, InPureKernel z v → dot
     change dot (k + j + 1) (mk (double j z) 0) (mk a b) = 0
     rw [dot_mk, dot_zero_left, add_zero]
     exact dot_double_eq_zero ho j a (InPureKernel.fst hv)
+
+/-- A pure `z` lies in the kernel of `C_z`. -/
+theorem inPureKernel_self {z : Tower R k} (hz : re k z = 0) : InPureKernel z z := by
+  refine ⟨hz, -dot k z z, ?_⟩
+  have h := (mul_star_eq_dot k z).1
+  rw [star_eq_neg_of_re_eq_zero hz, mul_neg] at h
+  rw [neg_smul, ← h, neg_neg]
+
+omit [TrivialStar R] in
+theorem InPureKernel.mk_zero {z x : Tower R k} (h : InPureKernel z x) :
+    InPureKernel (mk z 0) (mk x 0) := by
+  obtain ⟨h1, r, h⟩ := h
+  refine ⟨(re_mk x 0).trans h1, r, ?_⟩
+  rw [mk_mul_mk, one_eq_mk, smul_mk, smul_zero, star_zero, zero_mul, sub_zero, zero_mul, zero_mul,
+    add_zero, h]
+
+omit [TrivialStar R] in
+/-- A kernel vector that is not orthogonal to `z` persists under doubling. -/
+theorem exists_dot_double_ne_zero {z : Tower R k} (hx : ∃ x, InPureKernel z x ∧ dot k z x ≠ 0) :
+    ∀ j, ∃ x, InPureKernel (double j z) x ∧ dot (k + j) (double j z) x ≠ 0
+  | 0 => hx
+  | j + 1 => by
+    obtain ⟨x, h, hd⟩ := exists_dot_double_ne_zero hx j
+    refine ⟨mk x 0, h.mk_zero, ?_⟩
+    change dot (k + j + 1) (mk (double j z) 0) (mk x 0) ≠ 0
+    rwa [dot_mk, dot_zero_left, add_zero]
 
 /-- On the kernel of `C_z` the product with `z` is the scalar `-(z . v)`. -/
 theorem InPureKernel.mul_eq {z v : Tower R k} (hz : re k z = 0) (hv : InPureKernel z v) :
@@ -154,31 +180,32 @@ theorem finrank_pureKernel (z : Tower K k) :
     rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, ← hv] at hw
     exact hw
 
-/-- For `z . z ≠ 0` the skew nullity is the nullity plus one. -/
+/-- If a kernel vector of `C_z` is not orthogonal to `z`, the skew nullity is the nullity plus
+one. -/
 theorem finrank_pureKernel_eq_nullity_add_one {z : Tower K k} (hz : re k z = 0)
-    (hq : dot k z z ≠ 0) : finrank K (pureKernel z) = nullity K k z + 1 := by
+    (hx : ∃ x, InPureKernel z x ∧ dot k z x ≠ 0) :
+    finrank K (pureKernel z) = nullity K k z + 1 := by
   have sz := star_eq_neg_of_re_eq_zero hz
+  obtain ⟨x, hx, hd⟩ := hx
   let f : Tower K k →ₗ[K] K :=
     { toFun := dot k z
       map_add' := dot_add_right k z
       map_smul' := fun c v => dot_smul_right k c z v }
-  refine finrank_eq_add_one_of_mem_iff f (fun v => ?_) ⟨z, ⟨hz, -dot k z z, ?_⟩, hq⟩
-  · rw [LinearMap.mem_ker, mulLeft_apply]
-    constructor
-    · intro h
-      have h1 := dot_mul_self_left k z v
-      rw [h, dot_zero_left] at h1
-      have hv : InPureKernel z v :=
-        ⟨(mul_eq_zero.1 h1.symm).resolve_left hq, 0, by rw [h, zero_smul]⟩
-      have h2 := (dot_mul_adjoint k z v 1).1
-      rw [h, dot_zero_left, sz, mul_one, dot_neg_right, dot_comm] at h2
-      exact ⟨hv, neg_eq_zero.1 h2.symm⟩
-    · rintro ⟨hv, h⟩
-      change dot k z v = 0 at h
-      rw [hv.mul_eq hz, h, neg_zero, zero_smul]
-  · have h := (mul_star_eq_dot k z).1
-    rw [sz, mul_neg] at h
-    rw [neg_smul, ← h, neg_neg]
+  refine finrank_eq_add_one_of_mem_iff f (fun v => ?_) ⟨x, hx, hd⟩
+  rw [LinearMap.mem_ker, mulLeft_apply]
+  constructor
+  · intro h
+    have h1 := (dot_mul_adjoint k z v x).1
+    rw [h, dot_zero_left, sz, neg_mul, dot_neg_right, hx.mul_eq hz, dot_smul_right,
+      dot_one_right, neg_mul, neg_neg] at h1
+    have hv : InPureKernel z v :=
+      ⟨(mul_eq_zero.1 h1.symm).resolve_left hd, 0, by rw [h, zero_smul]⟩
+    have h2 := (dot_mul_adjoint k z v 1).1
+    rw [h, dot_zero_left, sz, mul_one, dot_neg_right, dot_comm] at h2
+    exact ⟨hv, neg_eq_zero.1 h2.symm⟩
+  · rintro ⟨hv, h⟩
+    change dot k z v = 0 at h
+    rw [hv.mul_eq hz, h, neg_zero, zero_smul]
 
 /-- If the kernel of left multiplication by a pure `z` is pure, `1` lies in the range. -/
 theorem exists_mul_eq_one_of_ker_pure {z : Tower K k} (hz : re k z = 0)
@@ -230,11 +257,13 @@ theorem nullity_double {z : Tower K k} (hz : re k z = 0) :
     rw [h, nullity_double hz j, pow_succ]
     ring
 
-/-- For `z . z ≠ 0`, `j` doublings take the skew nullity `h` to `2 ^ j (h - 1) + 1`. -/
-theorem finrank_pureKernel_double {z : Tower K k} (hz : re k z = 0) (hq : dot k z z ≠ 0) (j : ℕ) :
+/-- If a kernel vector of `C_z` is not orthogonal to `z`, `j` doublings take the skew nullity `h`
+to `2 ^ j (h - 1) + 1`. For `z . z ≠ 0` the vector `z` is one (`inPureKernel_self`). -/
+theorem finrank_pureKernel_double {z : Tower K k} (hz : re k z = 0)
+    (hx : ∃ x, InPureKernel z x ∧ dot k z x ≠ 0) (j : ℕ) :
     finrank K (pureKernel (double j z)) + 2 ^ j = 2 ^ j * finrank K (pureKernel z) + 1 := by
-  rw [finrank_pureKernel_eq_nullity_add_one hz hq, finrank_pureKernel_eq_nullity_add_one
-    (re_double hz j) (by rwa [dot_double]), nullity_double hz]
+  rw [finrank_pureKernel_eq_nullity_add_one hz hx, finrank_pureKernel_eq_nullity_add_one
+    (re_double hz j) (exists_dot_double_ne_zero hx j), nullity_double hz]
   ring
 
 /-- For `z` orthogonal to the kernel of `C_z`, `j` doublings take the skew nullity `h` to
@@ -249,7 +278,7 @@ theorem finrank_pureKernel_double_of_orthogonal {z : Tower K k} (hz : re k z = 0
 theorem finrank_pureKernel_mk_zero {z : Tower K k} (hz : re k z = 0) (hq : dot k z z ≠ 0) :
     finrank K (pureKernel (mk z 0)) + 1 = 2 * finrank K (pureKernel z) := by
   have h : finrank K (pureKernel (mk z 0)) + 2 ^ 1 = 2 ^ 1 * finrank K (pureKernel z) + 1 :=
-    finrank_pureKernel_double hz hq 1
+    finrank_pureKernel_double hz ⟨z, inPureKernel_self hz, hq⟩ 1
   omega
 
 /-- One doubling takes the skew nullity `h` to `2 h + 1` for `z` orthogonal to the kernel. -/

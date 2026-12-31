@@ -5,8 +5,9 @@ The statements for every level have Lean proofs in
 the power of the quartic along the family (`cofactorAt_double_four`) and
 the two nullity recurrences (`finrank_pureKernel_double`,
 `finrank_pureKernel_double_of_orthogonal`). The Galois argument, the
-nullities at level five and the monodromy are written arguments with
-finite replays and no machine-checked proof.
+nullities at level five, the monodromy and the level-six formula for a
+nonzero z₁₆ are written arguments with finite replays and no
+machine-checked proof.
 The page concerns the reduced roots on specified lines. It gives no factorization of the
 ambient hypersurface and no automorphy claim. Level n means A_n of
 dimension 2^n. A doubly pure element (p,q) of A_n is the complex vector
@@ -98,8 +99,9 @@ The Lean theorem `cofactorAt_double_four` states this for every pure sedenion z
 with Q ≠ 0 over every field, so also over the rational functions in t. It
 needs no restriction identity: left multiplication by (z,0) has the square of
 the determinant of that by z, and the determinant is (Q f(z))². For
-u and v both nonzero the identity is `splitCofactor_coeff_zero` of
-[SplitCoordinates](../lean/GororobaMath/CayleyDickson/SplitCoordinates.lean).
+a general v the restriction identity is `splitCofactor_coeff_zero` of
+[SplitCoordinates](../lean/GororobaMath/CayleyDickson/SplitCoordinates.lean),
+proved over fields of characteristic zero that contain i.
 Reduction preserves the same two root orbits at every level.
 Multiplicities do not create extra points.
 
@@ -126,8 +128,8 @@ Doubling with zero high half gives the direct sum of C_z and full
 right multiplication on the new pure space. Thus h becomes 2h−1,
 giving 1+2^(j+1) at level 5+j. Lean proves h − 1 to be the full nullity
 (`finrank_pureKernel_eq_nullity_add_one`) and the closed form
-2^j (h−1) + 1. This identifies the quartic orbit
-on a prescribed nullity stratum along the family.
+2^j (h−1) + 1, whenever some vector of ker C_z is not orthogonal to z. This
+identifies the quartic orbit on a prescribed nullity stratum along the family.
 
 At a point with Q = 0 suppose that z is orthogonal to the kernel of
 C_z. Full left multiplication sends a+v to az + C_z v − z·v. The image
