@@ -241,37 +241,66 @@ print(rows,'ranks agree')
 ## Where the row vanishes
 
 The row of index 16 in P², its diagonal entry included, vanishes at
-every point with z₁₆ ≠ 0 and at every point of nullity three. It fails
-at some points with z₁₆ = 0 and higher nullity.
+every point with z₁₆ ≠ 0 or z·z ≠ 0 and at every point of nullity three.
+It fails at some points with z₁₆ = 0 and nullity five or seven. So the
+property is refuted on the whole hypersurface and holds on these strata.
 
-**z₁₆ ≠ 0, any nullity.** The Lean theorem `sq_top_mul_dot` of
+**z₁₆ ≠ 0, any nullity.** The Lean module
 [PureKernelDot](../../../../lean/GororobaMath/CayleyDickson/PureKernelDot.lean)
-gives z₁₆² (u·v) = (z·z) u₁₆v₁₆ for u and v in the kernel, at every level
-and over every field with 2 ≠ 0, and `newest_row_sq_eq_zero` gives the
-row. The mechanism is the cyclic trilinear form (xa)·b of pure elements.
-Write z = (x, s + y) and take a kernel vector (a,b) with coordinate 16
-zero. Its two halves give xa + by = r and bx = ya + sa once the scalar s is
-split from y. Their dot products with b and a give s(a·a + b·b) = 0,
-and those with y and x give s(z·v) = 0.
+proves the case at every level. Write u for the newest unit, e₁₆ here. A
+pure z has z(zu) = −(z·z)u without an alternative law. For v in the
+kernel of C_z the product zv is a multiple of 1, and its dot product with
+zu, read in two ways, gives
 
-**z₁₆ = 0, nullity three.** This step is a written argument. Near such a
-point the hypersurface has nullity exactly three, since the rank of C_z
-cannot drop nearby, and f₆ = 0 forces nullity three or more. The
-kernel is therefore a bundle of rank three there. The polynomial f₆ is
-not divisible by z₁₆, since its restriction to z₁₆ = 0 is
-±Q f₅(x + iy) f₅(x − iy), so the points with z₁₆ ≠ 0 are dense. The row
-vanishes on them and by continuity at the point.
+    z₁₆ (z·v) = v₁₆ (z·z).
+
+The star of zv is vz, so the relation is symmetric in z and v, which
+gives z₁₆ (v·v) = v₁₆ (z·v). These two hold over every commutative ring
+(`top_mul_dot`, `top_mul_dot_self`). Polarizing the second gives
+z₁₆² (v·w) = (z·z) v₁₆w₁₆ where 2 ≠ 0 (`sq_top_mul_dot`), and the row
+follows (`newest_row_sq_eq_zero`). `inPureKernel_iff` identifies the
+kernel used there with that of C_z.
+
+**z₁₆ = 0 and z·z ≠ 0.** The first identity makes v₁₆ = 0 on the kernel,
+so the row of P itself is zero.
+
+**z₁₆ = 0, z·z = 0, nullity three.** This step is a written argument over any
+field with 2 ≠ 0, after adjoining i. Let z have the halves x and y and
+put w± = x ± iy. For a kernel vector with halves a and t + b, where
+t = v₁₆, put v± = a ± ib. On pure parts the equation reads
+
+    C(w₊) v₊ = i t w₋,    C(w₋) v₋ = −i t w₊,    w₋·v₊ = w₊·v₋.
+
+The last one is the coordinate of zv at 16. Each C(w±) is skew of odd
+size 15, so its nullity d± is odd. The vectors with t = 0 form a space of
+dimension d₊ + d₋ or, when the last equation is a condition on them, one less.
+The nullity of C_z is odd too. So the space with t = 0 has dimension
+d₊ + d₋ exactly when some kernel vector has t ≠ 0, and the nullity is then
+d₊ + d₋ + 1. If all t vanish, the row of P is zero. Otherwise nullity
+three gives d₊ = d₋ = 1, and the vectors with t = 0 are v± = λ± w±. The last
+equation holds for all of them, so w₊·w₋ = 0. For a kernel vector with t ≠ 0
+the dot product of the first equation with v₊ gives w₋·v₊ = 0, and
+likewise w₊·v₋ = 0. The dot product of two kernel vectors is
+½(v₊·v₋′ + v₋·v₊′) + tt′, so every vector with t = 0 is orthogonal to the
+whole kernel. The product is then a multiple of tt′, and the row is zero as
+above.
+
+**z₁₆ = 0, nullity five.** Take w₊ = e₁ + i e₂ + e₄ + i e₁₂ and
+w₋ = e₅ − e₈ + e₁₁ − e₁₄. They have d₊ = 3 and d₋ = 1, and the point z with
+halves w₊ + w₋ and −i(w₊ − w₋) has rank 26. The row is nonzero at eight
+indices off the diagonal, and its diagonal entry is zero. With the same w₊
+and 300 random w₋ orthogonal to the kernel of C(w₊) over 65537, all 300 points
+fail in this way (exploratory).
 
 **z₁₆ = 0, nullity seven.** The point z = −e₁ + i e₁₉ − e₂₄ + i e₂₅ lies on the
 hypersurface with rank 24. Its kernel holds u = −e₅ + e₁₅ + e₂₂ + e₂₈ and
 v = −i e₂ − i e₈ − e₉ + e₁₆. Here u·v = 0, v·v = 0 and u·u = 4, so the row 16
 of P² is −4 v₁₆ v, with the entries 4i, 4i and 4 at 2, 8 and 9. Its diagonal
-entry is −4. The replay below checks this over the Gaussian integers.
+entry is −4.
 
-An exploratory search of 6000 sparse points over 65537 found the
-failure only at z₁₆ = 0, z·z = 0 and nullity 7, on 8 of 95 such points
-whose kernel has a nonzero coordinate 16. It found none at nullity 3, 5, 11
-or 15. That search decides nothing about nullity 5 or 9 at z₁₆ = 0.
+hypothesis: the diagonal entry vanishes when d₊ or d₋ is one, so at every
+point of nullity five. A point of nullity five with a nonzero diagonal entry
+refutes it. The replay checks both points over the Gaussian integers.
 
 ```python
 from sympy import I, Matrix
@@ -289,5 +318,17 @@ row = {j + 1: x for j, x in enumerate((P * P)[15, :]) if x}
 assert row == {2: 4 * I, 8: 4 * I, 9: 4, 16: -4}
 # The same vectors leave the kernel when z16 is moved off zero.
 assert any(cz(z + vec(e16=1)) * u)
-print("row 16", row)
+print("nullity 7, row 16", row)
+
+z = vec(e1=1, e2=I, e4=1, e5=1, e8=-1, e11=1, e12=I, e14=-1, e17=-I, e18=1, e20=-I, e21=I, e24=-I, e27=I, e28=1, e30=-I)
+u = vec(e1=I, e2=-1, e9=1, e10=I, e17=1, e18=I, e25=-I, e26=1)
+C = cz(z)
+assert C.rank() == 26
+v = next(n for n in C.nullspace(simplify=True) if n[15])
+v = (8 * v / v[15]).applyfunc(lambda x: x.expand(complex=True))
+assert not any((C * u).expand()) and not any((C * v).expand())
+P = u * v.T - v * u.T
+row = {j + 1 for j, x in enumerate((P * P)[15, :].expand()) if x}
+assert row == {1, 2, 9, 10, 17, 18, 25, 26}
+print("nullity 5, row 16 nonzero at", sorted(row))
 ```
