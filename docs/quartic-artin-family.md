@@ -1,10 +1,12 @@
 # A quartic Artin factor on a family of tower sections
 
-This is a written argument with finite replays and no machine-checked
-proof. Its statements for every level, the restriction identity and the
-two nullity recurrences, belong in Lean before a README table, a record
-or a claim row cites them
-([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
+The statements for every level have Lean proofs in
+[DoubledNullity](../lean/GororobaMath/CayleyDickson/DoubledNullity.lean):
+the power of the quartic along the family (`cofactorAt_double_four`) and
+the two nullity recurrences (`finrank_pureKernel_double`,
+`finrank_pureKernel_double_of_orthogonal`). The Galois argument, the
+nullities at level five and the monodromy are written arguments with
+finite replays and no machine-checked proof.
 The page concerns the reduced roots on specified lines. It gives no factorization of the
 ambient hypersurface and no automorphy claim. Level n means A_n of
 dimension 2^n. A doubly pure element (p,q) of A_n is the complex vector
@@ -92,6 +94,12 @@ Starting at f₅ = ±QG, induction gives
 
     f_(5+j) = ± Q^(2^(j+1)−1) G^(2^j).
 
+The Lean theorem `cofactorAt_double_four` states this for every pure sedenion z
+with Q ≠ 0 over every field, so also over the rational functions in t. It
+needs no restriction identity: left multiplication by (z,0) has the square of
+the determinant of that by z, and the determinant is (Q f(z))². For
+u and v both nonzero the identity is `splitCofactor_coeff_zero` of
+[SplitCoordinates](../lean/GororobaMath/CayleyDickson/SplitCoordinates.lean).
 Reduction preserves the same two root orbits at every level.
 Multiplicities do not create extra points.
 
@@ -116,7 +124,9 @@ symmetry. Since z·z = Q ≠ 0, z lies in ker C_z and off its own
 complement, so that complement meets ker C_z in dimension h−1. Right multiplication has the same nullity by conjugation.
 Doubling with zero high half gives the direct sum of C_z and full
 right multiplication on the new pure space. Thus h becomes 2h−1,
-giving 1+2^(j+1) at level 5+j. This identifies the quartic orbit
+giving 1+2^(j+1) at level 5+j. Lean proves h − 1 to be the full nullity
+(`finrank_pureKernel_eq_nullity_add_one`) and the closed form
+2^j (h−1) + 1. This identifies the quartic orbit
 on a prescribed nullity stratum along the family.
 
 At a point with Q = 0 suppose that z is orthogonal to the kernel of
@@ -128,7 +138,9 @@ the sum of the kernel of C_z, of dimension h, and the kernel of full
 right multiplication in the new coordinates, of dimension h+1. The
 doubled z is zero in the new coordinates, so the orthogonality persists. At t = 3 modulo 13 the
 kernel at level five has dimension 5 and is orthogonal to z, by a finite
-check in the replay. The nullity at level 5+j is then 3·2^(j+1) − 1.
+check in the replay. Lean proves the
+persistence (`dot_double_eq_zero`) and the closed form 2^j (h+1) − 1 under
+the hypothesis of orthogonality. The nullity at level 5+j is then 3·2^(j+1) − 1.
 The replay finds 47 and 95 at the next two sizes.
 
 For z₁₆ = 1 with the other added entries zero the level-six

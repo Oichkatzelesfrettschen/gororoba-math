@@ -15,7 +15,7 @@ of `1`. An element is pure when that coordinate vanishes.
 
 Moreno, "The zero divisors of the Cayley-Dickson algebras over the real numbers"
 (arXiv:math/0512517), Corollary 4.5, asserts a partner for the units it treats. Its proof uses a
-theorem that fails from level 5 on. The statement here is the existence of one partner, for every
+theorem that fails at level 5. The statement here is the existence of one partner, for every
 pure unit, by another construction.
 
 ## Main results
@@ -308,8 +308,7 @@ private theorem partner_core {b x y x' y' : Tower ℝ k} {s : ℝ} (hb : re k b 
     congr 2 <;> module
 
 /-- Every pure unit `α` of level `j + 3` has an orthogonal pure unit `β` such that `mk α β`
-annihilates `mk c d` and `mk (-d) c` for some pure `c`, `d` that are not both zero. The two
-annihilated vectors are orthogonal and of equal norm. -/
+annihilates `mk c d` and `mk (-d) c` for some pure `c`, `d` that are not both zero. -/
 theorem exists_partner (j : ℕ) {α : Tower ℝ (j + 3)} (ha : re (j + 3) α = 0)
     (hn : dot (j + 3) α α = 1) :
     ∃ β c d : Tower ℝ (j + 3), re (j + 3) β = 0 ∧ dot (j + 3) β β = 1 ∧ dot (j + 3) α β = 0 ∧

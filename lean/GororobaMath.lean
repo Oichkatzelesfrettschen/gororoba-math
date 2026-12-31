@@ -393,6 +393,7 @@ public import GororobaMath.LinearAlgebra.PfaffianSixteenSchur
 public import GororobaMath.CayleyDickson.OctonionMoufangLoop
 public import GororobaMath.CayleyDickson.PureDoublingTransport
 public import GororobaMath.CayleyDickson.PureKernelDot
+public import GororobaMath.CayleyDickson.DoubledNullity
 public import GororobaMath.CayleyDickson.PureUnitPartner
 public import GororobaMath.CayleyDickson.StiefelZeroDivisor
 public import GororobaMath.Clifford.AnticommutingPairGram
