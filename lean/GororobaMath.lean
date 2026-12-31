@@ -392,6 +392,9 @@ public import GororobaMath.LinearAlgebra.PfaffianSchurBlock
 public import GororobaMath.LinearAlgebra.PfaffianSixteenSchur
 public import GororobaMath.CayleyDickson.OctonionMoufangLoop
 public import GororobaMath.CayleyDickson.PureDoublingTransport
+public import GororobaMath.CayleyDickson.PureKernelDot
+public import GororobaMath.CayleyDickson.DoubledNullity
+public import GororobaMath.CayleyDickson.PureUnitPartner
 public import GororobaMath.CayleyDickson.StiefelZeroDivisor
 public import GororobaMath.Clifford.AnticommutingPairGram
 public import GororobaMath.CayleyDickson.CzComplexKernel
@@ -469,6 +472,9 @@ public import GororobaMath.CayleyDickson.NewestLiftOperator
 public import GororobaMath.CayleyDickson.NewestLiftStationary
 public import GororobaMath.CayleyDickson.GramStationaryPathion
 public import GororobaMath.CayleyDickson.GramUpperExact
+public import GororobaMath.CayleyDickson.GramGaussianMoments
+public import GororobaMath.CayleyDickson.GramTangentTrace
+public import GororobaMath.CayleyDickson.GramShiftedMoments
 public import GororobaMath.Analysis.CataldoImpedance
 public import GororobaMath.Analysis.CataldoWigner
 public import GororobaMath.Analysis.CataldoExterior

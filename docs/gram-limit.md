@@ -1394,9 +1394,11 @@ neither the Gaussian integrals nor a numerical value of the strict tail.
 
 ## A shifted lower bound for all moments
 
-This is a written argument. It has no machine-checked proof, and a
-README table, a record or a claim row may cite it only after a Lean proof
-([statements and proofs](statements-and-proofs.md#statements-and-proofs)).
+The Lean theorem `shifted_moments` of
+[GramShiftedMoments](../lean/GororobaMath/CayleyDickson/GramShiftedMoments.lean)
+proves the bound at every order, and `factorial_moments` the shorter one
+below it. The consequences for the support, the exponential moment and the
+endpoints are written arguments from it.
 Let m_k be the moments of limitingLaw. For every integer k ≥ 0,
 
     m_k ≥ 1/4 + (1 + Σ_{j=0}^k binom(k,j) (j+2)!) / 4^(k+1).
@@ -1413,6 +1415,16 @@ Write L for left multiplication. Retain input and output indices with
 nonzero low two bits as in [Compressed Walsh coordinates](#compressed-walsh-coordinates).
 On this submatrix write L as A + B by separating operand labels with
 nonzero and zero low two bits, respectively.
+
+The Lean proof replaces both uses of Jensen by a tangent line of x^k, at the
+lower bound of the conditional mean for the retained waves and at one for
+the h remaining inputs (`tangent_trace` of
+[GramTangentTrace](../lean/GororobaMath/CayleyDickson/GramTangentTrace.lean)),
+so it uses the eigenbasis of L*L at a fixed operand and none of A*A: at
+each frequency a frame whose first vector is parallel to the three
+amplitudes does the same work. The Gaussian
+moments and the passage to the sphere are in
+[GramGaussianMoments](../lean/GororobaMath/CayleyDickson/GramGaussianMoments.lean).
 
 Condition on A. The independent centered B satisfies E[B*B] = I/4.
 Each of its h labels acts by a signed permutation of the retained

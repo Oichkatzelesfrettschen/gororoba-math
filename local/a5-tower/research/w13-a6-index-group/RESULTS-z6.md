@@ -178,9 +178,8 @@ product of ker C_z is c u₁₆v₁₆ for some scalar c, then for j ≠ 16
 
 On 8191 of the points the property holds with c = (z·z)/z₁₆². On the
 last one z₁₆ and coordinate 16 of the whole kernel are zero, so the row
-of P itself is zero. For the whole hypersurface the property is a
-hypothesis. A point of it with a nonzero entry off the diagonal in
-row 16 of P² refutes it.
+of P itself is zero. [Where the row vanishes](#where-the-row-vanishes)
+decides the property on the whole hypersurface.
 
 The entry (16, 16 XOR c) of P² lies in block c. So on these points each
 block c other than 0 and 16 holds a relation of this kind. The measured
@@ -237,4 +236,111 @@ for m,want in ((swapped(1,16),2395),(swapped(1,2),2394),(bit_swap_map(),2394)):
     mixed=np.concatenate([pl[:4096],transport_bivectors(pl[4096:],m,[1]*32,p)])
     require(block_rank(mixed,1,8192,p)[0]==want,'rank of block 1')
 print(rows,'ranks agree')
+```
+
+## Where the row vanishes
+
+The row of index 16 in P², its diagonal entry included, vanishes at
+every point with z₁₆ ≠ 0 or z·z ≠ 0 and at every point of nullity three.
+It fails at some points with z₁₆ = 0 and nullity five or seven. This
+refutes that it vanishes on the whole hypersurface.
+
+**z₁₆ ≠ 0, any nullity.** The Lean module
+[PureKernelDot](../../../../lean/GororobaMath/CayleyDickson/PureKernelDot.lean)
+proves the case at every level. Write u for the newest unit, e₁₆ here. A
+pure z has z(zu) = −(z·z)u without an alternative law. For v in the
+kernel of C_z the product zv is a multiple of 1, and its dot product with
+zu, read in two ways, gives
+
+    z₁₆ (z·v) = v₁₆ (z·z).
+
+The star of zv is vz, so the relation is symmetric in z and v, which
+gives z₁₆ (v·v) = v₁₆ (z·v). These two hold over every commutative ring
+whose star is the identity (`top_mul_dot`, `top_mul_dot_self`). Polarizing the second gives
+z₁₆² (v·w) = (z·z) v₁₆w₁₆ where 2 ≠ 0 (`sq_top_mul_dot`), and the row
+follows (`newest_row_sq_eq_zero`). `inPureKernel_iff` identifies the
+kernel used there with that of C_z.
+
+**z₁₆ = 0 and z·z ≠ 0.** The first identity makes v₁₆ = 0 on the kernel,
+so the row of P itself is zero.
+
+**z₁₆ = 0, z·z = 0, nullity three.** This step is a written argument over any
+field with 2 ≠ 0, after adjoining i. Let z have the halves x and y and
+put w± = x ± iy. For a kernel vector with halves a and t + b, where
+t = v₁₆, put v± = a ± ib. On pure parts the equation reads
+
+    C(w₊) v₊ = i t w₋,    C(w₋) v₋ = −i t w₊,    w₋·v₊ = w₊·v₋.
+
+The last one is the coordinate of zv at 16. Each C(w±) is skew of odd
+size 15, so its nullity d± is odd. The vectors with t = 0 form a space of
+dimension d₊ + d₋ or, when the last equation is a condition on them, one less.
+The nullity of C_z is odd too. So the space with t = 0 has dimension
+d₊ + d₋ exactly when some kernel vector has t ≠ 0, and the nullity is then
+d₊ + d₋ + 1. If all t vanish, the row of P is zero. Otherwise nullity
+three gives d₊ = d₋ = 1, and the vectors with t = 0 are v± = λ± w±. The last
+equation holds for all of them, so w₊·w₋ = 0. For a kernel vector with t ≠ 0
+the dot product of the first equation with v₊ gives w₋·v₊ = 0, and
+likewise w₊·v₋ = 0. The dot product of two kernel vectors is
+½(v₊·v₋′ + v₋·v₊′) + tt′, so every vector with t = 0 is orthogonal to the
+whole kernel. The product is then a multiple of tt′, and the row is zero as
+above.
+
+**z₁₆ = 0, nullity five.** Take w₊ = e₁ + i e₂ + e₄ + i e₁₂ and
+w₋ = e₅ − e₈ + e₁₁ − e₁₄. They have d₊ = 3 and d₋ = 1, and the point z with
+halves w₊ + w₋ and −i(w₊ − w₋) has rank 26. The row is nonzero at eight
+indices off the diagonal, and its diagonal entry is zero. With the same w₊
+and 300 random w₋ orthogonal to the kernel of C(w₊) over 65537, all 300 points
+have a nonzero row with a zero diagonal entry (exploratory).
+
+**z₁₆ = 0, nullity seven.** The point z = −e₁ + i e₁₉ − e₂₄ + i e₂₅ lies on the
+hypersurface with rank 24. Its kernel holds u = −e₅ + e₁₅ + e₂₂ + e₂₈ and
+v = −i e₂ − i e₈ − e₉ + e₁₆. Here u·v = 0, v·v = 0 and u·u = 4, so the row 16
+of P² is −4 v₁₆ v, with the entries 4i, 4i and 4 at 2, 8 and 9. Its diagonal
+entry is −4, and d₊ = d₋ = 3.
+
+**The diagonal entry.** It vanishes at z₁₆ = 0 when d₊ or d₋ is one, so at every
+point of nullity five. This too is a written argument over any field with 2 ≠ 0.
+If all t vanish, the row is zero. Let some t be nonzero and d₋ = 1, so that w₋
+is nonzero and spans the kernel of C(w₋). The last equation then holds for all
+pairs from the two kernels, and with v₋ = 0 it gives w₋·v₊ = 0 for every v₊ in
+the kernel of C(w₊). Every kernel vector with t = 0 has v₋ = μ w₋, so its dot
+square v₊·v₋ is zero. The diagonal entry is
+−(r·r) for r = u₁₆v − v₁₆u, which has t = 0. The case d₊ = 1 is the same.
+
+The replay checks both points and their d± over the Gaussian integers.
+
+```python
+from sympy import I, Matrix
+from z6_line_sections import SIGN
+def vec(**c): return Matrix(31, 1, lambda i, _: c.get(f"e{i + 1}", 0))
+def cz(z): return Matrix(31, 31, lambda a, b: 0 if a == b else SIGN[(a + 1) ^ (b + 1)][b + 1] * z[((a + 1) ^ (b + 1)) - 1])
+z = vec(e1=-1, e19=I, e24=-1, e25=I)
+u = vec(e5=-1, e15=1, e22=1, e28=1)
+v = vec(e2=-I, e8=-I, e9=-1, e16=1)
+C = cz(z)
+assert C.T == -C and C.rank() == 24
+assert not any(C * z) and not any(C * u) and not any(C * v)
+P = u * v.T - v * u.T
+row = {j + 1: x for j, x in enumerate((P * P)[15, :]) if x}
+assert row == {2: 4 * I, 8: 4 * I, 9: 4, 16: -4}
+# The same vectors leave the kernel when z16 is moved off zero.
+assert any(cz(z + vec(e16=1)) * u)
+def halves(z):
+    x, y = z[:15, :], z[16:, :]
+    return [15 - Matrix(15, 15, lambda a, b: 0 if a == b else SIGN[(a + 1) ^ (b + 1)][b + 1] * w[((a + 1) ^ (b + 1)) - 1]).rank()
+            for w in ((x + I * y).expand(), (x - I * y).expand())]
+assert halves(z) == [3, 3]
+print("nullity 7, row 16", row)
+
+z = vec(e1=1, e2=I, e4=1, e5=1, e8=-1, e11=1, e12=I, e14=-1, e17=-I, e18=1, e20=-I, e21=I, e24=-I, e27=I, e28=1, e30=-I)
+u = vec(e1=I, e2=-1, e9=1, e10=I, e17=1, e18=I, e25=-I, e26=1)
+C = cz(z)
+assert C.rank() == 26 and halves(z) == [3, 1]
+v = next(n for n in C.nullspace(simplify=True) if n[15])
+v = (8 * v / v[15]).applyfunc(lambda x: x.expand(complex=True))
+assert not any((C * u).expand()) and not any((C * v).expand())
+P = u * v.T - v * u.T
+row = {j + 1 for j, x in enumerate((P * P)[15, :].expand()) if x}
+assert row == {1, 2, 9, 10, 17, 18, 25, 26}
+print("nullity 5, row 16 nonzero at", sorted(row))
 ```
