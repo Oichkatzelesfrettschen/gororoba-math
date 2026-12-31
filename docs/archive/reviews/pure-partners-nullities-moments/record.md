@@ -53,4 +53,10 @@ Gemini Neon high and DeepSeek V4.1 Flash read 0c136a73b.
 | 7 | "no eigenbasis of A*A" (DeepSeek) | Refuted as an error: the proof diagonalizes L*L, not A*A. Fixed in d7b9a6ee5: the page names both |
 | 8 | the first vector of the frame does not span the kernel at z = 0 (DeepSeek) | Fixed in d7b9a6ee5 |
 
+## Last local pass
+
+Mistral 5 Flash read 2120a08fc whole, checked the dispositions above against the source and answered "proceed". One finding: "over every
+field" on the page of the quartic drops that the star is the identity. Fixed in the commit that adds this section. The root module builds
+with all six modules, 19877 jobs, under `--wfail`.
+
 Conjectures left open: strictness at every order from one on, and a better bound from splitting three low bits.

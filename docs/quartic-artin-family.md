@@ -96,8 +96,8 @@ Starting at f₅ = ±QG, induction gives
     f_(5+j) = ± Q^(2^(j+1)−1) G^(2^j).
 
 The Lean theorem `cofactorAt_double_four` states this for every pure sedenion z
-with Q ≠ 0 over every field, so also over the rational functions in t. It
-needs no restriction identity: left multiplication by (z,0) has the square of
+with Q ≠ 0 over every field with the identity as its star, so also over the
+rational functions in t. It needs no restriction identity: left multiplication by (z,0) has the square of
 the determinant of that by z, and the determinant is (Q f(z))². For
 a general v the restriction identity is `splitCofactor_coeff_zero` of
 [SplitCoordinates](../lean/GororobaMath/CayleyDickson/SplitCoordinates.lean),
