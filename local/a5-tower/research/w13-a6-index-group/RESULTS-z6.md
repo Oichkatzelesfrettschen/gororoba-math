@@ -242,8 +242,8 @@ print(rows,'ranks agree')
 
 The row of index 16 in P², its diagonal entry included, vanishes at
 every point with z₁₆ ≠ 0 or z·z ≠ 0 and at every point of nullity three.
-It fails at some points with z₁₆ = 0 and nullity five or seven. So the
-property is refuted on the whole hypersurface and holds on these strata.
+It fails at some points with z₁₆ = 0 and nullity five or seven. This
+refutes that it vanishes on the whole hypersurface.
 
 **z₁₆ ≠ 0, any nullity.** The Lean module
 [PureKernelDot](../../../../lean/GororobaMath/CayleyDickson/PureKernelDot.lean)
@@ -256,7 +256,7 @@ zu, read in two ways, gives
 
 The star of zv is vz, so the relation is symmetric in z and v, which
 gives z₁₆ (v·v) = v₁₆ (z·v). These two hold over every commutative ring
-(`top_mul_dot`, `top_mul_dot_self`). Polarizing the second gives
+whose star is the identity (`top_mul_dot`, `top_mul_dot_self`). Polarizing the second gives
 z₁₆² (v·w) = (z·z) v₁₆w₁₆ where 2 ≠ 0 (`sq_top_mul_dot`), and the row
 follows (`newest_row_sq_eq_zero`). `inPureKernel_iff` identifies the
 kernel used there with that of C_z.
@@ -290,17 +290,22 @@ w₋ = e₅ − e₈ + e₁₁ − e₁₄. They have d₊ = 3 and d₋ = 1, and
 halves w₊ + w₋ and −i(w₊ − w₋) has rank 26. The row is nonzero at eight
 indices off the diagonal, and its diagonal entry is zero. With the same w₊
 and 300 random w₋ orthogonal to the kernel of C(w₊) over 65537, all 300 points
-fail in this way (exploratory).
+have a nonzero row with a zero diagonal entry (exploratory).
 
 **z₁₆ = 0, nullity seven.** The point z = −e₁ + i e₁₉ − e₂₄ + i e₂₅ lies on the
 hypersurface with rank 24. Its kernel holds u = −e₅ + e₁₅ + e₂₂ + e₂₈ and
 v = −i e₂ − i e₈ − e₉ + e₁₆. Here u·v = 0, v·v = 0 and u·u = 4, so the row 16
 of P² is −4 v₁₆ v, with the entries 4i, 4i and 4 at 2, 8 and 9. Its diagonal
-entry is −4.
+entry is −4, and d₊ = d₋ = 3.
 
-hypothesis: the diagonal entry vanishes when d₊ or d₋ is one, so at every
-point of nullity five. A point of nullity five with a nonzero diagonal entry
-refutes it. The replay checks both points over the Gaussian integers.
+**The diagonal entry.** It vanishes at z₁₆ = 0 when d₊ or d₋ is one, so at every
+point of nullity five. This too is a written argument. Let some t be nonzero and
+d₋ = 1. The last equation then holds on all vectors with t = 0, and with
+v₋ = 0 it gives w₋·v₊ = 0 for every v₊ in the kernel of C(w₊). Such a
+vector has v₋ = μ w₋, so its dot square v₊·v₋ is zero. The diagonal entry is
+−(r·r) for r = u₁₆v − v₁₆u, which has t = 0. The case d₊ = 1 is the same.
+
+The replay checks both points and their d± over the Gaussian integers.
 
 ```python
 from sympy import I, Matrix
@@ -318,12 +323,17 @@ row = {j + 1: x for j, x in enumerate((P * P)[15, :]) if x}
 assert row == {2: 4 * I, 8: 4 * I, 9: 4, 16: -4}
 # The same vectors leave the kernel when z16 is moved off zero.
 assert any(cz(z + vec(e16=1)) * u)
+def halves(z):
+    x, y = z[:15, :], z[16:, :]
+    return [15 - Matrix(15, 15, lambda a, b: 0 if a == b else SIGN[(a + 1) ^ (b + 1)][b + 1] * w[((a + 1) ^ (b + 1)) - 1]).rank()
+            for w in ((x + I * y).expand(), (x - I * y).expand())]
+assert halves(z) == [3, 3]
 print("nullity 7, row 16", row)
 
 z = vec(e1=1, e2=I, e4=1, e5=1, e8=-1, e11=1, e12=I, e14=-1, e17=-I, e18=1, e20=-I, e21=I, e24=-I, e27=I, e28=1, e30=-I)
 u = vec(e1=I, e2=-1, e9=1, e10=I, e17=1, e18=I, e25=-I, e26=1)
 C = cz(z)
-assert C.rank() == 26
+assert C.rank() == 26 and halves(z) == [3, 1]
 v = next(n for n in C.nullspace(simplify=True) if n[15])
 v = (8 * v / v[15]).applyfunc(lambda x: x.expand(complex=True))
 assert not any((C * u).expand()) and not any((C * v).expand())
