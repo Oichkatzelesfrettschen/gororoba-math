@@ -178,9 +178,8 @@ product of ker C_z is c u₁₆v₁₆ for some scalar c, then for j ≠ 16
 
 On 8191 of the points the property holds with c = (z·z)/z₁₆². On the
 last one z₁₆ and coordinate 16 of the whole kernel are zero, so the row
-of P itself is zero. For the whole hypersurface the property is a
-hypothesis. A point of it with a nonzero entry off the diagonal in
-row 16 of P² refutes it.
+of P itself is zero. [Where the row vanishes](#where-the-row-vanishes)
+decides the property on the whole hypersurface.
 
 The entry (16, 16 XOR c) of P² lies in block c. So on these points each
 block c other than 0 and 16 holds a relation of this kind. The measured
@@ -237,4 +236,58 @@ for m,want in ((swapped(1,16),2395),(swapped(1,2),2394),(bit_swap_map(),2394)):
     mixed=np.concatenate([pl[:4096],transport_bivectors(pl[4096:],m,[1]*32,p)])
     require(block_rank(mixed,1,8192,p)[0]==want,'rank of block 1')
 print(rows,'ranks agree')
+```
+
+## Where the row vanishes
+
+The row of index 16 in P², its diagonal entry included, vanishes at
+every point with z₁₆ ≠ 0 and at every point of nullity three. It fails
+at some points with z₁₆ = 0 and higher nullity.
+
+**z₁₆ ≠ 0, any nullity.** The Lean theorem `sq_top_mul_dot` of
+[PureKernelDot](../../../../lean/GororobaMath/CayleyDickson/PureKernelDot.lean)
+gives z₁₆² (u·v) = (z·z) u₁₆v₁₆ for u and v in the kernel, at every level
+and over every field with 2 ≠ 0, and `newest_row_sq_eq_zero` gives the
+row. The mechanism is the cyclic trilinear form (xa)·b of pure elements.
+Write z = (x, s + y) and take a kernel vector (a,b) with coordinate 16
+zero. Its two halves give xa + by = r and bx = ya + sa once the scalar s is
+split from y. Their dot products with b and a give s(a·a + b·b) = 0,
+and those with y and x give s(z·v) = 0.
+
+**z₁₆ = 0, nullity three.** This step is a written argument. Near such a
+point the hypersurface has nullity exactly three, since the rank of C_z
+cannot drop nearby, and f₆ = 0 forces nullity three or more. The
+kernel is therefore a bundle of rank three there. The polynomial f₆ is
+not divisible by z₁₆, since its restriction to z₁₆ = 0 is
+±Q f₅(x + iy) f₅(x − iy), so the points with z₁₆ ≠ 0 are dense. The row
+vanishes on them and by continuity at the point.
+
+**z₁₆ = 0, nullity seven.** The point z = −e₁ + i e₁₉ − e₂₄ + i e₂₅ lies on the
+hypersurface with rank 24. Its kernel holds u = −e₅ + e₁₅ + e₂₂ + e₂₈ and
+v = −i e₂ − i e₈ − e₉ + e₁₆. Here u·v = 0, v·v = 0 and u·u = 4, so the row 16
+of P² is −4 v₁₆ v, with the entries 4i, 4i and 4 at 2, 8 and 9. Its diagonal
+entry is −4. The replay below checks this over the Gaussian integers.
+
+An exploratory search of 6000 sparse points over 65537 found the
+failure only at z₁₆ = 0, z·z = 0 and nullity 7, on 8 of 95 such points
+whose kernel has a nonzero coordinate 16. It found none at nullity 3, 5, 11
+or 15. That search decides nothing about nullity 5 or 9 at z₁₆ = 0.
+
+```python
+from sympy import I, Matrix
+from z6_line_sections import SIGN
+def vec(**c): return Matrix(31, 1, lambda i, _: c.get(f"e{i + 1}", 0))
+def cz(z): return Matrix(31, 31, lambda a, b: 0 if a == b else SIGN[(a + 1) ^ (b + 1)][b + 1] * z[((a + 1) ^ (b + 1)) - 1])
+z = vec(e1=-1, e19=I, e24=-1, e25=I)
+u = vec(e5=-1, e15=1, e22=1, e28=1)
+v = vec(e2=-I, e8=-I, e9=-1, e16=1)
+C = cz(z)
+assert C.T == -C and C.rank() == 24
+assert not any(C * z) and not any(C * u) and not any(C * v)
+P = u * v.T - v * u.T
+row = {j + 1: x for j, x in enumerate((P * P)[15, :]) if x}
+assert row == {2: 4 * I, 8: 4 * I, 9: 4, 16: -4}
+# The same vectors leave the kernel when z16 is moved off zero.
+assert any(cz(z + vec(e16=1)) * u)
+print("row 16", row)
 ```
