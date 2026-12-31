@@ -36,7 +36,8 @@ Gemini Neon high read ec2f1b7e3, DeepSeek V4.1 Flash the head 0c136a73b with its
 | 3 | `splitCofactor_coeff_zero` stands beside "every field" without its hypotheses (Gemini) | Fixed in 0c136a73b |
 | 4 | a header asks for Q ≠ 0 where the theorem does not (Gemini) | Fixed in 0c136a73b |
 | 5 | the argument on the diagonal entry leaves hypotheses implicit (Gemini) | Fixed in 0c136a73b |
-| 6 | the general level-six formula is replayed at one s (DeepSeek) | Boundary: the page says so and lists it as a written argument |
+| 6 | the diagonal-entry argument holds over any field with 2 ≠ 0, the replay covers Gaussian integers alone (DeepSeek) | Boundary: a written argument, with a replay at two points |
+| 7 | the general level-six formula is replayed at one s (DeepSeek) | Boundary: the page says so and lists it as a written argument |
 
 ## Gram moments
 
@@ -59,4 +60,15 @@ Mistral 5 Flash read 2120a08fc whole, checked the dispositions above against the
 field" on the page of the quartic drops that the star is the identity. Fixed in the commit that adds this section. The root module builds
 with all six modules, 19877 jobs, under `--wfail`.
 
-Conjectures left open: strictness at every order from one on, and a better bound from splitting three low bits.
+## Advisor
+
+Ruling on 8d1ca1067: proceed to the hosted round. Its points concern this record and the text of the pull request. Main had not moved.
+
+## Conjectures left open
+
+- The moment bound is strict at every order from one on. Equality at one order refutes it.
+- Splitting three low bits gives a better bound. An order at which the 7 x 7 blocks fall under the present bound refutes it.
+- At level four with z8 = 0 and z.z = 0, z is orthogonal to ker C_z exactly when each of w+ and w- is orthogonal to the kernel of the other. A
+  sweep over a small prime field tests it.
+- The level-six formula holds as a polynomial identity in s. One more value of s with a nonzero difference refutes it.
+- The diagonal entry vanishes at nullity five over odd primes. One point over a small prime refutes it.
