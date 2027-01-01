@@ -78,14 +78,16 @@ set K alone and need not be Lipschitz there. Step 2 replaces smoothness by one H
 pays for it with the larger r.
 
 *Scope.* Analytic at the crossing means analytic on both sides of it, as `AnalyticAt` does in
-[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). At a parameter p whose past reading has
-no analytic continuation across the crossing, no K(Q, A, R) contains p and the statement is immediate. A
-reading that is analytic from the later side alone, [0, ε), has the Taylor coefficients of the past but need
-not continue the past reading, so Step 2 does not reach it. Coefficients alone give no Hölder bound: a smooth
-F can have the Taylor series (z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the values
-at t₀ differ by 4^(−n), which for large n exceeds C p_n^ω for every C and every ω > 0. That case stays open
-outside the flat example. The family is chosen. An extension outside it can have an analytic reading, as
-Minkowski space does in Example 7.3.
+[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). The conditions of Step 3 also exclude a
+reading that is analytic from the later side alone, on [0, ε), at every p in some K(Q, A, R): its Taylor
+coefficients at 0 are those of T_p, so it equals T_p there. One case stays open outside the flat example: the
+past reading has no holomorphic extension about the crossing, and the later reading equals its Taylor series
+on [0, ε). Step 2 has no past interval to start from there, and coefficients alone give no Hölder bound. A
+smooth F can have the Taylor series (z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the
+values at t₀ differ by 4^(−n), which for large n exceeds C p_n^ω for every C and every ω > 0.
+
+The family is chosen. An extension outside it can have an analytic reading, as Minkowski space does in Example
+7.3.
 
 ## Branching in Gevrey classes
 
@@ -107,24 +109,28 @@ The proof follows the steps of Sections 7.2 and 7.3 that solve an equation.
     ‖u‖_σ = Σ over α of σ^|α| |α|!^(−s) ‖∂^α u‖_k.
 
 Three facts carry the proof. First, the norm is submultiplicative up to a constant, since binomial
-coefficients are at least 1 and s ≥ 1. Second, let A be real analytic near the closure of the range of u, with
-‖(D^j A)(u)‖_k ≤ C₀ ρ^(−j) j!. In ∂^α A(u) the terms with j factors ∂^(α_1) u, ..., ∂^(α_j) u, all α_i
-nonzero, carry a multinomial coefficient, and the weights leave that coefficient to the power 1 − s. For |α| =
-b and parts of sizes n_i ≥ 1 the multinomial b!/(n_1! ⋯ n_j!) is at least j!. So
+coefficients are at least 1 and s ≥ 1. Second, let A be real analytic near the closure of the range of u. Then
+‖(D^j A)(u)‖_k ≤ C₀ ρ^(−j) j!, uniformly for u bounded in H^k with range in a fixed compact set. In ∂^α A(u)
+the terms with j factors ∂^(α_1) u, ..., ∂^(α_j) u, all α_i nonzero, carry (1/j!) α!/(α_1! ⋯ α_j!). The 1/j!
+cancels the j! of the derivative. With |α| = b and |α_i| = n_i ≥ 1 the multinomial of the α_i is at most
+b!/(n_1! ⋯ n_j!), so the weights leave at most this number to the power 1 − s, and b!/(n_1! ⋯ n_j!) ≥ j!. So
 
     ‖A(u)‖_σ ≤ C₀ Σ over j of (C ‖u‖_σ / ρ)^j / j!^(s−1),
 
 which is finite for every finite ‖u‖_σ because s > 1. For s = 1 the sum converges for small ‖u‖_σ alone.
-Third, the same bound for DA gives ‖A(u) − A(v)‖_σ ≤ C ‖u − v‖_σ on each bounded set of the norm that stays
-away from the singularities of A. Pairs (H, K) are measured at level 40 for H and 39 for K.
+Third, the same bound for DA gives ‖A(u) − A(v)‖_σ ≤ C ‖u − v‖_σ on each bounded convex set of the norm that
+stays away from the singularities of A. Pairs (H, K) are measured at level 40 for H and 39 for K.
 
-*Order of the choices, on each patch.* First σ, from the uniform class of the reference on the slices near the
+*Order of the choices, on each patch.* Cutoffs are taken of class G^s' with 1 < s' < s, so that they have
+finite norm ‖·‖_σ for every σ at any width. First the lateral cutoff that makes the reference periodic and
+keeps H positive definite, and σ from the uniform class of this periodic reference on the slices near the
 horizon point. Then a bound ε on the controls in the norm ‖·‖_σ, below the level-40 bound of the paper, and
-the strip width d. Then the cutoffs of class G^s that make the reference periodic in the lateral variables and
-extend the corrected data to a torus. Then the time on which the evolution estimate closes. Last the initial
-slice, close enough to the horizon point for that time, and the boxes and collars of Section 7.2.3. Each
-choice depends on earlier ones alone. The bound in ‖·‖_σ is part of the definition of an admissible control
-here. The bound of the paper in H^40 × H^39 alone would leave d and the time without a uniform choice.
+the strip width d. Then the cutoffs in x_1, of a width set by d, that extend the corrected data to a torus.
+Then the time on which the evolution estimate closes. Last the initial slice, close enough to the horizon
+point for that time and for the past cones to stay in the unaltered patch, and the boxes and collars of
+Section 7.2.3. Each choice depends on earlier ones alone, since the bounds on the reference are uniform over
+the slices. The bound in ‖·‖_σ is part of the definition of an admissible control here. The bound of the paper
+in H^40 × H^39 alone would leave d and the time without a uniform choice.
 
 *Slices.* In a chart of class G^s about the horizon point take a function of class G^s with timelike gradient.
 Its level sets are spacelike slices of class G^s, as close to the point as needed, and they meet H
@@ -150,23 +156,26 @@ the energy norms of ∂^α Y at level k, with A⁰(Y) as weight, a_b the sum ove
     E_N = Σ over n ≤ N of τ^n y_n / n!^s,
 
 with a radius τ(t) that decreases. For |α| = m the term of ∂^α with b derivatives on a coefficient, 1 ≤ b ≤ m,
-is at most a constant times C(m, b) a_b y_(m−b+1). With the weight τ^m / m!^s it equals
+is at most a constant times C(m, b) a_b y_(m−b+1), since the binomial of multi-indices α and β is at most C(m,
+b) and each pair β, α − β occurs once. With the weight τ^m / m!^s it equals
 
     τ^(−1) · [τ^b a_b / b!^s] · [τ^(m−b+1) y_(m−b+1) / (m−b+1)!^s] · (m−b+1) · (b! (m−b+1)! / m!)^(s−1),
 
 and b! (m−b+1)! ≤ m! for 1 ≤ b ≤ m, so the last factor is at most 1. Since m − b + 1 ≤ N, no order above N
 enters. The sum of the a_b is at most C(E_N) by the second fact, so these terms add at most C(E_N) Σ n τ^(n−1)
-y_n / n!^s. The terms with b = 0 integrate by parts and, like those of B(Y), add C(E_N). The commutator with
-A⁰ has the same form once the system replaces ∂_t Y. So
+y_n / n!^s. The terms with b = 0 integrate by parts and, like those of B(Y), add C(E_N); the commutators of
+the k base derivatives stay in L² because H^(k−1) is bounded in the maximum norm for k ≥ 3. Solving the system
+for ∂_t Y before ∂^α is applied, and multiplying by A⁰ afterward, leaves no commutator with A⁰. So
 
     dE_N/dt ≤ (dτ/dt + C(E_N)) Σ n τ^(n−1) y_n / n!^s + C(E_N).
 
-Take −dτ/dt as the value of C at twice the initial bound. Then E_N stays below twice that bound on a time that
-does not depend on N. The smooth solution of the paper exists on a common time, so the estimate holds for it,
-and N → ∞ gives the class G^s in space. The system then bounds the time derivatives in the same class, by
-induction on their number. The harmonic coordinates of P solve a linear wave equation with coefficients of
-class G^s, so the same estimate applies, and the inverse function theorem in G^s makes the harmonic charts
-compatible with those of P.
+The smooth solution of the paper exists on a common time and keeps A⁰ uniformly positive there, so the
+estimate applies to it. Take −dτ/dt as the value of C at twice the initial bound. Then E_N stays below twice
+that bound, and τ above half its start, on a time that does not depend on N, and N → ∞ gives the class G^s in
+space. The system then bounds the time derivatives in the same class, by induction on their number. The
+harmonic coordinates of P solve a linear wave equation with given coefficients of class G^s. After a cutoff of
+class G^s' to a torus the same estimate applies with τ at most the radius of those coefficients, and the
+inverse function theorem in G^s makes the harmonic charts compatible with those of P.
 
 *Rank.* Lemmas 7.4 and 7.5 need only controls supported in the interior of the allowed region at positive
 depth. Among these the ones of class G^s', 1 < s' < s, are dense in every finite norm, by mollification at a
