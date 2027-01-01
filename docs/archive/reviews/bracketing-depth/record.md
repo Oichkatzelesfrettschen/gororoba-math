@@ -41,19 +41,23 @@ opencode on deepseek-v4.1-flash read a6d678d77.
 The reader found no discrepancy in `bracketSign_cons` at levels 1 to 3, in the level theorem over `ZMod 8`, or in the product formula over
 `ZMod 5`, `ZMod 13`, `ZMod 25` and the Gaussian integers. It confirmed the negative sign of the `linear_combination`.
 
+The Advisor read both reports with their dispositions. Two further readers of tier T3, vibe and andorra, were not started here: on the same day
+both ended without a report on another change of this size.
+
 ## Verification
 
-On Linux x86-64 with Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2, on sources whose sha256 equal those of the commit that adds this
-record:
+On Linux x86-64 with Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2, in a clean checkout of 4c8b38664; the commits after it change this record alone.
 
-- `lake build --wfail GororobaMath AxiomAudit`: exit 0, 19885 jobs.
-- `#print axioms` on twelve theorems: `propext`, `Classical.choice` and `Quot.sound` alone.
+- `sh ci/check.sh --build`: exit 0 in under 18 minutes. Build of 19885 jobs without a warning, the axiom audit of 30456 declarations with 0 outside the allow list, the repeated
+  names, the import rules and the lints.
+- `sh ci/check.sh --quick=records`: passed.
 - `ci/replay_modules.lean` on the three modules: PASS.
-- `lean/audit/RepeatedNames.lean`: `Tower.card_bitVec` alone, which the gate accepts.
-- The full gate `sh ci/check.sh`: not run.
+- The kernel replay of every module, the last step of the full gate: not run.
+- Hosted checks: not run. GitHub starts no job for the account since 2026-12-31 (billing lock); the owner admits a merge on the hosted Codex round
+  until it is cleared.
 
-An earlier build of the same day reported success without `BracketingDepth`, because the build host held an old root file. The
-comparison of the source digests was added for that reason.
+An earlier build of the same day reported success without `BracketingDepth`, because the build host held an old root file. The checkout by commit
+was adopted for that reason.
 
 ## Prior work
 
