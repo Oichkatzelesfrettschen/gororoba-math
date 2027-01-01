@@ -314,11 +314,20 @@ soon after it, such a class holds at most one member.
 `subsingleton_analyticAt` is the case of real analytic records, by the
 identity theorem. A quasianalytic class closed under subtraction satisfies the
 hypothesis by its definition; the module treats the analytic case alone.
-`exists_branches`
-shows that smoothness alone leaves a family of continuations as large as the
-value space. Paper I, Section 7, does not state the analytic consequence.
-The lemma is elementary. It selects no extension, since every record of the
-family may fail to be analytic, and it treats each launch axis separately.
+`exists_branches` shows that smoothness alone leaves a family of
+continuations as large as the value space. Paper I, Section 7, does not state
+the analytic consequence. The lemma is elementary. It treats each launch axis
+separately, and it selects no extension, since every record of the family may
+fail to be analytic.
+
+The flat Example 7.3 shows that failure. This deduction is by hand from the
+construction of Paper I, Section 7.3, and no Lean source states it. The
+development M is flat, so every derivative of every record vanishes at the
+crossing, and an analytic record would vanish near it. Condition (7.4), p. 52,
+compares an observer who crosses with a second observer who may stay in M,
+where the reading is zero. It leaves each record of the family isolated zeros
+after the crossing. So no member of the Hilbert cube has an analytic record
+there, and the Minkowski extension, whose record is zero, lies outside it.
 
 The consequence holds for the definitions of the comparator statement. The
 fragment compiles on Lean 4.38.0-rc2 when it follows a copy of
