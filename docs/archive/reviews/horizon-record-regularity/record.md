@@ -67,7 +67,8 @@ Gemini Helium and Iceman read 9a1876f30. Nemotron Lightning and Gemini Neon high
 | 12 | λ_i ≥ 1, the factor one half, N ≥ 40, a bounded g (Gemini Neon) | Fixed there |
 | 13 | the count of the blocks, and not Proposition D, gives the statement on the method of the paper (Gemini Neon) | Fixed there |
 
-Four readings derived Step 4 and Proposition D and found them right. No reader has read the text of findings 10 to 13 as it now stands.
+Four readings derived Step 4 and Proposition D and found them right. No local reader has read the text of findings 10 to 13 as it now stands. The Advisor
+was asked and timed out, so its round is not run.
 
 ## Left open
 
