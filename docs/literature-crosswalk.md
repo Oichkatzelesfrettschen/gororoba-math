@@ -305,7 +305,7 @@ Sections 1, 7 and 9.
 the part of the observer statement that is calculus of one variable.
 `iteratedDeriv_eq_of_eventuallyEq_left` derives the equality of all
 derivatives at the crossing from smoothness and the common past, so that
-equality holds for every pair of smooth extensions. `subsingleton_analyticAt`
+equality holds along matching axes for every pair of smooth extensions. `subsingleton_analyticAt`
 is the identity theorem read on a family: when the records also differ soon
 after the crossing, at most one of them is real analytic there.
 `exists_branches` shows that smoothness alone leaves a real line of
