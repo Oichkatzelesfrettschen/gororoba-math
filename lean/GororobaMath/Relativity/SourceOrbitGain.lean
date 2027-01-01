@@ -14,8 +14,10 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 Cycles `k = 0, 1, ...` run through blocks `ℓ₀, ℓ₀ + 1, ...`. A cycle of block `ℓ` damps a wave by
 `exp (-P)` and multiplies its frequency by `exp (gain b ℓ)`, where `gain b ℓ = -log (1 - 2 b / √ℓ)`
-tends to zero. Block `ℓ` holds at least `exp (2 ^ (β ℓ))` cycles. The function `signal` is the sum over
-all cycles of one smooth profile `g` with bounded derivatives, damped and with its frequency multiplied.
+tends to zero. Block `ℓ` holds at least `exp (2 ^ (β ℓ))` cycles. The function `signal` is the sum
+over
+all cycles of one smooth profile `g` with bounded derivatives, damped and with its frequency
+multiplied.
 
 * `contDiff_signal`: the sum is smooth.
 * `iteratedDeriv_signal_zero`: its derivatives at `0` are those of `g` times series of exponentials.
@@ -49,7 +51,8 @@ noncomputable def cycle (P b : ℝ) (block : ℕ → ℕ) (g : ℝ → ℝ) (k :
 noncomputable def signal (P b : ℝ) (block : ℕ → ℕ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑' k, cycle P b block g k x
 
-/-- The blocks of the schedule: cycles run through them in order, each block from `ℓ₀` on is finite and
+/-- The blocks of the schedule: cycles run through them in order, each block from `ℓ₀` on is
+finite and
 holds at least `exp (2 ^ (β ℓ))` cycles, and the gain is defined from `ℓ₀` on. -/
 structure IsSchedule (b β : ℝ) (ℓ₀ : ℕ) (block : ℕ → ℕ) : Prop where
   mono : Monotone block
@@ -164,7 +167,8 @@ theorem exp_le_weight (hP : 0 < P) (hb : 0 < b) (h : IsSchedule b β ℓ₀ bloc
   have hlen : Real.exp (2 ^ (β * ℓ)) ≤ (m + 1 : ℕ) := hcard.trans (by
     exact_mod_cast (card_le_card hsub).trans_eq (card_range _))
   refine ⟨m, Real.exp_le_exp.2 ?_⟩
-  have hpos : (0 : ℝ) < ℓ := lt_of_le_of_lt (by positivity) (h.large.trans_le (by exact_mod_cast hℓ))
+  have hpos : (0 : ℝ) < ℓ :=
+    lt_of_le_of_lt (by positivity) (h.large.trans_le (by exact_mod_cast hℓ))
   have hj0 : (0 : ℝ) < j := by
     rcases Nat.eq_zero_or_pos j with rfl | h0
     · rw [Nat.cast_zero, mul_zero, zero_div, zero_pow two_ne_zero] at hj; linarith
@@ -247,7 +251,8 @@ theorem not_gevrey_signal (hP : 0 < P) (hb : 0 < b) (hβ : 0 < β) (h : IsSchedu
       tendsto_natCast_atTop_atTop.const_mul_atTop hq0
     refine ((tendsto_pow_atTop two_ne_zero).comp this).congr fun j => ?_
     simp only [Function.comp_def, hq]; ring
-  have hfl : Tendsto (fun j : ℕ => ⌊(b * j / P) ^ 2⌋₊) atTop atTop := tendsto_nat_floor_atTop.comp hsq
+  have hfl : Tendsto (fun j : ℕ => ⌊(b * j / P) ^ 2⌋₊) atTop atTop :=
+    tendsto_nat_floor_atTop.comp hsq
   have ev := hfl.eventually ((eventually_linear_lt hP hβ (D / q ^ 2) (D / q ^ 2)).and
     (eventually_ge_atTop ℓ₀))
   refine (hlarge.and_eventually (ev.and (eventually_ge_atTop 1))).mono ?_
@@ -313,7 +318,8 @@ theorem exists_isSchedule (b β : ℝ) : ∃ ℓ₀ block, IsSchedule b β ℓ�
     rw [hfib, Set.ncard_coe_finset, Nat.card_Ico, hT1, Nat.add_sub_cancel_left]
     exact Nat.le_ceil _
 
-/-- For all positive rates a schedule exists, and the sum of cosines over it is smooth and lies in no
+/-- For all positive rates a schedule exists, and the sum of cosines over it is smooth and lies in
+no
 Gevrey class at `0`. -/
 theorem exists_smooth_not_gevrey (hP : 0 < P) (hb : 0 < b) (hβ : 0 < β) :
     ∃ ℓ₀ block, IsSchedule b β ℓ₀ block ∧ ContDiff ℝ ∞ (signal P b block Real.cos) ∧
