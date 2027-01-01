@@ -1,9 +1,11 @@
 # Regularity of the records past a Cauchy horizon
 
-Two statements about the construction in Section 7 of Paper I of OpenAI math family 390
+Four statements about Paper I of OpenAI math family 390
 ([PDF](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Vacuum-gravitational-collapse-I-Failure-of-weak-and-strong-cosmic-censorship-in-vacuum-December-30-2026/paper.pdf)).
-Both are proofs by hand. They use Sections 7.1 to 7.4 of that paper and the application in Section 8 as stated
-there, and this repository has replayed none of them. No Lean or Rocq source states either result.
+Propositions A to C concern the construction in its Section 7, and Proposition D a model of the smooth passage
+of its collapse data. All are proofs by hand. They use Sections 7.1 to 7.4 of that paper, its application in
+Section 8, and for the model Sections 2.3, 4.1, 5.1 and Aj2.1, as stated there, and this repository has
+replayed none of them. No Lean or Rocq source states any of the four.
 
 Notation follows Section 7 of the paper. M is the maximal development, P the reference extension of Hypothesis
 7.1, H the smooth piece of the Cauchy horizon, N_c the extension with label c in the cube C = [0, 1]^ℕ, and
@@ -97,45 +99,70 @@ an interval [0, ε), whatever the past reading does. With B_n = n!^n no reading 
 a time. Proposition A follows for these families, since a reading that is analytic at 0 is analytic at small
 positive times.
 
-*Step 1: open conditions.* Let Q be a compact box of parameters p with its δ of Lemma 7.4, J a compact
-interval in (0, δ) and A a positive integer. Require that for some finite r
+*Step 1: open conditions.* Let Q be a compact box of parameters p, δ_Q its time in Lemma 7.4, J a compact
+interval in (0, δ_Q) and A a positive integer. Require that for some finite r
 
-    min over (p, c, t) in Q × C × J of max over n < r of |F_c^(n)(p, t)| / (A^n B_n) > 1.
+    min over (p, c, t) in Q × C × J of max over 1 ≤ n < r of |F_c^(n)(p, t)| / (A^n B_n) > 1.
 
-For fixed r this is open, by joint continuity and compactness. Countably many triples (Q, J, A) suffice.
+The order n = 0 is left out, since its term does not depend on A. For fixed r the condition is open, by joint
+continuity and compactness. Countably many triples (Q, J, A) suffice, and an observer with parameters in Q has
+δ = δ_Q. They give the proposition: for A_0 > 0 and m ≥ 1 take an integer A > m A_0. Some n ≥ 1 then has
+|F_c^(n)| / (A_0^n B_n) > (A / A_0)^n > m.
 
-*Step 2: one rapid wave meets the condition.* Truncate the coefficients on the patch of Q after k terms. The
-controls w_c then form a compact set. Given an order N, add to the constant term one control Z_κ of size
-O(1/κ) in every norm of order N, where κ → ∞ is a frequency:
+*Step 2: one rapid wave for all observers and labels.* Truncate the coefficients on the patch of Q after k
+terms. The controls w_c then form a compact set of smooth data. Given an order N, add to the constant term one
+control of size O(1/κ) in every norm of order N, where κ → ∞ is a frequency:
 
     Z_κ = κ^(−N−2) Σ over i ≤ I of Re(exp(iκ λ_i φ_i) a_i)
 
-in the metric block, with the matching second-form block of size κ^(−N−1). The phases φ_i and the cut-off
-amplitudes a_i are those of the proof of Lemma 7.4. For each (p, c, t) that proof gives a phase and a
-polarization, supported near the foot of a ray to the observation event, whose principal contribution to the
-reading is not zero; it stays nonzero nearby. By compactness finitely many, I, serve all of Q × C × J, with a
-common lower bound m > 0. The tubes are taken narrow enough that the second wave, which leaves the same foot
-in the opposite direction, misses the events that the first one serves.
+in the block H of the paper's input variables (H, K), with the matching block K of size κ^(−N−1). For one
+point (p*, c*, t*) the proof of Lemma 7.4 gives a phase φ and an amplitude a, supported near the foot of a ray
+to the observation event, whose principal contribution to the reading is not zero. The leading constraint
+operator L of (7.1) has constant coefficients in (H, K): its symbol contracts H twice and K once with dφ. So
+the leading constraint term of the wave, which vanishes at c*, vanishes at every label. The rest N of (7.1)
+contains H, ∂H and K alone and is smaller by a power of κ. The operator R averages line integrals over an open
+set of directions with a smooth weight. On a rapid wave it has order −2 on the scalar source and −1 on the
+vector source, and it keeps the phase. So the correction is O(1/κ) relative to the wave at every label and
+cannot cancel it. The passage from (H, K) to the metric and its velocity, and the transport to the event,
+depend continuously on (p, c, t). So the principal contribution of the fixed pair (φ, a) is continuous in (p,
+c, t).
 
-*Step 3: what the wave does to a reading.* The operator R of the strip correction averages line integrals over
-an open set of directions, so it acts on a rapid wave as an operator of order −2 and keeps the phase. The
-corrected datum for the label c is therefore again a wave with the phases φ_i, also where a_i is not
-transverse and trace-free for that label. It propagates along the two phases of each φ_i over the short time
-of Lemma 7.4, in which the phases stay regular. So, uniformly in (p, c, t) and for each fixed n,
+The phase φ has two continuations in time, one for each root of the eikonal equation. Their rays leave a foot
+in opposite directions and separate at a rate bounded below, and the event lies a positive time above the
+slice. So first take the support of a so small that the second continuation misses the event with a margin.
+Then take a neighborhood of (p*, c*, t*) on which the margin stays and the principal contribution is bounded
+below. Finitely many such neighborhoods cover Q × C × J. Let I be their number, (φ_i, a_i) their pairs and m >
+0 the least of their bounds. A second continuation may meet events that other pairs serve, and Step 4 allows
+for that.
+
+*Step 3: the reading.* Over the short time of Lemma 7.4 the phases stay regular. So, uniformly in (p, c, t)
+and for each fixed n,
 
     F^(n) with Z_κ − F^(n) without = κ^(n−N) [ Σ over the nodes z of M_z z^n + O(1/κ) ].
 
-The nodes are z = ± iλ_i ν, with ν the rate at which the observer meets a phase of φ_i: at most 4I of them.
-The M_z are bounded, and hold the phase factors. The expansion is carried to as many terms as the order n
-needs. The rates ν lie between two positive bounds, so a choice of widely spaced λ_i keeps the nodes of
-different i a fixed distance apart. Nonlinear terms have relative size κ^(C−N) with C fixed, in the norms that
-count each derivative as κ^(−1); products, the correction (7.1) and the energy estimate are bounded in these
-norms with the loss κ^C. Take N > C + 1, which only makes Z_κ smaller.
+The nodes are z = ± iλ_i ν, one conjugate pair for each continuation that reaches the event, with ν the rate
+at which the observer meets its phase: at most 4I of them. The M_z are bounded, and hold the phase factors.
+The rates ν lie between two positive bounds, so a choice of widely spaced λ_i keeps the nodes of different i a
+fixed distance apart.
+
+The formula holds for the linearized solution by the expansion in Lemma 7.4, carried to as many terms as the
+order n needs. For the rest use the norms
+
+    |u|_m = Σ over |α| ≤ m of κ^(−|α|) ‖∂^α u‖ in L², on each slice.
+
+They bound products and point values with a loss of κ^(3/2), and a derivative costs κ. The correction (7.1)
+and the energy estimate of Section 7.2.1 hold in them, since the commutators of κ^(−1)∂ with the coefficients
+of the solution without Z_κ are bounded; these coefficients range over a compact set of smooth functions, so
+the constants do not depend on c. The linearized solution has size κ^(−N−2). The remainder solves the same
+equations with sources quadratic in the difference, and the two derivatives and the losses in them cost κ^C
+with C fixed. So the remainder has size κ^(C−2N−2), which is κ^(C−N) relative to the wave, also after n
+derivatives. Take N > C + 1, which only makes Z_κ smaller. The change of the observer's path and frame enters
+the reading at relative order κ^(−2).
 
 *Step 4: a large derivative.* At (p, c, t) let i be an index that serves it and z_0 = iλ_i ν its node, with
-|M_(z_0)| ≥ m. The second phase of φ_i misses the event, so the other node of this i is −z_0. Let q(z) = Σ q_j
-z^j be the product of z − z' over the nodes z' ≠ z_0 that occur. Its degree is below 4I, its coefficients are
-bounded, and |q(z_0)| is bounded below. Then
+|M_(z_0)| ≥ m. The other continuation of φ_i misses the event, so the only other node of this i is −z_0. Let
+q(z) = Σ q_j z^j be the product of z − z' over the nodes z' ≠ z_0 that occur. Its degree is below 4I, its
+coefficients are bounded, and |q(z_0)| is bounded below. Then
 
     Σ over j of q_j κ^(−j) [F^(N+1+j) with Z_κ − F^(N+1+j) without] = κ [ q(z_0) z_0^(N+1) M_(z_0) + O(1/κ) ].
 
@@ -282,12 +309,14 @@ the return has derivative 1 − 2b/√ℓ. By Lemma 4.1 the frequency grows by t
 2b/√ℓ) ≥ 2b/√ℓ in the logarithm per cycle. A wave norm of order j then changes by −P + (j − 1/2) ν_ℓ per
 cycle, with P the length of a cycle (the exponent of Section 2.3). The limiting station has ν = 0 and
 contracts at every order. Block ℓ contracts at order j only if (j − 1/2) ν_ℓ < P, that is for ℓ above a
-constant times j². Every earlier block amplifies, and block ℓ holds at least exp(h_ℓ^(−0.04)) cycles with h_ℓ
-= 2^(−b_Y ℓ). So the constant of order j collects a factor of at least the size exp exp exp(c j²).
+constant times j². The index ℓ grows toward the past, so every later block, of smaller index, amplifies, and
+block ℓ holds at least exp(h_ℓ^(−0.04)) cycles with h_ℓ = 2^(−b_Y ℓ). So the constant of order j collects a
+factor of at least the size exp exp exp(c j²).
 
-**Proposition D (a model).** Let P, b, β > 0, and let block ℓ ≥ ℓ_0 > 4b² hold N_ℓ ≥ exp(2^(βℓ)) cycles.
-Number the cycles k = 1, 2, ... through the blocks in order, and let λ_k be the product of exp(ν_ℓ) over the
-first k cycles. Let g be smooth with bounded derivatives on the line, and
+**Proposition D (a model).** Let P, b, β > 0, and let block ℓ hold a finite number N_ℓ ≥ exp(2^(βℓ)) of cycles
+for each integer ℓ ≥ ℓ_0 > 4b². Each cycle of block ℓ has the gain ν_ℓ = −log(1 − 2b/√ℓ). Number the cycles k
+= 1, 2, ... backward in time through the blocks ℓ_0, ℓ_0 + 1, ..., and let λ_k be the product of exp(ν_ℓ) over
+the first k cycles. Let g be smooth with bounded derivatives on the line, and
 
     u(x) = Σ over k ≥ 1 of e^(−Pk) g(λ_k x).
 
