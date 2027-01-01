@@ -41,14 +41,6 @@ namespace CayleyDickson
 
 namespace Tower
 
-private theorem bool_xor_right_cancel {a b c : Bool} (h : (a ^^ c) = (b ^^ c)) : a = b := by
-  revert a b c
-  decide
-
-private theorem bool_xor_left_cancel {a b c : Bool} (h : (c ^^ a) = (c ^^ b)) : a = b := by
-  revert a b c
-  decide
-
 /-- A linear injection onto `BitVec m × Bool` that sends a given nonzero vector to the unit of the
 last coordinate. -/
 theorem exists_linear_chart_one : ∀ (m : ℕ) (a : BitVec (m + 1)), a ≠ 0#(m + 1) →
@@ -91,7 +83,7 @@ theorem exists_linear_chart_one : ∀ (m : ℕ) (a : BitVec (m + 1)), a ≠ 0#(m
         have h4 := hg (Prod.ext h2 h3)
         rw [h3] at h1
         rw [← BitVec.cons_msb_setWidth x, ← BitVec.cons_msb_setWidth y, h4,
-          bool_xor_right_cancel h1]
+          Bool.xor_left_inj.mp h1]
       · intro x y
         simp only [BitVec.setWidth_xor, BitVec.msb_xor, hl, BitVec.cons_xor_cons, Prod.mk.injEq,
           cons_eq_cons_iff, and_true]
@@ -126,7 +118,7 @@ theorem exists_linear_chart_two {m : ℕ} {i j : BitVec (m + 2)} (hi : i ≠ 0#(
     simp only [Prod.mk.injEq] at hxy
     obtain ⟨h1, h2, h3⟩ := hxy
     rw [h3] at h2
-    exact hg (Prod.ext (hh (Prod.ext h1 h3)) (bool_xor_right_cancel h2))
+    exact hg (Prod.ext (hh (Prod.ext h1 h3)) (Bool.xor_left_inj.mp h2))
   · intro x y
     simp only [gl, hl, Prod.mk.injEq, true_and, and_true]
     cases (g x).2 <;> cases (g y).2 <;> cases (g j).2 <;> cases (h (g x).1).2 <;>
@@ -264,7 +256,7 @@ theorem exists_chart_cons {m : ℕ} {a b : BitVec (m + 2)} (I J : Bool)
     rw [h3] at h2
     have h5 : x.msb = y.msb := by
       unfold chartBit at h2
-      exact bool_xor_right_cancel (bool_xor_right_cancel h2)
+      exact Bool.xor_left_inj.mp (Bool.xor_left_inj.mp h2)
     rw [← BitVec.cons_msb_setWidth x, ← BitVec.cons_msb_setWidth y, h4, h5]
   · intro x y z
     simp only [BitVec.setWidth_xor, BitVec.msb_xor, fa, φa, BitVec.concat_xor_concat,
@@ -293,12 +285,6 @@ theorem exists_chart_cons {m : ℕ} {a b : BitVec (m + 2)} (I J : Bool)
 theorem misaligned_two : ∀ i j x : BitVec 2, i ≠ 0#2 → j ≠ 0#2 → i ≠ j →
     misaligned 2 i j x = true := by
   decide
-
-/-- The complement of every bit is injective. -/
-private theorem complement_injective {m : ℕ} : Function.Injective fun w : BitVec m => ~~~w := by
-  intro x y h
-  have h' := congrArg (fun w : BitVec m => ~~~w) h
-  simpa using h'
 
 /-- Every two distinct nonzero indices have a segment chart. -/
 theorem segmentChart : ∀ (m : ℕ) (i j : BitVec (m + 2)), i ≠ 0#(m + 2) → j ≠ 0#(m + 2) →
@@ -348,7 +334,8 @@ theorem segmentChart : ∀ (m : ℕ) (i j : BitVec (m + 2)), i ≠ 0#(m + 2) →
       · simp only [not_or] at hd
         obtain ⟨ha, hb, hab⟩ := hd
         obtain ⟨f, c, hf, fa, f0, fa', fb, hal⟩ := segmentChart m a b ha hb hab
-        refine exists_chart_cons I J hf fa f0 fa' fb (fun w => ~~~w) complement_injective ?_ ?_
+        refine exists_chart_cons I J hf fa f0 fa' fb (fun w => ~~~w)
+          (fun _ _ h => BitVec.not_inj.mp h) ?_ ?_
         · intro x y z
           ext k hk
           simp only [BitVec.getElem_not, BitVec.getElem_xor]
@@ -442,7 +429,7 @@ theorem exists_segment_coordinates {m : ℕ} {i j : BitVec (m + 2)} (hi : i ≠ 
       by_cases h3 : (f x).2.1 = (f y).2.1
       · refine Or.inl (hf (Prod.ext h1 (Prod.ext h3 ?_)))
         rw [h3] at h2
-        exact bool_xor_left_cancel h2
+        exact Bool.xor_right_inj.mp h2
       · have flip : ∀ u v u' v' : Bool, (u ^^ v) = (u' ^^ v') → u ≠ u' → u = !u' ∧ v = !v' := by
           decide
         have h4 := flip _ _ _ _ h2 h3
