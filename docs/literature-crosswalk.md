@@ -284,6 +284,90 @@ The search covered the Mathlib tree and open pull requests, the repositories
 above, the Archive of Formal Proofs and GitHub code search. The Lean
 Reservoir index was not searched.
 
+## Extensions past a Cauchy horizon
+
+[OpenAI math family 390](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/docs/390.md)
+constructs smooth asymptotically flat vacuum data whose maximal Cauchy
+development has a continuum of smooth vacuum extensions. Its Lean source
+uses Lean 4.34.1, its formalization.yaml reads `review: unchecked`, and no
+replay of it has run here. The reading below covers the statements and
+[Paper I](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Vacuum-gravitational-collapse-I-Failure-of-weak-and-strong-cosmic-censorship-in-vacuum-December-30-2026/paper.pdf),
+Sections 1, 7 and 9.
+
+| Question | Source | Reading |
+|---|---|---|
+| Where the branching comes from | Paper I, Theorem 7.2, p. 42 | Every smooth piece of a future Cauchy horizon that one strongly causal smooth vacuum extension crosses (Hypothesis 7.1) gives a Hilbert cube of extensions. The proof uses no estimate of the collapse. Example 7.3 applies it to the past of a point in Minkowski space. The collapse supplies Hypothesis 7.1 on an open set of asymptotically flat data. |
+| Earlier nonuniqueness | [Chruściel and Isenberg 1993](https://doi.org/10.1103/PhysRevD.48.1616), abstract | Taub and polarized Gowdy spacetimes have nonisometric maximal vacuum extensions, in the Gowdy family arbitrarily many. Paper I does not cite this article. |
+| Topology of the open set | `wideSq` of [CauchyHorizonBranching](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/CauchyHorizonBranching.lean); Theorem A, p. 2 | The squared norm gives the annulus of radius R the weight R for h − δ and R³ for k, the spaces H^j_{1/2} × H^{j−1}_{3/2}. A field of size r^(−a) contributes R^(1−2a) or R^(3−2a), so the norm is finite for a > 1/2 and a > 3/2. |
+| Generic inextendibility | [Kerr, C¹](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Generic-C1-Future-Inextendibility-Near-Rotating-Subextremal-Kerr-Spacetimes-September-23-2026/paper.pdf), abstract; preprint only | A dense G_δ set of two-ended data near a fixed rotating subextremal Kerr solution has no future C¹ extension. The data of family 390 live on ℝ³. The two results concern disjoint sets of data, so extendibility can be open in one region and nongeneric in another. |
+
+[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean) isolates
+the part of the observer statement that is calculus of one variable.
+`iteratedDeriv_eq_of_eventuallyEq_left` derives the equality of all
+derivatives at the crossing from smoothness and the common past, so that
+equality holds for every pair of smooth extensions. `subsingleton_analyticAt`
+is the identity theorem read on a family: when the records also differ soon
+after the crossing, at most one of them is real analytic there.
+`exists_branches` shows that smoothness alone leaves a real line of
+continuations. Paper I, Section 7, does not state the analytic consequence.
+The lemma is elementary. It selects no extension, since every record of the
+family may fail to be analytic, and it treats each launch axis separately.
+
+The consequence holds for the definitions of the comparator statement. The
+fragment compiles on Lean 4.38.0-rc2 when it follows a copy of
+CauchyHorizonBranching.lean (sha256
+`2a2e11b845ce191c97c69842c44f38e2eb28c5b76951855e847eebd1fb42170a`) whose
+`module`, `public import` and `@[expose] public section` read as the plain
+forms and which also imports HorizonRecords. Both theorems report
+`propext`, `Classical.choice` and `Quot.sound`. Their hypotheses are the
+conclusions of the upstream theorem, which the fragment does not prove.
+
+```lean
+namespace OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship
+open SmoothBranching SmoothBranching.Future Set Filter Topology
+
+/-- For a typical observer and a launch axis, at most one branch of the continuum
+has a tidal record that is real analytic at the crossing. -/
+theorem BranchObservation.subsingleton_analyticAt {N : Mfd 4} {g : Lor N} {M : Set N}
+    {σ : V 3 → N} {S J : Set N} {γ : Bool → ℝ → Tangent N} {E : Set N} {b : ℝ → Branch N}
+    {l : Initial} (h : BranchObservation g M σ S J γ E b l) :
+    ∃ T, ∀ v, Rest g (g.launch σ l) v →
+      {i | AnalyticAt ℝ ((b i).record (g.launch σ l) v) T}.Subsingleton := by
+  obtain ⟨T, δ, hδ, -, -, -, -, -, ride, sep⟩ := h
+  refine ⟨T, fun v hv => ?_⟩
+  refine Relativity.HorizonRecords.subsingleton_analyticAt
+    (F := fun i => (b i).record (g.launch σ l) v) (fun i j n => ?_) (fun i j hij => ?_)
+  · by_cases hij : i = j
+    · rw [hij]
+    · exact (sep i j hij).1 v hv n
+  · have key := (sep i j hij).2 _ _ ((ride i).carriage.rest ((ride i).rest v hv))
+      ((ride j).carriage.rest ((ride j).rest v hv))
+    refine Filter.frequently_iff.2 fun {U} hU => ?_
+    obtain ⟨u, hu, hs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hU
+    have hu' : T < u := hu
+    have hm : T < min u (T + δ) := lt_min hu' (by linarith)
+    obtain ⟨t, ht1, ht2⟩ := exists_between hm
+    have near : ∀ᶠ s in 𝓝[≠] t, s ∈ Ioo T u := nhdsWithin_le_nhds
+      (isOpen_Ioo.mem_nhds ⟨ht1, ht2.trans_le (min_le_left _ _)⟩)
+    obtain ⟨s, hs1, hs2⟩ := ((key t ⟨ht1, ht2.trans_le (min_le_right _ _)⟩).and near).exists
+    exact ⟨s, hs hs2, hs1⟩
+
+/-- The corollary carried to the conclusion of the OpenAI theorem. -/
+theorem ObservableBranches.exists_typical_subsingleton {N : Mfd 4} {g : Lor N} {M : Set N}
+    {σ : V 3 → N} {S J : Set N} {γ : Bool → ℝ → Tangent N}
+    (h : ObservableBranches g M σ S J γ) :
+    ∃ (b : ℝ → Branch N) (L : Set Initial), Typical L ∧ ∀ l ∈ L, ∃ T, ∀ v,
+      Rest g (g.launch σ l) v →
+        {i | AnalyticAt ℝ ((b i).record (g.launch σ l) v) T}.Subsingleton := by
+  obtain ⟨E, b, L, -, -, -, -, hL, obs⟩ := h
+  exact ⟨b, L, hL, fun l hl => (obs l hl).subsingleton_analyticAt⟩
+
+end OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship
+
+#print axioms OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.BranchObservation.subsingleton_analyticAt
+#print axioms OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.ObservableBranches.exists_typical_subsingleton
+```
+
 ## A partner for a pure unit
 
 [Moreno, Theorem 3.5 and Corollary 3.6](https://arxiv.org/pdf/math/0512517)
