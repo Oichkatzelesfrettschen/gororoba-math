@@ -3,9 +3,11 @@
 Four statements about Paper I of OpenAI math family 390
 ([PDF](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Vacuum-gravitational-collapse-I-Failure-of-weak-and-strong-cosmic-censorship-in-vacuum-December-30-2026/paper.pdf)).
 Propositions A to C concern the construction in its Section 7, and Proposition D a model of the smooth passage
-of its collapse data. All are proofs by hand. They use Sections 7.1 to 7.4 of that paper, its application in
-Section 8, and for the model Sections 2.3, 4.1, 5.1 and Aj2.1, as stated there, and this repository has
-replayed none of them. No Lean or Rocq source states any of the four.
+of its collapse data. Proposition D is proved in Lean, in
+[SourceOrbitGain](../lean/GororobaMath/Relativity/SourceOrbitGain.lean). Propositions A to C are proofs by
+hand. They use Sections 7.1 to 7.4 of that paper, its application in Section 8, and the count beside the model
+uses Sections 2.3, 4.1, 5.1 and Aj2.1, as stated there, and this repository has replayed none of them. No Lean
+or Rocq source states Propositions A to C, whose objects are the vacuum extensions of that paper.
 
 Notation follows Section 7 of the paper. M is the maximal development, P the reference extension of Hypothesis
 7.1, H the smooth piece of the Cauchy horizon, N_c the extension with label c in the cube C = [0, 1]^ℕ, and
@@ -330,11 +332,12 @@ the first k cycles. Let g be smooth on the line, and bounded with all its deriva
 
 Then u is smooth. If |g^(j)(0)| ≥ 1 for infinitely many j, then u is of no Gevrey class near 0.
 
-*Proof.* The k-th term of the series for u^(j) is at most e^(−Pk) λ_k^j sup |g^(j)|. Since ν_ℓ → 0, all cycles
-but finitely many have jν_ℓ ≤ P/2, so the series converges uniformly and u is smooth. At 0 the terms have one
-sign, and u^(j)(0) = g^(j)(0) Σ e^(−Pk) λ_k^j. Let ℓ be the integer part of (bj/P)², for j so large that ℓ ≥
-ℓ_0. Each cycle in the blocks up to ℓ has jν ≥ 2bj/√ℓ ≥ 2P, so the term at the end of block ℓ is at least
-exp(P N_ℓ). Hence
+The theorems are `contDiff_signal`, `not_gevrey_signal` and `exists_smooth_not_gevrey`; the last gives blocks
+of this kind and takes the cosine for g. The module numbers the cycles from 0. *Proof.* The k-th term of the
+series for u^(j) is at most e^(−Pk) λ_k^j sup |g^(j)|. Since ν_ℓ → 0, all cycles but finitely many have jν_ℓ ≤
+P/2, so the series converges uniformly and u is smooth. At 0 the terms have one sign, and u^(j)(0) = g^(j)(0)
+Σ e^(−Pk) λ_k^j. Let ℓ be the integer part of (bj/P)², for j so large that ℓ ≥ ℓ_0. Each cycle in the blocks
+up to ℓ has jν ≥ 2bj/√ℓ ≥ 2P, so the term at the end of block ℓ is at least exp(P N_ℓ). Hence
 
     log |u^(j)(0)| ≥ P exp(2^(β((bj/P)² − 1)))
 
