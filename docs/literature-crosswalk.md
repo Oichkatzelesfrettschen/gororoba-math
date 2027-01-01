@@ -284,6 +284,111 @@ The search covered the Mathlib tree and open pull requests, the repositories
 above, the Archive of Formal Proofs and GitHub code search. The Lean
 Reservoir index was not searched.
 
+## Extensions past a Cauchy horizon
+
+[OpenAI math family 390](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/docs/390.md)
+claims smooth asymptotically flat vacuum data whose maximal Cauchy
+development has a continuum of smooth vacuum extensions. Its Lean source
+uses Lean 4.34.1, the repository's formalization.yaml reads
+`review: status: unchecked`, and no replay of the family has run here. Every
+upstream result below is a claim of its source. The reading covers the
+comparator statements and Sections 1 and 7 of
+[Paper I](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Vacuum-gravitational-collapse-I-Failure-of-weak-and-strong-cosmic-censorship-in-vacuum-December-30-2026/paper.pdf).
+
+| Question | Source | Reading |
+|---|---|---|
+| Where the branching comes from | Paper I, Hypothesis 7.1 and Theorem 7.2, p. 42; Example 7.3, p. 43; Theorem A, p. 2 | Theorem 7.2 states a Hilbert cube of extensions for every smooth piece of a future Cauchy horizon that one strongly causal smooth vacuum extension crosses. Its proof uses no estimate of the collapse, and Example 7.3 applies it to the past of a point in Minkowski space. Theorem A claims such a crossing for an open set of asymptotically flat data. |
+| Earlier nonuniqueness | [Chruściel and Isenberg 1993](https://doi.org/10.1103/PhysRevD.48.1616), Section III, p. 1618; Theorem 3.1, p. 1619; Lemma 5.3, p. 1623; Section V, p. 1626 | Taub and polarized Gowdy spacetimes have nonisometric maximal vacuum extensions, in the Gowdy family arbitrarily many. Paper I does not cite this article. The Taub extensions have analytic metrics (equations 2 and 8c) glued by the identity or an analytic map (equations 11 and 14), so analyticity alone does not select one global extension. In the Gowdy construction the datum ω is analytic, and the datum π is smooth and vanishes on N disjoint intervals alone. Across each interval the metric continues analytically in two ways, and the choices give 2^(N−1) nonisometric extensions, which differ in the null curves that they continue. The lemma below admits this: where one observer crosses in two extensions with analytic records, the records agree near the crossing. Family 390 claims records that separate arbitrarily soon after one crossing, so at most one of them is real analytic there for each typical observer and launch axis. |
+| Topology of the open set | `wideSq` of [CauchyHorizonBranching](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/CauchyHorizonBranching.lean); Theorem A, p. 2 | The squared norm gives the annulus of radius R the weight R for h − δ and R³ for k, the spaces H^j_{1/2} × H^{j−1}_{3/2}. A field whose derivatives of order i ≤ j have size r^(−a−i) contributes R^(1−2a) or R^(3−2a), so the norm is finite for a > 1/2 and a > 3/2. |
+| Generic inextendibility | [Kerr, C¹](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Generic-C1-Future-Inextendibility-Near-Rotating-Subextremal-Kerr-Spacetimes-September-23-2026/paper.pdf), abstract; preprint only | A dense G_δ set of two-ended data near a fixed rotating subextremal Kerr solution has no future C¹ extension. The data of family 390 live on ℝ³. The two results concern disjoint sets of data, so extendibility can be open in one region and nongeneric in another. |
+
+[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean) isolates
+the part of the observer statement that is calculus of one variable.
+`iteratedDeriv_eq_of_eventuallyEq_left` derives the equality of the
+nth derivatives at the crossing from n continuous derivatives and the common
+past, so that equality holds along matching axes for every pair of smooth
+extensions. `subsingleton_of_determined` takes a class of records in which the
+derivatives at the crossing determine the record near it. Of a family whose
+members have equal derivatives at the crossing and differ at times arbitrarily
+soon after it, such a class holds at most one member.
+`subsingleton_analyticAt` is the case of real analytic records, by the
+identity theorem. A quasianalytic class closed under subtraction satisfies the
+hypothesis by its definition; the module treats the analytic case alone.
+`exists_branches` shows that smoothness alone leaves a family of
+continuations as large as the value space. Paper I, Section 7, does not state
+the analytic consequence. The lemma is elementary. It treats each launch axis
+separately, and it selects no extension, since every record of the family may
+fail to be analytic.
+
+The flat Example 7.3 shows that failure. This deduction is by hand from the
+construction of Paper I, Section 7.3, and no Lean source states it. The
+development M is flat, so every derivative of every record F_c vanishes at the
+crossing, and an analytic record would vanish near it. Condition (7.4), p. 52,
+concerns D(t) = F_c(t) − λ²F_d(λt) for distinct labels c and d, and the
+paper lets the second observer start in M. There F_d is zero and D is F_c, so
+at each time soon after the crossing some derivative of F_c is nonzero, and
+the zeros of F_c are isolated. So for the observers of Theorem 7.2 no member
+of the Hilbert cube has an analytic record there, and the Minkowski extension,
+whose record is zero, lies outside it. The argument covers every class fixed by
+derivatives that contains the zero record.
+
+The consequence holds for the definitions of the comparator statement. The
+fragment compiles on Lean 4.38.0-rc2 when it follows a copy of
+CauchyHorizonBranching.lean (sha256
+`2a2e11b845ce191c97c69842c44f38e2eb28c5b76951855e847eebd1fb42170a`) whose
+`module`, `public import` and `@[expose] public section` read as the plain
+forms and which also imports HorizonRecords. Both theorems report
+`propext`, `Classical.choice` and `Quot.sound`. The fragment assumes
+`BranchObservation` or `ObservableBranches`, which the upstream theorem
+`fullyVisibleBranching` claims within `VisibleBranching`, and it does not prove
+that theorem. The second upstream theorem, `branchingThroughCreases`, states no
+equality of derivatives, and the fragment leaves it aside.
+
+```lean
+namespace OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship
+open SmoothBranching SmoothBranching.Future Set Filter Topology
+
+/-- For a typical observer and a launch axis, at most one branch of the continuum
+has a tidal record that is real analytic when the observer leaves `M`. -/
+theorem BranchObservation.subsingleton_analyticAt {N : Mfd 4} {g : Lor N} {M : Set N}
+    {σ : V 3 → N} {S J : Set N} {γ : Bool → ℝ → Tangent N} {E : Set N} {b : ℝ → Branch N}
+    {l : Initial} (h : BranchObservation g M σ S J γ E b l) :
+    ∀ v, Rest g (g.launch σ l) v →
+      {i | AnalyticAt ℝ ((b i).record (g.launch σ l) v) (g.endTime M σ l)}.Subsingleton := by
+  obtain ⟨T, δ, hδ, -, hT, -, -, -, ride, sep⟩ := h
+  intro v hv
+  rw [hT]
+  refine Relativity.HorizonRecords.subsingleton_analyticAt
+    (F := fun i => (b i).record (g.launch σ l) v) (fun i j hij => (sep i j hij).1 v hv)
+    (fun i j hij => ?_)
+  have key := (sep i j hij).2 _ _ ((ride i).carriage.rest ((ride i).rest v hv))
+    ((ride j).carriage.rest ((ride j).rest v hv))
+  refine Filter.frequently_iff.2 fun {U} hU => ?_
+  obtain ⟨u, hu, hs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hU
+  have hu' : T < u := hu
+  have hm : T < min u (T + δ) := lt_min hu' (by linarith)
+  obtain ⟨t, ht1, ht2⟩ := exists_between hm
+  have near : ∀ᶠ s in 𝓝[≠] t, s ∈ Ioo T u := nhdsWithin_le_nhds
+    (isOpen_Ioo.mem_nhds ⟨ht1, ht2.trans_le (min_le_left _ _)⟩)
+  obtain ⟨s, hs1, hs2⟩ := ((key t ⟨ht1, ht2.trans_le (min_le_right _ _)⟩).and near).exists
+  exact ⟨s, hs hs2, hs1⟩
+
+/-- The same for `ObservableBranches`, one clause of the upstream `VisibleBranching`. -/
+theorem ObservableBranches.exists_typical_subsingleton {N : Mfd 4} {g : Lor N} {M : Set N}
+    {σ : V 3 → N} {S J : Set N} {γ : Bool → ℝ → Tangent N}
+    (h : ObservableBranches g M σ S J γ) :
+    ∃ (b : ℝ → Branch N) (L : Set Initial), Typical L ∧ ∀ l ∈ L, ∀ v,
+      Rest g (g.launch σ l) v →
+        {i | AnalyticAt ℝ ((b i).record (g.launch σ l) v) (g.endTime M σ l)}.Subsingleton := by
+  obtain ⟨E, b, L, -, -, -, -, hL, obs⟩ := h
+  exact ⟨b, L, hL, fun l hl => (obs l hl).subsingleton_analyticAt⟩
+
+end OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship
+
+#print axioms OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.BranchObservation.subsingleton_analyticAt
+#print axioms OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.ObservableBranches.exists_typical_subsingleton
+```
+
 ## A partner for a pure unit
 
 [Moreno, Theorem 3.5 and Corollary 3.6](https://arxiv.org/pdf/math/0512517)
