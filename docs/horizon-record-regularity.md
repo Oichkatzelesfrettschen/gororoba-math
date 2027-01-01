@@ -110,30 +110,36 @@ continuity and compactness. Countably many triples (Q, J, A) suffice, and an obs
 |F_c^(n)| / (A_0^n B_n) > (A / A_0)^n > m.
 
 *Step 2: one rapid wave for all observers and labels.* Truncate the coefficients on the patch of Q after k
-terms. The controls w_c then form a compact set of smooth data. Given an order N, add to the constant term one
-control of size O(1/κ) in every norm of order N, where κ → ∞ is a frequency:
+terms. The controls w_c then form a compact set of smooth data. Given an order N_0 ≥ 40, take N ≥ N_0 and add
+to the constant term one control of size O(1/κ) in every norm of order N, where κ → ∞ is a frequency:
 
     Z_κ = κ^(−N−2) Σ over i ≤ I of Re(exp(iκ λ_i φ_i) a_i)
 
-in the block H of the paper's input variables (H, K), with the matching block K of size κ^(−N−1). For one
-point (p*, c*, t*) the proof of Lemma 7.4 gives a phase φ and an amplitude a, supported near the foot of a ray
-to the observation event, whose principal contribution to the reading is not zero. The leading constraint
-operator L of (7.1) has constant coefficients in (H, K): its symbol contracts H twice and K once with dφ. So
-the leading constraint term of the wave, which vanishes at c*, vanishes at every label. The rest N of (7.1)
-contains H, ∂H and K alone and is smaller by a power of κ. The operator R averages line integrals over an open
-set of directions with a smooth weight. On a rapid wave it has order −2 on the scalar source and −1 on the
-vector source, and it keeps the phase. So the correction is O(1/κ) relative to the wave at every label and
-cannot cancel it. The passage from (H, K) to the metric and its velocity, and the transport to the event,
-depend continuously on (p, c, t). So the principal contribution of the fixed pair (φ, a) is continuous in (p,
-c, t).
+in the block H of the paper's input variables (H, K), with the matching block K of size κ^(−N−1) for the phase
+λ_i φ_i. The numbers λ_i ≥ 1 are chosen in Step 3. For one point (p*, c*, t*) the proof of Lemma 7.4 gives a
+phase φ and an amplitude a, supported near the foot of a ray to the observation event, whose principal
+contribution to the reading is not zero. The leading constraint operator L of (7.1) has constant coefficients
+in (H, K): its symbol contracts H twice and K once with dφ. So the leading constraint term of the wave, which
+vanishes at c*, vanishes at every label. The rest N of (7.1) contains H, ∂H and K alone and is smaller by a
+power of κ.
 
-The phase φ has two continuations in time, one for each root of the eikonal equation. Their rays leave a foot
-in opposite directions and separate at a rate bounded below, and the event lies a positive time above the
-slice. So first take the support of a so small that the second continuation misses the event with a margin.
-Then take a neighborhood of (p*, c*, t*) on which the margin stays and the principal contribution is bounded
-below. Finitely many such neighborhoods cover Q × C × J. Let I be their number, (φ_i, a_i) their pairs and m >
-0 the least of their bounds. A second continuation may meet events that other pairs serve, and Step 4 allows
-for that.
+The correction is therefore O(1/κ) relative to the wave at every label and cannot cancel it. It is again a
+wave. The operator R averages line integrals over an open set of directions with a smooth weight, cut off past
+the strip. Its kernels are homogeneous of degrees −1 and −2 near zero and smooth elsewhere, so R is a
+classical pseudodifferential operator, of order −2 on the scalar source and −1 on the vector source. It keeps
+the phase, and off the support of the source its output is smaller than every power of 1/κ. Solving the linear
+part of (7.1) again and again gives the correction as a sum of waves with the phases λ_i φ_i, the supports of
+the a_i and sizes falling by 1/κ, up to a source that is smaller than the wave by any chosen power of 1/κ.
+
+The passage from (H, K) to the metric and its velocity, and the transport to the event, depend continuously on
+(p, c, t). So the principal contribution of the fixed pair (φ, a) is continuous in (p, c, t). The phase φ has
+two continuations in time, one for each root of the eikonal equation. Their rays leave a foot in opposite
+directions and separate at a rate bounded below, and the event lies a positive time above the slice. So first
+take the support of a so small that the second continuation misses the event with a margin. Then take a
+neighborhood of (p*, c*, t*) on which the margin stays and the principal contribution is bounded below.
+Finitely many such neighborhoods cover Q × C × J. Let I be their number, (φ_i, a_i) their pairs and m > 0 the
+least of their bounds, halved for the two terms of each real part; a factor λ_i ≥ 1 does not lower it. A
+second continuation may meet events that other pairs serve, and Step 4 allows for that.
 
 *Step 3: the reading.* Over the short time of Lemma 7.4 the phases stay regular. So, uniformly in (p, c, t)
 and for each fixed n,
@@ -142,22 +148,24 @@ and for each fixed n,
 
 The nodes are z = ± iλ_i ν, one conjugate pair for each continuation that reaches the event, with ν the rate
 at which the observer meets its phase: at most 4I of them. The M_z are bounded, and hold the phase factors.
-The rates ν lie between two positive bounds, so a choice of widely spaced λ_i keeps the nodes of different i a
-fixed distance apart.
+The rates ν lie between two positive bounds, so the choice λ_i = Λ^i with Λ large keeps the nodes of different
+i a fixed distance apart.
 
-The formula holds for the linearized solution by the expansion in Lemma 7.4, carried to as many terms as the
-order n needs. For the rest use the norms
+The formula holds for the linearized solution by the expansion in Lemma 7.4, with the waves of the correction
+among its lower amplitudes, carried to as many terms as the order n and the losses below need. For the rest
+use the norms
 
     |u|_m = Σ over |α| ≤ m of κ^(−|α|) ‖∂^α u‖ in L², on each slice.
 
-They bound products and point values with a loss of κ^(3/2), and a derivative costs κ. The correction (7.1)
-and the energy estimate of Section 7.2.1 hold in them, since the commutators of κ^(−1)∂ with the coefficients
-of the solution without Z_κ are bounded; these coefficients range over a compact set of smooth functions, so
-the constants do not depend on c. The linearized solution has size κ^(−N−2). The remainder solves the same
-equations with sources quadratic in the difference, and the two derivatives and the losses in them cost κ^C
-with C fixed. So the remainder has size κ^(C−2N−2), which is κ^(C−N) relative to the wave, also after n
-derivatives. Take N > C + 1, which only makes Z_κ smaller. The change of the observer's path and frame enters
-the reading at relative order κ^(−2).
+They bound products and point values with a loss of κ^(3/2), and a derivative costs κ. The energy estimate of
+Section 7.2.1 holds in them, since the commutators of κ^(−1)∂ with the coefficients of the solution without
+Z_κ are bounded, and that with the wave itself is O(κ^(1/2−N)). For the correction (7.1) use the two steps of
+the paper: the contraction at level 4, where the width d of the strip is fixed, at a loss of κ², and then one
+order at a time by the gain of R. The coefficients range over a compact set of smooth functions, so the
+constants do not depend on c. The linearized solution has size κ^(−N−2). The remainder solves the same
+equations with sources quadratic in the difference, and the derivatives and the losses cost κ^C with C fixed.
+So the remainder has size κ^(C−2N−2), which is κ^(C−N) relative to the wave, also after n derivatives. Take N
+≥ C + 2. The change of the observer's path and frame enters the reading at relative order κ^(−2).
 
 *Step 4: a large derivative.* At (p, c, t) let i be an index that serves it and z_0 = iλ_i ν its node, with
 |M_(z_0)| ≥ m. The other continuation of φ_i misses the event, so the only other node of this i is −z_0. Let
@@ -169,8 +177,8 @@ coefficients are bounded, and |q(z_0)| is bounded below. Then
 The left side is at most a constant times the largest of its at most 4I derivatives plus a constant, since the
 derivatives without Z_κ are bounded. So one of the derivatives of orders N + 1 to N + 4I is at least a
 constant times κ. For large κ it exceeds A^n B_n at every (p, c, t) in Q × C × J, and r = N + 4I + 1 meets the
-condition. Since N is arbitrary and Z_κ → 0 in order N, the condition is dense. It joins the countable list of
-open dense conditions of Section 7.3. ∎
+condition. Since N_0 is arbitrary and Z_κ → 0 in order N ≥ N_0, the condition is dense. It joins the countable
+list of open dense conditions of Section 7.3. ∎
 
 *Why no count is needed.* Proposition A compares a reading with a function fixed by the past, and Step 4 there
 counts parameters. Here the comparison is with a bounded set of derivatives, which is compact among smooth
@@ -316,7 +324,7 @@ factor of at least the size exp exp exp(c j²).
 **Proposition D (a model).** Let P, b, β > 0, and let block ℓ hold a finite number N_ℓ ≥ exp(2^(βℓ)) of cycles
 for each integer ℓ ≥ ℓ_0 > 4b². Each cycle of block ℓ has the gain ν_ℓ = −log(1 − 2b/√ℓ). Number the cycles k
 = 1, 2, ... backward in time through the blocks ℓ_0, ℓ_0 + 1, ..., and let λ_k be the product of exp(ν_ℓ) over
-the first k cycles. Let g be smooth with bounded derivatives on the line, and
+the first k cycles. Let g be smooth on the line, and bounded with all its derivatives, and
 
     u(x) = Σ over k ≥ 1 of e^(−Pk) g(λ_k x).
 
@@ -336,9 +344,10 @@ With g(x) = cos x + sin x every derivative at 0 has absolute value 1. The model 
 source orbit, the decay P of a wave and the contraction of the transverse direction, and sums one contribution
 per cycle. It is smooth for the reason the paper gives: the gain tends to zero in the infinite past.
 
-*Scope.* Proposition D is a statement about the model. For the collapse metric it shows that the method of
-Aj2.1 cannot give a Gevrey bound, since its constants grow faster than every j!^s. It does not show that the
-metric leaves every Gevrey class, which needs a contribution that no later one cancels. So Proposition B is
-not known to apply to the collapse data, and the paper's estimates do not supply its hypothesis. The schedule
-fixes the gain and the lengths of the blocks before the data are chosen, so a choice of Gevrey data on the
-initial surface does not change them.
+*Scope.* Proposition D is a statement about the model. For the collapse metric the count above shows that the
+method of Aj2.1 cannot give a Gevrey bound: at order j its contracting tail starts at a block ℓ of size j²,
+and the cycles between it and the last slice amplify. The model exhibits that mechanism. Neither shows that
+the metric leaves every Gevrey class, which needs a contribution that no later one cancels. So Proposition B
+is not known to apply to the collapse data, and the paper's estimates do not supply its hypothesis. The
+schedule fixes the gain and the lengths of the blocks before the data are chosen, so a choice of Gevrey data
+on the initial surface does not change them.
