@@ -32,8 +32,8 @@ lies in some K(Q, A, R) with F_c(p, t) = T_p(t) for |t| < R.
 bounds on their p-derivatives can grow without control in the order, so they give no modulus of continuity for
 T_p(t₀). The past gives one. For p and q in K the function T_p − T_q is at most 2A on the disc, and on I =
 [−R/2, −R/4] it equals F(p, ·) − F(q, ·), which is at most L|p − q| because the metric of M is smooth up to H.
-The two-constants theorem gives a number ω in (0, 1), the least harmonic measure of I over the points |z| ≤
-R/2 off I, with
+Let ω be the least harmonic measure of I, seen from the points |z| ≤ R/2 off I in the disc |z| < R slit along
+I. It lies in (0, 1), and the two-constants theorem on the slit disc gives
 
     |T_p(z) − T_q(z)| ≤ (2A)^(1−ω) (L|p − q|)^ω    for |z| ≤ R/2.
 
@@ -80,11 +80,12 @@ pays for it with the larger r.
 *Scope.* Analytic at the crossing means analytic on both sides of it, as `AnalyticAt` does in
 [HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). The conditions of Step 3 also exclude a
 reading that is analytic from the later side alone, on [0, ε), at every p in some K(Q, A, R): its Taylor
-coefficients at 0 are those of T_p, so it equals T_p there. One case stays open outside the flat example: the
-past reading has no holomorphic extension about the crossing, and the later reading equals its Taylor series
-on [0, ε). Step 2 has no past interval to start from there, and coefficients alone give no Hölder bound. A
-smooth F can have the Taylor series (z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the
-values at t₀ differ by 4^(−n), which for large n exceeds C p_n^ω for every C and every ω > 0.
+coefficients at 0 are those of T_p. Since K(Q, A, R) lies in K(Q, A, R') for R' < R, one may take R < ε, and
+then it equals T_p near t₀. One case stays open outside the flat example: the past reading has no holomorphic
+extension about the crossing, and the later reading equals its Taylor series on [0, ε). Step 2 has no past
+interval to start from there, and coefficients alone give no Hölder bound. A smooth F can have the Taylor
+series (z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the values at t₀ differ by
+4^(−n), which for large n exceeds C p_n^ω for every C and every ω > 0.
 
 The family is chosen. An extension outside it can have an analytic reading, as Minkowski space does in Example
 7.3.
@@ -195,3 +196,8 @@ enlargements use no regularity beyond smoothness. ∎
 *Scope.* The hypothesis on P is not known for the collapse data: the paper claims a smooth passage and states
 no Gevrey bound for it. Proposition B therefore settles the local construction of Section 7.2, and the Gevrey
 class of the collapse development near the horizon stays open.
+
+*Prior work.* The evolution step is of a known kind. The abstract of [Spagnolo and Taglialatela
+2010](https://doi.org/10.1080/03605300903440490) credits the propagation of analyticity for smoothly
+symmetrizable nonlinear systems to Lax 1953 and to Alinhac and Métivier 1984. That abstract alone was read, so
+the estimate for G^s is written out above and not cited.
