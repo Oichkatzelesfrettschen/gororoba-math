@@ -48,6 +48,7 @@ public import GororobaMath.CayleyDickson.BasisExt
 public import GororobaMath.CayleyDickson.ScalarCommutant
 public import GororobaMath.CayleyDickson.LowLevelCommutant
 public import GororobaMath.CayleyDickson.BooleanAnf
+public import GororobaMath.CayleyDickson.BracketingDepth
 public import GororobaMath.Clifford.ZeroEight
 public import GororobaMath.Clifford.SphereFields
 public import GororobaMath.Clifford.IntegralCoordinates
@@ -85,6 +86,7 @@ public import GororobaMath.CayleyDickson.Alternative
 public import GororobaMath.CayleyDickson.AlternativeCoordinates
 public import GororobaMath.CayleyDickson.AlternativeIdentities
 public import GororobaMath.CayleyDickson.JordanTripleIdentity
+public import GororobaMath.CayleyDickson.JordanTripleOrder
 public import GororobaMath.CayleyDickson.Artin
 public import GororobaMath.CayleyDickson.AffineStaples
 public import GororobaMath.CayleyDickson.Kaplansky
