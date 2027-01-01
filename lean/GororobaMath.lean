@@ -323,6 +323,7 @@ public import GororobaMath.KernelMap.GramPhase
 public import GororobaMath.KernelMap.GramRetention
 public import GororobaMath.CayleyDickson.TwoTermScalar
 public import GororobaMath.CayleyDickson.AlignedPairEndpoints
+public import GororobaMath.CayleyDickson.AlignedPairSegment
 public import GororobaMath.LinearAlgebra.Pfaffian
 public import GororobaMath.LinearAlgebra.PfaffianForm
 public import GororobaMath.LinearAlgebra.PfaffianBlock
