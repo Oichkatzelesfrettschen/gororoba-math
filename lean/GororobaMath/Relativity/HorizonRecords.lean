@@ -77,7 +77,8 @@ theorem eventuallyEq_of_iteratedDeriv_eq [CompleteSpace E] {f g : ℝ → E} {T 
   filter_upwards [analyticOrderAt_eq_top.1 top] with t ht
   exact sub_eq_zero.1 ht
 
-/-- At most one branch has a real analytic record at the crossing. -/
+/-- Among records with equal derivatives at `T` that differ at times arbitrarily soon
+after `T`, at most one is real analytic at `T`. -/
 theorem subsingleton_analyticAt [CompleteSpace E] {ι : Type*} {F : ι → ℝ → E} {T : ℝ}
     (jets : Pairwise fun i j => ∀ n, iteratedDeriv n (F i) T = iteratedDeriv n (F j) T)
     (sep : Pairwise fun i j => ∃ᶠ t in 𝓝[>] T, F i t ≠ F j t) :

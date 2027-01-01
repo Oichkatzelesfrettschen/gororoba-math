@@ -298,7 +298,7 @@ comparator statements and Sections 1 and 7 of
 | Question | Source | Reading |
 |---|---|---|
 | Where the branching comes from | Paper I, Hypothesis 7.1 and Theorem 7.2, p. 42; Example 7.3, p. 43; Theorem A, p. 2 | Theorem 7.2 states a Hilbert cube of extensions for every smooth piece of a future Cauchy horizon that one strongly causal smooth vacuum extension crosses. Its proof uses no estimate of the collapse, and Example 7.3 applies it to the past of a point in Minkowski space. Theorem A claims such a crossing for an open set of asymptotically flat data. |
-| Earlier nonuniqueness | [Chruściel and Isenberg 1993](https://doi.org/10.1103/PhysRevD.48.1616), abstract | Taub and polarized Gowdy spacetimes have nonisometric maximal vacuum extensions, in the Gowdy family arbitrarily many. Paper I does not cite this article. Several analytic extensions are consistent with the lemma below, which concerns one observer who crosses in every extension compared. |
+| Earlier nonuniqueness | [Chruściel and Isenberg 1993](https://doi.org/10.1103/PhysRevD.48.1616), abstract | Taub and polarized Gowdy spacetimes have nonisometric maximal vacuum extensions, in the Gowdy family arbitrarily many. Paper I does not cite this article. Several analytic extensions can coexist under the lemma below: where one observer crosses in two of them, the two records agree near the crossing, so they do not separate there. |
 | Topology of the open set | `wideSq` of [CauchyHorizonBranching](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/CauchyHorizonBranching.lean); Theorem A, p. 2 | The squared norm gives the annulus of radius R the weight R for h − δ and R³ for k, the spaces H^j_{1/2} × H^{j−1}_{3/2}. A field whose derivatives of order i ≤ j have size r^(−a−i) contributes R^(1−2a) or R^(3−2a), so the norm is finite for a > 1/2 and a > 3/2. |
 | Generic inextendibility | [Kerr, C¹](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Generic-C1-Future-Inextendibility-Near-Rotating-Subextremal-Kerr-Spacetimes-September-23-2026/paper.pdf), abstract; preprint only | A dense G_δ set of two-ended data near a fixed rotating subextremal Kerr solution has no future C¹ extension. The data of family 390 live on ℝ³. The two results concern disjoint sets of data, so extendibility can be open in one region and nongeneric in another. |
 
@@ -308,11 +308,13 @@ the part of the observer statement that is calculus of one variable.
 nth derivatives at the crossing from n continuous derivatives and the common
 past, so that equality holds along matching axes for every pair of smooth
 extensions. `subsingleton_of_determined` takes a class of records in which the
-derivatives at the crossing determine the record near it. Such a class holds
-at most one record of a family that separates soon after the crossing.
+derivatives at the crossing determine the record near it. Of a family whose
+members have equal derivatives at the crossing and differ at times arbitrarily
+soon after it, such a class holds at most one member.
 `subsingleton_analyticAt` is the case of real analytic records, by the
-identity theorem. Quasianalytic classes satisfy the same hypothesis by the
-Denjoy–Carleman theorem, which the module does not prove. `exists_branches`
+identity theorem. A quasianalytic class closed under subtraction satisfies the
+hypothesis by its definition; the module treats the analytic case alone.
+`exists_branches`
 shows that smoothness alone leaves a family of continuations as large as the
 value space. Paper I, Section 7, does not state the analytic consequence.
 The lemma is elementary. It selects no extension, since every record of the
@@ -325,8 +327,8 @@ CauchyHorizonBranching.lean (sha256
 `module`, `public import` and `@[expose] public section` read as the plain
 forms and which also imports HorizonRecords. Both theorems report
 `propext`, `Classical.choice` and `Quot.sound`. Their hypotheses are clauses of
-the upstream theorem `fullyVisibleBranching`, which the fragment does not
-prove. The second upstream theorem, `branchingThroughCreases`, states no
+the conclusion of the upstream theorem `fullyVisibleBranching`, reached through
+`VisibleBranching`. The fragment does not prove that theorem. The second upstream theorem, `branchingThroughCreases`, states no
 equality of derivatives, and the fragment leaves it aside.
 
 ```lean
