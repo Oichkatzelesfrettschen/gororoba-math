@@ -100,21 +100,22 @@ of P and the hypersurface H are of class G^s. Then Theorem 7.2 holds with extens
 class G^s in charts about every attached point of H, and Proposition A holds for the same family.
 
 Example 7.3 satisfies the hypothesis, since the metric and the cone are analytic. So the past of a point in
-Minkowski space has, for each s > 1, a Hilbert cube of inequivalent vacuum extensions of class G^s. For s = 1
-the identity theorem allows at most one analytic reading per observer and axis.
+Minkowski space has, for each s > 1, a Hilbert cube of pairwise non-homothetic vacuum extensions of class G^s.
+For s = 1 the identity theorem allows at most one analytic reading per observer and axis.
 
 The proof follows the steps of Sections 7.2 and 7.3 that solve an equation.
 
-*The norm.* Fix a Sobolev level k ≥ 3 in three variables, where H^k is an algebra, and a radius σ > 0. Put
+*The norm.* Fix a Sobolev level k ≥ 4 in three variables, where H^k is an algebra, and a radius σ > 0. Put
 
     ‖u‖_σ = Σ over α of σ^|α| |α|!^(−s) ‖∂^α u‖_k.
 
-Three facts carry the proof. First, the norm is submultiplicative up to a constant, since binomial
-coefficients are at least 1 and s ≥ 1. Second, let A be real analytic near the closure of the range of u. Then
-‖(D^j A)(u)‖_k ≤ C₀ ρ^(−j) j!, uniformly for u bounded in H^k with range in a fixed compact set. In ∂^α A(u)
-the terms with j factors ∂^(α_1) u, ..., ∂^(α_j) u, all α_i nonzero, carry (1/j!) α!/(α_1! ⋯ α_j!). The 1/j!
-cancels the j! of the derivative. With |α| = b and |α_i| = n_i ≥ 1 the multinomial of the α_i is at most
-b!/(n_1! ⋯ n_j!), so the weights leave at most this number to the power 1 − s, and b!/(n_1! ⋯ n_j!) ≥ j!. So
+Three facts carry the proof. First, the norm is submultiplicative up to a constant, since the binomial of
+multi-indices α and β is at most C(|α|, |β|), which is at least 1, and s ≥ 1. Second, let A be real analytic
+near the closure of the range of u. Then ‖(D^j A)(u)‖_k ≤ C₀ ρ^(−j) j!, uniformly for u bounded in H^k with
+range in a fixed compact set. In ∂^α A(u) the terms with j factors ∂^(α_1) u, ..., ∂^(α_j) u, all α_i nonzero,
+carry (1/j!) α!/(α_1! ⋯ α_j!). The 1/j! cancels the j! of the derivative. With |α| = b and |α_i| = n_i ≥ 1 the
+multinomial of the α_i is at most b!/(n_1! ⋯ n_j!), so the weights leave at most this number to the power 1 −
+s, and b!/(n_1! ⋯ n_j!) ≥ j!. So
 
     ‖A(u)‖_σ ≤ C₀ Σ over j of (C ‖u‖_σ / ρ)^j / j!^(s−1),
 
@@ -152,21 +153,22 @@ the directions e needs no Gevrey bound.
 *Evolution.* The harmonic reduction is a symmetric hyperbolic system A⁰(Y) ∂_t Y = A^j(Y) ∂_j Y + B(Y) for Y =
 (g, ∂_t g, ∂_i g), with t the harmonic time and coefficients analytic in Y. Let y_n be the sum over |α| = n of
 the energy norms of ∂^α Y at level k, with A⁰(Y) as weight, a_b the sum over |β| = b of the level-k norms of
-∂^β of a coefficient, and
+∂^β of the coefficients (A⁰)^(−1) A^j and (A⁰)^(−1) B, and
 
     E_N = Σ over n ≤ N of τ^n y_n / n!^s,
 
-with a radius τ(t) that decreases. For |α| = m the term of ∂^α with b derivatives on a coefficient, 1 ≤ b ≤ m,
-is at most a constant times C(m, b) a_b y_(m−b+1), since the binomial of multi-indices α and β is at most C(m,
-b) and each pair β, α − β occurs once. With the weight τ^m / m!^s it equals
+with a radius τ(t) that decreases. Summed over |α| = m, the terms of ∂^α with b derivatives on a coefficient,
+1 ≤ b ≤ m, are at most a constant times C(m, b) a_b y_(m−b+1), since the binomial of multi-indices α and β is
+at most C(m, b) and each pair β, α − β occurs once. With the weight τ^m / m!^s this equals
 
     τ^(−1) · [τ^b a_b / b!^s] · [τ^(m−b+1) y_(m−b+1) / (m−b+1)!^s] · (m−b+1) · (b! (m−b+1)! / m!)^(s−1),
 
 and b! (m−b+1)! ≤ m! for 1 ≤ b ≤ m, so the last factor is at most 1. Since m − b + 1 ≤ N, no order above N
-enters. The sum of the a_b is at most C(E_N) by the second fact, so these terms add at most C(E_N) Σ n τ^(n−1)
-y_n / n!^s. The terms with b = 0 integrate by parts and, like those of B(Y), add C(E_N); the commutators of
-the k base derivatives stay in L² because H^(k−1) is bounded in the maximum norm for k ≥ 3. Solving the system
-for ∂_t Y before ∂^α is applied, and multiplying by A⁰ afterward, leaves no commutator with A⁰. So
+enters. The sum of τ^b a_b / b!^s over b ≤ N involves no order of Y above N and is at most C(E_N) by the
+second fact, so these terms add at most C(E_N) Σ n τ^(n−1) y_n / n!^s. The terms with b = 0 integrate by parts
+and, like those of B(Y), add C(E_N); the commutators of the k base derivatives stay in L², since for k ≥ 4 one
+factor of each product has two derivatives to spare and is bounded. Solving the system for ∂_t Y before ∂^α is
+applied, and multiplying by A⁰ afterward, leaves no commutator with A⁰. So
 
     dE_N/dt ≤ (dτ/dt + C(E_N)) Σ n τ^(n−1) y_n / n!^s + C(E_N).
 
@@ -174,9 +176,10 @@ The smooth solution of the paper exists on a common time and keeps A⁰ uniforml
 estimate applies to it. Take −dτ/dt as the value of C at twice the initial bound. Then E_N stays below twice
 that bound, and τ above half its start, on a time that does not depend on N, and N → ∞ gives the class G^s in
 space. The system then bounds the time derivatives in the same class, by induction on their number. The
-harmonic coordinates of P solve a linear wave equation with given coefficients of class G^s. After a cutoff of
-class G^s' to a torus the same estimate applies with τ at most the radius of those coefficients, and the
-inverse function theorem in G^s makes the harmonic charts compatible with those of P.
+harmonic coordinates of P solve a linear wave equation with given coefficients of class G^s, written in a
+chart whose time axis is timelike at the horizon point. After a cutoff of class G^s' that joins the metric to
+its value at that point on a torus the same estimate applies with τ at most the radius of those coefficients,
+and the inverse function theorem in G^s makes the harmonic charts compatible with those of P.
 
 *Rank.* Lemmas 7.4 and 7.5 need only controls supported in the interior of the allowed region at positive
 depth. Among these the ones of class G^s', 1 < s' < s, are dense in every finite norm, by mollification at a
