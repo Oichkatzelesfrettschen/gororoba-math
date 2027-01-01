@@ -969,8 +969,8 @@ theorem crossGraph_isLeast (hp : 3 ≤ p) {r : BitVec p} (hr : r ≠ 0#p) :
     have h3 := hadj.2.2
     rw [crossMis_leadLabel hr] at h3
     change labelLow p t i.1 = _ ∨ labelLow p t i.1 = _ at hi
-    change ¬((labelLow p t j.1 = _ ∨ labelLow p t j.1 = _) ∨ labelLow p t j.1 = _ ∨ labelLow p t j.1 =
-        _) at hj
+    change ¬((labelLow p t j.1 = _ ∨ labelLow p t j.1 = _) ∨
+      labelLow p t j.1 = _ ∨ labelLow p t j.1 = _) at hj
     have h4 : crossMis p r (labelLow p t i.1) (labelLow p t j.1) = true := by
       rcases hi with hi | hi <;> rw [hi]
       · exact hg _
