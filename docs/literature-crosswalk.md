@@ -298,7 +298,7 @@ comparator statements and Sections 1 and 7 of
 | Question | Source | Reading |
 |---|---|---|
 | Where the branching comes from | Paper I, Hypothesis 7.1 and Theorem 7.2, p. 42; Example 7.3, p. 43; Theorem A, p. 2 | Theorem 7.2 states a Hilbert cube of extensions for every smooth piece of a future Cauchy horizon that one strongly causal smooth vacuum extension crosses. Its proof uses no estimate of the collapse, and Example 7.3 applies it to the past of a point in Minkowski space. Theorem A claims such a crossing for an open set of asymptotically flat data. |
-| Earlier nonuniqueness | [Chruściel and Isenberg 1993](https://doi.org/10.1103/PhysRevD.48.1616), abstract | Taub and polarized Gowdy spacetimes have nonisometric maximal vacuum extensions, in the Gowdy family arbitrarily many. Paper I does not cite this article. Several analytic extensions can coexist under the lemma below: where one observer crosses in two of them, the two records agree near the crossing, so they do not separate there. |
+| Earlier nonuniqueness | [Chruściel and Isenberg 1993](https://doi.org/10.1103/PhysRevD.48.1616), abstract | Taub and polarized Gowdy spacetimes have nonisometric maximal vacuum extensions, in the Gowdy family arbitrarily many. Paper I does not cite this article. The abstract does not say whether these extensions are analytic. The lemma below admits several that are: where one observer crosses in two analytic extensions, the two records agree near the crossing, so they do not separate there. |
 | Topology of the open set | `wideSq` of [CauchyHorizonBranching](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/CauchyHorizonBranching.lean); Theorem A, p. 2 | The squared norm gives the annulus of radius R the weight R for h − δ and R³ for k, the spaces H^j_{1/2} × H^{j−1}_{3/2}. A field whose derivatives of order i ≤ j have size r^(−a−i) contributes R^(1−2a) or R^(3−2a), so the norm is finite for a > 1/2 and a > 3/2. |
 | Generic inextendibility | [Kerr, C¹](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Generic-C1-Future-Inextendibility-Near-Rotating-Subextremal-Kerr-Spacetimes-September-23-2026/paper.pdf), abstract; preprint only | A dense G_δ set of two-ended data near a fixed rotating subextremal Kerr solution has no future C¹ extension. The data of family 390 live on ℝ³. The two results concern disjoint sets of data, so extendibility can be open in one region and nongeneric in another. |
 
@@ -327,9 +327,10 @@ crossing, and an analytic record would vanish near it. Condition (7.4), p. 52,
 concerns D(t) = F_c(t) − λ²F_d(λt) for distinct labels c and d, and the
 paper lets the second observer start in M. There F_d is zero and D is F_c, so
 at each time soon after the crossing some derivative of F_c is nonzero, and
-the zeros of F_c are isolated. So no member of the Hilbert cube has an
-analytic record there, and the Minkowski extension, whose record is zero, lies
-outside it.
+the zeros of F_c are isolated. So for the observers of Theorem 7.2 no member
+of the Hilbert cube has an analytic record there, and the Minkowski extension,
+whose record is zero, lies outside it. The argument covers every class fixed by
+derivatives that contains the zero record.
 
 The consequence holds for the definitions of the comparator statement. The
 fragment compiles on Lean 4.38.0-rc2 when it follows a copy of
