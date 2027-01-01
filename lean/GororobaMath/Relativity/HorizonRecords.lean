@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Records of an observer who crosses a Cauchy horizon
@@ -13,12 +13,17 @@ record, such as one tidal component along a parallel axis. Each extension of the
 region continues the record. The statements concern functions of one real variable;
 no field equation enters.
 
-* `iteratedDeriv_eq_of_eventuallyEq_left`: two smooth records with a common past
-  have equal derivatives of every order at the crossing.
-* `subsingleton_analyticAt`: among records with equal derivatives at the crossing
-  that differ at times arbitrarily soon after it, at most one is real analytic there.
+* `iteratedDeriv_eq_of_eventuallyEq_left`: two records with a common past that are
+  `n` times continuously differentiable at the crossing have equal `n`th derivatives
+  there.
+* `subsingleton_of_determined`: a class of records in which the derivatives at the
+  crossing determine the record near it holds at most one of several records with
+  equal derivatives that differ at times arbitrarily soon after the crossing.
+* `eventuallyEq_of_iteratedDeriv_eq`, `subsingleton_analyticAt`: the real analytic
+  records form such a class.
 * `exists_branches`: every smooth record has a family of smooth continuations of its
-  past, indexed by the real numbers, any two of which differ at every later time.
+  past, indexed by the value space, any two of which differ at every later time. At
+  most one member is analytic at the crossing.
 -/
 
 @[expose] public section
@@ -29,16 +34,17 @@ open scoped ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Smooth records with a common past have equal derivatives at the crossing. -/
-theorem iteratedDeriv_eq_of_eventuallyEq_left {f g : ℝ → E} {T : ℝ}
-    (hf : ContDiffAt ℝ ∞ f T) (hg : ContDiffAt ℝ ∞ g T) (h : f =ᶠ[𝓝[<] T] g) (n : ℕ) :
+/-- Two records with a common past that are `n` times continuously differentiable at
+the crossing have equal `n`th derivatives there. -/
+theorem iteratedDeriv_eq_of_eventuallyEq_left {f g : ℝ → E} {T : ℝ} {n : ℕ}
+    (hf : ContDiffAt ℝ n f T) (hg : ContDiffAt ℝ n g T) (h : f =ᶠ[𝓝[<] T] g) :
     iteratedDeriv n f T = iteratedDeriv n g T := by
   have key : iteratedDeriv n f =ᶠ[𝓝[<] T] iteratedDeriv n g := by
     obtain ⟨a, ha, hs⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 h
     filter_upwards [Ioo_mem_nhdsLT ha] with t ht
     exact Filter.EventuallyEq.iteratedDeriv_eq n
       (Filter.eventually_of_mem (isOpen_Ioo.mem_nhds ht) hs)
-  have cont {u : ℝ → E} (hu : ContDiffAt ℝ ∞ u T) :
+  have cont {u : ℝ → E} (hu : ContDiffAt ℝ n u T) :
       Tendsto (iteratedDeriv n u) (𝓝[<] T) (𝓝 (iteratedDeriv n u T)) := by
     have h0 : ContinuousAt (iteratedFDeriv ℝ n u) T :=
       (hu.iteratedFDeriv_right (m := 0) (i := n) (by simp)).continuousAt
@@ -46,6 +52,19 @@ theorem iteratedDeriv_eq_of_eventuallyEq_left {f g : ℝ → E} {T : ℝ}
     exact ((LinearIsometryEquiv.continuous _).continuousAt.comp h0).tendsto.mono_left
       nhdsWithin_le_nhds
   exact tendsto_nhds_unique ((cont hf).congr' key) (cont hg)
+
+/-- Let `C` be a class of records in which the derivatives at `T` determine the
+record near `T`. Among records with equal derivatives at `T` that differ at times
+arbitrarily soon after `T`, at most one belongs to `C`. -/
+theorem subsingleton_of_determined {ι : Type*} {F : ι → ℝ → E} {T : ℝ} {C : Set (ℝ → E)}
+    (det : ∀ f ∈ C, ∀ g ∈ C, (∀ n, iteratedDeriv n f T = iteratedDeriv n g T) → f =ᶠ[𝓝 T] g)
+    (jets : Pairwise fun i j => ∀ n, iteratedDeriv n (F i) T = iteratedDeriv n (F j) T)
+    (sep : Pairwise fun i j => ∃ᶠ t in 𝓝[>] T, F i t ≠ F j t) :
+    {i | F i ∈ C}.Subsingleton := by
+  intro i hi j hj
+  by_contra hij
+  exact sep hij (((det _ hi _ hj (jets hij)).filter_mono nhdsWithin_le_nhds).mono
+    fun t ht => not_not.2 ht)
 
 /-- Analytic records with equal derivatives at a point agree near it. -/
 theorem eventuallyEq_of_iteratedDeriv_eq [CompleteSpace E] {f g : ℝ → E} {T : ℝ}
@@ -60,39 +79,34 @@ theorem eventuallyEq_of_iteratedDeriv_eq [CompleteSpace E] {f g : ℝ → E} {T 
 
 /-- At most one branch has a real analytic record at the crossing. -/
 theorem subsingleton_analyticAt [CompleteSpace E] {ι : Type*} {F : ι → ℝ → E} {T : ℝ}
-    (jets : ∀ i j n, iteratedDeriv n (F i) T = iteratedDeriv n (F j) T)
+    (jets : Pairwise fun i j => ∀ n, iteratedDeriv n (F i) T = iteratedDeriv n (F j) T)
     (sep : Pairwise fun i j => ∃ᶠ t in 𝓝[>] T, F i t ≠ F j t) :
-    {i | AnalyticAt ℝ (F i) T}.Subsingleton := by
-  intro i hi j hj
-  by_contra hij
-  exact sep hij (((eventuallyEq_of_iteratedDeriv_eq hi hj (jets i j)).filter_mono
-    nhdsWithin_le_nhds).mono fun t ht => not_not.2 ht)
+    {i | AnalyticAt ℝ (F i) T}.Subsingleton :=
+  subsingleton_of_determined (C := {f | AnalyticAt ℝ f T})
+    (fun _ hf _ hg => eventuallyEq_of_iteratedDeriv_eq hf hg) jets sep
 
-/-- Every smooth record has a real line of smooth continuations of its past, any two
-of which differ at every later time. When the record is analytic at the crossing,
-every other member of the family fails to be analytic there. -/
-theorem exists_branches (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f) (T : ℝ) :
-    ∃ F : ℝ → ℝ → ℝ, F 0 = f ∧ (∀ c, ContDiff ℝ ∞ (F c)) ∧
+/-- Every smooth record has a family of smooth continuations of its past, indexed by
+the value space, any two of which differ at every later time. At most one member is
+analytic at the crossing. -/
+theorem exists_branches [CompleteSpace E] (f : ℝ → E) (hf : ContDiff ℝ ∞ f) (T : ℝ) :
+    ∃ F : E → ℝ → E, F 0 = f ∧ (∀ c, ContDiff ℝ ∞ (F c)) ∧
       (∀ c, EqOn (F c) f (Iic T)) ∧
       (∀ c d, c ≠ d → ∀ t, T < t → F c t ≠ F d t) ∧
-      (AnalyticAt ℝ f T → ∀ c, c ≠ 0 → ¬ AnalyticAt ℝ (F c) T) := by
-  let F : ℝ → ℝ → ℝ := fun c t => f t + c * expNegInvGlue (t - T)
-  have zero : F 0 = f := by
-    funext t
-    simp [F]
-  have smooth (c : ℝ) : ContDiff ℝ ∞ (F c) :=
-    hf.add (contDiff_const.mul (expNegInvGlue.contDiff.comp (contDiff_id.sub contDiff_const)))
-  have past (c : ℝ) : EqOn (F c) f (Iic T) := fun t ht => by
+      {c | AnalyticAt ℝ (F c) T}.Subsingleton := by
+  let F : E → ℝ → E := fun c t => f t + expNegInvGlue (t - T) • c
+  have smooth (c : E) : ContDiff ℝ ∞ (F c) :=
+    hf.add ((expNegInvGlue.contDiff.comp (contDiff_id.sub contDiff_const)).smul contDiff_const)
+  have past (c : E) : EqOn (F c) f (Iic T) := fun t ht => by
     simp [F, expNegInvGlue.zero_of_nonpos (sub_nonpos.2 ht)]
-  have differ (c d : ℝ) (hcd : c ≠ d) (t : ℝ) (ht : T < t) : F c t ≠ F d t := fun h =>
-    hcd (mul_right_cancel₀ (expNegInvGlue.pos_of_pos (sub_pos.2 ht)).ne' (add_left_cancel h))
-  refine ⟨F, zero, smooth, past, differ, fun han c hc hca => hc ?_⟩
-  have left (c : ℝ) : F c =ᶠ[𝓝[<] T] f :=
+  have differ (c d : E) (hcd : c ≠ d) (t : ℝ) (ht : T < t) : F c t ≠ F d t := fun h =>
+    hcd (smul_right_injective E (expNegInvGlue.pos_of_pos (sub_pos.2 ht)).ne' (add_left_cancel h))
+  have left (c : E) : F c =ᶠ[𝓝[<] T] f :=
     Filter.eventually_of_mem self_mem_nhdsWithin fun t ht => past c (le_of_lt ht)
-  refine subsingleton_analyticAt (F := F) (T := T) (fun i j n =>
-      iteratedDeriv_eq_of_eventuallyEq_left (smooth i).contDiffAt (smooth j).contDiffAt
-        ((left i).trans (left j).symm) n)
-    (fun i j hij => ?_) hca (by rwa [mem_ofPred_eq, zero])
-  exact (Filter.eventually_of_mem self_mem_nhdsWithin fun t ht => differ i j hij t ht).frequently
+  refine ⟨F, by funext t; simp [F], smooth, past, differ,
+    subsingleton_analyticAt (fun i j _ n => ?_) (fun i j hij => ?_)⟩
+  · exact iteratedDeriv_eq_of_eventuallyEq_left ((smooth i).contDiffAt.of_le (by simp))
+      ((smooth j).contDiffAt.of_le (by simp)) ((left i).trans (left j).symm)
+  · exact (Filter.eventually_of_mem self_mem_nhdsWithin fun t ht =>
+      differ i j hij t ht).frequently
 
 end Relativity.HorizonRecords
