@@ -15,8 +15,12 @@ merges on the quick tier and the full gates catch the rest; owner,
 2026-12-24: CI takes at most two minutes, and longer runs are nightly or
 weekly).
 
-- A pull request merges with the `quick` workflow green. The workflow runs
-  on every pull request and every push to `main`, and no job of it compiles a
+- No hosted run holds a merge (owner, 2027-01-01). On the head merged with
+  `main`, the compute workstation or a cloud machine that is stopped or
+  deleted after the run passes the checks of the changed paths:
+  `lake build --wfail` for Lean, `sh ci/check_rocq.sh --changed` for Rocq,
+  and `sh ci/check.sh --quick` with `ci/check_us_spelling.py` for every
+  change. Where GitHub starts it, the `quick` workflow runs on every pull request and every push to `main`, and no job of it compiles a
   proof there: `spelling`, `quick`, `quick-records` and `main-gate` run. The jobs `build` and
   `rocq-changed` run on a manual dispatch alone (`gh workflow run quick.yml
   --ref BRANCH`). A change to a proof is compiled before its merge, by the
@@ -105,10 +109,9 @@ weekly).
     events and reads completed runs only: a merge can land while a nightly run
     on `main` is still in progress, and a run that turns red later does
     not re-evaluate the check of an open pull request until that check is
-    run again. Before `gh pr merge`, run `REPOSITORY=OWNER/REPO
-    HEAD_SHA=SHA sh ci/main_gate.sh` from the build host, and wait for the
-    repair when it exits 1 (a checklist line, chosen over a `workflow_run`
-    job because it adds no merge latency and no workflow).
+    run again. Its exit 1 holds no merge (owner, 2027-01-01): it also counts
+    a run whose jobs GitHub never started as red. A red verdict of a run that
+    did start names a defect of `main` to repair.
 - The `lean` workflow runs `sh ci/check.sh --build` on `main` each night over
   the tree of the last green run, saves its own tree, and opens or extends the
   issue of a red gate.

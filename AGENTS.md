@@ -245,12 +245,13 @@ the workspace guide ("Reviews and merges").
 
 These rules bind every landing, read or not; where the wording differs, the file's decides:
 
-- A pull request merges with the `quick` workflow green. Before
-  `gh pr merge`, run `REPOSITORY=OWNER/REPO HEAD_SHA=SHA sh ci/main_gate.sh`
-  from the build host, and wait for the repair when it exits 1.
-- `quick` ends within two minutes and compiles no proof (owner, 2026-12-24).
-  Compile a changed proof before its merge, locally or with `gh workflow run
-  quick.yml --ref BRANCH`. The `lean` workflow compiles `main` each night.
+- No hosted run holds a merge (owner, 2027-01-01). On the head merged with
+  `main`, the compute workstation or a cloud machine that is stopped or deleted
+  after the run passes the checks of the changed paths: `lake build --wfail`
+  for Lean, `sh ci/check_rocq.sh --changed` for Rocq, and
+  `sh ci/check.sh --quick` with `ci/check_us_spelling.py` for every change.
+- A nightly run that failed because GitHub started no job says nothing about
+  `main`; `ci/main_gate.sh` counts it as red, and its exit 1 holds no merge. The `lean` workflow compiles `main` each night.
 - A green `quick` is not a full gate. The full Lean gate, `sh ci/check.sh`,
   runs on the compute workstation on demand or by manual dispatch of the
   `lean` workflow, and no scheduled run produces its verdict. The full Rocq
