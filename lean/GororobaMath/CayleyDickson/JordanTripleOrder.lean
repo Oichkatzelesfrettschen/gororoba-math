@@ -14,12 +14,13 @@ Jordan triple identity for arguments in `S` (`GororobaMath.CayleyDickson.JordanT
 Write `v a b c d` for `a (e 0 + i e 1) + b (e 10 - i e 11) + c (e 12 - i e 13) + d (e 6 - i e 7)` in
 `Tower R 4`. These elements form a subalgebra whose product is
 `v a b c d * v a' b' c' d' = 2 v (a a') (a b') (a c') (a d' + c b' - b c')`. It satisfies the Jordan
-triple identity, and its product is alternative only when `4 = 0`. The order hypothesis of
+triple identity, and its product is alternative exactly when `4 = 0`. The order hypothesis of
 `Tower.jordanTripleOn_iff_isAlternative` therefore excludes a square root of `-1` for a reason.
 
 ## Main results
 
-* `Tower.jordanTripleOn_nullPlane`: the identity on the subalgebra.
+* `Tower.jordanTripleOn_nullSubalgebra`: the identity on the subalgebra.
+* `Tower.isAlternative_nullSubalgebra_iff`: its product is alternative exactly when `4 = 0`.
 * `Tower.exists_jordanTripleOn_not_isAlternative`: when `4 ≠ 0` its product is not alternative.
 * `Tower.zmod5_exists_jordanTripleOn_not_isAlternative`: the case `ZMod 5`, `i = 2`.
 -/
@@ -63,6 +64,12 @@ theorem nullVec_smul (r a b c d : R) :
 theorem nullVec_zero : nullVec i 0 0 0 0 = 0 := by
   simp only [nullVec, mul_zero, neg_zero, ofPair_zero, ← zero_eq_mk]
 
+theorem nullVec_sub (a b c d a' b' c' d' : R) :
+    nullVec i a b c d - nullVec i a' b' c' d' =
+      nullVec i (a - a') (b - b') (c - c') (d - d') := by
+  simp only [nullVec, mk_sub_mk, ofPair_sub, mk_inj, ofPair_inj]
+  refine ⟨⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> grind
+
 section Trivial
 
 variable [TrivialStar R] {i}
@@ -73,13 +80,6 @@ theorem nullVec_mul (hi : i * i = -1) (a b c d a' b' c' d' : R) :
         (2 * (a * d' + c * b' - b * c')) := by
   simp only [nullVec, mk_mul_mk, star_mk, ofPair_star, ofPair_mul, ofPair_sub, ofPair_add,
     ofPair_neg, mk_add_mk, mk_sub_mk, neg_mk, mk_inj, ofPair_inj]
-  refine ⟨⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> grind
-
-omit [TrivialStar R] in
-theorem nullVec_sub (a b c d a' b' c' d' : R) :
-    nullVec i a b c d - nullVec i a' b' c' d' =
-      nullVec i (a - a') (b - b') (c - c') (d - d') := by
-  simp only [nullVec, mk_sub_mk, ofPair_sub, mk_inj, ofPair_inj]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> grind
 
 /-- Every triple product of the subalgebra is a multiple of `e 6 - i e 7`. -/
@@ -93,7 +93,7 @@ theorem tripleProduct_nullVec (hi : i * i = -1) (a b c d a' b' c' d' a'' b'' c''
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
 
 /-- The elements `nullVec i a b c d` as a subalgebra. -/
-def nullPlane (hi : i * i = -1) : NonUnitalSubalgebra R (Tower R 4) where
+def nullSubalgebra (hi : i * i = -1) : NonUnitalSubalgebra R (Tower R 4) where
   carrier := {x | ∃ a b c d, x = nullVec i a b c d}
   add_mem' := by
     rintro _ _ ⟨a, b, c, d, rfl⟩ ⟨a', b', c', d', rfl⟩
@@ -108,12 +108,33 @@ def nullPlane (hi : i * i = -1) : NonUnitalSubalgebra R (Tower R 4) where
 
 /-- The subalgebra satisfies the Jordan triple identity: each of the four nested triple products
 has a multiple of `e 6 - i e 7` among its arguments, and vanishes. -/
-theorem jordanTripleOn_nullPlane (hi : i * i = -1) :
-    JordanTripleOn (nullPlane hi : Set (Tower R 4)) := by
+theorem jordanTripleOn_nullSubalgebra (hi : i * i = -1) :
+    JordanTripleOn (nullSubalgebra hi : Set (Tower R 4)) := by
   rintro _ ⟨a₀, a₁, a₂, a₃, rfl⟩ _ ⟨b₀, b₁, b₂, b₃, rfl⟩ _ ⟨x₀, x₁, x₂, x₃, rfl⟩
     _ ⟨y₀, y₁, y₂, y₃, rfl⟩ _ ⟨z₀, z₁, z₂, z₃, rfl⟩
   simp only [tripleProduct_nullVec hi, nullVec_sub, nullVec_add, nullVec_inj]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
+
+/-- The product of the subalgebra is alternative exactly when `4 = 0`. -/
+theorem isAlternative_nullSubalgebra_iff (hi : i * i = -1) :
+    IsAlternative (nullSubalgebra hi) ↔ (4 : R) = 0 := by
+  constructor
+  · intro hS
+    have h := congrArg Subtype.val (hS.left_alt
+      (⟨nullVec i 1 1 0 0, 1, 1, 0, 0, rfl⟩ : nullSubalgebra hi)
+      ⟨nullVec i 0 0 1 0, 0, 0, 1, 0, rfl⟩)
+    simp only [NonUnitalSubalgebra.coe_mul, nullVec_mul hi, nullVec_inj] at h
+    linear_combination -h.2.2.2
+  · intro h4
+    constructor
+    · rintro ⟨_, a, b, c, d, rfl⟩ ⟨_, a', b', c', d', rfl⟩
+      apply Subtype.ext
+      simp only [NonUnitalSubalgebra.coe_mul, nullVec_mul hi, nullVec_inj]
+      exact ⟨by ring, by ring, by ring, by linear_combination (a * c * b' - a * b * c') * h4⟩
+    · rintro ⟨_, a, b, c, d, rfl⟩ ⟨_, a', b', c', d', rfl⟩
+      apply Subtype.ext
+      simp only [NonUnitalSubalgebra.coe_mul, nullVec_mul hi, nullVec_inj]
+      exact ⟨by ring, by ring, by ring, by linear_combination (a * c * b' - a * b * c') * h4⟩
 
 /-- Over a commutative ring with the identity as star in which `i * i = -1` and `4 ≠ 0`, a
 subalgebra of the sedenions satisfies the Jordan triple identity without being alternative: at
@@ -121,14 +142,9 @@ subalgebra of the sedenions satisfies the Jordan triple identity without being a
 differ by `4 (e 6 - i e 7)`. -/
 theorem exists_jordanTripleOn_not_isAlternative (hi : i * i = -1) (h4 : (4 : R) ≠ 0) :
     ∃ S : NonUnitalSubalgebra R (Tower R 4),
-      JordanTripleOn (S : Set (Tower R 4)) ∧ ¬ IsAlternative S := by
-  refine ⟨nullPlane hi, jordanTripleOn_nullPlane hi, fun hS => h4 ?_⟩
-  have h := congrArg Subtype.val (hS.left_alt
-    (⟨nullVec i 1 1 0 0, 1, 1, 0, 0, rfl⟩ : nullPlane hi) ⟨nullVec i 0 0 1 0, 0, 0, 1, 0, rfl⟩)
-  simp only [NonUnitalSubalgebra.coe_mul, nullVec_mul hi, nullVec_inj] at h
-  first
-    | linear_combination h.2.2.2
-    | linear_combination -h.2.2.2
+      JordanTripleOn (S : Set (Tower R 4)) ∧ ¬ IsAlternative S :=
+  ⟨nullSubalgebra hi, jordanTripleOn_nullSubalgebra hi,
+    fun hS => h4 ((isAlternative_nullSubalgebra_iff hi).1 hS)⟩
 
 /-- The case `ZMod 5` with `i = 2`. -/
 theorem zmod5_exists_jordanTripleOn_not_isAlternative [StarRing (ZMod 5)]

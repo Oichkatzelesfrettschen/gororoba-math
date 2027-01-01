@@ -2,6 +2,7 @@
 module
 
 public import GororobaMath.CayleyDickson.AssociatorPhase
+public import GororobaMath.CayleyDickson.NonAssociative
 public import Mathlib.Algebra.Free
 public import Mathlib.Data.Nat.Choose.Basic
 
@@ -22,8 +23,11 @@ shares, so two bracketings differ only through the depths of their leaves mod 2.
 
 ## Main results
 
-* `Tower.lift_e_eq`: the bracketed product of basis elements is `± e (bracketIndex p t)`, with the
-  sign `bracketSign p t`.
+* `Tower.freeMagmaLift_e_eq`: the bracketed product of basis elements is `± e (bracketIndex p t)`,
+  with the sign `bracketSign p t`.
+* `Tower.freeMagmaLift_e_eq_iff`: when `2 ≠ 0`, equal products of one index have equal signs.
+* `Tower.Generic.cons`: a generic bracketing stays generic, so the results below apply again at
+  every later doubling.
 * `Tower.bracketSign_cons`: the sign at level `k + 1` by the leaf depths.
 * `Tower.bracketSign_xor_cons`: the relative sign of two generic bracketings of the same leaves
   changes by the parity of the two depth sums.
@@ -87,7 +91,7 @@ theorem topDepth_mul (b : ι → Bool) (s t : FreeMagma ι) :
   rw [h, h]
   omega
 
-theorem choose_two_add (m n : ℕ) : (m + n).choose 2 = m.choose 2 + n.choose 2 + m * n := by
+private theorem choose_two_add (m n : ℕ) : (m + n).choose 2 = m.choose 2 + n.choose 2 + m * n := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -95,8 +99,10 @@ theorem choose_two_add (m n : ℕ) : (m + n).choose 2 = m.choose 2 + n.choose 2 
       Nat.choose_one_right, Nat.choose_one_right]
     ring
 
-/-- The bracketed product of basis elements is a basis element up to sign. -/
-theorem lift_e_eq (R : Type u) [NonAssocRing R] [StarRing R] (p : ι → BitVec k) (t : FreeMagma ι) :
+/-- The bracketed product of basis elements is a basis element up to sign. When `2 = 0` the two
+signs give one element; otherwise `freeMagmaLift_e_eq_iff` recovers the sign. -/
+theorem freeMagmaLift_e_eq (R : Type u) [NonAssocRing R] [StarRing R] (p : ι → BitVec k)
+    (t : FreeMagma ι) :
     FreeMagma.lift (fun i => e R k (p i)) t =
       if bracketSign p t then -e R k (bracketIndex p t) else e R k (bracketIndex p t) := by
   induction t using FreeMagma.recOnMul with
@@ -110,6 +116,40 @@ theorem lift_e_eq (R : Type u) [NonAssocRing R] [StarRing R] (p : ι → BitVec 
       else e R k (bracketIndex p s ^^^ bracketIndex p t)
     cases bracketSign p s <;> cases bracketSign p t <;>
       cases h : negSign k (bracketIndex p s) (bracketIndex p t) <;> simp [e_mul_e, h]
+
+/-- When `2 ≠ 0`, two bracketings with the same index have the same product exactly when their signs
+agree. -/
+theorem freeMagmaLift_e_eq_iff {R : Type u} [NonAssocRing R] [StarRing R] (h2 : (2 : R) ≠ 0)
+    {p : ι → BitVec k} {s t : FreeMagma ι} (h : bracketIndex p s = bracketIndex p t) :
+    FreeMagma.lift (fun i => e R k (p i)) s = FreeMagma.lift (fun i => e R k (p i)) t ↔
+      bracketSign p s = bracketSign p t := by
+  have hn := e_ne_neg_e h2 k (bracketIndex p t)
+  rw [freeMagmaLift_e_eq, freeMagmaLift_e_eq, h]
+  cases bracketSign p s <;> cases bracketSign p t <;> simp [hn, hn.symm]
+
+/-- The index depends only on the leaves, in any order. -/
+theorem bracketIndex_eq_of_perm (p : ι → BitVec k) {s t : FreeMagma ι}
+    (h : ((leafDepths s).map Prod.fst).Perm ((leafDepths t).map Prod.fst)) :
+    bracketIndex p s = bracketIndex p t := by
+  have append : ∀ l m : List ι, (l ++ m).foldr (fun i w => p i ^^^ w) 0#k =
+      l.foldr (fun i w => p i ^^^ w) 0#k ^^^ m.foldr (fun i w => p i ^^^ w) 0#k := by
+    intro l m
+    induction l with
+    | nil => simp only [List.nil_append, List.foldr_nil, BitVec.zero_xor]
+    | cons i l ih => simp only [List.cons_append, List.foldr_cons, ih, BitVec.xor_assoc]
+  have fold : ∀ t : FreeMagma ι, bracketIndex p t =
+      ((leafDepths t).map Prod.fst).foldr (fun i w => p i ^^^ w) 0#k := by
+    intro t
+    induction t using FreeMagma.recOnMul with
+    | ih1 i => simp [bracketIndex, leafDepths]
+    | ih2 s t hs ht =>
+      change bracketIndex p s ^^^ bracketIndex p t = _
+      rw [hs, ht, ← append]
+      simp only [leafDepths, List.map_map, List.map_append, Function.comp_def]
+  have : LeftCommutative fun (i : ι) (w : BitVec k) => p i ^^^ w :=
+    ⟨fun i j w => by rw [← BitVec.xor_assoc, BitVec.xor_comm (p i), BitVec.xor_assoc]⟩
+  rw [fold, fold]
+  exact h.foldr_eq _
 
 /-- The top bit of the product is the parity of the top bits of the leaves. -/
 theorem bracketIndex_cons (p : ι → BitVec k) (b : ι → Bool) (t : FreeMagma ι) :

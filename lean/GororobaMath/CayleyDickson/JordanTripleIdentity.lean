@@ -28,9 +28,10 @@ is stated without division. `JordanTripleOn S` is the identity for arguments in 
   at `(y, 1, x, 1, z)` differ by `2 (A(x, z, y) + A(z, x, y))`, with `A` the associator.
 * `Tower.jordanTripleOn_univ_iff_or`: over a commutative ring with the identity as star,
   `Tower R k` satisfies the identity exactly when `k ≤ 3` or `4 = 0`.
-* `Tower.jordanTripleOn_iff_isAlternative`: over an integral domain with a partial order in which
-  addition is monotone and squares are nonnegative, with the identity as star, a subalgebra of
-  `Tower R k`, with or without unit, satisfies the identity exactly when its product is alternative.
+* `Tower.jordanTripleOn_of_isAlternative`: every alternative subalgebra of `Tower R k`, with or
+  without unit, satisfies the identity, over every commutative ring with the identity as star.
+* `Tower.jordanTripleOn_iff_isAlternative`: the converse holds when the ring has no zero divisors
+  and a partial order in which addition is monotone and squares are nonnegative.
 -/
 
 @[expose] public section
@@ -254,6 +255,69 @@ end Levels
 
 section Subalgebra
 
+variable {R : Type u} [CommRing R] [StarRing R] [TrivialStar R] {k : ℕ}
+
+/-- A subalgebra that holds `x` holds the norm of `x` times the unit, over every commutative
+ring. -/
+theorem dot_smul_one_mem (S : NonUnitalSubalgebra R (Tower R k)) {x : Tower R k} (hx : x ∈ S) :
+    dot k x x • (1 : Tower R k) ∈ S := by
+  have h : dot k x x • (1 : Tower R k) = (2 * re k x) • x - x * x := by
+    rw [mul_self_eq_smul_sub x, sub_sub_cancel]
+  rw [h]
+  exact sub_mem (S.smul_mem _ hx) (S.mul_mem hx hx)
+
+/-- A subalgebra that holds `x` holds the norm of `x` times the conjugate of `x`. -/
+theorem dot_smul_star_mem (S : NonUnitalSubalgebra R (Tower R k)) {x : Tower R k} (hx : x ∈ S) :
+    dot k x x • star x ∈ S := by
+  rw [star_eq_smul_one_sub, smul_sub, smul_comm]
+  exact sub_mem (S.smul_mem _ (dot_smul_one_mem S hx)) (S.smul_mem _ hx)
+
+/-- The elements `x + r • 1` with `x` in the subalgebra. -/
+def adjoinOne (S : NonUnitalSubalgebra R (Tower R k)) : NonUnitalSubalgebra R (Tower R k) where
+  carrier := {u | ∃ x ∈ S, ∃ r : R, u = x + r • 1}
+  add_mem' := by
+    rintro _ _ ⟨x, hx, r, rfl⟩ ⟨y, hy, s, rfl⟩
+    exact ⟨x + y, add_mem hx hy, r + s, by module⟩
+  zero_mem' := ⟨0, S.zero_mem, 0, by module⟩
+  mul_mem' := by
+    rintro _ _ ⟨x, hx, r, rfl⟩ ⟨y, hy, s, rfl⟩
+    refine ⟨x * y + s • x + r • y,
+      add_mem (add_mem (S.mul_mem hx hy) (S.smul_mem s hx)) (S.smul_mem r hy), r * s, ?_⟩
+    simp only [mul_add, add_mul, mul_smul_comm', smul_mul_assoc', mul_one, one_mul]
+    module
+  smul_mem' := by
+    rintro c _ ⟨x, hx, r, rfl⟩
+    exact ⟨c • x, S.smul_mem c hx, c * r, by module⟩
+
+/-- An alternative subalgebra of the tower, with or without unit, satisfies the Jordan triple
+identity, over every commutative ring with the identity as star: the elements `x + r • 1` form an
+alternative subalgebra that holds the conjugates. -/
+theorem jordanTripleOn_of_isAlternative (S : NonUnitalSubalgebra R (Tower R k))
+    [hS : IsAlternative S] : JordanTripleOn (S : Set (Tower R k)) := by
+  have hU : IsAlternative (adjoinOne S) := by
+    constructor
+    · rintro ⟨_, x, hx, r, rfl⟩ ⟨_, y, hy, s, rfl⟩
+      have h : x * (x * y) = x * x * y := congrArg Subtype.val (hS.left_alt ⟨x, hx⟩ ⟨y, hy⟩)
+      apply Subtype.ext
+      change (x + r • 1) * ((x + r • 1) * (y + s • 1)) = (x + r • 1) * (x + r • 1) * (y + s • 1)
+      simp only [mul_add, add_mul, mul_smul_comm', smul_mul_assoc', mul_one, one_mul, h]
+    · rintro ⟨_, x, hx, r, rfl⟩ ⟨_, y, hy, s, rfl⟩
+      have h : y * x * x = y * (x * x) := congrArg Subtype.val (hS.right_alt ⟨x, hx⟩ ⟨y, hy⟩)
+      apply Subtype.ext
+      change (y + s • 1) * (x + r • 1) * (x + r • 1) = (y + s • 1) * ((x + r • 1) * (x + r • 1))
+      simp only [mul_add, add_mul, mul_smul_comm', smul_mul_assoc', mul_one, one_mul, h]
+  have mem : ∀ u ∈ S, u ∈ adjoinOne S := fun u hu => ⟨u, hu, 0, by module⟩
+  have hs : ∀ u ∈ S, star u ∈ adjoinOne S := fun u hu =>
+    ⟨-u, neg_mem hu, 2 * re k u, by rw [star_eq_smul_one_sub, sub_eq_neg_add]⟩
+  intro a ha b hb x hx y hy z hz
+  simp only [tripleProduct, star_add, star_mul, star_star]
+  exact congrArg Subtype.val (IsAlternative.triple_identity (⟨a, mem a ha⟩ : adjoinOne S)
+    ⟨star b, hs b hb⟩ ⟨x, mem x hx⟩ ⟨star y, hs y hy⟩ ⟨z, mem z hz⟩)
+
+end Subalgebra
+
+section OrderedField
+
 variable {R : Type u} [Field R] [PartialOrder R] [IsOrderedAddMonoid R] [StarRing R]
   [TrivialStar R] {k : ℕ}
 
@@ -261,12 +325,8 @@ variable {R : Type u} [Field R] [PartialOrder R] [IsOrderedAddMonoid R] [StarRin
 theorem one_mem_of_ne_zero (hsq : ∀ r : R, 0 ≤ r * r) (S : NonUnitalSubalgebra R (Tower R k))
     {x : Tower R k} (hx : x ∈ S) (h0 : x ≠ 0) : (1 : Tower R k) ∈ S := by
   have hd : dot k x x ≠ 0 := dot_self_ne_zero hsq h0
-  have h : dot k x x • (1 : Tower R k) = (2 * re k x) • x - x * x := by
-    rw [mul_self_eq_smul_sub x, sub_sub_cancel]
-  have hm : dot k x x • (1 : Tower R k) ∈ S := by
-    rw [h]
-    exact sub_mem (S.smul_mem _ hx) (S.mul_mem hx hx)
-  have h1 : (dot k x x)⁻¹ • (dot k x x • (1 : Tower R k)) ∈ S := S.smul_mem _ hm
+  have h1 : (dot k x x)⁻¹ • (dot k x x • (1 : Tower R k)) ∈ S :=
+    S.smul_mem _ (dot_smul_one_mem S hx)
   rwa [smul_smul, inv_mul_cancel₀ hd, one_smul] at h1
 
 /-- Every subalgebra of the tower is closed under conjugation. -/
@@ -277,34 +337,18 @@ theorem star_mem_of_mem (hsq : ∀ r : R, 0 ≤ r * r) (S : NonUnitalSubalgebra 
   · rw [star_eq_smul_one_sub]
     exact sub_mem (S.smul_mem _ (one_mem_of_ne_zero hsq S hx h0)) hx
 
-end Subalgebra
+end OrderedField
 
-section OrderedDomain
+section Ordered
 
-variable {R : Type u} [CommRing R] [IsDomain R] [PartialOrder R] [IsOrderedAddMonoid R]
+variable {R : Type u} [CommRing R] [NoZeroDivisors R] [PartialOrder R] [IsOrderedAddMonoid R]
   [StarRing R] [TrivialStar R] {k : ℕ}
 
-omit [IsDomain R] [PartialOrder R] [IsOrderedAddMonoid R] in
-/-- A subalgebra that holds `x` holds the norm of `x` times the unit, over every commutative
-ring. -/
-theorem dot_smul_one_mem (S : NonUnitalSubalgebra R (Tower R k)) {x : Tower R k} (hx : x ∈ S) :
-    dot k x x • (1 : Tower R k) ∈ S := by
-  have h : dot k x x • (1 : Tower R k) = (2 * re k x) • x - x * x := by
-    rw [mul_self_eq_smul_sub x, sub_sub_cancel]
-  rw [h]
-  exact sub_mem (S.smul_mem _ hx) (S.mul_mem hx hx)
-
-omit [IsDomain R] [PartialOrder R] [IsOrderedAddMonoid R] in
-/-- A subalgebra that holds `x` holds the norm of `x` times the conjugate of `x`. -/
-theorem dot_smul_star_mem (S : NonUnitalSubalgebra R (Tower R k)) {x : Tower R k} (hx : x ∈ S) :
-    dot k x x • star x ∈ S := by
-  rw [star_eq_smul_one_sub, smul_sub, smul_comm]
-  exact sub_mem (S.smul_mem _ (dot_smul_one_mem S hx)) (S.smul_mem _ hx)
-
-/-- Over an integral domain with a partial order in which addition is monotone and squares are
-nonnegative, with the identity as star, a subalgebra of `Tower R k`, with or without unit, satisfies
-the Jordan triple identity exactly when its product is alternative. A subalgebra holds the unit and
-the conjugates of its elements only after scaling by a norm, and the scale cancels.
+/-- Over a commutative ring without zero divisors, with a partial order in which addition is
+monotone and squares are nonnegative, and with the identity as star, a subalgebra of `Tower R k`,
+with or without unit, satisfies the Jordan triple identity exactly when its product is alternative.
+A subalgebra need not hold the unit, but it holds a nonzero multiple of it as soon as it is nonzero.
+`jordanTripleOn_of_isAlternative` needs neither the order nor the cancellation.
 
 Without the order the statement fails: `Tower.exists_jordanTripleOn_not_isAlternative` of
 `GororobaMath.CayleyDickson.JordanTripleOrder` gives a counterexample at level 4 over every
@@ -312,6 +356,11 @@ commutative ring with a square root of `-1` in which `4 ≠ 0`. -/
 theorem jordanTripleOn_iff_isAlternative (hsq : ∀ r : R, 0 ≤ r * r)
     (S : NonUnitalSubalgebra R (Tower R k)) :
     JordanTripleOn (S : Set (Tower R k)) ↔ IsAlternative S := by
+  rcases subsingleton_or_nontrivial R with _ | _
+  · have : Subsingleton (Tower R k) := Module.subsingleton R (Tower R k)
+    exact ⟨fun _ => ⟨fun _ _ => Subtype.ext (Subsingleton.elim _ _),
+      fun _ _ => Subtype.ext (Subsingleton.elim _ _)⟩,
+      fun _ _ _ _ _ _ _ _ _ _ _ => Subsingleton.elim _ _⟩
   constructor
   · intro h
     have h1 : (0 : R) ≤ 1 := by simpa only [mul_one] using hsq 1
@@ -350,36 +399,10 @@ theorem jordanTripleOn_iff_isAlternative (hsq : ∀ r : R, 0 ≤ r * r)
     exact (sub_eq_zero.1 (eq_zero_of_smul_eq_zero (dot_self_ne_zero hsq hx)
       (eq_zero_of_smul_eq_zero (dot_self_ne_zero hsq hx)
         (eq_zero_of_smul_eq_zero (dot_self_ne_zero hsq hy) hs'))))
-  · intro _ a ha b hb x hx y hy z hz
-    by_cases hb0 : b = 0
-    · simp only [hb0, tripleProduct, star_zero, zero_mul, mul_zero, add_zero, sub_zero]
-    by_cases hy0 : y = 0
-    · simp only [hy0, tripleProduct, star_zero, zero_mul, mul_zero, add_zero, sub_zero]
-    have h :
-        a * (dot k b b • star b) *
-            (x * (dot k y y • star y) * z + z * (dot k y y • star y) * x) +
-        (x * (dot k y y • star y) * z + z * (dot k y y • star y) * x) * (dot k b b • star b) * a =
-      (a * (dot k b b • star b) * x + x * (dot k b b • star b) * a) * (dot k y y • star y) * z +
-          z * (dot k y y • star y) *
-            (a * (dot k b b • star b) * x + x * (dot k b b • star b) * a) -
-        (x * ((dot k y y • star y) * (a * (dot k b b • star b)) +
-              (dot k b b • star b) * (a * (dot k y y • star y))) * z +
-          z * ((dot k y y • star y) * (a * (dot k b b • star b)) +
-              (dot k b b • star b) * (a * (dot k y y • star y))) * x) +
-        (x * (dot k y y • star y) * (a * (dot k b b • star b) * z + z * (dot k b b • star b) * a) +
-          (a * (dot k b b • star b) * z + z * (dot k b b • star b) * a) *
-            (dot k y y • star y) * x) :=
-      congrArg Subtype.val (IsAlternative.triple_identity (⟨a, ha⟩ : S)
-        ⟨_, dot_smul_star_mem S hb⟩ ⟨x, hx⟩ ⟨_, dot_smul_star_mem S hy⟩ ⟨z, hz⟩)
-    have hc : dot k y y * dot k b b = dot k b b * dot k y y := mul_comm _ _
-    have hn := mul_ne_zero (dot_self_ne_zero hsq hb0) (dot_self_ne_zero hsq hy0)
-    refine sub_eq_zero.1 (eq_zero_of_smul_eq_zero hn ?_)
-    rw [smul_sub, sub_eq_zero]
-    simp only [tripleProduct, star_add, star_mul, star_star, mul_add, add_mul, smul_mul_assoc',
-      mul_smul_comm', smul_add, smul_sub, smul_smul, hc] at h ⊢
-    exact h
+  · intro hS
+    exact jordanTripleOn_of_isAlternative S
 
-end OrderedDomain
+end Ordered
 
 end Tower
 
