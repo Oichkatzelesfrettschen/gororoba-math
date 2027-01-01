@@ -17,7 +17,7 @@ Pull request 481. Tier T3 (paths under `lean/`). Files: `BracketingDepth.lean`, 
 | `choose_two_add` is a case of the identity of Vandermonde in Mathlib | survives | private |
 | `lift_e_eq` clashes with the level embedding `Tower.lift`; `nullPlane` has rank 4; `nullVec_sub` stands apart | survives | `freeMagmaLift_e_eq`, `nullSubalgebra`, moved |
 | `associator_add_associator_swap` should read `_rev` | boundary: the name is on `main` since pull request 439 | none |
-| `bracketSign_xor_cons` uses less than equal leaves: equal multiplicities mod 4 suffice | boundary: `bracketSign_cons` is the general law, from which each weaker hypothesis follows; equal leaves are the case of two bracketings of one product | none |
+| `bracketSign_xor_cons` uses less than equal leaves: equal multiplicities mod 4 suffice | survives, as both readers say | `Tower.bracketSign_xor_cons_of_choose_two` asks for one parity of `w.choose 2`; the version for equal leaves follows from it |
 | The iterated law over several doublings is not stated | boundary: `Generic.cons` carries the hypothesis to the next level, and the docstring now says so | none |
 | A subalgebra of rank 3, `a = b`, is a smaller counterexample | survives as the reader's computation, not formalized | recorded here |
 
@@ -25,13 +25,29 @@ The reader compared `bracketSign_cons` with the doubling product on 1,804 generi
 theorem over rings in which 2 is a zero divisor, and the counterexample over `ZMod 5` and the Gaussian integers, without a
 difference.
 
+## Findings of the second reader
+
+opencode on deepseek-v4.1-flash read a6d678d77.
+
+| Finding | Verdict | Action |
+|---|---|---|
+| `bracketSign_xor_cons` asks for more than its proof uses | survives | see above |
+| `bracketSign_xor_cons_of_depth_parity` also holds for one `b` when the two depth sums agree | boundary: that case is `bracketSign_xor_cons` read at this `b`; the theorem is the statement for every `b` at once | none |
+| The list of main results promises the sign also when `2 = 0` | survives | reworded |
+| The private `choose_two_add` still restates a case of a Mathlib identity | boundary: a private step of one proof; the general identity is a sum over an antidiagonal that needs more steps to reduce | none |
+| The docstring of the equivalence speaks of a nonzero multiple of the unit without a theorem | boundary: `dot_smul_one_mem` with `dot_self_ne_zero` | none |
+| No theorem composes several doublings, and the counterexample is stated at level 4 alone | boundary: later work | none |
+
+The reader found no discrepancy in `bracketSign_cons` at levels 1 to 3, in the level theorem over `ZMod 8`, or in the product formula over
+`ZMod 5`, `ZMod 13`, `ZMod 25` and the Gaussian integers. It confirmed the negative sign of the `linear_combination`.
+
 ## Verification
 
 On Linux x86-64 with Lean 4.38.0-rc2 and Mathlib v4.38.0-rc2, on sources whose sha256 equal those of the commit that adds this
 record:
 
 - `lake build --wfail GororobaMath AxiomAudit`: exit 0, 19885 jobs.
-- `#print axioms` on eleven theorems: `propext`, `Classical.choice` and `Quot.sound` alone.
+- `#print axioms` on twelve theorems: `propext`, `Classical.choice` and `Quot.sound` alone.
 - `ci/replay_modules.lean` on the three modules: PASS.
 - `lean/audit/RepeatedNames.lean`: `Tower.card_bitVec` alone, which the gate accepts.
 - The full gate `sh ci/check.sh`: not run.

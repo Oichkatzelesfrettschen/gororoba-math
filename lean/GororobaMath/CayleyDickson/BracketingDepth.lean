@@ -25,12 +25,14 @@ shares, so two bracketings differ only through the depths of their leaves mod 2.
 
 * `Tower.freeMagmaLift_e_eq`: the bracketed product of basis elements is `± e (bracketIndex p t)`,
   with the sign `bracketSign p t`.
-* `Tower.freeMagmaLift_e_eq_iff`: when `2 ≠ 0`, equal products of one index have equal signs.
+* `Tower.freeMagmaLift_e_eq_iff`: when `2 ≠ 0`, two bracketings of one index have the same product
+  exactly when their signs agree; when `2 = 0` the two signs coincide.
 * `Tower.Generic.cons`: a generic bracketing stays generic, so the results below apply again at
   every later doubling.
 * `Tower.bracketSign_cons`: the sign at level `k + 1` by the leaf depths.
-* `Tower.bracketSign_xor_cons`: the relative sign of two generic bracketings of the same leaves
-  changes by the parity of the two depth sums.
+* `Tower.bracketSign_xor_cons_of_choose_two`: the relative sign of two generic bracketings changes
+  by the parity of the two depth sums, when their `w.choose 2` have one parity.
+* `Tower.bracketSign_xor_cons`: the same for two bracketings of the same leaves.
 * `Tower.bracketSign_xor_cons_of_depth_parity`: it keeps its value when every leaf has the same
   depth mod 2 in both.
 -/
@@ -216,6 +218,28 @@ theorem topCount_eq_of_perm (b : ι → Bool) {l m : List (ι × ℕ)}
   have h' := (h.map fun i => (b i).toNat).sum_eq
   simpa only [topCount, List.map_map, Function.comp_def] using h'
 
+/-- The relative sign of two generic bracketings changes under one more doubling by the parity of
+the two depth sums, as soon as the numbers of leaves with top bit 1 give `w.choose 2` of one
+parity. -/
+theorem bracketSign_xor_cons_of_choose_two {p : ι → BitVec k} (b : ι → Bool) {s t : FreeMagma ι}
+    (hs : Generic p s) (ht : Generic p t)
+    (h : Nat.bodd ((topCount b (leafDepths s)).choose 2) =
+      Nat.bodd ((topCount b (leafDepths t)).choose 2)) :
+    (bracketSign (fun i => BitVec.cons (b i) (p i)) s ^^
+        bracketSign (fun i => BitVec.cons (b i) (p i)) t) =
+      ((bracketSign p s ^^ bracketSign p t) ^^
+        Nat.bodd (topDepth b (leafDepths s) + topDepth b (leafDepths t))) := by
+  rw [bracketSign_cons b hs, bracketSign_cons b ht]
+  simp only [Nat.bodd_add]
+  rw [h]
+  generalize Nat.bodd (Nat.choose _ 2) = c
+  generalize Nat.bodd (topDepth b (leafDepths s)) = d₁
+  generalize Nat.bodd (topDepth b (leafDepths t)) = d₂
+  generalize bracketSign p s = x
+  generalize bracketSign p t = y
+  revert c d₁ d₂ x y
+  decide
+
 /-- The relative sign of two generic bracketings of the same leaves, in any order, changes under one
 more doubling by the parity of the two depth sums. -/
 theorem bracketSign_xor_cons {p : ι → BitVec k} (b : ι → Bool) {s t : FreeMagma ι}
@@ -224,16 +248,8 @@ theorem bracketSign_xor_cons {p : ι → BitVec k} (b : ι → Bool) {s t : Free
     (bracketSign (fun i => BitVec.cons (b i) (p i)) s ^^
         bracketSign (fun i => BitVec.cons (b i) (p i)) t) =
       ((bracketSign p s ^^ bracketSign p t) ^^
-        Nat.bodd (topDepth b (leafDepths s) + topDepth b (leafDepths t))) := by
-  rw [bracketSign_cons b hs, bracketSign_cons b ht, topCount_eq_of_perm b h]
-  simp only [Nat.bodd_add]
-  generalize Nat.bodd (Nat.choose _ 2) = c
-  generalize Nat.bodd (topDepth b (leafDepths s)) = d₁
-  generalize Nat.bodd (topDepth b (leafDepths t)) = d₂
-  generalize bracketSign p s = x
-  generalize bracketSign p t = y
-  revert c d₁ d₂ x y
-  decide
+        Nat.bodd (topDepth b (leafDepths s) + topDepth b (leafDepths t))) :=
+  bracketSign_xor_cons_of_choose_two b hs ht (by rw [topCount_eq_of_perm b h])
 
 /-- The depth sum mod 2 reads the depths mod 2. -/
 theorem bodd_topDepth (b : ι → Bool) (l : List (ι × ℕ)) :
