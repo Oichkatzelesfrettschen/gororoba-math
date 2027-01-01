@@ -47,8 +47,9 @@ The exponent is the same for every order j.
 
     min over (p, c) in K × C of max over j < r of |F_c^(j)(p, t₀) − T_p^(j)(t₀)| > 0.
 
-For fixed r this is open in the space of coefficients of Section 7.3, by joint continuity and compactness. A
-family that meets every one of these countably many conditions has no analytic reading, by Step 1.
+For empty K the condition is void. For fixed r it is open in the space of coefficients of Section 7.3, by
+joint continuity and compactness. A family that meets every one of these countably many conditions has no
+analytic reading, by Step 1.
 
 *Step 4: the condition is dense.* Truncate the coefficients on the patch of Q after k terms, so that F_c
 depends on c_1, ..., c_k alone there, and c below stands for these k numbers. Take r > k + 8/ω. By Lemma 7.4
@@ -77,14 +78,14 @@ set K alone and need not be Lipschitz there. Step 2 replaces smoothness by one H
 pays for it with the larger r.
 
 *Scope.* Analytic at the crossing means analytic on both sides of it, as `AnalyticAt` does in
-[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). If the reading in M is itself not
-analytic up to the crossing, K is empty and the statement is immediate. A reading that is analytic from the
-later side alone, [0, ε), has the Taylor coefficients of the past but need not continue the past reading, so
-Step 2 does not reach it. Coefficients alone give no Hölder bound: a smooth F can have the Taylor series
-(z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the values at t₀ differ by 4^(−n),
-which for large n exceeds C p_n^ω for every C and every ω > 0. That case stays open outside the flat example.
-The family is chosen. An extension outside it can have an analytic reading, as Minkowski space does in Example
-7.3.
+[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). At a parameter p whose past reading has
+no analytic continuation across the crossing, no K(Q, A, R) contains p and the statement is immediate. A
+reading that is analytic from the later side alone, [0, ε), has the Taylor coefficients of the past but need
+not continue the past reading, so Step 2 does not reach it. Coefficients alone give no Hölder bound: a smooth
+F can have the Taylor series (z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the values
+at t₀ differ by 4^(−n), which for large n exceeds C p_n^ω for every C and every ω > 0. That case stays open
+outside the flat example. The family is chosen. An extension outside it can have an analytic reading, as
+Minkowski space does in Example 7.3.
 
 ## Branching in Gevrey classes
 
@@ -124,6 +125,12 @@ extend the corrected data to a torus. Then the time on which the evolution estim
 slice, close enough to the horizon point for that time, and the boxes and collars of Section 7.2.3. Each
 choice depends on earlier ones alone. The bound in ‖·‖_σ is part of the definition of an admissible control
 here. The bound of the paper in H^40 × H^39 alone would leave d and the time without a uniform choice.
+
+*Slices.* In a chart of class G^s about the horizon point take a function of class G^s with timelike gradient.
+Its level sets are spacelike slices of class G^s, as close to the point as needed, and they meet H
+transversely in surfaces of class G^s. The depth x_1 is a coordinate of class G^s that vanishes on that
+surface. So the pair (H, K) of the reference is of class G^s on each slice, with bounds uniform over the
+slices near the point.
 
 *Strip correction, equation (7.1).* The operator R averages integrals along directions e with e_1 > 1/2, so it
 commutes with translations. Its sources vanish for negative depth together with all derivatives, and it reads
