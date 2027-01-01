@@ -7,6 +7,9 @@ public import GororobaMath.CayleyDickson.TwoTermRecursion
 /-!
 # The aligned pairs of two basis units form an initial segment
 
+Indices are bit vectors with the top bit outermost. The signs are `Tower.negSign`, those of the
+product `(a, b)(c, d) = (ac - d*b, da + bc*)` and the convention of `cd_core.cd_sign`.
+
 For distinct nonzero indices `i` and `j` of level `k = m + 2` the pair `{x, partner i j x}` of the
 operand `e i + e j` is aligned or not (`Tower.misaligned`), and `Tower.alignedPairCount k i j`
 counts the aligned pairs. `Tower.exists_segment_coordinates` states that the count fixes the set up
@@ -38,14 +41,11 @@ namespace CayleyDickson
 
 namespace Tower
 
-theorem cons_false_zero (k : ℕ) : BitVec.cons false 0#k = 0#(k + 1) :=
-  (cons_eq_zero_iff false 0#k).2 ⟨rfl, rfl⟩
-
-theorem bool_xor_right_cancel {a b c : Bool} (h : (a ^^ c) = (b ^^ c)) : a = b := by
+private theorem bool_xor_right_cancel {a b c : Bool} (h : (a ^^ c) = (b ^^ c)) : a = b := by
   revert a b c
   decide
 
-theorem bool_xor_left_cancel {a b c : Bool} (h : (c ^^ a) = (c ^^ b)) : a = b := by
+private theorem bool_xor_left_cancel {a b c : Bool} (h : (c ^^ a) = (c ^^ b)) : a = b := by
   revert a b c
   decide
 
@@ -70,7 +70,7 @@ theorem exists_linear_chart_one : ∀ (m : ℕ) (a : BitVec (m + 1)), a ≠ 0#(m
     · subst h0
       have hA : A = true := by
         cases A
-        · exact absurd (cons_false_zero (m + 1)) ha
+        · exact absurd ((cons_eq_zero_iff false 0#(m + 1)).2 ⟨rfl, rfl⟩) ha
         · rfl
       subst hA
       refine ⟨fun x => (x.setWidth (m + 1), x.msb), ?_, ?_, ?_⟩
@@ -227,7 +227,7 @@ theorem misaligned_cons_degenerate_all {k : ℕ} {a b : BitVec k} (h : a = 0#k �
 /-- The new lowest bit of the first coordinate. It vanishes at `0`, `i` and `j`. -/
 def chartBit (I J X : Bool) (w : Bool × Bool) : Bool := X ^^ (I && w.1) ^^ (J && w.2)
 
-theorem concat_eq_concat_iff {m : ℕ} {w w' : BitVec m} {b b' : Bool} :
+private theorem concat_eq_concat_iff {m : ℕ} {w w' : BitVec m} {b b' : Bool} :
     BitVec.concat w b = BitVec.concat w' b' ↔ w = w' ∧ b = b' := by
   constructor
   · intro h
@@ -294,7 +294,8 @@ theorem misaligned_two : ∀ i j x : BitVec 2, i ≠ 0#2 → j ≠ 0#2 → i ≠
     misaligned 2 i j x = true := by
   decide
 
-theorem not_injective' {m : ℕ} : Function.Injective fun w : BitVec m => ~~~w := by
+/-- The complement of every bit is injective. -/
+private theorem complement_injective {m : ℕ} : Function.Injective fun w : BitVec m => ~~~w := by
   intro x y h
   have h' := congrArg (fun w : BitVec m => ~~~w) h
   simpa using h'
@@ -347,7 +348,7 @@ theorem segmentChart : ∀ (m : ℕ) (i j : BitVec (m + 2)), i ≠ 0#(m + 2) →
       · simp only [not_or] at hd
         obtain ⟨ha, hb, hab⟩ := hd
         obtain ⟨f, c, hf, fa, f0, fa', fb, hal⟩ := segmentChart m a b ha hb hab
-        refine exists_chart_cons I J hf fa f0 fa' fb (fun w => ~~~w) not_injective' ?_ ?_
+        refine exists_chart_cons I J hf fa f0 fa' fb (fun w => ~~~w) complement_injective ?_ ?_
         · intro x y z
           ext k hk
           simp only [BitVec.getElem_not, BitVec.getElem_xor]
