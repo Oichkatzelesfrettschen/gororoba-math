@@ -67,6 +67,7 @@ Gemini Helium and Iceman read 9a1876f30. Nemotron Lightning and Gemini Neon high
 | 12 | λ_i ≥ 1, the factor one half, N ≥ 40, a bounded g (Gemini Neon) | Fixed there |
 | 13 | the count of the blocks, and not Proposition D, gives the statement on the method of the paper (Gemini Neon) | Fixed there |
 | 14 | new results that a record cites need Lean proofs (Codex, hosted round on PR 490) | Met for Proposition D: `lean/GororobaMath/Relativity/SourceOrbitGain.lean` proves it and the existence of its blocks. Boundary for Proposition C: its objects are the vacuum extensions of Theorem 7.2, which no prover library holds |
+| 15 | docstrings of the module: the bounded derivatives, the sign of the series, the range of b and β, "contracted"; the logarithm for C ≤ 0 (Gemini Helium on cfaf50856, verdict proceed) | Fixed in the commit after it |
 
 Four readings derived Step 4 and Proposition D and found them right. No local reader has read the text of findings 10 to 13 as it now stands. The Advisor
 was asked and timed out, so its round is not run.

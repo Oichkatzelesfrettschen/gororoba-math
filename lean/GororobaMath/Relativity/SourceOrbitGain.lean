@@ -14,11 +14,11 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 Cycles `k = 0, 1, ...` run through blocks `ℓ₀, ℓ₀ + 1, ...`. A cycle of block `ℓ` damps a wave by
 `exp (-P)` and multiplies its frequency by `exp (gain b ℓ)`, where `gain b ℓ = -log (1 - 2 b / √ℓ)`
-tends to zero. Block `ℓ` holds at least `exp (2 ^ (β ℓ))` cycles. The sum over all cycles of one
-bounded profile `g`, damped and contracted accordingly, is the function `signal`.
+tends to zero. Block `ℓ` holds at least `exp (2 ^ (β ℓ))` cycles. The function `signal` is the sum over
+all cycles of one smooth profile `g` with bounded derivatives, damped and with its frequency multiplied.
 
 * `contDiff_signal`: the sum is smooth.
-* `iteratedDeriv_signal_zero`: its derivatives at `0` are those of `g` times positive series.
+* `iteratedDeriv_signal_zero`: its derivatives at `0` are those of `g` times series of exponentials.
 * `not_gevrey_signal`: no bound `C ^ (j + 1) * j! ^ s` holds for its derivatives at `0`, when
   infinitely many derivatives of `g` at `0` have absolute value at least one.
 
@@ -41,7 +41,7 @@ noncomputable def gain (b : ℝ) (ℓ : ℕ) : ℝ := -Real.log (1 - 2 * b / √
 noncomputable def factor (b : ℝ) (block : ℕ → ℕ) (k : ℕ) : ℝ :=
   Real.exp (∑ i ∈ range (k + 1), gain b (block i))
 
-/-- The contribution of cycle `k`: the damped and contracted profile. -/
+/-- The contribution of cycle `k`: the profile, damped and with its frequency multiplied. -/
 noncomputable def cycle (P b : ℝ) (block : ℕ → ℕ) (g : ℝ → ℝ) (k : ℕ) (x : ℝ) : ℝ :=
   Real.exp (-(P * (k + 1))) * g (factor b block k * x)
 
@@ -123,7 +123,8 @@ theorem contDiff_signal (hP : 0 < P) (h : IsSchedule b β ℓ₀ block) (hg : Co
   exact contDiff_tsum (N := ⊤) (fun k => contDiff_term hg k)
     (fun j _ => (summable_weight hP h j).mul_right (M j)) fun j k x _ => norm_term_le hg hM j k x
 
-/-- The derivatives of the sum at `0` are those of the profile times positive series. -/
+/-- The derivatives of the sum at `0` are those of the profile times series of
+exponentials. -/
 theorem iteratedDeriv_signal_zero (hP : 0 < P) (h : IsSchedule b β ℓ₀ block) (hg : ContDiff ℝ ∞ g)
     (hb : ∀ j, ∃ M, ∀ x, |iteratedDeriv j g x| ≤ M) (j : ℕ) :
     iteratedDeriv j (signal P b block g) 0 =
@@ -270,7 +271,7 @@ theorem not_gevrey_signal (hP : 0 < P) (hb : 0 < b) (hβ : 0 < β) (h : IsSchedu
     _ ≤ ∑' k, weight P b block j k := hk.trans hterm
     _ ≤ _ := le_mul_of_one_le_right hpos hgj
 
-/-- Blocks as the schedule asks exist for all positive rates. -/
+/-- Blocks as the schedule asks exist for all real `b` and `β`. -/
 theorem exists_isSchedule (b β : ℝ) : ∃ ℓ₀ block, IsSchedule b β ℓ₀ block := by
   obtain ⟨ℓ₀, hℓ₀⟩ := exists_nat_gt (4 * b ^ 2)
   set c : ℕ → ℕ := fun n => ⌈Real.exp (2 ^ (β * ((ℓ₀ + n : ℕ) : ℝ)))⌉₊ with hc

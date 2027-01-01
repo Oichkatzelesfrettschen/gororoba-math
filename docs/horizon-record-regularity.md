@@ -341,7 +341,7 @@ up to ℓ has jν ≥ 2bj/√ℓ ≥ 2P, so the term at the end of block ℓ is 
 
     log |u^(j)(0)| ≥ P exp(2^(β((bj/P)² − 1)))
 
-for infinitely many j, while C^(j+1) j!^s has logarithm O(j log j) for every C and s. ∎
+for infinitely many j, while |C|^(j+1) j!^s has logarithm O(j log j) for every C ≠ 0 and s. ∎
 
 With g(x) = cos x + sin x every derivative at 0 has absolute value 1. The model keeps the two rates of the
 source orbit, the decay P of a wave and the contraction of the transverse direction, and sums one contribution
