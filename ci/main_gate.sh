@@ -14,7 +14,9 @@
 # is green on a later commit of main, a proper descendant of the nightly run's. The
 # order is that of the commits, since a rerun gives an old commit a new time.
 # The Rocq half is the newest completed rocq run of main
-# with a verdict. A pull request whose own head is green in both halves
+# with a verdict. A red run whose failed jobs all ended without a runner and
+# without a step was never started by GitHub, as under an account lock, and is
+# no verdict. A pull request whose own head is green in both halves
 # passes, so the repair of a red main can merge.
 #
 # Usage: REPOSITORY=OWNER/NAME HEAD_SHA=SHA sh main_gate.sh
@@ -40,6 +42,48 @@ newest_status() {
 	gh_call api "repos/$REPOSITORY/commits/$1/statuses" --jq "map(select(.context == \"$context\" and .state != \"pending\")) | .[0] // empty | \"\\(.updated_at) \\(.state)\""
 }
 
+# The jq filter of unstarted reads the jobs of a run: "unstarted" when each
+# job that neither passed nor was skipped failed with runner 0 and an empty
+# step list, as GitHub reports a job it never started. Any other answer, and a
+# list cut off before total_count, reads "started".
+never_started='[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")] as $left
+| if .total_count == (.jobs | length) and ($left | length) > 0
+  and all($left[]; .conclusion == "failure" and .runner_id == 0 and .steps == [])
+  then "unstarted" else "started" end'
+
+# unstarted URL succeeds when GitHub never started that run.
+unstarted() {
+	id=${1##*/}
+	case $id in
+	"" | *[!0-9]*) return 1 ;;
+	esac
+	answer=$(gh_call api "repos/$REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq "$never_started") || return 1
+	[ "$answer" = unstarted ]
+}
+
+# verdicts LINES prints the lines, each a run, that hold a verdict: a red run
+# counts unless GitHub never started it.
+verdicts() {
+	while read -r line; do
+		case " $line " in
+		*" failure "*)
+			url=https${line#*https}
+			# A failed read leaves the run standing as red.
+			if unstarted "${url%% *}" </dev/null; then continue; fi
+			;;
+		esac
+		[ -z "$line" ] || printf '%s\n' "$line"
+	done <<EOF
+$1
+EOF
+}
+
+# first_verdict LINES prints the first of them that holds a verdict.
+first_verdict() {
+	kept=$(verdicts "$1") || return 1
+	printf '%s\n' "$kept" | sed -n 1p
+}
+
 # newest prints the newest line of its input, which holds TIME STATE SOURCE
 # lines with ISO 8601 UTC times, so the lexical order is the time order; at
 # one time a red state (error, failure) sorts before success.
@@ -55,6 +99,7 @@ main_lean_verdict() {
 		return 1
 	}
 	runs=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --branch main --status completed --limit 100 --json conclusion,event,updatedAt,url,headSha --jq ".[] | select(.event != \"schedule\") | $skip | \"\\(.updatedAt) \\(.conclusion) \\(.headSha) \\(.url)\"") || return 1
+	runs=$(verdicts "$runs") || return 1
 	window=" $(printf '%s' "$shas" | tr '\n' ' ') "
 	verdicts=
 	while read -r time state sha url; do
@@ -102,7 +147,7 @@ gate() {
 	"" | *" success "*) ;;
 	*) status=1 ;;
 	esac
-	nightly=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --event schedule --branch main --status completed --limit 30 --json conclusion,headSha,url --jq "map($skip) | .[0] // empty | \"\\(.conclusion) \\(.url) at \\(.headSha)\"") || {
+	nightly=$(gh_call run list --repo "$REPOSITORY" --workflow lean.yml --event schedule --branch main --status completed --limit 30 --json conclusion,headSha,url --jq ".[] | $skip | \"\\(.conclusion) \\(.url) at \\(.headSha)\"") && nightly=$(first_verdict "$nightly") || {
 		echo "main-gate: the nightly lean runs of main could not be read" >&2
 		return 1
 	}
@@ -127,7 +172,7 @@ gate() {
 		esac
 		;;
 	esac
-	rocq=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --branch main --status completed --limit 30 --json conclusion,url --jq "map($skip) | .[0] | \"\\(.conclusion) \\(.url)\"") || {
+	rocq=$(gh_call run list --repo "$REPOSITORY" --workflow rocq.yml --branch main --status completed --limit 30 --json conclusion,url --jq ".[] | $skip | \"\\(.conclusion) \\(.url)\"") && rocq=$(first_verdict "$rocq") || {
 		echo "main-gate: the rocq runs of main could not be read" >&2
 		return 1
 	}
@@ -166,6 +211,10 @@ case "$*" in
 *"commits?sha=main"*) key=main-shas ;;
 *"/compare/"*)
 	key=compare-${2#*/compare/}
+	;;
+*"/actions/runs/"*"/jobs"*)
+	key=${2#*/runs/}
+	key=jobs-${key%%/*}
 	;;
 *"/statuses"*)
 	key=${2#*/commits/}
@@ -226,6 +275,59 @@ STUB
 	mkcase rocq-red
 	echo "failure https://x/rocq" >"$tmp/rocq-red/rocq-runs"
 	expect 1 rocq-red
+	# A red run that GitHub never started is no verdict, in each of the three
+	# lists; the run before it decides.
+	mkcase unstarted-rocq
+	printf 'failure https://x/7\nsuccess https://x/6\n' >"$tmp/unstarted-rocq/rocq-runs"
+	echo unstarted >"$tmp/unstarted-rocq/jobs-7"
+	expect 0 unstarted-rocq
+	printf 'failure https://x/7\nfailure https://x/6\n' >"$tmp/unstarted-rocq/rocq-runs"
+	expect 1 unstarted-rocq
+	mkcase unstarted-lean
+	echo "2026-12-19T00:00:00Z failure b https://x/7" >"$tmp/unstarted-lean/lean-runs"
+	echo unstarted >"$tmp/unstarted-lean/jobs-7"
+	expect 0 unstarted-lean
+	mkcase unstarted-nightly
+	printf 'failure https://x/7 at b\nsuccess https://x/6 at a\n' >"$tmp/unstarted-nightly/nightly-runs"
+	echo unstarted >"$tmp/unstarted-nightly/jobs-7"
+	expect 0 unstarted-nightly
+	# A run whose jobs cannot be read holds, and so does one that started.
+	: >"$tmp/unstarted-nightly/fail-jobs-7"
+	expect 1 unstarted-nightly
+	mkcase started-rocq
+	printf 'failure https://x/7\nsuccess https://x/6\n' >"$tmp/started-rocq/rocq-runs"
+	echo started >"$tmp/started-rocq/jobs-7"
+	expect 1 started-rocq
+	# An address without a run number is never looked up.
+	mkcase unstarted-no-number
+	printf 'failure https://x/run\nsuccess https://x/6\n' >"$tmp/unstarted-no-number/rocq-runs"
+	echo unstarted >"$tmp/unstarted-no-number/jobs-run"
+	expect 1 unstarted-no-number
+	# The filter itself, on answers in the form GitHub gives.
+	job='"conclusion":"failure","runner_id":0,"steps":[]'
+	while IFS='|' read -r want answer; do
+		got=$(printf '%s' "$answer" | jq -r "$never_started" 2>/dev/null) || got=error
+		[ "$got" = "$want" ] || {
+			echo "main-gate: self-test FAIL, the filter read $got, expected $want: $answer"
+			failures=$((failures + 1))
+		}
+	done <<JOBS
+unstarted|{"total_count":1,"jobs":[{$job}]}
+unstarted|{"total_count":2,"jobs":[{$job},{"conclusion":"skipped","runner_id":0,"steps":[]}]}
+started|{"total_count":2,"jobs":[{$job},{"conclusion":"cancelled","runner_id":0,"steps":[]}]}
+started|{"total_count":1,"jobs":[{"conclusion":"failure","runner_id":7,"steps":[{"name":"build"}]}]}
+started|{"total_count":1,"jobs":[{"conclusion":"failure","runner_id":0,"steps":[{"name":"build"}]}]}
+started|{"total_count":1,"jobs":[{"conclusion":"failure","runner_id":7,"steps":[]}]}
+started|{"total_count":101,"jobs":[{$job}]}
+started|{"total_count":1,"jobs":[{"conclusion":"failure"}]}
+started|{"total_count":1,"jobs":[{"conclusion":"failure","runner_id":null,"steps":null}]}
+started|{"total_count":0,"jobs":[]}
+JOBS
+	# Main whose rocq runs all lack a verdict holds.
+	mkcase unstarted-alone
+	echo "failure https://x/7" >"$tmp/unstarted-alone/rocq-runs"
+	echo unstarted >"$tmp/unstarted-alone/jobs-7"
+	expect 1 unstarted-alone
 	# A red nightly build holds without a full verdict.
 	mkcase nightly-red
 	echo "failure https://x/nightly at b" >"$tmp/nightly-red/nightly-runs"

@@ -101,7 +101,9 @@ weekly).
     old commit a new time. A full gate run off the hosted runner can clear a
     nightly build that failed for memory on the 16 GB runner; the next
     nightly run reads the newer commit there. A green nightly run never
-    clears a red full verdict, since it replays nothing. The Rocq verdict is the latest
+    clears a red full verdict, since it replays nothing. A red run whose
+    failed jobs had no runner and no step was never started by GitHub, as
+    under an account lock; it is no verdict, and the run before it decides. The Rocq verdict is the latest
     completed `rocq` run of `main` (a cancelled or skipped run is no
     verdict). A pull request whose own head is green in
     both halves passes it, which lets a repair merge. `main` has no branch
@@ -109,9 +111,8 @@ weekly).
     events and reads completed runs only: a merge can land while a nightly run
     on `main` is still in progress, and a run that turns red later does
     not re-evaluate the check of an open pull request until that check is
-    run again. Its exit 1 holds no merge (owner, 2027-01-01): it also counts
-    a run whose jobs GitHub never started as red. A red verdict of a run that
-    did start names a defect of `main` to repair.
+    run again. Its exit 1 holds no merge (owner, 2027-01-01); it names a
+    defect of `main` to repair.
 - The `lean` workflow runs `sh ci/check.sh --build` on `main` each night over
   the tree of the last green run, saves its own tree, and opens or extends the
   issue of a red gate.
