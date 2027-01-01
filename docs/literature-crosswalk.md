@@ -322,12 +322,14 @@ fail to be analytic.
 
 The flat Example 7.3 shows that failure. This deduction is by hand from the
 construction of Paper I, Section 7.3, and no Lean source states it. The
-development M is flat, so every derivative of every record vanishes at the
+development M is flat, so every derivative of every record F_c vanishes at the
 crossing, and an analytic record would vanish near it. Condition (7.4), p. 52,
-compares an observer who crosses with a second observer who may stay in M,
-where the reading is zero. It leaves each record of the family isolated zeros
-after the crossing. So no member of the Hilbert cube has an analytic record
-there, and the Minkowski extension, whose record is zero, lies outside it.
+concerns D(t) = F_c(t) − λ²F_d(λt) for distinct labels c and d, and the
+paper lets the second observer start in M. There F_d is zero and D is F_c, so
+at each time soon after the crossing some derivative of F_c is nonzero, and
+the zeros of F_c are isolated. So no member of the Hilbert cube has an
+analytic record there, and the Minkowski extension, whose record is zero, lies
+outside it.
 
 The consequence holds for the definitions of the comparator statement. The
 fragment compiles on Lean 4.38.0-rc2 when it follows a copy of
@@ -335,9 +337,10 @@ CauchyHorizonBranching.lean (sha256
 `2a2e11b845ce191c97c69842c44f38e2eb28c5b76951855e847eebd1fb42170a`) whose
 `module`, `public import` and `@[expose] public section` read as the plain
 forms and which also imports HorizonRecords. Both theorems report
-`propext`, `Classical.choice` and `Quot.sound`. Their hypotheses are clauses of
-the conclusion of the upstream theorem `fullyVisibleBranching`, reached through
-`VisibleBranching`. The fragment does not prove that theorem. The second upstream theorem, `branchingThroughCreases`, states no
+`propext`, `Classical.choice` and `Quot.sound`. The fragment assumes
+`BranchObservation` or `ObservableBranches`, which the upstream theorem
+`fullyVisibleBranching` claims within `VisibleBranching`, and it does not prove
+that theorem. The second upstream theorem, `branchingThroughCreases`, states no
 equality of derivatives, and the fragment leaves it aside.
 
 ```lean
