@@ -458,6 +458,7 @@ public import GororobaMath.Relativity.PlanckForceScaling
 public import GororobaMath.Relativity.MovingChargedSheet
 public import GororobaMath.Relativity.MovingChargeLoss
 public import GororobaMath.Relativity.HorizonRecords
+public import GororobaMath.Relativity.SourceOrbitGain
 public import GororobaMath.CayleyDickson.TwistInvariantForm
 public import GororobaMath.CayleyDickson.SedenionJordanWitness
 public import GororobaMath.CayleyDickson.SedenionStationary

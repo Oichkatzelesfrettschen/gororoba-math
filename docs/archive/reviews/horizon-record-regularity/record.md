@@ -43,7 +43,36 @@ Lean source changes, so no build ran. Neither proposition is machine-checked, an
 
 Asked before the landing. Its points on the unread final head, the one-sided case, the earlier work on the evolution estimate and this record are met.
 
+## Second round: Propositions C and D
+
+The claims: a chosen family whose readings leave every prescribed derivative bound at each small positive time; a model of the source orbit that is
+smooth and of no Gevrey class; and the scope of its transfer to the collapse data. The falsifiers: a label at which the correction cancels the wave; a second phase that
+meets the event; a condition that is not open; a step that claims more than its proof.
+
+Gemini Helium and Iceman read 9a1876f30. Nemotron Lightning and Gemini Neon high read b806fa15a. Both Gemini readings compared the text with the paper.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | Step 1 counts the order n = 0, whose term does not depend on A, so an analytic family with large readings meets every condition (Gemini Helium) | Fixed in b806fa15a: 1 ≤ n < r |
+| 2 | at a label where the amplitude is not transverse the correction has the size of the wave and can cancel it (Iceman, Gemini Helium) | Fixed in b806fa15a: the symbol of L in (H, K) has constant coefficients, so the leading constraint term vanishes at every label |
+| 3 | R has order −1 on the vector source (Gemini Helium) | Fixed in b806fa15a |
+| 4 | the supports were narrowed after the finite cover was taken (Gemini Helium) | Fixed in b806fa15a |
+| 5 | the roots of the eikonal equation and the conjugate nodes are mixed (Iceman) | Fixed in b806fa15a |
+| 6 | the norm and the remainder of the nonlinear step are unnamed (Iceman) | Fixed in b806fa15a |
+| 7 | the block index grows toward the past (Gemini Helium) | Fixed in b806fa15a |
+| 8 | the gain is undefined in Proposition D, and the opening names two statements (both) | Fixed in b806fa15a |
+| 9 | the vanishing of the leading constraint term at every label needs a check (Nemotron) | Answered by the text: the symbol has constant coefficients (p. 47 of the paper), and the pair (φ, a) is fixed in (H, K) |
+| 10 | the correction must be expanded as a wave, and R must be pseudolocal, or the loss of κ^(3/2) exceeds the gain (Gemini Neon) | Fixed in the commit that adds this section |
+| 11 | the correction equation closes at level 4 first and then order by order (Gemini Neon) | Fixed there |
+| 12 | λ_i ≥ 1, the factor one half, N ≥ 40, a bounded g (Gemini Neon) | Fixed there |
+| 13 | the count of the blocks, and not Proposition D, gives the statement on the method of the paper (Gemini Neon) | Fixed there |
+| 14 | new results that a record cites need Lean proofs (Codex, hosted round on PR 490) | Met for Proposition D: `lean/GororobaMath/Relativity/SourceOrbitGain.lean` proves it and the existence of its blocks. Boundary for Proposition C: its objects are the vacuum extensions of Theorem 7.2, which no prover library holds |
+| 15 | docstrings of the module: the bounded derivatives, the sign of the series, the range of b and β, "contracted"; the logarithm for C ≤ 0 (Gemini Helium on cfaf50856, verdict proceed) | Fixed in the commit after it |
+
+Four readings derived Step 4 and Proposition D and found them right. No local reader has read the text of findings 10 to 13 as it now stands. The Advisor
+was asked and timed out, so its round is not run.
+
 ## Left open
 
-- Whether the collapse development of Theorem A can be of class G^s near a part of its horizon.
-- Records that equal their Taylor series on the later side alone while the past reading has no holomorphic extension about the crossing.
+- Whether the collapse development of Theorem A is of class G^s near a part of its horizon. The estimates of the paper do not show it, and Proposition D is a model.
+- In the Gevrey families of Proposition B, readings that are analytic on the later side alone.

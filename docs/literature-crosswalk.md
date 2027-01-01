@@ -334,10 +334,11 @@ derivatives that contains the zero record.
 
 [Regularity of the records past a Cauchy horizon](horizon-record-regularity.md)
 extends both readings by hand. The family of Theorem 7.2, and so that of
-Theorem A, can be chosen with no reading analytic at the crossing for any
-label, common observer or axis. The branching persists in each Gevrey class
-s > 1 where the reference extension and the horizon are of that class, as in
-Example 7.3.
+Theorem A, can be chosen with no reading analytic at the crossing, or at any
+small positive time, for any label, common observer or axis. The branching
+persists in each Gevrey class s > 1 where the reference extension and the
+horizon are of that class, as in Example 7.3. The estimates of the paper do
+not give that class for its collapse data.
 
 The consequence holds for the definitions of the comparator statement. The
 fragment compiles on Lean 4.38.0-rc2 when it follows a copy of

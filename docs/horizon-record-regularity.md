@@ -1,9 +1,13 @@
 # Regularity of the records past a Cauchy horizon
 
-Two statements about the construction in Section 7 of Paper I of OpenAI math family 390
+Four statements about Paper I of OpenAI math family 390
 ([PDF](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Vacuum-gravitational-collapse-I-Failure-of-weak-and-strong-cosmic-censorship-in-vacuum-December-30-2026/paper.pdf)).
-Both are proofs by hand. They use Sections 7.1 to 7.4 of that paper and the application in Section 8 as stated
-there, and this repository has replayed none of them. No Lean or Rocq source states either result.
+Propositions A to C concern the construction in its Section 7, and Proposition D a model of the smooth passage
+of its collapse data. Proposition D is proved in Lean, in
+[SourceOrbitGain](../lean/GororobaMath/Relativity/SourceOrbitGain.lean). Propositions A to C are proofs by
+hand. They use Sections 7.1 to 7.4 of that paper, its application in Section 8, and the count beside the model
+uses Sections 2.3, 4.1, 5.1 and Aj2.1, as stated there, and this repository has replayed none of them. No Lean
+or Rocq source states Propositions A to C, whose objects are the vacuum extensions of that paper.
 
 Notation follows Section 7 of the paper. M is the maximal development, P the reference extension of Hypothesis
 7.1, H the smooth piece of the Cauchy horizon, N_c the extension with label c in the cube C = [0, 1]^ℕ, and
@@ -78,17 +82,114 @@ set K alone and need not be Lipschitz there. Step 2 replaces smoothness by one H
 pays for it with the larger r.
 
 *Scope.* Analytic at the crossing means analytic on both sides of it, as `AnalyticAt` does in
-[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). The conditions of Step 3 also exclude a
-reading that is analytic from the later side alone, on [0, ε), at every p in some K(Q, A, R): its Taylor
-coefficients at 0 are those of T_p. Since K(Q, A, R) lies in K(Q, A, R') for R' < R, one may take R < ε, and
-then it equals T_p near t₀. One case stays open outside the flat example: the past reading has no holomorphic
-extension about the crossing, and the later reading equals its Taylor series on [0, ε). Step 2 has no past
-interval to start from there, and coefficients alone give no Hölder bound. A smooth F can have the Taylor
-series (z/R)^n at parameters p_n = 2^(−2^n) and zero at their limit, and then the values at t₀ differ by
-4^(−n), which for large n exceeds C p_n^ω for every C and every ω > 0.
+[HorizonRecords](../lean/GororobaMath/Relativity/HorizonRecords.lean). Proposition C excludes more for
+families that are smooth and no better. The proof above is the one that carries over to the Gevrey classes of
+Proposition B.
 
 The family is chosen. An extension outside it can have an analytic reading, as Minkowski space does in Example
 7.3.
+
+## No analytic record at any later time
+
+**Proposition C.** Let B_0, B_1, B_2, ... be positive numbers. Under Hypothesis 7.1 the family of Theorem 7.2
+can be chosen so that, in addition, each common observer and axis has a δ > 0 with
+
+    sup over n of |F_c^(n)(p, t)| / (A^n B_n) = ∞    for every label c, every A > 0 and every t in (0, δ).
+
+With B_n = n! no reading is real analytic at any time in (0, δ). So no reading equals an analytic function on
+an interval [0, ε), whatever the past reading does. With B_n = n!^n no reading is of a Gevrey class near such
+a time. Proposition A follows for these families, since a reading that is analytic at 0 is analytic at small
+positive times.
+
+*Step 1: open conditions.* Let Q be a compact box of parameters p, δ_Q its time in Lemma 7.4, J a compact
+interval in (0, δ_Q) and A a positive integer. Require that for some finite r
+
+    min over (p, c, t) in Q × C × J of max over 1 ≤ n < r of |F_c^(n)(p, t)| / (A^n B_n) > 1.
+
+The order n = 0 is left out, since its term does not depend on A. For fixed r the condition is open, by joint
+continuity and compactness. Countably many triples (Q, J, A) suffice, and an observer with parameters in Q has
+δ = δ_Q. They give the proposition: for A_0 > 0 and m ≥ 1 take an integer A > m A_0. Some n ≥ 1 then has
+|F_c^(n)| / (A_0^n B_n) > (A / A_0)^n > m.
+
+*Step 2: one rapid wave for all observers and labels.* Truncate the coefficients on the patch of Q after k
+terms. The controls w_c then form a compact set of smooth data. Given an order N_0 ≥ 40, take N ≥ N_0 and add
+to the constant term one control of size O(1/κ) in every norm of order N, where κ → ∞ is a frequency:
+
+    Z_κ = κ^(−N−2) Σ over i ≤ I of Re(exp(iκ λ_i φ_i) a_i)
+
+in the block H of the paper's input variables (H, K), with the matching block K of size κ^(−N−1) for the phase
+λ_i φ_i. The numbers λ_i ≥ 1 are chosen in Step 3. For one point (p*, c*, t*) the proof of Lemma 7.4 gives a
+phase φ and an amplitude a, supported near the foot of a ray to the observation event, whose principal
+contribution to the reading is not zero. The leading constraint operator L of (7.1) has constant coefficients
+in (H, K): its symbol contracts H twice and K once with dφ. So the leading constraint term of the wave, which
+vanishes at c*, vanishes at every label. The rest N of (7.1) contains H, ∂H and K alone and is smaller by a
+power of κ.
+
+The correction is therefore O(1/κ) relative to the wave at every label and cannot cancel it. It is again a
+wave. The operator R averages line integrals over an open set of directions with a smooth weight, cut off past
+the strip. Its kernels are homogeneous of degrees −1 and −2 near zero and smooth elsewhere, so R is a
+classical pseudodifferential operator, of order −2 on the scalar source and −1 on the vector source. It keeps
+the phase, and off the support of the source its output is smaller than every power of 1/κ. Solving the linear
+part of (7.1) again and again gives the correction as a sum of waves with the phases λ_i φ_i, the supports of
+the a_i and sizes falling by 1/κ, up to a source that is smaller than the wave by any chosen power of 1/κ.
+
+The passage from (H, K) to the metric and its velocity, and the transport to the event, depend continuously on
+(p, c, t). So the principal contribution of the fixed pair (φ, a) is continuous in (p, c, t). The phase φ has
+two continuations in time, one for each root of the eikonal equation. Their rays leave a foot in opposite
+directions and separate at a rate bounded below, and the event lies a positive time above the slice. So first
+take the support of a so small that the second continuation misses the event with a margin. Then take a
+neighborhood of (p*, c*, t*) on which the margin stays and the principal contribution is bounded below.
+Finitely many such neighborhoods cover Q × C × J. Let I be their number, (φ_i, a_i) their pairs and m > 0 the
+least of their bounds, halved for the two terms of each real part; a factor λ_i ≥ 1 does not lower it. A
+second continuation may meet events that other pairs serve, and Step 4 allows for that.
+
+*Step 3: the reading.* Over the short time of Lemma 7.4 the phases stay regular. So, uniformly in (p, c, t)
+and for each fixed n,
+
+    F^(n) with Z_κ − F^(n) without = κ^(n−N) [ Σ over the nodes z of M_z z^n + O(1/κ) ].
+
+The nodes are z = ± iλ_i ν, one conjugate pair for each continuation that reaches the event, with ν the rate
+at which the observer meets its phase: at most 4I of them. The M_z are bounded, and hold the phase factors.
+The rates ν lie between two positive bounds, so the choice λ_i = Λ^i with Λ large keeps the nodes of different
+i a fixed distance apart.
+
+The formula holds for the linearized solution by the expansion in Lemma 7.4, with the waves of the correction
+among its lower amplitudes, carried to as many terms as the order n and the losses below need. For the rest
+use the norms
+
+    |u|_m = Σ over |α| ≤ m of κ^(−|α|) ‖∂^α u‖ in L², on each slice.
+
+They bound products and point values with a loss of κ^(3/2), and a derivative costs κ. The energy estimate of
+Section 7.2.1 holds in them, since the commutators of κ^(−1)∂ with the coefficients of the solution without
+Z_κ are bounded, and that with the wave itself is O(κ^(1/2−N)). For the correction (7.1) use the two steps of
+the paper: the contraction at level 4, where the width d of the strip is fixed, at a loss of κ², and then one
+order at a time by the gain of R. The coefficients range over a compact set of smooth functions, so the
+constants do not depend on c. The linearized solution has size κ^(−N−2). The remainder solves the same
+equations with sources quadratic in the difference, and the derivatives and the losses cost κ^C with C fixed.
+So the remainder has size κ^(C−2N−2), which is κ^(C−N) relative to the wave, also after n derivatives. Take N
+≥ C + 2. The change of the observer's path and frame enters the reading at relative order κ^(−2).
+
+*Step 4: a large derivative.* At (p, c, t) let i be an index that serves it and z_0 = iλ_i ν its node, with
+|M_(z_0)| ≥ m. The other continuation of φ_i misses the event, so the only other node of this i is −z_0. Let
+q(z) = Σ q_j z^j be the product of z − z' over the nodes z' ≠ z_0 that occur. Its degree is below 4I, its
+coefficients are bounded, and |q(z_0)| is bounded below. Then
+
+    Σ over j of q_j κ^(−j) [F^(N+1+j) with Z_κ − F^(N+1+j) without] = κ [ q(z_0) z_0^(N+1) M_(z_0) + O(1/κ) ].
+
+The left side is at most a constant times the largest of its at most 4I derivatives plus a constant, since the
+derivatives without Z_κ are bounded. So one of the derivatives of orders N + 1 to N + 4I is at least a
+constant times κ. For large κ it exceeds A^n B_n at every (p, c, t) in Q × C × J, and r = N + 4I + 1 meets the
+condition. Since N_0 is arbitrary and Z_κ → 0 in order N ≥ N_0, the condition is dense. It joins the countable
+list of open dense conditions of Section 7.3. ∎
+
+*Why no count is needed.* Proposition A compares a reading with a function fixed by the past, and Step 4 there
+counts parameters. Here the comparison is with a bounded set of derivatives, which is compact among smooth
+functions. A rapid small wave leaves a compact set for all observers and labels at once.
+
+*Scope.* The derivatives of a reading at the crossing itself are fixed by the past, so nothing is said at t =
+0. The wave Z_κ is small in each finite order and large in each norm ‖·‖_σ of Proposition B, so the families
+of that proposition are not covered: for them Proposition A excludes two-sided analyticity, and a reading
+analytic on the later side alone is not excluded.
 
 ## Branching in Gevrey classes
 
@@ -196,11 +297,60 @@ witness, use finitely many directions of class G^s'. Every open condition of Sec
 derivatives. So the Baire argument and Proposition A carry over. Lemmas 7.6 and 7.7 and the maximal
 enlargements use no regularity beyond smoothness. ∎
 
-*Scope.* The hypothesis on P is not known for the collapse data: the paper claims a smooth passage and states
-no Gevrey bound for it. Proposition B therefore settles the local construction of Section 7.2, and the Gevrey
-class of the collapse development near the horizon stays open.
+*Scope.* The hypothesis on P is not known for the collapse data. The next section names the step of the paper
+that gives smoothness without a Gevrey bound.
 
 *Prior work.* The evolution step is of a known kind. The abstract of [Spagnolo and Taglialatela
 2010](https://doi.org/10.1080/03605300903440490) credits the propagation of analyticity for smoothly
 symmetrizable nonlinear systems to Lax 1953 and to Alinhac and Métivier 1984. That abstract alone was read, so
 the estimate for G^s is written out above and not cited.
+
+## The smooth passage of the collapse data
+
+Theorem A of the paper states a smooth passage through H away from one generator. The proof (Section 2.3, in
+full Aj2.1, pp. 698 to 700) gains one derivative at a time near the source orbit. To pass from level i to
+level i + 1 it may choose "a new block length, a new frequency cutoff and a new starting point for the
+estimates farther in the past", and it adds that the bounds "need only hold one order at a time". That step
+gives no Gevrey bound, and its size can be read off.
+
+*The gain of the source orbit.* In block ℓ of the schedule the center return is x ↦ x + d_e − x² to leading
+order, with d_e = b²/ℓ and 1 ≤ b ≤ 2 (Proposition 5.1). The selected orbit follows the upper root √d_e, where
+the return has derivative 1 − 2b/√ℓ. By Lemma 4.1 the frequency grows by the inverse factor, ν_ℓ = −log(1 −
+2b/√ℓ) ≥ 2b/√ℓ in the logarithm per cycle. A wave norm of order j then changes by −P + (j − 1/2) ν_ℓ per
+cycle, with P the length of a cycle (the exponent of Section 2.3). The limiting station has ν = 0 and
+contracts at every order. Block ℓ contracts at order j only if (j − 1/2) ν_ℓ < P, that is for ℓ above a
+constant times j². The index ℓ grows toward the past, so every later block, of smaller index, amplifies, and
+block ℓ holds at least exp(h_ℓ^(−0.04)) cycles with h_ℓ = 2^(−b_Y ℓ). So the constant of order j collects a
+factor of at least the size exp exp exp(c j²).
+
+**Proposition D (a model).** Let P, b, β > 0, and let block ℓ hold a finite number N_ℓ ≥ exp(2^(βℓ)) of cycles
+for each integer ℓ ≥ ℓ_0 > 4b². Each cycle of block ℓ has the gain ν_ℓ = −log(1 − 2b/√ℓ). Number the cycles k
+= 1, 2, ... backward in time through the blocks ℓ_0, ℓ_0 + 1, ..., and let λ_k be the product of exp(ν_ℓ) over
+the first k cycles. Let g be smooth on the line, and bounded with all its derivatives, and
+
+    u(x) = Σ over k ≥ 1 of e^(−Pk) g(λ_k x).
+
+Then u is smooth. If |g^(j)(0)| ≥ 1 for infinitely many j, then u is of no Gevrey class near 0.
+
+The theorems are `contDiff_signal`, `not_gevrey_signal` and `exists_smooth_not_gevrey`; the last gives blocks
+of this kind and takes the cosine for g. The module numbers the cycles from 0. *Proof.* The k-th term of the
+series for u^(j) is at most e^(−Pk) λ_k^j sup |g^(j)|. Since ν_ℓ → 0, all cycles but finitely many have jν_ℓ ≤
+P/2, so the series converges uniformly and u is smooth. At 0 the terms have one sign, and u^(j)(0) = g^(j)(0)
+Σ e^(−Pk) λ_k^j. Let ℓ be the integer part of (bj/P)², for j so large that ℓ ≥ ℓ_0. Each cycle in the blocks
+up to ℓ has jν ≥ 2bj/√ℓ ≥ 2P, so the term at the end of block ℓ is at least exp(P N_ℓ). Hence
+
+    log |u^(j)(0)| ≥ P exp(2^(β((bj/P)² − 1)))
+
+for infinitely many j, while |C|^(j+1) j!^s has logarithm O(j log j) for every C ≠ 0 and s. ∎
+
+With g(x) = cos x + sin x every derivative at 0 has absolute value 1. The model keeps the two rates of the
+source orbit, the decay P of a wave and the contraction of the transverse direction, and sums one contribution
+per cycle. It is smooth for the reason the paper gives: the gain tends to zero in the infinite past.
+
+*Scope.* Proposition D is a statement about the model. For the collapse metric the count above shows that the
+method of Aj2.1 cannot give a Gevrey bound: at order j its contracting tail starts at a block ℓ of size j²,
+and the cycles between it and the last slice amplify. The model exhibits that mechanism. Neither shows that
+the metric leaves every Gevrey class, which needs a contribution that no later one cancels. So Proposition B
+is not known to apply to the collapse data, and the paper's estimates do not supply its hypothesis. The
+schedule fixes the gain and the lengths of the blocks before the data are chosen, so a choice of Gevrey data
+on the initial surface does not change them.
